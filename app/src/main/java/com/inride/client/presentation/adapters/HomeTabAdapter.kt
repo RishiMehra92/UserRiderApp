@@ -52,10 +52,6 @@ import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
 
-/**
- * Compose-based adapter for displaying saved places, recent locations, and special places.
- * Supports metro stations with color coding, distance tracking, and delete/save functionality.
- */
 class HomeTabAdapter(
     private val context: Context,
     private val tabName: String,

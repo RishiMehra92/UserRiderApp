@@ -121,34 +121,11 @@ public class CustomUIActivity extends BasePaymentActivity implements ITransactio
         overridePendingTransition(R.anim.left_in, R.anim.left_out);
     }
     private void showExpDatetDialog() {
-        final BottomSheetDialog bottomSheetDialog = new BottomSheetDialog(this);
-        bottomSheetDialog.setContentView(R.layout.card_instruction_dialog);
-        TextView buttonGotit = bottomSheetDialog.findViewById(R.id.buttonGotit);
-        bottomSheetDialog.show();
-        bottomSheetDialog.setCanceledOnTouchOutside(false);
-        bottomSheetDialog.setCancelable(false);
-        buttonGotit.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                bottomSheetDialog.dismiss();
-            }
-        });
+        com.inride.client.presentation.composables.DialogBridge.showCardInstructionDialog(this);
     }
 
     private void showCVVCode() {
-        final BottomSheetDialog bottomSheetDialog = new BottomSheetDialog(this);
-        bottomSheetDialog.setContentView(R.layout.card_cvv_dialog);
-        TextView buttonGotit = bottomSheetDialog.findViewById(R.id.button_cvvGotit);
-        bottomSheetDialog.show();
-        bottomSheetDialog.setCanceledOnTouchOutside(false);
-        bottomSheetDialog.setCancelable(false);
-
-        buttonGotit.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                bottomSheetDialog.dismiss();
-            }
-        });
+        com.inride.client.presentation.composables.DialogBridge.showCvvDialog(this);
     }
     @Override
     protected void onStart() {

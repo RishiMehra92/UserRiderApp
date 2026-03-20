@@ -328,23 +328,28 @@ class ChangeDropLocationActivityNew : BaseActivity() {
         val dialog = Dialog(this).apply {
             requestWindowFeature(Window.FEATURE_NO_TITLE)
             setCancelable(false)
-            setContentView(R.layout.dialog_change_location)
             window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
         }
-
-        dialog.findViewById<TextView>(R.id.tvOldFare).text = "${lastEngagementInfo?.currency}$oldFare"
-        dialog.findViewById<TextView>(R.id.tvNewFare).text = "${lastEngagementInfo?.currency}$newFare"
-        dialog.findViewById<TextView>(R.id.tvPickup2).text = lastEngagementInfo?.dropLocationAddress ?: ""
-        dialog.findViewById<TextView>(R.id.tvDropLoc).text = description
-
-        dialog.findViewById<TextView>(R.id.btnBack).setOnClickListener {
-            dialog.dismiss()
-            finish()
+        val composeView = androidx.compose.ui.platform.ComposeView(this).apply {
+            setViewCompositionStrategy(androidx.compose.ui.platform.ViewCompositionStrategy.DisposeOnDetachedFromWindow)
+            setContent {
+                com.inride.client.presentation.composables.ChangeLocationDialogContent(
+                    pickupAddress = lastEngagementInfo?.dropLocationAddress ?: "",
+                    dropAddress = description,
+                    oldFare = "${lastEngagementInfo?.currency}$oldFare",
+                    newFare = "${lastEngagementInfo?.currency}$newFare",
+                    onCancelClick = {
+                        dialog.dismiss()
+                        finish()
+                    },
+                    onConfirmClick = {
+                        dialog.dismiss()
+                        updateLocAPI(dropLat, dropLong, description, true, newFare)
+                    }
+                )
+            }
         }
-        dialog.findViewById<TextView>(R.id.btnConfirm).setOnClickListener {
-            dialog.dismiss()
-            updateLocAPI(dropLat, dropLong, description, true, newFare)
-        }
+        dialog.setContentView(composeView)
         dialog.show()
     }
 

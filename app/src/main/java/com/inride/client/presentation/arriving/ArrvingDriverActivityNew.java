@@ -2392,41 +2392,22 @@ public class ArrvingDriverActivityNew extends BaseActivity implements OnMapReady
 
     Dialog dialogOffer;
     public void openUpdateFareDialog(String msg,int ride_id,String fare){
-        dialogOffer = new Dialog(mContext, R.style.Theme_DialogKeyboard);
-        WindowManager.LayoutParams params = getWindow().getAttributes();
-        params.width = WindowManager.LayoutParams.MATCH_PARENT;
-        params.height = WindowManager.LayoutParams.MATCH_PARENT;
-        params.gravity = Gravity.CENTER;
-        getWindow().setAttributes(params);
-        this.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN);
-
-        dialogOffer.setCancelable(true);
-        dialogOffer.setCanceledOnTouchOutside(true);
-
-        dialogOffer.setContentView(R.layout.dialog_fare_request);
-        TextView tvUpdateFareMsg=dialogOffer.findViewById(R.id.tvUpdateFareMsg);
-        tvUpdateFareMsg.setText(msg);
-        TextView btnDeclined=dialogOffer.findViewById(R.id.btnDeclined);
-        TextView btnAccept=dialogOffer.findViewById(R.id.btnAccept);
-
-
-        btnDeclined.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                callDeclinedUpdatedFareRide(ride_id,fare,dialogOffer);
+        dialogOffer = com.inride.client.presentation.composables.DialogBridge.showFareRequestDialogReturning(
+            mContext,
+            msg,
+            new Runnable() {
+                @Override
+                public void run() {
+                    callDeclinedUpdatedFareRide(ride_id, fare, dialogOffer);
+                }
+            },
+            new Runnable() {
+                @Override
+                public void run() {
+                    callAcceptUpdatedFareRide(ride_id, fare, dialogOffer);
+                }
             }
-        });
-
-        btnAccept.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                callAcceptUpdatedFareRide(ride_id,fare,dialogOffer);
-            }
-        });
-
-        dialogOffer.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
-        dialogOffer.show();
-
+        );
     }
 
     public void callAcceptUpdatedFareRide(long ride_id,String fare,Dialog mDialog) {
@@ -2561,88 +2542,38 @@ public class ArrvingDriverActivityNew extends BaseActivity implements OnMapReady
 
     BottomSheetDialog bottomSheetDialog;
     public void openUpdateFareDialog() {
-
-        bottomSheetDialog = new BottomSheetDialog(this);
-        bottomSheetDialog.setContentView(R.layout.offer_fare_bottom_sheet_dialog_layout);
-        bottomSheetDialog.setCancelable(false);
-        bottomSheetDialog.getWindow().setSoftInputMode(
-                WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE|
-                        WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
-        TextView btnBack=bottomSheetDialog.findViewById(R.id.btnBack);
-        TextView buttonConfirmRequest=bottomSheetDialog.findViewById(R.id.buttonConfirmRequest);
-        TextView tvLoading=bottomSheetDialog.findViewById(R.id.tvLoading);
-        TextView tvCurrency=bottomSheetDialog.findViewById(R.id.tvCurrency);
-        TextView lblRecemeded=bottomSheetDialog.findViewById(R.id.lblRecemeded);
-        TextView lblOfferReason=bottomSheetDialog.findViewById(R.id.lblOfferReason);
-        ImageView cancel_button=bottomSheetDialog.findViewById(R.id.cancel_button);
-        LinearLayout llOfferPrice=bottomSheetDialog.findViewById(R.id.llOfferPrice);
-        EditText etOfferPrice=bottomSheetDialog.findViewById(R.id.etOfferPrice);
-        etOfferPrice.requestFocus();
-        TextView txtfare=bottomSheetDialog.findViewById(R.id.txtfare);
-        txtfare.setText(getString(R.string.update_fare));
-        tvCurrency.setText(lastEngagementInfo.getCurrency());
-
-        bottomSheetDialog.show();
-        bottomSheetDialog.getBehavior().setDraggable(false);
-        bottomSheetDialog.getBehavior().setMaxHeight(600*3);
-
-
-        llOfferPrice.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-            Utils.showSoftKeyboard(ArrvingDriverActivityNew.this,etOfferPrice);
-                double enteredFare = Double.parseDouble(etOfferPrice.getText().toString());
-                if(enteredFare != 0.0) {
-                    etOfferPrice.requestFocus();
-                }
-            }
-        });
-
-        KeyboardVisibilityEvent.setEventListener(this, new KeyboardVisibilityEventListener() {
-
-            @Override
-            public void onVisibilityChanged(boolean isOpen) {
-
-                if (isOpen){
-                }
-                else{
-                    //bottomSheetDialog.dismiss();
-                }
-            }
-        });
-        cancel_button.setOnClickListener(new View.OnClickListener() {
-            @SuppressLint("WrongConstant")
-            @Override
-            public void onClick(View view) {
-                // try {
-                InputMethodManager imm = (InputMethodManager)getSystemService(Context.INPUT_METHOD_SERVICE);
-                imm.hideSoftInputFromWindow(btnBack.getWindowToken(), InputMethodManager.RESULT_UNCHANGED_SHOWN);
-                bottomSheetDialog.dismiss();
-
-            }
-        });
-
-        buttonConfirmRequest.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                if(!etOfferPrice.getText().toString().equals("")){
-                    double enteredFare = Double.parseDouble(etOfferPrice.getText().toString());
-                    if(enteredFare != 0.0){
-                        double rideFare =0;
-                        if(lastEngagementInfo.getFinal_settled_fare() != null){
-                            rideFare = Double.parseDouble(lastEngagementInfo.getFinal_settled_fare());
-                            if(rideFare < enteredFare){
-                                updateOfferFareByCustomer(enteredFare+"");
-                            }else{
-                                Toast.makeText(mContext, "Amount should be greater than ride fare", Toast.LENGTH_SHORT).show();
+        bottomSheetDialog = com.inride.client.presentation.composables.DialogBridge.showOfferFareBottomSheet(
+            this,
+            lastEngagementInfo.getCurrency(),
+            new com.inride.client.presentation.composables.DialogBridge.OfferFareCallback() {
+                @Override
+                public void onConfirm(String price) {
+                    if (!price.isEmpty()) {
+                        try {
+                            double enteredFare = Double.parseDouble(price);
+                            if (enteredFare != 0.0) {
+                                double rideFare = 0;
+                                if (lastEngagementInfo.getFinal_settled_fare() != null) {
+                                    rideFare = Double.parseDouble(lastEngagementInfo.getFinal_settled_fare());
+                                    if (rideFare < enteredFare) {
+                                        updateOfferFareByCustomer(enteredFare + "");
+                                    } else {
+                                        Toast.makeText(mContext, "Amount should be greater than ride fare", Toast.LENGTH_SHORT).show();
+                                    }
+                                }
                             }
+                        } catch (NumberFormatException e) {
+                            e.printStackTrace();
                         }
                     }
+                }
 
+                @Override
+                public void onCancel() {
+                    // bottom sheet already dismissed by bridge
                 }
             }
-        });
-
+        );
     }
 
     public void updateOfferFareByCustomer(String fare) {
@@ -4435,32 +4366,21 @@ public class ArrvingDriverActivityNew extends BaseActivity implements OnMapReady
     }
 
     private void dialogLookingDriverTimeout() {
-        final Dialog dialog = new Dialog(this);
-        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
-        dialog.setCancelable(false);
-        dialog.getWindow().setBackgroundDrawable(new ColorDrawable(android.graphics.Color.TRANSPARENT));
-        dialog.setContentView(R.layout.dialog_timeout);
-
-        TextView brnCancel = dialog.findViewById(R.id.brnCancel);
-        brnCancel.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                dialog.dismiss();
-            }
-        });
-
-        dialog.show();
-
-        new Handler().postDelayed(new Runnable() {
+        com.inride.client.presentation.composables.DialogBridge.showTimeoutDialog(this, new Runnable() {
             @Override
             public void run() {
-                Intent intent = new Intent(mContext, HomeActivityNew.class);
-                intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
-                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                startActivity(intent);
-                finish();
+                new Handler().postDelayed(new Runnable() {
+                    @Override
+                    public void run() {
+                        Intent intent = new Intent(mContext, HomeActivityNew.class);
+                        intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
+                        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        startActivity(intent);
+                        finish();
+                    }
+                }, 2500);
             }
-        },2500);
+        });
 
 
 

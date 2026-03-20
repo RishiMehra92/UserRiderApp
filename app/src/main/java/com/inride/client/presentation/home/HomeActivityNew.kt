@@ -2297,20 +2297,24 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
     }
 
     private fun showDeleteSavedPlaceDialog(item: List) {
-        val dialog = android.app.Dialog(this)
-        dialog.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE)
-        dialog.setCancelable(false)
-        dialog.setContentView(R.layout.dialog_delete_address)
-        dialog.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
-
-        val btnBack = dialog.findViewById<android.widget.TextView>(R.id.btnBack)
-        btnBack.setOnClickListener { dialog.dismiss() }
-
-        val btnCancel = dialog.findViewById<android.widget.TextView>(R.id.brnCancel)
-        btnCancel.setOnClickListener {
-            dialog.dismiss()
-            callDeleteSavedAddress(item)
+        val dialog = android.app.Dialog(this).apply {
+            requestWindowFeature(android.view.Window.FEATURE_NO_TITLE)
+            setCancelable(false)
+            window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
         }
+        val composeView = androidx.compose.ui.platform.ComposeView(this).apply {
+            setViewCompositionStrategy(androidx.compose.ui.platform.ViewCompositionStrategy.DisposeOnDetachedFromWindow)
+            setContent {
+                com.inride.client.presentation.composables.DeleteAddressDialogContent(
+                    onNoClick = { dialog.dismiss() },
+                    onYesClick = {
+                        dialog.dismiss()
+                        callDeleteSavedAddress(item)
+                    }
+                )
+            }
+        }
+        dialog.setContentView(composeView)
         dialog.show()
     }
 

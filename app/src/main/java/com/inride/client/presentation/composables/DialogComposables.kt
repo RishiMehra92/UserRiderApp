@@ -1,0 +1,760 @@
+package com.inride.client.presentation.composables
+
+import android.widget.ImageView
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Divider
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
+import com.inride.client.R
+import com.inride.client.presentation.theme.InRideColors
+import com.squareup.picasso.Picasso
+
+private val poppinsRegular = FontFamily(Font(R.font.poppins_regular))
+private val poppinsMedium = FontFamily(Font(R.font.poppins_medium))
+private val poppinsBold = FontFamily(Font(R.font.poppins_bold))
+private val poppinsSemiBold = FontFamily(Font(R.font.poppins_semibold))
+
+// ─── Timeout Dialog Content (dialog_timeout) ────────────────────
+
+@Composable
+fun TimeoutDialogContent(
+    onOkClick: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(Color.White)
+            .padding(10.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(
+            text = stringResource(R.string.oops),
+            color = Color.Black,
+            fontSize = 16.sp,
+            fontFamily = poppinsMedium,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth()
+        )
+        Spacer(Modifier.height(10.dp))
+        Text(
+            text = stringResource(R.string.no_driver_nearby_try_again),
+            color = colorResource(R.color.blackupdated),
+            fontSize = 14.sp,
+            fontFamily = poppinsRegular,
+            textAlign = TextAlign.Center
+        )
+        Spacer(Modifier.height(10.dp))
+        Text(
+            text = stringResource(R.string.ok),
+            color = Color.White,
+            fontSize = 15.sp,
+            fontFamily = poppinsBold,
+            textAlign = TextAlign.Center,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 25.dp)
+                .height(35.dp)
+                .clip(RoundedCornerShape(20.dp))
+                .background(InRideColors.DarkBlue)
+                .clickable(onClick = onOkClick)
+                .wrapContentHeight(Alignment.CenterVertically)
+        )
+    }
+}
+
+// ─── Delete Address Dialog Content (dialog_delete_address) ──────
+
+@Composable
+fun DeleteAddressDialogContent(
+    onNoClick: () -> Unit,
+    onYesClick: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(Color.White)
+            .padding(27.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(
+            text = stringResource(R.string.delete_address),
+            color = Color.Black,
+            fontSize = 15.sp,
+            fontFamily = poppinsBold,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth()
+        )
+        Spacer(Modifier.height(15.dp))
+        Text(
+            text = stringResource(R.string.address_delete_confirm_message),
+            color = Color.Black,
+            fontSize = 14.sp,
+            fontFamily = poppinsMedium,
+            textAlign = TextAlign.Center
+        )
+        Spacer(Modifier.height(20.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.Center
+        ) {
+            Text(
+                text = stringResource(R.string.no),
+                color = colorResource(R.color.blackupdated),
+                fontSize = 14.sp,
+                fontFamily = poppinsBold,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .weight(1f)
+                    .height(35.dp)
+                    .padding(horizontal = 5.dp)
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(Color.White)
+                    .clickable(onClick = onNoClick)
+                    .wrapContentHeight(Alignment.CenterVertically)
+            )
+            Text(
+                text = stringResource(R.string.yes),
+                color = Color.White,
+                fontSize = 14.sp,
+                fontFamily = poppinsBold,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .weight(1f)
+                    .height(35.dp)
+                    .padding(horizontal = 5.dp)
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(InRideColors.DarkBlue)
+                    .clickable(onClick = onYesClick)
+                    .wrapContentHeight(Alignment.CenterVertically)
+            )
+        }
+    }
+}
+
+// ─── Fare Request Dialog Content (dialog_fare_request) ──────────
+
+@Composable
+fun FareRequestDialogContent(
+    message: String,
+    onDeclineClick: () -> Unit,
+    onAcceptClick: () -> Unit
+) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 15.dp),
+        shape = RoundedCornerShape(6.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 10.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = message,
+                color = colorResource(R.color.text_color),
+                fontSize = 14.sp,
+                fontFamily = poppinsRegular,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 10.dp)
+            )
+            Spacer(Modifier.height(10.dp))
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 10.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = stringResource(R.string.declined),
+                    color = Color.Black,
+                    fontSize = 15.sp,
+                    fontFamily = poppinsSemiBold,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(6.dp))
+                        .background(Color(0xFFE0E0E0))
+                        .clickable(onClick = onDeclineClick)
+                        .padding(vertical = 8.dp)
+                )
+                Spacer(Modifier.width(12.dp))
+                Text(
+                    text = stringResource(R.string.accept),
+                    color = Color.White,
+                    fontSize = 15.sp,
+                    fontFamily = poppinsSemiBold,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(6.dp))
+                        .background(InRideColors.DarkBlue)
+                        .clickable(onClick = onAcceptClick)
+                        .padding(vertical = 8.dp)
+                )
+            }
+        }
+    }
+}
+
+// ─── Change Location Dialog Content (dialog_change_location) ────
+
+@Composable
+fun ChangeLocationDialogContent(
+    pickupAddress: String,
+    dropAddress: String,
+    oldFare: String,
+    newFare: String,
+    isLoading: Boolean = false,
+    onCancelClick: () -> Unit,
+    onConfirmClick: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(Color.White)
+            .padding(27.dp)
+    ) {
+        Text(
+            text = stringResource(R.string.new_destination_fare),
+            color = Color.Black,
+            fontSize = 15.sp,
+            fontFamily = poppinsBold,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth()
+        )
+        Spacer(Modifier.height(20.dp))
+
+        // Pickup and Drop with route icons
+        Row(modifier = Modifier.fillMaxWidth()) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.width(25.dp)
+            ) {
+                Image(
+                    painter = painterResource(R.drawable.ic_source_front),
+                    contentDescription = null,
+                    modifier = Modifier.size(25.dp)
+                )
+                Box(
+                    modifier = Modifier
+                        .width(3.dp)
+                        .height(30.dp)
+                        .background(colorResource(R.color.grey_light_new))
+                )
+                Image(
+                    painter = painterResource(R.drawable.ic_destination_front),
+                    contentDescription = null,
+                    modifier = Modifier.size(25.dp)
+                )
+            }
+            Spacer(Modifier.width(10.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = pickupAddress,
+                    color = colorResource(R.color.text_color),
+                    fontSize = 14.sp,
+                    fontFamily = poppinsRegular,
+                    maxLines = 1
+                )
+                Spacer(Modifier.height(30.dp))
+                Text(
+                    text = dropAddress,
+                    color = colorResource(R.color.text_color),
+                    fontSize = 14.sp,
+                    fontFamily = poppinsMedium,
+                    maxLines = 1
+                )
+            }
+        }
+
+        Spacer(Modifier.height(15.dp))
+        Divider(color = colorResource(R.color.grey_light_new), thickness = 1.dp)
+
+        // Previous fare
+        Spacer(Modifier.height(10.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Image(
+                painter = painterResource(R.drawable.icon_cash),
+                contentDescription = null,
+                modifier = Modifier.size(23.dp, 19.dp)
+            )
+            Spacer(Modifier.width(10.dp))
+            Text(
+                text = stringResource(R.string.previous_fare),
+                color = Color.Black,
+                fontSize = 14.sp,
+                fontFamily = poppinsSemiBold,
+                modifier = Modifier.weight(1f)
+            )
+            Text(
+                text = oldFare,
+                color = Color.Black,
+                fontSize = 15.sp,
+                fontFamily = poppinsSemiBold
+            )
+        }
+
+        Spacer(Modifier.height(15.dp))
+        Divider(color = colorResource(R.color.grey_light_new), thickness = 1.dp)
+
+        // New fare
+        Spacer(Modifier.height(10.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Image(
+                painter = painterResource(R.drawable.icon_cash),
+                contentDescription = null,
+                modifier = Modifier.size(23.dp, 19.dp)
+            )
+            Spacer(Modifier.width(10.dp))
+            Text(
+                text = stringResource(R.string.new_fare),
+                color = Color.Black,
+                fontSize = 14.sp,
+                fontFamily = poppinsSemiBold,
+                modifier = Modifier.weight(1f)
+            )
+            Text(
+                text = newFare,
+                color = Color.Black,
+                fontSize = 15.sp,
+                fontFamily = poppinsSemiBold
+            )
+        }
+
+        Spacer(Modifier.height(15.dp))
+        Divider(color = colorResource(R.color.grey_light_new), thickness = 1.dp)
+
+        // Confirm text
+        Spacer(Modifier.height(20.dp))
+        Text(
+            text = stringResource(R.string.please_confirm_the_fare_update),
+            color = colorResource(R.color.grey_dark),
+            fontSize = 14.sp,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        // Buttons
+        Spacer(Modifier.height(25.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = stringResource(R.string.cancel),
+                color = Color.Black,
+                fontSize = 18.sp,
+                fontFamily = poppinsSemiBold,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .weight(1f)
+                    .height(40.dp)
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(Color.White)
+                    .clickable(onClick = onCancelClick)
+                    .wrapContentHeight(Alignment.CenterVertically)
+            )
+            Spacer(Modifier.weight(0.5f))
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .height(40.dp)
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(InRideColors.DarkBlue)
+                    .clickable(enabled = !isLoading, onClick = onConfirmClick),
+                contentAlignment = Alignment.Center
+            ) {
+                if (isLoading) {
+                    CircularProgressIndicator(
+                        color = Color.White,
+                        modifier = Modifier.size(24.dp),
+                        strokeWidth = 2.dp
+                    )
+                } else {
+                    Text(
+                        text = stringResource(R.string.confirm),
+                        color = Color.White,
+                        fontSize = 18.sp,
+                        fontFamily = poppinsSemiBold,
+                        textAlign = TextAlign.Center
+                    )
+                }
+            }
+        }
+    }
+}
+
+// ─── Card Instruction Dialog Content (card_instruction_dialog) ──
+
+@Composable
+fun CardInstructionDialogContent(
+    title: String = "Expiration date",
+    description: String = "You can find this date on the front of your card. Usually its under your card number.",
+    @DrawableRes imageRes: Int = R.drawable.ic_exp_date,
+    onGotItClick: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp))
+            .background(Color.White)
+            .padding(horizontal = 25.dp, vertical = 20.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        // Drag handle
+        Box(
+            modifier = Modifier
+                .width(40.dp)
+                .height(6.dp)
+                .clip(RoundedCornerShape(3.dp))
+                .background(Color.LightGray)
+        )
+        Spacer(Modifier.height(10.dp))
+        Text(
+            text = title,
+            color = Color.Black,
+            fontSize = 18.sp,
+            fontFamily = poppinsBold,
+            modifier = Modifier.fillMaxWidth()
+        )
+        Spacer(Modifier.height(5.dp))
+        Text(
+            text = description,
+            color = Color.Black,
+            fontSize = 16.sp,
+            fontFamily = poppinsRegular,
+            modifier = Modifier.fillMaxWidth()
+        )
+        Spacer(Modifier.height(20.dp))
+        Image(
+            painter = painterResource(imageRes),
+            contentDescription = null,
+            modifier = Modifier.size(250.dp, 150.dp)
+        )
+        Spacer(Modifier.height(20.dp))
+        Text(
+            text = "Got it",
+            color = Color.White,
+            fontSize = 16.sp,
+            fontFamily = poppinsRegular,
+            textAlign = TextAlign.Center,
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(25.dp))
+                .background(InRideColors.DarkBlue)
+                .clickable(onClick = onGotItClick)
+                .padding(vertical = 11.dp)
+        )
+    }
+}
+
+// ─── Card CVV Dialog Content (card_cvv_dialog) ──────────────────
+
+@Composable
+fun CardCvvDialogContent(
+    onGotItClick: () -> Unit
+) {
+    CardInstructionDialogContent(
+        title = "Security code",
+        description = "You can find this three digit code on the back of your card.",
+        imageRes = R.drawable.ic_cvv_img,
+        onGotItClick = onGotItClick
+    )
+}
+
+// ─── Region Detail Bottom Sheet Content (bottom_region_detail) ──
+
+@Composable
+fun RegionDetailContent(
+    regionName: String,
+    regionDesc: String,
+    popupTopText: String,
+    popupBottomText: String,
+    bannerImageUrl: String?,
+    @DrawableRes placeholderRes: Int = R.drawable.cash_new,
+    regionDetailContent: @Composable () -> Unit = {}
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(Color.White)
+    ) {
+        // Banner image
+        PicassoImage(
+            imageUrl = bannerImageUrl,
+            placeholderRes = placeholderRes,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(200.dp)
+                .clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp))
+        )
+        // Drag handle
+        Box(
+            modifier = Modifier
+                .align(Alignment.CenterHorizontally)
+                .padding(top = 8.dp)
+                .width(30.dp)
+                .height(7.dp)
+                .clip(RoundedCornerShape(4.dp))
+                .background(Color.LightGray)
+        )
+        // Region name
+        Spacer(Modifier.height(10.dp))
+        Text(
+            text = regionName,
+            color = Color.Black,
+            fontSize = 15.sp,
+            fontFamily = poppinsSemiBold,
+            modifier = Modifier.align(Alignment.CenterHorizontally)
+        )
+        // Region desc
+        Spacer(Modifier.height(10.dp))
+        Text(
+            text = regionDesc,
+            color = Color.Black,
+            fontSize = 13.sp,
+            fontFamily = poppinsRegular,
+            modifier = Modifier.align(Alignment.CenterHorizontally)
+        )
+        // Popup top text
+        Spacer(Modifier.height(10.dp))
+        Text(
+            text = popupTopText,
+            color = Color.Black,
+            fontSize = 13.sp,
+            fontFamily = poppinsRegular,
+            modifier = Modifier
+                .padding(horizontal = 14.dp)
+                .align(Alignment.CenterHorizontally)
+        )
+        // Region fare list (passed as composable content)
+        regionDetailContent()
+        // Popup bottom text
+        Spacer(Modifier.height(10.dp))
+        Text(
+            text = popupBottomText,
+            color = Color.Black,
+            fontSize = 13.sp,
+            modifier = Modifier.padding(horizontal = 17.dp)
+        )
+        Spacer(Modifier.height(16.dp))
+    }
+}
+
+// ─── Offer Fare Bottom Sheet Content (offer_fare_bottom_sheet_dialog_layout) ──
+
+@Composable
+fun OfferFareDialogContent(
+    currency: String,
+    recommendedText: String,
+    reasonText: String,
+    isLoading: Boolean = false,
+    showBackButton: Boolean = false,
+    onConfirmClick: (price: String) -> Unit,
+    onBackClick: () -> Unit,
+    onCancelClick: () -> Unit
+) {
+    var price by remember { mutableStateOf("") }
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp))
+            .background(Color.White)
+            .padding(horizontal = 10.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Spacer(Modifier.height(8.dp))
+        // Drag handle
+        Box(
+            modifier = Modifier
+                .width(30.dp)
+                .height(7.dp)
+                .clip(RoundedCornerShape(4.dp))
+                .background(Color.LightGray)
+        )
+        Spacer(Modifier.height(10.dp))
+
+        // Title row with cancel
+        Box(modifier = Modifier.fillMaxWidth()) {
+            Text(
+                text = stringResource(R.string.offer_your_fare),
+                color = Color.Black,
+                fontSize = 16.sp,
+                fontFamily = poppinsBold,
+                modifier = Modifier.align(Alignment.Center)
+            )
+            Image(
+                painter = painterResource(R.drawable.dialog_cancel_ic),
+                contentDescription = "Close",
+                modifier = Modifier
+                    .align(Alignment.CenterEnd)
+                    .clickable(onClick = onCancelClick)
+            )
+        }
+
+        Spacer(Modifier.height(15.dp))
+
+        // Currency + price input
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = currency,
+                color = Color.Black,
+                fontSize = 20.sp,
+                fontFamily = poppinsBold
+            )
+            Spacer(Modifier.width(3.dp))
+            BasicTextField(
+                value = price,
+                onValueChange = { if (it.length <= 5) price = it },
+                textStyle = TextStyle(
+                    color = Color.Black,
+                    fontSize = 20.sp,
+                    fontFamily = poppinsBold,
+                    textAlign = TextAlign.Center
+                ),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                singleLine = true,
+                decorationBox = { innerTextField ->
+                    if (price.isEmpty()) {
+                        Text(
+                            text = " 0.00",
+                            color = colorResource(R.color.greyview),
+                            fontSize = 20.sp,
+                            fontFamily = poppinsBold
+                        )
+                    }
+                    innerTextField()
+                }
+            )
+        }
+
+        Spacer(Modifier.height(5.dp))
+        Divider(
+            modifier = Modifier.padding(horizontal = 16.dp),
+            color = Color.LightGray,
+            thickness = 2.dp
+        )
+
+        // Recommended text
+        Spacer(Modifier.height(10.dp))
+        Text(
+            text = recommendedText,
+            color = colorResource(R.color.enter_code),
+            fontSize = 14.sp,
+            fontFamily = poppinsRegular,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(horizontal = 15.dp)
+        )
+
+        // Reason text
+        if (reasonText.isNotEmpty()) {
+            Spacer(Modifier.height(3.dp))
+            Text(
+                text = reasonText,
+                color = colorResource(R.color.enter_code),
+                fontSize = 14.sp,
+                fontFamily = poppinsRegular,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(horizontal = 15.dp)
+            )
+        }
+
+        Spacer(Modifier.height(20.dp))
+
+        // Request Now / Loading / Back buttons
+        if (!showBackButton) {
+            Text(
+                text = if (isLoading) stringResource(R.string.loading) else stringResource(R.string.request_now),
+                color = Color.White,
+                fontSize = 15.sp,
+                fontFamily = poppinsSemiBold,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp)
+                    .height(55.dp)
+                    .clip(RoundedCornerShape(25.dp))
+                    .background(InRideColors.DarkBlue)
+                    .clickable(enabled = !isLoading) { onConfirmClick(price) }
+                    .wrapContentHeight(Alignment.CenterVertically)
+            )
+        } else {
+            Text(
+                text = stringResource(R.string.back),
+                color = Color.White,
+                fontSize = 15.sp,
+                fontFamily = poppinsSemiBold,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp)
+                    .height(55.dp)
+                    .clip(RoundedCornerShape(25.dp))
+                    .background(InRideColors.DarkBlue)
+                    .clickable(onClick = onBackClick)
+                    .wrapContentHeight(Alignment.CenterVertically)
+            )
+        }
+        Spacer(Modifier.height(12.dp))
+    }
+}
