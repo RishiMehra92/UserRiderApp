@@ -166,6 +166,7 @@ private fun RecentPlaceItem(
 
 private fun deletePlace(place: Recent, context: Context, onPlaceUpdated: () -> Unit) {
     try {
+        @Suppress("DEPRECATION")
         AlertDialog.Builder(context, AlertDialog.THEME_DEVICE_DEFAULT_LIGHT)
             .setMessage(context.getString(R.string.address_delete_confirm_message))
             .setTitle(context.getString(R.string.delete))

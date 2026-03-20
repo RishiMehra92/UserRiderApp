@@ -75,11 +75,11 @@ class RideDetailActivityNew : BaseActivity(), OnMapReadyCallback {
         private const val MAP_FRAGMENT_TAG = "ride_detail_map"
 
         fun getBitmapFromVector(context: Context, @DrawableRes vectorResourceId: Int): BitmapDescriptor {
-            val vectorDrawable = ContextCompat.getDrawable(context, vectorResourceId)!!
+            val vectorDrawable = ContextCompat.getDrawable(context, vectorResourceId)
             val bitmap = Bitmap.createBitmap(50, 50, Bitmap.Config.ARGB_8888)
             val canvas = Canvas(bitmap)
-            vectorDrawable.setBounds(0, 0, canvas.width, canvas.height)
-            vectorDrawable.draw(canvas)
+            vectorDrawable?.setBounds(0, 0, canvas.width, canvas.height)
+            vectorDrawable?.draw(canvas)
             return BitmapDescriptorFactory.fromBitmap(bitmap)
         }
     }
@@ -328,6 +328,7 @@ class RideDetailActivityNew : BaseActivity(), OnMapReadyCallback {
         val map = mapLite ?: return
 
         val pickupLatLng = LatLng(pickupLat, pickupLng)
+        @Suppress("MISSING_PERMISSION")
         map.addMarker(
             MarkerOptions()
                 .position(pickupLatLng)
@@ -339,6 +340,7 @@ class RideDetailActivityNew : BaseActivity(), OnMapReadyCallback {
 
         if (dropLat > 0) {
             val dropLatLng = LatLng(dropLat, dropLng)
+            @Suppress("MISSING_PERMISSION")
             map.addMarker(
                 MarkerOptions()
                     .position(dropLatLng)

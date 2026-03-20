@@ -526,6 +526,7 @@ class LoginMobileActivityNew : ComponentActivity() {
         }
     }
 
+    @Suppress("DEPRECATION")
     private fun displayLocationSettingsRequest() {
         val googleApiClient = GoogleApiClient.Builder(this)
             .addApi(LocationServices.API).build()
@@ -587,6 +588,7 @@ class LoginMobileActivityNew : ComponentActivity() {
     // ACTIVITY RESULT (for location settings dialog)
     // ─────────────────────────────────────────────────────────
 
+    @Suppress("DEPRECATION")
     @Deprecated("Use ActivityResultContracts")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)

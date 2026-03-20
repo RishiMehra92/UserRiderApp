@@ -21,6 +21,7 @@ import android.location.LocationManager
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
+import android.os.Looper
 import android.text.TextUtils
 import android.util.DisplayMetrics
 import android.util.Log
@@ -301,7 +302,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
         setContentView(R.layout.activity_request_final)
         screenHeight = displayMetrics.heightPixels
         cancelRideHelper = CancelRideHelper(this)
-        val mLayoutManager = LinearLayoutManager(getApplicationContext())
+        val _mLayoutManager = LinearLayoutManager(getApplicationContext())
         mapFragment = getSupportFragmentManager()
             .findFragmentById(R.id.googleMap) as SupportMapFragment?
         Log.e("BEEANIIIII", "dsdsds")
@@ -443,7 +444,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                 if (driverLatitude != 0.0) {
                     val currentLocation = LatLng(driverLatitude, driverLongitude)
 
-                    Handler().postDelayed(object : Runnable {
+                    Handler(Looper.getMainLooper()).postDelayed(object : Runnable {
                         override fun run() {
                             mMap!!.animateCamera(
                                 CameraUpdateFactory.newLatLngZoom(
@@ -459,7 +460,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                         get(mContext, Preferences.KEY_LONGITUDE).toDouble()
                     )
 
-                    Handler().postDelayed(object : Runnable {
+                    Handler(Looper.getMainLooper()).postDelayed(object : Runnable {
                         override fun run() {
                             mMap!!.animateCamera(
                                 CameraUpdateFactory.newLatLngZoom(
@@ -493,7 +494,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                 if (sessionid == "") {
                     val cancelTime = get(mContext, Preferences.CANCELATION_TIME)
 
-                    if (cancelTime != null && !cancelTime.isEmpty() && (cancelTime != "null") && (cancelTime != "") && (cancelTime != "0")) {
+                    if (!cancelTime.isEmpty() && (cancelTime != "null") && (cancelTime != "") && (cancelTime != "0")) {
                         val timeDifference =
                             getCurretDateAndTimeForRide(lastEngagementInfo!!.ride_accept_time!!)
                         val time = cancelTime.toInt()
@@ -519,13 +520,13 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
             }
         })
 
-        Handler().postDelayed(object : Runnable {
+        Handler(Looper.getMainLooper()).postDelayed(object : Runnable {
             override fun run() {
                 vvBaseLine2!!.getViewTreeObserver()
                     .addOnGlobalLayoutListener(object : ViewTreeObserver.OnGlobalLayoutListener {
                         override fun onGlobalLayout() {
                             val locationInScreen = IntArray(2) // view's position in scrren
-                            val parentLocationInScreen =
+                            val _parentLocationInScreen =
                                 IntArray(2) // parent view's position in screen
 
                             llPaymentMethod!!.getLocationOnScreen(locationInScreen)
@@ -801,9 +802,9 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
             // and days
             val difference_In_Minutes = (difference_In_Time / (1000 * 60)) % 60
 
-            val difference_In_Hours = (difference_In_Time / (1000 * 60 * 60)) % 24
+            val _difference_In_Hours = (difference_In_Time / (1000 * 60 * 60)) % 24
 
-            val difference_In_Years = (difference_In_Time / (1000L * 60 * 60 * 24 * 365))
+            val _difference_In_Years = (difference_In_Time / (1000L * 60 * 60 * 24 * 365))
 
             difference_In_Days = (difference_In_Time / (1000 * 60 * 60 * 24)) % 365
 
@@ -833,7 +834,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
     }
 
     fun setPeekHeight() {
-        Handler().postDelayed(Runnable {
+        Handler(Looper.getMainLooper()).postDelayed(Runnable {
             totalSlidinghgt = slidingLayoutAssigning!!.getMeasuredHeight()
             if (currentStatus == EngagementStatus.ACCEPTED.getOrdinal()) {
                 llPaymentLayoutHgt =
@@ -855,7 +856,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
         Log.e("markerCreate", "2")
         if (!TextUtils.isEmpty(markerUrl)) {
             Log.e("markerCreate", "3")
-            Handler().postDelayed(object : Runnable {
+            Handler(Looper.getMainLooper()).postDelayed(object : Runnable {
                 override fun run() {
                     try {
                         Glide.with(mContext)
@@ -936,7 +937,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
 
             Log.e("markerCreateSize", markersCustomers!!.size.toString() + "")
 
-            if (markersCustomers != null && markersCustomers.size > 0) {
+            if (markersCustomers.size > 0) {
                 for (i in markersCustomers.indices) {
                     if (markersCustomers[i].getTag() != null && markersCustomers[i].getTag()
                             .toString() == "driverMarker"
@@ -1265,7 +1266,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
 
             generateImageToBitmap(lastEngagementInfo!!.markerIcon)
 
-            Handler().postDelayed(object : Runnable {
+            Handler(Looper.getMainLooper()).postDelayed(object : Runnable {
                 override fun run() {
                     mapFragment!!.getMapAsync(this@ArrvingDriverActivityNew)
                 }
@@ -1444,7 +1445,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
     var runnableCancelRefresh: Runnable? = null
 
     fun initiateCancelTimer(lastEngagementInfo: LastEngagementInfo) {
-        handlerCancelRefresh = Handler()
+        handlerCancelRefresh = Handler(Looper.getMainLooper())
         runnableCancelRefresh = object : Runnable {
             override fun run() {
                 if (handlerCancelRefresh != null) {
@@ -1537,7 +1538,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
     var runnableHourly: Runnable? = null
 
     fun initiateHourlyTimer() {
-        handlerHourly = Handler()
+        handlerHourly = Handler(Looper.getMainLooper())
         runnableHourly = object : Runnable {
             override fun run() {
                 if (handlerHourly != null) {
@@ -1783,7 +1784,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                 tvCallSafety!!.setVisibility(View.GONE)
 
                 val params = HashMap<String, String>()
-                params.put(Constants.KEY_ACCESS_TOKEN, get(mContext, Preferences.ACCESS_TOKEN) ?: "")
+                params.put(Constants.KEY_ACCESS_TOKEN, get(mContext, Preferences.ACCESS_TOKEN))
                 params.put(Constants.KEY_ENGAGEMENT_ID, engagementID + "")
                 params.put("product_type", "1")
                 params.put("latitude", get(mContext, Preferences.KEY_LATITUDE) + "")
@@ -1811,12 +1812,12 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                             Log.i("EmergencyAlertResponse", "" + successResponse)
                             if (jObj.has("flag")) {
                                 val flag = jObj.getInt("flag")
-                                val msg = jObj.getString("message")
+                                val _msg = jObj.getString("message")
                                 if (ApiResponseFlags.ACTION_RIDE.getOrdinal() == flag) {
                                     tvMesageSafety!!.setVisibility(View.VISIBLE)
                                     tvMesageSafety!!.setText(mContext.getString(R.string.operation_team_call))
                                     save(mContext, Preferences.KEY_EMERGENCY, "1")
-                                    Handler().postDelayed(object : Runnable {
+                                    Handler(Looper.getMainLooper()).postDelayed(object : Runnable {
                                         override fun run() {
                                             tvMesageSafety!!.setText(mContext.getString(R.string.everything_is_ok_i_don_t_need_help))
                                             tvCallSafety!!.setVisibility(View.GONE)
@@ -1866,7 +1867,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                 tvDisableSafety!!.setVisibility(View.GONE)
 
                 val params = HashMap<String, String>()
-                params.put(Constants.KEY_ACCESS_TOKEN, get(mContext, Preferences.ACCESS_TOKEN) ?: "")
+                params.put(Constants.KEY_ACCESS_TOKEN, get(mContext, Preferences.ACCESS_TOKEN))
                 params.put(Constants.KEY_ENGAGEMENT_ID, engagementID + "")
                 params.put("product_type", "1")
                 params.put("latitude", get(mContext, Preferences.KEY_LATITUDE) + "")
@@ -1893,7 +1894,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                             Log.i("EmergencyAlertResponse", "" + successResponse)
                             if (jObj.has("flag")) {
                                 val flag = jObj.getInt("flag")
-                                val msg = jObj.getString("message")
+                                val _msg = jObj.getString("message")
                                 if (ApiResponseFlags.ACTION_RIDE.getOrdinal() == flag) {
                                     save(mContext, Preferences.KEY_EMERGENCY, "0")
                                     slidingLayoutAssigning!!.setVisibility(View.VISIBLE)
@@ -2077,7 +2078,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                                                         driverLocationMarker!!
                                                     )
                                                 }
-                                                Handler()
+                                                Handler(Looper.getMainLooper())
                                                     .postDelayed(object : Runnable {
                                                         override fun run() {
                                                             moveCarCurrentSource = updateLatLng
@@ -2181,7 +2182,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
 
                 val params = HashMap<String, String>()
                 params.put("client_id", "EEBUOvQq7RRJBxJm")
-                params.put("access_token", get(mContext, Preferences.ACCESS_TOKEN) ?: "")
+                params.put("access_token", get(mContext, Preferences.ACCESS_TOKEN))
                 params.put("operator_token", "249469694e7e17f335cf23e203dd64ba")
                 params.put("engagement_id", lastEngagementInfo!!.engagementId.toString() + "")
                 params.put("action_type", "CLIENT")
@@ -2333,7 +2334,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                         "" + jObj.getString(NotificationConstant.Companion.KEY_MESSAGE)
                     )
 
-                    Handler().postDelayed(object : Runnable {
+                    Handler(Looper.getMainLooper()).postDelayed(object : Runnable {
                         override fun run() {
                             callApiLoginAccessToken(mContext, "7")
                         }
@@ -2450,7 +2451,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                                         driverLocationMarker!!
                                     )
                                 }
-                                Handler().postDelayed(object : Runnable {
+                                Handler(Looper.getMainLooper()).postDelayed(object : Runnable {
                                     override fun run() {
                                         moveCarCurrentSource = updateLatLng
 
@@ -2643,7 +2644,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
 
                 val params = HashMap<String, String>()
                 params.put("client_id", "EEBUOvQq7RRJBxJm")
-                params.put("access_token", get(mContext, Preferences.ACCESS_TOKEN) ?: "")
+                params.put("access_token", get(mContext, Preferences.ACCESS_TOKEN))
                 params.put("operator_token", "249469694e7e17f335cf23e203dd64ba")
                 params.put("login_type", "0")
                 params.put("latitude", get(mContext, Preferences.KEY_LATITUDE) + "")
@@ -2706,7 +2707,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
 
                 val params = HashMap<String, String>()
                 params.put("client_id", "EEBUOvQq7RRJBxJm")
-                params.put("access_token", get(mContext, Preferences.ACCESS_TOKEN) ?: "")
+                params.put("access_token", get(mContext, Preferences.ACCESS_TOKEN))
                 params.put("operator_token", "249469694e7e17f335cf23e203dd64ba")
                 params.put("login_type", "0")
                 params.put("latitude", get(mContext, Preferences.KEY_LATITUDE) + "")
@@ -2772,9 +2773,8 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                         try {
                             val enteredFare = price.toDouble()
                             if (enteredFare != 0.0) {
-                                var rideFare = 0.0
+                                var rideFare = lastEngagementInfo!!.final_settled_fare?.toDouble() ?: 0.0
                                 if (lastEngagementInfo!!.final_settled_fare != null) {
-                                    rideFare = lastEngagementInfo!!.final_settled_fare!!.toDouble()
                                     if (rideFare < enteredFare) {
                                         updateOfferFareByCustomer(enteredFare.toString() + "")
                                     } else {
@@ -2807,7 +2807,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
 
                 val params = HashMap<String, String>()
                 params.put("client_id", "EEBUOvQq7RRJBxJm")
-                params.put("access_token", get(mContext, Preferences.ACCESS_TOKEN) ?: "")
+                params.put("access_token", get(mContext, Preferences.ACCESS_TOKEN))
                 params.put("operator_token", "249469694e7e17f335cf23e203dd64ba")
                 params.put("login_type", "0")
                 params.put("latitude", get(mContext, Preferences.KEY_LATITUDE) + "")
@@ -3067,7 +3067,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
 
     fun getTextBitmap(context: Context, text: String?, fontSize: Int): Bitmap {
 // ic_centre_pin_big
-        val scale = min(Xscale(), Yscale())
+        val _scale = min(Xscale(), Yscale())
         val textView = TextView(context)
         val textToWrite = if (text == null) "--" else text
         textView.setText(textToWrite)
@@ -3371,7 +3371,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
 
                 val apiInterface = ApiClient.openStreetPolylineClient
                     .create<ApiInterface>(ApiInterface::class.java)
-                val local = LocaleHelper.getLanguage(getInstance())
+                val _local = LocaleHelper.getLanguage(getInstance())
 
                 val resultCall = apiInterface.createPolyLine(
                     polySourceLongitude,
@@ -3412,7 +3412,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                             } else {
                                 val mObj = JSONObject(response.body().toString())
                                 val mArray = mObj.getJSONArray("routes")
-                                val routes = mArray.getJSONObject(0)
+                                val _routes = mArray.getJSONObject(0)
 
                                 val mLatLongListForPolyline: List<LatLng> =
                                     getLatLngListFromOSM(response.body().toString())
@@ -3451,7 +3451,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
 
                                                 for (z in mLatLongListForPolyline.indices) {
                                                     pathToDropLocationPolylineOptions!!.add(
-                                                        mLatLongListForPolyline[z]!!
+                                                        mLatLongListForPolyline[z]
                                                     )
                                                 }
 
@@ -3471,8 +3471,8 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                                                             mLatLongListForPolyline[mLatLongListForPolyline.size - 1]!!
                                                         )
 
-                                                    val bottom = (screenHeight / 100.0f).toInt() * 8
-                                                    val top = (screenHeight / 100.0f).toInt() * 25
+                                                    val _bottom = (screenHeight / 100.0f).toInt() * 8
+                                                    val _top = (screenHeight / 100.0f).toInt() * 25
                                                     val padding =
                                                         (screenHeight / 100.0f).toInt() * 15
 
@@ -3712,7 +3712,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
 
                                                         for (z in mLatLongListForPolyline.indices) {
                                                             pathToDropLocationPolylineOptions!!.add(
-                                                                mLatLongListForPolyline[z]!!
+                                                                mLatLongListForPolyline[z]
                                                             )
                                                         }
 
@@ -3988,7 +3988,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
 
                                                             for (z in mLatLongListForPolyline.indices) {
                                                                 pathToDropLocationPolylineOptions!!.add(
-                                                                    mLatLongListForPolyline[z]!!
+                                                                    mLatLongListForPolyline[z]
                                                                 )
                                                             }
 
@@ -4339,7 +4339,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
 
                 val apiInterface = ApiClient.openStreetPolylineClient
                     .create<ApiInterface>(ApiInterface::class.java)
-                val local = LocaleHelper.getLanguage(getInstance())
+                val _local = LocaleHelper.getLanguage(getInstance())
 
                 val resultCall = apiInterface.createPolyLine(
                     polySourceLongitude,
@@ -4383,7 +4383,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                             } else {
                                 val mObj = JSONObject(response.body().toString())
                                 val mArray = mObj.getJSONArray("routes")
-                                val routes = mArray.getJSONObject(0)
+                                val _routes = mArray.getJSONObject(0)
 
                                 val mLatLongListForPolyline: List<LatLng> =
                                     getLatLngListFromOSM(response.body().toString())
@@ -4422,7 +4422,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
 
                                                 for (z in mLatLongListForPolyline.indices) {
                                                     pathToDropLocationPolylineOptions!!.add(
-                                                        mLatLongListForPolyline[z]!!
+                                                        mLatLongListForPolyline[z]
                                                     )
                                                 }
 
@@ -4442,8 +4442,8 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                                                             mLatLongListForPolyline[mLatLongListForPolyline.size - 1]!!
                                                         )
 
-                                                    val bottom = (screenHeight / 100.0f).toInt() * 8
-                                                    val top = (screenHeight / 100.0f).toInt() * 25
+                                                    val _bottom = (screenHeight / 100.0f).toInt() * 8
+                                                    val _top = (screenHeight / 100.0f).toInt() * 25
                                                     val padding =
                                                         (screenHeight / 100.0f).toInt() * 15
 
@@ -4691,7 +4691,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
 
                                                         for (z in mLatLongListForPolyline.indices) {
                                                             pathToDropLocationPolylineOptions!!.add(
-                                                                mLatLongListForPolyline[z]!!
+                                                                mLatLongListForPolyline[z]
                                                             )
                                                         }
 
@@ -4960,7 +4960,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
 
                                                             for (z in mLatLongListForPolyline.indices) {
                                                                 pathToDropLocationPolylineOptions!!.add(
-                                                                    mLatLongListForPolyline[z]!!
+                                                                    mLatLongListForPolyline[z]
                                                                 )
                                                             }
 
@@ -5155,7 +5155,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
             val linePosition = 0
 
             if (modify.size > 0) {
-                val mapName = mapPolylineList[0]!!.mapName
+                val _mapName = mapPolylineList[0]!!.mapName
                 callApiOpenStreetMultiColorPolyline(
                     linePosition,
                     modify,
@@ -5320,7 +5320,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                             } else {
                                 val mObj = JSONObject(response.body().toString())
                                 val mArray = mObj.getJSONArray("routes")
-                                val routes = mArray.getJSONObject(0)
+                                val _routes = mArray.getJSONObject(0)
                                 val mLatLongListForPolyline: List<LatLng> =
                                     getLatLngListFromOSM(response.body().toString())
                                 if (mLatLongListForPolyline.size > 0) {
@@ -5379,10 +5379,10 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                                                         response: Response<JsonObject?>
                                                     ) {
                                                         try {
-                                                            val mObj = JSONObject(
+                                                            val _mObj = JSONObject(
                                                                 response.body().toString()
                                                             )
-                                                            val mArray = mObj.getJSONArray("routes")
+                                                            val _mArray = _mObj.getJSONArray("routes")
                                                             val mLatLongListForPolyline2: List<LatLng> =
                                                                 getLatLngListFromOSM(
                                                                     response.body().toString()
@@ -5560,7 +5560,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
     private fun dialogLookingDriverTimeout() {
         showTimeoutDialog(this, object : Runnable {
             override fun run() {
-                Handler().postDelayed(object : Runnable {
+                Handler(Looper.getMainLooper()).postDelayed(object : Runnable {
                     override fun run() {
                         val intent = Intent(mContext, HomeActivityNew::class.java)
                         intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
@@ -5580,7 +5580,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                 val params = HashMap<String, String>()
                 val lat = get(this, Preferences.KEY_LATITUDE)
                 val longt = get(this, Preferences.KEY_LONGITUDE)
-                params.put("access_token", get(mContext, Preferences.ACCESS_TOKEN) ?: "")
+                params.put("access_token", get(mContext, Preferences.ACCESS_TOKEN))
                 params.put("os_version", getInstance().osVersion())
                 params.put("latitude", "" + lat)
                 params.put("longitude", "" + longt)
@@ -5653,7 +5653,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                 val params = HashMap<String, String>()
                 val lat = get(this, Preferences.KEY_LATITUDE)
                 val longt = get(this, Preferences.KEY_LONGITUDE)
-                params.put("access_token", get(mContext, Preferences.ACCESS_TOKEN) ?: "")
+                params.put("access_token", get(mContext, Preferences.ACCESS_TOKEN))
                 params.put("device_name", getInstance().deviceName())
                 params.put("os_version", getInstance().osVersion())
                 params.put("country", getInstance().country())
@@ -5661,7 +5661,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                 params.put("longitude", "" + longt)
                 // params.put("client_id", Config.getAutosClientId());
                 params.put("login_type", "0")
-                params.put("device_token", get(mContext, Preferences.KEY_DEVICE_TOKEN) ?: "")
+                params.put("device_token", get(mContext, Preferences.KEY_DEVICE_TOKEN))
 
                 //   params.put("reg_wallet_type", String.valueOf(linkedWallet));
                 HomeUtil().putDefaultParams(params)
@@ -5770,7 +5770,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                                             changeScreenAsPerRideStatus()
                                         } else {
                                             save(mContext, Preferences.LAST_ENGAGEMENT_DATA, "")
-                                            Handler().postDelayed(Runnable {
+                                            Handler(Looper.getMainLooper()).postDelayed(Runnable {
                                                 if (response.body()!!.data!!.forceUpdate != null) {
                                                     if (response.body()!!.data!!.forceUpdate!!.cur_version != null) {
                                                         if (response.body()!!.data!!.forceUpdate!!.cur_version == getInstance().appVersion()) {
@@ -5829,7 +5829,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                                         finishAffinity()
                                     } else {
                                         save(mContext, Preferences.LAST_ENGAGEMENT_DATA, "")
-                                        Handler().postDelayed(Runnable {
+                                        Handler(Looper.getMainLooper()).postDelayed(Runnable {
                                             if (response.body()!!.data!!.forceUpdate != null) {
                                                 if (response.body()!!.data!!.forceUpdate!!.cur_version != null) {
                                                     if (response.body()!!.data!!.forceUpdate!!.cur_version == getInstance().appVersion()) {
@@ -5947,16 +5947,12 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
 
             //hideSmallIcon(notification);
             if (MyApplication.appMinimized) {
-                if (notificationManager != null) {
-                    notificationManager.notify(2090, notification)
-                }
+                notificationManager.notify(2090, notification)
             } else {
                 if (MyApplication.appActivity == "com.inride.client.activity.ArrvingDriverActivity") {
                 } else {
                     Log.v("SHUBHAMmessage2222", "Inn")
-                    if (notificationManager != null) {
-                        notificationManager.notify(1, notification)
-                    }
+                    notificationManager.notify(1, notification)
                 }
             }
         } catch (e: Exception) {

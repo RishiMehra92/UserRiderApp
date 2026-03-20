@@ -80,13 +80,13 @@ class VerifyEmailActivityNew : ComponentActivity() {
     // ─────────────────────────────────────────────────────────────
 
     private fun initState() {
-        val userEmail = Preferences.get(this, Preferences.USER_EMAIL) ?: ""
+        val userEmail = Preferences.get(this, Preferences.USER_EMAIL).orEmpty()
         currentMail = userEmail
 
         if (userEmail.isNotEmpty()) {
             val emailVerifyStatus = try {
-                Preferences.get(this, Preferences.EmailVerify)?.toIntOrNull() ?: 0
-            } catch (e: Exception) { 0 }
+                Preferences.get(this, Preferences.EmailVerify).orEmpty().toIntOrNull() ?: 0
+            } catch (_e: Exception) { 0 }
 
             if (emailVerifyStatus == 1) {
                 uiState = uiState.copy(
@@ -116,8 +116,8 @@ class VerifyEmailActivityNew : ComponentActivity() {
 
         if (email == currentMail) {
             val emailVerifyStatus = try {
-                Preferences.get(this, Preferences.EmailVerify)?.toIntOrNull() ?: 0
-            } catch (e: Exception) { 0 }
+                Preferences.get(this, Preferences.EmailVerify).orEmpty().toIntOrNull() ?: 0
+            } catch (_e: Exception) { 0 }
 
             if (emailVerifyStatus == 1) {
                 uiState = uiState.copy(
@@ -213,8 +213,8 @@ class VerifyEmailActivityNew : ComponentActivity() {
         uiState = uiState.copy(isLoading = true)
         Utils.hideKeyboard(this)
 
-        val accessToken = Preferences.get(this, Preferences.ACCESS_TOKEN) ?: ""
-        val locale = LocaleHelper.getLanguage(MyApplication.getInstance()) ?: ""
+        val accessToken = Preferences.get(this, Preferences.ACCESS_TOKEN).orEmpty()
+        val locale = LocaleHelper.getLanguage(MyApplication.getInstance()).orEmpty()
 
         viewModel.sendVerifyEmail(accessToken, email, locale, OPERATOR_TOKEN)
     }
@@ -283,11 +283,12 @@ class VerifyEmailActivityNew : ComponentActivity() {
 
     @Suppress("DEPRECATION")
     private fun ChangeLang() {
-        val lang = Preferences.get(this, Preferences.KEY_LANGUAGE) ?: "en"
+        val lang = Preferences.get(this, Preferences.KEY_LANGUAGE).orEmpty().ifEmpty { "en" }
         val locale = Locale(lang)
         Locale.setDefault(locale)
         val config = resources.configuration
         config.setLocale(locale)
+        @Suppress("DEPRECATION")
         resources.updateConfiguration(config, resources.displayMetrics)
     }
 }

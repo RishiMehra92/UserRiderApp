@@ -66,6 +66,7 @@ import java.util.Arrays
 import java.util.Locale
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.roundToInt
 
 class MapHelper(val activity: HomeActivityNew) {
 
@@ -294,6 +295,7 @@ class MapHelper(val activity: HomeActivityNew) {
     }
 
     fun setMarkerBounce(marker: Marker) {
+        @Suppress("DEPRECATION")
         val handler = Handler()
         val startTime = SystemClock.uptimeMillis()
         val duration: Long = 2000
@@ -440,7 +442,7 @@ class MapHelper(val activity: HomeActivityNew) {
             var minsText = context.getString(R.string.min).uppercase(Locale.getDefault())
             try {
                 minsText =
-                    if (Math.round(text.toDouble()) > 1) context.getString(R.string.mins).uppercase(
+                    if (text.toDouble().roundToInt() > 1) context.getString(R.string.mins).uppercase(
                         Locale.getDefault()
                     ) else context.getString(R.string.min).uppercase(Locale.getDefault())
             } catch (e: Exception) {
@@ -580,6 +582,7 @@ class MapHelper(val activity: HomeActivityNew) {
 
         activity.mMap!!.cameraPosition.zoom.toInt()
         val currentLocation = LatLng(activity.sourceLatitude, activity.sourceLongitude)
+        @Suppress("DEPRECATION")
         Handler().postDelayed({
             activity.mMap!!.animateCamera(
                 CameraUpdateFactory.newLatLngZoom(currentLocation, 17.0f),
@@ -624,6 +627,7 @@ class MapHelper(val activity: HomeActivityNew) {
 
         val currentLocation = LatLng(activity.destinationLatitude, activity.destinationLongitude)
         activity.mMap!!.moveCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 12f))
+        @Suppress("DEPRECATION")
         Handler().postDelayed({
             activity.mMap!!.animateCamera(
                 CameraUpdateFactory.newLatLngZoom(currentLocation, 17.0f),
@@ -675,6 +679,7 @@ class MapHelper(val activity: HomeActivityNew) {
         activity.callGetSetting()
         activity.callApiWhereToNearMe()
 
+        @Suppress("DEPRECATION")
         Handler().postDelayed({ activity.updateTabAddress() }, 500)
 
         val mapTouchFragment = activity.mapTouchFragment!!
@@ -1083,7 +1088,7 @@ class MapHelper(val activity: HomeActivityNew) {
                         }
                     }
 
-                    override fun onFailure(call: Call<JsonObject?>, t: Throwable) {
+                    override fun onFailure(_call: Call<JsonObject?>, _t: Throwable) {
                         callPolylineAterFail(linePosition, modify)
                     }
                 })
@@ -1213,7 +1218,7 @@ class MapHelper(val activity: HomeActivityNew) {
                         }
                     }
 
-                    override fun onFailure(call: Call<JsonObject?>, t: Throwable) {
+                    override fun onFailure(_call: Call<JsonObject?>, t: Throwable) {
                         t.printStackTrace()
                         Log.e("Fail_poliline", "Fail")
                         callPolylineAterFail(linePosition, modify)

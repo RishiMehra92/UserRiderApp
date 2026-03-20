@@ -14,6 +14,7 @@ import android.location.LocationManager
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
+import android.os.Looper
 import android.os.StrictMode
 import android.os.StrictMode.ThreadPolicy
 import android.text.Editable
@@ -430,9 +431,9 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             rideTime = ""
             rideDistance = ""
             appliedPromo = 0
-            if (regions != null) { for (r in regions) r?.promo_applied = 0 }
-            if (Oldregions != null) { for (r in Oldregions) r?.promo_applied = 0 }
-            if (Secondregions != null) { for (r in Secondregions) r?.promo_applied = 0 }
+            for (r in regions) r?.promo_applied = 0
+            for (r in Oldregions) r?.promo_applied = 0
+            for (r in Secondregions) r?.promo_applied = 0
             checkPromoAppliedStrip()
             binding!!.includeFindDriver.tvEnterCode.text = mContext.getString(R.string.enter_code)
             
@@ -733,7 +734,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
 
         topBarAnimation = binding!!.includeHomeInitial.topBarAnimation
         behaviorInitial =
-            BottomSheetBehavior.from<ConstraintLayout?>(binding!!.includeHomeInitial.slidingLayoutInital!!)
+            BottomSheetBehavior.from<ConstraintLayout?>(binding!!.includeHomeInitial.slidingLayoutInital)
         topBehaviour = TopSheetBehavior.from<View>(topBarAnimation!!)
 
         binding!!.includeHomeInitial.shimmerViewHome.setShimmer(
@@ -758,9 +759,9 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         setupPromoCodeSheet()
         setupPlacePickerCompose()
         // ComposeViews don't need LayoutManager — handled by LazyColumn internally
-        behaviorConfirm = BottomSheetBehavior.from<ConstraintLayout?>(binding!!.includeFindDriver.slidingLayoutConfirm!!)
+        behaviorConfirm = BottomSheetBehavior.from<ConstraintLayout?>(binding!!.includeFindDriver.slidingLayoutConfirm)
         behaviorConfirmButton =
-            BottomSheetBehavior.from<ConstraintLayout?>(binding!!.includeFindDriver.slidingLayoutBottomConfirm!!)
+            BottomSheetBehavior.from<ConstraintLayout?>(binding!!.includeFindDriver.slidingLayoutBottomConfirm)
         try {
             binding!!.getRoot().findViewById<ShimmerFrameLayout>(R.id.shimmer_view_container_car_list).setShimmer(AlphaHighlightBuilder().setDuration(2000L).build())
             binding!!.includeFindDriver.shimmerViewContainerCarList.setShimmer(
@@ -840,22 +841,16 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             binding!!.includeFindDriver.llHourlyRide.visibility = View.VISIBLE
             binding!!.includeFindDriver.llFinddriverScheduleride.visibility = View.VISIBLE
 
-            if (regions != null) {
-                for (i in regions.indices) {
-                    regions[i]!!.isHourly = false
-                }
+            for (i in regions.indices) {
+                regions[i]!!.isHourly = false
             }
 
-            if (Oldregions != null) {
-                for (i in Oldregions.indices) {
-                    Oldregions[i]!!.isHourly = false
-                }
+            for (i in Oldregions.indices) {
+                Oldregions[i]!!.isHourly = false
             }
 
-            if (Secondregions != null) {
-                for (i in Secondregions.indices) {
-                    Secondregions[i]!!.isHourly = false
-                }
+            for (i in Secondregions.indices) {
+                Secondregions[i]!!.isHourly = false
             }
 
             refreshVehicleLists()
@@ -873,22 +868,16 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                 binding!!.includeFindDriver.llHourlyBack.visibility = View.VISIBLE
                 binding!!.includeFindDriver.llHourlyRide.visibility = View.GONE
                 binding!!.includeFindDriver.llFinddriverScheduleride.visibility = View.GONE
-                if (regions != null) {
-                    for (i in regions.indices) {
-                        regions[i]!!.isHourly = true
-                    }
+                for (i in regions.indices) {
+                    regions[i]!!.isHourly = true
                 }
 
-                if (Oldregions != null) {
-                    for (i in Oldregions.indices) {
-                        Oldregions[i]!!.isHourly = true
-                    }
+                for (i in Oldregions.indices) {
+                    Oldregions[i]!!.isHourly = true
                 }
 
-                if (Secondregions != null) {
-                    for (i in Secondregions.indices) {
-                        Secondregions[i]!!.isHourly = true
-                    }
+                for (i in Secondregions.indices) {
+                    Secondregions[i]!!.isHourly = true
                 }
 
                 refreshVehicleLists()
@@ -907,8 +896,8 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         }
 
         placeAutocomplete =
-            supportFragmentManager.findFragmentById(R.id.place_autocomplete) as AutocompleteSupportFragment?
-        placeAutocomplete!!.setPlaceFields(
+            supportFragmentManager.findFragmentById(R.id.place_autocomplete) as? AutocompleteSupportFragment
+        placeAutocomplete?.setPlaceFields(
             mutableListOf<Field?>(
                 Field.ID,
                 Field.NAME,
@@ -918,8 +907,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             )
         )
 
-
-        placeAutocomplete!!.setOnPlaceSelectedListener(object : PlaceSelectionListener {
+        placeAutocomplete?.setOnPlaceSelectedListener(object : PlaceSelectionListener {
             override fun onError(status: Status) {
             }
 
@@ -971,9 +959,9 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             filterReverseGeoCodeData(false, false)
             noRegionDriverHelper.dismiss()
             appliedPromo = 0
-            if (regions != null) { for (r in regions) r?.promo_applied = 0 }
-            if (Oldregions != null) { for (r in Oldregions) r?.promo_applied = 0 }
-            if (Secondregions != null) { for (r in Secondregions) r?.promo_applied = 0 }
+            for (r in regions) r?.promo_applied = 0
+            for (r in Oldregions) r?.promo_applied = 0
+            for (r in Secondregions) r?.promo_applied = 0
             checkPromoAppliedStrip()
             binding!!.includeFindDriver.tvEnterCode.text = mContext.getString(R.string.enter_code)
             
@@ -993,9 +981,9 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             // Reset bottom sheet to collapsed so it doesn't cover the menu icon
             behaviorInitial?.state = BottomSheetBehavior.STATE_COLLAPSED
 
-            regions!!.clear()
-            Oldregions!!.clear()
-            Secondregions!!.clear()
+            regions.clear()
+            Oldregions.clear()
+            Secondregions.clear()
             if (vehiclesRegionAdapter != null) {
                 refreshVehicleLists()
             }
@@ -1013,9 +1001,9 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             rideDistance = ""
             noRegionDriverHelper.dismiss()
             appliedPromo = 0
-            if (regions != null) { for (r in regions) r?.promo_applied = 0 }
-            if (Oldregions != null) { for (r in Oldregions) r?.promo_applied = 0 }
-            if (Secondregions != null) { for (r in Secondregions) r?.promo_applied = 0 }
+            for (r in regions) r?.promo_applied = 0
+            for (r in Oldregions) r?.promo_applied = 0
+            for (r in Secondregions) r?.promo_applied = 0
             checkPromoAppliedStrip()
             binding!!.includeFindDriver.tvEnterCode.text = mContext.getString(R.string.enter_code)
             
@@ -1034,7 +1022,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
 
             openWhereToBotoomSheet()
 
-            Handler().postDelayed(object : Runnable {
+            Handler(Looper.getMainLooper()).postDelayed(object : Runnable {
                 override fun run() {
                     val start = binding!!.includeHomeInitial.editTextSearchDestInitial.selectionStart
                     val end = binding!!.includeHomeInitial.editTextSearchDestInitial.selectionEnd
@@ -1054,9 +1042,9 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             binding!!.includeHomeInitial.editTextSearchDestInitial.selectAll()
 
             //linearRecentView.setVisibility(View.VISIBLE);
-            regions!!.clear()
-            Oldregions!!.clear()
-            Secondregions!!.clear()
+            regions.clear()
+            Oldregions.clear()
+            Secondregions.clear()
             if (vehiclesRegionAdapter != null) {
                 refreshVehicleLists()
             }
@@ -1204,16 +1192,16 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         binding!!.includeMapIcon.imgCurrentLocation.setOnClickListener { //amn back
             if (mMap != null) {
                 if (binding!!.includeFindDriver.relativeFindDriver.visibility == View.VISIBLE) {
-                    var bottom = 30
+                    var _bottom = 30
                     if (promoBannerState.isVisible) {
-                        bottom = (screenHeight / 100.0f).toInt() * 48
+                        _bottom = (screenHeight / 100.0f).toInt() * 48
                     } else {
-                        bottom = (screenHeight / 100.0f).toInt() * 38
+                        _bottom = (screenHeight / 100.0f).toInt() * 38
                     }
                     val top = (screenHeight / 100.0f).toInt() * 11
                     val padding = (screenHeight / 100.0f).toInt() * 11
                     Log.e("MapPadding", "3")
-                    mMap!!.setPadding(80, top, 80, bottom)
+                    mMap!!.setPadding(80, top, 80, _bottom)
 
                     Log.e("Google-Animater", "12")
                     if (mMap != null) {
@@ -1234,14 +1222,14 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
 
         bottomSheetHelper.setupBehaviorConfirmCallbacks()
 
-        binding!!.includeHomeInitial.recyclerAutoCompleteSearch.setOnTouchListener { view: View?, motionEvent: MotionEvent? ->
+        binding!!.includeHomeInitial.recyclerAutoCompleteSearch.setOnTouchListener { _: View?, _: MotionEvent? ->
             Utils.hideKeyboard(this@HomeActivityNew)
             false
         }
 
         binding!!.includeHomeInitial.imgSetOnMapDestination.setOnClickListener { setOnMapDestinationClick() }
 
-        binding!!.includeHomeInitial.imgSetOnMapSource.setOnClickListener { view: View? -> setOnMapSourceClick() }
+        binding!!.includeHomeInitial.imgSetOnMapSource.setOnClickListener { _: View? -> setOnMapSourceClick() }
 
         binding!!.includeHomeInitial.editTextSearchDestInitial.addTextChangedListener(object : TextWatcher {
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
@@ -1401,7 +1389,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                         ) {
                             binding!!.includeHomeInitial.editTextSearchInitial.setText(getString(R.string.current_location))
                         } else {
-                            Handler().postDelayed(object : Runnable {
+                            Handler(Looper.getMainLooper()).postDelayed(object : Runnable {
                                 override fun run() {
                                     if (Preferences.get(
                                             mContext,
@@ -1464,7 +1452,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
 
         binding!!.includeHomeInitial.imgCloseDestination.setOnClickListener { binding!!.includeHomeInitial.editTextSearchDestInitial.setText("") }
 
-        binding!!.includeHomeInitial.llWhereTo.setOnClickListener(View.OnClickListener { v: View? ->
+        binding!!.includeHomeInitial.llWhereTo.setOnClickListener(View.OnClickListener { _: View? ->
             manageState = ApiResponseFlags.OPEN_WHERE_TO
             openWhereToBotoomSheet(focusDestination = true)
         })
@@ -1590,8 +1578,8 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         slidingLayout.clipToPadding = false
         
         val coordinatorLayout = binding!!.includeHomeInitial.whereToLayout
-        coordinatorLayout?.clipChildren = false
-        coordinatorLayout?.clipToPadding = false
+        coordinatorLayout.clipChildren = false
+        coordinatorLayout.clipToPadding = false
 
         if (slidingLayout is androidx.constraintlayout.widget.ConstraintLayout) {
             val lp = androidx.constraintlayout.widget.ConstraintLayout.LayoutParams(
@@ -1611,14 +1599,14 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         binding?.includeHomeInitial?.textScheduleTimeDate?.visibility = View.GONE
 
         composeHomeInitial?.setContent {
-            val version = whereToVersion  // observe version changes
+            val _version = whereToVersion  // observe version changes
             // Cache callbacks to avoid creating new instances on every recomposition
             val callbacks = remember { createWhereToCallbacks() }
             InRideTheme {
                 WhereToCard(
                     state = whereToState,
                     callbacks = callbacks,
-                    tabContent = { tabIndex, datum ->
+                    tabContent = { _: Int, datum ->
                         val items = datum.list?.filterNotNull() ?: emptyList()
                         HomeTabListContent(
                             items = items,
@@ -1745,11 +1733,11 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         }
 
         val coordinatorLayout = binding!!.includeHomeInitial.whereToLayout
-        if (coordinatorLayout is CoordinatorLayout) {
+        if (coordinatorLayout is androidx.coordinatorlayout.widget.CoordinatorLayout) {
             val peekHeightPx = behaviorInitial?.peekHeight ?: (302 * resources.displayMetrics.density).toInt()
-            val bannerLp = CoordinatorLayout.LayoutParams(
-                CoordinatorLayout.LayoutParams.MATCH_PARENT,
-                CoordinatorLayout.LayoutParams.WRAP_CONTENT
+            val bannerLp = androidx.coordinatorlayout.widget.CoordinatorLayout.LayoutParams(
+                androidx.coordinatorlayout.widget.CoordinatorLayout.LayoutParams.MATCH_PARENT,
+                androidx.coordinatorlayout.widget.CoordinatorLayout.LayoutParams.WRAP_CONTENT
             ).apply {
                 gravity = Gravity.BOTTOM
                 bottomMargin = peekHeightPx
@@ -1926,10 +1914,10 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                 // Actually read directly from whereToState to get user's TYPED unselected text
                 val srcName = whereToState.sourceText
                 val dstName = whereToState.destinationText
-                val srcLat = Preferences.get(mContext, Preferences.KEY_SOURCE_LAT) ?: "0.0"
-                val srcLng = Preferences.get(mContext, Preferences.KEY_SOURCE_LONG) ?: "0.0"
-                val dstLat = Preferences.get(mContext, Preferences.KEY_DESTINATION_LAT) ?: "0.0"
-                val dstLng = Preferences.get(mContext, Preferences.KEY_DESTINATION_LONG) ?: "0.0"
+                val srcLat = Preferences.get(mContext, Preferences.KEY_SOURCE_LAT)
+                val srcLng = Preferences.get(mContext, Preferences.KEY_SOURCE_LONG)
+                val dstLat = Preferences.get(mContext, Preferences.KEY_DESTINATION_LAT)
+                val dstLng = Preferences.get(mContext, Preferences.KEY_DESTINATION_LONG)
 
                 // Swap in Compose state (also clear search so old results don't linger)
                 whereToState = whereToState.copy(
@@ -2231,7 +2219,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         sourceType: String
     ) {
         val results = selfResults?.filterNotNull()?.map { model ->
-            val desc = model.address_name ?: ""
+            val desc = model.address_name
             val parts = desc.split(",", limit = 2)
             SearchResultItem(
                 placeId = "",
@@ -2319,8 +2307,8 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             if (view != null && view is EditText) {
                 val r = Rect()
                 view.getGlobalVisibleRect(r)
-                val rawX = ev.rawX.toInt()
-                val rawY = ev.rawY.toInt()
+                val _rawX = ev.rawX.toInt()
+                val _rawY = ev.rawY.toInt()
             }
 
             bottomSheetHelper.handleDispatchTouchEvent(ev)
@@ -2330,7 +2318,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
 
 
     private fun callHandler() {
-        Handler().postDelayed(object : Runnable {
+        Handler(Looper.getMainLooper()).postDelayed(object : Runnable {
             override fun run() {
                 showLocation(false)
                 callHandler()
@@ -2642,7 +2630,8 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         // Note: city_address cache is managed by HomePrefetchManager (raw response format).
         // Don't overwrite here since homeTabListModel is already processed (has "Current Location" items).
 
-        viewPagerAdapter = com.inride.client.presentation.adapters.ViewPager2Adapter(
+        @Suppress("DEPRECATION")
+        val adapter1 = com.inride.client.presentation.adapters.ViewPager2Adapter(
             mContext,
             supportFragmentManager,
             androidx.fragment.app.FragmentStatePagerAdapter.BEHAVIOR_RESUME_ONLY_CURRENT_FRAGMENT,
@@ -2651,6 +2640,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             "1",
             lifecycle
         )
+        viewPagerAdapter = adapter1
 
         for (i in 0..<viewPagerAdapter!!.itemCount) {
             binding!!.includeHomeInitial.tabs.addTab(
@@ -2661,7 +2651,8 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         binding!!.includeHomeInitial.tabs.tabGravity = com.google.android.material.tabs.TabLayout.GRAVITY_FILL
         binding!!.includeHomeInitial.viewPager.adapter = viewPagerAdapter
 
-        viewPagerAdapterInside = com.inride.client.presentation.adapters.ViewPager2Adapter(
+        @Suppress("DEPRECATION")
+        val adapter2 = com.inride.client.presentation.adapters.ViewPager2Adapter(
             mContext,
             supportFragmentManager,
             androidx.fragment.app.FragmentStatePagerAdapter.BEHAVIOR_RESUME_ONLY_CURRENT_FRAGMENT,
@@ -2670,6 +2661,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             "2",
             lifecycle
         )
+        viewPagerAdapterInside = adapter2
 
         for (i in 0..<viewPagerAdapterInside!!.itemCount) {
             binding!!.includeHomeInitial.tabsInside.addTab(
@@ -3224,7 +3216,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             InRideTheme {
                 ActionRow(
                     isScheduleOn = isScheduleON,
-                    scheduleDateTime = scheduleDateTime ?: "",
+                    scheduleDateTime = scheduleDateTime,
                     onHourlyRidesClick = {
                         binding!!.includeFindDriver.llHourlyRide.performClick()
                     },
@@ -3358,7 +3350,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         }
         composeVehicleListSecond?.setContent {
             InRideTheme {
-                val version = vehicleListVersion
+                val _version = vehicleListVersion
 
                 @Suppress("UNCHECKED_CAST")
                 val secondDisplayRegions = (Secondregions as? ArrayList<Region>) ?: emptyList()
@@ -3422,7 +3414,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         composePaymentSection?.setOnTouchListener { view, event ->
             val mainSheet = binding?.includeFindDriver?.slidingLayoutConfirm
             val coordinator = mainSheet?.parent as? androidx.coordinatorlayout.widget.CoordinatorLayout
-            
+
             if (coordinator != null && mainSheet != null) {
                 val forwardedEvent = android.view.MotionEvent.obtain(event)
                 val locParent = IntArray(2)
@@ -3550,7 +3542,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         placePickerState.placeAddress = ""
 
         if (manageState == ApiResponseFlags.OPEN_PLACE_SOURCE) {
-            binding!!.includeHomeInitial.whereToLayout!!.setVisibility(View.VISIBLE)
+            binding!!.includeHomeInitial.whereToLayout.setVisibility(View.VISIBLE)
             Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, selectedLatSetOnMap.toString() + "")
             Preferences.save(mContext, Preferences.KEY_SOURCE_LONG, selectedLongSetOnMap.toString() + "")
             Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, selectedPlaceSetOnMap + "")
@@ -3563,17 +3555,17 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                 Preferences.saveInt(mContext, Preferences.SELECTED_PLACE_LENGTH, selectedPlaceSetOnMap.length)
                 binding!!.includeHomeInitial.editTextSearchInitial.setText(selectedPlaceSetOnMap)
                 whereToState = whereToState.copy(
-                    sourceText = selectedPlaceSetOnMap ?: "",
+                    sourceText = selectedPlaceSetOnMap,
                     requestDestinationFocus = true
                 )
             }
         } else if (manageState == ApiResponseFlags.OPEN_PLACE_DEST) {
-            binding!!.includeHomeInitial.whereToLayout!!.setVisibility(View.VISIBLE)
+            binding!!.includeHomeInitial.whereToLayout.setVisibility(View.VISIBLE)
             Preferences.save(mContext, Preferences.KEY_DESTINATION_LAT, selectedLatSetOnMap.toString() + "")
             Preferences.save(mContext, Preferences.KEY_DESTINATION_LONG, selectedLongSetOnMap.toString() + "")
             Preferences.save(mContext, Preferences.KEY_DESTINATION_NAME, selectedPlaceSetOnMap + "")
 
-            whereToState = whereToState.copy(destinationText = selectedPlaceSetOnMap ?: "")
+            whereToState = whereToState.copy(destinationText = selectedPlaceSetOnMap)
             binding!!.includeHomeInitial.editTextSearchDestInitial.setText(selectedPlaceSetOnMap)
             destinationLatitude = selectedLatSetOnMap
             destinationLongitude = selectedLongSetOnMap
@@ -3583,7 +3575,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             binding!!.includeFindDriver.relativeFindDriver.visibility = View.VISIBLE
             binding!!.menuImgView.visibility = View.GONE
             binding!!.txtMainHeading.visibility = View.GONE
-            binding!!.includeHomeInitial.whereToLayout!!.setVisibility(View.GONE)
+            binding!!.includeHomeInitial.whereToLayout.setVisibility(View.GONE)
             MarkerHelper().clearCustomerMarkers(markersCustomers)
             if (pathToDropLocationPolyline != null) {
                 pathToDropLocationPolyline!!.remove()
@@ -3673,7 +3665,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                 pathToDropLocationPolyline!!.isVisible = true
             }
 
-            Handler().postDelayed({
+            Handler(Looper.getMainLooper()).postDelayed({
                 val sourceLat = Preferences.get(mContext, Preferences.KEY_SOURCE_LAT).toDouble()
                 val sourceLong = Preferences.get(mContext, Preferences.KEY_SOURCE_LONG).toDouble()
                 val sourceLocation = LatLng(sourceLat, sourceLong)
@@ -3699,8 +3691,8 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             binding!!.includeFindDriver.relativeFindDriver.isEnabled = true
             binding!!.menuImgView.visibility = View.GONE
             binding!!.txtMainHeading.visibility = View.GONE
-            binding!!.includeHomeInitial.whereToLayout!!.setVisibility(View.GONE)
-            if (markersCustomers != null && markersCustomers.size > 0) {
+            binding!!.includeHomeInitial.whereToLayout.setVisibility(View.GONE)
+            if (markersCustomers.size > 0) {
                 markersCustomers[0].isVisible = true
                 markersCustomers[1].isVisible = true
             }
@@ -3708,7 +3700,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                 pathToDropLocationPolyline!!.isVisible = true
             }
 
-            Handler().postDelayed({
+            Handler(Looper.getMainLooper()).postDelayed({
                 val sourceLat = Preferences.get(mContext, Preferences.KEY_SOURCE_LAT).toDouble()
                 val sourceLong = Preferences.get(mContext, Preferences.KEY_SOURCE_LONG).toDouble()
                 val sourceLocation = LatLng(sourceLat, sourceLong)

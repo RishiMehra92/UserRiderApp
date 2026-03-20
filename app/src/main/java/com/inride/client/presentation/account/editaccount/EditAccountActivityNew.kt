@@ -137,7 +137,8 @@ class EditAccountActivityNew : ComponentActivity() {
             if (mReceiver != null) {
                 unregisterReceiver(mReceiver)
             }
-        } catch (_: Exception) { }
+        } catch (_: Exception) {
+        }
     }
 
     // ─────────────────────────────────────────────────────────────
@@ -377,7 +378,7 @@ class EditAccountActivityNew : ComponentActivity() {
         )
         AlertDialog.Builder(this)
             .setTitle(getString(R.string.lbl_set_profile_photo))
-            .setItems(options) { _, which ->
+            .setItems(options) { _dialog, which ->
                 when (which) {
                     0 -> takePhoto()
                     1 -> {
@@ -513,7 +514,7 @@ class EditAccountActivityNew : ComponentActivity() {
         AlertDialog.Builder(this)
             .setTitle(getString(R.string.something_went_wrong))
             .setMessage(getString(R.string.please_check_your_internet_connection_and_try_again))
-            .setPositiveButton("Close") { dialog, _ -> dialog.dismiss() }
+            .setPositiveButton("Close") { dialog, _which -> dialog.dismiss() }
             .setCancelable(false)
             .show()
     }

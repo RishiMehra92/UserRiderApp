@@ -277,9 +277,9 @@ class HomeTabAdapter(
             }
             else -> {
                 when (context) {
-                    is HomeActivityNew -> Utils.hideKeyboard(context as HomeActivityNew)
-                    is ScheduleSearchPickupPlaceActivityNew -> Utils.hideKeyboard(context as ScheduleSearchPickupPlaceActivityNew)
-                    is EditLocationSearchPickupPlaceActivityNew -> Utils.hideKeyboard(context as EditLocationSearchPickupPlaceActivityNew)
+                    is HomeActivityNew -> Utils.hideKeyboard(context)
+                    is ScheduleSearchPickupPlaceActivityNew -> Utils.hideKeyboard(context)
+                    is EditLocationSearchPickupPlaceActivityNew -> Utils.hideKeyboard(context)
                 }
 
                 if (selectedCursor == "DESTINATION") {
@@ -360,9 +360,9 @@ class HomeTabAdapter(
                             }
                             response.code() == 401 || response.code() == 101 -> {
                                 when (context) {
-                                    is HomeActivityNew -> (context as HomeActivityNew).logoutUser()
-                                    is ScheduleSearchPickupPlaceActivityNew -> (context as ScheduleSearchPickupPlaceActivityNew).logoutUser()
-                                    is EditLocationSearchPickupPlaceActivityNew -> (context as EditLocationSearchPickupPlaceActivityNew).logoutUser()
+                                    is HomeActivityNew -> context.logoutUser()
+                                    is ScheduleSearchPickupPlaceActivityNew -> context.logoutUser()
+                                    is EditLocationSearchPickupPlaceActivityNew -> context.logoutUser()
                                 }
                             }
                         }

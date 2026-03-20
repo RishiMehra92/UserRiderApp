@@ -219,7 +219,7 @@ class SaveLocationActivityNew : ComponentActivity() {
             val apiInterface = ApiClient.client.create(ApiInterface::class.java)
             apiInterface.searchAutoCompleteOpenPremises(urlToCall)
                 .enqueue(object : Callback<JsonArray> {
-                    override fun onResponse(call: Call<JsonArray>, response: Response<JsonArray>) {
+                    override fun onResponse(_call: Call<JsonArray>, response: Response<JsonArray>) {
                         try {
                             val jsonArray = JSONArray(response.body().toString())
                             val selfServerSearchList = ArrayList<SelfServerSearchModel>()
@@ -241,7 +241,7 @@ class SaveLocationActivityNew : ComponentActivity() {
                         }
                     }
 
-                    override fun onFailure(call: Call<JsonArray>, t: Throwable) {
+                    override fun onFailure(_call: Call<JsonArray>, _t: Throwable) {
                         Toast.makeText(
                             this@SaveLocationActivityNew,
                             getString(R.string.we_are_unable_to_process_your_request),
@@ -268,7 +268,7 @@ class SaveLocationActivityNew : ComponentActivity() {
             val apiInterface = ApiClient.client.create(ApiInterface::class.java)
             apiInterface.searchAutoComplete(urlToCall)
                 .enqueue(object : Callback<JsonObject> {
-                    override fun onResponse(call: Call<JsonObject>, response: Response<JsonObject>) {
+                    override fun onResponse(_call: Call<JsonObject>, response: Response<JsonObject>) {
                         try {
                             val selfServerSearchList = ArrayList<SelfServerSearchModel>()
                             val mObj = JSONObject(response.body().toString())
@@ -291,8 +291,7 @@ class SaveLocationActivityNew : ComponentActivity() {
                         }
                     }
 
-                    override fun onFailure(call: Call<JsonObject>, t: Throwable) {
-                        t.printStackTrace()
+                    override fun onFailure(_call: Call<JsonObject>, _t: Throwable) {
                         Toast.makeText(
                             this@SaveLocationActivityNew,
                             getString(R.string.we_are_unable_to_process_your_request),
@@ -319,7 +318,7 @@ class SaveLocationActivityNew : ComponentActivity() {
             val apiInterface = ApiClient.googleMapClient.create(ApiInterface::class.java)
             apiInterface.searchAutoComplete(urlToCall)
                 .enqueue(object : Callback<JsonObject> {
-                    override fun onResponse(call: Call<JsonObject>, response: Response<JsonObject>) {
+                    override fun onResponse(_call: Call<JsonObject>, response: Response<JsonObject>) {
                         try {
                             val mObj = JSONObject(response.body().toString())
                             val placesAutocompleteResponse: PlacesAutocompleteResponse =
@@ -334,7 +333,7 @@ class SaveLocationActivityNew : ComponentActivity() {
                         }
                     }
 
-                    override fun onFailure(call: Call<JsonObject>, t: Throwable) {
+                    override fun onFailure(_call: Call<JsonObject>, _t: Throwable) {
                         callSearchAfterFail(linePosition, modify, urlToCall, sourceType)
                     }
                 })

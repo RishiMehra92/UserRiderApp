@@ -103,7 +103,7 @@ class SignupEmailActivityNew : ComponentActivity() {
 
     private fun initState() {
         // Pre-fill email from Google sign-in data (if available)
-        val googleEmail = Preferences.get(this, ChooseLoginActivityNew.PREF_GOOGLE_EMAIL) ?: ""
+        val googleEmail = Preferences.get(this, ChooseLoginActivityNew.PREF_GOOGLE_EMAIL).orEmpty()
         if (googleEmail.isNotEmpty()) {
             // Clear Google data from preferences after use (one-time pre-fill)
             Preferences.save(this, ChooseLoginActivityNew.PREF_GOOGLE_NAME, "")
@@ -255,7 +255,7 @@ class SignupEmailActivityNew : ComponentActivity() {
 
     private fun handleSignupSuccess(response: VerifyOTPResponse, gson: Gson) {
         // Handle encryption
-        val encryptionUrls = Preferences.get(this, Preferences.ENCRYPTION_URLS) ?: ""
+        val encryptionUrls = Preferences.get(this, Preferences.ENCRYPTION_URLS).orEmpty()
         if (encryptionUrls.contains("update_user_profile")) {
             val decryptedData = EncryptionUtils.decrypt(response.encryptedData ?: "")
             val mDataResponse = gson.fromJson(decryptedData, Datum::class.java)
@@ -271,7 +271,7 @@ class SignupEmailActivityNew : ComponentActivity() {
 
         // Map priority
         if (data.mapPriority != null) {
-            Preferences.save(this, Preferences.KEY_MAP_SEQUANCE, gson.toJson(ArrayList(data.mapPriority)))
+            Preferences.save(this, Preferences.KEY_MAP_SEQUANCE, gson.toJson(data.mapPriority))
         } else {
             Preferences.save(this, Preferences.KEY_MAP_SEQUANCE, "")
         }
@@ -293,14 +293,14 @@ class SignupEmailActivityNew : ComponentActivity() {
 
         // Reverse API priority
         if (data.reverseApiPriority != null) {
-            Preferences.save(this, Preferences.KEY_Reverse_SEQUANCE, gson.toJson(ArrayList(data.reverseApiPriority)))
+            Preferences.save(this, Preferences.KEY_Reverse_SEQUANCE, gson.toJson(data.reverseApiPriority))
         } else {
             Preferences.save(this, Preferences.KEY_Reverse_SEQUANCE, "")
         }
 
         // Search priority
         if (data.searchPriority != null) {
-            Preferences.save(this, Preferences.KEY_SEARCH_SEQUANCE, gson.toJson(ArrayList(data.searchPriority)))
+            Preferences.save(this, Preferences.KEY_SEARCH_SEQUANCE, gson.toJson(data.searchPriority))
         } else {
             Preferences.save(this, Preferences.KEY_SEARCH_SEQUANCE, "")
         }

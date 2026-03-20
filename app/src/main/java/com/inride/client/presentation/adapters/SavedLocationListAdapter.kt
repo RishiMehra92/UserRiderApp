@@ -196,14 +196,14 @@ class SavedLocationListAdapter(
 
             Log.i("callAddAddress-Prams", "" + requestDeleteAddress.toString())
             val gson = Gson()
-            val successResponsesa = gson.toJson(requestDeleteAddress)
+            val _successResponsesa = gson.toJson(requestDeleteAddress)
 
             val resultCall = apiInterface.deleteAddress(requestDeleteAddress)
             resultCall.enqueue(object : Callback<JsonObject> {
                 override fun onResponse(call: Call<JsonObject>, response: Response<JsonObject>) {
                     try {
-                        val gson = Gson()
-                        val successResponse = gson.toJson(response.body())
+                        val _gson = Gson()
+                        val _successResponse = _gson.toJson(response.body())
 
                         when {
                             response.code() == 200 -> {

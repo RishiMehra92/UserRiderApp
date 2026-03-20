@@ -107,9 +107,9 @@ class OTPConfirmScreenNew : ComponentActivity() {
         }
 
         // Pre-cache values
-        cachedLat = Preferences.get(this, Preferences.KEY_LATITUDE) ?: ""
-        cachedLng = Preferences.get(this, Preferences.KEY_LONGITUDE) ?: ""
-        cachedUniqueDeviceId = UniqueIMEIID.getUniqueIMEIId(this) ?: ""
+        cachedLat = Preferences.get(this, Preferences.KEY_LATITUDE).orEmpty()
+        cachedLng = Preferences.get(this, Preferences.KEY_LONGITUDE).orEmpty()
+        cachedUniqueDeviceId = UniqueIMEIID.getUniqueIMEIId(this).orEmpty()
 
         // Initialize UI state with formatted phone: (512) 346-789
         uiState = uiState.copy(
@@ -262,7 +262,7 @@ class OTPConfirmScreenNew : ComponentActivity() {
         uiState = uiState.copy(isLoading = true)
 
         val deviceToken = cachedDeviceToken.ifEmpty {
-            Preferences.get(this, Preferences.KEY_DEVICE_TOKEN) ?: ""
+            Preferences.get(this, Preferences.KEY_DEVICE_TOKEN).orEmpty()
         }
 
         viewModel.verifyOtp(email, countryCode, otp, deviceToken, cachedUniqueDeviceId, cachedLat, cachedLng)
@@ -295,8 +295,8 @@ class OTPConfirmScreenNew : ComponentActivity() {
         if (!MyApplication.getInstance().isOnline()) return
 
         uiState = uiState.copy(isLoading = true)
-        val lat = Preferences.get(this, Preferences.KEY_LATITUDE) ?: ""
-        val lng = Preferences.get(this, Preferences.KEY_LONGITUDE) ?: ""
+        val lat = Preferences.get(this, Preferences.KEY_LATITUDE).orEmpty()
+        val lng = Preferences.get(this, Preferences.KEY_LONGITUDE).orEmpty()
         viewModel.resendLoginOtp(email, countryCode, lat, lng)
         startTimerForRetry()
     }
@@ -432,7 +432,7 @@ class OTPConfirmScreenNew : ComponentActivity() {
                 editor.putString(Preferences.KEY_LANGUAGE, languageToSave)
 
                 val mapPrioritiesJson = if (data.mapPriority != null) {
-                    gson.toJson(ArrayList(data.mapPriority))
+                    gson.toJson(data.mapPriority)
                 } else ""
                 editor.putString(Preferences.KEY_MAP_SEQUANCE, mapPrioritiesJson)
 
@@ -449,12 +449,12 @@ class OTPConfirmScreenNew : ComponentActivity() {
                 editor.putString(Preferences.KEY_PROMO_SETTING, promoSettingJson)
 
                 val reverseJson = if (data.reverseApiPriority != null) {
-                    gson.toJson(ArrayList(data.reverseApiPriority))
+                    gson.toJson(data.reverseApiPriority)
                 } else ""
                 editor.putString(Preferences.KEY_Reverse_SEQUANCE, reverseJson)
 
                 val searchJson = if (data.searchPriority != null) {
-                    gson.toJson(ArrayList(data.searchPriority))
+                    gson.toJson(data.searchPriority)
                 } else ""
                 editor.putString(Preferences.KEY_SEARCH_SEQUANCE, searchJson)
 
@@ -585,10 +585,10 @@ class OTPConfirmScreenNew : ComponentActivity() {
 
  
     private fun navigateByInfo(
-        response: VerifyOTPResponse,
+        _response: VerifyOTPResponse,
         data: Datum,
         navInfo: NavigationInfo,
-        gson: Gson
+        _gson: Gson
     ) {
         // CASE 1: New user → SignupNameActivityNew
         val isNewUser = data.is_new_user
@@ -642,6 +642,7 @@ class OTPConfirmScreenNew : ComponentActivity() {
         analytics.logEvent("Customer_login", bundle)
     }
 
+    @Suppress("DEPRECATION")
     private fun navigateToHome() {
         val intent = Intent(this, HomeActivityNew::class.java)
         startActivity(intent)
@@ -671,6 +672,7 @@ class OTPConfirmScreenNew : ComponentActivity() {
         java.util.Locale.setDefault(locale)
         val config = android.content.res.Configuration()
         config.locale = locale
+        @Suppress("DEPRECATION")
         baseContext.resources.updateConfiguration(config, baseContext.resources.displayMetrics)
     }
 

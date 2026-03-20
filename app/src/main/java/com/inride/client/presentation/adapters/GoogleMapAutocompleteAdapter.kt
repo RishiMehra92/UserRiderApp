@@ -221,6 +221,7 @@ class GoogleMapAutocompleteAdapter(
                                         putExtra("address_id", (context as SaveLocationActivityNew).addressID)
                                         putExtra("address_type", (context as SaveLocationActivityNew).addressType)
                                     }
+                                    @Suppress("DEPRECATION")
                                     (context as SaveLocationActivityNew).startActivityForResult(i, 102)
                                 }
                                 "source" -> {
@@ -247,6 +248,7 @@ class GoogleMapAutocompleteAdapter(
                                     }
 
                                     HomeUtil().putDefaultParams(params)
+                                    @Suppress("UNCHECKED_CAST")
                                     Log.i("callAddAddress-Prams", "" + JSONObject(params as Map<Any?, Any?>))
                                     callAddAddress(params)
                                 }
@@ -273,6 +275,7 @@ class GoogleMapAutocompleteAdapter(
             val apiInterface = ApiClient.client.create(ApiInterface::class.java)
             val resultCall = apiInterface.addSavedLocation(params)
 
+            @Suppress("UNCHECKED_CAST")
             Log.e("SaveAddressApi", "" + JSONObject(params as Map<Any?, Any?>))
             resultCall.enqueue(object : Callback<JsonObject> {
                 override fun onResponse(call: Call<JsonObject>, response: Response<JsonObject>) {

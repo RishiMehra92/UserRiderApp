@@ -13,11 +13,13 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
+import android.os.Looper
 import android.os.PowerManager
 import android.text.TextUtils
 import android.util.Log
 import android.widget.Toast
 import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
@@ -78,7 +80,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
     }
 
     @Subscribe
-    fun onMessageEvent(deadEvent: NoSubscriberEvent?) {
+    fun onMessageEvent(_deadEvent: NoSubscriberEvent?) {
         // We're all done here
     }
 
@@ -126,7 +128,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             builder.setSmallIcon(R.mipmap.new_notification_ic)
             builder.setContentIntent(intent)
             if (Build.VERSION.SDK_INT >= 16) {
-                builder.priority = Notification.PRIORITY_HIGH
+                builder.priority = NotificationCompat.PRIORITY_HIGH
             }
             Log.i("NTS_NEW", "GCMIntentService : notificationManager :3")
             val notification = builder.build()
@@ -179,7 +181,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             builder.setSmallIcon(R.drawable.notification_small_ic)
             builder.setContentIntent(intent)
             if (Build.VERSION.SDK_INT >= 16) {
-                builder.priority = Notification.PRIORITY_HIGH
+                builder.priority = NotificationCompat.PRIORITY_HIGH
             }
             Log.i("NTS_NEW", "GCMIntentService : notificationManager :3")
             val notification = builder.build()
@@ -201,7 +203,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
         title: String,
         message: String,
         playSound: Int,
-        engagement_id: Long,
+        _engagement_id: Long,
         mEngagemId: Long
     ) {
         try {
@@ -234,7 +236,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             builder.setSmallIcon(R.mipmap.new_notification_ic)
             builder.setContentIntent(intent)
             if (Build.VERSION.SDK_INT >= 16) {
-                builder.priority = Notification.PRIORITY_DEFAULT
+                builder.priority = NotificationCompat.PRIORITY_DEFAULT
             }
             val notification = builder.build()
 
@@ -250,7 +252,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
         }
     }
 
-    private fun displayNotification(context: Context, title: String, message: String, playSound: Int, flag: Int) {
+    private fun displayNotification(context: Context, title: String, message: String, playSound: Int, _flag: Int) {
         try {
             val whenTime = System.currentTimeMillis()
             val notificationManager = getNotificationManager(this, NOTIF_CHANNEL_DEFAULT)
@@ -279,7 +281,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             builder.setSmallIcon(R.mipmap.new_notification_ic)
             builder.setContentIntent(intent)
             if (Build.VERSION.SDK_INT >= 16) {
-                builder.priority = Notification.PRIORITY_DEFAULT
+                builder.priority = NotificationCompat.PRIORITY_DEFAULT
             }
             val notification = builder.build()
 
@@ -335,7 +337,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             builder.setSmallIcon(R.mipmap.new_notification_ic)
             builder.setContentIntent(intent)
             if (Build.VERSION.SDK_INT >= 16) {
-                builder.priority = Notification.PRIORITY_DEFAULT
+                builder.priority = NotificationCompat.PRIORITY_DEFAULT
             }
             val notification = builder.build()
 
@@ -382,9 +384,9 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                     val jObj = JSONObject(messageStr)
                     val flag = jObj.getInt(KEY_FLAG)
                     val title = jObj.optString(KEY_TITLE, resources.getString(R.string.app_name))
-                    val deepindex = jObj.optInt(KEY_DEEPINDEX, -1)
+                    val _deepindex = jObj.optInt(KEY_DEEPINDEX, -1)
                     val message1 = jObj.optString(KEY_MESSAGE, "")
-                    val tabIndex = jObj.optInt(KEY_TAB_INDEX, 0)
+                    val _tabIndex = jObj.optInt(KEY_TAB_INDEX, 0)
                     val playSound = jObj.optInt(KEY_PLAY_SOUND, 1)
 
                     when (flag) {
@@ -531,8 +533,8 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                 params["device_name"] = MyApplication.getInstance().deviceName()
                 params["os_version"] = MyApplication.getInstance().osVersion()
                 params["country"] = MyApplication.getInstance().country()
-                params["latitude"] = lat ?: "0.0"
-                params["longitude"] = longt ?: "0.0"
+                params["latitude"] = lat
+                params["longitude"] = longt
                 params["login_type"] = "0"
 
                 HomeUtil().putDefaultParams(params)
@@ -562,7 +564,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                                     startActivity(i)
                                 } else {
                                     Preferences.save(mContext, Preferences.LAST_ENGAGEMENT_DATA, "")
-                                    Handler().postDelayed({
+                                    Handler(Looper.getMainLooper()).postDelayed({
                                         val intent = Intent(mContext, HomeActivityNew::class.java)
                                         intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
                                         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -582,7 +584,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                                 startActivity(intent)
                             } else {
                                 Preferences.save(mContext, Preferences.LAST_ENGAGEMENT_DATA, "")
-                                Handler().postDelayed({
+                                Handler(Looper.getMainLooper()).postDelayed({
                                     val intent = Intent(mContext, HomeActivityNew::class.java)
                                     intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
                                     intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -694,7 +696,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                     startActivity(i)
                 } else {
                     Preferences.save(mContext, Preferences.LAST_ENGAGEMENT_DATA, "")
-                    Handler().postDelayed({
+                    Handler(Looper.getMainLooper()).postDelayed({
                         val intent = Intent(mContext, HomeActivityNew::class.java)
                         intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
                         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -714,7 +716,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                 startActivity(intent)
             } else {
                 Preferences.save(mContext, Preferences.LAST_ENGAGEMENT_DATA, "")
-                Handler().postDelayed({
+                Handler(Looper.getMainLooper()).postDelayed({
                     val intent = Intent(mContext, HomeActivityNew::class.java)
                     intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
                     intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -742,7 +744,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
         }
     }
 
-    private fun notificatioSoundRideAccepte(context: Context, title: String, message: String, playSound: Int, flag: Int) {
+    private fun notificatioSoundRideAccepte(context: Context, title: String, message: String, playSound: Int, _flag: Int) {
         clearNotifications(context)
         try {
             val whenTime = System.currentTimeMillis()
@@ -773,7 +775,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             builder.setSmallIcon(R.mipmap.new_notification_ic)
             builder.setContentIntent(intent)
             if (Build.VERSION.SDK_INT >= 16) {
-                builder.priority = Notification.PRIORITY_DEFAULT
+                builder.priority = NotificationCompat.PRIORITY_DEFAULT
             }
             Log.i("NTS_NEW", "GCMIntentService : notificationManager :3")
             val notification = builder.build()
@@ -793,7 +795,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
     private fun notificationManagerCustomID(
         context: Context, title: String, message: String, notificationId: Int, deepindex: Int,
         bitmap: Bitmap?, url: String, playSound: Int, showDialog: Int, showPush: Int, tabIndex: Int, flag: Int,
-        orderId: Int = 0, productType: Int = 1, campaignId: Int = 0, postId: Int = -1, postNotificationId: Int = -1
+        _orderId: Int = 0, productType: Int = 1, _campaignId: Int = 0, postId: Int = -1, postNotificationId: Int = -1
     ) {
         try {
             if (TextUtils.isEmpty(message)) return
@@ -847,7 +849,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             builder.setSmallIcon(R.mipmap.new_notification_ic)
             builder.setContentIntent(intent)
             if (Build.VERSION.SDK_INT >= 16) {
-                builder.priority = Notification.PRIORITY_HIGH
+                builder.priority = NotificationCompat.PRIORITY_HIGH
             }
 
             if (!(showDialog == 1 && showPush == 0)) {
@@ -882,7 +884,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
 
                 mediaPlayer = RingtoneTypes.getMediaPlayerFromRingtone(context, ringType, true)
                 mediaPlayer?.isLooping = false
-                mediaPlayer?.setOnCompletionListener { mp ->
+                mediaPlayer?.setOnCompletionListener { _mp ->
                     try {
                         mediaPlayer?.stop()
                         mediaPlayer?.reset()
@@ -948,7 +950,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
 
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                     builder.setSmallIcon(NOTIFICATON_SMALL_ICON)
-                    builder.color = context.resources.getColor(R.color.dark_blue)
+                    builder.color = ContextCompat.getColor(context, R.color.dark_blue)
                 } else {
                     builder.setSmallIcon(NOTIFICATON_SMALL_ICON)
                 }
@@ -964,7 +966,9 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                     }
                 }
 
+                @Suppress("DEPRECATION")
                 val pm = context.getSystemService(Context.POWER_SERVICE) as PowerManager
+                @Suppress("DEPRECATION")
                 val wl = pm.newWakeLock(PowerManager.FULL_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP, "TAG")
                 wl.acquire(WAKELOCK_TIMEOUT)
             } catch (e: Exception) {
@@ -1004,7 +1008,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                 builder.setLargeIcon(BitmapFactory.decodeResource(context.resources, R.mipmap.ic_launcher))
                 builder.setSmallIcon(R.mipmap.new_notification_ic)
                 if (Build.VERSION.SDK_INT >= 16) {
-                    builder.priority = Notification.PRIORITY_HIGH
+                    builder.priority = NotificationCompat.PRIORITY_HIGH
                 }
                 builder.setContentIntent(intent)
                 Log.i("NTS_NEW", "GCMIntentService : notificationManager :3")

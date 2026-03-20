@@ -185,11 +185,11 @@ private fun SecondRegularVehicleItem(
                         bottomSheet.show(fragmentManager, "BottomSheet")
                     } else {
                         for (i in regions!!.indices) {
-                            regions!![i]?.isSelected = false
+                            regions[i]?.isSelected = false
                         }
                         region.isSelected = true
 
-                        (mContext as HomeActivityNew).changeConfirmButtonName(regions!![position]?.regionName)
+                        (mContext as HomeActivityNew).changeConfirmButtonName(regions[position]?.regionName)
                         (mContext as HomeActivityNew).changeTimeInMarkerRegion("8", regions, position)
                     }
                     Log.e("clicked second button", "----------")
@@ -266,7 +266,6 @@ private fun SecondRegularVehicleItem(
                         )
                     } else {
                         val eta = (region.nearestDriverEta ?: 0).toString()
-                        val timeStr = "$eta ${mContext.getString(R.string.min)} ${mContext.getString(R.string.away)}"
 
                         val currentTimeNow = Calendar.getInstance()
                         val timeToReachCustomer = region.nearestDriverEta ?: 0
@@ -367,11 +366,11 @@ private fun SecondHourlyVehicleItem(
                         bottomSheet.show(fragmentManager, "BottomSheet")
                     } else {
                         for (i in regions!!.indices) {
-                            regions!![i]?.isSelected = false
+                            regions[i]?.isSelected = false
                         }
                         region.isSelected = true
 
-                        (mContext as HomeActivityNew).changeConfirmButtonName(regions!![position]?.regionName)
+                        (mContext as HomeActivityNew).changeConfirmButtonName(regions[position]?.regionName)
                         (mContext as HomeActivityNew).changeTimeInMarkerRegion("8", regions, position)
                     }
                 } else {
@@ -586,7 +585,7 @@ class VehiclesSecondRegionAdapterHelper(
 
     fun setSelectedHour(regionObj: Region?): Int {
         if (regionObj == null) return 0
-        var cityHourlyRates: ArrayList<CityHourlyRate?>? = ArrayList<CityHourlyRate?>()
+        var cityHourlyRates: ArrayList<CityHourlyRate?>?
         val gsonList = GsonBuilder().create()
         cityHourlyRates = gsonList.fromJson<ArrayList<CityHourlyRate?>?>(
             Preferences.get(mContext, Preferences.HOURLY_LIST),
@@ -611,7 +610,7 @@ class VehiclesSecondRegionAdapterHelper(
 
     fun checkHoursTimeDistance(regionObj: Region?): String {
         if (regionObj == null) return ""
-        var cityHourlyRates: ArrayList<CityHourlyRate?>? = ArrayList<CityHourlyRate?>()
+        var cityHourlyRates: ArrayList<CityHourlyRate?>?
         val gsonList = GsonBuilder().create()
         cityHourlyRates = gsonList.fromJson<ArrayList<CityHourlyRate?>?>(
             Preferences.get(mContext, Preferences.HOURLY_LIST),
@@ -642,7 +641,7 @@ class VehiclesSecondRegionAdapterHelper(
         if (regionObj == null) return SpannableStringBuilder("")
         val ssb = SpannableStringBuilder()
 
-        var cityHourlyRates: ArrayList<CityHourlyRate?>? = ArrayList<CityHourlyRate?>()
+        var cityHourlyRates: ArrayList<CityHourlyRate?>?
         val gsonList = GsonBuilder().create()
         cityHourlyRates = gsonList.fromJson<ArrayList<CityHourlyRate?>?>(
             Preferences.get(mContext, Preferences.HOURLY_LIST),
@@ -682,7 +681,7 @@ class VehiclesSecondRegionAdapterHelper(
 
     fun checkTime(regionObj: Region?): Double {
         if (regionObj == null) return 0.0
-        var cityHourlyRates: ArrayList<CityHourlyRate?>? = ArrayList<CityHourlyRate?>()
+        var cityHourlyRates: ArrayList<CityHourlyRate?>?
         val gsonList = GsonBuilder().create()
         cityHourlyRates = gsonList.fromJson<ArrayList<CityHourlyRate?>?>(
             Preferences.get(mContext, Preferences.HOURLY_LIST),
@@ -712,7 +711,7 @@ class VehiclesSecondRegionAdapterHelper(
 
     fun getHourlyRateSize(regionObj: Region?): Int {
         if (regionObj == null) return 0
-        var cityHourlyRates: ArrayList<CityHourlyRate?>? = ArrayList<CityHourlyRate?>()
+        var cityHourlyRates: ArrayList<CityHourlyRate?>?
         val gsonList = GsonBuilder().create()
         cityHourlyRates = gsonList.fromJson<ArrayList<CityHourlyRate?>?>(
             Preferences.get(mContext, Preferences.HOURLY_LIST),

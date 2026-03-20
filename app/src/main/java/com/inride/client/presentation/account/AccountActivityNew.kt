@@ -315,7 +315,7 @@ class AccountActivityNew : ComponentActivity() {
     private fun observeProfileState() {
         viewModel.profileState.observe(this) { result ->
             when (result) {
-                is BaseResult.Loading -> {}
+                is BaseResult.Loading -> {} /* handled by isLoading state */
 
                 is BaseResult.Success -> {
                     handleProfileResponse(result.data)
@@ -392,7 +392,7 @@ class AccountActivityNew : ComponentActivity() {
         AlertDialog.Builder(this)
             .setTitle(getString(R.string.something_went_wrong))
             .setMessage(getString(R.string.please_check_your_internet_connection_and_try_again))
-            .setPositiveButton("Close") { dialog, _ -> dialog.dismiss() }
+            .setPositiveButton("Close") { dialog, _which -> dialog.dismiss() }
             .setCancelable(false)
             .show()
     }

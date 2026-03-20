@@ -529,7 +529,7 @@ object Utils {
 
         return try {
             val date = inputFormat.parse(time)
-            outputFormat.format(date!!)
+            outputFormat.format(date)
         } catch (e: ParseException) {
             e.printStackTrace()
             null
@@ -550,7 +550,7 @@ object Utils {
             if (time1 != null && time2 != null) {
                 val date1 = sdf.parse(time1)
                 val date2 = sdf.parse(time2)
-                date2!!.time - date1!!.time
+                date2.time - date1.time
             } else {
                 0
             }

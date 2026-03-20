@@ -237,15 +237,15 @@ class SplashScreenActivityNew : ComponentActivity() {
         // If we have cached BASE_URL + access_token, start login API
         // IMMEDIATELY in parallel with Remote Config. Don't wait.
         val cachedUrl = Preferences.get(this, Preferences.REMOTE_BASE_URL)
-        val accessToken = Preferences.get(this, Preferences.ACCESS_TOKEN)
+        val accessToken = Preferences.get(this, Preferences.ACCESS_TOKEN).orEmpty()
 
-        if (!cachedUrl.isNullOrEmpty() && !accessToken.isNullOrEmpty()) {
+        if (!cachedUrl.isNullOrEmpty() && accessToken.isNotEmpty()) {
             fastPathUrl = cachedUrl  // remember which URL fast path used
             Constants.BASE_URL = cachedUrl
             observeLoginState()
-            val lat = Preferences.get(this, Preferences.KEY_LATITUDE) ?: ""
-            val lng = Preferences.get(this, Preferences.KEY_LONGITUDE) ?: ""
-            val deviceToken = Preferences.get(this, Preferences.KEY_DEVICE_TOKEN) ?: ""
+            val lat = Preferences.get(this, Preferences.KEY_LATITUDE).orEmpty()
+            val lng = Preferences.get(this, Preferences.KEY_LONGITUDE).orEmpty()
+            val deviceToken = Preferences.get(this, Preferences.KEY_DEVICE_TOKEN).orEmpty()
             viewModel.loginWithAccessToken(accessToken, lat, lng, deviceToken)
         }
 
@@ -297,7 +297,7 @@ class SplashScreenActivityNew : ComponentActivity() {
         // For returning users, login was already started (fast path).
         // Remote Config timeout only matters for NEW users (no cached URL).
         val cachedUrl = Preferences.get(this, Preferences.REMOTE_BASE_URL)
-        val hasToken = !Preferences.get(this, Preferences.ACCESS_TOKEN).isNullOrEmpty()
+        val hasToken = Preferences.get(this, Preferences.ACCESS_TOKEN).orEmpty().isNotEmpty()
 
         if (!cachedUrl.isNullOrEmpty() && !hasToken) {
             // New user with cached URL but no token — proceed after timeout
@@ -405,10 +405,10 @@ class SplashScreenActivityNew : ComponentActivity() {
                 if (!isLoginSuccess && fastPathUrl != null && newUrl != null && fastPathUrl != newUrl) {
                     Log.d(TAG, "URL changed: fast=$fastPathUrl → new=$newUrl — re-triggering login")
                     Constants.BASE_URL = newUrl
-                    val accessToken = Preferences.get(this, Preferences.ACCESS_TOKEN) ?: ""
-                    val lat = Preferences.get(this, Preferences.KEY_LATITUDE) ?: ""
-                    val lng = Preferences.get(this, Preferences.KEY_LONGITUDE) ?: ""
-                    val deviceToken = Preferences.get(this, Preferences.KEY_DEVICE_TOKEN) ?: ""
+                    val accessToken = Preferences.get(this, Preferences.ACCESS_TOKEN).orEmpty()
+                    val lat = Preferences.get(this, Preferences.KEY_LATITUDE).orEmpty()
+                    val lng = Preferences.get(this, Preferences.KEY_LONGITUDE).orEmpty()
+                    val deviceToken = Preferences.get(this, Preferences.KEY_DEVICE_TOKEN).orEmpty()
                     viewModel.loginWithAccessToken(accessToken, lat, lng, deviceToken)
                 }
             } else {
@@ -533,6 +533,7 @@ class SplashScreenActivityNew : ComponentActivity() {
      * Skip location wait — use whatever was prefetched. Go straight to
      * login if token exists, or to ChooseLogin otherwise.
      */
+    @Suppress("DEPRECATION")
     private fun proceedToLoginOrChoose() {
         val accessToken = Preferences.get(this, Preferences.ACCESS_TOKEN)
         if (accessToken.isNullOrEmpty()) {
@@ -576,6 +577,7 @@ class SplashScreenActivityNew : ComponentActivity() {
             }
     }
 
+    @Suppress("DEPRECATION")
     override fun onRequestPermissionsResult(
         requestCode: Int,
         permissions: Array<out String>,
@@ -643,8 +645,8 @@ class SplashScreenActivityNew : ComponentActivity() {
                     callLoginViaViewModel()
                 }
             }
-            .addOnFailureListener { e ->
-                // Log.e(TAG, "FusedLocation failed: ${e.message}")
+            .addOnFailureListener { _e ->
+                // Log.e(TAG, "FusedLocation failed: ${_e.message}")
                 val accessToken = Preferences.get(this, Preferences.ACCESS_TOKEN)
                 if (accessToken.isNullOrEmpty()) {
                     navigateWhenReady {
@@ -831,7 +833,7 @@ class SplashScreenActivityNew : ComponentActivity() {
         Preferences.saveBatch(this, batch)
     }
 
-    private fun handleEngagementStatus(data: Datum, response: VerifyOTPResponse, gson: Gson) {
+    private fun handleEngagementStatus(data: Datum, _response: VerifyOTPResponse, gson: Gson) {
         val userStatus = data.userCurrentStatus
 
         when {
@@ -889,7 +891,7 @@ class SplashScreenActivityNew : ComponentActivity() {
         }
     }
 
-    private fun handleNonSuccessFlag(response: VerifyOTPResponse) {
+    private fun handleNonSuccessFlag(_response: VerifyOTPResponse) {
         redirectToHome("2")
     }
 
@@ -962,6 +964,7 @@ class SplashScreenActivityNew : ComponentActivity() {
     // NAVIGATION
     // ─────────────────────────────────────────────────────────────
 
+    @Suppress("DEPRECATION")
     private fun redirectToHome(from: String) {
         navigateWhenReady {
             if (from == "1") {
@@ -997,14 +1000,18 @@ class SplashScreenActivityNew : ComponentActivity() {
     // UTILITY
     // ─────────────────────────────────────────────────────────────
 
+    @Suppress("DEPRECATION")
     private fun setupStatusBar() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             window.clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS)
             window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
-            window.decorView.systemUiVisibility =
-                View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
-                        View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or
-                        View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+            @Suppress("DEPRECATION")
+            run {
+                window.decorView.systemUiVisibility =
+                    View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
+                            View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or
+                            View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+            }
             window.statusBarColor = Color.TRANSPARENT
             window.navigationBarColor = Color.WHITE
         }
@@ -1019,15 +1026,18 @@ class SplashScreenActivityNew : ComponentActivity() {
         }
     }
 
+    @Suppress("DEPRECATION")
     private fun changeLang() {
         val languageToLoad = Preferences.get(this, Preferences.KEY_LANGUAGE) ?: return
         val locale = Locale(languageToLoad)
         Locale.setDefault(locale)
         val config = Configuration()
         config.locale = locale
+        @Suppress("DEPRECATION")
         baseContext.resources.updateConfiguration(config, baseContext.resources.displayMetrics)
     }
 
+    @Suppress("DEPRECATION")
     private fun logoutUser() {
         try {
             Preferences.clearPreference(this)
@@ -1039,8 +1049,8 @@ class SplashScreenActivityNew : ComponentActivity() {
                 finish()
                 overridePendingTransition(R.anim.left_in, R.anim.left_out)
             }
-        } catch (e: Exception) {
-            e.printStackTrace()
+        } catch (_e: Exception) {
+            _e.printStackTrace()
         }
     }
 

@@ -76,7 +76,7 @@ class SignupNameActivityNew : ComponentActivity() {
 
     private fun initState() {
         // Pre-fill name from Google sign-in data (if available)
-        val googleName = Preferences.get(this, ChooseLoginActivityNew.PREF_GOOGLE_NAME) ?: ""
+        val googleName = Preferences.get(this, ChooseLoginActivityNew.PREF_GOOGLE_NAME).orEmpty()
 
         val genderOptions = listOf(
             getString(R.string.select_gender),

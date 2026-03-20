@@ -55,7 +55,7 @@ fun SupportChatAdapter(
     val mediaPlayer = remember { mutableStateOf<MediaPlayer?>(null) }
     val playingIndex = remember { mutableIntStateOf(-1) }
     val waveformProgress = remember { mutableIntStateOf(0) }
-    val dummyIntegerValue = remember { (0 until 100).map { (Math.random() * 100).toInt() as Integer } }
+    val dummyIntegerValue = remember { (0 until 100).map { (Math.random() * 100).toInt() } }
     val handler = remember { Handler(Looper.getMainLooper()) }
     val updateWaveform = remember { mutableStateOf<Runnable?>(null) }
 
@@ -172,7 +172,7 @@ private fun ReceivedTextMessage(message: SupportChatListModel) {
 private fun SentImageOrAudioMessage(
     message: SupportChatListModel,
     type: Int,
-    dummyIntegerValue: List<Integer>,
+    dummyIntegerValue: List<Int>,
     mediaPlayer: MutableState<MediaPlayer?>,
     playingIndex: MutableState<Int>,
     waveformProgress: MutableState<Int>,
@@ -237,7 +237,7 @@ private fun SentImageOrAudioMessage(
 private fun ReceivedImageOrAudioMessage(
     message: SupportChatListModel,
     type: Int,
-    dummyIntegerValue: List<Integer>,
+    dummyIntegerValue: List<Int>,
     mediaPlayer: MutableState<MediaPlayer?>,
     playingIndex: MutableState<Int>,
     waveformProgress: MutableState<Int>,
@@ -301,7 +301,7 @@ private fun ReceivedImageOrAudioMessage(
 @Composable
 private fun AudioMessageContent(
     message: SupportChatListModel,
-    dummyIntegerValue: List<Integer>,
+    dummyIntegerValue: List<Int>,
     mediaPlayer: MutableState<MediaPlayer?>,
     playingIndex: MutableState<Int>,
     waveformProgress: MutableState<Int>,
@@ -427,7 +427,7 @@ private fun playAudio(
     mediaPlayer: MutableState<MediaPlayer?>,
     handler: Handler,
     updateWaveform: MutableState<Runnable?>,
-    dummyIntegerValue: List<Integer>,
+    dummyIntegerValue: List<Int>,
     waveformProgress: MutableState<Int>
 ) {
     mediaPlayer.value?.release()
@@ -461,7 +461,7 @@ private fun updateWaveformProgress(
     mediaPlayer: MediaPlayer,
     handler: Handler,
     updateWaveform: MutableState<Runnable?>,
-    dummyIntegerValue: List<Integer>,
+    dummyIntegerValue: List<Int>,
     waveformProgress: MutableState<Int>
 ) {
     val runnable = object : Runnable {

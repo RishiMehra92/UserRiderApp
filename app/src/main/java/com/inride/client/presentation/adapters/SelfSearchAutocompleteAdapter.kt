@@ -67,7 +67,7 @@ class SelfSearchAutocompleteAdapter(
                 .fillMaxWidth()
                 .padding(8.dp)
         ) {
-            itemsIndexed(items.value) { index, item ->
+            itemsIndexed(items.value) { _index, item ->
                 item?.let {
                     SearchAutocompleteItem(
                         item = it,
@@ -196,6 +196,7 @@ class SelfSearchAutocompleteAdapter(
                     i.putExtra("fulladdress", prediction.address_name)
                     i.putExtra("address_id", (context as SaveLocationActivityNew).addressID)
                     i.putExtra("address_type", (context as SaveLocationActivityNew).addressType)
+                    @Suppress("DEPRECATION")
                     (context as SaveLocationActivityNew).startActivityForResult(i, 102)
                 }
                 "source" -> {
@@ -220,6 +221,7 @@ class SelfSearchAutocompleteAdapter(
                     params["google_place_id"] = ""
 
                     HomeUtil().putDefaultParams(params)
+                    @Suppress("UNCHECKED_CAST")
                     Log.i("callAddAddress-Prams", "" + JSONObject(params as Map<Any?, Any?>))
                     callAddAddress(params)
                 }

@@ -63,11 +63,11 @@ class ScheduleRideDetailsActivityNew : AppCompatActivity() {
         private const val TAG = "ScheduleRideDetailsNew"
 
         fun getBitmapFromVector(context: Context, @DrawableRes vectorResourceId: Int): BitmapDescriptor {
-            val vectorDrawable = ContextCompat.getDrawable(context, vectorResourceId)!!
+            val vectorDrawable = ContextCompat.getDrawable(context, vectorResourceId)
             val bitmap = Bitmap.createBitmap(50, 50, Bitmap.Config.ARGB_8888)
             val canvas = Canvas(bitmap)
-            vectorDrawable.setBounds(0, 0, canvas.width, canvas.height)
-            vectorDrawable.draw(canvas)
+            vectorDrawable?.setBounds(0, 0, canvas.width, canvas.height)
+            vectorDrawable?.draw(canvas)
             return BitmapDescriptorFactory.fromBitmap(bitmap)
         }
     }
@@ -198,11 +198,13 @@ class ScheduleRideDetailsActivityNew : AppCompatActivity() {
             setOnMarkerClickListener { true }
 
             // Add markers
+            @Suppress("MISSING_PERMISSION")
             addMarker(
                 MarkerOptions()
                     .position(source)
                     .icon(getBitmapFromVector(applicationContext, R.drawable.ic_ride_complete_source))
             )
+            @Suppress("MISSING_PERMISSION")
             addMarker(
                 MarkerOptions()
                     .position(destination)
@@ -238,7 +240,7 @@ class ScheduleRideDetailsActivityNew : AppCompatActivity() {
     private fun observeDeleteScheduleState() {
         viewModel.deleteScheduleState.observe(this) { result ->
             when (result) {
-                is BaseResult.Loading -> { /* handled by isCancelling state */ }
+                is BaseResult.Loading -> {}
                 is BaseResult.Success -> {
                     try {
                         val flag = result.data.flag
