@@ -387,8 +387,10 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
     var whereToState by mutableStateOf(WhereToUiState())
     private var whereToVersion by mutableStateOf(0)
 
-    /** Returns true when the Compose Where-To UI is active (covers XML views). */
-    fun isComposeWhereToActive(): Boolean = composeHomeInitial?.visibility == View.VISIBLE
+    /** Returns true when the Compose Where-To UI has been set up (covers XML views).
+     *  We check non-null instead of visibility so that BottomSheetHelper hides XML
+     *  views even before the first API response makes the ComposeView VISIBLE. */
+    fun isComposeWhereToActive(): Boolean = composeHomeInitial != null
 
     // ─── Compose Destination Search Bar ─────────────────────
     private var composeDestSearchBar: ComposeView? = null
@@ -1845,6 +1847,15 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             )
             slidingLayout.addView(composeHomeInitial, lp)
         }
+
+        // Hide old XML content immediately so it doesn't flash before Compose UI loads
+        binding?.includeHomeInitial?.ggg?.visibility = View.GONE
+        binding?.includeHomeInitial?.llWhereTo?.visibility = View.GONE
+        binding?.includeHomeInitial?.vvLineinitial12?.visibility = View.GONE
+        binding?.includeHomeInitial?.llWhereDestinationForBottoms?.visibility = View.GONE
+        binding?.includeHomeInitial?.llWhereSourceForBottoms?.visibility = View.GONE
+        binding?.includeHomeInitial?.imgCollepseSheet?.visibility = View.GONE
+        binding?.includeHomeInitial?.textScheduleTimeDate?.visibility = View.GONE
 
         composeHomeInitial?.setContent {
             val version = whereToVersion  // observe version changes
