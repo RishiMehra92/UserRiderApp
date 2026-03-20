@@ -4,14 +4,9 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.util.Log
-import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
-import android.widget.ImageView
-import android.widget.RelativeLayout
-import android.widget.TextView
 import android.widget.Toast
-import androidx.annotation.NonNull
+import androidx.compose.ui.platform.ComposeView
 import androidx.recyclerview.widget.RecyclerView
 import com.google.gson.JsonObject
 import com.inride.client.core.util.HomeUtil
@@ -27,6 +22,7 @@ import com.inride.client.presentation.home.HomeActivityNew
 import com.inride.client.core.common.Preferences
 import com.inride.client.core.network.retrofit.ApiClient
 import com.inride.client.core.network.retrofit.ApiInterface
+import com.inride.client.presentation.composables.GoogleSearchPlaceItem
 import org.json.JSONObject
 import retrofit2.Call
 import retrofit2.Callback
@@ -46,15 +42,7 @@ class SelfSearchEditLocationAdapter(
         }
     }
 
-    class GoggleAutoHolder(v: View) : RecyclerView.ViewHolder(v) {
-        val textViewSearchName: TextView = v.findViewById(R.id.textViewSearchName)
-        val textViewSearchAddress: TextView = v.findViewById(R.id.textViewSearchAddress)
-        val imageViewType: ImageView = v.findViewById(R.id.imageViewType)
-        val imgSaved: ImageView = v.findViewById(R.id.imgSaved)
-        val imgSaveLocation: ImageView = v.findViewById(R.id.imgSaveLocation)
-        val relative: RelativeLayout = v.findViewById(R.id.relative)
-        val llDeleteAdd: RelativeLayout = v.findViewById(R.id.llDeleteAdd)
-    }
+    class GoggleAutoHolder(val composeView: ComposeView) : RecyclerView.ViewHolder(composeView)
 
     fun setList(searchResults: ArrayList<SelfServerSearchModel>) {
         this.searchResults = searchResults
@@ -62,45 +50,54 @@ class SelfSearchEditLocationAdapter(
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): GoggleAutoHolder {
-        val v = LayoutInflater.from(parent.context).inflate(R.layout.adapter_item_google_search, parent, false)
-        return GoggleAutoHolder(v)
+        val composeView = ComposeView(parent.context).apply {
+            layoutParams = ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+        }
+        return GoggleAutoHolder(composeView)
     }
 
     override fun onBindViewHolder(holder: GoggleAutoHolder, position: Int) {
         val searchModel = searchResults[position]
         val addressName = searchModel.address_name
 
-        if (addressName.contains(",")) {
-            val splitAddress = addressName.split(",")
-            holder.textViewSearchName.text = splitAddress[0]
+        val displayName = if (addressName.contains(",")) {
+            addressName.split(",")[0]
         } else {
-            holder.textViewSearchName.text = addressName
+            addressName
         }
 
-        holder.textViewSearchAddress.text = addressName
+        val showSaveButton = sourceType != "savedLocation"
 
-        holder.llDeleteAdd.setOnClickListener {
-            val intent = Intent(context, AddPlaceActivityNew::class.java)
-            intent.putExtra("latitude", searchModel.lat)
-            intent.putExtra("longitude", searchModel.lat)
-            intent.putExtra("fulladdress", addressName)
-            intent.putExtra("googlePlaceId", "")
-            context.startActivity(intent)
+        holder.composeView.setContent {
+            GoogleSearchPlaceItem(
+                placeName = displayName,
+                placeAddress = addressName,
+                iconRes = R.drawable.search,
+                showSaveButton = showSaveButton,
+                onItemClick = {
+                    (context as? ChangeDropLocationActivityNew)?.setSourceTextFromAdapter(addressName, sourceType)
+
+                    searchResults.takeIf { it.isNotEmpty() }?.let {
+                        (context as? ChangeDropLocationActivityNew)?.estimateFire(
+                            searchModel.lat,
+                            searchModel.lon,
+                            addressName
+                        )
+                    }
+                },
+                onSaveClick = {
+                    val intent = Intent(context, AddPlaceActivityNew::class.java)
+                    intent.putExtra("latitude", searchModel.lat)
+                    intent.putExtra("longitude", searchModel.lat)
+                    intent.putExtra("fulladdress", addressName)
+                    intent.putExtra("googlePlaceId", "")
+                    context.startActivity(intent)
+                }
+            )
         }
-
-        holder.relative.setOnClickListener {
-            (context as? ChangeDropLocationActivityNew)?.setSourceTextFromAdapter(addressName, sourceType)
-
-            searchResults.takeIf { it.isNotEmpty() }?.let {
-                (context as? ChangeDropLocationActivityNew)?.estimateFire(
-                    searchModel.lat,
-                    searchModel.lon,
-                    addressName
-                )
-            }
-        }
-
-        holder.llDeleteAdd.visibility = if (sourceType == "savedLocation") View.GONE else View.VISIBLE
     }
 
     override fun getItemCount(): Int = searchResults.size

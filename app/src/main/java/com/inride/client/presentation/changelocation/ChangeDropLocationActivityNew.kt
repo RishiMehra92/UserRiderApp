@@ -6,15 +6,20 @@ import android.content.Intent
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
-import android.text.Editable
-import android.text.TextWatcher
 import android.util.Log
 import android.view.View
 import android.view.Window
 import android.view.inputmethod.InputMethodManager
-import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.viewModels
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
@@ -29,13 +34,13 @@ import com.inride.client.core.util.MyApplication
 import com.inride.client.core.base.BaseActivity
 import com.inride.client.core.common.Preferences
 import com.inride.client.core.base.BaseResult
-import com.inride.client.databinding.ActivityChangeDropLocationBinding
 import com.inride.client.data.remote.response.autocompleteResponse.PlacesAutocompleteResponse
 import com.inride.client.data.remote.response.autocompleteResponse.Prediction
 import com.inride.client.core.network.retrofit.ApiClient
 import com.inride.client.core.network.retrofit.ApiInterface
 import com.inride.client.core.network.retrofit.ApiResponseFlags
 import com.inride.client.core.util.Utils
+import com.inride.client.presentation.composables.ChangeDropLocationScreen
 import dagger.hilt.android.AndroidEntryPoint
 import org.json.JSONArray
 import org.json.JSONObject
@@ -54,7 +59,6 @@ import kotlin.jvm.java
 @AndroidEntryPoint
 class ChangeDropLocationActivityNew : BaseActivity() {
 
-    private lateinit var binding: ActivityChangeDropLocationBinding
     private val viewModel: ChangeLocationViewModel by viewModels()
 
     private var lastEngagementInfo: LastEngagementInfo? = null
@@ -62,10 +66,14 @@ class ChangeDropLocationActivityNew : BaseActivity() {
 
     private lateinit var searchAdapter: ChangeLocationSearchAdapter
 
+    // Compose state variables
+    private var destinationQuery by mutableStateOf("")
+    private var isSearching by mutableStateOf(false)
+    private var noRegionFound by mutableStateOf(false)
+    private var pickupAddress by mutableStateOf("")
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        binding = ActivityChangeDropLocationBinding.inflate(layoutInflater)
-        setContentView(binding.root)
 
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
         window.statusBarColor = Color.WHITE
@@ -73,6 +81,39 @@ class ChangeDropLocationActivityNew : BaseActivity() {
         initViews()
         setupListeners()
         observeViewModel()
+
+        // Set up ComposeView
+        val composeView = ComposeView(this).apply {
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
+            setContent {
+                ChangeDropLocationScreen(
+                    destinationQuery = destinationQuery,
+                    onDestinationChange = { newQuery ->
+                        destinationQuery = newQuery
+                        handleDestinationQueryChange(newQuery)
+                    },
+                    isSearching = isSearching,
+                    noRegionFound = noRegionFound,
+                    pickupAddress = pickupAddress,
+                    onBackClick = {
+                        Utils.hideKeyboard(this@ChangeDropLocationActivityNew)
+                        finish()
+                    },
+                    searchResultContent = {
+                        AndroidView(
+                            modifier = Modifier.fillMaxSize(),
+                            factory = { context ->
+                                androidx.recyclerview.widget.RecyclerView(context).apply {
+                                    layoutManager = LinearLayoutManager(context)
+                                    adapter = searchAdapter
+                                }
+                            }
+                        )
+                    }
+                )
+            }
+        }
+        setContentView(composeView)
     }
 
     override fun onResume() {
@@ -83,13 +124,6 @@ class ChangeDropLocationActivityNew : BaseActivity() {
     // ─────────────────── Initialization ───────────────────
 
     private fun initViews() {
-        binding.apply {
-            recyclerAutoCompleteSearch.layoutManager = LinearLayoutManager(applicationContext)
-            toolBar.tvToolbarTitle.text = getString(R.string.edit_destination)
-            relDestinationConfirm.background = getDrawable(R.drawable.bg_menu_item_color_black)
-            editTextSearchDestConfirm.requestFocus()
-        }
-
         searchAdapter = ChangeLocationSearchAdapter(
             onItemClick = { item -> onSearchItemSelected(item) },
             onSaveClick = { item ->
@@ -101,7 +135,6 @@ class ChangeDropLocationActivityNew : BaseActivity() {
                 startActivity(intent)
             }
         )
-        binding.recyclerAutoCompleteSearch.adapter = searchAdapter
 
         (getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager)
             .toggleSoftInput(InputMethodManager.SHOW_FORCED, InputMethodManager.HIDE_IMPLICIT_ONLY)
@@ -112,49 +145,22 @@ class ChangeDropLocationActivityNew : BaseActivity() {
         if (data.isNotEmpty()) {
             lastEngagementInfo = GsonBuilder().create()
                 .fromJson(data, LastEngagementInfo::class.java)
-            binding.editTextSearchConfirm.text = lastEngagementInfo?.pickupLocationAddress ?: ""
+            pickupAddress = lastEngagementInfo?.pickupLocationAddress ?: ""
+        }
+    }
+
+    private fun handleDestinationQueryChange(query: String) {
+        if (query.length > 3) {
+            if (query.length % 2 == 0) {
+                filterSearchAutocompleteApi(query, "destination")
+            }
         }
     }
 
     // ─────────────────── Listeners ───────────────────
 
     private fun setupListeners() {
-        binding.apply {
-            toolBar.rrBackView.setOnClickListener {
-           Utils.hideKeyboard(this@ChangeDropLocationActivityNew)
-                finish()
-            }
-
-            editTextSearchConfirm.setOnClickListener {
-                if (llNoRegionFound.visibility != View.VISIBLE) {
-                    llNoRegionFound.visibility = View.VISIBLE
-                    llNoRegionFound.postDelayed({ llNoRegionFound.visibility = View.GONE }, 3000)
-                }
-            }
-
-            editTextSearchDestConfirm.addTextChangedListener(object : TextWatcher {
-                override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
-                override fun afterTextChanged(s: Editable?) {
-                    recyclerAutoCompleteSearch.visibility = View.VISIBLE
-                    val text = s?.toString() ?: ""
-                    if (text.length > 3) {
-                        llConfirmSearchView.visibility = View.VISIBLE
-                        if (text.length % 2 == 0) {
-                            filterSearchAutocompleteApi(text, "destination")
-                        }
-                    } else {
-                        llConfirmSearchView.visibility = View.GONE
-                    }
-                }
-            })
-
-            imgSetOnMapDestinationConfirm.setOnClickListener {
-                val intent = Intent(this@ChangeDropLocationActivityNew, PickupDropAddSelectActivityNew::class.java)
-                    .apply { putExtra("isPickUp", false) }
-                startActivityForResult(intent, 106)
-            }
-        }
+        // Listeners handled through Compose callbacks in onCreate
     }
 
     // ─────────────────── ViewModel Observers ───────────────────
@@ -162,13 +168,13 @@ class ChangeDropLocationActivityNew : BaseActivity() {
     private fun observeViewModel() {
         viewModel.updateLocationState.observe(this) { result ->
             when (result) {
-                is BaseResult.Loading -> binding.pdLoading.visibility = View.VISIBLE
+                is BaseResult.Loading -> isSearching = true
                 is BaseResult.Success -> {
-                    binding.pdLoading.visibility = View.GONE
+                    isSearching = false
                     handleUpdateLocationResponse(result.data)
                 }
                 is BaseResult.Error -> {
-                    binding.pdLoading.visibility = View.GONE
+                    isSearching = false
                     somethingWentWrongDialog()
                 }
             }
@@ -259,7 +265,7 @@ class ChangeDropLocationActivityNew : BaseActivity() {
             val newLocation = data.getStringExtra("loc") ?: ""
             val dropLat = data.getStringExtra("drop_lat") ?: "0.0"
             val dropLong = data.getStringExtra("drop_long") ?: "0.0"
-            binding.editTextSearchDestConfirm.setText(newLocation)
+            destinationQuery = newLocation
             updateLocAPI(dropLat, dropLong, newLocation, false, "")
         }
     }
@@ -268,7 +274,7 @@ class ChangeDropLocationActivityNew : BaseActivity() {
 
     private fun onSearchItemSelected(item: ChangeLocationSearchAdapter.SearchResultItem) {
         val shortName = item.fullAddress.split(",").firstOrNull() ?: item.fullAddress
-        binding.editTextSearchDestConfirm.setText(shortName)
+        destinationQuery = shortName
         Utils.hideKeyboard(this)
 
         if (item.placeId.isNotEmpty()) {
@@ -531,9 +537,9 @@ class ChangeDropLocationActivityNew : BaseActivity() {
     fun setSourceTextFromAdapter(address: String, sourceType: String) {
         // Legacy adapter callback - update the source/destination location text
         if (sourceType == "source") {
-            binding.editTextSearchConfirm.setText(address)
+            pickupAddress = address
         } else {
-            binding.editTextSearchDestConfirm.setText(address)
+            destinationQuery = address
         }
     }
 

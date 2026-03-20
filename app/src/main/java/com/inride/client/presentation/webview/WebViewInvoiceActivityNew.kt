@@ -13,18 +13,28 @@ import android.os.Bundle
 import android.print.PrintAttributes
 import android.print.pdf.PrintedPdfDocument
 import android.util.Log
-import android.view.View
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import android.widget.ProgressBar
-import android.widget.RelativeLayout
-import android.widget.TextView
 import android.widget.Toast
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color as ComposeColor
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.FileProvider
 import com.inride.client.R
 import com.inride.client.core.util.Utils
 import com.inride.client.core.base.BaseActivity
-import com.inride.client.databinding.ActivityPdfWebviewBinding
+import com.inride.client.presentation.composables.WebViewScreen
 import dagger.hilt.android.AndroidEntryPoint
 import java.io.File
 import java.io.FileOutputStream
@@ -40,15 +50,8 @@ import java.io.FileOutputStream
 @AndroidEntryPoint
 class WebViewInvoiceActivityNew : BaseActivity() {
 
-    private lateinit var binding: ActivityPdfWebviewBinding
-
-    /** Topbar views accessed via findViewById (include without android:id) */
-    private lateinit var tvToolbarTitle: TextView
-    private lateinit var rrBackView: RelativeLayout
-    private lateinit var imgEdits: TextView
-    private lateinit var pdLoadingDownload: ProgressBar
-
     private var invoiceURL: String = ""
+    private var webViewRef: WebView? = null
 
     companion object {
         private const val TAG = "WebViewInvoiceNew"
@@ -57,54 +60,74 @@ class WebViewInvoiceActivityNew : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        binding = ActivityPdfWebviewBinding.inflate(layoutInflater)
-        setContentView(binding.root)
 
         invoiceURL = intent.getStringExtra("invoiceURL").orEmpty()
-        initViews()
-    }
 
-    private fun initViews() {
-        // Topbar views (from <include layout="@layout/topbar"> without android:id)
-        pdLoadingDownload = findViewById(R.id.pdLoadingDownload)
-        imgEdits = findViewById(R.id.imgEdit)
-        rrBackView = findViewById(R.id.rr_backView)
-        tvToolbarTitle = findViewById(R.id.tvToolbarTitle)
+        var showLoading by mutableStateOf(true)
+        var isDownloadButtonVisible by mutableStateOf(false)
+        var isDownloadInProgress by mutableStateOf(false)
 
-        imgEdits.visibility = View.GONE
-        imgEdits.text = getString(R.string.downloads)
-        tvToolbarTitle.text = getString(R.string.view_invoice)
+        val composeView = ComposeView(this).apply {
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
+            setContent {
+                WebViewScreen(
+                    title = getString(R.string.view_invoice),
+                    onBackClick = { onBackPressedDispatcher.onBackPressed() },
+                    showLoading = showLoading,
+                    webViewContent = {
+                        AndroidView(
+                            factory = { ctx ->
+                                WebView(ctx).apply {
+                                    settings.javaScriptEnabled = true
+                                    setBackgroundColor(Color.WHITE)
+                                    evaluateJavascript(
+                                        "document.body.style.margin='0'; document.body.style.padding='0';",
+                                        null
+                                    )
 
-        imgEdits.setOnClickListener { requestPermission() }
-
-        rrBackView.setOnClickListener { onBackPressedDispatcher.onBackPressed() }
-
-        // WebView setup
-        binding.webpdfView.settings.javaScriptEnabled = true
-        binding.webpdfView.setBackgroundColor(Color.WHITE)
-        binding.webpdfView.evaluateJavascript(
-            "document.body.style.margin='0'; document.body.style.padding='0';",
-            null
-        )
-
-        if (invoiceURL.isNotEmpty()) {
-            binding.webpdfView.webViewClient = object : WebViewClient() {
-                override fun onPageFinished(view: WebView?, url: String?) {
-                    super.onPageFinished(view, url)
-                    binding.pdLoading.visibility = View.GONE
-                    imgEdits.visibility = View.VISIBLE
-                }
+                                    if (invoiceURL.isNotEmpty()) {
+                                        webViewClient = object : WebViewClient() {
+                                            override fun onPageFinished(view: WebView?, url: String?) {
+                                                super.onPageFinished(view, url)
+                                                showLoading = false
+                                                isDownloadButtonVisible = true
+                                            }
+                                        }
+                                        loadUrl(invoiceURL)
+                                    }
+                                    webViewRef = this
+                                }
+                            },
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    },
+                    trailingContent = {
+                        if (isDownloadButtonVisible) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_down_new),
+                                contentDescription = "Download",
+                                modifier = Modifier
+                                    .size(24.dp)
+                                    .clickable {
+                                        requestPermission(isDownloadInProgress) { inProgress ->
+                                            isDownloadInProgress = inProgress
+                                        }
+                                    },
+                                tint = ComposeColor.Unspecified
+                            )
+                        }
+                    }
+                )
             }
-            binding.webpdfView.loadUrl(invoiceURL)
         }
+        setContentView(composeView)
     }
 
     // ─────────────────── PDF Export ───────────────────
 
-    private fun saveWebViewAsPdf(webView: WebView, filePath: String) {
+    private fun saveWebViewAsPdf(webView: WebView, filePath: String, onProgressChange: (Boolean) -> Unit) {
         webView.setBackgroundColor(Color.WHITE)
-        pdLoadingDownload.visibility = View.VISIBLE
-        imgEdits.visibility = View.GONE
+        onProgressChange(true)
 
         webView.postDelayed({
             try {
@@ -113,6 +136,7 @@ class WebViewInvoiceActivityNew : BaseActivity() {
 
                 if (contentHeight == 0 || contentWidth == 0) {
                     Log.e(TAG, "WebView has no content yet")
+                    onProgressChange(false)
                     return@postDelayed
                 }
 
@@ -161,19 +185,17 @@ class WebViewInvoiceActivityNew : BaseActivity() {
                     "$packageName.provider",
                     file
                 )
-                sharePDF(uri)
+                sharePDF(uri, onProgressChange)
 
             } catch (e: Exception) {
                 Log.e(TAG, "Error saving PDF", e)
-                pdLoadingDownload.visibility = View.GONE
-                imgEdits.visibility = View.VISIBLE
+                onProgressChange(false)
             }
         }, 1000)
     }
 
-    private fun sharePDF(fileUri: Uri) {
-        pdLoadingDownload.visibility = View.GONE
-        imgEdits.visibility = View.VISIBLE
+    private fun sharePDF(fileUri: Uri, onProgressChange: (Boolean) -> Unit) {
+        onProgressChange(false)
 
         val shareIntent = Intent(Intent.ACTION_SEND).apply {
             type = "application/pdf"
@@ -190,22 +212,30 @@ class WebViewInvoiceActivityNew : BaseActivity() {
 
     // ─────────────────── Permissions ───────────────────
 
-    private fun requestPermission() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            val filePath = "${getExternalFilesDir(null)?.absolutePath}/InRideReceipt.pdf"
-            saveWebViewAsPdf(binding.webpdfView, filePath)
-        } else {
-            val permissionsArray = arrayOf(
-                Manifest.permission.WRITE_EXTERNAL_STORAGE,
-                Manifest.permission.READ_EXTERNAL_STORAGE
-            )
-
-            if (Utils.hasPermissions(this, *permissionsArray)) {
+    private fun requestPermission(onProgressChange: (Boolean) -> Unit) {
+        webViewRef?.let { webView ->
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 val filePath = "${getExternalFilesDir(null)?.absolutePath}/InRideReceipt.pdf"
-                saveWebViewAsPdf(binding.webpdfView, filePath)
+                saveWebViewAsPdf(webView, filePath, onProgressChange)
             } else {
-                requestPermissions(permissionsArray, PERMISSION_REQUEST_CODE)
+                val permissionsArray = arrayOf(
+                    Manifest.permission.WRITE_EXTERNAL_STORAGE,
+                    Manifest.permission.READ_EXTERNAL_STORAGE
+                )
+
+                if (Utils.hasPermissions(this, *permissionsArray)) {
+                    val filePath = "${getExternalFilesDir(null)?.absolutePath}/InRideReceipt.pdf"
+                    saveWebViewAsPdf(webView, filePath, onProgressChange)
+                } else {
+                    requestPermissions(permissionsArray, PERMISSION_REQUEST_CODE)
+                }
             }
+        }
+    }
+
+    private fun requestPermission(isInProgress: Boolean, onProgressChange: (Boolean) -> Unit) {
+        if (!isInProgress) {
+            requestPermission(onProgressChange)
         }
     }
 
@@ -217,8 +247,10 @@ class WebViewInvoiceActivityNew : BaseActivity() {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == PERMISSION_REQUEST_CODE) {
             if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                val filePath = "${getExternalFilesDir(null)?.absolutePath}/InRideReceipt.pdf"
-                saveWebViewAsPdf(binding.webpdfView, filePath)
+                webViewRef?.let { webView ->
+                    val filePath = "${getExternalFilesDir(null)?.absolutePath}/InRideReceipt.pdf"
+                    saveWebViewAsPdf(webView, filePath) { }
+                }
             } else {
                 Log.d(TAG, "Storage permission denied")
             }

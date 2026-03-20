@@ -2,22 +2,19 @@ package com.inride.client.presentation.schedule
 
 import android.content.Context
 import android.content.Intent
-import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
-import android.widget.ImageView
-import android.widget.RelativeLayout
-import android.widget.TextView
+import androidx.compose.ui.platform.ComposeView
 import androidx.recyclerview.widget.RecyclerView
 import com.inride.client.R
- import com.inride.client.presentation.addplace.AddPlaceActivityNew
+import com.inride.client.presentation.addplace.AddPlaceActivityNew
 import com.inride.client.data.remote.response.autocompleteResponse.Prediction
+import com.inride.client.presentation.composables.SavedPlaceItem
 
 /**
  * NEW Kotlin version of GoogleMapScheduleAutocompleteAdapter.
  * Old GoogleMapScheduleAutocompleteAdapter.java is NOT modified or deleted.
  *
- * Uses lambda callbacks instead of casting to specific activity.
+ * Uses ComposeView with SavedPlaceItem composable and lambda callbacks.
  */
 class GoogleMapScheduleAutocompleteAdapterNew(
     private val context: Context,
@@ -32,9 +29,13 @@ class GoogleMapScheduleAutocompleteAdapterNew(
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
-        val v = LayoutInflater.from(parent.context)
-            .inflate(R.layout.adapter_item_saved_place, parent, false)
-        return ViewHolder(v)
+        val composeView = ComposeView(parent.context).apply {
+            layoutParams = ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+        }
+        return ViewHolder(composeView)
     }
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
@@ -47,34 +48,29 @@ class GoogleMapScheduleAutocompleteAdapterNew(
         } else {
             description
         }
-        holder.textViewSearchName.text = displayName
-        holder.textViewSearchAddress.text = description
 
-        // Save location button
-        holder.llDeleteAdd.setOnClickListener {
-            val intent = Intent(context, AddPlaceActivityNew::class.java).apply {
-                putExtra("latitude", prediction.lat)
-                putExtra("longitude", prediction.lng)
-                putExtra("fulladdress", description)
-            }
-            context.startActivity(intent)
-        }
-
-        // Item click — delegate to callback
-        holder.relative.setOnClickListener {
-            onItemSelected(prediction, displayName, sourceType)
+        holder.composeView.setContent {
+            SavedPlaceItem(
+                placeName = displayName,
+                placeAddress = description,
+                iconRes = R.drawable.ic_my_location,
+                showDeleteButton = true,
+                onItemClick = {
+                    onItemSelected(prediction, displayName, sourceType)
+                },
+                onDeleteClick = {
+                    val intent = Intent(context, AddPlaceActivityNew::class.java).apply {
+                        putExtra("latitude", prediction.lat)
+                        putExtra("longitude", prediction.lng)
+                        putExtra("fulladdress", description)
+                    }
+                    context.startActivity(intent)
+                }
+            )
         }
     }
 
     override fun getItemCount(): Int = searchResults.size
 
-    class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        val textViewSearchName: TextView = itemView.findViewById(R.id.textViewSearchName)
-        val textViewSearchAddress: TextView = itemView.findViewById(R.id.textViewSearchAddress)
-        val imageViewType: ImageView = itemView.findViewById(R.id.imageViewType)
-        val imgSaved: ImageView = itemView.findViewById(R.id.imgSaved)
-        val imgSaveLocation: ImageView = itemView.findViewById(R.id.imgSaveLocation)
-        val relative: RelativeLayout = itemView.findViewById(R.id.relative)
-        val llDeleteAdd: RelativeLayout = itemView.findViewById(R.id.llDeleteAdd)
-    }
+    class ViewHolder(val composeView: ComposeView) : RecyclerView.ViewHolder(composeView)
 }

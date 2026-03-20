@@ -28,6 +28,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.widget.ProgressBar
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
 import com.squareup.picasso.Picasso
@@ -963,6 +966,652 @@ fun RideTransactionsScreen(
                     .background(Color.White)
                     .padding(5.dp)
             )
+        }
+    }
+}
+
+// ─── WebView Screen (shared for Terms, WebView, PDF activities) ──
+
+@Composable
+fun WebViewScreen(
+    title: String,
+    onBackClick: () -> Unit,
+    showLoading: Boolean,
+    webViewContent: @Composable () -> Unit,
+    trailingContent: (@Composable () -> Unit)? = null
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color.White)
+    ) {
+        // Toolbar row
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(50.dp)
+                .padding(horizontal = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.back_image_new_new),
+                contentDescription = "Back",
+                modifier = Modifier
+                    .size(35.dp)
+                    .clickable { onBackClick() },
+                tint = Color.Unspecified
+            )
+            Spacer(modifier = Modifier.width(12.dp))
+            Text(
+                text = title,
+                fontSize = 18.sp,
+                fontFamily = poppinsBold,
+                color = Color.Black,
+                modifier = Modifier.weight(1f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            trailingContent?.invoke()
+        }
+        Divider(color = Color.LightGray, thickness = 0.5.dp)
+
+        Box(modifier = Modifier.fillMaxSize()) {
+            webViewContent()
+            if (showLoading) {
+                CircularProgressIndicator(
+                    color = InRideColors.DarkBlue,
+                    modifier = Modifier.align(Alignment.Center)
+                )
+            }
+        }
+    }
+}
+
+// ─── Ride Cancel Issue Screen ────────────────────────────────────
+
+@Composable
+fun RideCancelIssueScreen(
+    onBackClick: () -> Unit,
+    listContent: @Composable () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color.White)
+    ) {
+        TopBarComposable(
+            title = stringResource(R.string.support),
+            onBackClick = onBackClick
+        )
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 10.dp, vertical = 5.dp),
+            colors = CardDefaults.cardColors(containerColor = Color.White),
+            elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
+            shape = RoundedCornerShape(3.dp)
+        ) {
+            listContent()
+        }
+    }
+}
+
+// ─── Change Drop Location Screen ─────────────────────────────────
+
+@Composable
+fun ChangeDropLocationScreen(
+    pickupAddress: String,
+    destinationQuery: String,
+    onDestinationChange: (String) -> Unit,
+    isSearching: Boolean,
+    noRegionFound: Boolean,
+    onBackClick: () -> Unit,
+    searchResultContent: @Composable () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color.White)
+    ) {
+        TopBarComposable(
+            title = stringResource(R.string.change_drop_location),
+            onBackClick = onBackClick
+        )
+
+        // Pickup location display (read-only)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 15.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(10.dp)
+                    .clip(CircleShape)
+                    .background(Color(0xFF32BB78))
+            )
+            Spacer(modifier = Modifier.width(12.dp))
+            Text(
+                text = pickupAddress,
+                fontSize = 14.sp,
+                fontFamily = poppinsRegular,
+                color = Color.Gray,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
+            )
+        }
+
+        Divider(color = Color.LightGray)
+
+        // Destination search field
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 15.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.destination_circle_ic),
+                contentDescription = null,
+                modifier = Modifier.size(10.dp),
+                tint = Color.Unspecified
+            )
+            Spacer(modifier = Modifier.width(12.dp))
+            BasicTextField(
+                value = destinationQuery,
+                onValueChange = onDestinationChange,
+                modifier = Modifier.weight(1f),
+                singleLine = true,
+                textStyle = androidx.compose.ui.text.TextStyle(
+                    fontSize = 14.sp,
+                    fontFamily = poppinsRegular,
+                    color = Color.Black
+                ),
+                decorationBox = { innerTextField ->
+                    if (destinationQuery.isEmpty()) {
+                        Text(
+                            text = stringResource(R.string.text_where_to_go),
+                            fontSize = 14.sp,
+                            fontFamily = poppinsRegular,
+                            color = Color.Gray
+                        )
+                    }
+                    innerTextField()
+                }
+            )
+        }
+
+        Divider(color = Color.LightGray)
+
+        if (noRegionFound) {
+            Text(
+                text = stringResource(R.string.no_results_found),
+                fontSize = 14.sp,
+                fontFamily = poppinsRegular,
+                color = Color.Red,
+                modifier = Modifier.padding(16.dp)
+            )
+        }
+
+        Box(modifier = Modifier.fillMaxSize()) {
+            searchResultContent()
+            if (isSearching) {
+                CircularProgressIndicator(
+                    color = InRideColors.DarkBlue,
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .padding(top = 10.dp)
+                )
+            }
+        }
+    }
+}
+
+// ─── Country Picker Screen (for dialog/bottom sheet) ─────────────
+
+@Composable
+fun CountryPickerScreen(
+    searchQuery: String,
+    onSearchChange: (String) -> Unit,
+    showNoData: Boolean,
+    onBackClick: (() -> Unit)? = null,
+    listContent: @Composable () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(Color.White)
+    ) {
+        if (onBackClick != null) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 10.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.back_image_new_new),
+                    contentDescription = "Back",
+                    modifier = Modifier
+                        .size(30.dp)
+                        .clickable { onBackClick() },
+                    tint = Color.Unspecified
+                )
+                Spacer(modifier = Modifier.width(12.dp))
+                Text(
+                    text = stringResource(R.string.select_forur_a_country),
+                    fontSize = 18.sp,
+                    fontFamily = poppinsBold,
+                    color = Color.Black
+                )
+            }
+        }
+
+        // Search field
+        OutlinedTextField(
+            value = searchQuery,
+            onValueChange = onSearchChange,
+            placeholder = {
+                Text(
+                    stringResource(R.string.search_for_a_country),
+                    fontFamily = poppinsRegular,
+                    color = Color.Gray
+                )
+            },
+            leadingIcon = {
+                Icon(
+                    painter = painterResource(R.drawable.search),
+                    contentDescription = null,
+                    modifier = Modifier.size(24.dp)
+                )
+            },
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 6.dp),
+            singleLine = true
+        )
+
+        if (showNoData) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(40.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ridehistory_ic),
+                    contentDescription = null,
+                    tint = Color.Unspecified,
+                    modifier = Modifier.size(80.dp)
+                )
+                Spacer(modifier = Modifier.height(10.dp))
+                Text(
+                    text = "No result found",
+                    fontSize = 14.sp,
+                    fontFamily = poppinsMedium,
+                    color = Color.Gray
+                )
+            }
+        } else {
+            listContent()
+        }
+    }
+}
+
+// ─── Navigation Drawer Header ────────────────────────────────────
+
+@Composable
+fun NavigationHeaderContent(
+    userName: String,
+    ratingText: String,
+    profileImageUrl: String?,
+    onEditProfileClick: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(Color.White)
+            .padding(horizontal = 16.dp, vertical = 12.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            PicassoImage(
+                imageUrl = profileImageUrl,
+                placeholderRes = R.drawable.placeholder,
+                modifier = Modifier
+                    .size(45.dp)
+                    .clip(CircleShape)
+            )
+            Spacer(modifier = Modifier.width(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = userName,
+                    fontSize = 16.sp,
+                    fontFamily = poppinsMedium,
+                    color = InRideColors.DarkBlue,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = stringResource(R.string.edit_profile),
+                    fontSize = 12.sp,
+                    fontFamily = poppinsRegular,
+                    color = Color.Gray,
+                    modifier = Modifier.clickable { onEditProfileClick() }
+                )
+            }
+            // Rating
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    painter = painterResource(R.drawable.star_ic),
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp),
+                    tint = Color.Unspecified
+                )
+                Spacer(modifier = Modifier.width(4.dp))
+                Text(
+                    text = ratingText,
+                    fontSize = 14.sp,
+                    fontFamily = poppinsMedium,
+                    color = InRideColors.DarkBlue
+                )
+            }
+        }
+        Spacer(modifier = Modifier.height(10.dp))
+        Divider(color = Color(0xFFE0E0E0))
+    }
+}
+
+// ─── Offer Fare View ─────────────────────────────────────────────
+
+@Composable
+fun OfferFareViewContent(
+    currencySymbol: String,
+    fareAmount: String,
+    onFareChange: (String) -> Unit,
+    recommendedText: String,
+    offerReasonText: String,
+    isLoading: Boolean,
+    onRequestNow: () -> Unit,
+    onBackClick: () -> Unit,
+    onCollapseClick: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(Color.White, RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp))
+            .padding(16.dp)
+    ) {
+        // Collapse handle
+        Box(
+            modifier = Modifier
+                .align(Alignment.CenterHorizontally)
+                .width(40.dp)
+                .height(4.dp)
+                .clip(RoundedCornerShape(2.dp))
+                .background(Color.LightGray)
+                .clickable { onCollapseClick() }
+        )
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Text(
+            text = stringResource(R.string.offer_your_fare),
+            fontSize = 18.sp,
+            fontFamily = poppinsBold,
+            color = InRideColors.DarkBlue
+        )
+        Spacer(modifier = Modifier.height(12.dp))
+
+        // Fare input row
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = currencySymbol,
+                fontSize = 22.sp,
+                fontFamily = poppinsBold,
+                color = InRideColors.DarkBlue
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            BasicTextField(
+                value = fareAmount,
+                onValueChange = onFareChange,
+                modifier = Modifier.weight(1f),
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                textStyle = androidx.compose.ui.text.TextStyle(
+                    fontSize = 22.sp,
+                    fontFamily = poppinsBold,
+                    color = InRideColors.DarkBlue
+                )
+            )
+        }
+        Divider(
+            modifier = Modifier.padding(vertical = 8.dp),
+            color = InRideColors.DarkBlue,
+            thickness = 1.dp
+        )
+
+        if (recommendedText.isNotEmpty()) {
+            Text(
+                text = recommendedText,
+                fontSize = 12.sp,
+                fontFamily = poppinsRegular,
+                color = Color.Gray
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+        }
+
+        if (offerReasonText.isNotEmpty()) {
+            Text(
+                text = offerReasonText,
+                fontSize = 12.sp,
+                fontFamily = poppinsRegular,
+                color = Color.Gray
+            )
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        if (isLoading) {
+            CircularProgressIndicator(
+                color = InRideColors.DarkBlue,
+                modifier = Modifier.align(Alignment.CenterHorizontally)
+            )
+        } else {
+            // Request Now button
+            Text(
+                text = stringResource(R.string.request_now),
+                color = Color.White,
+                fontSize = 16.sp,
+                fontFamily = poppinsBold,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(31.dp))
+                    .background(InRideColors.DarkBlue)
+                    .clickable { onRequestNow() }
+                    .padding(vertical = 14.dp)
+            )
+            Spacer(modifier = Modifier.height(10.dp))
+            Text(
+                text = stringResource(R.string.back),
+                fontSize = 14.sp,
+                fontFamily = poppinsMedium,
+                color = InRideColors.DarkBlue,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onBackClick() }
+                    .padding(vertical = 8.dp)
+            )
+        }
+    }
+}
+
+// ─── Schedule Search Pickup Screen ───────────────────────────────
+
+@Composable
+fun ScheduleSearchPickupScreen(
+    sourceQuery: String,
+    onSourceChange: (String) -> Unit,
+    destQuery: String,
+    onDestChange: (String) -> Unit,
+    isSourceFocused: Boolean,
+    onSourceFocus: () -> Unit,
+    onDestFocus: () -> Unit,
+    isSearching: Boolean,
+    onBackClick: () -> Unit,
+    onSetOnMapClick: () -> Unit,
+    onCurrentLocationClick: () -> Unit,
+    tabContent: @Composable () -> Unit,
+    searchResultContent: @Composable () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color.White)
+    ) {
+        // Top bar with source/dest fields
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(Color.White)
+                .padding(10.dp)
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.back_image_new_new),
+                contentDescription = "Back",
+                modifier = Modifier
+                    .size(30.dp)
+                    .clickable { onBackClick() },
+                tint = Color.Unspecified
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            // Source field
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(10.dp)
+                        .clip(CircleShape)
+                        .background(Color(0xFF32BB78))
+                )
+                Spacer(modifier = Modifier.width(12.dp))
+                BasicTextField(
+                    value = sourceQuery,
+                    onValueChange = onSourceChange,
+                    modifier = Modifier
+                        .weight(1f)
+                        .clickable { onSourceFocus() },
+                    singleLine = true,
+                    textStyle = androidx.compose.ui.text.TextStyle(
+                        fontSize = 14.sp,
+                        fontFamily = poppinsRegular,
+                        color = Color.Black
+                    ),
+                    decorationBox = { innerTextField ->
+                        if (sourceQuery.isEmpty()) {
+                            Text(
+                                stringResource(R.string.pickup_location),
+                                fontSize = 14.sp,
+                                fontFamily = poppinsRegular,
+                                color = Color.Gray
+                            )
+                        }
+                        innerTextField()
+                    }
+                )
+            }
+
+            Divider(
+                modifier = Modifier.padding(vertical = 6.dp, horizontal = 20.dp),
+                color = Color.LightGray
+            )
+
+            // Destination field
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.destination_circle_ic),
+                    contentDescription = null,
+                    modifier = Modifier.size(10.dp),
+                    tint = Color.Unspecified
+                )
+                Spacer(modifier = Modifier.width(12.dp))
+                BasicTextField(
+                    value = destQuery,
+                    onValueChange = onDestChange,
+                    modifier = Modifier
+                        .weight(1f)
+                        .clickable { onDestFocus() },
+                    singleLine = true,
+                    textStyle = androidx.compose.ui.text.TextStyle(
+                        fontSize = 14.sp,
+                        fontFamily = poppinsRegular,
+                        color = Color.Black
+                    ),
+                    decorationBox = { innerTextField ->
+                        if (destQuery.isEmpty()) {
+                            Text(
+                                stringResource(R.string.text_where_to_go),
+                                fontSize = 14.sp,
+                                fontFamily = poppinsRegular,
+                                color = Color.Gray
+                            )
+                        }
+                        innerTextField()
+                    }
+                )
+            }
+        }
+
+        Divider(color = Color.LightGray, thickness = 1.dp)
+
+        // Action buttons row
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text(
+                text = stringResource(R.string.set_location_on_map),
+                fontSize = 14.sp,
+                fontFamily = poppinsMedium,
+                color = InRideColors.DarkBlue,
+                modifier = Modifier.clickable { onSetOnMapClick() }
+            )
+            Text(
+                text = stringResource(R.string.current_location),
+                fontSize = 14.sp,
+                fontFamily = poppinsMedium,
+                color = InRideColors.DarkBlue,
+                modifier = Modifier.clickable { onCurrentLocationClick() }
+            )
+        }
+
+        Divider(color = Color.LightGray)
+
+        // Tab content (Recent / Saved tabs + lists) or search results
+        Box(modifier = Modifier.fillMaxSize()) {
+            if (isSearching) {
+                searchResultContent()
+            } else {
+                tabContent()
+            }
         }
     }
 }

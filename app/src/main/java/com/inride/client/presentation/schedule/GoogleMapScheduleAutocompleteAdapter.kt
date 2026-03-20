@@ -3,14 +3,10 @@ package com.inride.client.presentation.schedule
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
-import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
-import android.widget.ImageView
-import android.widget.RelativeLayout
-import android.widget.TextView
 import android.widget.Toast
 
+import androidx.compose.ui.platform.ComposeView
 import androidx.recyclerview.widget.RecyclerView
 
 import com.google.gson.GsonBuilder
@@ -27,6 +23,7 @@ import com.inride.client.data.remote.response.autocompleteResponse.Prediction
 import com.inride.client.data.remote.response.placeDetail.PlaceDetailsResponse
 import com.inride.client.core.network.retrofit.ApiClient
 import com.inride.client.core.network.retrofit.ApiInterface
+import com.inride.client.presentation.composables.SavedPlaceItem
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
@@ -47,34 +44,34 @@ class GoogleMapScheduleAutocompleteAdapter(
         notifyDataSetChanged()
     }
 
+    class HomePlaceHolder(val composeView: ComposeView) : RecyclerView.ViewHolder(composeView)
+
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): HomePlaceHolder {
-        val v = LayoutInflater.from(parent.context).inflate(R.layout.adapter_item_saved_place, parent, false)
-        return HomePlaceHolder(v)
+        val composeView = ComposeView(parent.context).apply {
+            layoutParams = ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+        }
+        return HomePlaceHolder(composeView)
     }
 
     override fun onBindViewHolder(holder: HomePlaceHolder, position: Int) {
         val description = searchResults[position].description.orEmpty()
-        if (description.contains(",")) {
-            holder.textViewSearchName.text = description.split(",")[0]
-        } else {
-            holder.textViewSearchName.text = description
-        }
-        holder.textViewSearchAddress.text = description
+        val displayName = if (description.contains(",")) description.split(",")[0] else description
 
-        holder.llDeleteAdd.setOnClickListener {
-            val i = Intent(context, AddPlaceActivityNew::class.java)
-            i.putExtra("latitude", searchResults[position].lat)
-            i.putExtra("longitude", searchResults[position].lng)
-            i.putExtra("fulladdress", searchResults[position].description)
-            context.startActivity(i)
-        }
-
-        holder.relative.setOnClickListener {
-            val desc = searchResults[position].description.orEmpty()
-            val text = if (desc.contains(",")) desc.split(",")[0] else desc
-            (context as ScheduleSearchPickupPlaceActivityNew).setSourceTextFromAdapter(text, sourceType)
-
-            callGoogleMapAutoCompleteApi(searchResults[position].placeId.orEmpty(), searchResults[position])
+        holder.composeView.setContent {
+            SavedPlaceItem(
+                placeName = displayName,
+                placeAddress = description,
+                iconRes = R.drawable.ic_my_location,
+                showDeleteButton = false,
+                onItemClick = {
+                    (context as ScheduleSearchPickupPlaceActivityNew).setSourceTextFromAdapter(displayName, sourceType)
+                    callGoogleMapAutoCompleteApi(searchResults[position].placeId.orEmpty(), searchResults[position])
+                },
+                onDeleteClick = null
+            )
         }
     }
 
@@ -128,15 +125,5 @@ class GoogleMapScheduleAutocompleteAdapter(
                 e.printStackTrace()
             }
         }
-    }
-
-    class HomePlaceHolder(v: View) : RecyclerView.ViewHolder(v) {
-        val textViewSearchName: TextView = v.findViewById(R.id.textViewSearchName)
-        val textViewSearchAddress: TextView = v.findViewById(R.id.textViewSearchAddress)
-        val imageViewType: ImageView = v.findViewById(R.id.imageViewType)
-        val imgSaved: ImageView = v.findViewById(R.id.imgSaved)
-        val imgSaveLocation: ImageView = v.findViewById(R.id.imgSaveLocation)
-        val relative: RelativeLayout = v.findViewById(R.id.relative)
-        val llDeleteAdd: RelativeLayout = v.findViewById(R.id.llDeleteAdd)
     }
 }

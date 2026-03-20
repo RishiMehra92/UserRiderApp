@@ -19,6 +19,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Divider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -619,5 +620,213 @@ fun VehicleRegionItem(
                 )
             }
         }
+    }
+}
+
+// ─── Cashback Item (cashback_item) ───────────────────────────────
+
+@Composable
+fun CashbackItem(
+    label: String,
+    value: String,
+    fontColor: Color = Color.Black,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(40.dp)
+            .padding(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = label,
+            fontSize = 14.sp,
+            fontFamily = poppinsRegular,
+            color = fontColor
+        )
+        Text(
+            text = value,
+            fontSize = 14.sp,
+            fontFamily = poppinsMedium,
+            color = fontColor
+        )
+    }
+}
+
+// ─── Country Item (item_country) ─────────────────────────────────
+
+@Composable
+fun CountryItem(
+    flagResId: Int,
+    countryName: String,
+    countryCode: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .clickable { onClick() }
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Image(
+            painter = painterResource(flagResId),
+            contentDescription = null,
+            modifier = Modifier.size(30.dp)
+        )
+        Spacer(modifier = Modifier.width(12.dp))
+        Text(
+            text = countryName,
+            fontSize = 14.sp,
+            fontFamily = poppinsMedium,
+            color = Color.Black,
+            modifier = Modifier.weight(1f)
+        )
+        Text(
+            text = countryCode,
+            fontSize = 14.sp,
+            fontFamily = poppinsRegular,
+            color = Color.Gray
+        )
+    }
+}
+
+// ─── Google Search Place Item (adapter_item_google_search) ───────
+
+@Composable
+fun GoogleSearchPlaceItem(
+    placeName: String,
+    placeAddress: String,
+    @DrawableRes iconRes: Int = R.drawable.search,
+    showSaveButton: Boolean = false,
+    onItemClick: () -> Unit,
+    onSaveClick: (() -> Unit)? = null,
+    modifier: Modifier = Modifier
+) {
+    Column(modifier = modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable { onItemClick() }
+                .padding(horizontal = 16.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Image(
+                painter = painterResource(iconRes),
+                contentDescription = null,
+                modifier = Modifier.size(20.dp),
+                colorFilter = ColorFilter.tint(Color.Gray)
+            )
+            Spacer(modifier = Modifier.width(14.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = placeName,
+                    fontSize = 14.sp,
+                    fontFamily = poppinsMedium,
+                    color = Color.Black,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = placeAddress,
+                    fontSize = 12.sp,
+                    fontFamily = poppinsRegular,
+                    color = Color.Gray,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            if (showSaveButton && onSaveClick != null) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_save_location_place),
+                    contentDescription = "Save",
+                    modifier = Modifier
+                        .size(24.dp)
+                        .clickable { onSaveClick() },
+                    tint = Color.Gray
+                )
+            }
+        }
+        Divider(
+            color = Color(0xFFE0E0E0),
+            modifier = Modifier.padding(horizontal = 50.dp)
+        )
+    }
+}
+
+// ─── Saved Place Item (adapter_item_saved_place) ─────────────────
+
+@Composable
+fun SavedPlaceItem(
+    placeName: String,
+    placeAddress: String,
+    @DrawableRes iconRes: Int,
+    showDeleteButton: Boolean = false,
+    showDistanceText: String? = null,
+    onItemClick: () -> Unit,
+    onDeleteClick: (() -> Unit)? = null,
+    modifier: Modifier = Modifier
+) {
+    Column(modifier = modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable { onItemClick() }
+                .padding(horizontal = 16.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Image(
+                painter = painterResource(iconRes),
+                contentDescription = null,
+                modifier = Modifier.size(20.dp),
+                colorFilter = ColorFilter.tint(Color.Gray)
+            )
+            Spacer(modifier = Modifier.width(14.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = placeName,
+                    fontSize = 14.sp,
+                    fontFamily = poppinsMedium,
+                    color = Color.Black,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                if (placeAddress.isNotEmpty()) {
+                    Text(
+                        text = placeAddress,
+                        fontSize = 12.sp,
+                        fontFamily = poppinsRegular,
+                        color = Color.Gray,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+            if (showDeleteButton && onDeleteClick != null) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_cross_internal),
+                    contentDescription = "Delete",
+                    modifier = Modifier
+                        .size(20.dp)
+                        .clickable { onDeleteClick() },
+                    tint = Color.Gray
+                )
+            }
+            if (showDistanceText != null) {
+                Text(
+                    text = showDistanceText,
+                    fontSize = 12.sp,
+                    fontFamily = poppinsRegular,
+                    color = Color.Gray
+                )
+            }
+        }
+        Divider(
+            color = Color(0xFFE0E0E0),
+            modifier = Modifier.padding(horizontal = 50.dp)
+        )
     }
 }

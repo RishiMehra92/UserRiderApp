@@ -3,14 +3,9 @@ package com.inride.client.presentation.changelocation
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
-import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
-import android.widget.ImageView
-import android.widget.RelativeLayout
-import android.widget.TextView
 import android.widget.Toast
-import androidx.annotation.NonNull
+import androidx.compose.ui.platform.ComposeView
 import androidx.recyclerview.widget.RecyclerView
 import com.google.gson.GsonBuilder
 import com.google.gson.JsonObject
@@ -24,6 +19,7 @@ import com.inride.client.data.remote.response.autocompleteResponse.Prediction
 import com.inride.client.data.remote.response.placeDetail.PlaceDetailsResponse
 import com.inride.client.core.network.retrofit.ApiClient
 import com.inride.client.core.network.retrofit.ApiInterface
+import com.inride.client.presentation.composables.SavedPlaceItem
 import org.json.JSONObject
 import retrofit2.Call
 import retrofit2.Callback
@@ -42,14 +38,7 @@ class GoogleMapEditLocationAutocompleteAdapter(
         }
     }
 
-    class HomePlaceHolder(v: View) : RecyclerView.ViewHolder(v) {
-        val textViewSearchName: TextView = v.findViewById(R.id.textViewSearchName)
-        val textViewSearchAddress: TextView = v.findViewById(R.id.textViewSearchAddress)
-        val imageViewType: ImageView = v.findViewById(R.id.imageViewType)
-        val imgSaved: ImageView = v.findViewById(R.id.imgSaved)
-        val imgSaveLocation: ImageView = v.findViewById(R.id.imgSaveLocation)
-        val relative: RelativeLayout = v.findViewById(R.id.relative)
-    }
+    class HomePlaceHolder(val composeView: ComposeView) : RecyclerView.ViewHolder(composeView)
 
     fun setList(searchResults: ArrayList<Prediction>) {
         this.searchResults = searchResults
@@ -57,43 +46,46 @@ class GoogleMapEditLocationAutocompleteAdapter(
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): HomePlaceHolder {
-        val v = LayoutInflater.from(parent.context).inflate(R.layout.adapter_item_saved_place, parent, false)
-        return HomePlaceHolder(v)
+        val composeView = ComposeView(parent.context).apply {
+            layoutParams = ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+        }
+        return HomePlaceHolder(composeView)
     }
 
     override fun onBindViewHolder(holder: HomePlaceHolder, position: Int) {
         val prediction = searchResults[position]
         val description = prediction.description ?: ""
 
-        if (description.contains(",")) {
-            val splitAddress = description.split(",")
-            holder.textViewSearchName.text = splitAddress[0]
+        val displayName = if (description.contains(",")) {
+            description.split(",")[0]
         } else {
-            holder.textViewSearchName.text = description
+            description
         }
 
-        holder.textViewSearchAddress.text = description
+        holder.composeView.setContent {
+            SavedPlaceItem(
+                placeName = displayName,
+                placeAddress = description,
+                iconRes = R.drawable.ic_my_location,
+                showDeleteButton = true,
+                onItemClick = {
+                    (context as? ChangeDropLocationActivityNew)?.setSourceTextFromAdapter(displayName, sourceType)
 
-        holder.imgSaveLocation.setOnClickListener {
-            val intent = Intent(context, AddPlaceActivityNew::class.java)
-            intent.putExtra("latitude", prediction.lat)
-            intent.putExtra("longitude", prediction.lng)
-            intent.putExtra("fulladdress", description)
-            context.startActivity(intent)
-        }
-
-        holder.relative.setOnClickListener {
-            val textToSet = if (description.contains(",")) {
-                description.split(",")[0]
-            } else {
-                description
-            }
-
-            (context as? ChangeDropLocationActivityNew)?.setSourceTextFromAdapter(textToSet ?: "", sourceType)
-
-            searchResults.takeIf { it.isNotEmpty() }?.let {
-                callGoogleMapAutoCompleteApi(prediction.placeId ?: "", prediction)
-            }
+                    searchResults.takeIf { it.isNotEmpty() }?.let {
+                        callGoogleMapAutoCompleteApi(prediction.placeId ?: "", prediction)
+                    }
+                },
+                onDeleteClick = {
+                    val intent = Intent(context, AddPlaceActivityNew::class.java)
+                    intent.putExtra("latitude", prediction.lat)
+                    intent.putExtra("longitude", prediction.lng)
+                    intent.putExtra("fulladdress", description)
+                    context.startActivity(intent)
+                }
+            )
         }
     }
 

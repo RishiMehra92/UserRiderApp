@@ -1,19 +1,16 @@
 package com.inride.client.presentation.schedule
 
-import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
-import android.widget.ImageView
-import android.widget.RelativeLayout
-import android.widget.TextView
+import androidx.compose.ui.platform.ComposeView
 import androidx.recyclerview.widget.RecyclerView
 import com.inride.client.domain.models.searchSelf.SelfServerSearchModel
 import com.inride.client.R
+import com.inride.client.presentation.composables.SavedPlaceItem
 
 /**
  * NEW Kotlin adapter for self-server / on-premises search results in Schedule flow.
  * Old SelfSearchAutocompleteAdapter.java casts to HomeActivity and is NOT suitable
- * for schedule activities. This adapter uses a lambda callback instead.
+ * for schedule activities. Uses ComposeView with SavedPlaceItem composable.
  */
 class SelfSearchScheduleAdapterNew(
     private var searchResults: ArrayList<SelfServerSearchModel>,
@@ -22,9 +19,13 @@ class SelfSearchScheduleAdapterNew(
 ) : RecyclerView.Adapter<SelfSearchScheduleAdapterNew.ViewHolder>() {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
-        val v = LayoutInflater.from(parent.context)
-            .inflate(R.layout.adapter_item_saved_place, parent, false)
-        return ViewHolder(v)
+        val composeView = ComposeView(parent.context).apply {
+            layoutParams = ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+        }
+        return ViewHolder(composeView)
     }
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
@@ -36,21 +37,21 @@ class SelfSearchScheduleAdapterNew(
         } else {
             address
         }
-        holder.textViewSearchName.text = displayName
-        holder.textViewSearchAddress.text = address
-        holder.llDeleteAdd.visibility = View.GONE
 
-        holder.relative.setOnClickListener {
-            onItemSelected(model, displayName, sourceType)
+        holder.composeView.setContent {
+            SavedPlaceItem(
+                placeName = displayName,
+                placeAddress = address,
+                iconRes = R.drawable.ic_my_location,
+                showDeleteButton = false,
+                onItemClick = {
+                    onItemSelected(model, displayName, sourceType)
+                }
+            )
         }
     }
 
     override fun getItemCount(): Int = searchResults.size
 
-    class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        val textViewSearchName: TextView = itemView.findViewById(R.id.textViewSearchName)
-        val textViewSearchAddress: TextView = itemView.findViewById(R.id.textViewSearchAddress)
-        val relative: RelativeLayout = itemView.findViewById(R.id.relative)
-        val llDeleteAdd: RelativeLayout = itemView.findViewById(R.id.llDeleteAdd)
-    }
+    class ViewHolder(val composeView: ComposeView) : RecyclerView.ViewHolder(composeView)
 }

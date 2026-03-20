@@ -1,13 +1,10 @@
 package com.inride.client.presentation.changelocation
 
-import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
-import android.widget.ImageView
-import android.widget.RelativeLayout
-import android.widget.TextView
+import androidx.compose.ui.platform.ComposeView
 import androidx.recyclerview.widget.RecyclerView
 import com.inride.client.R
+import com.inride.client.presentation.composables.SavedPlaceItem
 
 /**
  * Generic search results adapter for ChangeLocation screens.
@@ -15,7 +12,7 @@ import com.inride.client.R
  * GoogleMapChangeLocationAutocompleteAdapter, SelfSearchEditLocationAdapter)
  * that cast context to specific old activities.
  *
- * Uses callback lambdas instead of activity casting.
+ * Uses ComposeView with SavedPlaceItem composable and callback lambdas.
  * Old adapters remain UNTOUCHED.
  */
 class ChangeLocationSearchAdapter(
@@ -37,12 +34,7 @@ class ChangeLocationSearchAdapter(
         val sourceProvider: String = "" // "GOOGLE", "ONPREMISES", "SELFSERVER"
     )
 
-    class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
-        val textViewSearchName: TextView = view.findViewById(R.id.textViewSearchName)
-        val textViewSearchAddress: TextView = view.findViewById(R.id.textViewSearchAddress)
-        val imgSaveLocation: ImageView = view.findViewById(R.id.imgSaveLocation)
-        val relative: RelativeLayout = view.findViewById(R.id.relative)
-    }
+    class ViewHolder(val composeView: ComposeView) : RecyclerView.ViewHolder(composeView)
 
     fun updateList(newItems: List<SearchResultItem>?) {
         if (newItems != null) {
@@ -52,35 +44,38 @@ class ChangeLocationSearchAdapter(
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
-        val view = LayoutInflater.from(parent.context)
-            .inflate(R.layout.adapter_item_saved_place, parent, false)
-        return ViewHolder(view)
+        val composeView = ComposeView(parent.context).apply {
+            layoutParams = ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+        }
+        return ViewHolder(composeView)
     }
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         val item = items[position]
 
         // Show first part before comma as name
-        if (item.fullAddress.contains(",")) {
-            holder.textViewSearchName.text = item.fullAddress.split(",")[0]
+        val displayName = if (item.fullAddress.contains(",")) {
+            item.fullAddress.split(",")[0]
         } else {
-            holder.textViewSearchName.text = item.fullAddress
-        }
-        holder.textViewSearchAddress.text = item.fullAddress
-
-        // Save/bookmark button
-        if (showSaveButton && onSaveClick != null) {
-            holder.imgSaveLocation.visibility = View.VISIBLE
-            holder.imgSaveLocation.setOnClickListener {
-                onSaveClick.invoke(item)
-            }
-        } else {
-            holder.imgSaveLocation.visibility = View.GONE
+            item.fullAddress
         }
 
-        // Main item click
-        holder.relative.setOnClickListener {
-            onItemClick(item)
+        holder.composeView.setContent {
+            SavedPlaceItem(
+                placeName = displayName,
+                placeAddress = item.fullAddress,
+                iconRes = R.drawable.ic_my_location,
+                showDeleteButton = showSaveButton && onSaveClick != null,
+                onItemClick = { onItemClick(item) },
+                onDeleteClick = if (showSaveButton && onSaveClick != null) {
+                    { onSaveClick?.invoke(item) }
+                } else {
+                    null
+                }
+            )
         }
     }
 

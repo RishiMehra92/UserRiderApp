@@ -3,6 +3,11 @@ package com.inride.client.presentation.rideissuesupport
 import android.content.Intent
 import android.os.Bundle
 import android.view.ViewGroup
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -11,7 +16,7 @@ import com.google.gson.reflect.TypeToken
 import com.inride.client.R
 import com.inride.client.presentation.ridehistory.RideSummaryModel._4
 import com.inride.client.core.base.BaseActivity
-import com.inride.client.databinding.ActivityRideCancelIssueBinding
+import com.inride.client.presentation.composables.RideCancelIssueScreen
 import dagger.hilt.android.AndroidEntryPoint
 
 /**
@@ -22,8 +27,6 @@ import dagger.hilt.android.AndroidEntryPoint
  */
 @AndroidEntryPoint
 class RideCancelIssueActivityNew : BaseActivity() {
-
-    private lateinit var binding: ActivityRideCancelIssueBinding
 
     // Intent extras
     private var issueHeading = ""
@@ -36,8 +39,6 @@ class RideCancelIssueActivityNew : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        binding = ActivityRideCancelIssueBinding.inflate(layoutInflater)
-        setContentView(binding.root)
 
         // Extract intent extras
         issueHeading = intent.getStringExtra("Issue") ?: ""
@@ -47,10 +48,6 @@ class RideCancelIssueActivityNew : BaseActivity() {
         supportID = intent.getStringExtra("supportID") ?: ""
         date = intent.getStringExtra("date") ?: ""
         successResponse = intent.getStringExtra("successResponse") ?: ""
-
-        // Setup toolbar (layout uses <include> with id "toolBar")
-        binding.toolBar.tvToolbarTitle.text = getString(R.string.support_main_title)
-        binding.toolBar.imageViewBack.setOnClickListener { finish() }
 
         // Parse successResponse JSON to list of _4
         val listFromGson: ArrayList<_4> = try {
@@ -63,17 +60,32 @@ class RideCancelIssueActivityNew : BaseActivity() {
             ArrayList()
         }
 
-        // Setup RecyclerView
-        binding.recyclerViewSupportFaq.apply {
-            layoutManager = LinearLayoutManager(this@RideCancelIssueActivityNew)
-            itemAnimator = DefaultItemAnimator()
-            setHasFixedSize(false)
-
-            val adapter = CancelSubFaqAdapter(listFromGson) { _, item ->
-                handleItemClick(item)
+        // Setup ComposeView with RideCancelIssueScreen
+        val composeView = ComposeView(this).apply {
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
+            setContent {
+                RideCancelIssueScreen(
+                    onBackClick = { finish() },
+                    listContent = {
+                        AndroidView(
+                            factory = { ctx ->
+                                RecyclerView(ctx).apply {
+                                    layoutManager = LinearLayoutManager(ctx)
+                                    itemAnimator = DefaultItemAnimator()
+                                    setHasFixedSize(false)
+                                    val adapter = CancelSubFaqAdapter(listFromGson) { _, item ->
+                                        handleItemClick(item)
+                                    }
+                                    this.adapter = adapter
+                                }
+                            },
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    }
+                )
             }
-            this.adapter = adapter
         }
+        setContentView(composeView)
     }
 
     private fun handleItemClick(item: _4) {

@@ -1,32 +1,45 @@
 package com.inride.client.presentation.picker
 
 import android.os.Bundle
-import android.text.Editable
-import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.EditText
-import android.widget.LinearLayout
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.fragment.app.DialogFragment
-import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
+
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
 
 import java.util.Locale
 
 import com.inride.client.R
-import com.inride.client.core.util.Utils
+import com.inride.client.presentation.composables.CountryItem
 
-class CountryPickerDialog : DialogFragment(), OnItemClickListener {
+/**
+ * Original Kotlin version of CountryPickerDialog.
+ * Converted to use ComposeView and Compose UI instead of XML layout inflation.
+ * Maintains compatibility with existing callback interfaces.
+ */
+class CountryPickerDialog : DialogFragment() {
 
     private var dialogInteractionListener: CountryPickerDialogInteractionListener? = null
-    private lateinit var searchEditText: EditText
-    private lateinit var countriesRecyclerView: RecyclerView
-    private lateinit var adapter: CountriesAdapter
-    private lateinit var searchResults: MutableList<Country>
     private var listener: OnCountryPickerListener? = null
-    private lateinit var llNoData: LinearLayout
 
     companion object {
         fun newInstance(): CountryPickerDialog = CountryPickerDialog()
@@ -37,40 +50,23 @@ class CountryPickerDialog : DialogFragment(), OnItemClickListener {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        val view = inflater.inflate(R.layout.country_picker, null)
         dialog?.setTitle(R.string.country_picker_header)
-        searchEditText = view.findViewById(R.id.country_code_picker_search)
-        countriesRecyclerView = view.findViewById(R.id.countries_recycler_view)
-        llNoData = view.findViewById(R.id.llNoData)
-        setupRecyclerView()
 
-        if (dialogInteractionListener?.canSearch() == false) {
-            searchEditText.visibility = View.GONE
-        }
-
-        searchEditText.addTextChangedListener(object : TextWatcher {
-            override fun onTextChanged(s: CharSequence, start: Int, before: Int, count: Int) {}
-            override fun beforeTextChanged(s: CharSequence, start: Int, count: Int, after: Int) {}
-            override fun afterTextChanged(searchQuery: Editable) {
-                search(searchQuery.toString())
+        val composeView = ComposeView(requireContext()).apply {
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+            setContent {
+                CountryPickerScreenCompose(
+                    dialogInteractionListener = dialogInteractionListener,
+                    onCountrySelected = { country ->
+                        listener?.let {
+                            it.onSelectCountry(country)
+                            dismiss()
+                        }
+                    }
+                )
             }
-        })
-
-        searchEditText.postDelayed({
-            if (activity != null && view.isAttachedToWindow) {
-                searchEditText.requestFocus()
-                Utils.showKeyboard(requireActivity(), searchEditText)
-            }
-        }, 500)
-
-        return view
-    }
-
-    override fun onItemClicked(country: Country) {
-        listener?.let {
-            it.onSelectCountry(country)
-            dismiss()
         }
+        return composeView
     }
 
     fun setCountryPickerListener(listener: OnCountryPickerListener?) {
@@ -81,32 +77,75 @@ class CountryPickerDialog : DialogFragment(), OnItemClickListener {
         this.dialogInteractionListener = dialogInteractionListener
     }
 
-    private fun search(searchQuery: String) {
-        searchResults.clear()
-        dialogInteractionListener?.getAllCountries()?.forEach { country ->
-            if (country.name.lowercase(Locale.ENGLISH).contains(searchQuery.lowercase())) {
-                searchResults.add(country)
+    // ─────────────────────────────────────────────────────────────
+    // COMPOSE UI
+    // ─────────────────────────────────────────────────────────────
+
+    @Composable
+    private fun CountryPickerScreenCompose(
+        dialogInteractionListener: CountryPickerDialogInteractionListener?,
+        onCountrySelected: (Country) -> Unit
+    ) {
+        val searchQuery = remember { mutableStateOf("") }
+        val showNoData = remember { mutableStateOf(false) }
+
+        val allCountries = dialogInteractionListener?.getAllCountries() ?: emptyList()
+        val canSearch = dialogInteractionListener?.canSearch() ?: false
+
+        val searchResults = if (searchQuery.value.isEmpty()) {
+            allCountries.toMutableList()
+        } else {
+            allCountries.filter {
+                it.name.lowercase(Locale.ENGLISH).contains(searchQuery.value.lowercase())
+            }.toMutableList()
+        }
+
+        dialogInteractionListener?.sortCountries(searchResults)
+        showNoData.value = searchResults.isEmpty()
+
+        Column(
+            modifier = Modifier
+                .background(Color.White)
+                .fillMaxWidth()
+        ) {
+            if (canSearch) {
+                TextField(
+                    value = searchQuery.value,
+                    onValueChange = { searchQuery.value = it },
+                    placeholder = { Text("Search countries...") },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(Color.White)
+                )
+            }
+
+            if (showNoData.value) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(Color.White),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "No countries found",
+                        fontSize = 16.sp,
+                        color = Color.Gray
+                    )
+                }
+            } else {
+                LazyColumn {
+                    items(searchResults) { country ->
+                        country.loadFlagByCode(requireContext())
+                        CountryItem(
+                            flagResId = if (country.flag != -1) country.flag else R.drawable.placeholder,
+                            countryName = country.name,
+                            countryCode = country.dialCode,
+                            onClick = { onCountrySelected(country) }
+                        )
+                    }
+                }
             }
         }
-        dialogInteractionListener?.sortCountries(searchResults)
-        if (searchResults.isNotEmpty()) {
-            llNoData.visibility = View.GONE
-            countriesRecyclerView.visibility = View.VISIBLE
-        } else {
-            llNoData.visibility = View.VISIBLE
-            countriesRecyclerView.visibility = View.GONE
-        }
-        adapter.notifyDataSetChanged()
-    }
-
-    private fun setupRecyclerView() {
-        searchResults = (dialogInteractionListener?.getAllCountries()?.toMutableList() ?: mutableListOf())
-        adapter = CountriesAdapter(requireActivity(), searchResults, this)
-        countriesRecyclerView.setHasFixedSize(true)
-        countriesRecyclerView.layoutManager = LinearLayoutManager(requireContext()).apply {
-            orientation = LinearLayoutManager.VERTICAL
-        }
-        countriesRecyclerView.adapter = adapter
     }
 
     interface CountryPickerDialogInteractionListener {
