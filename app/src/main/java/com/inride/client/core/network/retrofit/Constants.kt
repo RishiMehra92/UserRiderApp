@@ -1,79 +1,82 @@
-package com.inride.client.core.network.retrofit;
+package com.inride.client.core.network.retrofit
 
-public class Constants {
-     //public static   String BASE_URL = "https://engagement.inridenow.com/";
+object Constants {
+    //public static   String BASE_URL = "https://engagement.inridenow.com/";
     // public static   String BASE_URL = "http://40.172.15.150/";
-    public static String BASE_URL = "";
-   // public static String BASE_URL = "https://engagement-test.inrideapp.com/";
-    public static String BASE_URL_LAST = "";//http://40.172.238.170:5013/
-/*    public static String BASE_URL_DEFAULT = "http://40.172.238.170:5013/";
+    @JvmField
+    var BASE_URL: String = ""
+
+    // public static String BASE_URL = "https://engagement-test.inrideapp.com/";
+    var BASE_URL_LAST: String = "" //http://40.172.238.170:5013/
+
+
+    /*    public static String BASE_URL_DEFAULT = "http://40.172.238.170:5013/";
     public static String BASE_URL1 = "http://40.172.238.170:5013/";
     public static String BASE_URL2 = "http://40.172.238.170:5013/";
     public static String BASE_URL3 = "http://40.172.238.170:5013/";*/
-
-
     // public static final  String BASE_URL = "https://dev-engagement.qbglobal.co/";
     //public static final  String BASE_URL = "https://engagement.in-ride.com/";
     //public static final  String BASE_URL = "https://dev-engagement.in-ride.com/";
-    public static final  String DEVSMP_URL = "https://devsmp.bee-ride.com/";
-    public static final  String OPEN_STREET_URL = "https://nominatim.openstreetmap.org/";
-    public static final  String OPEN_STREET_POLYLINE_URL = "https://routing.openstreetmap.de/";
-    public static final  String GOOGLE_MAP_URL = "https://maps.googleapis.com/";
-    public static final  String LIVE_BASE_URL = "https://rides.bee-ride.com/";
-    public static final  String GENERAL_NOTIFICATION_ID = "general";
-    public static final  String GENERAL_NOTIFICATION_NAME = "General";
-    public static final String CLIENT_SHARED_SECRET = "gJJi0mlw2iVU5Syu58ImglbNYm0tJKyB";
+    const val DEVSMP_URL: String = "https://devsmp.bee-ride.com/"
+    const val OPEN_STREET_URL: String = "https://nominatim.openstreetmap.org/"
+    const val OPEN_STREET_POLYLINE_URL: String = "https://routing.openstreetmap.de/"
+    const val GOOGLE_MAP_URL: String = "https://maps.googleapis.com/"
+    const val LIVE_BASE_URL: String = "https://rides.bee-ride.com/"
+    const val GENERAL_NOTIFICATION_ID: String = "general"
+    const val GENERAL_NOTIFICATION_NAME: String = "General"
+    const val CLIENT_SHARED_SECRET: String = "gJJi0mlw2iVU5Syu58ImglbNYm0tJKyB"
 
 
     //Veriable
-    public static final String KEY_COUNTRY_CODE = "country_code";
-    public static final  String KEY_APP_VERSION = "app_version";
-    public static final  String KEY_DEVICE_TYPE = "device_type";
-    public static final  String KEY_UNIQUE_DEVICE_ID = "unique_device_id";
-    public static final  String KEY_DEVICE_ROOTED = "device_rooted";
-    public static final  String KEY_UPDATED_CLIENT_ID = "updated_client_id";
-    public static final  String KEY_DEFAULT_CLIENT_ID = "default_client_id";
-    public static final  String KEY_AUTOS_ENABLED = "autos_enabled";
-    public static final      String KEY_LOGIN_TYPE = "login_type";
+    const val KEY_COUNTRY_CODE: String = "country_code"
+    const val KEY_APP_VERSION: String = "app_version"
+    const val KEY_DEVICE_TYPE: String = "device_type"
+    const val KEY_UNIQUE_DEVICE_ID: String = "unique_device_id"
+    const val KEY_DEVICE_ROOTED: String = "device_rooted"
+    const val KEY_UPDATED_CLIENT_ID: String = "updated_client_id"
+    const val KEY_DEFAULT_CLIENT_ID: String = "default_client_id"
+    const val KEY_AUTOS_ENABLED: String = "autos_enabled"
+    const val KEY_LOGIN_TYPE: String = "login_type"
 
-    public static final   String KEY_OPERATOR_TOKEN = "operator_token";
-    public static final    String KEY_ACCESS_TOKEN = "access_token";
-    public static final    String KEY_REGION_ID = "region_id";
-    public static final      String KEY_PICKUP_TIME = "pickup_time";
-    public static final      String KEY_CUSTOMER_NOTE = "customer_note";
-    public static final  String KEY_LATITUDE = "latitude";
-    public static final String KEY_OP_DROP_LATITUDE = "op_drop_latitude";
-    public static final String KEY_OP_DROP_LONGITUDE = "op_drop_longitude";
-    public static final  String KEY_ENGAGEMENT_ID = "engagement_id";
-    public static final  String KEY_LONGITUDE = "longitude";
-    public static final  String KEY_CUSTOMER_PACKAGE_NAME = "customer_package_name";
-    public static final   String KEY_LOCALE = "locale";
-    public static final  String KEY_PICKUP_LOCATION_ADDRESS = "pickup_location_address";
-    public static final  String KEY_DROP_LOCATION_ADDRESS = "drop_location_address";
-    public static final String KEY_PREFERRED_PAYMENT_MODE = "preferred_payment_mode";
-    public static final String KEY_OTP = "otp";
-    public static final  String Map_Key = "MapKey";
-    public static final  String cityID = "cityID";
-    public static final String Is_login = "Is_login";
+    const val KEY_OPERATOR_TOKEN: String = "operator_token"
+    const val KEY_ACCESS_TOKEN: String = "access_token"
+    const val KEY_REGION_ID: String = "region_id"
+    const val KEY_PICKUP_TIME: String = "pickup_time"
+    const val KEY_CUSTOMER_NOTE: String = "customer_note"
+    const val KEY_LATITUDE: String = "latitude"
+    const val KEY_OP_DROP_LATITUDE: String = "op_drop_latitude"
+    const val KEY_OP_DROP_LONGITUDE: String = "op_drop_longitude"
+    const val KEY_ENGAGEMENT_ID: String = "engagement_id"
+    const val KEY_LONGITUDE: String = "longitude"
+    const val KEY_CUSTOMER_PACKAGE_NAME: String = "customer_package_name"
+    const val KEY_LOCALE: String = "locale"
+    const val KEY_PICKUP_LOCATION_ADDRESS: String = "pickup_location_address"
+    const val KEY_DROP_LOCATION_ADDRESS: String = "drop_location_address"
+    const val KEY_PREFERRED_PAYMENT_MODE: String = "preferred_payment_mode"
+    const val KEY_OTP: String = "otp"
+    const val Map_Key: String = "MapKey"
+    const val cityID: String = "cityID"
+    const val Is_login: String = "Is_login"
 
-    public static final String AUTOS_CLIENT_ID = "EEBUOvQq7RRJBxJm";
-    public static final   String KEY_UPDATED_USER_IMAGE = "updated_user_image";
-    public static final  String KEY_CLIENT_ID = "client_id";
-    public static final  String KEY_CURRENCY = "currency";
-    public static final String KEY_PAYTM = "paytm";
-    public static final String KEY_MOBIKWIK = "mobikwik";
-    public static final  String KEY_MPESA = "mpesa";
-    public static final  String KEY_FREECHARGE = "freecharge";
-    public static final String KEY_JUGNOO_PAY = "pay";
+    const val AUTOS_CLIENT_ID: String = "EEBUOvQq7RRJBxJm"
+    const val KEY_UPDATED_USER_IMAGE: String = "updated_user_image"
+    const val KEY_CLIENT_ID: String = "client_id"
+    const val KEY_CURRENCY: String = "currency"
+    const val KEY_PAYTM: String = "paytm"
+    const val KEY_MOBIKWIK: String = "mobikwik"
+    const val KEY_MPESA: String = "mpesa"
+    const val KEY_FREECHARGE: String = "freecharge"
+    const val KEY_JUGNOO_PAY: String = "pay"
 
     // Paytab
-    public static String profileId = "111200";
-    public static String serverKey = "S6JNJDGB2D-JJH9WJ9RG2-BL2N9RZR2N";
-    public static String clientKey = "CHKMRQ-BTPV66-HPV6PR-HPPBB9";
+    var profileId: String = "111200"
+    var serverKey: String = "S6JNJDGB2D-JJH9WJ9RG2-BL2N9RZR2N"
+    var clientKey: String = "CHKMRQ-BTPV66-HPV6PR-HPPBB9"
 
     //follow us on
-    public static final String instagram = "https://www.instagram.com/inrideksa?igsh=ZGtpcDNkY2VlbXk%3D&utm_source=qr";
-    public static final String twitter = "https://x.com/InRideksa";
-    public static final String facebook_link = "https://www.facebook.com/share/MX6zr4ptuguPjCrH/?mibextid=LQQJ4d";
-
+    const val instagram: String =
+        "https://www.instagram.com/inrideksa?igsh=ZGtpcDNkY2VlbXk%3D&utm_source=qr"
+    const val twitter: String = "https://x.com/InRideksa"
+    const val facebook_link: String =
+        "https://www.facebook.com/share/MX6zr4ptuguPjCrH/?mibextid=LQQJ4d"
 }

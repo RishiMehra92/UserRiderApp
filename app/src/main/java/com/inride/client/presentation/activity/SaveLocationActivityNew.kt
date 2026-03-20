@@ -216,7 +216,7 @@ class SaveLocationActivityNew : ComponentActivity() {
         if (!MyApplication.getInstance().isOnline()) return
 
         try {
-            val apiInterface = ApiClient.getClient().create(ApiInterface::class.java)
+            val apiInterface = ApiClient.client.create(ApiInterface::class.java)
             apiInterface.searchAutoCompleteOpenPremises(urlToCall)
                 .enqueue(object : Callback<JsonArray> {
                     override fun onResponse(call: Call<JsonArray>, response: Response<JsonArray>) {
@@ -265,7 +265,7 @@ class SaveLocationActivityNew : ComponentActivity() {
         if (!MyApplication.getInstance().isOnline()) return
 
         try {
-            val apiInterface = ApiClient.getClient().create(ApiInterface::class.java)
+            val apiInterface = ApiClient.client.create(ApiInterface::class.java)
             apiInterface.searchAutoComplete(urlToCall)
                 .enqueue(object : Callback<JsonObject> {
                     override fun onResponse(call: Call<JsonObject>, response: Response<JsonObject>) {
@@ -316,7 +316,7 @@ class SaveLocationActivityNew : ComponentActivity() {
         if (!MyApplication.getInstance().isOnline()) return
 
         try {
-            val apiInterface = ApiClient.getGoogleMapClient().create(ApiInterface::class.java)
+            val apiInterface = ApiClient.googleMapClient.create(ApiInterface::class.java)
             apiInterface.searchAutoComplete(urlToCall)
                 .enqueue(object : Callback<JsonObject> {
                     override fun onResponse(call: Call<JsonObject>, response: Response<JsonObject>) {

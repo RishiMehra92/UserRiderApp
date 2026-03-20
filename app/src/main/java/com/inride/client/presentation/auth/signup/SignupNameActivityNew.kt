@@ -15,6 +15,8 @@ import com.inride.client.core.common.Preferences
 import com.inride.client.presentation.auth.login.ChooseLoginActivityNew
 import com.inride.client.presentation.theme.InRideTheme
 import dagger.hilt.android.AndroidEntryPoint
+import com.inride.client.presentation.auth.signup.ui.SignupNameScreen
+import com.inride.client.presentation.auth.signup.ui.SignupNameUiState
 
 /**
  * Compose version of SignupNameActivity (Hilt + Compose).

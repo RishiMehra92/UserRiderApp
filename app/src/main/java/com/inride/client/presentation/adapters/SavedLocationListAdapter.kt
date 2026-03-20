@@ -176,7 +176,7 @@ class SavedLocationListAdapter(
         if (!MyApplication.getInstance().isOnline()) return
 
         try {
-            val apiInterface = ApiClient.getClient().create(ApiInterface::class.java)
+            val apiInterface = ApiClient.client.create(ApiInterface::class.java)
             val currentLatitude = Preferences.get(context, Preferences.KEY_LATITUDE)
             val currentLongitude = Preferences.get(context, Preferences.KEY_LONGITUDE)
             val local = LocaleHelper.getLanguage(MyApplication.getInstance())

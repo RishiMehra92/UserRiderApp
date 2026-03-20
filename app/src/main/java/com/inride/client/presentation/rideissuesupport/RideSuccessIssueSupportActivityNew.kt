@@ -25,6 +25,7 @@ import com.inride.client.core.network.retrofit.ApiResponseFlags
 import com.inride.client.core.util.Utils
 import dagger.hilt.android.AndroidEntryPoint
 import java.util.Locale
+import com.inride.client.presentation.adapters.ui.DialogUserAccountDeleteBridge
 
 /**
  * Compose version of RideSuccessIssueSupportActivity (MVVM + Hilt + Compose).
@@ -200,7 +201,7 @@ class RideSuccessIssueSupportActivityNew : ComponentActivity() {
     // ─────────────────────────────────────────────────────────────
 
     private fun somethingWentWrongDialog() {
-        val dialog = com.inride.client.presentation.adapters.DialogUserAccountDeleteBridge.showDialog(
+        val dialog = DialogUserAccountDeleteBridge.showDialog(
             this,
             onDeleteClick = {},
             onBackClick = {}

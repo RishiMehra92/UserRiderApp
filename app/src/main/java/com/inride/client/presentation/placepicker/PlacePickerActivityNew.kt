@@ -495,7 +495,7 @@ class PlacePickerActivityNew : BaseActivity(), OnMapReadyCallback {
         binding.textViewPlaceAddress.setHint(R.string.getting_address)
 
         if (MyApplication.getInstance().isOnline()) {
-            val locale = LocaleHelper.getLanguage(MyApplication.getInstance())
+            val locale = LocaleHelper.getLanguage(MyApplication.getInstance()) ?: ""
             viewModel.geoCode(lat.toString(), lng.toString(), locale)
         } else {
             Toast.makeText(this, getString(R.string.connection_lost_please_try_again), Toast.LENGTH_SHORT).show()

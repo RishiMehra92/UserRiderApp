@@ -194,7 +194,7 @@ class GoogleMapAutocompleteAdapter(
 
         try {
             val googleMapKey = Preferences.get(context, Preferences.KEY_GOOGLE_MAP_KEY)
-            val apiInterface = ApiClient.getGoogleMapClient().create(ApiInterface::class.java)
+            val apiInterface = ApiClient.googleMapClient.create(ApiInterface::class.java)
             val resultCall = apiInterface.getGooglePlaceApi(placeApi, googleMapKey)
 
             resultCall.enqueue(object : Callback<JsonObject> {
@@ -270,7 +270,7 @@ class GoogleMapAutocompleteAdapter(
         if (!MyApplication.getInstance().isOnline()) return
 
         try {
-            val apiInterface = ApiClient.getClient().create(ApiInterface::class.java)
+            val apiInterface = ApiClient.client.create(ApiInterface::class.java)
             val resultCall = apiInterface.addSavedLocation(params)
 
             Log.e("SaveAddressApi", "" + JSONObject(params as Map<Any?, Any?>))

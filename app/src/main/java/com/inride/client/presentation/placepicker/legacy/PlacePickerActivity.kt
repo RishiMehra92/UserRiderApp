@@ -581,7 +581,7 @@ class PlacePickerActivity : BaseActivity(), OnMapReadyCallback{
       try {
         val lat = currentLatLng.latitude.toString()
         val longt = currentLatLng.longitude.toString()
-        val apiInterface = ApiClient.getOpenStreetClient().create(
+        val apiInterface = ApiClient.openStreetClient.create(
           ApiInterface::class.java
         )
         val local = LocaleHelper.getLanguage(MyApplication.getInstance())
@@ -653,7 +653,7 @@ class PlacePickerActivity : BaseActivity(), OnMapReadyCallback{
 
           Log.d("Params::::", JSONObject(params as Map<*, *>?).toString() + "")
 
-          val apiInterface = ApiClient.getClient().create(
+          val apiInterface = ApiClient.client.create(
             ApiInterface::class.java
           )
           val resultCall = apiInterface.getCurrentCity(params)

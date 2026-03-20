@@ -29,6 +29,8 @@ import com.inride.client.core.receiver.MyReceiver
 import dagger.hilt.android.AndroidEntryPoint
 import org.json.JSONObject
 import java.util.Locale
+import com.inride.client.presentation.addplace.ui.AddPlaceScreen
+import com.inride.client.presentation.addplace.ui.AddPlaceUiState
 
 @AndroidEntryPoint
 class AddPlaceActivityNew : ComponentActivity() {

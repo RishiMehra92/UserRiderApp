@@ -216,7 +216,7 @@ class ReportIssueVoiceActivityNew : ComponentActivity() {
             val imgBody = RequestBody.create("audio/*".toMediaTypeOrNull(), file)
             val part = MultipartBody.Part.createFormData("file", file.name, imgBody)
 
-            val apiInterface = ApiClient.getClient().create(ApiInterface::class.java)
+            val apiInterface = ApiClient.client.create(ApiInterface::class.java)
             val params = HashMap<String, RequestBody>()
 
             val url = "https://payout.inridenow.com/audio/upload_img_to_s3"
@@ -250,7 +250,7 @@ class ReportIssueVoiceActivityNew : ComponentActivity() {
 
     private fun sendIssue(audioUrl: String) {
         try {
-            val apiInterface = ApiClient.getClient().create(ApiInterface::class.java)
+            val apiInterface = ApiClient.client.create(ApiInterface::class.java)
             val params = HashMap<String, String>().apply {
                 put("support_feedback_text", audioUrl)
                 put("engagement_id", engagementID)

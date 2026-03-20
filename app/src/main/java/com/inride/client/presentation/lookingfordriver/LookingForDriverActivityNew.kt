@@ -39,6 +39,9 @@ import org.json.JSONObject
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
+import com.inride.client.presentation.lookingfordriver.ui.LookingForDriverEvent
+import com.inride.client.presentation.lookingfordriver.ui.LookingForDriverBottomSheet
+import com.inride.client.presentation.lookingfordriver.ui.CancelRideDialog
 
 /**
  * Kotlin + Compose migration of [com.inride.client.presentation.activity.LookingForDriverActivity].
@@ -163,7 +166,7 @@ class LookingForDriverActivityNew : BaseActivity(), OnMapReadyCallback {
         val dstLng = state.destinationLongitude
 
         try {
-            val apiInterface = ApiClient.getOpenStreetPolylineClient().create(ApiInterface::class.java)
+            val apiInterface = ApiClient.openStreetPolylineClient.create(ApiInterface::class.java)
             val call: Call<JsonObject> = apiInterface.createPolyLine(
                 srcLng.toString(), srcLat.toString(),
                 dstLng.toString(), dstLat.toString(),

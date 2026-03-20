@@ -24,4 +24,7 @@ object SocketConstant {
 
     @JvmField
     var SERVER_URL_REQUEST = "http://40.172.238.170:5013"
+
+    @JvmField
+    var SOCKET_PATH: String? = null
 }

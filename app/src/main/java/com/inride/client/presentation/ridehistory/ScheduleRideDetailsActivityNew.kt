@@ -42,6 +42,8 @@ import com.inride.client.core.receiver.MyReceiver
 import com.inride.client.core.network.retrofit.ApiResponseFlags
 import com.inride.client.core.util.Utils
 import dagger.hilt.android.AndroidEntryPoint
+import com.inride.client.presentation.ridehistory.ui.ScheduleRideDetailsScreen
+import com.inride.client.presentation.ridehistory.ui.ScheduleRideDetailUiState
 
 /**
  * Compose version of ScheduleRideDetailsActivity.

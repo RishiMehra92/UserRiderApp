@@ -10,6 +10,7 @@ import android.view.WindowManager
 import android.widget.ImageView
 import android.widget.RelativeLayout
 import com.inride.client.R
+import com.inride.client.presentation.adapters.ui.DialogLoadingBoxBridge
 
 object DialogPopup {
     var progressDialog: ProgressDialog? = null
@@ -26,7 +27,7 @@ object DialogPopup {
                 }
             }
 
-            progressDialog = com.inride.client.presentation.adapters.DialogLoadingBoxBridge.showLoadingDialog(context)
+            progressDialog = DialogLoadingBoxBridge.showLoadingDialog(context)
         } catch (e: Exception) {
             e.printStackTrace()
         }

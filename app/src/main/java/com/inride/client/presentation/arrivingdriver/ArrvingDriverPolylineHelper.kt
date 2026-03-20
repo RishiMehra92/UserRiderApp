@@ -180,7 +180,7 @@
 //            val vm = activity
 //            val (polySrc, polyDst) = vm.getPolylineSourceDest(driverLatLng, source, destination)
 //
-//            val apiInterface = ApiClient.getOpenStreetPolylineClient().create(ApiInterface::class.java)
+//            val apiInterface = ApiClient.openStreetPolylineClient.create(ApiInterface::class.java)
 //            val resultCall = apiInterface.createPolyLine(
 //                "${polySrc.longitude}", "${polySrc.latitude}",
 //                "${polyDst.longitude}", "${polyDst.latitude}",
@@ -234,7 +234,7 @@
 //
 //            val googleKey = Preferences.get(activity, Preferences.KEY_GOOGLE_MAP_KEY)
 //            val urlToPass = Utils.makeURL(googleKey, polySrc.latitude, polySrc.longitude, polyDst.latitude, polyDst.longitude)
-//            val apiInterface = ApiClient.getClient().create(ApiInterface::class.java)
+//            val apiInterface = ApiClient.client.create(ApiInterface::class.java)
 //            val resultCall = apiInterface.getGoogleDirection(urlToPass)
 //
 //            resultCall.enqueue(object : Callback<JsonObject> {
@@ -293,7 +293,7 @@
 //
 //            val selfServerUrl = modify[linePosition].info.url
 //            val urlToPass = Utils.makeURLForSelf(selfServerUrl, polySrc.latitude, polySrc.longitude, polyDst.latitude, polyDst.longitude)
-//            val apiInterface = ApiClient.getClient().create(ApiInterface::class.java)
+//            val apiInterface = ApiClient.client.create(ApiInterface::class.java)
 //            val resultCall = apiInterface.getGoogleDirection(urlToPass)
 //
 //            resultCall.enqueue(object : Callback<JsonObject> {
@@ -416,7 +416,7 @@
 //            val vm = activity
 //            val (polySrc, polyDst) = vm.getPolylineSourceDest(driverLatLng, source, destination)
 //
-//            val apiInterface = ApiClient.getOpenStreetPolylineClient().create(ApiInterface::class.java)
+//            val apiInterface = ApiClient.openStreetPolylineClient.create(ApiInterface::class.java)
 //            val resultCall = apiInterface.createPolyLine(
 //                "${polySrc.longitude}", "${polySrc.latitude}",
 //                "${polyDst.longitude}", "${polyDst.latitude}",
@@ -466,7 +466,7 @@
 //
 //            val googleKey = Preferences.get(activity, Preferences.KEY_GOOGLE_MAP_KEY)
 //            val urlToPass = Utils.makeURL(googleKey, polySrc.latitude, polySrc.longitude, polyDst.latitude, polyDst.longitude)
-//            val apiInterface = ApiClient.getGoogleClient().create(ApiInterface::class.java)
+//            val apiInterface = ApiClient.googleClient.create(ApiInterface::class.java)
 //            val resultCall = apiInterface.getGoogleDirection(urlToPass)
 //
 //            resultCall.enqueue(object : Callback<JsonObject> {
@@ -518,7 +518,7 @@
 //
 //            val selfServerUrl = modify[linePosition].info.url
 //            val urlToPass = Utils.makeURLForSelf(selfServerUrl, polySrc.latitude, polySrc.longitude, polyDst.latitude, polyDst.longitude)
-//            val apiInterface = ApiClient.getClient().create(ApiInterface::class.java)
+//            val apiInterface = ApiClient.client.create(ApiInterface::class.java)
 //            val resultCall = apiInterface.getGoogleDirection(urlToPass)
 //
 //            resultCall.enqueue(object : Callback<JsonObject> {

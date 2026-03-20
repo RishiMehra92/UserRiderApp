@@ -33,6 +33,9 @@ import com.inride.client.core.network.retrofit.ApiResponseFlags
 import com.inride.client.core.network.retrofit.Constants
 import com.inride.client.presentation.webview.TermaConditionActivityNew
 import dagger.hilt.android.AndroidEntryPoint
+import com.inride.client.presentation.auth.login.ui.ChooseLoginScreen
+import com.inride.client.presentation.auth.login.ui.BannerState
+import com.inride.client.presentation.auth.login.ui.CountryState
 
 /**
  * NEW Kotlin version of ChooseLoginActivity (MVVM + Hilt + Compose).
@@ -184,7 +187,7 @@ class ChooseLoginActivityNew : ComponentActivity() {
     private fun checkCountryViaIp() {
         if (!MyApplication.getInstance().isOnline()) return
         try {
-            val apiInterface = com.inride.client.core.network.retrofit.ApiClient.getClient()
+            val apiInterface = com.inride.client.core.network.retrofit.ApiClient.client
                 .create(com.inride.client.core.network.retrofit.ApiInterface::class.java)
             val resultCall = apiInterface.getCountry("http://ip-api.com/json")
             resultCall.enqueue(object : retrofit2.Callback<com.inride.client.domain.models.IPCountryCheckModel> {

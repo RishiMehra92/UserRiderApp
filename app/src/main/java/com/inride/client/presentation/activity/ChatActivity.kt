@@ -1,378 +1,279 @@
-package com.inride.client.presentation.activity;
+package com.inride.client.presentation.activity
 
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.util.Log
+import androidx.activity.compose.setContent
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import com.inride.client.R
+import com.inride.client.core.base.BaseActivity
+import com.inride.client.core.common.Preferences
+import com.inride.client.core.network.socket.SocketConstant
+import com.inride.client.core.network.socket.SocketManager
+import com.inride.client.core.util.MyApplication
+import com.inride.client.domain.models.chatscreen.ChatListModel
+import com.inride.client.presentation.activity.ui.ChatMessageUi
+import com.inride.client.presentation.activity.ui.ChatScreen
+import com.inride.client.presentation.activity.ui.ChatUiState
+import com.inride.client.presentation.theme.InRideTheme
+import org.greenrobot.eventbus.EventBus
+import org.greenrobot.eventbus.Subscribe
+import org.greenrobot.eventbus.ThreadMode
+import org.json.JSONObject
 
-import android.content.Context;
-import android.os.Bundle;
-import android.os.Handler;
-import android.util.Log;
-import android.view.View;
-import android.widget.EditText;
-import android.widget.ImageView;
-import android.widget.RelativeLayout;
-import android.widget.TextView;
+class ChatActivity : BaseActivity() {
 
-import com.inride.client.core.base.BaseActivity;
-import com.inride.client.domain.models.chatscreen.ChatListModel;
-import com.inride.client.R;
-import com.inride.client.core.util.MyApplication;
-import com.inride.client.presentation.adapters.ComposeAdapterHelper;
-import com.inride.client.core.common.Preferences;
-import com.inride.client.core.util.Utils;
-import com.inride.client.core.network.socket.SocketConstant;
-import com.inride.client.core.network.socket.SocketManager;
-import com.squareup.picasso.Picasso;
+    private var uiState by mutableStateOf(ChatUiState())
 
-import org.greenrobot.eventbus.EventBus;
-import org.greenrobot.eventbus.Subscribe;
-import org.greenrobot.eventbus.ThreadMode;
-import org.json.JSONArray;
-import org.json.JSONException;
-import org.json.JSONObject;
+    private var engagementId: String = ""
+    private var customerID: String = ""
+    private var reciverIDName: String = ""
+    private val mMessageList = mutableListOf<ChatListModel>()
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
 
-import de.hdodenhof.circleimageview.CircleImageView;
+        // Read intent extras
+        engagementId = intent.getStringExtra("engagementId").orEmpty()
+        customerID = intent.getStringExtra("customerID").orEmpty()
+        val customerName = intent.getStringExtra("customerName").orEmpty()
+        reciverIDName = intent.getStringExtra("DriverID").orEmpty()
+        val userImage = intent.getStringExtra("userImage")
+        val vehicleDetail = intent.getStringExtra("vehicle_detail").orEmpty()
+        val currentUserId = Preferences.get(this, Preferences.KEY_USER_ID)?.toIntOrNull() ?: 0
 
-public class ChatActivity extends BaseActivity implements SocketManager.EmitSuccessCallback_SendMessage {
-    ArrayList<String> message;
-    RelativeLayout rr_back;
-    RecyclerView recyclerview_shortMessage,recyclerChatList;
-    String engagementId = "";
-    String customerID = "";
-    String customerName = "";
-    String reciverIDName = "";
-    TextView txt_userName,txt_userDetail,txt_chatInstruction;
-    EditText etMessage;
-    ImageView imgSend;
-    RelativeLayout rr_sendMsg;
-    Context mContext = this;
-    List<ChatListModel> mMessageList = new ArrayList<>();
-    String threadId = "";
-    String userImage;
-    String vehicle_detail;
-    CircleImageView profile_image ;
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_chat);
-        engagementId = getIntent().getStringExtra("engagementId");
-        customerID = getIntent().getStringExtra("customerID");
-        customerName = getIntent().getStringExtra("customerName");
-        reciverIDName = getIntent().getStringExtra("DriverID");
-        userImage = getIntent().getStringExtra("userImage");
-        vehicle_detail = getIntent().getStringExtra("vehicle_detail");
+        // Quick messages
+        val quickMessages = listOf(
+            "\uD83D\uDC4B",
+            getString(R.string.where_are_you),
+            getString(R.string.i_m_here),
+            getString(R.string.how_long),
+            getString(R.string.i_m_on_my_way)
+        )
 
-        profile_image = findViewById(R.id.profile_image);
+        uiState = uiState.copy(
+            userName = customerName,
+            vehicleDetail = vehicleDetail,
+            userImage = userImage,
+            quickMessages = quickMessages,
+            currentUserId = currentUserId
+        )
 
-
-        HashMap<String, String> params = new HashMap<String, String>();
-        params.put("user_id", Preferences.get(mContext,Preferences.KEY_USER_ID));
-        params.put("thread", engagementId);
-        MyApplication.REF_SMART_APPLICATION.getSocketManager().emitSocketEvent_ListOfMessages(
-                SocketConstant.CHANNEL_NAME_LIST_MESSAGE, new JSONObject(params), 11);
-
-
-        MyApplication.REF_SMART_APPLICATION.getSocketManager().setEmitSuccessCallback_ReceiveMessage(engagementId, customerID, object -> runOnUiThread(new Runnable() {
-            @Override
-            public void run() {
-                try{
-                    JSONObject jsonObject1 = object.getJSONObject("msg");
-                    ChatListModel chatListModel = new ChatListModel();
-                    chatListModel.setMessage(jsonObject1.getString("message"));
-                    chatListModel.setReceiverId(jsonObject1.getInt("receiver_id"));
-                    chatListModel.setSenderId(jsonObject1.getInt("sender_id"));
-                    chatListModel.setCreatedAt(jsonObject1.getString("created_at"));
-                    chatListModel.setChatMessageId(jsonObject1.getInt("chat_message_id"));
-
-                    boolean isMsgInserted = true;
-                    if(mMessageList != null && mMessageList.size()>0){
-                        for (int i=0;i<mMessageList.size();i++){
-                            if(mMessageList.get(i).getChatMessageId() == jsonObject1.getInt("chat_message_id")){
-                                isMsgInserted = false;
-                                break;
-                            }
-                        }
+        // Set Compose content
+        setContent {
+            InRideTheme {
+                ChatScreen(
+                    state = uiState,
+                    onBackClick = { onBackPressedDispatcher.onBackPressed() },
+                    onMessageTextChanged = { uiState = uiState.copy(messageText = it) },
+                    onSendClick = { sendMessage() },
+                    onQuickMessageClick = { msg ->
+                        uiState = uiState.copy(messageText = msg)
                     }
-
-                    if(isMsgInserted){
-                        mMessageList.add(0,chatListModel);
-                        new Handler().postDelayed(new Runnable() {
-                            @Override
-                            public void run() {
-                                recyclerChatList.smoothScrollToPosition(0);
-                                ComposeAdapterHelper.updateChatAdapter(recyclerChatList, mContext, mMessageList, customerName);
-                            }
-                        },500);
-                    }
-
-                    // recyclerChatList.smoothScrollToPosition(chatAdapter.getItemCount() - 1);
-                }catch (Exception e){
-                    e.printStackTrace();
-                }
-
+                )
             }
-        }));
-
-        init();
-        txt_userDetail.setText(vehicle_detail);
-        etMessage.requestFocus();
-        Picasso.get()
-                .load(userImage)
-                .error(R.drawable.ic_profile)
-                .placeholder(R.drawable.ic_profile)
-                .into(profile_image);
-
-
-
-        message = new ArrayList<>();
-        message.add("\uD83D\uDC4B");
-        message.add(getString(R.string.where_are_you));
-        message.add(getString(R.string.i_m_here));
-        message.add(getString(R.string.how_long));
-        message.add(getString(R.string.i_m_on_my_way));
-
-        // FlexboxLayoutManager layoutManager = new FlexboxLayoutManager(getApplicationContext());
-        //  layoutManager.setFlexDirection(FlexDirection.ROW);
-        //  layoutManager.setJustifyContent(JustifyContent.FLEX_START);
-        recyclerview_shortMessage.setHasFixedSize(true);
-        recyclerview_shortMessage.setLayoutManager(new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false));
-
-        ComposeAdapterHelper.setupShortMessageAdapter(recyclerview_shortMessage, this, message, msg -> {
-            etMessage.setText(msg);
-            etMessage.setSelection(msg.length());
-            return kotlin.Unit.INSTANCE;
-        });
-
-        Utils.showKeyboard(this, etMessage);
-    }
-
-    private void init(){
-        txt_userName = findViewById(R.id.txt_userName);
-        txt_userDetail = findViewById(R.id.txt_userDetail);
-
-        etMessage = findViewById(R.id.etMessage);
-        imgSend = findViewById(R.id.imgSend);
-        rr_sendMsg = findViewById(R.id.rr_sendMsg);
-        recyclerview_shortMessage = findViewById(R.id.recyclerview_shortMessage);
-
-        txt_chatInstruction = findViewById(R.id.txt_chatInstruction);
-        txt_chatInstruction.setText(getString(R.string.start_ur_convo)+customerName);
-        recyclerChatList = findViewById(R.id.recyclerChatList);
-        recyclerChatList.setHasFixedSize(true);
-
-        LinearLayoutManager manager = new LinearLayoutManager(getApplicationContext());
-        manager.setReverseLayout(true);
-        recyclerChatList.smoothScrollToPosition(0);
-        recyclerChatList.setLayoutManager(manager);
-        ComposeAdapterHelper.setupChatAdapter(recyclerChatList, mContext, mMessageList, customerName);
-        rr_back = findViewById(R.id.rr_back);
-        txt_userName.setText(customerName);
-
-        rr_back.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                onBackPressed();
-            }
-        });
-
-        rr_sendMsg.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                if(!etMessage.getText().toString().trim().equals("")){
-
-                    HashMap<String, String> params = new HashMap<String, String>();
-                    params.put("sender_id", Preferences.get(mContext,Preferences.KEY_USER_ID));
-                    params.put("receiver_id",  reciverIDName);
-                    params.put("message", "" + etMessage.getText().toString().trim());
-                    params.put("engagement_id", engagementId);
-                    params.put("attachment", "");
-                    params.put("attachment_type", "");
-                    params.put("thumbnail", "");
-                    Log.i("Akter--", "SendMessage param=" + new JSONObject(params)+"");
-
-                    MyApplication.REF_SMART_APPLICATION.getSocketManager().emitSocketEvent_SendMessage(
-                            SocketConstant.CHANNEL_NAME_SEND_MESSAGE, new JSONObject(params), 11);
-                    etMessage.setText("");
-
-                }
-            }
-        });
-        String lang =   Preferences.get(this, Preferences.KEY_LANGUAGE);
-
-        if (lang.equals("ar")){
-            imgSend.setRotation(180);
         }
 
+        // Setup socket listeners
+        setupSocketListeners()
 
-        MyApplication.REF_SMART_APPLICATION.getSocketManager()
-                .setEmitSuccessCallback_SendMessage(new SocketManager.EmitSuccessCallback_SendMessage() {
-                    @Override
-                    public void onEmitSuccessCallback_SendMessage(JSONObject object) {
-                        Log.w("setEmitSuccessCallback_SendMessage",  object.toString());
-                        try{
-                            JSONObject jsonObject1 = object.getJSONObject("send_message");
-                            ChatListModel chatListModel = new ChatListModel();
-                            chatListModel.setMessage(jsonObject1.getString("message"));
-                            chatListModel.setReceiverId(jsonObject1.getInt("receiver_id"));
-                            chatListModel.setSenderId(jsonObject1.getInt("sender_id"));
-                            chatListModel.setCreatedAt(jsonObject1.getString("created_at"));
-                            chatListModel.setChatMessageId(jsonObject1.getInt("chat_message_id"));
-                            mMessageList.add(0,chatListModel);
-                            ComposeAdapterHelper.updateChatAdapter(recyclerChatList, mContext, mMessageList, customerName);
-                            new Handler().postDelayed(new Runnable() {
-                                @Override
-                                public void run() {
-                                    recyclerChatList.smoothScrollToPosition(0);
-                                }
-                            },500);
-                            // recyclerChatList.smoothScrollToPosition(chatAdapter.getItemCount() - 1);
-                        }catch (Exception e){
-                            e.printStackTrace();
-                        }
-                    }
-                });
+        // Request message history
+        requestMessageHistory()
+    }
 
+    // ── Socket Setup ──
 
-        MyApplication.REF_SMART_APPLICATION.getSocketManager()
-                .setEmitSuccessCallback_ListOfMessages(new SocketManager.EmitSuccessCallback_ListOfMessages() {
-                    @Override
-                    public void onEmitSuccessCallback_ListOfMessages(JSONObject object) {
-                        Log.w("setEmitSuccessCallback_ListOfMessages",  object.toString());
-                        try{
-                            JSONArray jsonArray = object.getJSONArray("thread");
-                            if(jsonArray != null && jsonArray.length() > 0){
-                                for (int i=0;i<jsonArray.length();i++){
-                                    JSONObject jsonObject1 = jsonArray.getJSONObject(i);
-                                    ChatListModel chatListModel = new ChatListModel();
-                                    chatListModel.setMessage(jsonObject1.getString("message"));
-                                    chatListModel.setReceiverId(jsonObject1.getInt("receiver_id"));
-                                    chatListModel.setSenderId(jsonObject1.getInt("sender_id"));
-                                    chatListModel.setCreatedAt(jsonObject1.getString("created_at"));
-                                    chatListModel.setChatMessageId(jsonObject1.getInt("chat_message_id"));
-                                    HashMap<String, String> params = new HashMap<String, String>();
-                                    params.put("user_id", Preferences.get(mContext,Preferences.KEY_USER_ID));
-                                    mMessageList.add(chatListModel);
-                                }
-                                ComposeAdapterHelper.updateChatAdapter(recyclerChatList, mContext, mMessageList, customerName);
-                                new Handler().postDelayed(new Runnable() {
-                                    @Override
-                                    public void run() {
-                                        recyclerChatList.smoothScrollToPosition(0);
-                                    }
-                                },500);
-                                // recyclerChatList.smoothScrollToPosition(chatAdapter.getItemCount() - 1);
+    private fun setupSocketListeners() {
+        val socketManager = MyApplication.REF_SMART_APPLICATION?.getSocketManager() ?: return
+
+        // Receive messages listener
+        socketManager.setEmitSuccessCallback_ReceiveMessage(
+            engagementId,
+            customerID,
+            object : SocketManager.EmitSuccessCallback_ReceiveMessage {
+                override fun onEmitSuccessCallback_ReceiveMessage(obj: JSONObject) {
+                    runOnUiThread {
+                        try {
+                            val msgObj = obj.getJSONObject("msg")
+                            val chatModel = parseChatMessage(msgObj)
+                            if (!isDuplicateMessage(chatModel.chatMessageId)) {
+                                mMessageList.add(0, chatModel)
+                                refreshUiMessages()
                             }
-                        }catch (Exception e){
-                            e.printStackTrace();
+                        } catch (e: Exception) {
+                            Log.e("ChatActivity", "Receive error", e)
                         }
                     }
-                });
+                }
+            }
+        )
 
+        // Send message callback
+        socketManager.setEmitSuccessCallback_SendMessage(
+            object : SocketManager.EmitSuccessCallback_SendMessage {
+                override fun onEmitSuccessCallback_SendMessage(obj: JSONObject) {
+                    try {
+                        val msgObj = obj.getJSONObject("send_message")
+                        val chatModel = parseChatMessage(msgObj)
+                        mMessageList.add(0, chatModel)
+                        runOnUiThread { refreshUiMessages() }
+                    } catch (e: Exception) {
+                        Log.e("ChatActivity", "Send callback error", e)
+                    }
+                }
+            }
+        )
 
+        // Message list callback
+        socketManager.setEmitSuccessCallback_ListOfMessages(
+            object : SocketManager.EmitSuccessCallback_ListOfMessages {
+                override fun onEmitSuccessCallback_ListOfMessages(obj: JSONObject) {
+                    try {
+                        val jsonArray = obj.getJSONArray("thread")
+                        for (i in 0 until jsonArray.length()) {
+                            val msgObj = jsonArray.getJSONObject(i)
+                            mMessageList.add(parseChatMessage(msgObj))
+                        }
+                        runOnUiThread { refreshUiMessages() }
+                    } catch (e: Exception) {
+                        Log.e("ChatActivity", "List messages error", e)
+                    }
+                }
+            }
+        )
     }
 
-    @Override
-    protected void onResume() {
-        super.onResume();
-        //MyApplication.REF_SMART_APPLICATION.getSocketManager().connectSocket(this);
+    private fun requestMessageHistory() {
+        val params = hashMapOf<String, String>(
+            "user_id" to (Preferences.get(this, Preferences.KEY_USER_ID) ?: ""),
+            "thread" to engagementId
+        )
+        MyApplication.REF_SMART_APPLICATION?.getSocketManager()
+            ?.emitSocketEvent_ListOfMessages(
+                SocketConstant.CHANNEL_NAME_LIST_MESSAGE,
+                JSONObject(params as Map<*, *>),
+                11
+            )
     }
 
-    @Override
-    protected void onPause() {
-        super.onPause();
-        //MyApplication.REF_SMART_APPLICATION.getSocketManager().disconnectSocket();
+    // ── Send Message ──
+
+    private fun sendMessage() {
+        val text = uiState.messageText.trim()
+        if (text.isEmpty()) return
+
+        val params = hashMapOf<String, String>(
+            "sender_id" to (Preferences.get(this, Preferences.KEY_USER_ID) ?: ""),
+            "receiver_id" to reciverIDName,
+            "message" to text,
+            "engagement_id" to engagementId,
+            "attachment" to "",
+            "attachment_type" to "",
+            "thumbnail" to ""
+        )
+
+        MyApplication.REF_SMART_APPLICATION?.getSocketManager()
+            ?.emitSocketEvent_SendMessage(
+                SocketConstant.CHANNEL_NAME_SEND_MESSAGE,
+                JSONObject(params as Map<*, *>),
+                11
+            )
+
+        uiState = uiState.copy(messageText = "")
     }
 
-    public void sendDirectMessage(String directMsg){
-        HashMap<String, String> params = new HashMap<String, String>();
-        params.put("sender_id", Preferences.get(mContext,Preferences.KEY_USER_ID));
-        params.put("receiver_id", reciverIDName);
-        params.put("message", "" + directMsg);
-        params.put("engagement_id", engagementId);
-        params.put("attachment", "");
-        params.put("attachment_type", "");
-        params.put("thumbnail", "");
-        Log.i("Akter--", "SendMessage param=" + new JSONObject(params)+"");
-
-        MyApplication.REF_SMART_APPLICATION.getSocketManager().emitSocketEvent_SendMessage(
-                SocketConstant.CHANNEL_NAME_SEND_MESSAGE, new JSONObject(params), 11);
-
+    fun sendDirectMessage(directMsg: String?) {
+        if (directMsg.isNullOrEmpty()) return
+        val params = hashMapOf<String, String>(
+            "sender_id" to (Preferences.get(this, Preferences.KEY_USER_ID) ?: ""),
+            "receiver_id" to reciverIDName,
+            "message" to directMsg,
+            "engagement_id" to engagementId,
+            "attachment" to "",
+            "attachment_type" to "",
+            "thumbnail" to ""
+        )
+        MyApplication.REF_SMART_APPLICATION?.getSocketManager()
+            ?.emitSocketEvent_SendMessage(
+                SocketConstant.CHANNEL_NAME_SEND_MESSAGE,
+                JSONObject(params as Map<*, *>),
+                11
+            )
     }
 
-    @Override
-    public void onEmitSuccessCallback_SendMessage(JSONObject object) {
+    // ── Helpers ──
 
+    private fun parseChatMessage(jsonObj: JSONObject): ChatListModel {
+        return ChatListModel().apply {
+            message = jsonObj.getString("message")
+            receiverId = jsonObj.getInt("receiver_id")
+            senderId = jsonObj.getInt("sender_id")
+            createdAt = jsonObj.getString("created_at")
+            chatMessageId = jsonObj.getInt("chat_message_id")
+        }
     }
 
-    @Override
-    protected void onStart() {
+    private fun isDuplicateMessage(messageId: Int?): Boolean {
+        return mMessageList.any { it.chatMessageId == messageId }
+    }
+
+    private fun refreshUiMessages() {
+        uiState = uiState.copy(
+            messages = mMessageList.mapNotNull { model ->
+                val id = model.chatMessageId ?: return@mapNotNull null
+                ChatMessageUi(
+                    id = id,
+                    message = model.message.orEmpty(),
+                    senderId = model.senderId ?: 0,
+                    receiverId = model.receiverId ?: 0,
+                    createdAt = model.createdAt.orEmpty()
+                )
+            }
+        )
+    }
+
+    // ── EventBus (for push notification messages) ──
+
+    override fun onStart() {
         try {
-            super.onStart();
+            super.onStart()
             if (!EventBus.getDefault().isRegistered(this)) {
-                EventBus.getDefault().register(this);
+                EventBus.getDefault().register(this)
             }
-        } catch (Exception e) {
-            e.printStackTrace();
+        } catch (e: Exception) {
+            Log.e("ChatActivity", "EventBus register error", e)
         }
     }
 
-    @Override
-    public void onDestroy() {
+    override fun onDestroy() {
         if (EventBus.getDefault().isRegistered(this)) {
-            EventBus.getDefault().unregister(this);
+            EventBus.getDefault().unregister(this)
         }
-        super.onDestroy();
+        super.onDestroy()
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)
-    public void onEvent(Map data) {
-
-        android.util.Log.e("DheerajJi", "" + data);
-        if (data != null) {
-            String message = String.valueOf(data.get("message"));
-            try {
-                JSONObject jsonObject1 = new JSONObject(message);
-                try{
-                    ChatListModel chatListModel = new ChatListModel();
-                    chatListModel.setMessage(jsonObject1.getString("message"));
-                    chatListModel.setReceiverId(Integer.parseInt(Preferences.get(mContext,Preferences.KEY_USER_ID)));
-                    chatListModel.setSenderId(jsonObject1.getInt("senderId"));
-                    chatListModel.setCreatedAt(jsonObject1.getString("created_at"));
-                    chatListModel.setChatMessageId(jsonObject1.getInt("chat_message_id"));
-
-                    boolean isMsgInserted = true;
-                    if(mMessageList != null && mMessageList.size()>0){
-                        for (int i=0;i<mMessageList.size();i++){
-                            if(mMessageList.get(i).getChatMessageId() == jsonObject1.getInt("chat_message_id")){
-                                isMsgInserted = false;
-                                break;
-                            }
-                        }
-                    }
-
-                    if(isMsgInserted){
-                        mMessageList.add(0,chatListModel);
-                        new Handler().postDelayed(new Runnable() {
-                            @Override
-                            public void run() {
-                                recyclerChatList.smoothScrollToPosition(0);
-                            }
-                        },500);
-                    }
-
-                    ComposeAdapterHelper.updateChatAdapter(recyclerChatList, mContext, mMessageList, customerName);
-                }catch (Exception e){
-                    e.printStackTrace();
-                }
-
-            }catch (Exception e){
-                e.printStackTrace();
+    fun onEvent(data: MutableMap<*, *>?) {
+        if (data == null) return
+        try {
+            val message = data["message"]?.toString() ?: return
+            val jsonObj = JSONObject(message)
+            val chatModel = ChatListModel().apply {
+                this.message = jsonObj.getString("message")
+                receiverId = Preferences.get(this@ChatActivity, Preferences.KEY_USER_ID)?.toIntOrNull() ?: 0
+                senderId = jsonObj.getInt("senderId")
+                createdAt = jsonObj.getString("created_at")
+                chatMessageId = jsonObj.getInt("chat_message_id")
             }
+            if (!isDuplicateMessage(chatModel.chatMessageId)) {
+                mMessageList.add(0, chatModel)
+                refreshUiMessages()
+            }
+        } catch (e: Exception) {
+            Log.e("ChatActivity", "EventBus error", e)
         }
     }
 }

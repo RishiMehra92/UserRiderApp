@@ -22,6 +22,8 @@ import com.inride.client.core.base.BaseResult
 import com.inride.client.presentation.theme.InRideTheme
 import dagger.hilt.android.AndroidEntryPoint
 import java.util.Locale
+import com.inride.client.presentation.auth.verifyemail.ui.VerifyEmailScreen
+import com.inride.client.presentation.auth.verifyemail.ui.VerifyEmailUiState
 
 /**
  * NEW Compose version of VerifyEmailActivity (MVVM + Hilt + Compose).
@@ -212,7 +214,7 @@ class VerifyEmailActivityNew : ComponentActivity() {
         Utils.hideKeyboard(this)
 
         val accessToken = Preferences.get(this, Preferences.ACCESS_TOKEN) ?: ""
-        val locale = LocaleHelper.getLanguage(MyApplication.getInstance())
+        val locale = LocaleHelper.getLanguage(MyApplication.getInstance()) ?: ""
 
         viewModel.sendVerifyEmail(accessToken, email, locale, OPERATOR_TOKEN)
     }

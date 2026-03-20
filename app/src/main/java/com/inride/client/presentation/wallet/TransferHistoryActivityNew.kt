@@ -226,7 +226,7 @@ class TransferHistoryActivityNew : ComponentActivity() {
         params["payment_id"] = paymentId.toString()
         params["tnx_status"] = tnxStatus
 
-        val apiInterface = ApiClient.getClient().create(ApiInterface::class.java)
+        val apiInterface = ApiClient.client.create(ApiInterface::class.java)
         apiInterface.updateTxnPayment(params).enqueue(object : Callback<UpdatePay> {
             override fun onResponse(call: Call<UpdatePay>, response: Response<UpdatePay>) {
                 try {

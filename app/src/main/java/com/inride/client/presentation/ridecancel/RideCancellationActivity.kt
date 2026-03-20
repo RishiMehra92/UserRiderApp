@@ -83,7 +83,7 @@ class RideCancellationActivity : BaseActivity() {
         broadcastIntent()
 
         isROR = intent.getBooleanExtra("isROR", false)
-        apiInterface = ApiClient.getClient().create(ApiInterface::class.java)
+        apiInterface = ApiClient.client.create(ApiInterface::class.java)
 
         try {
             val cancelationReasonJson = Preferences.get(mContext, Preferences.CANCELATION_REASON)

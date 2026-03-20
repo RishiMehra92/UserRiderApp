@@ -12,7 +12,7 @@ import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 
 import com.inride.client.R
 import com.inride.client.presentation.adapters.MoreReasonDetailAdapter
-import com.inride.client.presentation.adapters.BottomSheetIssueDetailBridge
+import com.inride.client.presentation.adapters.ui.BottomSheetIssueDetailBridge
 import com.inride.client.data.remote.response.reasonModel.Iteam
 
 

@@ -35,6 +35,9 @@ import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
 import java.util.Locale
+import com.inride.client.presentation.savedlocation.ui.SavedLocationScreen
+import com.inride.client.presentation.savedlocation.ui.SavedLocationUiState
+import com.inride.client.presentation.savedlocation.ui.SavedLocationListItem
 
 /**
  * Compose version of SavedLocationActivity (MVVM + Hilt + Compose).
@@ -201,7 +204,7 @@ class SavedLocationActivityNew : ComponentActivity() {
         if (!MyApplication.getInstance().isOnline()) return
 
         try {
-            val apiInterface = ApiClient.getClient().create(ApiInterface::class.java)
+            val apiInterface = ApiClient.client?.create(ApiInterface::class.java)
             val currentLatitude = Preferences.get(this, Preferences.KEY_LATITUDE)
             val currentLongitude = Preferences.get(this, Preferences.KEY_LONGITUDE)
             val local = LocaleHelper.getLanguage(MyApplication.getInstance())
@@ -219,7 +222,7 @@ class SavedLocationActivityNew : ComponentActivity() {
                 longitude = currentLongitude
             }
 
-            apiInterface.deleteAddress(request).enqueue(object : Callback<JsonObject> {
+            apiInterface?.deleteAddress(request)?.enqueue(object : Callback<JsonObject> {
                 override fun onResponse(call: Call<JsonObject>, response: Response<JsonObject>) {
                     try {
                         if (response.code() == 200) {

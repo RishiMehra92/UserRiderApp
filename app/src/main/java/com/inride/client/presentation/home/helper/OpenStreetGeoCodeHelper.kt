@@ -76,7 +76,7 @@ class OpenStreetGeoCodeHelper(private val activity: HomeActivityNew) {
 
                 val googleMapKey = Preferences.get(activity, Preferences.KEY_GOOGLE_MAP_KEY)
                 val apiInterface =
-                    ApiClient.getGoogleMapClient().create<ApiInterface>(ApiInterface::class.java)
+                    ApiClient.googleMapClient.create<ApiInterface>(ApiInterface::class.java)
 
                 val location = lat + "," + longt
                 LocaleHelper.getLanguage(MyApplication.getInstance())
@@ -205,7 +205,7 @@ class OpenStreetGeoCodeHelper(private val activity: HomeActivityNew) {
                     longt = Preferences.get(activity, Preferences.KEY_LONGITUDE)
                 }
                 val apiInterface =
-                    ApiClient.getOpenStreetClient().create<ApiInterface>(ApiInterface::class.java)
+                    ApiClient.openStreetClient.create<ApiInterface>(ApiInterface::class.java)
                 val local = LocaleHelper.getLanguage(MyApplication.getInstance())
 
                 val resultCall = apiInterface.geoCodeNew("json", lat, longt, local)
@@ -455,7 +455,7 @@ class OpenStreetGeoCodeHelper(private val activity: HomeActivityNew) {
                 val longt = Preferences.get(activity, Preferences.KEY_LONGITUDE)
                 val local = LocaleHelper.getLanguage(MyApplication.getInstance())
                 val apiInterface =
-                    ApiClient.getOpenStreetClient().create<ApiInterface>(ApiInterface::class.java)
+                    ApiClient.openStreetClient.create<ApiInterface>(ApiInterface::class.java)
 
                 val urlForSelf =
                     "http://157.175.112.169/nominatim/reverse.php?lat=" + lat + "&lon=" + longt + "&zoom=18&format=jsonv2&accept-language=" + local

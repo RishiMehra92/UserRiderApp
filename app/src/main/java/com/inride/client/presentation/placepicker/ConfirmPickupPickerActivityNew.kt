@@ -355,7 +355,7 @@ class ConfirmPickupPickerActivityNew : BaseActivity(), OnMapReadyCallback {
         binding.tvPickupLocation.setHint(R.string.getting_address)
 
         if (MyApplication.getInstance().isOnline()) {
-            val locale = LocaleHelper.getLanguage(MyApplication.getInstance())
+            val locale = LocaleHelper.getLanguage(MyApplication.getInstance()) ?: ""
             viewModel.geoCode(lat.toString(), lng.toString(), locale)
         }
     }

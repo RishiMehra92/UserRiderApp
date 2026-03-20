@@ -11,7 +11,7 @@ import retrofit2.http.Url
  * Retrofit API service for OpenStreetMap Nominatim endpoints.
  * Separate from ApiServiceNew because it uses a different base URL
  * (https://nominatim.openstreetmap.org/).
- * Old ApiClient.getOpenStreetClient() remains UNTOUCHED.
+ * Old ApiClient.openStreetClient remains UNTOUCHED.
  */
 interface OpenStreetApiService {
 

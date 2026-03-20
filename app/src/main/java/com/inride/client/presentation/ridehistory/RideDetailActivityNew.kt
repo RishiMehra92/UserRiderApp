@@ -39,6 +39,9 @@ import com.inride.client.presentation.supportchat.SupportChatActivityNew
 import com.inride.client.presentation.theme.InRideTheme
 import com.inride.client.presentation.webview.WebViewInvoiceActivityNew
 import dagger.hilt.android.AndroidEntryPoint
+import com.inride.client.presentation.ridehistory.ui.RideDetailScreen
+import com.inride.client.presentation.ridehistory.ui.RideDetailUiState
+import com.inride.client.presentation.ridehistory.ui.PaymentItemUi
 
 
 @AndroidEntryPoint

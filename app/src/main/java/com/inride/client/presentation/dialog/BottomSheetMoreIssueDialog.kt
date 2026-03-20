@@ -13,7 +13,7 @@ import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 
 import com.inride.client.R
 import com.inride.client.presentation.adapters.MoreIssueReasonsAdapter
-import com.inride.client.presentation.adapters.BottomSheetMoreIssueBridge
+import com.inride.client.presentation.adapters.ui.BottomSheetMoreIssueBridge
 import com.inride.client.data.remote.response.reasonModel.MoreReason
 
 

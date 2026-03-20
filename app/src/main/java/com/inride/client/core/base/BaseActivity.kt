@@ -28,6 +28,8 @@ import com.inride.client.R
 import com.inride.client.core.common.Preferences
 import com.inride.client.core.location.IBaseLocationListener
 import com.inride.client.core.network.retrofit.Constants
+import com.inride.client.presentation.adapters.ui.DialogUserAccountDeleteBridge
+import com.inride.client.presentation.adapters.ui.DialogLowWalletBridge
 import java.util.Locale
 
 abstract class BaseActivity : AppCompatActivity(), IBaseLocationListener {
@@ -85,7 +87,7 @@ abstract class BaseActivity : AppCompatActivity(), IBaseLocationListener {
     open fun somethingWentWrongDialog() {
         isShow = true
         var dialog: android.app.Dialog? = null
-        dialog = com.inride.client.presentation.adapters.DialogUserAccountDeleteBridge.showDialog(
+        dialog = DialogUserAccountDeleteBridge.showDialog(
             this,
             onDeleteClick = {
                 dialog?.dismiss()
@@ -100,7 +102,7 @@ abstract class BaseActivity : AppCompatActivity(), IBaseLocationListener {
     }
 
     fun lowWalletDialog(msg: String?) {
-        com.inride.client.presentation.adapters.DialogLowWalletBridge.showDialog(
+        DialogLowWalletBridge.showDialog(
             this,
             onOkClick = {}
         )
@@ -109,7 +111,7 @@ abstract class BaseActivity : AppCompatActivity(), IBaseLocationListener {
     fun errorDialog(title: String?, desc: String?) {
         isShow = true
         var dialog: android.app.Dialog? = null
-        dialog = com.inride.client.presentation.adapters.DialogUserAccountDeleteBridge.showDialog(
+        dialog = DialogUserAccountDeleteBridge.showDialog(
             this,
             onDeleteClick = {
                 dialog?.dismiss()

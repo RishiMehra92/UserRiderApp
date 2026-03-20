@@ -51,6 +51,7 @@ import com.inride.client.core.network.retrofit.Constants
 import dagger.hilt.android.AndroidEntryPoint
 import org.json.JSONObject
 import java.util.Calendar
+import com.inride.client.presentation.adapters.ui.DialogConfScheduleRideBridge
 
 /**
  * NEW Kotlin version of ScheduleConfirmRequestActivity (MVVM + Hilt).
@@ -258,10 +259,10 @@ class ScheduleConfirmRequestActivityNew : BaseActivity(), OnMapReadyCallback {
         val selectedRegion = homePlaceAdapter?.selectedRegion ?: return
 
         binding.pdLoading.visibility = View.VISIBLE
-        val locale = LocaleHelper.getLanguage(MyApplication.getInstance())
+        val locale = LocaleHelper.getLanguage(MyApplication.getInstance()) ?: ""
 
         val params = hashMapOf(
-            Constants.KEY_ACCESS_TOKEN to Preferences.get(this, Preferences.ACCESS_TOKEN),
+            Constants.KEY_ACCESS_TOKEN to (Preferences.get(this, Preferences.ACCESS_TOKEN) ?: ""),
             Constants.KEY_REGION_ID to (selectedRegion.regionId?.toString() ?: ""),
             "vehicle_type" to selectedRegion.vehicleType.toString(),
             Constants.KEY_PICKUP_TIME to DateOperations.localToUTC(getFormattedDateTime()),
@@ -389,7 +390,7 @@ class ScheduleConfirmRequestActivityNew : BaseActivity(), OnMapReadyCallback {
     // ─────────────────────────────────────────────────────────────
 
     private fun showConfirmRideDialog(scheduleTime: String) {
-        val dialog = com.inride.client.presentation.adapters.DialogConfScheduleRideBridge.showDialog(
+        val dialog = DialogConfScheduleRideBridge.showDialog(
             context = this,
             pickupTime = scheduleTime,
             onOkClick = {

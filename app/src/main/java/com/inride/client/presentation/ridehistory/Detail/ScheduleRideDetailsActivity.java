@@ -62,6 +62,7 @@ import de.hdodenhof.circleimageview.CircleImageView;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
+import com.inride.client.presentation.adapters.ui.DialogCancelScheduleRideBridge;
 
 
 public class ScheduleRideDetailsActivity extends BaseActivity {
@@ -310,7 +311,7 @@ public class ScheduleRideDetailsActivity extends BaseActivity {
 		return mDotMarkerBitmap;
 	}
 	private void dialogRide(String pickup_id) {
-		final Dialog dialog = com.inride.client.presentation.adapters.DialogCancelScheduleRideBridge.showDialog(
+		final Dialog dialog = DialogCancelScheduleRideBridge.showDialog(
 			this,
 			false,
 			() -> {},

@@ -204,7 +204,7 @@ object CountryPickerHelper {
         if (!MyApplication.getInstance().isOnline()) return
 
         try {
-            val apiInterface = ApiClient.getClient().create(ApiInterface::class.java)
+            val apiInterface = ApiClient.client.create(ApiInterface::class.java)
             val resultCall = apiInterface.getCountry("http://ip-api.com/json")
             resultCall.enqueue(object : retrofit2.Callback<IPCountryCheckModel> {
                 override fun onResponse(

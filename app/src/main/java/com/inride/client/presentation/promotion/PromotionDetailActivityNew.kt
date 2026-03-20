@@ -38,6 +38,8 @@ import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
 import java.util.Locale
+import com.inride.client.presentation.promotion.ui.PromotionDetailScreen
+import com.inride.client.presentation.promotion.ui.PromotionDetailUiState
 
 /**
  * Compose version of PromotionDetailActivity (Referral Rewards screen).
@@ -71,7 +73,7 @@ class PromotionDetailActivityNew : ComponentActivity() {
         @Suppress("DEPRECATION")
         registerReceiver(mReceiver, IntentFilter(ConnectivityManager.CONNECTIVITY_ACTION))
 
-        apiInterface = ApiClient.getClient().create(ApiInterface::class.java)
+        apiInterface = ApiClient.client.create(ApiInterface::class.java)
 
         setContent {
             InRideTheme {

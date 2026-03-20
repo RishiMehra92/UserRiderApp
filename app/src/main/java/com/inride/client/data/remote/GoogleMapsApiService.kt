@@ -8,7 +8,7 @@ import retrofit2.http.Query
 /**
  * Retrofit API service for Google Maps Platform endpoints.
  * Base URL: https://maps.googleapis.com/
- * Old ApiClient.getGoogleMapClient() remains UNTOUCHED.
+ * Old ApiClient.googleMapClient remains UNTOUCHED.
  */
 interface GoogleMapsApiService {
 

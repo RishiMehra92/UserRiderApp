@@ -19,7 +19,7 @@ import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 
 import com.inride.client.R
 import com.inride.client.presentation.home.HomeActivityNew
-import com.inride.client.presentation.adapters.BottomSheetNoRegionBridge
+import com.inride.client.presentation.adapters.ui.BottomSheetNoRegionBridge
 
 
 class BottomSheetNoRegionDialog(

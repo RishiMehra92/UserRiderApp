@@ -49,17 +49,7 @@ import java.lang.reflect.Type
 import java.util.Arrays
 import kotlin.math.absoluteValue
 
-/**
- * Kotlin MVVM + Hilt conversion of PickupDropAddSelectActivity
- *
- * Maps-based location picker with:
- * - Center marker (ImageView overlay)
- * - Reverse geocoding with fallback chain (OPENSTREET -> GOOGLE -> SELFSERVER)
- * - AutocompleteSupportFragment for place search
- * - My location button
- * - Shimmer loading indicator
- * - Result return via Intent with location data
- */
+
 @AndroidEntryPoint
     class PickupDropAddSelectActivityNew :
     BaseActivity(),
@@ -359,7 +349,7 @@ import kotlin.math.absoluteValue
 
             val local = Preferences.get(this, Preferences.KEY_LANGUAGE)
 
-            val apiInterface = ApiClient.getOpenStreetClient().create(ApiInterface::class.java)
+            val apiInterface = ApiClient.openStreetClient.create(ApiInterface::class.java)
             val resultCall = apiInterface.geoCodeNew("json", lat, longt, local)
 
             resultCall.enqueue(object : Callback<JsonObject> {
@@ -450,7 +440,7 @@ import kotlin.math.absoluteValue
             else Preferences.get(this, Preferences.KEY_LONGITUDE)
 
             val googleMapKey = Preferences.get(this, Preferences.KEY_GOOGLE_MAP_KEY)
-            val apiInterface = ApiClient.getGoogleMapClient().create(ApiInterface::class.java)
+            val apiInterface = ApiClient.googleMapClient.create(ApiInterface::class.java)
             val location = "$lat,$longt"
 
             val resultCall = apiInterface.GeoCodeApi(location, googleMapKey)
@@ -543,7 +533,7 @@ import kotlin.math.absoluteValue
             else Preferences.get(this, Preferences.KEY_LONGITUDE)
 
             val local = Preferences.get(this, Preferences.KEY_LANGUAGE)
-            val apiInterface = ApiClient.getOpenStreetClient().create(ApiInterface::class.java)
+            val apiInterface = ApiClient.openStreetClient.create(ApiInterface::class.java)
 
             val urlForSelf =
                 "http://157.175.112.169/nominatim/reverse.php?lat=$lat&lon=$longt&zoom=18&format=jsonv2&accept-language=$local"

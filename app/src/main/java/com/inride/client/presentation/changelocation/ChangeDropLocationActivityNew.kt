@@ -286,7 +286,7 @@ class ChangeDropLocationActivityNew : BaseActivity() {
 
     private fun resolveGooglePlaceAndUpdate(item: ChangeLocationSearchAdapter.SearchResultItem) {
         val googleKey = Preferences.get(this, Preferences.KEY_GOOGLE_MAP_KEY)
-        ApiClient.getGoogleMapClient().create(ApiInterface::class.java)
+        ApiClient.googleMapClient.create(ApiInterface::class.java)
             .getGooglePlaceApi(item.placeId, googleKey)
             .enqueue(object : Callback<JsonObject> {
                 override fun onResponse(call: Call<JsonObject>, response: Response<JsonObject>) {
@@ -400,7 +400,7 @@ class ChangeDropLocationActivityNew : BaseActivity() {
     ) {
         if (!MyApplication.getInstance().isOnline()) return
         try {
-            ApiClient.getClient().create(ApiInterface::class.java)
+            ApiClient.client.create(ApiInterface::class.java)
                 .searchAutoCompleteOpenPremises(url)
                 .enqueue(object : Callback<JsonArray> {
                     override fun onResponse(call: Call<JsonArray>, response: Response<JsonArray>) {
@@ -437,7 +437,7 @@ class ChangeDropLocationActivityNew : BaseActivity() {
     ) {
         if (!MyApplication.getInstance().isOnline()) return
         try {
-            ApiClient.getClient().create(ApiInterface::class.java)
+            ApiClient.client.create(ApiInterface::class.java)
                 .searchAutoComplete(url)
                 .enqueue(object : Callback<JsonObject> {
                     override fun onResponse(call: Call<JsonObject>, response: Response<JsonObject>) {
@@ -475,7 +475,7 @@ class ChangeDropLocationActivityNew : BaseActivity() {
     ) {
         if (!MyApplication.getInstance().isOnline()) return
         try {
-            ApiClient.getGoogleMapClient().create(ApiInterface::class.java)
+            ApiClient.googleMapClient.create(ApiInterface::class.java)
                 .searchAutoComplete(url)
                 .enqueue(object : Callback<JsonObject> {
                     override fun onResponse(call: Call<JsonObject>, response: Response<JsonObject>) {

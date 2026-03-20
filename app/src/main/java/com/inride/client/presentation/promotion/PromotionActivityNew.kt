@@ -33,6 +33,9 @@ import retrofit2.Response
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import com.inride.client.presentation.promotion.ui.PromotionScreen
+import com.inride.client.presentation.promotion.ui.PromotionUiState
+import com.inride.client.presentation.promotion.ui.PromotionItemUi
 
 /**
  * Compose version of PromotionActivity (Hilt + Compose).
@@ -62,7 +65,7 @@ class PromotionActivityNew : ComponentActivity() {
         @Suppress("DEPRECATION")
         registerReceiver(mReceiver, IntentFilter(ConnectivityManager.CONNECTIVITY_ACTION))
 
-        apiInterface = ApiClient.getClient().create(ApiInterface::class.java)
+        apiInterface = ApiClient.client.create(ApiInterface::class.java)
 
         setContent {
             InRideTheme {

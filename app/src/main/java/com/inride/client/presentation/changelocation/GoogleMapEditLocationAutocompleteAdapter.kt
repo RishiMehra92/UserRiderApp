@@ -96,7 +96,7 @@ class GoogleMapEditLocationAutocompleteAdapter(
 
         try {
             val googleMapKey = Preferences.get(context, Preferences.KEY_GOOGLE_MAP_KEY) ?: return
-            val apiInterface = ApiClient.getGoogleMapClient().create(ApiInterface::class.java)
+            val apiInterface = ApiClient.googleMapClient.create(ApiInterface::class.java)
 
             apiInterface.getGooglePlaceApi(placeApi, googleMapKey).enqueue(object : Callback<JsonObject> {
                 override fun onResponse(call: Call<JsonObject>, response: Response<JsonObject>) {

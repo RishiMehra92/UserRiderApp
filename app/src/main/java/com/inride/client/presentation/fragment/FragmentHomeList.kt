@@ -44,7 +44,7 @@ class FragmentHomeList : Fragment {
     ): View {
         if (typeId == 13 || typeId == 22) {
             homePageList!!.clear()
-            val metroJson = HomeUtil.loadMetroStation(getActivity())
+            val metroJson = HomeUtil.loadMetroStation(getActivity()!!)
             if (!metroJson.equals("", ignoreCase = true)) {
                 try {
                     val jsonArray = JSONArray(metroJson)

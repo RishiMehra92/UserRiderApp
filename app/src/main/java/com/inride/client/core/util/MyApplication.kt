@@ -112,7 +112,7 @@ open class MyApplication : MultiDexApplication(), Application.ActivityLifecycleC
         try {
             if (isOnline()) {
                 try {
-                    val apiInterface = ApiClient.getClient().create(ApiInterface::class.java)
+                    val apiInterface = ApiClient.client.create(ApiInterface::class.java)
                     val params = HashMap<String, String>()
                     params["access_token"] = Preferences.get(this, Preferences.ACCESS_TOKEN)
                     params["device_token"] = Preferences.get(this, Preferences.KEY_DEVICE_TOKEN)

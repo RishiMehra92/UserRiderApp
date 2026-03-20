@@ -502,7 +502,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
     fun refreshDeviceToken() {
         try {
             if (MyApplication.getInstance().isOnline()) {
-                val apiInterface = ApiClient.getClient().create(ApiInterface::class.java)
+                val apiInterface = ApiClient.client.create(ApiInterface::class.java)
                 val params = HashMap<String, String>()
                 params["access_token"] = Preferences.get(this, Preferences.ACCESS_TOKEN)
                 params["device_token"] = Preferences.get(this, Preferences.KEY_DEVICE_TOKEN)
@@ -536,7 +536,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                 params["login_type"] = "0"
 
                 HomeUtil().putDefaultParams(params)
-                val apiInterface = ApiClient.getClient().create(ApiInterface::class.java)
+                val apiInterface = ApiClient.client.create(ApiInterface::class.java)
 
                 val resultCall = apiInterface.getUserCurrentStatus(params)
                 resultCall.enqueue(object : Callback<RideStatusResponse?> {

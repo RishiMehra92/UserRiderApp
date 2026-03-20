@@ -40,6 +40,9 @@ import com.inride.client.presentation.theme.InRideTheme
 import com.inride.client.core.network.retrofit.ApiResponseFlags
 import com.inride.client.core.network.retrofit.Constants
 import dagger.hilt.android.AndroidEntryPoint
+import com.inride.client.presentation.auth.login.ui.LoginMobileScreen
+import com.inride.client.presentation.auth.login.ui.LoginMobileUiState
+import com.inride.client.presentation.auth.login.ui.CountryState
 
 @AndroidEntryPoint
 class LoginMobileActivityNew : ComponentActivity() {
@@ -253,7 +256,7 @@ class LoginMobileActivityNew : ComponentActivity() {
     private fun checkCountryViaIp() {
         if (!MyApplication.getInstance().isOnline()) return
         try {
-            val apiInterface = com.inride.client.core.network.retrofit.ApiClient.getClient()
+            val apiInterface = com.inride.client.core.network.retrofit.ApiClient.client
                 .create(com.inride.client.core.network.retrofit.ApiInterface::class.java)
             val resultCall = apiInterface.getCountry("http://ip-api.com/json")
             resultCall.enqueue(object : retrofit2.Callback<com.inride.client.domain.models.IPCountryCheckModel> {

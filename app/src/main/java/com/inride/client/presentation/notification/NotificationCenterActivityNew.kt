@@ -32,6 +32,10 @@ import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
 import java.util.Locale
+import com.inride.client.presentation.notification.ui.NotificationCenterScreen
+import com.inride.client.presentation.notification.ui.NotificationCenterUiState
+import com.inride.client.presentation.notification.ui.NotificationSection
+import com.inride.client.presentation.notification.ui.NotificationItem
 
 /**
  * Compose version of NotificationCenterActivity (Hilt + Compose).
@@ -119,7 +123,7 @@ class NotificationCenterActivityNew : ComponentActivity() {
             }
             Log.i(TAG, "getNotificationInboxApi: params=$params")
 
-            val apiInterface = ApiClient.getClient().create(ApiInterface::class.java)
+            val apiInterface = ApiClient.client.create(ApiInterface::class.java)
             apiInterface.notificationInbox(params).enqueue(object : Callback<NotificationModel> {
                 override fun onResponse(call: Call<NotificationModel>, response: Response<NotificationModel>) {
                     try {

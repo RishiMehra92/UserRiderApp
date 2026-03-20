@@ -9,7 +9,7 @@ import retrofit2.http.Query
 /**
  * Retrofit API service for OpenStreetMap polyline/routing endpoints.
  * Base URL: https://routing.openstreetmap.de/
- * Old ApiClient.getOpenStreetPolylineClient() remains UNTOUCHED.
+ * Old ApiClient.openStreetPolylineClient remains UNTOUCHED.
  */
 interface PolylineApiService {
 

@@ -23,6 +23,7 @@ import com.inride.client.presentation.auth.splash.SplashScreenActivityNew
 import com.inride.client.presentation.theme.InRideTheme
 import dagger.hilt.android.AndroidEntryPoint
 import java.util.Locale
+import com.inride.client.presentation.auth.location.ui.LocationPermissionScreen
 
 @AndroidEntryPoint
 class LocationPermissionActivityNew : ComponentActivity() {

@@ -17,6 +17,8 @@ import com.inride.client.R
 import com.inride.client.presentation.theme.InRideTheme
 import com.inride.client.core.receiver.MyReceiver
 import dagger.hilt.android.AndroidEntryPoint
+import com.inride.client.presentation.ticket.ui.TicketDetailsScreen
+import com.inride.client.presentation.ticket.ui.TicketDetailsUiState
 
 
 @AndroidEntryPoint

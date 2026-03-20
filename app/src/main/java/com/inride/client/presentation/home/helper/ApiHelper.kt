@@ -73,13 +73,13 @@ class ApiHelper(private val activity: HomeActivityNew) {
         if (MyApplication.getInstance().isOnline()) {
             try {
                 val apiInterface =
-                    ApiClient.getClient().create<ApiInterface>(ApiInterface::class.java)
+                    ApiClient.client.create<ApiInterface>(ApiInterface::class.java)
 
                 val params = HashMap<String, String>()
                 params["client_id"] = "EEBUOvQq7RRJBxJm"
-                params["access_token"] = Preferences.get(activity.mContext, Preferences.ACCESS_TOKEN)
-                params["latitude"] = Preferences.get(activity.mContext, Preferences.KEY_LATITUDE)
-                params["longitude"] = Preferences.get(activity.mContext, Preferences.KEY_LONGITUDE)
+                params["access_token"] = Preferences.get(activity.mContext, Preferences.ACCESS_TOKEN) ?: ""
+                params["latitude"] = Preferences.get(activity.mContext, Preferences.KEY_LATITUDE) ?: ""
+                params["longitude"] = Preferences.get(activity.mContext, Preferences.KEY_LONGITUDE) ?: ""
                 HomeUtil().putDefaultParams(params)
                 Log.i("CallFetchAddeess-Req", "" + JSONObject(params as Map<Any, Any>))
 
@@ -145,12 +145,12 @@ class ApiHelper(private val activity: HomeActivityNew) {
         if (MyApplication.getInstance().isOnline()) {
             try {
                 val apiInterface =
-                    ApiClient.getClient().create<ApiInterface>(ApiInterface::class.java)
+                    ApiClient.client.create<ApiInterface>(ApiInterface::class.java)
                 val params = HashMap<String, String>()
                 params["client_id"] = "EEBUOvQq7RRJBxJm"
-                params["access_token"] = Preferences.get(activity.mContext, Preferences.ACCESS_TOKEN)
-                params["latitude"] = Preferences.get(activity.mContext, Preferences.KEY_LATITUDE)
-                params["longitude"] = Preferences.get(activity.mContext, Preferences.KEY_LONGITUDE)
+                params["access_token"] = Preferences.get(activity.mContext, Preferences.ACCESS_TOKEN) ?: ""
+                params["latitude"] = Preferences.get(activity.mContext, Preferences.KEY_LATITUDE) ?: ""
+                params["longitude"] = Preferences.get(activity.mContext, Preferences.KEY_LONGITUDE) ?: ""
                 HomeUtil().putDefaultParams(params)
                 Log.i("FindADriver-Prams", "" + JSONObject(params as Map<Any, Any>))
 
@@ -258,11 +258,11 @@ class ApiHelper(private val activity: HomeActivityNew) {
         if (MyApplication.getInstance().isOnline()) {
             try {
                 val apiInterface =
-                    ApiClient.getClient().create<ApiInterface>(ApiInterface::class.java)
+                    ApiClient.client.create<ApiInterface>(ApiInterface::class.java)
                 val params = HashMap<String, String>()
-                params["access_token"] = Preferences.get(activity.mContext, Preferences.ACCESS_TOKEN)
-                params["latitude"] = Preferences.get(activity.mContext, Preferences.KEY_LATITUDE)
-                params["longitude"] = Preferences.get(activity.mContext, Preferences.KEY_LONGITUDE)
+                params["access_token"] = Preferences.get(activity.mContext, Preferences.ACCESS_TOKEN) ?: ""
+                params["latitude"] = Preferences.get(activity.mContext, Preferences.KEY_LATITUDE) ?: ""
+                params["longitude"] = Preferences.get(activity.mContext, Preferences.KEY_LONGITUDE) ?: ""
                 HomeUtil().putDefaultParams(params)
                 Log.i("callGetSetting-params", "" + JSONObject(params as Map<Any, Any>))
 
@@ -374,7 +374,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
                 val langugage = Preferences.get(activity, Preferences.KEY_LANGUAGE)
                 val googleMapKey = Preferences.get(activity, Preferences.KEY_GOOGLE_MAP_KEY)
                 val apiInterface =
-                    ApiClient.getGoogleMapClient().create<ApiInterface>(ApiInterface::class.java)
+                    ApiClient.googleMapClient.create<ApiInterface>(ApiInterface::class.java)
 
                 val location = lat + "," + longt
                 val local = LocaleHelper.getLanguage(MyApplication.getInstance())
@@ -437,7 +437,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
                 val lat = Preferences.get(activity, Preferences.KEY_LATITUDE)
                 val longt = Preferences.get(activity, Preferences.KEY_LONGITUDE)
                 val apiInterface =
-                    ApiClient.getOpenStreetClient().create<ApiInterface>(ApiInterface::class.java)
+                    ApiClient.openStreetClient.create<ApiInterface>(ApiInterface::class.java)
                 val local = LocaleHelper.getLanguage(MyApplication.getInstance())
 
                 val resultCall = apiInterface.geoCodeNew("json", lat, longt, local)
@@ -473,7 +473,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
                 val lat = Preferences.get(activity, Preferences.KEY_LATITUDE)
                 val longt = Preferences.get(activity, Preferences.KEY_LONGITUDE)
                 val local = LocaleHelper.getLanguage(MyApplication.getInstance())
-                val apiInterface = ApiClient.getClient().create<ApiInterface>(ApiInterface::class.java)
+                val apiInterface = ApiClient.client.create<ApiInterface>(ApiInterface::class.java)
                 val urlForSelf = "http://157.175.112.169/nominatim/reverse.php?lat=" + lat +
                         "&lon=" + longt + "&zoom=18&format=jsonv2&accept-language=" + local
                 val resultCall = apiInterface.getGoogleDirection(urlForSelf)
@@ -507,7 +507,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
         Log.e("callApiOpenStreetPolyline", "callApiOpenStreetPolyline")
         if (MyApplication.getInstance().isOnline()) {
             try {
-                val apiInterface = ApiClient.getOpenStreetPolylineClient()
+                val apiInterface = ApiClient.openStreetPolylineClient
                     .create<ApiInterface>(ApiInterface::class.java)
                 LocaleHelper.getLanguage(MyApplication.getInstance())
                 Log.e("ForPolyLine", "Open street")
@@ -616,15 +616,15 @@ class ApiHelper(private val activity: HomeActivityNew) {
                 Log.i("scheduleDateTime", "" + activity.scheduleDateTimeFormate)
 
                 val utcScheduleDateTime = ConvertInUtc(activity.scheduleDateTimeFormate)
-                val apiInterface = ApiClient.getClient().create<ApiInterface>(ApiInterface::class.java)
+                val apiInterface = ApiClient.client.create<ApiInterface>(ApiInterface::class.java)
                 val params = HashMap<String, String>()
                 params["client_id"] = "EEBUOvQq7RRJBxJm"
-                params["access_token"] = Preferences.get(activity.mContext, Preferences.ACCESS_TOKEN)
+                params["access_token"] = Preferences.get(activity.mContext, Preferences.ACCESS_TOKEN) ?: ""
                 params["operator_token"] = "249469694e7e17f335cf23e203dd64ba"
                 params["drop_location_address"] = Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_NAME) + ""
                 params["latitude"] = activity.sourceLatitude.toString() + ""
                 params["op_drop_latitude"] = activity.destinationLatitude.toString() + ""
-                params["pickup_location_address"] = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME)
+                params["pickup_location_address"] = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME) ?: ""
                 params["promo_to_apply"] = "-1"
                 params["pickup_time"] = utcScheduleDateTime
                 params["op_drop_longitude"] = activity.destinationLongitude.toString() + ""
@@ -699,16 +699,16 @@ class ApiHelper(private val activity: HomeActivityNew) {
 
         if (MyApplication.getInstance().isOnline()) {
             try {
-                val apiInterface = ApiClient.getClient().create<ApiInterface>(ApiInterface::class.java)
+                val apiInterface = ApiClient.client.create<ApiInterface>(ApiInterface::class.java)
                 val params = HashMap<String, String>()
                 params["client_id"] = "EEBUOvQq7RRJBxJm"
-                params["access_token"] = Preferences.get(activity.mContext, Preferences.ACCESS_TOKEN)
+                params["access_token"] = Preferences.get(activity.mContext, Preferences.ACCESS_TOKEN) ?: ""
                 params["operator_token"] = "249469694e7e17f335cf23e203dd64ba"
                 params["drop_location_address"] = Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_NAME) + ""
                 params["ride_distance"] = "0"
                 params["latitude"] = activity.currentLatitude.toString() + ""
                 params["op_drop_latitude"] = activity.currentLatitude.toString() + ""
-                params["pickup_location_address"] = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME)
+                params["pickup_location_address"] = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME) ?: ""
                 params["promo_to_apply"] = "-1"
                 params["ride_time"] = "0"
                 params["requestType"] = "SEARCH"
@@ -749,16 +749,16 @@ class ApiHelper(private val activity: HomeActivityNew) {
         // Note: Removed clearCustomerMarkers() that was destroying source/dest markers every 10s
         if (MyApplication.getInstance().isOnline()) {
             try {
-                val apiInterface = ApiClient.getClient().create<ApiInterface>(ApiInterface::class.java)
+                val apiInterface = ApiClient.client.create<ApiInterface>(ApiInterface::class.java)
                 val params = HashMap<String, String>()
                 params["client_id"] = "EEBUOvQq7RRJBxJm"
-                params["access_token"] = Preferences.get(activity.mContext, Preferences.ACCESS_TOKEN)
+                params["access_token"] = Preferences.get(activity.mContext, Preferences.ACCESS_TOKEN) ?: ""
                 params["operator_token"] = "249469694e7e17f335cf23e203dd64ba"
                 params["drop_location_address"] = Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_NAME) + ""
                 params["ride_distance"] = "0"
                 params["latitude"] = activity.currentLatitude.toString() + ""
                 params["op_drop_latitude"] = activity.currentLatitude.toString() + ""
-                params["pickup_location_address"] = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME)
+                params["pickup_location_address"] = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME) ?: ""
                 params["promo_to_apply"] = "-1"
                 params["ride_time"] = "0"
                 params["requestType"] = "LOOP"
@@ -983,16 +983,16 @@ class ApiHelper(private val activity: HomeActivityNew) {
             activity.recyclerViewVehicle!!.visibility = View.GONE
             activity.recyclerViewVehicleSecond!!.visibility = View.GONE
             try {
-                val apiInterface = ApiClient.getClient().create<ApiInterface>(ApiInterface::class.java)
+                val apiInterface = ApiClient.client.create<ApiInterface>(ApiInterface::class.java)
                 val params = HashMap<String, String>()
                 params["client_id"] = "EEBUOvQq7RRJBxJm"
                 params["operator_token"] = "249469694e7e17f335cf23e203dd64ba"
                 params["ride_distance"] = "0"
-                params["access_token"] = Preferences.get(activity.mContext, Preferences.ACCESS_TOKEN)
+                params["access_token"] = Preferences.get(activity.mContext, Preferences.ACCESS_TOKEN) ?: ""
                 params["drop_location_address"] = Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_NAME) + ""
                 params["latitude"] = activity.sourceLatitude.toString() + ""
                 params["op_drop_latitude"] = activity.destinationLatitude.toString() + ""
-                params["pickup_location_address"] = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME)
+                params["pickup_location_address"] = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME) ?: ""
                 params["op_drop_longitude"] = activity.destinationLongitude.toString() + ""
                 params["longitude"] = activity.sourceLongitude.toString() + ""
                 Log.d("RegionFareAPI", "op_drop_lat=${activity.destinationLatitude}, op_drop_lng=${activity.destinationLongitude}")
@@ -1381,17 +1381,17 @@ class ApiHelper(private val activity: HomeActivityNew) {
             activity.recyclerViewVehicle!!.visibility = View.GONE
             activity.recyclerViewVehicleSecond!!.visibility = View.GONE
             try {
-                val apiInterface = ApiClient.getClient().create<ApiInterface>(ApiInterface::class.java)
+                val apiInterface = ApiClient.client.create<ApiInterface>(ApiInterface::class.java)
 
                 val params = HashMap<String, String>()
                 params["client_id"] = "EEBUOvQq7RRJBxJm"
-                params["access_token"] = Preferences.get(activity.mContext, Preferences.ACCESS_TOKEN)
+                params["access_token"] = Preferences.get(activity.mContext, Preferences.ACCESS_TOKEN) ?: ""
                 params["operator_token"] = "249469694e7e17f335cf23e203dd64ba"
                 params["drop_location_address"] = Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_NAME) + ""
                 params["ride_distance"] = "0"
                 params["latitude"] = activity.sourceLatitude.toString() + ""
                 params["op_drop_latitude"] = activity.destinationLatitude.toString() + ""
-                params["pickup_location_address"] = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME)
+                params["pickup_location_address"] = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME) ?: ""
                 params["ride_time"] = "0"
                 params["requestType"] = "SEARCH"
 
@@ -1636,17 +1636,17 @@ class ApiHelper(private val activity: HomeActivityNew) {
 
         if (MyApplication.getInstance().isOnline()) {
             try {
-                val apiInterface = ApiClient.getClient().create<ApiInterface>(ApiInterface::class.java)
+                val apiInterface = ApiClient.client.create<ApiInterface>(ApiInterface::class.java)
 
                 val params = HashMap<String, String>()
                 params["client_id"] = "EEBUOvQq7RRJBxJm"
-                params["access_token"] = Preferences.get(activity.mContext, Preferences.ACCESS_TOKEN)
+                params["access_token"] = Preferences.get(activity.mContext, Preferences.ACCESS_TOKEN) ?: ""
                 params["operator_token"] = "249469694e7e17f335cf23e203dd64ba"
                 params["drop_location_address"] = Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_NAME) + ""
                 params["ride_distance"] = activity.rideDistance
                 params["latitude"] = activity.sourceLatitude.toString() + ""
                 params["op_drop_latitude"] = activity.destinationLatitude.toString() + ""
-                params["pickup_location_address"] = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME)
+                params["pickup_location_address"] = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME) ?: ""
                 params["ride_time"] = activity.rideTime
                 params["requestType"] = "LOOP"
                 params["op_drop_longitude"] = activity.destinationLongitude.toString() + ""
@@ -1876,11 +1876,11 @@ class ApiHelper(private val activity: HomeActivityNew) {
 
         if (MyApplication.getInstance().isOnline()) {
             try {
-                val apiInterface = ApiClient.getClient().create<ApiInterface>(ApiInterface::class.java)
+                val apiInterface = ApiClient.client.create<ApiInterface>(ApiInterface::class.java)
 
                 val params = HashMap<String, String>()
                 params["client_id"] = "EEBUOvQq7RRJBxJm"
-                params["access_token"] = Preferences.get(activity.mContext, Preferences.ACCESS_TOKEN)
+                params["access_token"] = Preferences.get(activity.mContext, Preferences.ACCESS_TOKEN) ?: ""
                 params["operator_token"] = "249469694e7e17f335cf23e203dd64ba"
                 params["latitude"] = activity.currentLatitude.toString() + ""
                 params["longitude"] = activity.currentLongitude.toString() + ""
@@ -1933,7 +1933,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
                 val params = HashMap<String, String>()
                 val lat = Preferences.get(activity, Preferences.KEY_LATITUDE)
                 val longt = Preferences.get(activity, Preferences.KEY_LONGITUDE)
-                params["access_token"] = Preferences.get(activity.mContext, Preferences.ACCESS_TOKEN)
+                params["access_token"] = Preferences.get(activity.mContext, Preferences.ACCESS_TOKEN) ?: ""
                 params["device_name"] = MyApplication.getInstance().deviceName()
                 params["os_version"] = MyApplication.getInstance().osVersion()
                 params["country"] = MyApplication.getInstance().country()
@@ -1943,7 +1943,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
 
                 HomeUtil().putDefaultParams(params)
                 Log.i("OTPparams", "" + JSONObject(params as Map<Any, Any>))
-                val apiInterface = ApiClient.getClient().create<ApiInterface>(ApiInterface::class.java)
+                val apiInterface = ApiClient.client.create<ApiInterface>(ApiInterface::class.java)
 
                 val resultCall = apiInterface.getUserCurrentStatus(params)
                 resultCall.enqueue(object : Callback<RideStatusResponse?> {
@@ -2055,7 +2055,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
     ) {
         if (MyApplication.getInstance().isOnline()) {
             try {
-                val apiInterface = ApiClient.getClient().create<ApiInterface>(ApiInterface::class.java)
+                val apiInterface = ApiClient.client.create<ApiInterface>(ApiInterface::class.java)
                 val resultCall = apiInterface.searchAutoCompleteOpenPremises(urlToCall)
 
                 resultCall.enqueue(object : Callback<JsonArray?> {
@@ -2118,7 +2118,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
     ) {
         if (MyApplication.getInstance().isOnline()) {
             try {
-                val apiInterface = ApiClient.getClient().create<ApiInterface>(ApiInterface::class.java)
+                val apiInterface = ApiClient.client.create<ApiInterface>(ApiInterface::class.java)
                 val resultCall = apiInterface.searchAutoComplete(urlToCall)
 
                 resultCall.enqueue(object : Callback<JsonObject?> {
@@ -2207,7 +2207,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
         if (MyApplication.getInstance().isOnline()) {
             try {
                 val googleMapKey = Preferences.get(activity.mContext, Preferences.KEY_GOOGLE_MAP_KEY)
-                val apiInterface = ApiClient.getGoogleMapClient().create<ApiInterface>(ApiInterface::class.java)
+                val apiInterface = ApiClient.googleMapClient.create<ApiInterface>(ApiInterface::class.java)
                 val resultCall = apiInterface.getGooglePlaceApi(placeId, googleMapKey)
                 resultCall.enqueue(object : Callback<JsonObject?> {
                     override fun onResponse(call: Call<JsonObject?>, response: Response<JsonObject?>) {
@@ -2252,7 +2252,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
     ) {
         if (MyApplication.getInstance().isOnline()) {
             try {
-                val apiInterface = ApiClient.getGoogleMapClient().create<ApiInterface>(ApiInterface::class.java)
+                val apiInterface = ApiClient.googleMapClient.create<ApiInterface>(ApiInterface::class.java)
                 val resultCall = apiInterface.searchAutoComplete(urlToCall)
                 resultCall.enqueue(object : Callback<JsonObject?> {
                     override fun onResponse(
@@ -2312,11 +2312,11 @@ class ApiHelper(private val activity: HomeActivityNew) {
                 btnApplyCode.visibility = View.GONE
                 tvError.visibility = View.GONE
                 val params = HashMap<String, String>()
-                params["access_token"] = Preferences.get(activity.mContext, Preferences.ACCESS_TOKEN)
+                params["access_token"] = Preferences.get(activity.mContext, Preferences.ACCESS_TOKEN) ?: ""
                 params["code"] = mCode ?: ""
                 HomeUtil().putDefaultParams(params)
                 Log.i("OTPparams", "" + JSONObject(params as Map<Any, Any>))
-                val apiInterface = ApiClient.getClient().create<ApiInterface>(ApiInterface::class.java)
+                val apiInterface = ApiClient.client.create<ApiInterface>(ApiInterface::class.java)
 
                 val resultCall = apiInterface.enterPromoCode(params)
                 resultCall.enqueue(object : Callback<JsonObject?> {
@@ -2378,17 +2378,17 @@ class ApiHelper(private val activity: HomeActivityNew) {
     ) {
         if (MyApplication.getInstance().isOnline()) {
             try {
-                val apiInterface = ApiClient.getClient().create<ApiInterface>(ApiInterface::class.java)
+                val apiInterface = ApiClient.client.create<ApiInterface>(ApiInterface::class.java)
 
                 val params = HashMap<String, String>()
                 params["client_id"] = "EEBUOvQq7RRJBxJm"
-                params["access_token"] = Preferences.get(activity.mContext, Preferences.ACCESS_TOKEN)
+                params["access_token"] = Preferences.get(activity.mContext, Preferences.ACCESS_TOKEN) ?: ""
                 params["operator_token"] = "249469694e7e17f335cf23e203dd64ba"
                 params["drop_location_address"] = Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_NAME) + ""
                 params["ride_distance"] = mRegionObj.rideDistance.toString() + ""
                 params["latitude"] = activity.sourceLatitude.toString() + ""
                 params["op_drop_latitude"] = activity.destinationLatitude.toString() + ""
-                params["pickup_location_address"] = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME) + ""
+                params["pickup_location_address"] = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME) ?: "" + ""
 
                 if (Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME_SHORT).equals("", ignoreCase = true)) {
                     params["short_picup_address"] = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME) + ""
@@ -2512,17 +2512,17 @@ class ApiHelper(private val activity: HomeActivityNew) {
     fun callApiStartBidHourly(mRegionObj: Region, buttonConfirmRequest: TextView) {
         if (MyApplication.getInstance().isOnline()) {
             try {
-                val apiInterface = ApiClient.getClient().create<ApiInterface>(ApiInterface::class.java)
+                val apiInterface = ApiClient.client.create<ApiInterface>(ApiInterface::class.java)
 
                 val params = HashMap<String, String>()
                 params["client_id"] = "EEBUOvQq7RRJBxJm"
-                params["access_token"] = Preferences.get(activity.mContext, Preferences.ACCESS_TOKEN)
+                params["access_token"] = Preferences.get(activity.mContext, Preferences.ACCESS_TOKEN) ?: ""
                 params["operator_token"] = "249469694e7e17f335cf23e203dd64ba"
                 params["drop_location_address"] = Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_NAME) + ""
                 params["ride_distance"] = mRegionObj.rideDistance.toString() + ""
                 params["latitude"] = activity.sourceLatitude.toString() + ""
                 params["op_drop_latitude"] = activity.destinationLatitude.toString() + ""
-                params["pickup_location_address"] = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME) + ""
+                params["pickup_location_address"] = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME) ?: "" + ""
                 params["promo_to_apply"] = "-1"
                 params["promo_applied"] = "0"
 
@@ -2642,21 +2642,21 @@ class ApiHelper(private val activity: HomeActivityNew) {
     fun fetchWalletBalance() {
         if (MyApplication.getInstance().isOnline()) {
             val apiInterface =
-                ApiClient.getClient().create<ApiInterface>(ApiInterface::class.java)
+                ApiClient.client.create<ApiInterface>(ApiInterface::class.java)
             val access_token = Preferences.get(
                 activity.mContext,
                 Preferences.ACCESS_TOKEN
             )
-            val params = HashMap<String?, String?>()
+            val params = HashMap<String, String>()
             params["access_token"] = access_token
             params["latitude"] = Preferences.get(
                 activity.mContext,
                 Preferences.KEY_LATITUDE
-            )
+            ) ?: ""
             params["longitude"] = Preferences.get(
                 activity.mContext,
                 Preferences.KEY_LONGITUDE
-            )
+            ) ?: ""
             HomeUtil().putDefaultParams(params)
             val resultCall = apiInterface.fetchWalletBalance(params)
             resultCall.enqueue(object : Callback<JsonObject?> {

@@ -22,6 +22,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.GravityCompat
@@ -76,25 +79,24 @@ class MenuListAdapter(
                 .fillMaxWidth()
                 .background(InRideColors.White)
                 .clickable { handleMenuClick(menuItem) }
-                .padding(horizontal = 16.dp, vertical = 12.dp),
+                .padding(horizontal = 14.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
                 painter = painterResource(id = iconRes),
                 contentDescription = menuItem.name.orEmpty(),
-                modifier = Modifier
-                    .size(28.dp)
-                    .padding(end = 12.dp),
-                tint = InRideColors.DarkBlue
+                modifier = Modifier.size(16.dp),
+                tint = Color.Unspecified
             )
+
+            Spacer(modifier = Modifier.width(12.dp))
 
             PoppinsText(
                 text = menuItem.name.orEmpty(),
                 modifier = Modifier
-                    .weight(1f)
-                    .padding(horizontal = 8.dp),
-                color = InRideColors.Black,
-                fontSize = 14.sp
+                    .weight(1f),
+                color = InRideColors.TextColor,
+                fontSize = 16.sp
             )
 
             if (showNewBadge) {

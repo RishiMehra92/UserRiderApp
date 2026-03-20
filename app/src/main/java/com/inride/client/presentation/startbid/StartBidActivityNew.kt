@@ -94,6 +94,17 @@ import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.InRideTheme
 import com.inride.client.presentation.theme.PoppinsButton
 import com.inride.client.presentation.theme.PoppinsText
+import com.inride.client.presentation.startbid.ui.ViewingDriverAvatar
+import com.inride.client.presentation.startbid.ui.DUMMY_DRIVER_AVATARS
+import com.inride.client.presentation.startbid.ui.LookingForDriversTopBar
+import com.inride.client.presentation.startbid.ui.DriverViewingStrip
+import com.inride.client.presentation.startbid.ui.FareAdjustmentBottomSheet
+import com.inride.client.presentation.startbid.ui.FareAdjustUiState
+import com.inride.client.presentation.startbid.ui.FareAdjustCallbacks
+import com.inride.client.presentation.startbid.ui.MoreOffersBottomSheet
+import com.inride.client.presentation.startbid.ui.MoreOffersUiState
+import com.inride.client.presentation.startbid.ui.MoreOffersCallbacks
+import com.inride.client.presentation.startbid.ui.AcceptButtonWithTimer
 
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationServices

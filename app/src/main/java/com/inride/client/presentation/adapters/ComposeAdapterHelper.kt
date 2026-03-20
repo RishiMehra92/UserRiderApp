@@ -14,6 +14,23 @@ import com.inride.client.domain.models.Datum1
 import com.inride.client.domain.models.ridedetails.Payment
 import com.inride.client.presentation.ridehistory.RideDetail.PaymentTypeAdapter
 import com.mukesh.countrypicker.Country
+import com.inride.client.presentation.adapters.ui.CancelOptionsCompose
+import com.inride.client.presentation.adapters.ui.CancelOption
+import com.inride.client.presentation.adapters.ui.CountryCompose
+import com.inride.client.presentation.adapters.ui.ImageCardCompose
+import com.inride.client.presentation.adapters.ui.ImageCard
+import com.inride.client.presentation.adapters.ui.PayoutHistoryCompose
+import com.inride.client.presentation.adapters.ui.RideHistoryCompose
+import com.inride.client.presentation.adapters.ui.RideTransactionCompose
+import com.inride.client.presentation.adapters.ui.SaveCardCompose
+import com.inride.client.presentation.adapters.ui.SaveCard
+import com.inride.client.presentation.adapters.ui.ScheduleRideCompose
+import com.inride.client.presentation.adapters.ui.ShowMoreFooterCompose
+import com.inride.client.presentation.adapters.ui.SupportFaqCompose
+import com.inride.client.presentation.adapters.ui.SupportRideTransactionCompose
+import com.inride.client.presentation.adapters.ui.TransactionHistoryCompose
+import com.inride.client.presentation.adapters.ui.VehicleRegionCompose
+import com.inride.client.presentation.adapters.ui.WalletTransactionsCompose
 
 /**
  * Helper object to bridge Java callers with Compose-based adapters.

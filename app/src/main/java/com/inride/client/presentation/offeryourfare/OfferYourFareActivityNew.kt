@@ -80,6 +80,9 @@ import retrofit2.Callback
 import retrofit2.Response
 import java.util.Timer
 import java.util.TimerTask
+import com.inride.client.presentation.offeryourfare.ui.FareInputField
+import com.inride.client.presentation.offeryourfare.ui.FareMessageSection
+import com.inride.client.presentation.offeryourfare.ui.FareSlider
 
 /**
  * Compose-based replacement for OfferYourFareActivity.
@@ -324,7 +327,7 @@ class OfferYourFareActivityNew : AppCompatActivity(), Internetchange {
         }
 
         try {
-            val apiInterface = ApiClient.getClient().create(ApiInterface::class.java)
+            val apiInterface = ApiClient.client.create(ApiInterface::class.java)
             val params = HashMap<String, String>().apply {
                 put("client_id", "EEBUOvQq7RRJBxJm")
                 put("access_token", Preferences.get(this@OfferYourFareActivityNew, Preferences.ACCESS_TOKEN))
@@ -508,7 +511,7 @@ class OfferYourFareActivityNew : AppCompatActivity(), Internetchange {
     private fun callCheckStatus() {
         if (!MyApplication.getInstance().isOnline()) return
         try {
-            val apiInterface = ApiClient.getClient().create(ApiInterface::class.java)
+            val apiInterface = ApiClient.client.create(ApiInterface::class.java)
             val params = HashMap<String, String>().apply {
                 put("client_id", "EEBUOvQq7RRJBxJm")
                 put("access_token", Preferences.get(this@OfferYourFareActivityNew, Preferences.ACCESS_TOKEN))
@@ -553,7 +556,7 @@ class OfferYourFareActivityNew : AppCompatActivity(), Internetchange {
             }
             HomeUtil().putDefaultParams(params)
 
-            val apiInterface = ApiClient.getClient().create(ApiInterface::class.java)
+            val apiInterface = ApiClient.client.create(ApiInterface::class.java)
             apiInterface.getUserCurrentStatus(params).enqueue(object : Callback<RideStatusResponse> {
                 override fun onResponse(call: Call<RideStatusResponse>, response: Response<RideStatusResponse>) {
                     val body = response.body() ?: return
@@ -640,7 +643,7 @@ class OfferYourFareActivityNew : AppCompatActivity(), Internetchange {
 
     private fun getWalletBalance() {
         if (!MyApplication.getInstance().isOnline()) return
-        val apiInterface = ApiClient.getClient().create(ApiInterface::class.java)
+        val apiInterface = ApiClient.client.create(ApiInterface::class.java)
         val params = HashMap<String, String>().apply {
             put("access_token", Preferences.get(this@OfferYourFareActivityNew, Preferences.ACCESS_TOKEN))
             put("latitude", Preferences.get(this@OfferYourFareActivityNew, Preferences.KEY_LATITUDE) ?: "")

@@ -55,7 +55,7 @@ class WalletBalanceActivityNew : ComponentActivity() {
         @Suppress("DEPRECATION")
         registerReceiver(mReceiver, IntentFilter(ConnectivityManager.CONNECTIVITY_ACTION))
 
-        apiInterface = ApiClient.getClient().create(ApiInterface::class.java)
+        apiInterface = ApiClient.client.create(ApiInterface::class.java)
 
         isFromWhereTo = intent.getBooleanExtra("isFromWhereTo", false)
         paymentPreference = Preferences.get(this, Preferences.KEY_PAYMENT_PREFERENCE) ?: "1"

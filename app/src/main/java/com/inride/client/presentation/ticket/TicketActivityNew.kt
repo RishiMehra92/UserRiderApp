@@ -34,6 +34,10 @@ import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
 import java.util.Locale
+import com.inride.client.presentation.ticket.ui.TicketScreen
+import com.inride.client.presentation.ticket.ui.TicketUiState
+import com.inride.client.presentation.ticket.ui.RideGroupUi
+import com.inride.client.presentation.ticket.ui.RideItemUi
 
 /**
  * Compose version of TicketActivity (Issue Box screen).
@@ -63,7 +67,7 @@ import java.util.Locale
         @Suppress("DEPRECATION")
         registerReceiver(mReceiver, IntentFilter(ConnectivityManager.CONNECTIVITY_ACTION))
 
-        apiInterface = ApiClient.getClient().create(ApiInterface::class.java)
+        apiInterface = ApiClient.client.create(ApiInterface::class.java)
 
         // Check for new message indicator
         val lastMessage = Preferences.get(this, Preferences.LAST_MESSAGE) ?: ""

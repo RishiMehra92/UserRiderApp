@@ -181,7 +181,7 @@ private fun deletePlace(place: Recent, context: Context, onPlaceUpdated: () -> U
 private fun callDeleteAddress(place: Recent, context: Context, onPlaceUpdated: () -> Unit) {
     if (!MyApplication.getInstance().isOnline()) return
     try {
-        val apiInterface = ApiClient.getClient().create(ApiInterface::class.java)
+        val apiInterface = ApiClient.client.create(ApiInterface::class.java)
         val request = RequestDeleteAddress().apply {
             access_token = Preferences.get(context, Preferences.ACCESS_TOKEN)
             address_id = "${place.id}"

@@ -34,6 +34,12 @@ import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
 import java.util.Locale
+import com.inride.client.presentation.ridehistory.ui.RideTransactionsScreen
+import com.inride.client.presentation.ridehistory.ui.RideTransactionsUiState
+import com.inride.client.presentation.ridehistory.ui.RideTab
+import com.inride.client.presentation.ridehistory.ui.RecentRideGroupUi
+import com.inride.client.presentation.ridehistory.ui.RecentRideItemUi
+import com.inride.client.presentation.ridehistory.ui.ScheduleRideItemUi
 
 
 @AndroidEntryPoint
@@ -63,7 +69,7 @@ class RideTransactionsActivityNew : ComponentActivity() {
         @Suppress("DEPRECATION")
         registerReceiver(mReceiver, IntentFilter(ConnectivityManager.CONNECTIVITY_ACTION))
 
-        apiInterface = ApiClient.getClient().create(ApiInterface::class.java)
+        apiInterface = ApiClient.client.create(ApiInterface::class.java)
 
         // Check intent for initial tab ("2" = Schedule Rides)
         val type = intent.getStringExtra("type")

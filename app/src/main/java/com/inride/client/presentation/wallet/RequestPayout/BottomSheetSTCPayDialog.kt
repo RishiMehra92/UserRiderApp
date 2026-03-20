@@ -8,7 +8,7 @@ import android.view.ViewGroup
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import com.inride.client.presentation.adapters.BottomSheetSTCPayCompose
+import com.inride.client.presentation.adapters.ui.BottomSheetSTCPayCompose
 import com.inride.client.presentation.theme.InRideTheme
 
 /**

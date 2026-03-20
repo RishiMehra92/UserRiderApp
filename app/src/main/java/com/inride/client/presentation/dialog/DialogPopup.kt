@@ -20,6 +20,8 @@ import android.widget.RelativeLayout
 import android.widget.TextView
 
 import com.inride.client.R
+import com.inride.client.presentation.adapters.ui.DialogCustomOneButtonBridge
+import com.inride.client.presentation.adapters.ui.DialogLoadingBoxBridge
 
 
 object DialogPopup {
@@ -30,7 +32,7 @@ object DialogPopup {
     @JvmStatic
     fun alertPopup(activity: Context, title: String, message: String) {
         try {
-            dialog = com.inride.client.presentation.adapters.DialogCustomOneButtonBridge.showDialog(
+            dialog = DialogCustomOneButtonBridge.showDialog(
                 context = activity,
                 title = title,
                 message = message
@@ -80,7 +82,7 @@ object DialogPopup {
                 if (context.isFinishing) return
             }
 
-            progressDialog = com.inride.client.presentation.adapters.DialogLoadingBoxBridge.showLoadingDialog(context)
+            progressDialog = DialogLoadingBoxBridge.showLoadingDialog(context)
         } catch (e: Exception) {
             e.printStackTrace()
         }
@@ -114,7 +116,7 @@ object DialogPopup {
                 if (context.isFinishing) return null
             }
 
-            com.inride.client.presentation.adapters.DialogLoadingBoxBridge.showLoadingDialog(context)
+            DialogLoadingBoxBridge.showLoadingDialog(context)
         } catch (e: Exception) {
             e.printStackTrace()
             null

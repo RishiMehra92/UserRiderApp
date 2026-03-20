@@ -81,7 +81,7 @@ class GoogleMapScheduleAutocompleteAdapter(
         if (MyApplication.getInstance().isOnline()) {
             try {
                 val googleMapKey = Preferences.get(context, Preferences.KEY_GOOGLE_MAP_KEY)
-                val apiInterface = ApiClient.getGoogleMapClient().create(ApiInterface::class.java)
+                val apiInterface = ApiClient.googleMapClient.create(ApiInterface::class.java)
                 val resultCall = apiInterface.getGooglePlaceApi(placeApi, googleMapKey)
 
                 resultCall.enqueue(object : Callback<JsonObject> {

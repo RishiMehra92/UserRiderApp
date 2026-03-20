@@ -102,15 +102,14 @@ class SocketManager {
                 query = "user_id=${Preferences.get(mContext, Preferences.KEY_USER_ID)}&user_type=0&access_token=${Preferences.get(mContext, Preferences.ACCESS_TOKEN)}"
             }
 
-            // If socket URL has a path (e.g. /engagement), set socket.io path accordingly
-            try {
-                val uri = java.net.URI(SocketConstant.SERVER_URL)
-                val basePath = uri.path?.trimEnd('/')
-                if (!basePath.isNullOrEmpty() && basePath != "/") {
-                    options.path = "$basePath/socket.io"
-                    Log.d("SocketManager", "Socket path set: ${options.path}")
-                }
-            } catch (_: Exception) {}
+            // Use configured socket path (set from remote config url_config_test)
+            Log.e("SocketManager", "SOCKET_PATH value: '${SocketConstant.SOCKET_PATH}', SERVER_URL: '${SocketConstant.SERVER_URL}'")
+            if (!SocketConstant.SOCKET_PATH.isNullOrEmpty()) {
+                options.path = SocketConstant.SOCKET_PATH
+                Log.e("SocketManager============", "Socket path APPLIED: ${options.path}")
+            } else {
+                Log.e("SocketManager============ 11", "Socket path is NULL/EMPTY — using default /socket.io/")
+            }
 
             Logger.getLogger(javaClass.name).level = Level.ALL
 

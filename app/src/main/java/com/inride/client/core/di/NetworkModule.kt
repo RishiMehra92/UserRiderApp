@@ -41,7 +41,7 @@ annotation class PolylineRetrofit
  *
  * BASE_URL comes from Firebase Remote Config (set in Splash).
  * ApiServiceNew is NOT a Singleton — Retrofit rebuilds automatically
- * when Constants.BASE_URL changes, same as legacy ApiClient.getClient().
+ * when Constants.BASE_URL changes, same as legacy ApiClient.client.
  * No static/placeholder URLs.
  */
 @Module
@@ -125,7 +125,7 @@ object NetworkModule {
     // ApiServiceNew — NOT Singleton.
     // Rebuilds Retrofit from Constants.BASE_URL (set by Splash via
     // Remote Config). Caches to avoid unnecessary rebuilds.
-    // Same pattern as legacy ApiClient.getClient().
+    // Same pattern as legacy ApiClient.client.
     // -----------------------------------------------------------------
 
     @Provides

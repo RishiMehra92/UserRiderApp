@@ -260,7 +260,7 @@ class PayActivityNew : ComponentActivity(), CallbackPaymentInterface {
         try {
             uiState = uiState.copy(screenState = PaymentScreenState.PROCESSING)
 
-            val apiInterface = ApiClient.getClient().create(ApiInterface::class.java)
+            val apiInterface = ApiClient.client.create(ApiInterface::class.java)
             val params = HashMap<String, String>()
             params["client_id"] = "EEBUOvQq7RRJBxJm"
             params["access_token"] = Preferences.get(this, Preferences.ACCESS_TOKEN) ?: ""
@@ -351,7 +351,7 @@ class PayActivityNew : ComponentActivity(), CallbackPaymentInterface {
         if (!MyApplication.getInstance().isOnline()) return
 
         try {
-            val apiInterface = ApiClient.getClient().create(ApiInterface::class.java)
+            val apiInterface = ApiClient.client.create(ApiInterface::class.java)
             val params = HashMap<String, String>()
             params["client_id"] = "EEBUOvQq7RRJBxJm"
             params["access_token"] = Preferences.get(this, Preferences.ACCESS_TOKEN) ?: ""

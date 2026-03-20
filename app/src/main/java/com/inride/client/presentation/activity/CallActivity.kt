@@ -1,573 +1,407 @@
-package com.inride.client.presentation.activity;
+package com.inride.client.presentation.activity
 
-import android.Manifest;
-import android.content.BroadcastReceiver;
-import android.content.Context;
-import android.content.Intent;
-import android.content.IntentFilter;
-import android.content.pm.PackageManager;
-import android.graphics.Color;
-import android.media.AudioAttributes;
-import android.media.AudioManager;
-import android.media.MediaPlayer;
-import android.media.Ringtone;
-import android.media.RingtoneManager;
-import android.media.audiofx.AcousticEchoCanceler;
-import android.media.audiofx.AudioEffect;
-import android.media.audiofx.BassBoost;
-import android.media.audiofx.NoiseSuppressor;
-import android.net.Uri;
-import android.os.Build;
-import android.os.Bundle;
-import android.os.CountDownTimer;
-import android.os.Handler;
-import android.provider.Settings;
-import android.util.Log;
-import android.view.View;
-import android.widget.Button;
-import android.widget.ImageView;
-import android.widget.LinearLayout;
-import android.widget.RelativeLayout;
-import android.widget.TextView;
-import android.widget.Toast;
+import android.Manifest
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.pm.PackageManager
+import android.media.AudioAttributes
+import android.media.AudioManager
+import android.media.MediaPlayer
+import android.media.Ringtone
+import android.media.RingtoneManager
+import android.media.audiofx.AcousticEchoCanceler
+import android.media.audiofx.BassBoost
+import android.media.audiofx.NoiseSuppressor
+import android.os.Build
+import android.os.Bundle
+import android.os.CountDownTimer
+import android.os.Handler
+import android.os.Looper
+import android.util.Log
+import android.widget.Toast
+import androidx.activity.compose.setContent
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
+import androidx.localbroadcastmanager.content.LocalBroadcastManager
+import com.google.gson.Gson
+import com.google.gson.JsonObject
+import com.inride.client.R
+import com.inride.client.core.base.BaseActivity
+import com.inride.client.core.common.Preferences
+import com.inride.client.core.network.retrofit.ApiClient
+import com.inride.client.core.network.retrofit.ApiInterface
+import com.inride.client.core.util.MyApplication
+import com.inride.client.domain.models.LoginOtp.LastEngagementInfo
+import com.inride.client.presentation.activity.ui.CallScreen
+import com.inride.client.presentation.activity.ui.CallUiState
+import com.inride.client.presentation.incomingcall.ChatNotificationRequest
+import com.inride.client.presentation.incomingcall.NotificationMessageRequest
+import com.inride.client.presentation.theme.InRideTheme
+import com.sip.app.EventManager
+import retrofit2.Call
+import retrofit2.Callback
+import retrofit2.Response
+import java.io.IOException
 
-import androidx.core.app.ActivityCompat;
-import androidx.core.content.ContextCompat;
-import androidx.localbroadcastmanager.content.LocalBroadcastManager;
+class CallActivity : BaseActivity() {
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
-import com.google.gson.JsonObject;
-import com.google.gson.reflect.TypeToken;
-import com.inride.client.core.base.BaseActivity;
-import com.inride.client.domain.models.LoginOtp.LastEngagementInfo;
-import com.inride.client.R;
-import com.inride.client.core.util.MyApplication;
-import com.inride.client.core.common.Preferences;
-import com.inride.client.core.common.PushFlags;
-import com.inride.client.presentation.incomingcall.ChatNotificationRequest;
-import com.inride.client.presentation.incomingcall.IncomingConstants;
-import com.inride.client.presentation.incomingcall.NotificationMessageRequest;
-import com.inride.client.core.network.retrofit.ApiClient;
-import com.inride.client.core.network.retrofit.ApiInterface;
-import com.sip.app.EventManager;
-import com.squareup.picasso.Picasso;
+    private var uiState by mutableStateOf(CallUiState())
 
-import org.greenrobot.eventbus.EventBus;
-import org.greenrobot.eventbus.Subscribe;
-import org.greenrobot.eventbus.ThreadMode;
-import org.json.JSONObject;
+    private var mAudioMgr: AudioManager? = null
+    private var lastEngagementInfo: LastEngagementInfo? = null
+    private var callerName: String = ""
+    private var callerID: String = ""
+    private var callStatus: String = ""
 
-import java.io.IOException;
-import java.util.Map;
+    private var mEchoCanceler: AcousticEchoCanceler? = null
+    private var mNoiseSuppressor: NoiseSuppressor? = null
+    private var audioSessionId = 0
+    private var ringtone: Ringtone? = null
+    private var countDownTimer: CountDownTimer? = null
+    private var mediaPlayer: MediaPlayer? = null
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private var timerRunnable: Runnable? = null
+    private var timerStartTime: Long = 0
 
-import de.hdodenhof.circleimageview.CircleImageView;
-import retrofit2.Call;
-import retrofit2.Callback;
-import retrofit2.Response;
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
 
-public class CallActivity extends BaseActivity implements View.OnClickListener {
+        // Read intent extras
+        callerName = intent.getStringExtra("callerName").orEmpty()
+        callerID = intent.getStringExtra("callerID").orEmpty()
+        val callerImage = intent.getStringExtra("callerImage")
 
-    ImageView imgSpeaker , imgMute;
-    ImageView imgEndCall;
-    AudioManager mAudioMgr;
-     public static BaseActivity activity;
-    Context mContext;
-    LastEngagementInfo lastEngagementInfo;
-    TextView tvDriverName;
-    CircleImageView imgDriverImage;
-    TextView tvMute,tvSpeaker;
+        val isIncoming = callerID.isEmpty()
+        callStatus = if (callerName.equals("Incoming", ignoreCase = true)) "Incoming" else ""
 
-    LinearLayout llCallReceived;
-    LinearLayout llIncomingCall;
-    TextView tvIncomingCallStatus;
-    RelativeLayout relRejectCall;
+        uiState = uiState.copy(
+            callerName = callerName,
+            callerImage = callerImage,
+            isCallConnected = !isIncoming,
+            isIncomingCall = isIncoming,
+            statusText = if (isIncoming) "Connecting..." else ""
+        )
 
-    RelativeLayout relAcceptCall;
-
-    private AcousticEchoCanceler mEchoCanceler;
-    private NoiseSuppressor mNoiseSuppressor;
-    private int audioSessionId;
-    String callerName = "";
-    String callerID = "";
-    String callStatus = "";
-
-
-
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_call_driver);
-        mContext = this;
-        tvDriverName   = findViewById(R.id.tvDriverName);
-        tvSpeaker   = findViewById(R.id.tvSpeaker);
-        tvMute   = findViewById(R.id.tvMute);
-        imgDriverImage   = findViewById(R.id.imgDriverImage);
-        imgSpeaker   = findViewById(R.id.imgSpeaker);
-        imgMute      = findViewById(R.id.imgMute);
-        imgEndCall   = findViewById(R.id.imgEndCall);
-        llCallReceived   = findViewById(R.id.llCallReceived);
-        llIncomingCall   = findViewById(R.id.llIncomingCall);
-        tvIncomingCallStatus   = findViewById(R.id.tvIncomingCallStatus);
-        relRejectCall   = findViewById(R.id.relRejectCall);
-        relAcceptCall   = findViewById(R.id.relAcceptCall);
-
-        LocalBroadcastManager.getInstance(this).registerReceiver(mMessageReceiver,new IntentFilter(EventManager.BROADCAST_EVENT));
-
-        imgSpeaker.setOnClickListener(this);
-        imgMute.setOnClickListener(this);
-        imgEndCall.setOnClickListener(this);
-        mAudioMgr = (AudioManager)getSystemService(Context.AUDIO_SERVICE);
-        mAudioMgr.setMode(AudioManager.MODE_IN_COMMUNICATION);
-        mAudioMgr.setSpeakerphoneOn(false);
-
-
-        try {
-            MediaPlayer silentPlayer = new MediaPlayer();
-            silentPlayer.setAudioStreamType(AudioManager.STREAM_VOICE_CALL);
-            silentPlayer.setVolume(0, 0); // Mute the sound
-            silentPlayer.prepare();
-            audioSessionId = silentPlayer.getAudioSessionId();
-            BassBoost bassBoost = new BassBoost(0, audioSessionId);
-            bassBoost.setEnabled(true);
-        } catch (UnsupportedOperationException e) {
-            Log.e("AudioEffect", "BassBoost not supported on this device", e);
-        } catch (IllegalArgumentException e) {
-            Log.e("AudioEffect", "Invalid parameters", e);
-        } catch (RuntimeException e) {
-            Log.e("AudioEffect", "Error initializing BassBoost", e);
-        } catch (IOException e) {
-            throw new RuntimeException(e);
+        // Set Compose content
+        setContent {
+            InRideTheme {
+                CallScreen(
+                    state = uiState,
+                    onSpeakerClick = { toggleSpeaker() },
+                    onMuteClick = { toggleMute() },
+                    onEndCallClick = { endCall() },
+                    onAcceptClick = { acceptCall() },
+                    onRejectClick = { rejectCall() }
+                )
+            }
         }
 
+        // Register broadcast receiver
+        LocalBroadcastManager.getInstance(this).registerReceiver(
+            mMessageReceiver, IntentFilter(EventManager.BROADCAST_EVENT)
+        )
+
+        // Audio setup
+        setupAudio()
+
+        // Permission check
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO)
+            != PackageManager.PERMISSION_GRANTED
+        ) {
+            ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.RECORD_AUDIO), 2)
+        }
+
+        // Handle incoming vs outgoing
+        if (callStatus.equals("Incoming", ignoreCase = true)) {
+            initiateRingtone()
+            playRingtone()
+            uiState = uiState.copy(statusText = "Incoming Call")
+        }
+
+        if (callerID.isNotEmpty()) {
+            uiState = uiState.copy(isCallConnected = true)
+            initiateCall()
+        } else {
+            uiState = uiState.copy(isCallConnected = false)
+            acknowledgeReadyToReceiveCall()
+            uiState = uiState.copy(statusText = "Connecting...")
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        activity = this
+    }
+
+    // ── Audio Setup ──
+
+    private fun setupAudio() {
+        mAudioMgr = getSystemService(AUDIO_SERVICE) as AudioManager?
+        mAudioMgr?.mode = AudioManager.MODE_IN_COMMUNICATION
+        mAudioMgr?.isSpeakerphoneOn = false
+
+        try {
+            val silentPlayer = MediaPlayer().apply {
+                @Suppress("DEPRECATION")
+                setAudioStreamType(AudioManager.STREAM_VOICE_CALL)
+                setVolume(0f, 0f)
+                prepare()
+            }
+            audioSessionId = silentPlayer.audioSessionId
+            BassBoost(0, audioSessionId).enabled = true
+        } catch (e: Exception) {
+            Log.e("AudioEffect", "Error initializing audio effects", e)
+        }
 
         if (AcousticEchoCanceler.isAvailable()) {
-            mEchoCanceler = AcousticEchoCanceler.create(audioSessionId);
-            if (mEchoCanceler != null) {
-                mEchoCanceler.setEnabled(true);
-            }
+            mEchoCanceler = AcousticEchoCanceler.create(audioSessionId)?.apply { enabled = true }
         }
-
-        // Enable Noise Suppression (if supported by the device)
         if (NoiseSuppressor.isAvailable()) {
-            mNoiseSuppressor = NoiseSuppressor.create(audioSessionId);
-            if (mNoiseSuppressor != null) {
-                mNoiseSuppressor.setEnabled(true);
-            }
-        }
-
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-            ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.RECORD_AUDIO}, 2);
-        }
-
-        if(getIntent().hasExtra("callerName")){
-            callStatus = getIntent().getStringExtra("callerName");
-            if(callStatus.equalsIgnoreCase("Incoming")){
-                initiateRingtone();
-                playRigntone();
-                tvIncomingCallStatus.setText("Incoming Call");
-            }
-        }
-        callerName = getIntent().getStringExtra("callerName");
-        callerID = getIntent().getStringExtra("callerID");
-        String callerImage = getIntent().getStringExtra("callerImage");
-
-        if(callerImage != null && !callerImage.equalsIgnoreCase("")){
-            Picasso.get()
-                    .load(callerImage)
-                    .into(imgDriverImage);
-        }
-        tvDriverName.setText(callerName);
-
-
-        relRejectCall.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                MyApplication.getInstance().eventManager.reject();
-                finish();
-            }
-        });
-
-        relAcceptCall.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                acceptCall();
-                stopRingTone();
-            }
-        });
-
-
-        try
-        {
-            JSONObject jsonObject   = new JSONObject("{}");
-            if(callerID != null && !callerID.equalsIgnoreCase(""))
-            {
-                llCallReceived.setVisibility(View.VISIBLE);
-                llIncomingCall.setVisibility(View.GONE);
-                intiateCall();
-             }
-            else {
-                llCallReceived.setVisibility(View.GONE);
-                llIncomingCall.setVisibility(View.VISIBLE);
-                acknowledgeReadyToReceiveCall();
-                tvIncomingCallStatus.setText("Connecting..");
-            }
-        }catch (Exception e){
-            e.printStackTrace();
-            Toast.makeText(this , "Unable to place the call",Toast.LENGTH_SHORT).show();
+            mNoiseSuppressor = NoiseSuppressor.create(audioSessionId)?.apply { enabled = true }
         }
     }
 
-    @Override
-    protected void onResume() {
-        super.onResume();
-        activity = this;
-    }
+    // ── Call Actions ──
 
-    public void acceptCall(){
+    private fun acceptCall() {
         try {
-            MyApplication.getInstance().eventManager.accept();
-            llIncomingCall.setVisibility(View.GONE);
-            llCallReceived.setVisibility(View.VISIBLE);
-        }catch (Exception e){
-            e.printStackTrace();
-            Toast.makeText(this , "Unable to place the call",Toast.LENGTH_SHORT).show();
+            MyApplication.eventManager?.accept()
+            stopRingtone()
+            uiState = uiState.copy(isCallConnected = true)
+        } catch (e: Exception) {
+            e.printStackTrace()
+            Toast.makeText(this, "Unable to place the call", Toast.LENGTH_SHORT).show()
         }
     }
 
+    private fun rejectCall() {
+        MyApplication.eventManager?.reject()
+        finish()
+    }
 
-    private BroadcastReceiver mMessageReceiver = new BroadcastReceiver() {
-        @Override
-        public void onReceive(Context context, Intent intent) {
-            runOnUiThread(new Runnable() {
-                @Override
-                public void run() {
-                    int event = intent.getIntExtra(EventManager.BROADCAST_VALUE,-1);
-                    if(event == EventManager.REG_FAILED)
-                    {
-                        tvIncomingCallStatus.setText("Failed");
-                        Toast.makeText(CallActivity.this , "Unable to connect to the server",Toast.LENGTH_SHORT).show();
-                        finish();
+    private fun toggleSpeaker() {
+        val audioMgr = mAudioMgr ?: return
+        if (audioMgr.isSpeakerphoneOn) {
+            audioMgr.isSpeakerphoneOn = false
+            audioMgr.mode = AudioManager.MODE_NORMAL
+        } else {
+            audioMgr.mode = AudioManager.MODE_IN_COMMUNICATION
+            audioMgr.isSpeakerphoneOn = true
+        }
+        uiState = uiState.copy(isSpeakerOn = audioMgr.isSpeakerphoneOn)
+    }
+
+    private fun toggleMute() {
+        val audioMgr = mAudioMgr ?: return
+        audioMgr.isMicrophoneMute = !audioMgr.isMicrophoneMute
+        uiState = uiState.copy(isMuted = audioMgr.isMicrophoneMute)
+    }
+
+    fun endCall() {
+        try {
+            MyApplication.eventManager?.hangup()
+        } catch (e: Exception) {
+            Toast.makeText(this, "Something went wrong!", Toast.LENGTH_SHORT).show()
+            e.printStackTrace()
+        }
+    }
+
+    // ── Broadcast Receiver ──
+
+    private val mMessageReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent) {
+            runOnUiThread {
+                val event = intent.getIntExtra(EventManager.BROADCAST_VALUE, -1)
+                when (event) {
+                    EventManager.REG_FAILED -> {
+                        uiState = uiState.copy(statusText = "Failed")
+                        Toast.makeText(this@CallActivity, "Unable to connect to the server", Toast.LENGTH_SHORT).show()
+                        finish()
                     }
-                    else if(event == EventManager.REGISTERED)
-                    {
-                        /* now inform the server to send push to receiver */
-                        informServerToSendPushtoCallee();
-                        tvIncomingCallStatus.setText("Registered");
+                    EventManager.REGISTERED -> {
+                        informServerToSendPushToCallee()
+                        uiState = uiState.copy(statusText = "Registered")
                     }
-                    else if(event == PushFlags.START_OUTGOING.getOrdinal())
-                    {
-                        //eventManager.call(otheruseruri);
+                    EventManager.INCOMINGCALL -> {
+                        initiateRingtone()
+                        playRingtone()
+                        uiState = uiState.copy(statusText = "Incoming Call")
                     }
-                    else if(event == EventManager.INCOMINGCALL)
-                    {
-                        initiateRingtone();
-                        playRigntone();
-                        tvIncomingCallStatus.setText("Incoming Call");
+                    EventManager.RINGING -> {
+                        uiState = uiState.copy(statusText = "Ringing")
                     }
-                    else if(event == EventManager.RINGING)
-                    {
-                        tvIncomingCallStatus.setText("Ringing");
+                    EventManager.CALL_PICKEDUP -> {
+                        stopRingtone()
+                        startTimer()
+                        uiState = uiState.copy(statusText = "Connected", isCallConnected = true)
                     }
-                    else if(event == EventManager.CALL_PICKEDUP)
-                    {
-                        stopRingTone();
-                        startTimer();
-                        tvIncomingCallStatus.setText("Connected");
-                    }
-                    else if(event == EventManager.REMOTE_HANGUP)
-                    {
-                        stopRingTone();
-                        tvIncomingCallStatus.setText("Disconnected");
-                        finish();
+                    EventManager.REMOTE_HANGUP -> {
+                        stopRingtone()
+                        uiState = uiState.copy(statusText = "Disconnected")
+                        finish()
                     }
                 }
-            });
-        }
-    };
-
-
-    @Override
-    public void onClick(View view) {
-        int id = view.getId();
-        if(id == R.id.imgSpeaker) {
-            Log.e("AndroidRuntime","Speaker :: "+mAudioMgr.isSpeakerphoneOn());
-            if(mAudioMgr.isSpeakerphoneOn()){
-                disableSpeakerphone();
-                imgSpeaker.setImageDrawable(mContext.getDrawable(R.drawable.speaker_mic));
-            }else{
-                enableSpeakerphone();
-                imgSpeaker.setImageDrawable(mContext.getDrawable(R.drawable.speaker));
             }
         }
-        else if(id == R.id.imgMute) {
-            Log.e("AndroidRuntime","Microphone :: "+mAudioMgr.isSpeakerphoneOn());
-            if(mAudioMgr.isMicrophoneMute()){
-                unmuteMicrophone();
-                imgMute.setImageDrawable(mContext.getDrawable(R.drawable.mute));
-                tvMute.setText("Mute");
-            }else{
-                muteMicrophone();
-                imgMute.setImageDrawable(mContext.getDrawable(R.drawable.unmute));
-                tvMute.setText("Unmute");
-            }
-        }
-        else if(id == R.id.imgEndCall) {
-            endCall();
-        }
-
     }
 
-    @Override
-    protected void onDestroy() {
-        LocalBroadcastManager.getInstance(this).unregisterReceiver(mMessageReceiver);
-        activity = null;
-        // Release the AcousticEchoCanceler and NoiseSuppressor if they were initialized
-        if (mEchoCanceler != null) {
-            mEchoCanceler.release();
-        }
-        if (mNoiseSuppressor != null) {
-            mNoiseSuppressor.release();
+    // ── SIP Call Initiation ──
+
+    private fun initiateCall() {
+        if (!MyApplication.getInstance().isOnline()) return
+
+        val apiInterface = ApiClient.client.create(ApiInterface::class.java)
+        val accessToken = Preferences.get(context, Preferences.ACCESS_TOKEN)
+        val sipServer = Preferences.get(context, Preferences.KEY_SIP_SERVER)
+        val otherUserDomain = "sip:$callerID@$sipServer"
+
+        val chatNotificationRequest = ChatNotificationRequest().apply {
+            access_token = accessToken
+            notification_flag = 1323
+            user_id = callerID.toInt()
+            sender_name = Preferences.get(this@CallActivity, Preferences.USER_NAME)
+            sender_image = Preferences.get(this@CallActivity, Preferences.USER_IMAGE)
+            notification_title = "Calling"
+            user_type = 0
         }
 
-        super.onDestroy();
-    }
+        val notificationMessageRequest = NotificationMessageRequest().apply {
+            myid = callerID
+            mypassword = callerID
+            domain = sipServer
+            otheruseruri = otherUserDomain
+            otherusername = Preferences.get(this@CallActivity, Preferences.USER_NAME)
+        }
 
-    /* this is assumed api call , here its expected to send required data for the call */
-    JSONObject getBookingDataAPI() throws Exception
-    {
-        String userid = Preferences.get(context,Preferences.KEY_USER_ID);
-        String domain = Preferences.get(context,Preferences.KEY_SIP_SERVER);
-        String otherUserDomain = "sip:"+callerID+"@"+Preferences.get(context,Preferences.KEY_SIP_SERVER);
-        String otherUserName = callerName;
+        chatNotificationRequest.notification_message = Gson().toJson(notificationMessageRequest)
 
-
-        String sampleResponse   = "{\"myid\":'"+userid+"',\"mypassword\":'"+userid+"',\"domain\":'"+domain+"',\"otheruseruri\":'"+otherUserDomain+"',\"otherusername\":'"+otherUserName+"'}";;
-
-        /* using a sample string from api , you can use anything if you want */
-        //String sampleResponse   = "{\"myid\":\"2176\",\"mypassword\":\"Passksa2176\",\"domain\":\"5.189.143.211:9001\",\"otheruseruri\":\"sip:1234@5.189.143.211:9001\",\"otherusername\":\"Caller 1234\"}";;
-        /* ending assumption */
-        JSONObject jsonObject   = new JSONObject(sampleResponse);
-        return jsonObject;
-    }
-
-    void informServerToSendPushtoCallee() {
-
-    }
-
-    void acknowledgeReadyToReceiveCall() {
-
-    }
-
-    public void intiateCall() {
-
-        if (MyApplication.getInstance().isOnline()) {
-            ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
-            String access_token =    Preferences.get(context, Preferences.ACCESS_TOKEN);
-
-            ChatNotificationRequest chatNotificationRequest = new ChatNotificationRequest();
-            chatNotificationRequest.setAccess_token(access_token);
-            chatNotificationRequest.setNotification_flag(1323);
-            chatNotificationRequest.setUser_id(Integer.parseInt(callerID));
-            chatNotificationRequest.setSender_name(Preferences.get(mContext,Preferences.USER_NAME));
-            chatNotificationRequest.setSender_image(Preferences.get(mContext,Preferences.USER_IMAGE));
-
-            NotificationMessageRequest notificationMessageRequest = new NotificationMessageRequest();
-            notificationMessageRequest.setMyid(callerID);
-            notificationMessageRequest.setMypassword(callerID);
-            notificationMessageRequest.setDomain(Preferences.get(context,Preferences.KEY_SIP_SERVER));
-            String otherUserDomain = "sip:"+callerID+"@"+Preferences.get(context,Preferences.KEY_SIP_SERVER);
-
-            notificationMessageRequest.setOtheruseruri(otherUserDomain);
-            notificationMessageRequest.setOtherusername(Preferences.get(mContext,Preferences.USER_NAME));
-
-            chatNotificationRequest.setNotification_title("Calling");
-
-            Gson gson = new Gson();
-            String json = gson.toJson(notificationMessageRequest);
-
-            chatNotificationRequest.setNotification_message(json);
-            chatNotificationRequest.setUser_type(0);
-
-
-            Call<JsonObject> resultCall = apiInterface.sendChatNotification(chatNotificationRequest);
-            resultCall.enqueue(new Callback<JsonObject>() {
-                @Override
-                public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
-                    new Handler().postDelayed(new Runnable() {
-                        @Override
-                        public void run() {
-                            if(MyApplication.getInstance().eventManager != null){
-                                MyApplication.getInstance().eventManager.call(otherUserDomain);
-                                playOutgoingSound(mContext);
-                                initiateRingtone();
-                            }
-                        }
-                    },1000);
+        apiInterface.sendChatNotification(chatNotificationRequest)
+            .enqueue(object : Callback<JsonObject?> {
+                override fun onResponse(call: Call<JsonObject?>, response: Response<JsonObject?>) {
+                    mainHandler.postDelayed({
+                        MyApplication.eventManager?.call(otherUserDomain)
+                        playOutgoingSound()
+                        initiateRingtone()
+                    }, 1000)
                 }
 
-                @Override
-                public void onFailure(Call<JsonObject> call, Throwable t) {
-                    t.printStackTrace();
-                    if (!isDialodShow()){
-                        somethingWentWrongDialog();
+                override fun onFailure(call: Call<JsonObject?>, t: Throwable) {
+                    t.printStackTrace()
+                    if (!isDialodShow()) {
+                        somethingWentWrongDialog()
                     }
                 }
-            });
-        }
-
+            })
     }
 
-    public void enableSpeakerphone() {
-        if (mAudioMgr != null) {
-            mAudioMgr.setMode(AudioManager.MODE_IN_COMMUNICATION); // Set the mode to communication
-            mAudioMgr.setSpeakerphoneOn(true); // Enable speakerphone
-        }
-    }
+    private fun informServerToSendPushToCallee() {}
+    private fun acknowledgeReadyToReceiveCall() {}
 
-    public void disableSpeakerphone() {
-        if (mAudioMgr != null) {
-            mAudioMgr.setSpeakerphoneOn(false); // Disable speakerphone
-            mAudioMgr.setMode(AudioManager.MODE_NORMAL); // Return to normal mode
-        }
-    }
+    // ── Ringtone ──
 
-    public void muteMicrophone() {
-        if (mAudioMgr != null) {
-            mAudioMgr.setMicrophoneMute(true);
-        }
-    }
-
-    // Unmute the microphone
-    public void unmuteMicrophone() {
-        if (mAudioMgr != null) {
-            mAudioMgr.setMicrophoneMute(false);
-        }
-    }
-
-    Ringtone r;
-    public void playRigntone(){
-        mAudioMgr.setStreamVolume (AudioManager.STREAM_MUSIC,mAudioMgr.getStreamMaxVolume(AudioManager.STREAM_MUSIC),0);
-        if (mAudioMgr != null) {
-            // Set audio stream to speaker
-            mAudioMgr.setMode(AudioManager.MODE_NORMAL);
-            mAudioMgr.setSpeakerphoneOn(true);
+    private fun playRingtone() {
+        mAudioMgr?.let {
+            it.setStreamVolume(AudioManager.STREAM_MUSIC, it.getStreamMaxVolume(AudioManager.STREAM_MUSIC), 0)
+            it.mode = AudioManager.MODE_NORMAL
+            it.isSpeakerphoneOn = true
         }
 
-        Uri ringtoneUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE); // Use default ringtone
-        r = RingtoneManager.getRingtone(getApplicationContext(), ringtoneUri);
-
-        // Optional: Set audio stream to the ringtone stream for better call notification sound
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            r.setAudioAttributes(new AudioAttributes.Builder()
+        val ringtoneUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
+        ringtone = RingtoneManager.getRingtone(applicationContext, ringtoneUri)?.apply {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                audioAttributes = AudioAttributes.Builder()
                     .setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE)
                     .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
-                    .build());
-        }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            r.setLooping(true);
-        }
-        r.play();
-
-    }
-
-    public void stopRingTone(){
-        cancelRintoneTimer();
-        if(r != null && r.isPlaying()){
-            r.stop();
-        }
-    }
-
-    CountDownTimer countDownTimer;
-
-    public void initiateRingtone() {
-        if (countDownTimer != null) {
-            countDownTimer.cancel();
-        }
-        countDownTimer = new CountDownTimer(30000, 1000) {
-            public void onTick(long millisUntilFinished) {
-                Log.e("RiningtoneTimer===","===");
+                    .build()
+                isLooping = true
             }
-
-            public void onFinish() {
-                endCall();
-                stopRingTone();
-                stopTimer();
-                stopOutgoingSound();
-             }
-        }.start();
-    }
-
-    public void cancelRintoneTimer(){
-        if (countDownTimer != null) {
-            countDownTimer.cancel();
-            countDownTimer = null;
+            play()
         }
     }
 
-    public void endCall(){
-        try
-        {
-            if(MyApplication.getInstance().eventManager != null){
-                MyApplication.getInstance().eventManager.hangup();
+    private fun stopRingtone() {
+        cancelRingtoneTimer()
+        ringtone?.takeIf { it.isPlaying }?.stop()
+    }
+
+    private fun initiateRingtone() {
+        countDownTimer?.cancel()
+        countDownTimer = object : CountDownTimer(30000, 1000) {
+            override fun onTick(millisUntilFinished: Long) {}
+            override fun onFinish() {
+                endCall()
+                stopRingtone()
+                stopTimer()
+                stopOutgoingSound()
             }
-        }catch (Exception e){
-            Toast.makeText(activity, "Something went wrong!", Toast.LENGTH_SHORT).show();
-            e.printStackTrace();
-        }
+        }.start()
     }
 
-    private static long startTime = 0;
-    private static Handler handler = new Handler();
-    private static Runnable runnable;
+    private fun cancelRingtoneTimer() {
+        countDownTimer?.cancel()
+        countDownTimer = null
+    }
 
-    public void startTimer() {
-        startTime = System.currentTimeMillis();
-        runnable = new Runnable() {
-            @Override
-            public void run() {
-                long elapsedTime = System.currentTimeMillis() - startTime;
-                int seconds = (int) (elapsedTime / 1000);
-                int minutes = seconds / 60;
-                seconds = seconds % 60;
-                Log.d("CallTimer", String.format("Time elapsed: %02d:%02d", minutes, seconds));
-                tvIncomingCallStatus.setText(String.format("%02d:%02d", minutes, seconds));
-                handler.postDelayed(this, 1000);
+    // ── Call Timer ──
+
+    private fun startTimer() {
+        timerStartTime = System.currentTimeMillis()
+        timerRunnable = object : Runnable {
+            override fun run() {
+                val elapsed = System.currentTimeMillis() - timerStartTime
+                var seconds = (elapsed / 1000).toInt()
+                val minutes = seconds / 60
+                seconds %= 60
+                uiState = uiState.copy(statusText = String.format("%02d:%02d", minutes, seconds))
+                mainHandler.postDelayed(this, 1000)
             }
-        };
-
-        handler.postDelayed(runnable, 1000);
+        }
+        mainHandler.postDelayed(timerRunnable!!, 1000)
     }
 
-    public void stopTimer() {
-        handler.removeCallbacks(runnable);
-        Log.d("CallTimer", "Timer stopped");
+    private fun stopTimer() {
+        timerRunnable?.let { mainHandler.removeCallbacks(it) }
     }
 
-    private MediaPlayer mediaPlayer;
+    // ── Outgoing Sound ──
 
-    public void playOutgoingSound(Context context) {
-        mediaPlayer = MediaPlayer.create(context, R.raw.outgoing_call); // Replace with your file
-
-        if (mediaPlayer != null) {
-            AudioManager audioManager = (AudioManager) context.getSystemService(Context.AUDIO_SERVICE);
-
-            if (audioManager != null) {
-                audioManager.setMode(AudioManager.MODE_IN_COMMUNICATION);
-                audioManager.setSpeakerphoneOn(false);
-            }
-            mediaPlayer.setLooping(true); // Loop the ringback tone
-            mediaPlayer.start();
+    private fun playOutgoingSound() {
+        mediaPlayer = MediaPlayer.create(this, R.raw.outgoing_call)?.apply {
+            val audioManager = getSystemService(AUDIO_SERVICE) as? AudioManager
+            audioManager?.mode = AudioManager.MODE_IN_COMMUNICATION
+            audioManager?.isSpeakerphoneOn = false
+            isLooping = true
+            start()
         }
     }
 
-    public void stopOutgoingSound() {
-        if (mediaPlayer != null && mediaPlayer.isPlaying()) {
-            mediaPlayer.stop();
-            mediaPlayer.release();
-            mediaPlayer = null;
+    private fun stopOutgoingSound() {
+        mediaPlayer?.takeIf { it.isPlaying }?.apply {
+            stop()
+            release()
         }
+        mediaPlayer = null
     }
 
+    // ── Lifecycle ──
 
+    override fun onDestroy() {
+        LocalBroadcastManager.getInstance(this).unregisterReceiver(mMessageReceiver)
+        activity = null
+        mEchoCanceler?.release()
+        mNoiseSuppressor?.release()
+        stopOutgoingSound()
+        stopRingtone()
+        stopTimer()
+        super.onDestroy()
+    }
+
+    companion object {
+        var activity: BaseActivity? = null
+    }
 }

@@ -16,6 +16,9 @@ import com.inride.client.core.common.Preferences
 import com.inride.client.presentation.theme.InRideTheme
 import dagger.hilt.android.AndroidEntryPoint
 import java.util.Locale
+import com.inride.client.presentation.promotion.ui.PromotionDescriptionScreen
+import com.inride.client.presentation.promotion.ui.PromotionDescriptionUiState
+import com.inride.client.presentation.promotion.ui.CashbackItemUi
 
 /**
  * Compose version of PromotionDescriptionActivity (Hilt + Compose).

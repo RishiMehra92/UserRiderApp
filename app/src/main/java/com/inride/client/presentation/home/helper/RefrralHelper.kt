@@ -30,6 +30,7 @@ import org.json.JSONObject
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
+import com.inride.client.presentation.adapters.ui.DialogUserChangeLocationBridge
 
 class RefrralHelper(private val activity: HomeActivityNew) {
 
@@ -49,7 +50,7 @@ class RefrralHelper(private val activity: HomeActivityNew) {
     }
 
     fun referralDialog(title: String?, description: String?) {
-        val dialog = com.inride.client.presentation.adapters.DialogUserChangeLocationBridge.showDialog(
+        val dialog = DialogUserChangeLocationBridge.showDialog(
             activity,
             onOkClick = {},
             onBackClick = {}
@@ -169,7 +170,7 @@ class RefrralHelper(private val activity: HomeActivityNew) {
             params["code"] = code
             HomeUtil().putDefaultParams(params)
 
-            val apiInterface = ApiClient.getClient().create(ApiInterface::class.java)
+            val apiInterface = ApiClient.client.create(ApiInterface::class.java)
             val resultCall = apiInterface.enterPromoCode(params)
 
             resultCall.enqueue(object : Callback<JsonObject?> {

@@ -34,6 +34,8 @@ import com.inride.client.core.network.retrofit.Constants
 import com.sip.app.EventManager
 import dagger.hilt.android.AndroidEntryPoint
 import org.json.JSONObject
+import com.inride.client.presentation.auth.signup.ui.SignupEmailScreen
+import com.inride.client.presentation.auth.signup.ui.SignupEmailUiState
 
 /**
  * Compose version of SignupEmailActivity (MVVM + Hilt + Compose).
@@ -473,7 +475,7 @@ class SignupEmailActivityNew : ComponentActivity() {
             Preferences.save(this, Preferences.KEY_LANGUAGE, locale)
         } else {
             val currentDeviceLanguage = if (Preferences.get(this, Preferences.KEY_LANGUAGE).isNullOrEmpty()) {
-                LocaleHelper.getLanguage(MyApplication.getInstance())
+                LocaleHelper.getLanguage(MyApplication.getInstance()) ?: ""
             } else {
                 Preferences.get(this, Preferences.KEY_LANGUAGE) ?: ""
             }

@@ -974,7 +974,7 @@ class MapHelper(val activity: HomeActivityNew) {
         if (MyApplication.getInstance().isOnline()) {
             try {
                 val apiInterface =
-                    ApiClient.getClient().create<ApiInterface>(ApiInterface::class.java)
+                    ApiClient.client.create<ApiInterface>(ApiInterface::class.java)
                 Log.e("ForPolyLine", "Google")
                 val resultCall = apiInterface.getGoogleDirection(url)
                 resultCall.enqueue(object : Callback<JsonObject?> {
@@ -1107,7 +1107,7 @@ class MapHelper(val activity: HomeActivityNew) {
         if (MyApplication.getInstance().isOnline()) {
             try {
                 val apiInterface =
-                    ApiClient.getClient().create<ApiInterface>(ApiInterface::class.java)
+                    ApiClient.client.create<ApiInterface>(ApiInterface::class.java)
                 val resultCall = apiInterface.getGoogleDirection(url)
                 Log.e("ForPolyLine", "Self Server")
 

@@ -53,6 +53,8 @@ import java.util.Calendar
 import java.util.Locale
 import java.util.Objects
 import java.util.UUID
+import com.inride.client.presentation.account.editaccount.ui.EditAccountScreen
+import com.inride.client.presentation.account.editaccount.ui.EditAccountUiState
 
 /**
  * MVVM + Hilt + Compose replacement for EditAccountActivity.
@@ -310,7 +312,7 @@ class EditAccountActivityNew : ComponentActivity() {
             val params = HashMap<String, RequestBody>().apply {
                 put(Constants.KEY_CLIENT_ID, Constants.AUTOS_CLIENT_ID.toRequestBody(textPlain))
                 put("access_token", accessToken.toRequestBody(textPlain))
-                put("locale", locale.toRequestBody(textPlain))
+                put("locale", (locale ?: "").toRequestBody(textPlain))
                 put("operator_token", operatorToken.toRequestBody(textPlain))
             }
 

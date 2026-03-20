@@ -233,7 +233,7 @@ class SelfSearchAutocompleteAdapter(
         if (!MyApplication.getInstance().isOnline()) return
 
         try {
-            val apiInterface = ApiClient.getClient().create(ApiInterface::class.java)
+            val apiInterface = ApiClient.client.create(ApiInterface::class.java)
             val resultCall = apiInterface.addSavedLocation(params)
 
             resultCall.enqueue(object : Callback<JsonObject> {

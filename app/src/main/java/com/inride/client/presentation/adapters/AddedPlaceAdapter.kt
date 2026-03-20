@@ -218,7 +218,7 @@ private fun callDeleteAddress(context: Context, place: HomeList, onRefresh: () -
     }
 
     try {
-        val apiInterface = ApiClient.getClient().create(ApiInterface::class.java)
+        val apiInterface = ApiClient.client.create(ApiInterface::class.java)
         val local = LocaleHelper.getLanguage(MyApplication.getInstance())
         val currentLatitude = Preferences.get(context, Preferences.KEY_LATITUDE)
         val currentLongitude = Preferences.get(context, Preferences.KEY_LONGITUDE)

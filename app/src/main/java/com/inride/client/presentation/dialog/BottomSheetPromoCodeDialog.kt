@@ -26,7 +26,7 @@ import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.inride.client.core.util.HomeUtil
 import com.inride.client.domain.models.PromocodeResponse
 import com.inride.client.R
-import com.inride.client.presentation.adapters.BottomSheetPromoCodeBridge
+import com.inride.client.presentation.adapters.ui.BottomSheetPromoCodeBridge
 import com.inride.client.core.common.Preferences
 import com.inride.client.core.network.retrofit.ApiClient
 import com.inride.client.core.network.retrofit.ApiInterface
@@ -48,7 +48,7 @@ class BottomSheetPromoCodeDialog(
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        apiInterface = ApiClient.getClient().create(ApiInterface::class.java)
+        apiInterface = ApiClient.client.create(ApiInterface::class.java)
 
         val composeView = ComposeView(requireContext())
         BottomSheetPromoCodeBridge.setupContent(

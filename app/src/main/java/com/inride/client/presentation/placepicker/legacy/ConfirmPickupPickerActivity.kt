@@ -399,7 +399,7 @@ class ConfirmPickupPickerActivity : BaseActivity(), OnMapReadyCallback {
       try {
         val lat = currentLatLng.latitude.toString()
         val longt = currentLatLng.longitude.toString()
-        val apiInterface = ApiClient.getOpenStreetClient().create(
+        val apiInterface = ApiClient.openStreetClient.create(
           ApiInterface::class.java
         )
         val local = LocaleHelper.getLanguage(MyApplication.getInstance())
@@ -440,13 +440,13 @@ class ConfirmPickupPickerActivity : BaseActivity(), OnMapReadyCallback {
 
     if (MyApplication.getInstance().isOnline()) {
       try {
-        val apiInterface = ApiClient.getClient().create(
+        val apiInterface = ApiClient.client.create(
           ApiInterface::class.java
         )
-        val params = HashMap<String?, String?>()
+        val params = HashMap<String, String>()
         params["client_id"] = "EEBUOvQq7RRJBxJm"
         params["access_token"] =
-          Preferences.get(this, Preferences.ACCESS_TOKEN)
+          Preferences.get(this, Preferences.ACCESS_TOKEN) ?: ""
         params["operator_token"] = "249469694e7e17f335cf23e203dd64ba"
         params["preferred_gender"] = "0"
         params["request_level"] = "0"
@@ -455,17 +455,17 @@ class ConfirmPickupPickerActivity : BaseActivity(), OnMapReadyCallback {
         params["preferred_payment_mode"] = "1"
         params["is_driver_preference_enabled"] = "1"
         params["drop_location_address"] = fullAddress + ""
-        params["current_latitude"] = Preferences.get(this,Preferences.KEY_SOURCE_LAT)
-        params["current_longitude"] = Preferences.get(this,Preferences.KEY_SOURCE_LONG)
-        params["latitude"] = Preferences.get(this,Preferences.KEY_SOURCE_LAT)
-        params["longitude"] =Preferences.get(this,Preferences.KEY_SOURCE_LONG)
-        params["op_drop_latitude"] = Preferences.get(this,Preferences.KEY_DESTINATION_LAT)
-        params["op_drop_longitude"] =Preferences.get(this,Preferences.KEY_DESTINATION_LONG)
-        params["drop_location_address"] = Preferences.get(this,Preferences.KEY_DESTINATION_NAME)
+        params["current_latitude"] = Preferences.get(this,Preferences.KEY_SOURCE_LAT) ?: ""
+        params["current_longitude"] = Preferences.get(this,Preferences.KEY_SOURCE_LONG) ?: ""
+        params["latitude"] = Preferences.get(this,Preferences.KEY_SOURCE_LAT) ?: ""
+        params["longitude"] =Preferences.get(this,Preferences.KEY_SOURCE_LONG) ?: ""
+        params["op_drop_latitude"] = Preferences.get(this,Preferences.KEY_DESTINATION_LAT) ?: ""
+        params["op_drop_longitude"] =Preferences.get(this,Preferences.KEY_DESTINATION_LONG) ?: ""
+        params["drop_location_address"] = Preferences.get(this,Preferences.KEY_DESTINATION_NAME) ?: ""
 
         params["customer_app_fare_with_vat"] = newFare
         params["customer_app_fare"] = regionFare
-        params["coupon_to_apply"] = Preferences.get(this,Preferences.PROMOTION_ID)
+        params["coupon_to_apply"] = Preferences.get(this,Preferences.PROMOTION_ID) ?: ""
         params["customer_vat"] = vehicleTax
         params["region_id"] = regionID
         params["vehicle_type"] = vehicleType

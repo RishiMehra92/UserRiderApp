@@ -56,6 +56,7 @@ import com.inride.client.presentation.arriving.ArrvingDriverActivityNew
 import dagger.hilt.android.AndroidEntryPoint
 import org.json.JSONObject
 import java.util.Locale
+import com.inride.client.presentation.auth.splash.ui.SplashScreen
 
 // ─── Dialog State ───────────────────────────────────────────────
 sealed class SplashDialogState {
@@ -343,6 +344,7 @@ class SplashScreenActivityNew : ComponentActivity() {
         try {
             //  val jsonString = mFirebaseRemoteConfig?.getString("url_config") ?: return
            val jsonString = mFirebaseRemoteConfig?.getString("url_config_test") ?: return
+            SocketConstant.SOCKET_PATH = "/engagement/socket.io"
             Log.e("url_config_test", jsonString)
 
             val jsonConfig = JSONObject(jsonString)
@@ -385,6 +387,7 @@ class SplashScreenActivityNew : ComponentActivity() {
 
             SocketConstant.SERVER_URL = jsonConfig.getString("socket_url")
             SocketConstant.SERVER_URL_REQUEST = jsonConfig.getString("socket_5013")
+
             Preferences.save(this, Preferences.PAYOUT_BASE_URL, jsonConfig.getString("payout_url"))
 
             // Connect socket in background — don't block splash navigation

@@ -27,6 +27,8 @@ import retrofit2.Callback
 import retrofit2.Response
 import com.inride.client.domain.models.FeedCommonResponse
 import javax.inject.Inject
+import com.inride.client.presentation.lookingfordriver.ui.LookingForDriverUiState
+import com.inride.client.presentation.lookingfordriver.ui.LookingForDriverEvent
 
 @HiltViewModel
 class LookingForDriverViewModel @Inject constructor(
@@ -87,7 +89,7 @@ class LookingForDriverViewModel @Inject constructor(
 
         viewModelScope.launch {
             try {
-                val apiInterface = ApiClient.getClient().create(ApiInterface::class.java)
+                val apiInterface = ApiClient.client.create(ApiInterface::class.java)
                 val params = HashMap<String, String>().apply {
                     put("session_id", sessionId)
                     put("access_token", Preferences.get(context, Preferences.ACCESS_TOKEN))

@@ -2365,7 +2365,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
 
     private fun callDeleteSavedAddress(item: List) {
         try {
-            val apiInterface = com.inride.client.core.network.retrofit.ApiClient.getClient()
+            val apiInterface = com.inride.client.core.network.retrofit.ApiClient.client
                 .create(com.inride.client.core.network.retrofit.ApiInterface::class.java)
 
             val currentLat = Preferences.get(mContext, Preferences.KEY_LATITUDE)

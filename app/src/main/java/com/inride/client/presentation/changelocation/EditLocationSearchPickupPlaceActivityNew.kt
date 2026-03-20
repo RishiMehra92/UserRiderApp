@@ -33,6 +33,12 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import java.io.IOException
 import java.util.Locale
+import com.inride.client.presentation.changelocation.ui.EditLocationSearchPickupScreen
+import com.inride.client.presentation.changelocation.ui.EditLocationSearchUiState
+import com.inride.client.presentation.changelocation.ui.SelectedTab
+import com.inride.client.presentation.changelocation.ui.FareDialogData
+import com.inride.client.presentation.changelocation.ui.RecentPlaceItem
+import com.inride.client.presentation.changelocation.ui.SavedPlaceItem
 
 /**
  * Compose replacement for EditLocationSearchPickupPlaceActivity.
@@ -343,7 +349,7 @@ class EditLocationSearchPickupPlaceActivityNew : ComponentActivity() {
         pendingDropLng = dropLng
         pendingDropAddress = dropAddress
 
-        val accessToken = Preferences.get(this, Preferences.ACCESS_TOKEN)
+        val accessToken = Preferences.get(this, Preferences.ACCESS_TOKEN) ?: ""
         val engagementId = lastEngagementInfo!!.engagementId.toString()
 
         val params = mutableMapOf(

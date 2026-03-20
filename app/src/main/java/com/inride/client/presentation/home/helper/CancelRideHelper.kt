@@ -36,7 +36,7 @@ import retrofit2.Response
 class CancelRideHelper(private val activity: Activity) {
 
     private val apiInterface: ApiInterface =
-        ApiClient.getClient().create(ApiInterface::class.java)
+        ApiClient.client.create(ApiInterface::class.java)
 
     /** Compose state driving the CancelRideBottomSheet. */
     var sheetState by mutableStateOf(CancelRideSheetState())
