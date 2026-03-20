@@ -964,8 +964,8 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
         mMap!!.getUiSettings().setRotateGesturesEnabled(false)
 
         val driverLatLng = LatLng(
-            lastEngagementInfo!!.currentLocationLatitude!!,
-            lastEngagementInfo!!.currentLocationLongitude!!
+            lastEngagementInfo!!.currentLocationLatitude ?: 0.0,
+            lastEngagementInfo!!.currentLocationLongitude ?: 0.0
         )
 
         Log.e("markerCreateNew", currentStatus.toString() + "")
@@ -1229,12 +1229,12 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                     .into(imageViewInRideDriver)
             }
 
-            sourceLatitude = lastEngagementInfo!!.pickupLatitude!!
-            sourceLongitude = lastEngagementInfo!!.pickupLongitude!!
+            sourceLatitude = lastEngagementInfo!!.pickupLatitude ?: 0.0
+            sourceLongitude = lastEngagementInfo!!.pickupLongitude ?: 0.0
 
-            driverLatitude = lastEngagementInfo!!.currentLocationLatitude!!
+            driverLatitude = lastEngagementInfo!!.currentLocationLatitude ?: 0.0
 
-            driverLongitude = lastEngagementInfo!!.currentLocationLongitude!!
+            driverLongitude = lastEngagementInfo!!.currentLocationLongitude ?: 0.0
 
 
 

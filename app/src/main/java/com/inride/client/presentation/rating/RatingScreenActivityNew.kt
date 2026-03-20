@@ -446,7 +446,7 @@ class RatingScreenActivityNew : AppCompatActivity() {
                         color = InRideColors.Black
                     )
                     PoppinsText(
-                        text = "$currency ${String.format("%.1f", amountToPay)}",
+                        text = "$currency ${String.format("%.1f", amountToPay?.toDouble() ?: 0.0)}",
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Medium,
                         color = InRideColors.Black

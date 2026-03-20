@@ -4,16 +4,34 @@ import android.app.Activity
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.graphics.Color
 import android.os.Handler
+import android.os.Looper
 import android.util.Log
-import android.view.View
-import android.widget.RelativeLayout
-import android.widget.TextView
-import com.google.android.material.snackbar.Snackbar
+import android.view.Gravity
+import android.view.ViewGroup
+import android.widget.FrameLayout
+import androidx.compose.animation.*
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.setViewTreeLifecycleOwner
+import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.inride.client.R
 import com.inride.client.core.interfaces.Internetchange
 import com.inride.client.core.util.MyApplication.Companion.getInstance
+import com.inride.client.presentation.theme.PoppinsText
+import kotlinx.coroutines.delay
 
 class MyInternetReceiver : BroadcastReceiver {
     var mActivity: Activity? = null
@@ -35,70 +53,121 @@ class MyInternetReceiver : BroadcastReceiver {
             Log.e("SHUBHAMJAINNN--", status.toString() + "")
             if (status) {
                 if (isInternetClose) {
-                    // MAnage for ignoring display snackbar every time
-                    val handler = Handler()
-                    handler.postDelayed(object : Runnable {
-                        override fun run() {
-                            snackbar("Back Online", status, mActivity!!)
-                            internetState!!.onInternetStateChange(status)
-                        }
+                    Handler(Looper.getMainLooper()).postDelayed({
+                        showComposeSnackbar("Back Online", isOnline = true, mActivity!!)
+                        internetState!!.onInternetStateChange(status)
                     }, 3000)
                 }
             } else {
                 isInternetClose = true
                 internetState!!.onInternetStateChange(status)
-                snackbar(context.getString(R.string.no_internet), status, mActivity!!)
+                showComposeSnackbar(context.getString(R.string.no_internet), isOnline = false, mActivity!!)
             }
         }
     }
 
-    private fun snackbar(msg: String?, aBoolean: Boolean, context: Activity) {
-        val snackbar: Snackbar
-        if (aBoolean) {
-            snackbar = Snackbar.make(
-                context.getWindow().getDecorView().getRootView(),
-                "",
-                Snackbar.LENGTH_LONG
-            )
-        } else {
-            snackbar = Snackbar.make(
-                context.getWindow().getDecorView().getRootView(),
-                "",
-                Snackbar.LENGTH_INDEFINITE
-            )
-        }
+    private fun showComposeSnackbar(msg: String, isOnline: Boolean, activity: Activity) {
+        activity.runOnUiThread {
+            val rootView = activity.window.decorView.findViewById<ViewGroup>(android.R.id.content)
 
-        val customSnackView = context.getLayoutInflater().inflate(R.layout.custom_snackbar, null)
-        snackbar.getView().setBackgroundColor(Color.TRANSPARENT)
-        val snackbarLayout = snackbar.getView() as Snackbar.SnackbarLayout
-        snackbarLayout.setPadding(0, 0, 0, 50)
-        val ee_noInternetView = customSnackView.findViewById<RelativeLayout>(R.id.ee_noInternetView)
-        val txt_retry = customSnackView.findViewById<TextView>(R.id.txt_retry)
+            // Remove any existing snackbar ComposeView
+            val existingTag = rootView.findViewWithTag<ComposeView>("compose_snackbar")
+            existingTag?.let { rootView.removeView(it) }
 
-        if (aBoolean) {
-            txt_retry.setVisibility(View.GONE)
-            ee_noInternetView.setBackgroundResource(R.drawable.curce_black)
-        } else {
-            txt_retry.setVisibility(View.GONE)
-            ee_noInternetView.setBackgroundResource(R.drawable.curce_nointernet_red)
-        }
-        val txt_status_msg = customSnackView.findViewById<TextView>(R.id.txt_status_msg)
-        txt_status_msg.setText(msg)
-        snackbarLayout.addView(customSnackView, 0)
+            val composeView = ComposeView(activity).apply {
+                tag = "compose_snackbar"
 
-        txt_retry.setOnClickListener(object : View.OnClickListener {
-            override fun onClick(view: View?) {
-            }
-        })
-        snackbar.addCallback(object : Snackbar.Callback() {
-            override fun onDismissed(snackbar: Snackbar?, event: Int) {
-                if (event == DISMISS_EVENT_TIMEOUT) {
+                // Set lifecycle owners for Compose
+                val lifecycleOwner = activity as? androidx.lifecycle.LifecycleOwner
+                val savedStateOwner = activity as? androidx.savedstate.SavedStateRegistryOwner
+                lifecycleOwner?.let { setViewTreeLifecycleOwner(it) }
+                savedStateOwner?.let { setViewTreeSavedStateRegistryOwner(it) }
+
+                setContent {
+                    InternetSnackbar(
+                        message = msg,
+                        isOnline = isOnline,
+                        autoDismiss = isOnline,
+                        onDismiss = {
+                            rootView.removeView(this)
+                        }
+                    )
                 }
             }
 
-            override fun onShown(snackbar: Snackbar?) {
+            val params = FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                gravity = Gravity.BOTTOM
+                bottomMargin = 50
             }
-        })
-        snackbar.show()
+
+            rootView.addView(composeView, params)
+        }
+    }
+}
+
+@Composable
+private fun InternetSnackbar(
+    message: String,
+    isOnline: Boolean,
+    autoDismiss: Boolean,
+    onDismiss: () -> Unit
+) {
+    var visible by remember { mutableStateOf(true) }
+
+    val poppinsMedium = FontFamily(
+        Font(R.font.poppins_medium, FontWeight.Medium)
+    )
+
+    val backgroundColor = if (isOnline) {
+        Color(0xFF2EA058) // green_status
+    } else {
+        Color(0xFFC91D2B) // red
+    }
+
+    LaunchedEffect(autoDismiss) {
+        if (autoDismiss) {
+            delay(3000)
+            visible = false
+            delay(300) // wait for exit animation
+            onDismiss()
+        }
+    }
+
+    AnimatedVisibility(
+        visible = visible,
+        enter = slideInVertically(initialOffsetY = { it }) + fadeIn(),
+        exit = slideOutVertically(targetOffsetY = { it }) + fadeOut()
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp)
+                .background(
+                    color = backgroundColor,
+                    shape = RoundedCornerShape(13.dp)
+                )
+                .height(60.dp),
+            contentAlignment = Alignment.CenterStart
+        ) {
+            PoppinsText(
+                text = message,
+                color = Color.White,
+                fontSize = 16.sp,
+               // fontFamily = poppinsMedium,
+                fontWeight = FontWeight.Medium,
+                modifier = Modifier.padding(horizontal = 10.dp)
+            )
+//            Text(
+//                text = message,
+//                color = Color.White,
+//                fontSize = 16.sp,
+//                fontFamily = poppinsMedium,
+//                fontWeight = FontWeight.Medium,
+//                modifier = Modifier.padding(horizontal = 10.dp)
+//            )
+        }
     }
 }

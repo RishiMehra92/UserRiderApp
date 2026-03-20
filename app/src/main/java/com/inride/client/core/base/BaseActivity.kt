@@ -69,6 +69,11 @@ abstract class BaseActivity : AppCompatActivity(), IBaseLocationListener {
             )
             wl.acquire(20000)
         }
+
+        // Restore BASE_URL early so subclass onCreate() can use ApiClient safely
+        if (Constants.BASE_URL.isBlank()) {
+            Constants.BASE_URL = Preferences.get(this, Preferences.REMOTE_BASE_URL)
+        }
     }
 
     fun ChangeLang() {

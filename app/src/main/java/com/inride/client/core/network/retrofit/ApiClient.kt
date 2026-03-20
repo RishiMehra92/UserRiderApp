@@ -181,8 +181,18 @@ class ApiClient : Application() {
         @JvmStatic
         val client: Retrofit
             get() {
-                val currentBase =
-                    Constants.BASE_URL
+                var currentBase = Constants.BASE_URL
+                // Fallback: restore from Preferences if BASE_URL is empty (e.g. process restart)
+                if (currentBase.isBlank()) {
+                    currentBase = com.inride.client.core.common.Preferences.get(
+                        getInstance().applicationContext,
+                        com.inride.client.core.common.Preferences.REMOTE_BASE_URL
+                    )
+                    if (currentBase.isNotBlank()) {
+                        Constants.BASE_URL = currentBase
+                    }
+                    Log.w("ApiClient", "BASE_URL was empty, restored from Preferences: '$currentBase'")
+                }
                 // Rebuild only if BASE_URL changed (e.g. Remote Config update)
                 if (sRetrofit == null || currentBase != sRetrofitBaseUrl) {
                     synchronized(ApiClient::class.java) {
