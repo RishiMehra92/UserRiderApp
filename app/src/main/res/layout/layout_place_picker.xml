@@ -333,11 +333,19 @@
 
 
         </FrameLayout>
-        <include
-            layout="@layout/bottom_dialog_shimmer"
+        <!-- Shimmer content replaced by Compose ShimmerBottomDialog -->
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/shimmer_view_dialog"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            app:layout_constraintBottom_toBottomOf="parent"/>
+            android:layout_height="280dp"
+            android:background="@color/white"
+            android:visibility="visible"
+            app:layout_constraintBottom_toBottomOf="parent">
+            <androidx.compose.ui.platform.ComposeView
+                android:id="@+id/shimmerComposeDialog"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+        </androidx.constraintlayout.widget.ConstraintLayout>
 
 
     </FrameLayout>

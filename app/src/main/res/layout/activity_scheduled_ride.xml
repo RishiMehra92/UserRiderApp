@@ -55,21 +55,11 @@
             app:duration="2000"
             >
 
-            <!-- Adding 7 rows of placeholders -->
-            <LinearLayout
+            <!-- Shimmer content now provided by Compose ShimmerScheduleRideList -->
+            <androidx.compose.ui.platform.ComposeView
+                android:id="@+id/shimmerComposeContent"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical">
-                <include layout="@layout/layout_shimmer_scheduleride_transaction" />
-                <include layout="@layout/layout_shimmer_scheduleride_transaction" />
-                <include layout="@layout/layout_shimmer_scheduleride_transaction" />
-                <include layout="@layout/layout_shimmer_scheduleride_transaction" />
-                <include layout="@layout/layout_shimmer_scheduleride_transaction" />
-                <include layout="@layout/layout_shimmer_scheduleride_transaction" />
-                <include layout="@layout/layout_shimmer_scheduleride_transaction" />
-                <include layout="@layout/layout_shimmer_scheduleride_transaction" />
-                <include layout="@layout/layout_shimmer_scheduleride_transaction" />
-            </LinearLayout>
+                android:layout_height="wrap_content" />
 
         </com.facebook.shimmer.ShimmerFrameLayout>
 

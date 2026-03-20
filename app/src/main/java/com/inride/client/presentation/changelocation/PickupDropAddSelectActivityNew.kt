@@ -61,7 +61,7 @@ import kotlin.math.absoluteValue
  * - Result return via Intent with location data
  */
 @AndroidEntryPoint
-class PickupDropAddSelectActivityNew :
+    class PickupDropAddSelectActivityNew :
     BaseActivity(),
     OnMapReadyCallback,
     GoogleMap.OnMarkerClickListener {
@@ -298,7 +298,7 @@ class PickupDropAddSelectActivityNew :
 
     private fun filterReverseGeoCodeData(fromOnResume: Boolean, isFromSetOnMap: Boolean) {
         if (isFromSetOnMap) {
-            binding.ishimmer.shimmerViewDialog.visibility = View.VISIBLE
+            binding.ishimmer.visibility = View.VISIBLE
         }
 
         val gson = Gson()
@@ -386,7 +386,7 @@ class PickupDropAddSelectActivityNew :
                                     )
                                 }
                                 isFromSetOnMap -> {
-                                    binding.ishimmer.shimmerViewDialog.visibility = View.GONE
+                                    binding.ishimmer.visibility = View.GONE
                                     binding.llDataFounOnSetOnMap.visibility = View.VISIBLE
                                     binding.llNoLocationOnSetOnMap.visibility = View.GONE
                                     binding.markerImage.setImageDrawable(
@@ -479,7 +479,7 @@ class PickupDropAddSelectActivityNew :
                                     )
                                 }
                                 isFromSetOnMap -> {
-                                    binding.ishimmer.shimmerViewDialog.visibility = View.GONE
+                                    binding.ishimmer.visibility = View.GONE
                                     binding.llDataFounOnSetOnMap.visibility = View.VISIBLE
                                     binding.llNoLocationOnSetOnMap.visibility = View.GONE
                                     binding.markerImage.setImageDrawable(
@@ -573,7 +573,7 @@ class PickupDropAddSelectActivityNew :
                                     )
                                 }
                                 isFromSetOnMap -> {
-                                    binding.ishimmer.shimmerViewDialog.visibility = View.GONE
+                                    binding.ishimmer.visibility = View.GONE
                                     binding.llDataFounOnSetOnMap.visibility = View.VISIBLE
                                     binding.llNoLocationOnSetOnMap.visibility = View.GONE
                                     binding.markerImage.setImageDrawable(
@@ -651,7 +651,7 @@ class PickupDropAddSelectActivityNew :
     }
 
     private fun hideShimmer() {
-        binding.ishimmer.shimmerViewDialog.visibility = View.GONE
+        binding.ishimmer.visibility = View.GONE
     }
 
     private fun animateCameraToCurrentLocation() {

@@ -628,15 +628,11 @@
                         android:orientation="vertical"
                         android:layout_below="@+id/vvConfrimLine"
                         shimmer:duration="800">
-                        <LinearLayout
+                        <!-- Shimmer content now provided by Compose ShimmerSimpleList -->
+                        <androidx.compose.ui.platform.ComposeView
+                            android:id="@+id/shimmerComposeContent"
                             android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="vertical">
-                            <include layout="@layout/layout_shimmer" />
-                            <include layout="@layout/layout_shimmer" />
-                            <include layout="@layout/layout_shimmer" />
-                            <include layout="@layout/layout_shimmer" />
-                        </LinearLayout>
+                            android:layout_height="wrap_content" />
                     </com.facebook.shimmer.ShimmerFrameLayout>
 
                     <TextView
