@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:layoutDirection="locale">
+
+    <!-- Map Fragment -->
+    <fragment
+        android:id="@+id/googleMap"
+        android:name="com.inride.client.core.common.TouchableMapFragment"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <!-- Center marker image (pin) -->
+    <ImageView
+        android:id="@+id/markerImage"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_centerInParent="true"
+        android:src="@drawable/ic_setmap_destination"
+        android:contentDescription="@string/app_name" />
+
+    <!-- Marker shadow (shown while map moving) -->
+    <ImageView
+        android:id="@+id/markerSadowImageView"
+        android:layout_width="30dp"
+        android:layout_height="10dp"
+        android:layout_below="@+id/markerImage"
+        android:layout_centerHorizontal="true"
+        android:visibility="gone"
+        android:contentDescription="@string/app_name" />
+
+    <!-- Back button -->
+    <ImageView
+        android:id="@+id/btnBackSetOnMap"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="40dp"
+        android:background="@drawable/ripple_circler"
+        android:padding="10dp"
+        android:src="@drawable/ic_back_black_new"
+        android:contentDescription="@string/app_name" />
+
+    <!-- Place autocomplete fragment -->
+    <fragment
+        android:id="@+id/place_autocomplete"
+        android:name="com.google.android.libraries.places.widget.AutocompleteSupportFragment"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_below="@+id/btnBackSetOnMap"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginEnd="16dp" />
+
+    <!-- My location button -->
+    <ImageView
+        android:id="@+id/btnMyLocationOnSetOnMap"
+        android:layout_width="45dp"
+        android:layout_height="45dp"
+        android:layout_alignParentEnd="true"
+        android:layout_above="@+id/llPlacePickerMain"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="16dp"
+        android:background="@drawable/bg_circle_white"
+        android:padding="10dp"
+        android:src="@drawable/ic_my_location"
+        android:contentDescription="@string/app_name" />
+
+    <!-- Bottom panel -->
+    <LinearLayout
+        android:id="@+id/llPlacePickerMain"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_alignParentBottom="true"
+        android:background="@drawable/rounded_dialog"
+        android:orientation="vertical"
+        android:padding="16dp"
+        android:visibility="gone">
+
+        <!-- Shimmer loading -->
+        <include
+            android:id="@+id/ishimmer"
+            layout="@layout/bottom_dialog_shimmer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:visibility="gone" />
+
+        <!-- Data found section -->
+        <LinearLayout
+            android:id="@+id/llDataFounOnSetOnMap"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/tvPlaceAddressOnSetOnMap"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:fontFamily="@font/poppins_regular"
+                android:maxLines="2"
+                android:textColor="@color/black"
+                android:textSize="14sp" />
+
+        </LinearLayout>
+
+        <!-- No location found section -->
+        <LinearLayout
+            android:id="@+id/llNoLocationOnSetOnMap"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/poppins_regular"
+                android:text="@string/no_location_found"
+                android:textColor="@color/grey_dark"
+                android:textSize="14sp" />
+
+        </LinearLayout>
+
+        <!-- Confirm destination button -->
+        <TextView
+            android:id="@+id/btnConfirmDestinationOnSetOnMap"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/button_capsule"
+            android:fontFamily="@font/poppins_bold"
+            android:gravity="center"
+            android:text="@string/confirm_destination"
+            android:textColor="@color/white"
+            android:textSize="16sp" />
+
+    </LinearLayout>
+
+</RelativeLayout>

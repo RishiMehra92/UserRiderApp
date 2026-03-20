@@ -1,12 +1,35 @@
 package com.inride.client.presentation.wallet
 
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
 import android.os.Bundle
-import com.inride.client.R
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import com.inride.client.presentation.theme.InRideTheme
 
-class PayToWallet : AppCompatActivity() {
+class PayToWallet : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_pay_to_wallet)
+        setContent {
+            InRideTheme {
+                PayToWalletScreen()
+            }
+        }
+    }
+}
+
+@Composable
+fun PayToWalletScreen() {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color.White)
+    ) {
+        // Empty screen - XML layout was empty
     }
 }

@@ -40,7 +40,7 @@ import com.inride.client.core.util.EncryptionUtils
 import com.inride.client.core.util.MyApplication
 
 import com.inride.client.presentation.home.HomeActivityNew
-import com.inride.client.presentation.activity.NoInternetActivity
+import com.inride.client.presentation.activity.NoInternetActivityNew
  import com.inride.client.core.common.Preferences
 import com.inride.client.data.cache.ApiCacheManager
 import com.inride.client.core.base.BaseResult
@@ -216,7 +216,7 @@ class SplashScreenActivityNew : ComponentActivity() {
 
         if (!MyApplication.getInstance().isOnline()) {
             handler.postDelayed({
-                startActivity(Intent(this, NoInternetActivity::class.java))
+                startActivity(Intent(this, NoInternetActivityNew::class.java))
             }, 500)
             return
         }
@@ -341,8 +341,8 @@ class SplashScreenActivityNew : ComponentActivity() {
 
     private fun applyConfig() {
         try {
-          val jsonString = mFirebaseRemoteConfig?.getString("url_config") ?: return
-            // val jsonString = mFirebaseRemoteConfig?.getString("url_config_test") ?: return
+            //  val jsonString = mFirebaseRemoteConfig?.getString("url_config") ?: return
+           val jsonString = mFirebaseRemoteConfig?.getString("url_config_test") ?: return
             Log.e("url_config_test", jsonString)
 
             val jsonConfig = JSONObject(jsonString)

@@ -1520,6 +1520,9 @@
     <string name="manage_saved_location">Manage favorite location</string>
     <string name="type_your_message">Type your message</string>
     <string name="edit_destination">Edit Destination</string>
+    <string name="pickup_loc_cant_change">Pickup location cannot be changed</string>
+    <string name="search_destination">Search destination</string>
+    <string name="no_location_found">No location found</string>
     <string name="search_for_a_country">Search for a country</string>
     <string name="we_will_send_an_sms_code_to_verify_your_number">We will send an SMS code to verify your number.</string>
     <string name="a_code_was_sent_to">A code was sent to</string>

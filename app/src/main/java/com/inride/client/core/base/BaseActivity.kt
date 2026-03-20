@@ -84,79 +84,42 @@ abstract class BaseActivity : AppCompatActivity(), IBaseLocationListener {
 
     open fun somethingWentWrongDialog() {
         isShow = true
-        val dialog = Dialog(this)
-        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
-        dialog.setCancelable(false)
-        dialog.setContentView(R.layout.dialog_user_account_delete)
-        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-        
-        val btnBack = dialog.findViewById<TextView>(R.id.btnBack)
-        val lblCancelRequest = dialog.findViewById<TextView>(R.id.lblCancelRequest)
-        val tvCancelRequestMessage = dialog.findViewById<TextView>(R.id.tvCancelRequestMessage)
-        
-        btnBack.text = "Close"
-        lblCancelRequest.setText(R.string.something_went_wrong)
-        tvCancelRequestMessage.setText(R.string.please_check_your_internet_connection_and_try_again)
-        
-        btnBack.setOnClickListener {
-            Constants.BASE_URL = Preferences.get(this@BaseActivity, Preferences.REMOTE_BASE_URL)
-            dialog.dismiss()
-            isShow = false
-        }
-
-        val brnCancel = dialog.findViewById<TextView>(R.id.brnCancel)
-        brnCancel.visibility = View.GONE
-        brnCancel.setOnClickListener {
-            dialog.dismiss()
-            isShow = false
-            isDialodShow()
-        }
-        dialog.show()
+        var dialog: android.app.Dialog? = null
+        dialog = com.inride.client.presentation.adapters.DialogUserAccountDeleteBridge.showDialog(
+            this,
+            onDeleteClick = {
+                dialog?.dismiss()
+                isShow = false
+            },
+            onBackClick = {
+                Constants.BASE_URL = Preferences.get(this@BaseActivity, Preferences.REMOTE_BASE_URL)
+                dialog?.dismiss()
+                isShow = false
+            }
+        )
     }
 
     fun lowWalletDialog(msg: String?) {
-        val dialog = Dialog(this)
-        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
-        dialog.setCancelable(false)
-        dialog.setContentView(R.layout.dialog_low_wallet)
-        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-        
-        val tvMsg = dialog.findViewById<TextView>(R.id.tvMsg)
-        val btnOk = dialog.findViewById<TextView>(R.id.btnOk)
-        tvMsg.text = msg
-        btnOk.setOnClickListener { dialog.dismiss() }
-        dialog.show()
+        com.inride.client.presentation.adapters.DialogLowWalletBridge.showDialog(
+            this,
+            onOkClick = {}
+        )
     }
 
     fun errorDialog(title: String?, desc: String?) {
         isShow = true
-        val dialog = Dialog(this)
-        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
-        dialog.setCancelable(false)
-        dialog.setContentView(R.layout.dialog_user_account_delete)
-        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-        
-        val btnBack = dialog.findViewById<TextView>(R.id.btnBack)
-        val lblCancelRequest = dialog.findViewById<TextView>(R.id.lblCancelRequest)
-        val tvCancelRequestMessage = dialog.findViewById<TextView>(R.id.tvCancelRequestMessage)
-        
-        btnBack.text = "Close"
-        lblCancelRequest.text = title
-        tvCancelRequestMessage.text = desc
-        
-        btnBack.setOnClickListener {
-            dialog.dismiss()
-            isShow = false
-        }
-
-        val brnCancel = dialog.findViewById<TextView>(R.id.brnCancel)
-        brnCancel.visibility = View.GONE
-        brnCancel.setOnClickListener {
-            dialog.dismiss()
-            isShow = false
-            isDialodShow()
-        }
-        dialog.show()
+        var dialog: android.app.Dialog? = null
+        dialog = com.inride.client.presentation.adapters.DialogUserAccountDeleteBridge.showDialog(
+            this,
+            onDeleteClick = {
+                dialog?.dismiss()
+                isShow = false
+            },
+            onBackClick = {
+                dialog?.dismiss()
+                isShow = false
+            }
+        )
     }
 
     fun isDialodShow(): Boolean {

@@ -30,38 +30,11 @@ object DialogPopup {
     @JvmStatic
     fun alertPopup(activity: Context, title: String, message: String) {
         try {
-            val resolvedTitle = if (title.equals("", ignoreCase = true)) {
-                activity.resources.getString(R.string.alert)
-            } else title
-
-            dialog = Dialog(activity, android.R.style.Theme_Translucent_NoTitleBar)
-            dialog!!.setContentView(R.layout.dialog_custom_one_button)
-
-            val frameLayout = dialog!!.findViewById<RelativeLayout>(R.id.rv)
-            val layoutParams = dialog!!.window!!.attributes
-            layoutParams.dimAmount = 0.6f
-            dialog!!.window!!.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
-            dialog!!.setCancelable(true)
-            dialog!!.setCanceledOnTouchOutside(true)
-
-            val relativeLayoutInner = dialog!!.findViewById<RelativeLayout>(R.id.relativeLayoutInner)
-            val textHead = dialog!!.findViewById<TextView>(R.id.textHead)
-            val textMessage = dialog!!.findViewById<TextView>(R.id.textMessage)
-
-            textMessage.movementMethod = LinkMovementMethod.getInstance()
-            textMessage.text = message
-            textHead.visibility = View.GONE
-
-            val btnOk = dialog!!.findViewById<Button>(R.id.btnOk)
-
-            val dismissOnClickListener = View.OnClickListener { dialog!!.dismiss() }
-            btnOk.setOnClickListener(dismissOnClickListener)
-            frameLayout.setOnClickListener(dismissOnClickListener)
-            relativeLayoutInner.setOnClickListener { }
-
-            if (dialog != null && activity != null) {
-                dialog!!.show()
-            }
+            dialog = com.inride.client.presentation.adapters.DialogCustomOneButtonBridge.showDialog(
+                context = activity,
+                title = title,
+                message = message
+            )
         } catch (e: Exception) {
             e.printStackTrace()
         }
@@ -107,22 +80,7 @@ object DialogPopup {
                 if (context.isFinishing) return
             }
 
-            progressDialog = ProgressDialog(context, android.R.style.Theme_Translucent_NoTitleBar)
-            progressDialog!!.show()
-            val layoutParams = progressDialog!!.window!!.attributes
-            layoutParams.dimAmount = 0.6f
-            progressDialog!!.window!!.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
-            progressDialog!!.setCancelable(false)
-            progressDialog!!.setContentView(R.layout.dialog_loading_box)
-
-            val loader = progressDialog!!.findViewById<View>(R.id.ivAnimation)
-            if (loader is ImageView) {
-                loader.setBackgroundResource(R.drawable.loader_new_frame_anim)
-                loader.post {
-                    val frameAnimation = loader.background as AnimationDrawable
-                    frameAnimation.start()
-                }
-            }
+            progressDialog = com.inride.client.presentation.adapters.DialogLoadingBoxBridge.showLoadingDialog(context)
         } catch (e: Exception) {
             e.printStackTrace()
         }
@@ -156,23 +114,7 @@ object DialogPopup {
                 if (context.isFinishing) return null
             }
 
-            val progressDialog = ProgressDialog(context, android.R.style.Theme_Translucent_NoTitleBar)
-            progressDialog.show()
-            val layoutParams = progressDialog.window!!.attributes
-            layoutParams.dimAmount = 0.6f
-            progressDialog.window!!.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
-            progressDialog.setCancelable(false)
-            progressDialog.setContentView(R.layout.dialog_loading_box)
-
-            val loader = progressDialog.findViewById<View>(R.id.ivAnimation)
-            if (loader is ImageView) {
-                loader.setBackgroundResource(R.drawable.loader_new_frame_anim)
-                loader.post {
-                    val frameAnimation = loader.background as AnimationDrawable
-                    frameAnimation.start()
-                }
-            }
-            progressDialog
+            com.inride.client.presentation.adapters.DialogLoadingBoxBridge.showLoadingDialog(context)
         } catch (e: Exception) {
             e.printStackTrace()
             null

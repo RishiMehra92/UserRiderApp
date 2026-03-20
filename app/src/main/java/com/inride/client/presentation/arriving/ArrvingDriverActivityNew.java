@@ -147,7 +147,7 @@ import com.inride.client.domain.models.verifyOTP.UserCurrentStatus;
 import com.inride.client.domain.models.verifyOTP.VerifyOTPResponse;
 import com.inride.client.presentation.activity.CallActivity;
 import com.inride.client.presentation.activity.ChatActivity;
-import com.inride.client.presentation.activity.SessionExpiredActivity;
+import com.inride.client.presentation.activity.SessionExpiredActivityNew;
 import com.inride.client.presentation.auth.splash.SplashScreenActivityNew;
 import com.inride.client.presentation.changelocation.ChangeDropLocationActivityNew;
 import com.inride.client.presentation.home.helper.CancelRideHelper;
@@ -1594,7 +1594,7 @@ public class ArrvingDriverActivityNew extends BaseActivity implements OnMapReady
                 @Override
                 public void run() {
 
-                    Intent intent = new Intent(mContext, SessionExpiredActivity.class);
+                    Intent intent = new Intent(mContext, SessionExpiredActivityNew.class);
                     intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                     mContext.startActivity(intent);
                     finish();

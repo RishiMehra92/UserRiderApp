@@ -17,7 +17,7 @@ import com.inride.client.core.util.HomeUtil
 import com.inride.client.R
 import com.inride.client.core.util.MyApplication
 import com.inride.client.core.util.Utils
-import com.inride.client.presentation.activity.NotificationImageActivity
+import com.inride.client.presentation.activity.NotificationImageActivityNew
 import com.inride.client.core.common.Preferences
 import com.inride.client.presentation.theme.InRideTheme
 import com.inride.client.core.receiver.MyReceiver
@@ -75,7 +75,7 @@ class NotificationCenterActivityNew : ComponentActivity() {
                         overridePendingTransition(R.anim.left_in, R.anim.left_out)
                     },
                     onNotificationClick = { item ->
-                        val intent = Intent(this, NotificationImageActivity::class.java).apply {
+                        val intent = Intent(this, NotificationImageActivityNew::class.java).apply {
                             putExtra("imageUrl", item.notificationImageUrl)
                             putExtra("title", item.title)
                             putExtra("desc", item.message)

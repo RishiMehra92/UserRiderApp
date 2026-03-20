@@ -389,31 +389,21 @@ class ScheduleConfirmRequestActivityNew : BaseActivity(), OnMapReadyCallback {
     // ─────────────────────────────────────────────────────────────
 
     private fun showConfirmRideDialog(scheduleTime: String) {
-        val dialog = Dialog(this, R.style.DialogTheme).apply {
-            requestWindowFeature(Window.FEATURE_NO_TITLE)
-            window?.setGravity(Gravity.BOTTOM)
-            setCancelable(false)
-            setContentView(R.layout.dialog_conf_schedule_ride)
-            window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-        }
-
-        val textViewPickupTime = dialog.findViewById<TextView>(R.id.textViewPickupTIme)
-        textViewPickupTime.text = scheduleTime
-
-        dialog.findViewById<TextView>(R.id.btnBack).setOnClickListener {
-            val intent = Intent(this, RideTransactionsActivityNew::class.java)
-            intent.putExtra("Type", "2")
-            startActivity(intent)
-            finish()
-        }
-
-        dialog.findViewById<Button>(R.id.btnOk).setOnClickListener {
-            val intent = Intent(this, HomeActivityNew::class.java)
-            startActivity(intent)
-            finish()
-        }
-
-        dialog.show()
+        val dialog = com.inride.client.presentation.adapters.DialogConfScheduleRideBridge.showDialog(
+            context = this,
+            pickupTime = scheduleTime,
+            onOkClick = {
+                val intent = Intent(this, RideTransactionsActivityNew::class.java)
+                intent.putExtra("Type", "2")
+                startActivity(intent)
+                finish()
+            },
+            onManageClick = {
+                val intent = Intent(this, HomeActivityNew::class.java)
+                startActivity(intent)
+                finish()
+            }
+        )
     }
 
     // ─────────────────────────────────────────────────────────────

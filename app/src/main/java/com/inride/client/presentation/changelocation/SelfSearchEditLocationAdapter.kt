@@ -20,7 +20,7 @@ import com.inride.client.domain.models.searchSelf.SelfServerSearchModel
 import com.inride.client.R
 import com.inride.client.core.util.MyApplication
 import com.inride.client.core.util.Utils
-import com.inride.client.presentation.activity.AddSavedPlaceActivity
+import com.inride.client.presentation.activity.SaveLocationActivityNew
 import com.inride.client.presentation.addplace.AddPlaceActivityNew
 import com.inride.client.presentation.changelocation.ChangeDropLocationActivityNew
 import com.inride.client.presentation.home.HomeActivityNew
@@ -114,9 +114,9 @@ class SelfSearchEditLocationAdapter(
                     intent.putExtra("latitude", prediction.lat)
                     intent.putExtra("longitude", prediction.lon)
                     intent.putExtra("fulladdress", prediction.address_name)
-                    intent.putExtra("address_id", (context as? AddSavedPlaceActivity)?.getAddressID())
-                    intent.putExtra("address_type", (context as? AddSavedPlaceActivity)?.getAddressType())
-                    (context as? AddSavedPlaceActivity)?.startActivityForResult(intent, 102)
+                    intent.putExtra("address_id", (context as? SaveLocationActivityNew)?.addressID)
+                    intent.putExtra("address_type", (context as? SaveLocationActivityNew)?.addressType)
+                    (context as? SaveLocationActivityNew)?.startActivityForResult(intent, 102)
                 }
                 "source" -> {
                     Preferences.save(context, Preferences.KEY_SOURCE_LAT, prediction.lat.toString())

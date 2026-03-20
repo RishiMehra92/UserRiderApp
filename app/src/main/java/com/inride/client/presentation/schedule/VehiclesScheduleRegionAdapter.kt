@@ -97,7 +97,7 @@ class VehiclesScheduleRegionAdapter(
                 if (!region.isSelected) {
                     regions.forEach { it.setSelected(false) }
                     region.setSelected(true)
-                    (mContext as ScheduleConfirmRequestActivity).changeConfirmButtonName(regions[position].regionName)
+                    (mContext as ScheduleConfirmRequestActivityNew).changeConfirmButtonName(regions[position].regionName)
                     if (!region.eta.isNullOrEmpty() && region.eta != "-") {
                         mContext.checkRegionAndShowMessage(region.regionName, false)
                     }

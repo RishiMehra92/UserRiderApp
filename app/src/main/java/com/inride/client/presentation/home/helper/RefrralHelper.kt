@@ -49,25 +49,11 @@ class RefrralHelper(private val activity: HomeActivityNew) {
     }
 
     fun referralDialog(title: String?, description: String?) {
-        val dialog = Dialog(activity)
-        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
-        dialog.setCancelable(false)
-        dialog.setContentView(R.layout.dialog_user_changelocation)
-        dialog.window!!.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-        val txt_referrelTitle = dialog.findViewById<TextView>(R.id.lblCancelRequest)
-        val txt_referrelDesc = dialog.findViewById<TextView>(R.id.tvCancelRequestMessage)
-        txt_referrelTitle.text = title
-        txt_referrelDesc.text = description
-
-        val btnBack = dialog.findViewById<TextView>(R.id.btnBack)
-        btnBack.visibility = View.GONE
-        btnBack.setOnClickListener { dialog.dismiss() }
-
-        val brnOK = dialog.findViewById<TextView>(R.id.brnOK)
-
-        brnOK.setOnClickListener { dialog.dismiss() }
-
-        dialog.show()
+        val dialog = com.inride.client.presentation.adapters.DialogUserChangeLocationBridge.showDialog(
+            activity,
+            onOkClick = {},
+            onBackClick = {}
+        )
     }
 
     fun setupPromoClickListeners() {

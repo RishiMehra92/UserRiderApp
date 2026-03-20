@@ -2,6 +2,7 @@ package com.inride.client.presentation.adapters
 
 import android.Manifest
 import android.app.Activity
+import com.inride.client.presentation.schedule.ScheduleSearchPickupPlaceActivityNew
 import android.content.Context
 import android.content.Intent
 import android.util.Log
@@ -34,7 +35,6 @@ import androidx.compose.ui.graphics.Color
 import com.google.gson.JsonObject
 import com.inride.client.core.util.LocaleHelper
 import com.inride.client.domain.models.hometab.List as HomeTabList
-import com.inride.client.presentation.schedule.ScheduleSearchPickupPlaceActivity
 import com.inride.client.R
 import com.inride.client.core.util.MyApplication
 import com.inride.client.core.common.Preferences
@@ -282,7 +282,7 @@ class HomeTabAdapter(
             else -> {
                 when (context) {
                     is HomeActivityNew -> Utils.hideKeyboard(context as HomeActivityNew)
-                    is ScheduleSearchPickupPlaceActivity -> Utils.hideKeyboard(context as ScheduleSearchPickupPlaceActivity)
+                    is ScheduleSearchPickupPlaceActivityNew -> Utils.hideKeyboard(context as ScheduleSearchPickupPlaceActivityNew)
                     is EditLocationSearchPickupPlaceActivityNew -> Utils.hideKeyboard(context as EditLocationSearchPickupPlaceActivityNew)
                 }
 
@@ -365,7 +365,7 @@ class HomeTabAdapter(
                             response.code() == 401 || response.code() == 101 -> {
                                 when (context) {
                                     is HomeActivityNew -> (context as HomeActivityNew).logoutUser()
-                                    is ScheduleSearchPickupPlaceActivity -> (context as ScheduleSearchPickupPlaceActivity).logoutUser()
+                                    is ScheduleSearchPickupPlaceActivityNew -> (context as ScheduleSearchPickupPlaceActivityNew).logoutUser()
                                     is EditLocationSearchPickupPlaceActivityNew -> (context as EditLocationSearchPickupPlaceActivityNew).logoutUser()
                                 }
                             }

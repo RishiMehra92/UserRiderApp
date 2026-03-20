@@ -127,7 +127,7 @@ import com.inride.client.core.base.BaseActivity
 import dagger.hilt.android.AndroidEntryPoint
 import com.inride.client.presentation.startbid.StartBidActivityNew
 import com.inride.client.presentation.offeryourfare.OfferYourFareActivityNew
-import com.inride.client.presentation.activity.SessionExpiredActivity
+import com.inride.client.presentation.activity.SessionExpiredActivityNew
 import com.inride.client.presentation.rating.RatingScreenActivityNew
 import com.inride.client.presentation.home.helper.ApiHelper
 import com.inride.client.presentation.home.helper.MapHelper

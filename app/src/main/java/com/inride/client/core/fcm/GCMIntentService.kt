@@ -31,7 +31,7 @@ import com.inride.client.domain.models.RideResponse.RideStatusResponse
 import com.inride.client.R
 import com.inride.client.core.util.EncryptionUtils
 import com.inride.client.core.util.MyApplication
-import com.inride.client.presentation.wallet.PayoutHistory.PayoutHistoryActivity
+import com.inride.client.presentation.wallet.PayoutHistoryActivityNew
  import com.inride.client.presentation.activity.CallActivity
 import com.inride.client.core.base.BaseActivity
 import com.inride.client.core.common.Preferences
@@ -256,7 +256,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             val notificationManager = getNotificationManager(this, NOTIF_CHANNEL_DEFAULT)
 
             val notificationIntent: Intent = if (Preferences.get(context, Preferences.ACCESS_TOKEN) != "") {
-                Intent(context, com.inride.client.presentation.activity.NotificationCenterActivity::class.java)
+                Intent(context, com.inride.client.presentation.notification.NotificationCenterActivityNew::class.java)
             } else {
                 Intent(context, ChooseLoginActivityNew::class.java)
             }
@@ -308,7 +308,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                     PushFlags.RIDE_STARTED.getOrdinal(),
                     PushFlags.RIDE_ENDED.getOrdinal(),
                     PushFlags.ACCEPTED_RIDE_OF_RIDE.getOrdinal() -> Intent(context, com.inride.client.presentation.auth.splash.SplashScreenActivityNew::class.java)
-                    PushFlags.REQUESTED_MOENY.getOrdinal() -> Intent(context, PayoutHistoryActivity::class.java)
+                    PushFlags.REQUESTED_MOENY.getOrdinal() -> Intent(context, com.inride.client.presentation.wallet.PayoutHistoryActivityNew::class.java)
                     PushFlags.RECEIVED_MOENY.getOrdinal() -> Intent(context, WalletBalanceActivityNew::class.java)
                     PushFlags.Nitifi.getOrdinal() -> Intent(context, NotificationCenterActivityNew::class.java)
                     else -> Intent(context, com.inride.client.presentation.auth.splash.SplashScreenActivityNew::class.java)

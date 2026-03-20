@@ -51,7 +51,7 @@ import com.inride.client.core.network.retrofit.ApiInterface
 import com.inride.client.core.network.retrofit.ApiResponseFlags
 import com.inride.client.core.network.retrofit.Constants
 import com.inride.client.core.base.BaseActivity
-import com.inride.client.presentation.activity.SessionExpiredActivity
+import com.inride.client.presentation.activity.SessionExpiredActivityNew
 import com.inride.client.presentation.auth.login.ChooseLoginActivityNew
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.inride.client.presentation.arriving.ArrvingDriverActivityNew

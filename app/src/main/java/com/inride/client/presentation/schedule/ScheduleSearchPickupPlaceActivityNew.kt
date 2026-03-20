@@ -28,7 +28,7 @@ import com.inride.client.presentation.schedule.SchedulePlacePicker
 import com.inride.client.R
 import com.inride.client.core.util.MyApplication
 import com.inride.client.core.base.BaseActivity
-import com.inride.client.presentation.activity.SessionExpiredActivity
+import com.inride.client.presentation.activity.SessionExpiredActivityNew
 import com.inride.client.presentation.adapters.SavedPlaceAdapter
 // Using SelfSearchScheduleAdapterNew instead of old SelfSearchAutocompleteAdapter (casts to HomeActivity)
 import com.inride.client.core.common.Preferences
@@ -708,7 +708,7 @@ class ScheduleSearchPickupPlaceActivityNew : BaseActivity() {
         try {
             Preferences.clearPreference(this)
             runOnUiThread {
-                val intent = Intent(this, SessionExpiredActivity::class.java).apply {
+                val intent = Intent(this, SessionExpiredActivityNew::class.java).apply {
                     flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
                 }
                 startActivity(intent)

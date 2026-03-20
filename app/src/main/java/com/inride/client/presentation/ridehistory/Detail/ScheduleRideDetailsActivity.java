@@ -310,46 +310,16 @@ public class ScheduleRideDetailsActivity extends BaseActivity {
 		return mDotMarkerBitmap;
 	}
 	private void dialogRide(String pickup_id) {
-		final Dialog dialog = new Dialog(this, R.style.DialogTheme);
-		dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
-		dialog.getWindow().setGravity(Gravity.BOTTOM);
-
-		dialog.setCancelable(false);
-		dialog.setContentView(R.layout.dialog_cancel_schedule_ride);
-		dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-		TextView btnBack = dialog.findViewById(R.id.btnBack);
-		ProgressBar pdLoading_view = dialog.findViewById(R.id.pdLoading_view);
-
-		btnBack.setOnClickListener(new OnClickListener() {
-			@Override
-			public void onClick(View view) {
-
-				dialog.dismiss();
-			}
-		});
-
-		TextView brnCancel = dialog.findViewById(R.id.brnCancel);
-
-		brnCancel.setOnClickListener(new OnClickListener() {
-			@Override
-			public void onClick(View view) {
-
-				 deleteUpcomingRide(pickup_id,dialog,pdLoading_view,brnCancel);
-
-			}
-		});
-
-		dialog.show();
-
+		final Dialog dialog = com.inride.client.presentation.adapters.DialogCancelScheduleRideBridge.showDialog(
+			this,
+			false,
+			() -> {},
+			() -> deleteUpcomingRide(pickup_id, dialog)
+		);
 	}
 
-	public void deleteUpcomingRide(String pickup_id,Dialog dialog,ProgressBar pdLoading_view,TextView brnCancel) {
+	public void deleteUpcomingRide(String pickup_id, Dialog dialog) {
 		if(MyApplication.getInstance().isOnline()) {
-
-			brnCancel.setText("");
-			brnCancel.setClickable(false);
-			brnCancel.setEnabled(false);
-			pdLoading_view.setVisibility(View.VISIBLE);
 
 			String access_token =    Preferences.get(ScheduleRideDetailsActivity.this, Preferences.ACCESS_TOKEN);
 
@@ -377,27 +347,16 @@ public class ScheduleRideDetailsActivity extends BaseActivity {
 							com.inride.client.core.util.Utils.logoutUser(mContext, ScheduleRideDetailsActivity.this);
 						}
 						else {
-							brnCancel.setText("Yes, cancel");
-							brnCancel.setClickable(true);
-							brnCancel.setEnabled(true);
-							pdLoading_view.setVisibility(View.VISIBLE);
 							Toast.makeText(mContext,   getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
 						}
 					} catch (Exception exception) {
 						exception.printStackTrace();
 						Toast.makeText(mContext,   getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
-						brnCancel.setText("Yes, cancel");
-						brnCancel.setClickable(true);
-						brnCancel.setEnabled(true);
 					}
 				}
 
 				@Override
 				public void onFailure(Call<UpcomingRideResponse> call, Throwable t) {
-					// pdLoading.setVisibility(View.GONE);
-					brnCancel.setText("Yes, cancel");
-					brnCancel.setClickable(true);
-					brnCancel.setEnabled(true);
 					Toast.makeText(mContext,  getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
 				}
 			});

@@ -209,7 +209,7 @@ object ComposeAdapterHelper {
                         CustomCountryList(
                             countries,
                             context,
-                            selectCountryActivity as com.inride.client.presentation.activity.SelectCountryActivity
+                            selectCountryActivity as com.inride.client.presentation.activity.SelectCountryActivityNew
                         )
                     }
                 }
@@ -236,7 +236,7 @@ object ComposeAdapterHelper {
                         CustomCountryList(
                             countries,
                             context,
-                            selectCountryActivity as com.inride.client.presentation.activity.SelectCountryActivity
+                            selectCountryActivity as com.inride.client.presentation.activity.SelectCountryActivityNew
                         )
                     }
                 }
@@ -512,6 +512,197 @@ object ComposeAdapterHelper {
                     setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
                     setContent {
                         adapter.WalletTransactionsList()
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * Set up CancelOptionsCompose adapter for ride cancellation options
+     */
+    @JvmStatic
+    fun setupCancelOptionsAdapter(
+        recyclerView: RecyclerView,
+        context: Context,
+        items: ArrayList<CancelOption>,
+        callback: CancelOptionsCompose.CancelOptionsCallback
+    ) {
+        if (recyclerView.adapter == null) {
+            recyclerView.adapter = ComposeRecyclerAdapter {
+                val adapter = CancelOptionsCompose(context)
+                adapter.setItems(items, callback)
+                ComposeView(context).apply {
+                    setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+                    setContent {
+                        adapter.CancelOptionsList()
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * Set up PayoutHistoryCompose adapter for payout history
+     */
+    @JvmStatic
+    fun setupPayoutHistoryAdapter(
+        recyclerView: RecyclerView,
+        context: Context,
+        items: ArrayList<com.inride.client.presentation.wallet.payoutlist.PayloutListResponse.Datum>,
+        callback: PayoutHistoryCompose.PayoutHistoryCallback
+    ) {
+        if (recyclerView.adapter == null) {
+            recyclerView.adapter = ComposeRecyclerAdapter {
+                val adapter = PayoutHistoryCompose(context)
+                adapter.setItems(items, callback)
+                ComposeView(context).apply {
+                    setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+                    setContent {
+                        adapter.PayoutHistoryList()
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * Set up RideTransactionCompose adapter for ride transactions
+     */
+    @JvmStatic
+    fun setupRideTransactionAdapter(
+        recyclerView: RecyclerView,
+        context: Context,
+        items: ArrayList<com.inride.client.domain.models.rideHistory.Datum__1>,
+        callback: RideTransactionCompose.RideTransactionCallback
+    ) {
+        if (recyclerView.adapter == null) {
+            recyclerView.adapter = ComposeRecyclerAdapter {
+                val adapter = RideTransactionCompose(context)
+                adapter.setItems(items, callback)
+                ComposeView(context).apply {
+                    setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+                    setContent {
+                        adapter.RideTransactionList()
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * Set up SupportRideTransactionCompose adapter for support ride transactions
+     */
+    @JvmStatic
+    fun setupSupportRideTransactionAdapter(
+        recyclerView: RecyclerView,
+        context: Context,
+        items: ArrayList<com.inride.client.domain.models.rideHistory.Datum__1>,
+        callback: SupportRideTransactionCompose.SupportRideTransactionCallback
+    ) {
+        if (recyclerView.adapter == null) {
+            recyclerView.adapter = ComposeRecyclerAdapter {
+                val adapter = SupportRideTransactionCompose(context)
+                adapter.setItems(items, callback)
+                ComposeView(context).apply {
+                    setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+                    setContent {
+                        adapter.SupportRideTransactionList()
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * Set up CountryCompose adapter for country list
+     */
+    @JvmStatic
+    fun setupCountryAdapter(
+        recyclerView: RecyclerView,
+        context: Context,
+        items: List<com.mukesh.countrypicker.Country>,
+        callback: CountryCompose.CountryCallback
+    ) {
+        if (recyclerView.adapter == null) {
+            recyclerView.adapter = ComposeRecyclerAdapter {
+                val adapter = CountryCompose(context)
+                adapter.setItems(items, callback)
+                ComposeView(context).apply {
+                    setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+                    setContent {
+                        adapter.CountryList()
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * Set up ImageCardCompose adapter for image cards
+     */
+    @JvmStatic
+    fun setupImageCardAdapter(
+        recyclerView: RecyclerView,
+        context: Context,
+        items: ArrayList<ImageCard>,
+        callback: ImageCardCompose.ImageCardCallback
+    ) {
+        if (recyclerView.adapter == null) {
+            recyclerView.adapter = ComposeRecyclerAdapter {
+                val adapter = ImageCardCompose(context)
+                adapter.setItems(items, callback)
+                ComposeView(context).apply {
+                    setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+                    setContent {
+                        adapter.ImageCardList()
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * Set up SaveCardCompose adapter for saved cards
+     */
+    @JvmStatic
+    fun setupSaveCardAdapter(
+        recyclerView: RecyclerView,
+        context: Context,
+        items: ArrayList<SaveCard>,
+        callback: SaveCardCompose.SaveCardCallback
+    ) {
+        if (recyclerView.adapter == null) {
+            recyclerView.adapter = ComposeRecyclerAdapter {
+                val adapter = SaveCardCompose(context)
+                adapter.setItems(items, callback)
+                ComposeView(context).apply {
+                    setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+                    setContent {
+                        adapter.SaveCardList()
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * Set up ShowMoreFooterCompose footer
+     */
+    @JvmStatic
+    fun setupShowMoreFooter(
+        recyclerView: RecyclerView,
+        context: Context,
+        callback: ShowMoreFooterCompose.ShowMoreCallback
+    ) {
+        if (recyclerView.adapter == null) {
+            recyclerView.adapter = ComposeRecyclerAdapter {
+                val adapter = ShowMoreFooterCompose(context)
+                adapter.setCallback(callback)
+                ComposeView(context).apply {
+                    setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+                    setContent {
+                        adapter.ShowMoreFooter()
                     }
                 }
             }

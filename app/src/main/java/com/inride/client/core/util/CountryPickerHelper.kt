@@ -15,7 +15,7 @@ import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import com.inride.client.domain.models.IPCountryCheckModel
 import com.inride.client.core.util.MyApplication
-import com.inride.client.presentation.activity.SelectCountryActivity
+import com.inride.client.presentation.activity.SelectCountryActivityNew
 import com.inride.client.core.common.Preferences
 import com.inride.client.core.network.retrofit.ApiClient
 import com.inride.client.core.network.retrofit.ApiInterface
@@ -115,7 +115,7 @@ object CountryPickerHelper {
      * Launches the SelectCountryActivity using the provided launcher.
      */
     fun launchCountryPicker(context: Context, launcher: ActivityResultLauncher<Intent>) {
-        val intent = Intent(context, SelectCountryActivity::class.java)
+        val intent = Intent(context, SelectCountryActivityNew::class.java)
         launcher.launch(intent)
     }
 

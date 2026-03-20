@@ -16,7 +16,7 @@ import com.google.gson.GsonBuilder
 import com.google.gson.reflect.TypeToken
 import com.inride.client.core.util.HomeUtil
 import com.inride.client.domain.models.LoginOtp.LastEngagementInfo
-import com.inride.client.presentation.schedule.ScheduleConfirmRequestActivity
+import com.inride.client.presentation.schedule.ScheduleConfirmRequestActivityNew
 import com.inride.client.presentation.schedule.SchedulePlacePicker
 import com.inride.client.R
 import com.inride.client.core.util.Utils
@@ -479,7 +479,7 @@ class EditLocationSearchPickupPlaceActivityNew : ComponentActivity() {
                 Preferences.save(this, Preferences.KEY_SOURCE_NAME, shortAddress)
 
                 if (uiState.destinationQuery.isNotEmpty()) {
-                    val navIntent = Intent(this, ScheduleConfirmRequestActivity::class.java)
+                    val navIntent = Intent(this, ScheduleConfirmRequestActivityNew::class.java)
                     navIntent.putExtra("mScheduleTime", uiState.toolbarTitle)
                     startActivity(navIntent)
                     finish()
@@ -491,7 +491,7 @@ class EditLocationSearchPickupPlaceActivityNew : ComponentActivity() {
                 Preferences.save(this, Preferences.KEY_DESTINATION_NAME, shortAddress)
 
                 if (uiState.sourceQuery.isNotEmpty()) {
-                    val navIntent = Intent(this, ScheduleConfirmRequestActivity::class.java)
+                    val navIntent = Intent(this, ScheduleConfirmRequestActivityNew::class.java)
                     navIntent.putExtra("mScheduleTime", uiState.toolbarTitle)
                     startActivity(navIntent)
                     finish()

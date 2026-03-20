@@ -117,7 +117,7 @@ import com.inride.client.domain.models.verifyOTP.ActiveBid
 import com.inride.client.domain.models.verifyOTP.MORE_OFFER
 import com.inride.client.domain.models.verifyOTP.MapPriority
 import com.inride.client.domain.models.verifyOTP.UserCurrentStatus
-import com.inride.client.presentation.activity.SessionExpiredActivity
+import com.inride.client.presentation.activity.SessionExpiredActivityNew
 import com.inride.client.presentation.arriving.ArrvingDriverActivityNew
 import dagger.hilt.android.AndroidEntryPoint
 import org.greenrobot.eventbus.EventBus
@@ -1366,7 +1366,7 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
     private fun logoutUser() {
         try {
             Preferences.clearPreference(this)
-            val intent = Intent(this, SessionExpiredActivity::class.java)
+            val intent = Intent(this, SessionExpiredActivityNew::class.java)
             intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
             startActivity(intent)
             finish()

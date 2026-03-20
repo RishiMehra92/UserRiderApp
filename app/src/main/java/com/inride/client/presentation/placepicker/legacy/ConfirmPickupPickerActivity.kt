@@ -33,8 +33,8 @@ import com.inride.client.R
 import com.inride.client.core.util.MyApplication
 import com.inride.client.core.util.Utils
 import com.inride.client.core.base.BaseActivity
- import com.inride.client.presentation.activity.LookingForDriverActivity
-import com.inride.client.presentation.activity.SessionExpiredActivity
+ import com.inride.client.presentation.lookingfordriver.LookingForDriverActivityNew
+import com.inride.client.presentation.activity.SessionExpiredActivityNew
 import com.inride.client.core.common.Preferences
 import com.inride.client.presentation.placepicker.legacy.MapType
 import com.inride.client.presentation.home.HomeActivityNew
@@ -483,7 +483,7 @@ class ConfirmPickupPickerActivity : BaseActivity(), OnMapReadyCallback {
           ) {
             try {
               if(response.body()!!.flag == 105){
-                val intent = Intent(this@ConfirmPickupPickerActivity, LookingForDriverActivity::class.java)
+                val intent = Intent(this@ConfirmPickupPickerActivity, LookingForDriverActivityNew::class.java)
                 intent.putExtra("session_id",response.body()!!.sessionId.toString())
                 startActivity(intent)
               }else if(response.body()!!.flag == 101){
@@ -523,7 +523,7 @@ class ConfirmPickupPickerActivity : BaseActivity(), OnMapReadyCallback {
       Preferences.clearPreference(this)
       runOnUiThread {
 
-        val intent = Intent(this, SessionExpiredActivity::class.java)
+        val intent = Intent(this, SessionExpiredActivityNew::class.java)
         intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
         startActivity(intent)
         finish()

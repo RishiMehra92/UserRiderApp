@@ -36,7 +36,7 @@ import com.inride.client.core.util.MyApplication
 import com.inride.client.core.util.Utils
 import com.inride.client.domain.models.hometab.List as HomeList
 import com.inride.client.domain.models.searchSelf.SelfServerSearchModel
-import com.inride.client.presentation.activity.AddSavedPlaceActivity
+import com.inride.client.presentation.activity.SaveLocationActivityNew
 import com.inride.client.presentation.addplace.AddPlaceActivityNew
 import com.inride.client.presentation.home.HomeActivityNew
 import com.inride.client.presentation.theme.InRideColors
@@ -194,9 +194,9 @@ class SelfSearchAutocompleteAdapter(
                     i.putExtra("latitude", prediction.lat)
                     i.putExtra("longitude", prediction.lon)
                     i.putExtra("fulladdress", prediction.address_name)
-                    i.putExtra("address_id", (context as AddSavedPlaceActivity).addressID)
-                    i.putExtra("address_type", (context as AddSavedPlaceActivity).addressType)
-                    (context as AddSavedPlaceActivity).startActivityForResult(i, 102)
+                    i.putExtra("address_id", (context as SaveLocationActivityNew).addressID)
+                    i.putExtra("address_type", (context as SaveLocationActivityNew).addressType)
+                    (context as SaveLocationActivityNew).startActivityForResult(i, 102)
                 }
                 "source" -> {
                     Preferences.save(context, Preferences.KEY_SOURCE_LAT, "${prediction.lat}")

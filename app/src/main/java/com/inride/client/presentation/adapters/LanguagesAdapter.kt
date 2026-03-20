@@ -21,7 +21,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.graphics.Color
-import com.inride.client.presentation.account.ChangeLanguageActivity
+import com.inride.client.presentation.account.changelanguage.ChangeLanguageActivityNew
 import com.inride.client.R
 import com.inride.client.core.common.Preferences
 import com.inride.client.data.remote.response.changelangugage.LocaleSet
@@ -62,7 +62,7 @@ class LanguagesAdapter(
                 .fillMaxWidth()
                 .background(InRideColors.White)
                 .clickable {
-                    (context as? ChangeLanguageActivity)?.callChangeLanguage(locale.locale)
+                    (context as? ChangeLanguageActivityNew)?.callChangeLanguage(locale.locale)
                 }
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically

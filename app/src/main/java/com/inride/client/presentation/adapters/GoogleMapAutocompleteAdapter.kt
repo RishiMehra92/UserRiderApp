@@ -36,7 +36,7 @@ import com.inride.client.domain.models.hometab.List as HomeList
 import com.inride.client.R
 import com.inride.client.core.util.MyApplication
 import com.inride.client.core.util.Utils
-import com.inride.client.presentation.activity.AddSavedPlaceActivity
+import com.inride.client.presentation.activity.SaveLocationActivityNew
 import com.inride.client.presentation.addplace.AddPlaceActivityNew
 import com.inride.client.presentation.home.HomeActivityNew
 import com.inride.client.core.common.Preferences
@@ -218,10 +218,10 @@ class GoogleMapAutocompleteAdapter(
                                         putExtra("latitude", location.lat)
                                         putExtra("longitude", location.lng)
                                         putExtra("fulladdress", prediction.description)
-                                        putExtra("address_id", (context as AddSavedPlaceActivity).addressID)
-                                        putExtra("address_type", (context as AddSavedPlaceActivity).addressType)
+                                        putExtra("address_id", (context as SaveLocationActivityNew).addressID)
+                                        putExtra("address_type", (context as SaveLocationActivityNew).addressType)
                                     }
-                                    (context as AddSavedPlaceActivity).startActivityForResult(i, 102)
+                                    (context as SaveLocationActivityNew).startActivityForResult(i, 102)
                                 }
                                 "source" -> {
                                     Preferences.save(context, Preferences.KEY_SOURCE_LAT, "${location.lat}")

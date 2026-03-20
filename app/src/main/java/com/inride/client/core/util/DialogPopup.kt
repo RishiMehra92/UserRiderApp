@@ -26,29 +26,7 @@ object DialogPopup {
                 }
             }
 
-            progressDialog = ProgressDialog(context, android.R.style.Theme_Translucent_NoTitleBar).apply {
-                show()
-                window?.let { win ->
-                    val layoutParams = win.attributes
-                    layoutParams.dimAmount = 0.6f
-                    win.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
-                }
-                setCancelable(false)
-                setContentView(R.layout.dialog_loading_box)
-                
-                val frameLayout = findViewById<RelativeLayout>(R.id.dlgProgress)
-                if (context is Activity) {
-                    ASSL(context, frameLayout, 1134, 720, false)
-                }
-                
-                val loader = findViewById<View>(R.id.ivAnimation)
-                if (loader is ImageView) {
-                    loader.setBackgroundResource(R.drawable.loader_new_frame_anim)
-                    loader.post {
-                        (loader.background as? AnimationDrawable)?.start()
-                    }
-                }
-            }
+            progressDialog = com.inride.client.presentation.adapters.DialogLoadingBoxBridge.showLoadingDialog(context)
         } catch (e: Exception) {
             e.printStackTrace()
         }

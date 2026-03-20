@@ -2,6 +2,7 @@ package com.inride.client.presentation.adapters
 
 import android.app.AlertDialog
 import android.content.Context
+import com.inride.client.presentation.schedule.ScheduleSearchPickupPlaceActivityNew
 import android.content.Intent
 import android.util.Log
 import android.widget.Toast
@@ -48,7 +49,6 @@ import com.inride.client.domain.models.settingModel.DefaultCity
 import com.inride.client.presentation.addplace.AddPlaceActivityNew
 import com.inride.client.presentation.changelocation.EditLocationSearchPickupPlaceActivityNew
 import com.inride.client.presentation.home.HomeActivityNew
-import com.inride.client.presentation.schedule.ScheduleSearchPickupPlaceActivity
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsText
 import retrofit2.Call
@@ -97,7 +97,7 @@ private fun RecentPlaceItem(
             .clickable {
                 when (context) {
                     is HomeActivityNew -> Utils.hideKeyboard(context)
-                    is ScheduleSearchPickupPlaceActivity -> Utils.hideKeyboard(context)
+                    is ScheduleSearchPickupPlaceActivityNew -> Utils.hideKeyboard(context)
                     is EditLocationSearchPickupPlaceActivityNew -> Utils.hideKeyboard(context)
                 }
                 Preferences.save(context, Preferences.KEY_SOURCE_LAT, "${Preferences.get(context, Preferences.KEY_LATITUDE)}")
@@ -196,7 +196,7 @@ private fun callDeleteAddress(place: Recent, context: Context, onPlaceUpdated: (
                         response.code() == 200 -> {
                             when (context) {
                                 is HomeActivityNew -> context.callFetchAddress("7")
-                                is ScheduleSearchPickupPlaceActivity -> {}
+                                is ScheduleSearchPickupPlaceActivityNew -> {}
                                 is EditLocationSearchPickupPlaceActivityNew -> {}
                             }
                             onPlaceUpdated()
@@ -204,7 +204,7 @@ private fun callDeleteAddress(place: Recent, context: Context, onPlaceUpdated: (
                         response.code() == 401 || response.code() == 101 -> {
                             when (context) {
                                 is HomeActivityNew -> context.logoutUser()
-                                is ScheduleSearchPickupPlaceActivity -> context.logoutUser()
+                                is ScheduleSearchPickupPlaceActivityNew -> context.logoutUser()
                                 is EditLocationSearchPickupPlaceActivityNew -> context.logoutUser()
                             }
                         }

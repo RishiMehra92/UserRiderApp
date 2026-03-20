@@ -8,8 +8,10 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Button
 import android.widget.FrameLayout
+
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
 
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
@@ -17,6 +19,7 @@ import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 
 import com.inride.client.R
 import com.inride.client.presentation.home.HomeActivityNew
+import com.inride.client.presentation.adapters.BottomSheetNoRegionBridge
 
 
 class BottomSheetNoRegionDialog(
@@ -29,26 +32,26 @@ class BottomSheetNoRegionDialog(
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        val v = inflater.inflate(R.layout.bottomsheet_no_region, container, false)
+        val composeView = ComposeView(requireContext())
+        BottomSheetNoRegionBridge.setupContent(
+            composeView,
+            mContext,
+            {
+                dismiss()
+                val i = Intent(mContext, HomeActivityNew::class.java)
+                startActivity(i)
+                activity.finishAffinity()
+            },
+            {
+                dismiss()
+            }
+        )
 
-        val imgBack = v.findViewById<android.widget.ImageView>(R.id.imgBack)
-        val btnConfirm = v.findViewById<Button>(R.id.btnConfirm)
-
-        btnConfirm.setOnClickListener { dismiss() }
-
-        imgBack.setOnClickListener {
-            dismiss()
-            val i = Intent(mContext, HomeActivityNew::class.java)
-            startActivity(i)
-            activity.finishAffinity()
-        }
-
-        return v
+        return composeView
     }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        val dialog = BottomSheetDialog(requireActivity())
-        dialog.setContentView(R.layout.bottomsheet_no_region)
+        val dialog = super.onCreateDialog(savedInstanceState)
         dialog.setOnShowListener { dialogInterface ->
             val d = dialogInterface as BottomSheetDialog
             val bottomSheet = d.findViewById<FrameLayout>(com.google.android.material.R.id.design_bottom_sheet)

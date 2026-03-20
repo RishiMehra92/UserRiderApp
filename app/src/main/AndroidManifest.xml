@@ -116,11 +116,11 @@
             android:windowSoftInputMode="stateVisible" />
 
         <activity
-            android:name=".activity.SelectCountryActivity"
+            android:name=".activity.SelectCountryActivityNew"
             android:exported="true"
             android:screenOrientation="portrait" />
         <activity
-            android:name=".activity.SessionExpiredActivity"
+            android:name=".activity.SessionExpiredActivityNew"
             android:exported="true"
             android:screenOrientation="portrait" />
 
@@ -410,11 +410,6 @@
             android:windowSoftInputMode="stateHidden" />
 
         <activity
-            android:name=".activity.LookingForDriverActivity"
-            android:exported="false"
-            android:screenOrientation="portrait" />
-
-        <activity
             android:name=".presentation.lookingfordriver.LookingForDriverActivityNew"
             android:exported="false"
             android:screenOrientation="portrait" />
@@ -427,34 +422,44 @@
             android:windowSoftInputMode="stateVisible|adjustResize" />
 
 
-        <activity
+        <!-- WebViewAddCArdActivity removed, replaced by WalletRechargeWebviewActivityNew -->
+        <!--<activity
             android:name=".Wallet.WebViewAddCArdActivity"
+            android:clearTaskOnLaunch="true"
+            android:exported="false"
+            android:screenOrientation="portrait" />-->
+
+        <activity
+            android:name=".presentation.wallet.WalletRechargeWebviewActivityNew"
             android:clearTaskOnLaunch="true"
             android:exported="false"
             android:screenOrientation="portrait" />
 
         <!-- WalletTransactionActivity removed, replaced by WalletTransactionActivityNew -->
-        <activity
+        <!-- AddCardsActivity removed, replaced by AddCardsActivityNew -->
+        <!--<activity
             android:name=".Wallet.AddCardsActivity"
             android:clearTaskOnLaunch="true"
             android:exported="false"
-            android:screenOrientation="portrait" />
+            android:screenOrientation="portrait" />-->
         <!-- RechargeWalletActivity, AddDifferenceWalletActivity, SendCreditActivity removed, replaced by New Compose variants -->
 
         <!-- AccessContactActivity, MoneyTransferSuccessActivity removed, replaced by New Compose variants -->
 
-        <activity
+        <!-- RequestPayoutActivity removed, replaced by RequestPayoutActivityNew -->
+        <!--<activity
             android:name=".Wallet.RequestPayout.RequestPayoutActivity"
             android:clearTaskOnLaunch="true"
             android:exported="false"
             android:windowSoftInputMode="stateVisible|adjustResize"
-            android:screenOrientation="portrait" />
+            android:screenOrientation="portrait" />-->
 
-        <activity
+        <!-- PayoutHistoryActivity removed, replaced by PayoutHistoryActivityNew -->
+        <!--<activity
             android:name=".Wallet.PayoutHistory.PayoutHistoryActivity"
             android:clearTaskOnLaunch="true"
             android:exported="false"
-            android:screenOrientation="portrait" />
+            android:screenOrientation="portrait" />-->
 
         <!-- TransferHistoryActivity removed, replaced by TransferHistoryActivityNew -->
 
@@ -510,7 +515,7 @@
             android:exported="false"
             android:screenOrientation="portrait" />
         <activity
-            android:name=".RideIssueSupport.RideCancelIssue.RideCancelIssueActivity"
+            android:name=".presentation.rideissuesupport.RideCancelIssueActivityNew"
             android:clearTaskOnLaunch="true"
             android:exported="false"
             android:screenOrientation="portrait" />
@@ -656,8 +661,15 @@
             android:exported="false"
             android:screenOrientation="portrait" />
 
-        <activity
+        <!-- AddSavedPlaceActivity removed, replaced by AddSavedPlaceActivityNew -->
+        <!--<activity
             android:name=".activity.AddSavedPlaceActivity"
+            android:clearTaskOnLaunch="true"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="stateVisible|adjustResize" />-->
+        <activity
+            android:name=".presentation.activity.SaveLocationActivityNew"
             android:clearTaskOnLaunch="true"
             android:exported="false"
             android:screenOrientation="portrait"
@@ -674,13 +686,6 @@
 <!--            android:exported="false"-->
 <!--            android:screenOrientation="portrait"-->
 <!--            android:windowSoftInputMode="stateHidden" />-->
-        <activity
-            android:name=".Account.ChangeLanguageActivity"
-            android:clearTaskOnLaunch="true"
-            android:exported="false"
-            android:screenOrientation="portrait"
-            android:windowSoftInputMode="stateHidden" />
-
         <activity
             android:name=".presentation.changelocation.EditLocationSearchPickupPlaceActivityNew"
             android:exported="false"
@@ -701,7 +706,7 @@
             android:screenOrientation="portrait"
             android:windowSoftInputMode="stateHidden" />
         <activity
-            android:name=".activity.NoInternetActivity"
+            android:name=".activity.NoInternetActivityNew"
             android:exported="true"
             android:screenOrientation="portrait" />
         <activity
@@ -750,7 +755,7 @@
             android:screenOrientation="portrait" />
 
         <activity
-            android:name=".activity.NotificationImageActivity"
+            android:name=".activity.NotificationImageActivityNew"
             android:exported="false"
             android:screenOrientation="portrait" />
 

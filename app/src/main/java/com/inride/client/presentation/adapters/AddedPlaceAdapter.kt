@@ -88,7 +88,7 @@ fun AddedPlaceItem(
     val showDeleteDialog = remember { mutableStateOf(false) }
 
     if (showDeleteDialog.value) {
-        DeleteAddressDialog(
+        AddedPlaceDeleteDialog(
             onConfirm = {
                 showDeleteDialog.value = false
                 callDeleteAddress(context, place, onRefresh)
@@ -164,7 +164,7 @@ fun AddedPlaceItem(
 }
 
 @Composable
-fun DeleteAddressDialog(
+private fun AddedPlaceDeleteDialog(
     onConfirm: () -> Unit,
     onCancel: () -> Unit
 ) {

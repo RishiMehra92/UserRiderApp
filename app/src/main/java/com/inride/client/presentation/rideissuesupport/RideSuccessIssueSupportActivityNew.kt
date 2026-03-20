@@ -200,22 +200,11 @@ class RideSuccessIssueSupportActivityNew : ComponentActivity() {
     // ─────────────────────────────────────────────────────────────
 
     private fun somethingWentWrongDialog() {
-        val dialog = Dialog(this)
-        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
-        dialog.setCancelable(false)
-        dialog.setContentView(R.layout.dialog_user_account_delete)
-        dialog.window?.setBackgroundDrawable(ColorDrawable(android.graphics.Color.TRANSPARENT))
-
-        val btnBack = dialog.findViewById<TextView>(R.id.btnBack)
-        val lblCancelRequest = dialog.findViewById<TextView>(R.id.lblCancelRequest)
-        val tvCancelRequestMessage = dialog.findViewById<TextView>(R.id.tvCancelRequestMessage)
-
-        btnBack?.text = getString(R.string.closed)
-        lblCancelRequest?.text = getString(R.string.app_name)
-        tvCancelRequestMessage?.text = getString(R.string.something_went_wrong)
-
-        btnBack?.setOnClickListener { dialog.dismiss() }
-        dialog.show()
+        val dialog = com.inride.client.presentation.adapters.DialogUserAccountDeleteBridge.showDialog(
+            this,
+            onDeleteClick = {},
+            onBackClick = {}
+        )
     }
 
     // ─────────────────────────────────────────────────────────────

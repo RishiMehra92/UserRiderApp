@@ -30,7 +30,7 @@ import com.google.android.gms.location.LocationSettingsStatusCodes
 import com.inride.client.R
 import com.inride.client.core.util.MyApplication
 import com.inride.client.core.util.Utils
-import com.inride.client.presentation.activity.SelectCountryActivity
+import com.inride.client.presentation.activity.SelectCountryActivityNew
 import com.inride.client.core.common.Preferences
 import com.inride.client.core.base.BaseResult
 import com.inride.client.core.util.CountryPickerHelper
@@ -126,7 +126,7 @@ class LoginMobileActivityNew : ComponentActivity() {
                         uiState = uiState.copy(phoneNumber = "", isError = false)
                     },
                     onCountryCodeClick = {
-                        val intent = Intent(this, SelectCountryActivity::class.java)
+                        val intent = Intent(this, SelectCountryActivityNew::class.java)
                         countryPickerLauncher.launch(intent)
                     },
                     onContinueClick = { onLoginButtonClicked() }

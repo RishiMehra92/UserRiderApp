@@ -29,7 +29,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
-import com.inride.client.presentation.activity.NotificationImageActivity
+import com.inride.client.presentation.activity.NotificationImageActivityNew
 import com.inride.client.data.remote.response.notification.Datum
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsText
@@ -158,7 +158,7 @@ class NotifyAdapter(
 
     private fun launchNotificationDetails(notification: Datum) {
         val imageUrl = if (!notification.image.isNullOrEmpty()) notification.notification_image else ""
-        Intent(context, NotificationImageActivity::class.java).apply {
+        Intent(context, NotificationImageActivityNew::class.java).apply {
             putExtra("imageUrl", imageUrl)
             putExtra("title", notification.title)
             putExtra("desc", notification.message)

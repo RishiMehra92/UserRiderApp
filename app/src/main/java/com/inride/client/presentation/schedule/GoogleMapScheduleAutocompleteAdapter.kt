@@ -72,7 +72,7 @@ class GoogleMapScheduleAutocompleteAdapter(
         holder.relative.setOnClickListener {
             val desc = searchResults[position].description.orEmpty()
             val text = if (desc.contains(",")) desc.split(",")[0] else desc
-            (context as ScheduleSearchPickupPlaceActivity).setSourceTextFromAdapter(text, sourceType)
+            (context as ScheduleSearchPickupPlaceActivityNew).setSourceTextFromAdapter(text, sourceType)
 
             callGoogleMapAutoCompleteApi(searchResults[position].placeId.orEmpty(), searchResults[position])
         }
@@ -106,12 +106,12 @@ class GoogleMapScheduleAutocompleteAdapter(
                                         Preferences.save(context, Preferences.KEY_SOURCE_LAT, "$lat")
                                         Preferences.save(context, Preferences.KEY_SOURCE_LONG, "$lng")
                                         Preferences.save(context, Preferences.KEY_SOURCE_NAME, prediction.description.orEmpty())
-                                        (context as ScheduleSearchPickupPlaceActivity).estimateFire(placeDetailsResponse)
+                                        (context as ScheduleSearchPickupPlaceActivityNew).estimateFire(placeDetailsResponse)
                                     } else {
                                         Preferences.save(context, Preferences.KEY_DESTINATION_LAT, "$lat")
                                         Preferences.save(context, Preferences.KEY_DESTINATION_LONG, "$lng")
                                         Preferences.save(context, Preferences.KEY_DESTINATION_NAME, prediction.description.orEmpty())
-                                        (context as ScheduleSearchPickupPlaceActivity).estimateFire(placeDetailsResponse)
+                                        (context as ScheduleSearchPickupPlaceActivityNew).estimateFire(placeDetailsResponse)
                                     }
                                 }
                             }
