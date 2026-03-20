@@ -78,7 +78,7 @@ data class WhereToUiState(
     val isSearching: Boolean = false,
     val tabs: List<Datum> = emptyList(),
     val selectedTabIndex: Int = 0,
-    val isLoading: Boolean = false,
+    val isLoading: Boolean = true,
     val searchResults: List<SearchResultItem> = emptyList(),
     /** Set to true to request keyboard focus on the destination field (auto-reset after focus). */
     val requestDestinationFocus: Boolean = false
@@ -253,7 +253,10 @@ fun WhereToCard(
                         modifier = Modifier.alpha(expandedProgress)
                     )
                 } else {
-                    if (state.tabs.isNotEmpty()) {
+                    if (state.isLoading && state.tabs.isEmpty()) {
+                        // Show shimmer while waiting for tab data from API
+                        ShimmerPlaceholder(modifier = Modifier.fillMaxWidth())
+                    } else if (state.tabs.isNotEmpty()) {
                         HomeTabSection(
                             tabs = state.tabs,
                             selectedTabIndex = state.selectedTabIndex,

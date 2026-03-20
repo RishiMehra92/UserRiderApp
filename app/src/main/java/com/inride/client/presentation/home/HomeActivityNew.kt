@@ -255,6 +255,12 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
     var rr_becomeDriverView: RelativeLayout? = null
     var recyclerMenuList: RecyclerView? = null
 
+    // ─── Compose Drawer State ────────────────────────────────────
+    var drawerUserName by mutableStateOf("Guest")
+    var drawerUserRating by mutableStateOf("0.0")
+    var drawerProfileImageUrl by mutableStateOf<String?>(null)
+    var drawerMenuAdapter by mutableStateOf<com.inride.client.presentation.adapters.MenuListAdapter?>(null)
+
     var cancelTxtView: TextView? = null
     var buttonScheduleTime: TextView? = null
 
@@ -714,6 +720,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
 
         firework_new = binding!!.includeFindDriver.fireworkNew
         sideDrawerHelper.setupDrawer()
+        setupComposeDrawer()
 
         mapTouchFragment =
             supportFragmentManager.findFragmentById(R.id.googleMap) as TouchableMapFragment?
@@ -1817,6 +1824,33 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
     }
 
 
+    // ─── Compose Drawer Setup ────────────────────────────────────
+
+    private fun setupComposeDrawer() {
+        val composeDrawer = binding!!.composeDrawerContent
+        composeDrawer.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+        composeDrawer.setContent {
+            com.inride.client.presentation.theme.InRideTheme {
+                com.inride.client.presentation.composables.DrawerContent(
+                    userName = drawerUserName,
+                    ratingText = drawerUserRating,
+                    profileImageUrl = drawerProfileImageUrl,
+                    onProfileClick = {
+                        drawerLayout?.closeDrawers()
+                        startActivity(android.content.Intent(this@HomeActivityNew, com.inride.client.presentation.account.AccountActivityNew::class.java))
+                    },
+                    menuContent = {
+                        drawerMenuAdapter?.ComposeAdapter()
+                    },
+                    onInstagramClick = { sideDrawerHelper.openInstagram() },
+                    onTwitterClick = { sideDrawerHelper.openTwitter() },
+                    onFacebookClick = { sideDrawerHelper.openFacebook() },
+                    onBecomeDriverClick = { sideDrawerHelper.openBecomeDriver() }
+                )
+            }
+        }
+    }
+
     // ─── Compose Home Initial Content Setup ────────────────────
 
     @Suppress("UNCHECKED_CAST")
@@ -1826,7 +1860,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         composeHomeInitial = ComposeView(this).apply {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
             id = View.generateViewId()
-            visibility = View.GONE  // Initially hidden, shown when tab data is ready
+            visibility = View.VISIBLE  // Show immediately with shimmer, content loads when API responds
         }
 
         // Add ComposeView inside slidingLayoutInital (the bottom sheet ConstraintLayout)
@@ -2793,6 +2827,9 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             homeViewModel.homeTabListState.collect { result ->
                 when (result) {
                     is BaseResult.Loading -> {
+                        // Show shimmer in Compose
+                        whereToState = whereToState.copy(isLoading = true)
+                        // Legacy XML shimmer (hidden behind Compose, kept for safety)
                         binding?.includeHomeInitial?.shimmerViewHome?.startShimmer()
                         binding?.includeHomeInitial?.shimmerViewHome?.visibility = View.VISIBLE
                     }

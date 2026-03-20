@@ -42,6 +42,7 @@ object InRideColors {
     val LightPink = Color(0xFFFDF0F6)
     val GreyText = Color(0xFF595968)
     val GreyButton = Color(0xFFF2F4F6)
+    val TextColor = Color(0xFF2F313F)
     val Transparent = Color.Transparent
 }
 

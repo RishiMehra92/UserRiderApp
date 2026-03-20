@@ -6,12 +6,9 @@ import android.net.Uri
 import android.text.TextUtils
 import android.view.View
 import android.view.ViewGroup
-import androidx.compose.ui.platform.ComposeView
-import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.core.content.ContextCompat
 import androidx.core.view.GravityCompat
 import androidx.drawerlayout.widget.DrawerLayout
-import androidx.recyclerview.widget.LinearLayoutManager
 import com.inride.client.domain.models.settingModel.SideMenu
 import com.inride.client.R
 import com.inride.client.presentation.adapters.MenuListAdapter
@@ -24,7 +21,6 @@ import com.inride.client.presentation.promotion.PromotionActivityNew
 import com.inride.client.presentation.ridehistory.RideTransactionsActivityNew
 import com.inride.client.presentation.ticket.TicketActivityNew
 import com.inride.client.presentation.wallet.WalletBalanceActivityNew
-import com.squareup.picasso.Picasso
 
 class SideDrawerHelper(private val activity: HomeActivityNew) {
 
@@ -46,66 +42,29 @@ class SideDrawerHelper(private val activity: HomeActivityNew) {
         params.width = width.toInt()
         navigationView.layoutParams = params
         activity.navigationMenu = navigationView.menu
-        activity.RIUserImage = activity.binding!!.includeNavHeader.navImageProfile
-        activity.rr_becomeDriverView = activity.binding!!.rrBecomeDriverView
-        val profile_headerView = activity.binding!!.includeNavHeader.profileHeaderView
-        activity.txt_TextUserName = activity.binding!!.includeNavHeader.txtTextUserName
-        activity.txt_TextUserName!!.text = "Guest"
-        activity.recyclerMenuList = activity.binding!!.recyclerMenuList
-        val mLayoutManager5 = LinearLayoutManager(activity.applicationContext)
-        activity.recyclerMenuList!!.setLayoutManager(mLayoutManager5)
     }
 
     fun setupDrawerClickListeners() {
-        val profile_headerView = activity.binding!!.includeNavHeader.profileHeaderView
-        profile_headerView.setOnClickListener {
-            activity.drawerLayout!!.closeDrawers()
-            val intent = Intent(activity, AccountActivityNew::class.java)
-            activity.startActivity(intent)
-        }
-        activity.rr_becomeDriverView!!.setOnClickListener {
-            val browserIntent = Intent(
-                Intent.ACTION_VIEW,
-                Uri.parse("https://inride-driver.onelink.me/0wDs/1qgxifc9")
-            )
-            activity.startActivity(browserIntent)
-        }
+        // Profile click + become driver click are now handled in Compose (DrawerContent)
     }
 
     fun setupSocialLinks() {
-        activity.binding!!.llInstagram.setOnClickListener { SocialHelper().openInstagram(activity.mContext) }
-        activity.binding!!.llFacebook.setOnClickListener { SocialHelper().openFacebookPage(activity.mContext) }
-        activity.binding!!.llTwitter.setOnClickListener { SocialHelper().openTwitterProfile(activity.mContext) }
+        // Social links are now handled in Compose (DrawerContent)
     }
 
     fun setProfileData() {
         val userName = Preferences.get(activity, Preferences.USER_NAME)
         val userImage = Preferences.get(activity, Preferences.USER_IMAGE)
         val userRating = Preferences.get(activity, Preferences.USER_RATING)
-        if (!TextUtils.isEmpty(userName)) {
-            if (activity.txt_TextUserName != null) {
-                activity.txt_TextUserName!!.visibility = View.VISIBLE
-                activity.txt_TextUserName!!.text = userName
-            }
-        } else {
-            activity.txt_TextUserName!!.visibility = View.GONE
-        }
-        val txtRating = activity.binding?.includeNavHeader?.txtUserRating
-        if (!userRating.isNullOrEmpty() && userRating != "0.0") {
-            txtRating?.text = userRating
-        } else {
-            txtRating?.text = "0.0"
-        }
-        if (!"".equals(userImage, ignoreCase = true) && userImage != null) {
-            Picasso.get()
-                .load(userImage)
-                .error(R.drawable.ic_driver)
-                .placeholder(R.drawable.ic_driver)
-                .into(activity.RIUserImage)
-        } else {
-            activity.RIUserImage!!.setImageDrawable(
-                ContextCompat.getDrawable(activity, R.drawable.ic_driver)
-            )
+
+        // Update Compose drawer state
+        activity.drawerUserName = if (!TextUtils.isEmpty(userName)) userName else "Guest"
+        activity.drawerProfileImageUrl = if (!userImage.isNullOrEmpty()) userImage else null
+        activity.drawerUserRating = if (!userRating.isNullOrEmpty() && userRating != "0.0") userRating else "0.0"
+
+        // Legacy: still needed for RIUserImage in other places
+        if (activity.RIUserImage == null) {
+            // No-op: RIUserImage only used in legacy drawer header which is now Compose
         }
     }
 
@@ -135,29 +94,13 @@ class SideDrawerHelper(private val activity: HomeActivityNew) {
                     }
                 }
             }
-            val menuListAdapter = MenuListAdapter(
+            // Set the adapter on Compose state — DrawerContent will render it
+            activity.drawerMenuAdapter = MenuListAdapter(
                 activity.newMenu,
                 activity.mContext,
                 activity.drawerLayout
             )
-            replaceRecyclerWithCompose(menuListAdapter)
         }
-    }
-
-    private fun replaceRecyclerWithCompose(adapter: MenuListAdapter) {
-        val parent = activity.recyclerMenuList!!.parent as ViewGroup
-        val index = parent.indexOfChild(activity.recyclerMenuList)
-        val layoutParams = activity.recyclerMenuList!!.layoutParams
-
-        parent.removeView(activity.recyclerMenuList)
-
-        val composeView = ComposeView(activity.mContext).apply {
-            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
-            setContent {
-                adapter.ComposeAdapter()
-            }
-        }
-        parent.addView(composeView, index, layoutParams)
     }
 
     // ─── Compose Drawer Callbacks ─────────────────────────────

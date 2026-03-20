@@ -27,6 +27,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.viewinterop.AndroidView
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -1613,5 +1614,312 @@ fun ScheduleSearchPickupScreen(
                 tabContent()
             }
         }
+    }
+}
+
+// ─── Home Toolbar (Menu + InRide heading) ────────────────────────
+
+@Composable
+fun HomeToolbar(
+    isMenuVisible: Boolean,
+    onMenuClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    if (!isMenuVisible) return
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(start = 10.dp, end = 10.dp, top = 6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        // Menu button with shadow circle background
+        Box(
+            modifier = Modifier
+                .size(50.dp)
+                .clip(CircleShape)
+                .background(Color.White)
+                .clickable { onMenuClick() },
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.new_side_menu),
+                contentDescription = "Menu",
+                modifier = Modifier.size(30.dp),
+                tint = Color.Unspecified
+            )
+        }
+        Spacer(modifier = Modifier.weight(1f))
+        Text(
+            text = "InRide",
+            fontSize = 26.sp,
+            fontFamily = poppinsBold,
+            color = InRideColors.DarkBlue
+        )
+        Spacer(modifier = Modifier.weight(1f))
+        // Invisible spacer to balance the menu button
+        Spacer(modifier = Modifier.size(50.dp))
+    }
+}
+
+// ─── Map Icon Overlay (Current Location + Google Logo) ───────────
+
+@Composable
+fun MapIconOverlay(
+    isVisible: Boolean,
+    bottomPaddingDp: Int,
+    onCurrentLocationClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    if (!isVisible) return
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(bottom = bottomPaddingDp.dp)
+    ) {
+        // Google logo - bottom start
+        Icon(
+            painter = painterResource(R.drawable.map_logo_ic),
+            contentDescription = "Google",
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .padding(start = 18.dp)
+                .width(80.dp)
+                .height(30.dp),
+            tint = Color.Unspecified
+        )
+        // Current location button - bottom end
+        Box(
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(end = 10.dp)
+                .size(50.dp)
+                .clip(CircleShape)
+                .background(Color.White)
+                .clickable { onCurrentLocationClick() },
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_my_location),
+                contentDescription = "Current location",
+                modifier = Modifier.size(30.dp),
+                tint = Color.Unspecified
+            )
+        }
+    }
+}
+
+// ─── Internet Banner (offline/online) ────────────────────────────
+
+@Composable
+fun InternetBanner(
+    isOffline: Boolean,
+    message: String,
+    modifier: Modifier = Modifier
+) {
+    if (!isOffline) return
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(60.dp)
+            .background(Color.Red),
+        contentAlignment = Alignment.BottomStart
+    ) {
+        Text(
+            text = message,
+            fontSize = 16.sp,
+            fontFamily = poppinsBold,
+            color = Color.White,
+            modifier = Modifier.padding(start = 20.dp, bottom = 5.dp)
+        )
+    }
+}
+
+// ─── Navigation Drawer Content ───────────────────────────────────
+
+@Composable
+fun DrawerContent(
+    userName: String,
+    ratingText: String,
+    profileImageUrl: String?,
+    onProfileClick: () -> Unit,
+    menuContent: @Composable () -> Unit,
+    onInstagramClick: () -> Unit,
+    onTwitterClick: () -> Unit,
+    onFacebookClick: () -> Unit,
+    onBecomeDriverClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(Color.White)
+            .padding(top = 60.dp)
+    ) {
+        // ── Profile Header ──
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable { onProfileClick() }
+                .padding(start = 20.dp, end = 20.dp, top = 5.dp, bottom = 10.dp)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                PicassoImage(
+                    imageUrl = profileImageUrl,
+                    placeholderRes = R.drawable.nav_profile_img,
+                    modifier = Modifier
+                        .size(45.dp)
+                        .clip(CircleShape)
+                )
+                Spacer(modifier = Modifier.width(10.dp))
+                Column {
+                    Text(
+                        text = userName,
+                        fontSize = 14.sp,
+                        fontFamily = poppinsBold,
+                        color = InRideColors.TextColor,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        text = stringResource(R.string.edit_profile),
+                        fontSize = 10.sp,
+                        fontFamily = poppinsMedium,
+                        color = InRideColors.TextColor
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.height(5.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    painter = painterResource(R.drawable.baseline_star_24),
+                    contentDescription = null,
+                    modifier = Modifier.size(12.dp),
+                    tint = InRideColors.DarkBlue
+                )
+                Spacer(modifier = Modifier.width(3.dp))
+                Text(
+                    text = ratingText,
+                    fontSize = 11.sp,
+                    fontFamily = poppinsMedium,
+                    color = InRideColors.TextColor
+                )
+            }
+        }
+
+        // Divider
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(5.dp)
+                .background(Color(0xFFF0F0F0))
+        )
+
+        // ── Menu items (Compose adapter content) ──
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+            ) {
+                menuContent()
+
+                // Divider
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(5.dp)
+                        .background(Color(0xFFF0F0F0))
+                )
+
+                // Follow Us header
+                SocialRow(
+                    iconRes = R.drawable.follow_us_new,
+                    label = stringResource(R.string.follow_us),
+                    isBold = true,
+                    onClick = {}
+                )
+                SocialRow(
+                    iconRes = R.drawable.insta_new,
+                    label = stringResource(R.string.instagram),
+                    isBold = false,
+                    onClick = onInstagramClick
+                )
+                SocialRow(
+                    iconRes = R.drawable.x_new,
+                    label = stringResource(R.string.twitter),
+                    isBold = false,
+                    onClick = onTwitterClick
+                )
+                SocialRow(
+                    iconRes = R.drawable.face,
+                    label = stringResource(R.string.facebook),
+                    isBold = false,
+                    onClick = onFacebookClick
+                )
+            }
+        }
+
+        // ── Become a Driver banner ──
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 10.dp, end = 10.dp, bottom = 10.dp)
+                .height(75.dp)
+                .clip(RoundedCornerShape(8.dp))
+                .background(Color(0xFFDBDCF0))
+                .clickable { onBecomeDriverClick() },
+            contentAlignment = Alignment.CenterStart
+        ) {
+            Column(modifier = Modifier.padding(horizontal = 10.dp)) {
+                Text(
+                    text = stringResource(R.string.become_a_driver),
+                    fontSize = 12.sp,
+                    fontFamily = poppinsBold,
+                    color = Color(0xFF7074C2),
+                    maxLines = 1
+                )
+                Text(
+                    text = stringResource(R.string.earn_money_on_your_schedule),
+                    fontSize = 10.sp,
+                    fontFamily = poppinsMedium,
+                    color = Color(0xFF7074C2),
+                    maxLines = 1
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SocialRow(
+    @DrawableRes iconRes: Int,
+    label: String,
+    isBold: Boolean,
+    onClick: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(enabled = onClick != {}) { onClick() }
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            painter = painterResource(iconRes),
+            contentDescription = label,
+            modifier = Modifier.size(16.dp),
+            tint = Color.Unspecified
+        )
+        Spacer(modifier = Modifier.width(12.dp))
+        Text(
+            text = label,
+            fontSize = 16.sp,
+            fontFamily = if (isBold) poppinsBold else poppinsRegular,
+            color = InRideColors.TextColor
+        )
     }
 }
