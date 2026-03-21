@@ -95,7 +95,7 @@ class OTPConfirmScreenNew : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        MyApplication.getInstance().mActivity =(this)
+        MyApplication.getInstance().mActivity = this
         analytics = FirebaseAnalytics.getInstance(this)
 
         // Extract intent extras
@@ -505,7 +505,7 @@ class OTPConfirmScreenNew : ComponentActivity() {
                     // Keep progress bar visible until navigation completes.
                     // The activity finishes after startActivity, so no need to hide it.
 
-                    MyApplication.getInstance().mActivity =(this@OTPConfirmScreenNew)
+                    MyApplication.getInstance().mActivity = this@OTPConfirmScreenNew
                     LocalBroadcastManager.getInstance(this@OTPConfirmScreenNew).registerReceiver(
                         MyApplication.getInstance().mMessageReceiver,
                         IntentFilter(EventManager.BROADCAST_EVENT)

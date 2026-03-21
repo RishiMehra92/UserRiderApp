@@ -1,0 +1,134 @@
+package com.inride.client.presentation.arriving.model
+
+import com.google.android.gms.maps.model.LatLng
+import com.inride.client.domain.models.LoginOtp.LastEngagementInfo
+
+/**
+ * Represents the current ride status in the arriving/ride-in-progress flow.
+ */
+enum class RidePhase {
+    ACCEPTED,        // Driver accepted, heading to pickup
+    ARRIVED,         // Driver at pickup, waiting for customer
+    STARTED,         // Ride in progress, heading to destination
+    RIDE_ON_RIDE,    // Current ride done, next pickup queued
+    WAITING_SESSION, // Session exists, waiting for driver assignment
+    UNKNOWN
+}
+
+/**
+ * Core UI state for the Arriving Driver screen.
+ * Exposed as StateFlow from ViewModel → observed by Activity/Compose.
+ */
+data class ArrivingUiState(
+    // Ride phase
+    val ridePhase: RidePhase = RidePhase.UNKNOWN,
+    val currentStatus: Int = 0,
+    val sessionId: String = "",
+    val engagementId: String = "",
+    val isRideOnRide: Boolean = false,
+
+    // Driver info
+    val driverInfo: DriverUiInfo = DriverUiInfo(),
+
+    // Locations
+    val pickupLocation: LatLng? = null,
+    val dropLocation: LatLng? = null,
+    val driverLocation: LatLng? = null,
+    val previousDriverLocation: LatLng? = null,
+
+    // ETA
+    val etaMinutes: String = "",
+    val etaLabel: String = "",
+
+    // Fare & payment
+    val fareAmount: String = "",
+    val currency: String = "",
+    val paymentDescription: String = "",
+
+    // Addresses
+    val pickupAddress: String = "",
+    val dropAddress: String = "",
+
+    // Cancellation
+    val canCancel: Boolean = true,
+    val cancellationCharge: String = "",
+    val freeCancellationTimeLeft: String = "",
+
+    // Emergency
+    val emergencyState: EmergencyState = EmergencyState.IDLE,
+
+    // Waiting time
+    val waitingTimeInfo: WaitingTimeInfo = WaitingTimeInfo(),
+
+    // Company/fleet info
+    val companyInfo: CompanyInfo? = null,
+
+    // Promo/coupon
+    val promoName: String = "",
+    val hasPromo: Boolean = false,
+
+    // Chat
+    val hasUnreadChat: Boolean = false,
+
+    // Loading states
+    val isLoading: Boolean = false,
+    val isRefreshing: Boolean = false,
+
+    // Engagement data (raw, for passing to helpers)
+    val lastEngagementInfo: LastEngagementInfo? = null,
+
+    // Share ride
+    val shareEncryptedId: String = "",
+
+    // Error
+    val errorMessage: String? = null
+)
+
+data class DriverUiInfo(
+    val driverId: String = "",
+    val name: String = "",
+    val phoneNumber: String = "",
+    val imageUrl: String = "",
+    val rating: String = "",
+    val vehiclePlate: String = "",
+    val vehicleBrand: String = "",
+    val vehicleModel: String = "",
+    val vehicleColor: String = ""
+)
+
+enum class EmergencyState {
+    IDLE,
+    CALLING,
+    ACTIVE,
+    DISABLING
+}
+
+data class WaitingTimeInfo(
+    val showFreeWaiting: Boolean = false,
+    val freeWaitingTime: String = "",
+    val showPaidWaiting: Boolean = false,
+    val paidWaitingTime: String = ""
+)
+
+data class CompanyInfo(
+    val name: String = "",
+    val licenseNumber: String = "",
+    val rating: String = ""
+)
+
+/**
+ * One-shot UI events (navigation, toasts, dialogs).
+ * Consumed once by the Activity via SharedFlow.
+ */
+sealed class ArrivingUiEvent {
+    data class ShowToast(val message: String) : ArrivingUiEvent()
+    data class ShowFareUpdateDialog(val newFare: String, val currency: String) : ArrivingUiEvent()
+    data class NavigateToHome(val type: String = "1") : ArrivingUiEvent()
+    data class NavigateToRating(val lastRideJson: String) : ArrivingUiEvent()
+    data class NavigateToChat(val engagementId: String) : ArrivingUiEvent()
+    data class OpenPhoneDialer(val phoneNumber: String) : ArrivingUiEvent()
+    data class ShareRideDetails(val shareText: String) : ArrivingUiEvent()
+    object ShowCancellationDialog : ArrivingUiEvent()
+    object RefreshLoginSession : ArrivingUiEvent()
+    data class ShowError(val message: String) : ArrivingUiEvent()
+}

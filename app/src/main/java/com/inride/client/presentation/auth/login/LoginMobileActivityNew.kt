@@ -110,7 +110,7 @@ class LoginMobileActivityNew : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        MyApplication.getInstance().mActivity =(this)
+        MyApplication.getInstance().mActivity = this
         locationManager = getSystemService(Context.LOCATION_SERVICE) as LocationManager
 
         initState()

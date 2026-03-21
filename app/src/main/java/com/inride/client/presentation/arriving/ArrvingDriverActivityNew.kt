@@ -158,11 +158,25 @@ import kotlin.math.abs
 import kotlin.math.atan
 import kotlin.math.ceil
 import kotlin.math.min
+import androidx.activity.viewModels
+import androidx.compose.ui.platform.ComposeView
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import com.inride.client.presentation.arriving.model.*
+import com.inride.client.presentation.arriving.ui.ArrivingDriverCard
+import com.inride.client.presentation.arriving.viewmodel.ArrivingDriverViewModel
+import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 
-
+@AndroidEntryPoint
 class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocationListener {
     var mContext: Context = this
     private var mMap: GoogleMap? = null
+
+    // ─── MVVM ViewModel ─────────────────────────────────────────────────
+    private val viewModel: ArrivingDriverViewModel by viewModels()
     var sourceLatitude: Double = 0.0
     var destinationLatitude: Double = 0.0
     var sourceLongitude: Double = 0.0
@@ -298,7 +312,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
     protected override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val displayMetrics = DisplayMetrics()
-        getWindowManager().getDefaultDisplay().getMetrics(displayMetrics)
+        windowManager.getDefaultDisplay().getMetrics(displayMetrics)
         setContentView(R.layout.activity_request_final)
         screenHeight = displayMetrics.heightPixels
         cancelRideHelper = CancelRideHelper(this)
@@ -1046,6 +1060,72 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                 }
             }
         })
+
+        // ─── ViewModel: Observe UI events for navigation/dialogs ────────
+        observeViewModelEvents()
+
+        // ─── ViewModel: Load initial ride state ─────────────────────────
+        viewModel.loadRideState()
+    }
+
+    /**
+     * Observes one-shot UI events from ViewModel (navigation, toasts, dialogs).
+     * These are consumed once and not replayed on configuration change.
+     */
+    private fun observeViewModelEvents() {
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.uiEvents.collectLatest { event ->
+                    when (event) {
+                        is ArrivingUiEvent.ShowToast -> {
+                            Toast.makeText(mContext, event.message, Toast.LENGTH_SHORT).show()
+                        }
+                        is ArrivingUiEvent.NavigateToHome -> {
+                            val intent = Intent(mContext, com.inride.client.presentation.home.HomeActivityNew::class.java)
+                            startActivity(intent)
+                            finishAffinity()
+                        }
+                        is ArrivingUiEvent.NavigateToRating -> {
+                            Preferences.save(mContext, Preferences.LAST_RIDE_DATA, event.lastRideJson)
+                            ArrvingDriverActivityNew.cancelETATime()
+                            startActivity(Intent(mContext, RatingScreenActivityNew::class.java))
+                            finishAffinity()
+                        }
+                        is ArrivingUiEvent.NavigateToChat -> {
+                            // Reuse existing chat navigation
+                        }
+                        is ArrivingUiEvent.OpenPhoneDialer -> {
+                            try {
+                                val callIntent = Intent(Intent.ACTION_DIAL)
+                                callIntent.data = android.net.Uri.parse("tel:${event.phoneNumber}")
+                                startActivity(callIntent)
+                            } catch (e: Exception) {
+                                Log.e("ArrivingDriver", "Failed to open dialer", e)
+                            }
+                        }
+                        is ArrivingUiEvent.ShareRideDetails -> {
+                            val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                                type = "text/plain"
+                                putExtra(Intent.EXTRA_TEXT, event.shareText)
+                            }
+                            startActivity(Intent.createChooser(shareIntent, "Share ride"))
+                        }
+                        is ArrivingUiEvent.ShowCancellationDialog -> {
+                            cancelRideHelper?.show()
+                        }
+                        is ArrivingUiEvent.ShowFareUpdateDialog -> {
+                            // Delegate to existing fare dialog logic
+                        }
+                        is ArrivingUiEvent.RefreshLoginSession -> {
+                            callApiLoginAccessToken(mContext, "")
+                        }
+                        is ArrivingUiEvent.ShowError -> {
+                            Toast.makeText(mContext, event.message, Toast.LENGTH_LONG).show()
+                        }
+                    }
+                }
+            }
+        }
     }
 
     private fun isMyServiceRunning(serviceClass: Class<*>): Boolean {
@@ -1124,7 +1204,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
             } else {
                 lottiChat!!.setVisibility(View.GONE)
             }
-            currentStatus = lastEngagementInfo!!.status!!
+            currentStatus = lastEngagementInfo!!.status ?: 0
             Log.e("onMessageReceivedStatus", currentStatus.toString() + "")
             if (bottomSheetBehavior != null) {
                 if (bottomSheetBehaviorCallEmergency!!.getState() == BottomSheetBehavior.STATE_EXPANDED) {

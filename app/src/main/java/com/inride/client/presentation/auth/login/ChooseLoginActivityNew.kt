@@ -66,7 +66,7 @@ class ChooseLoginActivityNew : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        MyApplication.getInstance().mActivity =(this)
+        MyApplication.getInstance().mActivity = this
         setupGoogleSignIn()
         setupCountryFlag()
 
