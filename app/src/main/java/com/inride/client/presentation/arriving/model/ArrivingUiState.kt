@@ -56,12 +56,20 @@ data class ArrivingUiState(
 
     // Emergency
     val emergencyState: EmergencyState = EmergencyState.IDLE,
+    val emergencyNumber: String = "",
+
+    // Safety toolkit
+    val showSafetySheet: Boolean = false,
+    val showEmergencySheet: Boolean = false,
+    val safetyCallEnabled: Boolean = true,
+    val safetyMessage: String = "",
 
     // Waiting time
     val waitingTimeInfo: WaitingTimeInfo = WaitingTimeInfo(),
 
     // Company/fleet info
     val companyInfo: CompanyInfo? = null,
+    val companyLogoUrl: String = "",
 
     // Promo/coupon
     val promoName: String = "",
@@ -69,6 +77,23 @@ data class ArrivingUiState(
 
     // Chat
     val hasUnreadChat: Boolean = false,
+    val totalMessages: Int = 0,
+
+    // Customer warning
+    val customerWarning: String = "",
+    val showCustomerWarning: Boolean = false,
+
+    // Looking for driver (session state)
+    val lookingProgress: Int = 45,
+
+    // ROR (Ride on Ride) banner
+    val showDriverFinishingBanner: Boolean = false,
+
+    // Slot matched — hides update fare
+    val isSlotMatched: Boolean = false,
+
+    // Edit destination
+    val canEditDestination: Boolean = true,
 
     // Loading states
     val isLoading: Boolean = false,
@@ -93,7 +118,8 @@ data class DriverUiInfo(
     val vehiclePlate: String = "",
     val vehicleBrand: String = "",
     val vehicleModel: String = "",
-    val vehicleColor: String = ""
+    val vehicleColor: String = "",
+    val carImageUrl: String = ""
 )
 
 enum class EmergencyState {
@@ -112,8 +138,11 @@ data class WaitingTimeInfo(
 
 data class CompanyInfo(
     val name: String = "",
+    val nameAr: String = "",
     val licenseNumber: String = "",
-    val rating: String = ""
+    val rating: String = "",
+    val contactNumber: String = "",
+    val logoUrl: String = ""
 )
 
 /**

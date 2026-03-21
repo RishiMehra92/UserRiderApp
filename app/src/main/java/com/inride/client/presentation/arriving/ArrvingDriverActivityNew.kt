@@ -1066,6 +1066,86 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
 
         // ─── ViewModel: Load initial ride state ─────────────────────────
         viewModel.loadRideState()
+
+        // ─── Compose: Setup bottom sheet UI (incremental migration) ─────
+        setupComposeBottomSheet()
+    }
+
+    /**
+     * Sets up the ComposeView overlay that will replace the XML bottom sheet.
+     * To activate, set composeBottomSheet visibility to VISIBLE and
+     * slidingLayoutAssigning to GONE.
+     */
+    private fun setupComposeBottomSheet() {
+        val composeView = findViewById<ComposeView>(R.id.composeBottomSheet)
+        composeView?.setViewCompositionStrategy(
+            androidx.compose.ui.platform.ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed
+        )
+        composeView?.setContent {
+            androidx.compose.material3.MaterialTheme {
+                com.inride.client.presentation.arriving.ui.ArrivingDriverScreen(
+                    viewModel = viewModel,
+                    onCallDriver = {
+                        if (!driverNumber.isNullOrBlank()) {
+                            Utils.openCallIntent(this@ArrvingDriverActivityNew, driverNumber!!)
+                        }
+                    },
+                    onCancelRide = {
+                        if (sessionid == "") {
+                            val cancelTime = Preferences.get(mContext, Preferences.CANCELATION_TIME)
+                            if (!cancelTime.isNullOrEmpty() && cancelTime != "null" && cancelTime != "0") {
+                                val timeDifference = getCurretDateAndTimeForRide(lastEngagementInfo?.ride_accept_time ?: "")
+                                val time = cancelTime.toIntOrNull() ?: 0
+                                if (difference_In_Days <= 0 && timeDifference > time) {
+                                    dialogCancelRide(true)
+                                } else {
+                                    dialogCancelRide(false)
+                                }
+                            } else {
+                                dialogCancelRide(false)
+                            }
+                        } else {
+                            callCancelRequest("BUTTON_CLICK")
+                        }
+                    },
+                    onChat = {
+                        ll_Chat?.performClick()
+                    },
+                    onShareRide = {
+                        viewModel.onShareRideClicked()
+                    },
+                    onSafety = {
+                        buttonSafty?.performClick()
+                    },
+                    onUpdateFare = {
+                        bottomSheetBehavior?.setState(BottomSheetBehavior.STATE_COLLAPSED)
+                        nestedscroll?.scrollTo(0, 0)
+                        openUpdateFareDialog()
+                    },
+                    onEditDestination = {
+                        llDropLocationFinal?.performClick()
+                    },
+                    onEmergencyAssist = {
+                        rr_emergencyAssist?.performClick()
+                    },
+                    onShareTripDetails = {
+                        rr_shareDetailsRide?.performClick()
+                    },
+                    onInRideSupport = {
+                        tvCallSafety?.performClick()
+                    },
+                    onEmergencyCall = {
+                        btnPhoneEmergency?.performClick()
+                    },
+                    onDismissSafety = {
+                        cancel_button?.performClick()
+                    },
+                    onDismissEmergency = {
+                        cancel_button_emergency?.performClick()
+                    }
+                )
+            }
+        }
     }
 
     /**

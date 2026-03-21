@@ -2312,4 +2312,12 @@
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
+    <!-- Compose overlay for bottom sheet (incremental migration) -->
+    <androidx.compose.ui.platform.ComposeView
+        android:id="@+id/composeBottomSheet"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone"
+        android:elevation="20dp" />
+
 </androidx.coordinatorlayout.widget.CoordinatorLayout>
