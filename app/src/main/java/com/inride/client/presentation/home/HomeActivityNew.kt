@@ -279,6 +279,8 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
     var currentEditFocus: Boolean = true
     var isScheduleON by mutableStateOf(false)
     var isFromDriver = false
+    /** When true, the next STATE_EXPANDED should keep destination instead of clearing it. */
+    var isBackFromVehicleListing = false
     var isRegionFareLoading = false
     var isBackPress = false
 
@@ -301,7 +303,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
     // fusedLocationClient inherited from BaseActivity
 
     var mapFragment: SupportMapFragment? = null
-    private var mapPlaceholder: com.inride.client.core.util.ZoomableImageView? = null
+    private var mapPlaceholder: ImageView? = null
     var mReciever: BroadcastReceiver? = null
 
     fun broadcastIntent() {
@@ -708,6 +710,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             .findFragmentById(R.id.googleMap) as SupportMapFragment?
         mapFragment!!.getMapAsync(this)
         mapPlaceholder = findViewById(R.id.mapPlaceholder)
+        startMapPlaceholderZoomOut()
         Log.d("HomeTime", "⏱ after getMapAsync: ${System.currentTimeMillis() - homeStart}ms")
 
         val defaultParamsCurrent =
@@ -739,6 +742,8 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             BottomSheetBehavior.from<ConstraintLayout?>(binding!!.includeHomeInitial.slidingLayoutInital)
         topBehaviour = TopSheetBehavior.from<View>(topBarAnimation!!)
 
+        // Bottom sheet slide-up animation removed per user request
+     //   animateWhereToBottomSheet()
         binding!!.includeHomeInitial.shimmerViewHome.setShimmer(
             AlphaHighlightBuilder().setDuration(
                 2000L
@@ -980,6 +985,32 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             )
             pathToDropLocationPolyline = null
 
+            // Mark as coming back from vehicle listing so when user later expands
+            // the sheet, destination is preserved instead of cleared
+            isBackFromVehicleListing = true
+
+            // Restore destination lat/lng from Preferences
+            val savedDestLat = Preferences.get(mContext, Preferences.KEY_DESTINATION_LAT) ?: "0.0"
+            val savedDestLng = Preferences.get(mContext, Preferences.KEY_DESTINATION_LONG) ?: "0.0"
+            destinationLatitude = savedDestLat.toDoubleOrNull() ?: 0.0
+            destinationLongitude = savedDestLng.toDoubleOrNull() ?: 0.0
+
+            // Sync Compose state — keep destination from Preferences
+            val savedDestName = Preferences.get(mContext, Preferences.KEY_DESTINATION_NAME) ?: ""
+            val savedSourceName = Preferences.get(mContext, Preferences.KEY_SOURCE_NAME) ?: ""
+            val sourceText = if (savedSourceName.isNotEmpty()) savedSourceName
+                else getString(R.string.current_location)
+            whereToState = whereToState.copy(
+                sourceText = sourceText,
+                destinationText = savedDestName,
+                isSearching = false,
+                searchResults = emptyList()
+            )
+
+            // Restore tab data and sync Compose UI
+            TabHelper(this).updateTabAddress()
+            refreshWhereToTabs()
+
             // Reset bottom sheet to collapsed so it doesn't cover the menu icon
             behaviorInitial?.state = BottomSheetBehavior.STATE_COLLAPSED
 
@@ -1022,26 +1053,44 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             )
             pathToDropLocationPolyline = null
 
-            openWhereToBotoomSheet()
+            // Mark as coming back from vehicle listing so openWhereToBotoomSheet()
+            // preserves the selected destination instead of clearing it
+            isBackFromVehicleListing = true
 
-            Handler(Looper.getMainLooper()).postDelayed(object : Runnable {
-                override fun run() {
-                    val start = binding!!.includeHomeInitial.editTextSearchDestInitial.selectionStart
-                    val end = binding!!.includeHomeInitial.editTextSearchDestInitial.selectionEnd
-                    if (start != end) {
-                        val selectedText = binding!!.includeHomeInitial.editTextSearchDestInitial.text.toString()
-                            .substring(start, end)
-                        Log.d("SelectedText", selectedText)
-                        binding!!.includeHomeInitial.llSearchView.visibility = View.GONE
-                    }
-                }
-            }, 1000)
+            // Read destination BEFORE openWhereToBotoomSheet in case the flag check
+            // timing causes a race — belt-and-suspenders approach
+            val destinationName = Preferences.get(mContext, Preferences.KEY_DESTINATION_NAME) ?: ""
+            val sourceName = Preferences.get(mContext, Preferences.KEY_SOURCE_NAME) ?: ""
+
+            // Also restore destination lat/lng so handleWhereToItemClick knows dest is set
+            val savedDestLat = Preferences.get(mContext, Preferences.KEY_DESTINATION_LAT) ?: "0.0"
+            val savedDestLng = Preferences.get(mContext, Preferences.KEY_DESTINATION_LONG) ?: "0.0"
+            destinationLatitude = savedDestLat.toDoubleOrNull() ?: 0.0
+            destinationLongitude = savedDestLng.toDoubleOrNull() ?: 0.0
+
+            // Open Where To sheet with destination focused since user clicked edit
+            openWhereToBotoomSheet(focusDestination = true)
 
             fromDriver = true
-            val destinationName = Preferences.get(mContext, Preferences.KEY_DESTINATION_NAME)
+
+            // Sync destination text in both XML and Compose state
             binding!!.includeHomeInitial.editTextSearchDestInitial.setText(destinationName)
             binding!!.includeHomeInitial.editTextSearchDestInitial.setSelection(binding!!.includeHomeInitial.editTextSearchDestInitial.text.length)
             binding!!.includeHomeInitial.editTextSearchDestInitial.selectAll()
+
+            // Sync Compose state with both source and destination so UI is fully updated
+            whereToState = whereToState.copy(
+                sourceText = if (sourceName.isNotEmpty()) sourceName else getString(R.string.current_location),
+                destinationText = destinationName,
+                isSearching = false,
+                searchResults = emptyList(),
+                selectAllDestination = true  // Select all so user can clear with one tap
+            )
+
+            // Hide search view since destination is already selected
+            Handler(Looper.getMainLooper()).postDelayed({
+                binding!!.includeHomeInitial.llSearchView.visibility = View.GONE
+            }, 500)
 
             //linearRecentView.setVisibility(View.VISIBLE);
             regions.clear()
@@ -1288,29 +1337,12 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                                 )
                             ) {
                                 Preferences.save(mContext, Preferences.SELECTED_PLACE, "SEARCHING")
-                                Preferences.save(
-                                    mContext,
-                                    Preferences.KEY_SOURCE_LAT,
-                                    currentLatitude.toString() + ""
-                                )
-                                Preferences.save(
-                                    mContext,
-                                    Preferences.KEY_SOURCE_LONG,
-                                    currentLongitude.toString() + ""
-                                )
+                                // Do NOT overwrite source lat/lng here — user is typing/searching
+                                // Lat/lng will be set when user actually selects a place from results
                             }
                         } else {
                             Preferences.save(mContext, Preferences.SELECTED_PLACE, "SEARCHING")
-                            Preferences.save(
-                                mContext,
-                                Preferences.KEY_SOURCE_LAT,
-                                currentLatitude.toString() + ""
-                            )
-                            Preferences.save(
-                                mContext,
-                                Preferences.KEY_SOURCE_LONG,
-                                currentLongitude.toString() + ""
-                            )
+                            // Do NOT overwrite source lat/lng during search
                         }
 
 
@@ -1584,10 +1616,18 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         coordinatorLayout.clipToPadding = false
 
         if (slidingLayout is androidx.constraintlayout.widget.ConstraintLayout) {
+            // Use MATCH_CONSTRAINT (0dp) with edge constraints instead of MATCH_PARENT
+            // to ensure ConstraintLayout always provides bounded height to the ComposeView.
+            // MATCH_PARENT in ConstraintLayout can yield unbounded constraints, which
+            // crashes LazyColumn with "infinity maximum height" error.
             val lp = androidx.constraintlayout.widget.ConstraintLayout.LayoutParams(
-                androidx.constraintlayout.widget.ConstraintLayout.LayoutParams.MATCH_PARENT,
-                androidx.constraintlayout.widget.ConstraintLayout.LayoutParams.MATCH_PARENT
-            )
+                0, 0
+            ).apply {
+                topToTop = androidx.constraintlayout.widget.ConstraintLayout.LayoutParams.PARENT_ID
+                bottomToBottom = androidx.constraintlayout.widget.ConstraintLayout.LayoutParams.PARENT_ID
+                startToStart = androidx.constraintlayout.widget.ConstraintLayout.LayoutParams.PARENT_ID
+                endToEnd = androidx.constraintlayout.widget.ConstraintLayout.LayoutParams.PARENT_ID
+            }
             slidingLayout.addView(composeHomeInitial, lp)
         }
 
@@ -1617,6 +1657,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                             listType = if (whereToState.slideOffset > 0.5f) "2" else "1",
                             currentEditFocus = currentEditFocus,
                             slideOffset = whereToState.slideOffset,
+                            showCurrentLocation = whereToState.showCurrentLocation,
                             onItemClick = { item, tabName ->
                                 handleWhereToItemClick(item, tabName)
                             },
@@ -1852,8 +1893,18 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                 openScheduleDialog()
             },
             onBackClick = {
-                // Clear search state
-                whereToState = whereToState.copy(isSearching = false, searchResults = emptyList())
+                // Clear destination text, preferences and search state
+                whereToState = whereToState.copy(
+                    destinationText = "",
+                    isSearching = false,
+                    searchResults = emptyList()
+                )
+                binding?.includeHomeInitial?.editTextSearchDestInitial?.setText("")
+                Preferences.save(mContext, Preferences.KEY_DESTINATION_NAME, "")
+                Preferences.save(mContext, Preferences.KEY_DESTINATION_LAT, "0.0")
+                Preferences.save(mContext, Preferences.KEY_DESTINATION_LONG, "0.0")
+                destinationLatitude = 0.0
+                destinationLongitude = 0.0
                 binding?.includeHomeInitial?.llSearchView?.visibility = View.GONE
                 // First hide keyboard, then collapse after a short delay
                 Utils.hideKeyboard(this@HomeActivityNew)
@@ -1870,29 +1921,48 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                 currentEditFocus = true  // Destination focused
             },
             onSourceTextChanged = { text ->
-                whereToState = whereToState.copy(sourceText = text)
+                Log.d("WhereToCompose", "onSourceTextChanged: '$text' len=${text.length}")
+                // Update showCurrentLocation: show only when source is empty
+                whereToState = whereToState.copy(
+                    sourceText = text,
+                    showCurrentLocation = text.isEmpty()
+                )
                 currentEditFocus = false
-                // Trigger autocomplete search via XML TextWatcher
+                // Trigger autocomplete search directly (bypass XML TextWatcher conditions)
                 if (text.length >= 2) {
                     whereToState = whereToState.copy(isSearching = true)
-                    binding?.includeHomeInitial?.editTextSearchInitial?.setText(text)
+                    Preferences.save(mContext, Preferences.SELECTED_PLACE, "SEARCHING")
+                    Preferences.saveInt(mContext, Preferences.SELECTED_PLACE_LENGTH, 0)
+                    // Call search API directly from Compose — don't rely on TextWatcher chain
+                    Log.d("WhereToCompose", "Calling filterSearchAutocompleteApi for source: '$text'")
+                    filterSearchAutocompleteApi(text, "source")
                 } else {
                     whereToState = whereToState.copy(isSearching = false, searchResults = emptyList())
                 }
             },
             onDestinationTextChanged = { text ->
+                Log.d("WhereToCompose", "onDestinationTextChanged: '$text' len=${text.length}")
                 whereToState = whereToState.copy(destinationText = text)
                 currentEditFocus = true
-                // Trigger autocomplete search via XML TextWatcher
+                // Trigger autocomplete search directly (bypass XML TextWatcher conditions)
                 if (text.length >= 2) {
                     whereToState = whereToState.copy(isSearching = true)
-                    binding?.includeHomeInitial?.editTextSearchDestInitial?.setText(text)
+                    Preferences.save(mContext, Preferences.SELECTED_PLACE, "SEARCHING")
+                    Preferences.saveInt(mContext, Preferences.SELECTED_PLACE_LENGTH, 0)
+                    // Call search API directly from Compose
+                    Log.d("WhereToCompose", "Calling filterSearchAutocompleteApi for destination: '$text'")
+                    filterSearchAutocompleteApi(text, "destination")
                 } else {
                     whereToState = whereToState.copy(isSearching = false, searchResults = emptyList())
                 }
             },
             onSourceClearClick = {
-                whereToState = whereToState.copy(sourceText = "", isSearching = false, searchResults = emptyList())
+                whereToState = whereToState.copy(
+                    sourceText = "",
+                    isSearching = false,
+                    searchResults = emptyList(),
+                    showCurrentLocation = true  // Show "Current Location" when source is cleared
+                )
                 binding?.includeHomeInitial?.editTextSearchInitial?.setText("")
                 binding?.includeHomeInitial?.llSearchView?.visibility = View.GONE
                 Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, "")
@@ -1991,6 +2061,9 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                 whereToState = whereToState.copy(requestDestinationFocus = false)
                 Log.e("WhereToCompose", "onDestinationFocusConsumed -> forcefully setting currentEditFocus=true")
                 currentEditFocus = true
+            },
+            onSelectAllDestinationConsumed = {
+                whereToState = whereToState.copy(selectAllDestination = false)
             }
         )
     }
@@ -2009,20 +2082,52 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             Preferences.save(mContext, Preferences.KEY_DESTINATION_LAT, latitude.toString())
             Preferences.save(mContext, Preferences.KEY_DESTINATION_LONG, longitude.toString())
             Preferences.save(mContext, Preferences.KEY_DESTINATION_NAME, addressName)
+            destinationLatitude = latitude ?: 0.0
+            destinationLongitude = longitude ?: 0.0
             whereToState = whereToState.copy(destinationText = addressName)
             binding?.includeHomeInitial?.editTextSearchDestInitial?.setText(addressName)
-            
-            android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
-                openFindADriverScreen("COMPOSE_WHERE_TO")
-            }, 300)
+
+            // Validate: if source is not set, ask user for start address instead of proceeding
+            val srcLat = Preferences.get(mContext, Preferences.KEY_SOURCE_LAT) ?: "0.0"
+            val srcName = whereToState.sourceText
+            if (srcLat == "0.0" || srcLat.isEmpty() || srcName.isEmpty()) {
+                if (srcName == getString(R.string.current_location) && currentLatitude != 0.0) {
+                    // "Current Location" selected and GPS is available — save GPS coords
+                    Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, currentLatitude.toString())
+                    Preferences.save(mContext, Preferences.KEY_SOURCE_LONG, currentLongitude.toString())
+                    sourceLatitude = currentLatitude
+                    sourceLongitude = currentLongitude
+                    android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                        openFindADriverScreen("COMPOSE_WHERE_TO")
+                    }, 300)
+                } else if (srcName.isEmpty()) {
+                    // Source not set — switch focus to source field and ask user
+                    currentEditFocus = false
+                    binding?.includeHomeInitial?.editTextSearchInitial?.setText("")
+                    binding?.includeHomeInitial?.editTextSearchInitial?.requestFocus()
+                    Toast.makeText(mContext, "Please enter start location", Toast.LENGTH_SHORT).show()
+                } else {
+                    // Source has a name but lat/lng = 0 — proceed anyway (API callback may have set it)
+                    android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                        openFindADriverScreen("COMPOSE_WHERE_TO")
+                    }, 300)
+                }
+            } else {
+                // Source has valid lat/lng — proceed directly, do NOT overwrite with GPS
+                android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                    openFindADriverScreen("COMPOSE_WHERE_TO")
+                }, 300)
+            }
         } else {
             // Source focus
             Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, latitude.toString())
             Preferences.save(mContext, Preferences.KEY_SOURCE_LONG, longitude.toString())
             Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, addressName)
-            whereToState = whereToState.copy(sourceText = addressName)
+            sourceLatitude = latitude ?: 0.0
+            sourceLongitude = longitude ?: 0.0
+            whereToState = whereToState.copy(sourceText = addressName, showCurrentLocation = false)
             binding?.includeHomeInitial?.editTextSearchInitial?.setText(addressName)
-            
+
             // Move focus to destination if it's empty, otherwise go to driver screen
             if (whereToState.destinationText.isEmpty()) {
                 currentEditFocus = true
@@ -2134,11 +2239,39 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             currentLongitude = Preferences.get(mContext, Preferences.KEY_LONGITUDE).toDouble()
         }
         if (currentEditFocus) {
+            // Destination focus — set current location as destination
             Preferences.save(mContext, Preferences.KEY_DESTINATION_LAT, currentLatitude.toString())
             Preferences.save(mContext, Preferences.KEY_DESTINATION_LONG, currentLongitude.toString())
-            Preferences.save(mContext, Preferences.KEY_DESTINATION_NAME, "Current Location")
-            whereToState = whereToState.copy(destinationText = "Current Location")
-            openFindADriverScreen("COMPOSE_CURRENT_LOCATION")
+            Preferences.save(mContext, Preferences.KEY_DESTINATION_NAME, getString(R.string.current_location))
+            whereToState = whereToState.copy(destinationText = getString(R.string.current_location))
+            binding?.includeHomeInitial?.editTextSearchDestInitial?.setText(getString(R.string.current_location))
+
+            // Validate source address before proceeding
+            val srcLat = Preferences.get(mContext, Preferences.KEY_SOURCE_LAT) ?: "0.0"
+            val srcName = whereToState.sourceText
+            if (srcLat == "0.0" || srcLat.isEmpty() || srcName.isEmpty()) {
+                // Source not set — ask user to enter start address
+                currentEditFocus = false
+                whereToState = whereToState.copy(requestDestinationFocus = false)
+                binding?.includeHomeInitial?.editTextSearchInitial?.requestFocus()
+                Toast.makeText(mContext, "Please enter start location", Toast.LENGTH_SHORT).show()
+            } else {
+                openFindADriverScreen("COMPOSE_CURRENT_LOCATION")
+            }
+        } else {
+            // Source focus — set current location as source
+            Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, currentLatitude.toString())
+            Preferences.save(mContext, Preferences.KEY_SOURCE_LONG, currentLongitude.toString())
+            Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, getString(R.string.current_location))
+            sourceLatitude = currentLatitude
+            sourceLongitude = currentLongitude
+            whereToState = whereToState.copy(sourceText = getString(R.string.current_location))
+            binding?.includeHomeInitial?.editTextSearchInitial?.setText(getString(R.string.current_location))
+
+            // Move focus to destination
+            currentEditFocus = true
+            whereToState = whereToState.copy(requestDestinationFocus = true)
+            binding?.includeHomeInitial?.editTextSearchDestInitial?.requestFocus()
         }
     }
 
@@ -2186,8 +2319,19 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                 whereToState = whereToState.copy(destinationText = addressName)
                 binding?.includeHomeInitial?.editTextSearchDestInitial?.setText(addressName)
                 Utils.hideKeyboard(this@HomeActivityNew)
-                // Navigate to find driver screen for destination selection
-                openFindADriverScreen("COMPOSE_SELF_SERVER")
+
+                // Validate source before proceeding to next screen
+                val srcLat = Preferences.get(mContext, Preferences.KEY_SOURCE_LAT) ?: "0.0"
+                val srcName = whereToState.sourceText
+                if ((srcLat == "0.0" || srcLat.isEmpty()) && srcName.isEmpty()) {
+                    // Source not set — ask user for start address
+                    currentEditFocus = false
+                    binding?.includeHomeInitial?.editTextSearchInitial?.setText("")
+                    binding?.includeHomeInitial?.editTextSearchInitial?.requestFocus()
+                    Toast.makeText(mContext, "Please enter start location", Toast.LENGTH_SHORT).show()
+                } else {
+                    openFindADriverScreen("COMPOSE_SELF_SERVER")
+                }
             }
         }
     }
@@ -2210,7 +2354,8 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                 sourceType = sourceType
             )
         } ?: emptyList()
-        whereToState = whereToState.copy(searchResults = results)
+        Log.d("WhereToCompose", "updateComposeSearchResults: ${results.size} results, sourceType=$sourceType")
+        whereToState = whereToState.copy(searchResults = results, isSearching = true)
     }
 
     /**
@@ -2230,7 +2375,8 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                 sourceType = sourceType
             )
         } ?: emptyList()
-        whereToState = whereToState.copy(searchResults = results)
+        Log.d("WhereToCompose", "updateComposeSearchResultsFromSelf: ${results.size} results, sourceType=$sourceType")
+        whereToState = whereToState.copy(searchResults = results, isSearching = true)
     }
 
     /**
@@ -2238,7 +2384,30 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
      * Call this whenever tab data changes (after API response, saved/recent address update).
      */
     fun refreshWhereToTabs() {
+        // If homeTabListModel is empty, try restoring from Preferences cache
+        // (same pattern as TabHelper.updateTabAddress())
+        if (homeTabListModel.isNullOrEmpty()) {
+            val cachedJson = Preferences.get(mContext, Preferences.KEY_HOME_TAB_LIST)
+            if (cachedJson.isNotEmpty()) {
+                try {
+                    val gson = com.google.gson.GsonBuilder().create()
+                    val restored = gson.fromJson<MutableList<Datum?>?>(
+                        cachedJson,
+                        object : com.google.common.reflect.TypeToken<MutableList<Datum?>?>() {}.type
+                    )
+                    if (!restored.isNullOrEmpty()) {
+                        homeTabListModel = restored
+                        Log.d("WhereToCompose", "refreshWhereToTabs: restored ${restored.size} tabs from Preferences cache")
+                    }
+                } catch (e: Exception) {
+                    Log.e("WhereToCompose", "refreshWhereToTabs: failed to restore from cache", e)
+                }
+            }
+        }
+
         val tabs = homeTabListModel?.filterNotNull() ?: emptyList()
+        Log.d("WhereToCompose", "refreshWhereToTabs: ${tabs.size} tabs, items=${tabs.map { "${it.typeName}:${it.list?.size}" }}")
+
         val currentLocation = Preferences.get(mContext, Preferences.KEY_SOURCE_NAME).ifEmpty {
             "Current Location"
         }
@@ -2259,6 +2428,9 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         binding?.includeHomeInitial?.llWhereSourceForBottoms?.visibility = View.GONE
         binding?.includeHomeInitial?.imgCollepseSheet?.visibility = View.GONE
         binding?.includeHomeInitial?.textScheduleTimeDate?.visibility = View.GONE
+
+        // Force re-measure/re-layout in case the parent went from GONE→VISIBLE
+        composeHomeInitial?.requestLayout()
     }
 
     /**
@@ -2266,6 +2438,22 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
      */
     fun showComposeWhereToSheet(visible: Boolean) {
         composeHomeInitial?.visibility = if (visible) View.VISIBLE else View.GONE
+    }
+
+    /**
+     * Force the ComposeView to re-measure and re-render.
+     * Needed after parent view goes GONE→VISIBLE (e.g. back from vehicle listing).
+     */
+    fun forceComposeReLayout() {
+        composeHomeInitial?.let { view ->
+            view.visibility = View.VISIBLE
+            view.requestLayout()
+            view.invalidate()
+        }
+        // Also ensure the XML wrapper is GONE so it doesn't cover Compose
+        binding?.includeHomeInitial?.ggg?.visibility = View.GONE
+        // Bump version to force Compose recomposition
+        whereToVersion++
     }
 
     /**
@@ -2611,17 +2799,22 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         if (homeTabListModel != null && homeTabListModel!!.size > 0) {
             for (i in homeTabListModel!!.indices) {
                 val mHomeTabInside = homeTabListModel!![i]!!.list?.toMutableList() ?: mutableListOf()
+
+                // Add "Current Location" and "Set On Map" at the END of each tab list
+                // Order: saved/recent/hospital items first, then current location, then set on map
                 val mTabList = com.inride.client.domain.models.hometab.List()
                 mTabList.addressName = getString(R.string.current_location)
                 mTabList.addressDes = "Set your current location"
-                mHomeTabInside.add(0, mTabList)
+                mHomeTabInside.add(mTabList)
 
                 val mTabList1 = com.inride.client.domain.models.hometab.List()
                 mTabList1.addressName = "Set On Map"
                 mTabList1.addressDes = "Set location on map"
-                mHomeTabInside.add(1, mTabList1)
-                
+                mHomeTabInside.add(mTabList1)
+
                 homeTabListModel!![i]!!.list = mHomeTabInside
+                Log.d("WhereToCompose", "processHomeTabListResponse: tab[$i] items=${mHomeTabInside.size}, " +
+                    "names=${mHomeTabInside.map { it.addressName }}")
             }
         }
 
@@ -3193,24 +3386,81 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
     override fun onMapReady(p0: GoogleMap) {
         Log.d("HomeTime", "⏱ onMapReady called")
         mapHelper.onMapReady(p0)
-        fadeOutMapPlaceholder()
+
+        // Wait for map tiles to fully render before fading out placeholder
+        p0.setOnMapLoadedCallback {
+            Log.d("HomeTime", "⏱ onMapLoaded — tiles rendered")
+            fadeOutMapPlaceholder()
+        }
+
+        // Safety fallback: if tiles take too long, fade out after 4 seconds
+        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+            if (mapPlaceholder?.visibility == android.view.View.VISIBLE) {
+                Log.d("HomeTime", "⏱ fallback fade-out triggered")
+                fadeOutMapPlaceholder()
+            }
+        }, 4000)
     }
 
     /**
-     * Fades out the static map placeholder image after Google Maps is ready.
-     * The placeholder provides instant visual feedback while the map tiles load.
+     * Starts a slow zoom-out on the map placeholder while map loads.
+     */
+    private fun startMapPlaceholderZoomOut() {
+        mapPlaceholder?.let { placeholder ->
+            // Start zoomed in, then slowly zoom out until map loads
+            placeholder.scaleX = 1.5f
+            placeholder.scaleY = 1.5f
+
+            placeholder.animate()
+                .scaleX(1.0f)
+                .scaleY(1.0f)
+                .setDuration(4000)
+                .setInterpolator(android.view.animation.LinearInterpolator())
+                .start()
+        }
+    }
+
+    /**
+     * Fades out the map placeholder after tiles are rendered.
      */
     private fun fadeOutMapPlaceholder() {
         mapPlaceholder?.let { placeholder ->
+            if (placeholder.alpha == 0f) return@let
             placeholder.animate()
                 .alpha(0f)
-                .setDuration(600)
-                .setStartDelay(300)
+                .setDuration(500)
                 .withEndAction {
                     placeholder.visibility = android.view.View.GONE
                 }
                 .start()
         }
+    }
+
+    /**
+     * Animates the "Where To" bottom sheet sliding up from below the screen.
+     * Starts off-screen, then slides up after a short delay for a polished entrance.
+     */
+    private fun animateWhereToBottomSheet() {
+        val whereToLayout = binding?.includeHomeInitial?.whereToLayout ?: return
+        // Hide immediately before first layout draw — INVISIBLE keeps layout space
+        whereToLayout.visibility = android.view.View.INVISIBLE
+        // After layout is measured, push off-screen then animate up
+        whereToLayout.viewTreeObserver.addOnGlobalLayoutListener(object : android.view.ViewTreeObserver.OnGlobalLayoutListener {
+            override fun onGlobalLayout() {
+                whereToLayout.viewTreeObserver.removeOnGlobalLayoutListener(this)
+                // Push fully below the screen
+                whereToLayout.translationY = whereToLayout.height.toFloat()
+                // Now make visible (won't flash — it's off-screen due to translationY)
+                whereToLayout.visibility = android.view.View.VISIBLE
+                // Slide up smoothly
+                whereToLayout.animate()
+                    .translationY(0f)
+                    .setDuration(600)
+                    .setStartDelay(300)
+                    .setInterpolator(android.view.animation.DecelerateInterpolator(1.5f))
+                    .start()
+            }
+        })
     }
 
     fun setupDestSearchBarCompose() {

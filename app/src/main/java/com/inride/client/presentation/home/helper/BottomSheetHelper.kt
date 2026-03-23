@@ -308,8 +308,7 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
                     if (activity.isScheduleON) {
                         activity.binding!!.includeHomeInitial.textScheduleTimeDate.text = activity.scheduleDateTime
                     } else {
-                        activity.binding!!.includeHomeInitial.textScheduleTimeDate.text =
-                            activity.getString(R.string.assigning_state_edit_text_hint)
+                        activity.binding!!.includeHomeInitial.textScheduleTimeDate.text = activity.getString(R.string.assigning_state_edit_text_hint)
                     }
                     activity.binding!!.includeHomeInitial.rrWhereTOBackground!!.background =
                         activity.getDrawable(R.drawable.rounded_dialog)
@@ -328,8 +327,34 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
                         activity.binding!!.includeHomeInitial.textScheduleTimeDate.visibility = View.GONE
                         activity.binding!!.includeHomeInitial.rrWhereTOBackground!!.background =
                             activity.getDrawable(R.drawable.plan_rounded_dialog)
-                        // Signal Compose to auto-focus destination field
-                        activity.whereToState = activity.whereToState.copy(requestDestinationFocus = true)
+
+                        if (activity.isBackFromVehicleListing) {
+                            // Back from vehicle listing — keep selected destination, focus with select-all
+                            activity.isBackFromVehicleListing = false
+                            val destName = Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_NAME) ?: ""
+                            activity.binding!!.includeHomeInitial.editTextSearchDestInitial.setText(destName)
+                            activity.whereToState = activity.whereToState.copy(
+                                destinationText = destName,
+                                isSearching = false,
+                                searchResults = emptyList(),
+                                requestDestinationFocus = true,
+                                selectAllDestination = true
+                            )
+                        } else {
+                            // Normal expand — clear destination for fresh entry
+                            activity.binding!!.includeHomeInitial.editTextSearchDestInitial.setText("")
+                            Preferences.save(activity.mContext, Preferences.KEY_DESTINATION_NAME, "")
+                            Preferences.save(activity.mContext, Preferences.KEY_DESTINATION_LAT, "0.0")
+                            Preferences.save(activity.mContext, Preferences.KEY_DESTINATION_LONG, "0.0")
+                            activity.destinationLatitude = 0.0
+                            activity.destinationLongitude = 0.0
+                            activity.whereToState = activity.whereToState.copy(
+                                destinationText = "",
+                                isSearching = false,
+                                searchResults = emptyList(),
+                                requestDestinationFocus = true
+                            )
+                        }
                     } else {
                         // XML-only path: original behavior
                         activity.binding!!.includeHomeInitial.llWhereTo.alpha = 0f
@@ -556,42 +581,74 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
             activity.noRegionDriverHelper.dismiss()
             activity.currentEditFocus = focusDestination
             activity.isBottomSheetSlide = true
-            HomeActivityNew.behaviorInitial!!.setState(BottomSheetBehavior.STATE_EXPANDED)
-            
-            // Retain destination text if it exists
-            val currentDestText = activity.binding!!.includeHomeInitial.editTextSearchDestInitial.text?.toString().orEmpty()
-            val savedDestName = Preferences.get(activity, Preferences.KEY_DESTINATION_NAME) ?: ""
-            val destTextToSet = if (currentDestText.isNotEmpty()) currentDestText else savedDestName
-            activity.binding!!.includeHomeInitial.editTextSearchDestInitial.setText(destTextToSet)
 
-            // Always ensure source address is populated when opening the sheet
-            val sourceField = activity.binding!!.includeHomeInitial.editTextSearchInitial
-            val currentSourceText = sourceField.text?.toString().orEmpty()
+            // Capture flag BEFORE setState — setState triggers STATE_EXPANDED callback
+            // synchronously, which resets isBackFromVehicleListing to false
+            val wasBackFromVehicleListing = activity.isBackFromVehicleListing
+
+            // Read Preferences BEFORE setState to avoid callback clearing them
+            val savedDestName = Preferences.get(activity, Preferences.KEY_DESTINATION_NAME) ?: ""
+            val savedSourceName = Preferences.get(activity, Preferences.KEY_SOURCE_NAME) ?: ""
+            val savedSourceLat = Preferences.get(activity, Preferences.KEY_SOURCE_LAT) ?: ""
+            val savedSourceLng = Preferences.get(activity, Preferences.KEY_SOURCE_LONG) ?: ""
+
+            HomeActivityNew.behaviorInitial!!.setState(BottomSheetBehavior.STATE_EXPANDED)
+
+            // Determine source text: prefer saved name, fallback to "Current Location"
             val sourceTextToSet: String
-            if (currentSourceText.isEmpty()) {
-                val savedSource = Preferences.get(activity, Preferences.KEY_SOURCE_NAME)
-                if (!savedSource.isNullOrEmpty()) {
-                    sourceTextToSet = savedSource
-                } else {
-                    sourceTextToSet = activity.getString(R.string.current_location)
-                }
-                sourceField.setText(sourceTextToSet)
+            val sourceHadUserSelection: Boolean
+            if (savedSourceName.isNotEmpty()) {
+                sourceTextToSet = savedSourceName
+                sourceHadUserSelection = true
             } else {
-                sourceTextToSet = currentSourceText
+                sourceTextToSet = activity.getString(R.string.current_location)
+                sourceHadUserSelection = false
             }
 
-            // Sync Compose state with source and destination text so swap button works correctly
+            // If coming back from vehicle listing, preserve the selected destination.
+            // Otherwise, clear destination for a fresh selection.
+            val destTextToSet: String
+            if (wasBackFromVehicleListing) {
+                // Preserve destination from Preferences — user already selected one
+                destTextToSet = savedDestName
+                val savedDestLat = Preferences.get(activity, Preferences.KEY_DESTINATION_LAT) ?: "0.0"
+                val savedDestLng = Preferences.get(activity, Preferences.KEY_DESTINATION_LONG) ?: "0.0"
+                activity.destinationLatitude = savedDestLat.toDoubleOrNull() ?: 0.0
+                activity.destinationLongitude = savedDestLng.toDoubleOrNull() ?: 0.0
+            } else {
+                // Normal expand — clear destination for fresh entry
+                destTextToSet = ""
+                Preferences.save(activity, Preferences.KEY_DESTINATION_NAME, "")
+                Preferences.save(activity, Preferences.KEY_DESTINATION_LAT, "0.0")
+                Preferences.save(activity, Preferences.KEY_DESTINATION_LONG, "0.0")
+                activity.destinationLatitude = 0.0
+                activity.destinationLongitude = 0.0
+            }
+
+            // Set XML EditText values
+            activity.binding!!.includeHomeInitial.editTextSearchInitial.setText(sourceTextToSet)
+            activity.binding!!.includeHomeInitial.editTextSearchDestInitial.setText(destTextToSet)
+
+            // Sync Compose state
             activity.whereToState = activity.whereToState.copy(
                 sourceText = sourceTextToSet,
                 destinationText = destTextToSet,
                 isSearching = false,
-                searchResults = emptyList()
+                searchResults = emptyList(),
+                showCurrentLocation = !sourceHadUserSelection
             )
 
-            // Save current source lat/lng to preferences if using current location
-            if (sourceTextToSet == activity.getString(R.string.current_location) || currentSourceText.isEmpty()) {
+            // Set source lat/lng from Preferences or GPS
+            if (savedSourceLat.isNotEmpty() && savedSourceLat != "0.0") {
+                // User had previously selected a source — preserve those coordinates
+                activity.sourceLatitude = savedSourceLat.toDoubleOrNull() ?: activity.currentLatitude
+                activity.sourceLongitude = savedSourceLng.toDoubleOrNull() ?: activity.currentLongitude
+            } else {
+                // No previous source set — use current GPS location
                 Preferences.save(activity, Preferences.KEY_SOURCE_LAT, activity.currentLatitude.toString())
                 Preferences.save(activity, Preferences.KEY_SOURCE_LONG, activity.currentLongitude.toString())
+                activity.sourceLatitude = activity.currentLatitude
+                activity.sourceLongitude = activity.currentLongitude
             }
 
             // When Compose is active, hide XML content views so they don't overlap

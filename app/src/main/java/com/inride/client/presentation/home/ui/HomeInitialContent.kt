@@ -81,7 +81,11 @@ data class WhereToUiState(
     val isLoading: Boolean = true,
     val searchResults: List<SearchResultItem> = emptyList(),
     /** Set to true to request keyboard focus on the destination field (auto-reset after focus). */
-    val requestDestinationFocus: Boolean = false
+    val requestDestinationFocus: Boolean = false,
+    /** Show "Current Location" item in list — only when source field is cleared. */
+    val showCurrentLocation: Boolean = false,
+    /** Set to true to select all text in destination field (e.g. when returning from edit). */
+    val selectAllDestination: Boolean = false
 )
 
 /**
@@ -115,7 +119,9 @@ data class HomeInitialCallbacks(
     val onCurrentLocationClick: () -> Unit = {},
     val onSearchResultClick: (SearchResultItem) -> Unit = {},
     /** Called after destination focus request has been consumed to reset the flag. */
-    val onDestinationFocusConsumed: () -> Unit = {}
+    val onDestinationFocusConsumed: () -> Unit = {},
+    /** Called after selectAll on destination has been consumed to reset the flag. */
+    val onSelectAllDestinationConsumed: () -> Unit = {}
 )
 
 // ─── Main WhereToCard with slide-based animations ────────────
@@ -243,8 +249,10 @@ fun WhereToCard(
                 }
             }
 
-            // Shared Content area (Tabs + List)
-            Box(modifier = Modifier.fillMaxSize().background(Color.White)) {
+            // Shared Content area (Tabs + List) — use weight(1f) instead of fillMaxSize
+            // so the Column gives this Box bounded remaining height. fillMaxSize in a
+            // Column can propagate unbounded constraints to LazyColumn, causing a crash.
+            Box(modifier = Modifier.fillMaxWidth().weight(1f).background(Color.White)) {
                 if (state.isSearching && state.searchResults.isNotEmpty()) {
                     SearchResultSection(
                         searchResults = state.searchResults,
@@ -253,10 +261,7 @@ fun WhereToCard(
                         modifier = Modifier.alpha(expandedProgress)
                     )
                 } else {
-                    if (state.isLoading && state.tabs.isEmpty()) {
-                        // Show shimmer while waiting for tab data from API
-                        ShimmerPlaceholder(modifier = Modifier.fillMaxWidth())
-                    } else if (state.tabs.isNotEmpty()) {
+                    if (state.tabs.isNotEmpty()) {
                         HomeTabSection(
                             tabs = state.tabs,
                             selectedTabIndex = state.selectedTabIndex,
@@ -264,6 +269,9 @@ fun WhereToCard(
                             tabContent = tabContent,
                             isLoading = state.isLoading
                         )
+                    } else {
+                        // Tabs not loaded yet or empty — show shimmer as loading indicator
+                        ShimmerPlaceholder(modifier = Modifier.fillMaxWidth())
                     }
                 }
             }
@@ -371,9 +379,7 @@ private fun ExpandedSearchPanel(
 
             // Title: show schedule date/time if active, otherwise "Set Destination"
             PoppinsText(
-                text = if (state.scheduleText.isNotEmpty()) {
-                    state.scheduleText
-                } else {
+                text = state.scheduleText.ifEmpty {
                     stringResource(R.string.assigning_state_edit_text_hint)
                 },
                 fontSize = 20.sp,
@@ -398,7 +404,9 @@ private fun ExpandedSearchPanel(
             onSourceClearClick = callbacks.onSourceClearClick,
             onDestinationClearClick = callbacks.onDestinationClearClick,
             onSwapClick = callbacks.onSwapClick,
-            destinationFocusRequester = destinationFocusRequester
+            destinationFocusRequester = destinationFocusRequester,
+            selectAllDestination = state.selectAllDestination,
+            onSelectAllConsumed = callbacks.onSelectAllDestinationConsumed
         )
     }
 }
@@ -418,6 +426,8 @@ private fun SearchInputCard(
     onDestinationClearClick: () -> Unit,
     onSwapClick: () -> Unit,
     destinationFocusRequester: FocusRequester = remember { FocusRequester() },
+    selectAllDestination: Boolean = false,
+    onSelectAllConsumed: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     Box(
@@ -463,7 +473,9 @@ private fun SearchInputCard(
                 onTextChanged = onDestinationTextChanged,
                 onFocused = onDestinationFocused,
                 onClearClick = onDestinationClearClick,
-                focusRequester = destinationFocusRequester
+                focusRequester = destinationFocusRequester,
+                selectAll = selectAllDestination,
+                onSelectAllConsumed = onSelectAllConsumed
             )
         }
 
@@ -502,10 +514,17 @@ private fun SearchInputRow(
     onFocused: () -> Unit,
     onClearClick: () -> Unit,
     focusRequester: FocusRequester? = null,
+    selectAll: Boolean = false,
+    onSelectAllConsumed: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val localFocusRequester = focusRequester ?: remember { FocusRequester() }
     val interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    var isFocused by remember { mutableStateOf(false) }
+    // Flag to prevent onFocusChanged from overwriting selectAll selection
+    var isSelectAllActive by remember { mutableStateOf(false) }
+    // Cross button only shows after user has actually typed something (not on programmatic text set)
+    var userHasTyped by remember { mutableStateOf(false) }
 
     // Use TextFieldValue to manage cursor position — always place cursor at end
     // when text changes externally (swap, set-on-map, initial load)
@@ -516,7 +535,27 @@ private fun SearchInputRow(
     // Keep textFieldValue in sync when text changes from outside (recomposition)
     LaunchedEffect(text) {
         if (textFieldValue.text != text) {
-            textFieldValue = TextFieldValue(text = text, selection = TextRange(text.length))
+            userHasTyped = false  // Text changed externally — reset typing flag
+            // If selectAll is active, maintain the full selection
+            if (isSelectAllActive && text.isNotEmpty()) {
+                textFieldValue = TextFieldValue(text = text, selection = TextRange(0, text.length))
+            } else {
+                textFieldValue = TextFieldValue(text = text, selection = TextRange(text.length))
+            }
+        }
+    }
+
+    // Select all text when selectAll flag is set (e.g. returning from edit)
+    LaunchedEffect(selectAll) {
+        if (selectAll && text.isNotEmpty()) {
+            isSelectAllActive = true
+            userHasTyped = false  // Programmatic select — hide cross button
+            textFieldValue = TextFieldValue(
+                text = text,
+                selection = TextRange(0, text.length)
+            )
+            try { localFocusRequester.requestFocus() } catch (e: Exception) {}
+            onSelectAllConsumed()
         }
     }
 
@@ -553,6 +592,8 @@ private fun SearchInputRow(
             BasicTextField(
                 value = textFieldValue,
                 onValueChange = { newValue ->
+                    isSelectAllActive = false  // User started typing, clear selectAll flag
+                    userHasTyped = true         // User is actively typing — show cross button
                     textFieldValue = newValue
                     onTextChanged(newValue.text)
                 },
@@ -567,11 +608,21 @@ private fun SearchInputRow(
                     .fillMaxWidth()
                     .focusRequester(localFocusRequester)
                     .onFocusChanged { focusState ->
+                        isFocused = focusState.isFocused
                         if (focusState.isFocused) {
-                            // Move cursor to end when field gains focus
-                            textFieldValue = textFieldValue.copy(
-                                selection = TextRange(textFieldValue.text.length)
-                            )
+                            if (isSelectAllActive) {
+                                // Keep full selection when selectAll was requested
+                                // (e.g. returning from edit — text should stay highlighted)
+                                textFieldValue = textFieldValue.copy(
+                                    selection = TextRange(0, textFieldValue.text.length)
+                                )
+                                isSelectAllActive = false
+                            } else {
+                                // Normal focus — move cursor to end
+                                textFieldValue = textFieldValue.copy(
+                                    selection = TextRange(textFieldValue.text.length)
+                                )
+                            }
                             onFocused()
                         }
                     },
@@ -596,17 +647,20 @@ private fun SearchInputRow(
             )
         }
 
-        // Clear button (blue circled X — only when text present)
-        if (text.isNotEmpty()) {
+        // Clear button (blue circled X — visible when field has text and is focused)
+        if (text.isNotEmpty() && isFocused) {
             Box(
                 modifier = Modifier
                     .size(22.dp)
                     .clip(CircleShape)
                     .background(InRideColors.DarkBlue)
-                    .clickable { 
-                        onClearClick() 
+                    .clickable {
+                        // Clear entire text at once and reset preferences
+                        textFieldValue = TextFieldValue(text = "", selection = TextRange(0))
+                        onTextChanged("")
+                        onClearClick()
+                        userHasTyped = false
                         try { localFocusRequester.requestFocus() } catch (e: Exception) {}
-                        onFocused()
                     },
                 contentAlignment = Alignment.Center
             ) {
@@ -800,20 +854,14 @@ fun HomeTabListContent(
     listType: String,
     currentEditFocus: Boolean,
     slideOffset: Float = 0f,
+    showCurrentLocation: Boolean = false,
     onItemClick: (com.inride.client.domain.models.hometab.List, String) -> Unit,
     onFavoriteClick: (com.inride.client.domain.models.hometab.List) -> Unit,
     onSetOnMapClick: () -> Unit,
     onCurrentLocationClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    // Separate special items (Set on Map, Current Location) from regular items
-    // so they always appear at the TOP of the list, visible even when sheet is collapsed
-    val setOnMapItem = items.firstOrNull {
-        it?.addressName == "Set On Map" || it?.addressName == "Set on Map"
-    }
-    val currentLocationItem = items.firstOrNull {
-        it?.addressName == "Current Location"
-    }
+    // Filter out special items from regular list (they are rendered separately below)
     val regularItems = items.filter { item ->
         item != null &&
         item.addressName != "Set On Map" &&
@@ -827,33 +875,9 @@ fun HomeTabListContent(
         modifier = modifier.fillMaxWidth(),
         userScrollEnabled = slideOffset > 0.5f
     ) {
-        // ── Fixed items at the top: only visible when sheet is fully expanded ──
-        // (i.e., "Set Destination" panel with source/destination inputs is showing)
-        val isFullyExpanded = slideOffset >= 0.95f
+        val isFullyExpanded = slideOffset >= 1.0f
 
-        // "Set on Map" — only visible when fully expanded
-        if (setOnMapItem != null && isFullyExpanded) {
-            item {
-                HomeTabListItem(
-                    item = setOnMapItem,
-                    tabName = tabName,
-                    typeId = typeId,
-                    isCurrentLocation = false,
-                    isSetOnMap = true,
-                    onClick = { onSetOnMapClick() },
-                    onFavoriteClick = {}
-                )
-                Divider(
-                    color = Color(0xFFF0F0F0),
-                    thickness = 1.dp,
-                    modifier = Modifier.padding(horizontal = 16.dp)
-                )
-            }
-        }
-
-        // "Current Location" — hidden (user requested removal from Where To list)
-
-        // ── Regular items below ──
+        // ── Regular items first (saved, recent, hospital) ──
         itemsIndexed(regularItems) { index, item ->
             if (item != null) {
                 // Skip items with latitude 0.0 (invalid/placeholder addresses)
@@ -869,6 +893,82 @@ fun HomeTabListContent(
                     onFavoriteClick = { onFavoriteClick(item) }
                 )
 
+                Divider(
+                    color = Color(0xFFF0F0F0),
+                    thickness = 1.dp,
+                    modifier = Modifier.padding(horizontal = 16.dp)
+                )
+            }
+        }
+
+        // ── "Current Location" — always shown when sheet is fully expanded (hardcoded, not data-dependent) ──
+        if (isFullyExpanded) {
+            item(key = "current_location") {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { onCurrentLocationClick() }
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Image(
+                        painter = painterResource(R.drawable.ic_current_location),
+                        contentDescription = null,
+                        modifier = Modifier.size(32.dp)
+                    )
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Column {
+                        PoppinsText(
+                            text = "Current Location",
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = InRideColors.Black
+                        )
+                        PoppinsText(
+                            text = "Set your current location",
+                            fontSize = 12.sp,
+                            color = Color(0xFF888888)
+                        )
+                    }
+                }
+                Divider(
+                    color = Color(0xFFF0F0F0),
+                    thickness = 1.dp,
+                    modifier = Modifier.padding(horizontal = 16.dp)
+                )
+            }
+        }
+
+        // ── "Set on Map" — always shown when sheet is fully expanded (hardcoded, not data-dependent) ──
+        if (isFullyExpanded) {
+            item(key = "set_on_map") {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { onSetOnMapClick() }
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Image(
+                        painter = painterResource(R.drawable.ic_set_on_map),
+                        contentDescription = null,
+                        modifier = Modifier.size(32.dp)
+                    )
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Column {
+                        PoppinsText(
+                            text = "Set on Map",
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = InRideColors.Black
+                        )
+                        PoppinsText(
+                            text = "Set location on map",
+                            fontSize = 12.sp,
+                            color = Color(0xFF888888)
+                        )
+                    }
+                }
                 Divider(
                     color = Color(0xFFF0F0F0),
                     thickness = 1.dp,

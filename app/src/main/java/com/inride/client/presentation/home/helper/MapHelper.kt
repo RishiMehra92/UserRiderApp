@@ -228,6 +228,8 @@ class MapHelper(val activity: HomeActivityNew) {
         activity.menuImgView!!.visibility = View.GONE
         activity.binding!!.txtMainHeading!!.visibility = View.GONE
         activity.placePickerState.isVisible = true
+        activity.placePickerState.isLoading = true  // Ensure shimmer shows while geocode loads
+        activity.placePickerState.isNoRegion = false
         activity.binding!!.composePlacePicker.visibility = View.VISIBLE
 
         if (Preferences.get(activity.mContext, Preferences.KEY_LATITUDE) != "") {
@@ -255,6 +257,17 @@ class MapHelper(val activity: HomeActivityNew) {
             activity.placePickerState.isSource = false
             activity.placePickerState.buttonText = activity.getString(R.string.confirm_destination)
         }
+
+        // Safety: trigger geocode directly after camera animation completes
+        // In case onCameraIdleListener doesn't fire (e.g. camera already at target)
+        @Suppress("DEPRECATION")
+        Handler().postDelayed({
+            if (activity.placePickerState.isVisible && activity.placePickerState.isLoading) {
+                activity.selectedLatSetOnMap = activity.mMap!!.cameraPosition.target.latitude
+                activity.selectedLongSetOnMap = activity.mMap!!.cameraPosition.target.longitude
+                activity.filterReverseGeoCodeData(false, true)
+            }
+        }, 1200)
     }
 
     fun setOnMapSourceClick() {
@@ -721,16 +734,14 @@ class MapHelper(val activity: HomeActivityNew) {
         activity.mMap!!.isMyLocationEnabled = true
 
         activity.mMap!!.setOnCameraMoveListener {
+            // Place picker: show shadow and loading during camera move
             if (activity.placePickerState.isVisible) {
                 activity.placePickerState.isShadowVisible = true
             }
-            // Compose place picker: show loading state during camera move
             if (activity.isComposePlacePickerVisible()) {
                 activity.placePickerState.isLoading = true
             }
-        }
-
-        activity.mMap!!.setOnCameraMoveListener {
+            // Zoom tracking for scroll gesture management
             activity.mMap!!.cameraPosition.zoom.toInt()
             if (activity.previousZoomLevel != activity.mMap!!.cameraPosition.zoom.toInt()) {
                 activity.mMap!!.uiSettings.isScrollGesturesEnabled = false

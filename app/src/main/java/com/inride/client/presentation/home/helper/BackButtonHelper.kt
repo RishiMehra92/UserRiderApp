@@ -62,9 +62,59 @@ class BackButtonHelper(private val activity: HomeActivityNew) {
                 activity.currentLatitude,
                 activity.currentLongitude
             )
+
+            // Keep the selected destination — don't clear it.
+            // When user later expands the sheet, STATE_EXPANDED will see the flag
+            // and preserve destination instead of clearing it.
+            activity.isBackFromVehicleListing = true
+
+            // Restore destination lat/lng from Preferences so handleWhereToItemClick()
+            // knows destination is already set when user edits source field
+            val savedDestLat = Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_LAT) ?: "0.0"
+            val savedDestLng = Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_LONG) ?: "0.0"
+            activity.destinationLatitude = savedDestLat.toDoubleOrNull() ?: 0.0
+            activity.destinationLongitude = savedDestLng.toDoubleOrNull() ?: 0.0
+
+            // Restore source from Preferences (or GPS fallback)
+            val savedSourceLat = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_LAT) ?: ""
+            val savedSourceLng = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_LONG) ?: ""
+            if (savedSourceLat.isEmpty() || savedSourceLat == "0.0") {
+                Preferences.save(activity.mContext, Preferences.KEY_SOURCE_LAT, activity.currentLatitude.toString())
+                Preferences.save(activity.mContext, Preferences.KEY_SOURCE_LONG, activity.currentLongitude.toString())
+                activity.sourceLatitude = activity.currentLatitude
+                activity.sourceLongitude = activity.currentLongitude
+            } else {
+                activity.sourceLatitude = savedSourceLat.toDoubleOrNull() ?: activity.currentLatitude
+                activity.sourceLongitude = savedSourceLng.toDoubleOrNull() ?: activity.currentLongitude
+            }
+
+            // Sync Compose state — keep destination from Preferences
+            val savedSourceName = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME) ?: ""
+            val savedDestName = Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_NAME) ?: ""
+            val sourceText = if (savedSourceName.isNotEmpty()) savedSourceName
+                else activity.mContext.getString(com.inride.client.R.string.current_location)
+            activity.whereToState = activity.whereToState.copy(
+                sourceText = sourceText,
+                destinationText = savedDestName,
+                isSearching = false,
+                searchResults = emptyList(),
+                showCurrentLocation = savedSourceName.isEmpty()
+            )
+
+            // Restore tab data and sync Compose UI
+            TabHelper(activity).updateTabAddress()
+            activity.refreshWhereToTabs()
+
+            // Collapse the sheet to show initial "Where To?" bar
             HomeActivityNew.behaviorInitial!!.setState(BottomSheetBehavior.STATE_COLLAPSED)
-            Preferences.save(activity.mContext, Preferences.KEY_SOURCE_LAT, activity.currentLatitude.toString() + "")
-            Preferences.save(activity.mContext, Preferences.KEY_SOURCE_LONG, activity.currentLongitude.toString() + "")
+
+            // Post a delayed re-render — needed because whereToLayout just went from
+            // GONE→VISIBLE and ComposeView may need an extra layout pass to render properly
+            android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                activity.refreshWhereToTabs()
+                activity.forceComposeReLayout()
+            }, 150)
+
             activity.filterReverseGeoCodeData(false, false)
             return false
         } else {

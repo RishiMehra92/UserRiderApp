@@ -2101,6 +2101,8 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                     selfServerSearchList.add(selfServerSearchModel)
                                 }
                             }
+                            // Update Compose inline search results FIRST (before XML which may fail)
+                            activity.updateComposeSearchResultsFromSelf(selfServerSearchList, sourceType ?: "")
                             val selfSearchAutocompleteAdapter = SelfSearchAutocompleteAdapter(
                                 activity.mContext,
                                 sourceType
@@ -2110,8 +2112,6 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                 selfSearchAutocompleteAdapter,
                                 selfServerSearchList
                             )
-                            // Update Compose inline search results
-                            activity.updateComposeSearchResultsFromSelf(selfServerSearchList, sourceType ?: "")
                         } catch (e: Exception) {
                             e.printStackTrace()
                             callSearchAfterFail(position, modify, urlToCall, sourceType)
@@ -2165,6 +2165,8 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                     selfServerSearchList.add(selfServerSearchModel)
                                 }
                             }
+                            // Update Compose inline search results FIRST (before XML which may fail)
+                            activity.updateComposeSearchResultsFromSelf(selfServerSearchList, sourceType ?: "")
                             val selfSearchAutocompleteAdapter = SelfSearchAutocompleteAdapter(
                                 activity.mContext,
                                 sourceType
@@ -2174,8 +2176,6 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                 selfSearchAutocompleteAdapter,
                                 selfServerSearchList
                             )
-                            // Update Compose inline search results
-                            activity.updateComposeSearchResultsFromSelf(selfServerSearchList, sourceType ?: "")
                         } catch (e: Exception) {
                             e.printStackTrace()
                             callSearchAfterFail(position, modify, urlToCall, sourceType)
@@ -2248,10 +2248,32 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                 if (sourceType == "source") {
                                     Preferences.save(activity.mContext, Preferences.KEY_SOURCE_LAT, lat.toString())
                                     Preferences.save(activity.mContext, Preferences.KEY_SOURCE_LONG, lng.toString())
+                                    activity.sourceLatitude = lat
+                                    activity.sourceLongitude = lng
+                                    // After source is set, move focus to destination
+                                    if (activity.whereToState.destinationText.isEmpty()) {
+                                        activity.currentEditFocus = true
+                                        activity.whereToState = activity.whereToState.copy(requestDestinationFocus = true)
+                                        activity.binding?.includeHomeInitial?.editTextSearchDestInitial?.requestFocus()
+                                    }
                                 } else {
                                     Preferences.save(activity.mContext, Preferences.KEY_DESTINATION_LAT, lat.toString())
                                     Preferences.save(activity.mContext, Preferences.KEY_DESTINATION_LONG, lng.toString())
-                                    activity.openFindADriverScreen("COMPOSE_SEARCH_RESULT")
+                                    activity.destinationLatitude = lat
+                                    activity.destinationLongitude = lng
+
+                                    // Validate source before proceeding
+                                    val srcLat = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_LAT) ?: "0.0"
+                                    val srcName = activity.whereToState.sourceText
+                                    if ((srcLat == "0.0" || srcLat.isEmpty()) && srcName.isEmpty()) {
+                                        // Source not set — ask user for start address
+                                        activity.currentEditFocus = false
+                                        activity.binding?.includeHomeInitial?.editTextSearchInitial?.setText("")
+                                        activity.binding?.includeHomeInitial?.editTextSearchInitial?.requestFocus()
+                                        android.widget.Toast.makeText(activity.mContext, "Please enter start location", android.widget.Toast.LENGTH_SHORT).show()
+                                    } else {
+                                        activity.openFindADriverScreen("COMPOSE_SEARCH_RESULT")
+                                    }
                                 }
                             }
                         } catch (e: Exception) {
@@ -2294,6 +2316,8 @@ class ApiHelper(private val activity: HomeActivityNew) {
                             )
 
                             val predictions = (placesAutocompleteResponse.predictions ?: arrayListOf()) as ArrayList<com.inride.client.data.remote.response.autocompleteResponse.Prediction?>
+                            // Update Compose inline search results FIRST (before XML which may fail)
+                            activity.updateComposeSearchResults(predictions, sourceType ?: "")
                             val googleMapAutocompleteAdapter = GoogleMapAutocompleteAdapter(
                                 activity.mContext,
                                 sourceType
@@ -2303,8 +2327,6 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                 activity.binding!!.includeHomeInitial.recyclerAutoCompleteSearch!!,
                                 googleMapAutocompleteAdapter
                             )
-                            // Update Compose inline search results
-                            activity.updateComposeSearchResults(predictions, sourceType ?: "")
                         } catch (e: Exception) {
                             callSearchAfterFail(linePosition, modify, urlToCall, sourceType)
                             e.printStackTrace()
@@ -2746,19 +2768,26 @@ class ApiHelper(private val activity: HomeActivityNew) {
         recyclerView: androidx.recyclerview.widget.RecyclerView,
         adapter: GoogleMapAutocompleteAdapter
     ) {
-        val parent = recyclerView.parent as ViewGroup
-        val index = parent.indexOfChild(recyclerView)
-        val layoutParams = recyclerView.layoutParams
+        try {
+            // Skip if Compose handles search UI — avoid removing RecyclerView twice
+            if (recyclerView.parent == null) return
+            val parent = recyclerView.parent as ViewGroup
+            val index = parent.indexOfChild(recyclerView)
+            if (index < 0) return
+            val layoutParams = recyclerView.layoutParams
 
-        parent.removeView(recyclerView)
+            parent.removeView(recyclerView)
 
-        val composeView = ComposeView(activity.mContext).apply {
-            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
-            setContent {
-                adapter.ComposeAdapter()
+            val composeView = ComposeView(activity.mContext).apply {
+                setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+                setContent {
+                    adapter.ComposeAdapter()
+                }
             }
+            parent.addView(composeView, index, layoutParams)
+        } catch (e: Exception) {
+            android.util.Log.w("ApiHelper", "replaceRecyclerWithCompose skipped: ${e.message}")
         }
-        parent.addView(composeView, index, layoutParams)
     }
 
     private fun replaceRecyclerWithComposeSelf(
@@ -2766,19 +2795,26 @@ class ApiHelper(private val activity: HomeActivityNew) {
         adapter: SelfSearchAutocompleteAdapter,
         searchResults: ArrayList<SelfServerSearchModel?>
     ) {
-        val parent = recyclerView.parent as ViewGroup
-        val index = parent.indexOfChild(recyclerView)
-        val layoutParams = recyclerView.layoutParams
+        try {
+            // Skip if Compose handles search UI — avoid removing RecyclerView twice
+            if (recyclerView.parent == null) return
+            val parent = recyclerView.parent as ViewGroup
+            val index = parent.indexOfChild(recyclerView)
+            if (index < 0) return
+            val layoutParams = recyclerView.layoutParams
 
-        parent.removeView(recyclerView)
+            parent.removeView(recyclerView)
 
-        val composeView = ComposeView(activity.mContext).apply {
-            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
-            setContent {
-                adapter.SearchAutocompleteListScreen(searchResults)
+            val composeView = ComposeView(activity.mContext).apply {
+                setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+                setContent {
+                    adapter.SearchAutocompleteListScreen(searchResults)
+                }
             }
+            parent.addView(composeView, index, layoutParams)
+        } catch (e: Exception) {
+            android.util.Log.w("ApiHelper", "replaceRecyclerWithComposeSelf skipped: ${e.message}")
         }
-        parent.addView(composeView, index, layoutParams)
     }
 
 }
