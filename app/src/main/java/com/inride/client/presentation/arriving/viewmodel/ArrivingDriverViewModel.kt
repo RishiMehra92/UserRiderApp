@@ -150,7 +150,16 @@ class ArrivingDriverViewModel @Inject constructor(
                 } else null,
 
                 promoName = engagement.promotion ?: engagement.coupon ?: "",
-                hasPromo = !engagement.promotion.isNullOrBlank() || !engagement.coupon.isNullOrBlank()
+                hasPromo = !engagement.promotion.isNullOrBlank() || !engagement.coupon.isNullOrBlank(),
+
+                // Additional fields for Compose UI
+                customerWarning = engagement.customer_ride_warning ?: "",
+                showCustomerWarning = !engagement.customer_ride_warning.isNullOrBlank(),
+                totalMessages = engagement.total_messages ?: 0,
+                isSlotMatched = (engagement.slot_matched ?: 0) != 0,
+                canEditDestination = status == 1,
+                showDriverFinishingBanner = status == 20,
+                emergencyNumber = repository.getPreference(Preferences.KEY_EMERGENCY)
             )
         }
 
@@ -482,6 +491,24 @@ class ArrivingDriverViewModel @Inject constructor(
 
     fun clearChatNotification() {
         _uiState.update { it.copy(hasUnreadChat = false) }
+    }
+
+    // ─── Safety & Emergency Sheets ──────────────────────────────────────
+
+    fun showSafetySheet() {
+        _uiState.update { it.copy(showSafetySheet = true) }
+    }
+
+    fun dismissSafetySheet() {
+        _uiState.update { it.copy(showSafetySheet = false) }
+    }
+
+    fun showEmergencySheet() {
+        _uiState.update { it.copy(showEmergencySheet = true, showSafetySheet = false) }
+    }
+
+    fun dismissEmergencySheet() {
+        _uiState.update { it.copy(showEmergencySheet = false) }
     }
 
     // ─── Internal Helpers ───────────────────────────────────────────────

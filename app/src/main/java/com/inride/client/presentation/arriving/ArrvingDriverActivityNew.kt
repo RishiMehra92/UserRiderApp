@@ -313,7 +313,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
         super.onCreate(savedInstanceState)
         val displayMetrics = DisplayMetrics()
         windowManager.getDefaultDisplay().getMetrics(displayMetrics)
-        setContentView(R.layout.activity_request_final)
+        setContentView(R.layout.activity_arriving_driver)
         screenHeight = displayMetrics.heightPixels
         cancelRideHelper = CancelRideHelper(this)
         val _mLayoutManager = LinearLayoutManager(getApplicationContext())
@@ -339,98 +339,14 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                     }
                 }
             })
-        tvCompanyRating = findViewById<TextView>(R.id.tvCompanyRating)
-        tvLicenseNo = findViewById<TextView>(R.id.tvLicenseNo)
-        tvTaxiCompany = findViewById<TextView>(R.id.tvTaxiCompany)
-        cardCompanyInfo = findViewById<CardView>(R.id.cardCompanyInfo)
-        txt_rideAddress = findViewById<TextView?>(R.id.txt_rideAddress)
-        car_details_txt = findViewById<TextView?>(R.id.car_details_txt)
-        btnPhoneEmergency = findViewById<RelativeLayout>(R.id.btnPhoneEmergency)
-        imgChat = findViewById<ImageView>(R.id.imgChat)
-        lottiChat = findViewById<LottieAnimationView>(R.id.lottiChat)
-        scView = findViewById<ScrollView>(R.id.scView)
-        relCustomerWarningMessage = findViewById<RelativeLayout>(R.id.relCustomerWarningMessage)
-        tvCustomerWarning = findViewById<TextView>(R.id.tvCustomerWarning)
-
-        relPaidWaitingTime = findViewById<RelativeLayout>(R.id.relPaidWaitingTime)
-        tvPaidWaitingTime = findViewById<TextView>(R.id.tvPaidWaitingTime)
-        vvPaidTimer = findViewById<View>(R.id.vvPaidTimer)
-        tvLblFreeTime = findViewById<TextView>(R.id.tvLblFreeTime)
-        tvLblPaidTime = findViewById<TextView>(R.id.tvLblPaidTime)
-
-
-        relWaitingTime = findViewById<RelativeLayout>(R.id.relWaitingTime)
-        tvFreeWaitingTime = findViewById<TextView>(R.id.tvFreeWaitingTime)
-        vvFreeTimer = findViewById<View>(R.id.vvFreeTimer)
-
-        tvCallSafety = findViewById<TextView>(R.id.tvCallSafety)
-        tvDisableSafety = findViewById<TextView>(R.id.tvDisableSafety)
-        tvMesageSafety = findViewById<TextView>(R.id.tvMesageSafety)
-
-        tvLogs = findViewById<TextView?>(R.id.tvLogs)
-        tvCancelRide = findViewById<TextView>(R.id.tvCancelRide)
-        rr_shareDetailsRide = findViewById<RelativeLayout>(R.id.rr_shareDetailsRide)
-        rr_card_one = findViewById<RelativeLayout>(R.id.rr_card_one)
-        rr_card_two_looking = findViewById<LinearLayout>(R.id.rr_card_two_looking)
-        progressLine = findViewById<ProgressBar>(R.id.progressLine)
-        buttonInrideAudio = findViewById<LinearLayout>(R.id.buttonInrideAudio)
-        rr_emergencyAssist = findViewById<RelativeLayout>(R.id.rr_emergencyAssist)
-        textViewPayAmount = findViewById<TextView>(R.id.tv_PayAmount)
-        tvRemainingMessage = findViewById<TextView>(R.id.tvRemainingMessage)
-        tvDropLoc = findViewById<TextView>(R.id.tvDropLoc)
-        val typeface = ResourcesCompat.getFont(context, R.font.poppins_regular)
-        tvDropLoc!!.setTypeface(typeface)
-        tvPickup2 = findViewById<TextView>(R.id.tvPickup2)
-        lblVehiclePlate = findViewById<TextView>(R.id.lblVehiclePlate)
-        lblVehicle_Model = findViewById<TextView>(R.id.lblVehicle_Model)
-        lblVehicleColor = findViewById<TextView>(R.id.lblVehicleColor)
-        sos_pdLoadingDisable = findViewById<ProgressBar?>(R.id.sos_pdLoadingDisable)
-        pdLoadingSafety = findViewById<ProgressBar>(R.id.pdLoadingSafety)
-        txt_call_number = findViewById<TextView?>(R.id.txt_call_number)
-        vvBaseLine2 = findViewById<View>(R.id.vvBaseLine2)
-        buttonSafty = findViewById<LinearLayout>(R.id.buttonSafty)
-        slidingLayoutAssigning = findViewById<ConstraintLayout>(R.id.slidingLayoutAssigning)
-        slidingLayoutSafty = findViewById<ConstraintLayout>(R.id.slidingLayoutSafty)
-        slidingLayoutEmegrency = findViewById<ConstraintLayout>(R.id.slidingLayoutEmegrency)
-        bottomSheetBehaviorCallEmergency =
-            BottomSheetBehavior.from<ConstraintLayout?>(slidingLayoutEmegrency!!)
-        bottomSheetBehavior = BottomSheetBehavior.from<ConstraintLayout?>(slidingLayoutAssigning!!)
-        btnCurrentPolyline = findViewById<ImageView>(R.id.btnCurrentPolyline)
-        cancel_button = findViewById<ImageView>(R.id.cancel_button_safty)
-        cancel_button_emergency = findViewById<ImageView>(R.id.cancel_button_emergency)
-        vvCouponCode = findViewById<View>(R.id.vvCouponCode)
-        relativeLayoutInRideCoupon = findViewById<RelativeLayout>(R.id.relativeLayoutInRideCoupon)
-        llNoRegionFound = findViewById<RelativeLayout>(R.id.llNoRegionFound)
-        messagge = findViewById<TextView>(R.id.messagge)
-        textViewInRidePromoName = findViewById<TextView>(R.id.textViewInRidePromoName)
-        tvTest = findViewById<TextView>(R.id.tvTest)
-        textViewInRideState = findViewById<TextView>(R.id.textViewInRideState)
-        textViewInRideDriverCarNumber = findViewById<TextView>(R.id.textViewInRideDriverCarNumber)
-        textViewInRideDriverName = findViewById<TextView>(R.id.textViewInRideDriverName)
-        buttonCallDriver = findViewById<RelativeLayout>(R.id.buttonCallDriver)
-        llDriverImage = findViewById<LinearLayout?>(R.id.llDriverImage)
-        llCancelRide = findViewById<RelativeLayout>(R.id.llCancelRide)
-        backgroundTransparent = findViewById<RelativeLayout>(R.id.backgroundTransparent)
-        backgroundTransparent_second =
-            findViewById<RelativeLayout>(R.id.backgroundTransparent_second)
-        // vvBaseLine4 = findViewById(R.id.vvBaseLine4);
-        imageViewInRideDriver = findViewById<CircleImageView?>(R.id.imageViewInRideDriver)
-        llPaymentMethod = findViewById<RelativeLayout>(R.id.llPaymentMethod)
-        llDropLocationFinal = findViewById<RelativeLayout>(R.id.llDropLocationFinal)
-        rrUpdateFare = findViewById<RelativeLayout>(R.id.rrUpdateFare)
-        relDriverFinishAnother = findViewById<RelativeLayout>(R.id.relDriverFinishAnother)
-        nestedscroll = findViewById<NestedScrollView>(R.id.nestedscroll)
-        ll_Chat = findViewById<LinearLayout>(R.id.ll_Chat)
-        nestedscroll = findViewById<NestedScrollView>(R.id.nestedscroll)
-        pdLoadingAnimation = findViewById<LottieAnimationView>(R.id.pdLoadingAnimation)
-        pdLoading = findViewById<LottieAnimationView>(R.id.pdLoading)
+        // Views removed — UI is now rendered via Compose (see setupComposeBottomSheet)
 
         if (get(mContext, Preferences.LAST_SESSION_DATA) != "") {
             callApiLoginAccessToken(mContext, "")
         }
 
-        bottomSheetBehavior!!.setState(BottomSheetBehavior.STATE_EXPANDED)
-        nestedscroll!!.setOnScrollChangeListener(object : NestedScrollView.OnScrollChangeListener {
+        bottomSheetBehavior?.setState(BottomSheetBehavior.STATE_EXPANDED)
+        nestedscroll?.setOnScrollChangeListener(object : NestedScrollView.OnScrollChangeListener {
             override fun onScrollChange(
                 v: NestedScrollView,
                 scrollX: Int,
@@ -438,29 +354,29 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                 oldScrollX: Int,
                 oldScrollY: Int
             ) {
-                if (v.getChildAt(0).getBottom() <= (nestedscroll!!.getHeight() + scrollY)) {
-                    pdLoadingAnimation!!.setVisibility(View.GONE)
+                if (v.getChildAt(0).getBottom() <= (nestedscroll?.getHeight() ?: 0) + scrollY) {
+                    pdLoadingAnimation?.setVisibility(View.GONE)
                 }
             }
         })
 
 
-        rrUpdateFare!!.setOnClickListener(object : View.OnClickListener {
+        rrUpdateFare?.setOnClickListener(object : View.OnClickListener {
             override fun onClick(view: View?) {
-                bottomSheetBehavior!!.setState(BottomSheetBehavior.STATE_COLLAPSED)
-                nestedscroll!!.scrollTo(0, 0)
+                bottomSheetBehavior?.setState(BottomSheetBehavior.STATE_COLLAPSED)
+                nestedscroll?.scrollTo(0, 0)
                 openUpdateFareDialog()
             }
         })
 
-        btnCurrentPolyline!!.setOnClickListener(object : View.OnClickListener {
+        btnCurrentPolyline?.setOnClickListener(object : View.OnClickListener {
             override fun onClick(view: View?) {
                 if (driverLatitude != 0.0) {
                     val currentLocation = LatLng(driverLatitude, driverLongitude)
 
                     Handler(Looper.getMainLooper()).postDelayed(object : Runnable {
                         override fun run() {
-                            mMap!!.animateCamera(
+                            mMap?.animateCamera(
                                 CameraUpdateFactory.newLatLngZoom(
                                     currentLocation,
                                     17.0f
@@ -476,7 +392,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
 
                     Handler(Looper.getMainLooper()).postDelayed(object : Runnable {
                         override fun run() {
-                            mMap!!.animateCamera(
+                            mMap?.animateCamera(
                                 CameraUpdateFactory.newLatLngZoom(
                                     currentLocation,
                                     17.0f
@@ -490,27 +406,27 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
             }
         })
 
-        imgChat!!.setBackgroundResource(R.drawable.ic_chat_icon)
+        imgChat?.setBackgroundResource(R.drawable.ic_chat_icon)
 
-        buttonCallDriver!!.setOnClickListener(object : View.OnClickListener {
+        buttonCallDriver?.setOnClickListener(object : View.OnClickListener {
             override fun onClick(view: View?) {
-                Utils.openCallIntent(this@ArrvingDriverActivityNew, driverNumber!!)
+                Utils.openCallIntent(this@ArrvingDriverActivityNew, driverNumber ?: "")
             }
         })
-        btnPhoneEmergency!!.setOnClickListener(object : View.OnClickListener {
+        btnPhoneEmergency?.setOnClickListener(object : View.OnClickListener {
             override fun onClick(view: View?) {
-                Utils.openCallIntent(this@ArrvingDriverActivityNew, driverNumber!!)
+                Utils.openCallIntent(this@ArrvingDriverActivityNew, driverNumber ?: "")
             }
         })
 
-        llCancelRide!!.setOnClickListener(object : View.OnClickListener {
+        llCancelRide?.setOnClickListener(object : View.OnClickListener {
             override fun onClick(view: View?) {
                 if (sessionid == "") {
                     val cancelTime = get(mContext, Preferences.CANCELATION_TIME)
 
                     if (!cancelTime.isEmpty() && (cancelTime != "null") && (cancelTime != "") && (cancelTime != "0")) {
                         val timeDifference =
-                            getCurretDateAndTimeForRide(lastEngagementInfo!!.ride_accept_time!!)
+                            getCurretDateAndTimeForRide(lastEngagementInfo?.ride_accept_time ?: "")
                         val time = cancelTime.toInt()
                         if (difference_In_Days <= 0) {
                             if (timeDifference > time) {
@@ -536,17 +452,17 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
 
         Handler(Looper.getMainLooper()).postDelayed(object : Runnable {
             override fun run() {
-                vvBaseLine2!!.getViewTreeObserver()
-                    .addOnGlobalLayoutListener(object : ViewTreeObserver.OnGlobalLayoutListener {
+                vvBaseLine2?.getViewTreeObserver()
+                    ?.addOnGlobalLayoutListener(object : ViewTreeObserver.OnGlobalLayoutListener {
                         override fun onGlobalLayout() {
                             val locationInScreen = IntArray(2) // view's position in scrren
                             val _parentLocationInScreen =
                                 IntArray(2) // parent view's position in screen
 
-                            llPaymentMethod!!.getLocationOnScreen(locationInScreen)
-                            llPaymentMethod!!.getViewTreeObserver()
-                                .removeOnGlobalLayoutListener(this)
-                            llPaymentMethod!!.getHeight()
+                            llPaymentMethod?.getLocationOnScreen(locationInScreen)
+                            llPaymentMethod?.getViewTreeObserver()
+                                ?.removeOnGlobalLayoutListener(this)
+                            llPaymentMethod?.getHeight()
 
 
                             Log.d("HomeBehaviour testest", llPaymentLayoutHgt.toString())
@@ -555,7 +471,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
             }
         }, 400)
 
-        llDropLocationFinal!!.setOnClickListener(object : View.OnClickListener {
+        llDropLocationFinal?.setOnClickListener(object : View.OnClickListener {
             override fun onClick(view: View?) {
                 islocationUpdate = false
                 // Intent i = new Intentactivi(mContext, EditLocationSearchPickupPlaceActivity.class);
@@ -567,31 +483,31 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
             }
         })
 
-        bottomSheetBehaviorCallEmergency!!.setDraggable(false)
-        bottomSheetBehaviorCallEmergency!!.setHideable(true)
-        bottomSheetBehaviorCallEmergency!!.setState(BottomSheetBehavior.STATE_HIDDEN)
-        slidingLayoutSafty!!.setOnClickListener(object : View.OnClickListener {
+        bottomSheetBehaviorCallEmergency?.setDraggable(false)
+        bottomSheetBehaviorCallEmergency?.setHideable(true)
+        bottomSheetBehaviorCallEmergency?.setState(BottomSheetBehavior.STATE_HIDDEN)
+        slidingLayoutSafty?.setOnClickListener(object : View.OnClickListener {
             override fun onClick(view: View?) {
             }
         })
 
-        buttonSafty!!.setOnClickListener(object : View.OnClickListener {
+        buttonSafty?.setOnClickListener(object : View.OnClickListener {
             override fun onClick(view: View?) {
-                slidingLayoutAssigning!!.setVisibility(View.GONE)
-                slidingLayoutSafty!!.setVisibility(View.VISIBLE)
+                slidingLayoutAssigning?.setVisibility(View.GONE)
+                slidingLayoutSafty?.setVisibility(View.VISIBLE)
             }
         })
-        cancel_button!!.setOnClickListener(object : View.OnClickListener {
+        cancel_button?.setOnClickListener(object : View.OnClickListener {
             override fun onClick(view: View?) {
                 EmergencyAlertDisableAPI()
-                slidingLayoutAssigning!!.setVisibility(View.VISIBLE)
-                bottomSheetBehavior!!.setDraggable(true)
-                slidingLayoutSafty!!.setVisibility(View.GONE)
-                backgroundTransparent_second!!.setVisibility(View.GONE)
+                slidingLayoutAssigning?.setVisibility(View.VISIBLE)
+                bottomSheetBehavior?.setDraggable(true)
+                slidingLayoutSafty?.setVisibility(View.GONE)
+                backgroundTransparent_second?.setVisibility(View.GONE)
             }
         })
 
-        rr_emergencyAssist!!.setOnClickListener(object : View.OnClickListener {
+        rr_emergencyAssist?.setOnClickListener(object : View.OnClickListener {
             override fun onClick(view: View?) {
                 openCallIntent(this@ArrvingDriverActivityNew, "911")
 
@@ -616,11 +532,11 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                 cancel_button_emergency.setVisibility(View.VISIBLE);*/
             }
         })
-        slidingLayoutEmegrency!!.setOnClickListener(object : View.OnClickListener {
+        slidingLayoutEmegrency?.setOnClickListener(object : View.OnClickListener {
             override fun onClick(view: View?) {
             }
         })
-        rr_shareDetailsRide!!.setOnClickListener(object : View.OnClickListener {
+        rr_shareDetailsRide?.setOnClickListener(object : View.OnClickListener {
             override fun onClick(view: View?) {
                 try {
                     val url = get(mContext, Preferences.SharingUrl)
@@ -635,24 +551,24 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
             }
         })
 
-        tvCallSafety!!.setOnClickListener(object : View.OnClickListener {
+        tvCallSafety?.setOnClickListener(object : View.OnClickListener {
             override fun onClick(view: View?) {
                 EmergencyAlertAPI()
             }
         })
 
-        tvDisableSafety!!.setOnClickListener(object : View.OnClickListener {
+        tvDisableSafety?.setOnClickListener(object : View.OnClickListener {
             override fun onClick(view: View?) {
                 EmergencyAlertDisableAPI()
             }
         })
 
 
-        cancel_button_emergency!!.setOnClickListener(object : View.OnClickListener {
+        cancel_button_emergency?.setOnClickListener(object : View.OnClickListener {
             override fun onClick(view: View?) {
                 val KEY_EMERGENCY = get(mContext, Preferences.KEY_EMERGENCY)
                 if (KEY_EMERGENCY == "0") {
-                    bottomSheetBehaviorCallEmergency!!.setState(BottomSheetBehavior.STATE_HIDDEN)
+                    bottomSheetBehaviorCallEmergency?.setState(BottomSheetBehavior.STATE_HIDDEN)
                     // slidingLayoutEmegrency.setVisibility(View.GONE);
                 } else {
                     EmergencyAlertDisableAPI()
@@ -695,7 +611,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                                 NotificationConstant.Companion.KEY_FLAG
                             ) == 600
                         ) {
-                            lottiChat!!.setVisibility(View.VISIBLE)
+                            lottiChat?.setVisibility(View.VISIBLE)
                             Log.e("NIKHIL223", ": " + jObj.getString("rideId"))
                             Log.e("NIKHIL224", ": " + jObj.getString("receiverId"))
                             Log.e("NIKHIL225", ": " + jObj.getString("senderId"))
@@ -721,21 +637,21 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
         }
 
 
-        slidingLayoutAssigning!!.setOnClickListener(object : View.OnClickListener {
+        slidingLayoutAssigning?.setOnClickListener(object : View.OnClickListener {
             override fun onClick(view: View?) {
             }
         })
 
-        ll_Chat!!.setOnClickListener(object : View.OnClickListener {
+        ll_Chat?.setOnClickListener(object : View.OnClickListener {
             override fun onClick(view: View?) {
                 val `in` = Intent(this@ArrvingDriverActivityNew, ChatActivity::class.java)
                 `in`.putExtra("engagementId", engagementID + "")
-                `in`.putExtra("customerID", lastEngagementInfo!!.userId.toString() + "")
-                `in`.putExtra("DriverID", lastEngagementInfo!!.driverId.toString() + "")
-                `in`.putExtra("customerName", lastEngagementInfo!!.userName + "")
+                `in`.putExtra("customerID", lastEngagementInfo?.userId.toString() ?: "")
+                `in`.putExtra("DriverID", lastEngagementInfo?.driverId.toString() ?: "")
+                `in`.putExtra("customerName", lastEngagementInfo?.userName ?: "")
                 `in`.putExtra(
                     "vehicle_detail",
-                    lastEngagementInfo!!.vehicleName + "." + lastEngagementInfo!!.driverCarNo
+                    (lastEngagementInfo?.vehicleName ?: "") + "." + (lastEngagementInfo?.driverCarNo ?: "")
                 )
                 `in`.putExtra("userImage", userimage)
                 startActivity(`in`)
@@ -743,23 +659,23 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
         })
 
 
-        if (bottomSheetBehavior!!.getState() == BottomSheetBehavior.STATE_EXPANDED) {
-            backgroundTransparent!!.setAlpha(1f)
-        } else if (bottomSheetBehavior!!.getState() == BottomSheetBehavior.STATE_COLLAPSED) {
-            backgroundTransparent!!.animate().alpha(0f)
+        if (bottomSheetBehavior?.getState() == BottomSheetBehavior.STATE_EXPANDED) {
+            backgroundTransparent?.setAlpha(1f)
+        } else if (bottomSheetBehavior?.getState() == BottomSheetBehavior.STATE_COLLAPSED) {
+            backgroundTransparent?.animate()?.alpha(0f)
         }
 
 
-        bottomSheetBehavior!!.addBottomSheetCallback(object : BottomSheetCallback() {
+        bottomSheetBehavior?.addBottomSheetCallback(object : BottomSheetCallback() {
             override fun onStateChanged(bottomSheet: View, newState: Int) {
             }
 
             override fun onSlide(bottomSheet: View, slideOffset: Float) {
                 if (slideOffset > 0.8) {
                 } else if (slideOffset > 0.7) {
-                    backgroundTransparent!!.setAlpha(1f)
+                    backgroundTransparent?.setAlpha(1f)
                 } else if (slideOffset > 0.6) {
-                    backgroundTransparent!!.setAlpha(1f)
+                    backgroundTransparent?.setAlpha(1f)
 
                     // backgroundTransparent.setAlpha(0.7f);
                 } else if (slideOffset > 0.5) {
@@ -769,12 +685,12 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                 } else if (slideOffset > 0.2) {
                     //  backgroundTransparent.setAlpha(0.2f);
                 } else if (slideOffset.toDouble() == 0.0) {
-                    backgroundTransparent!!.animate().alpha(0f)
+                    backgroundTransparent?.animate()?.alpha(0f)
                 }
             }
         })
 
-        buttonInrideAudio!!.setOnClickListener(object : View.OnClickListener {
+        buttonInrideAudio?.setOnClickListener(object : View.OnClickListener {
             override fun onClick(view: View?) {
                 if (ContextCompat.checkSelfPermission(
                         this@ArrvingDriverActivityNew,
@@ -788,8 +704,8 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                     )
                 } else {
                     val i = Intent(mContext, CallActivity::class.java)
-                    driverName = lastEngagementInfo!!.userName
-                    val driverImage = lastEngagementInfo!!.userImage
+                    driverName = lastEngagementInfo?.userName ?: ""
+                    val driverImage = lastEngagementInfo?.userImage ?: ""
                     i.putExtra("callerName", driverName)
                     i.putExtra("callerImage", driverImage)
                     i.putExtra("callerID", driverID)
@@ -839,9 +755,9 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
             if (data != null) {
                 islocationUpdate = true
                 val sds = data.getStringExtra("loc")
-                destinationLatitude = data.getStringExtra("drop_lat")!!.toDouble()
-                destinationLongitude = data.getStringExtra("drop_long")!!.toDouble()
-                tvDropLoc!!.setText(sds)
+                destinationLatitude = (data.getStringExtra("drop_lat") ?: "0").toDouble()
+                destinationLongitude = (data.getStringExtra("drop_long") ?: "0").toDouble()
+                tvDropLoc?.setText(sds)
                 callApiLoginAccessToken(this, "")
             }
         }
@@ -849,16 +765,16 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
 
     fun setPeekHeight() {
         Handler(Looper.getMainLooper()).postDelayed(Runnable {
-            totalSlidinghgt = slidingLayoutAssigning!!.getMeasuredHeight()
+            totalSlidinghgt = slidingLayoutAssigning?.getMeasuredHeight() ?: 0
             if (currentStatus == EngagementStatus.ACCEPTED.getOrdinal()) {
                 llPaymentLayoutHgt =
-                    llPaymentMethod!!.getMeasuredHeight() + llCancelRide!!.getMeasuredHeight() + (vvBaseLine2!!.getMeasuredHeight() * 16)
+                    (llPaymentMethod?.getMeasuredHeight() ?: 0) + (llCancelRide?.getMeasuredHeight() ?: 0) + ((vvBaseLine2?.getMeasuredHeight() ?: 0) * 16)
             } else if (currentStatus == EngagementStatus.ARRIVED.getOrdinal()) {
                 llPaymentLayoutHgt =
-                    llPaymentMethod!!.getMeasuredHeight() + llCancelRide!!.getMeasuredHeight() + (vvBaseLine2!!.getMeasuredHeight() * 16)
+                    (llPaymentMethod?.getMeasuredHeight() ?: 0) + (llCancelRide?.getMeasuredHeight() ?: 0) + ((vvBaseLine2?.getMeasuredHeight() ?: 0) * 16)
             } else {
                 llPaymentLayoutHgt =
-                    llPaymentMethod!!.getMeasuredHeight() + llCancelRide!!.getMeasuredHeight() + (vvBaseLine2!!.getMeasuredHeight() * 14)
+                    (llPaymentMethod?.getMeasuredHeight() ?: 0) + (llCancelRide?.getMeasuredHeight() ?: 0) + ((vvBaseLine2?.getMeasuredHeight() ?: 0) * 14)
             }
             Log.d("HomeBehaviour FINAL", totalSlidinghgt.toString())
         }, 1000)
@@ -980,8 +896,8 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
         mMap!!.getUiSettings().setRotateGesturesEnabled(false)
 
         val driverLatLng = LatLng(
-            lastEngagementInfo!!.currentLocationLatitude ?: 0.0,
-            lastEngagementInfo!!.currentLocationLongitude ?: 0.0
+            lastEngagementInfo?.currentLocationLatitude ?: 0.0,
+            lastEngagementInfo?.currentLocationLongitude ?: 0.0
         )
 
         Log.e("markerCreateNew", currentStatus.toString() + "")
@@ -1077,7 +993,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
      * slidingLayoutAssigning to GONE.
      */
     private fun setupComposeBottomSheet() {
-        val composeView = findViewById<ComposeView>(R.id.composeBottomSheet)
+        val composeView = findViewById<ComposeView>(R.id.composeContent)
         composeView?.setViewCompositionStrategy(
             androidx.compose.ui.platform.ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed
         )
@@ -1086,9 +1002,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                 com.inride.client.presentation.arriving.ui.ArrivingDriverScreen(
                     viewModel = viewModel,
                     onCallDriver = {
-                        if (!driverNumber.isNullOrBlank()) {
-                            Utils.openCallIntent(this@ArrvingDriverActivityNew, driverNumber!!)
-                        }
+                        Utils.openCallIntent(this@ArrvingDriverActivityNew, driverNumber ?: "")
                     },
                     onCancelRide = {
                         if (sessionid == "") {
@@ -1109,39 +1023,66 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                         }
                     },
                     onChat = {
-                        ll_Chat?.performClick()
+                        val chatIntent = Intent(this@ArrvingDriverActivityNew, ChatActivity::class.java)
+                        chatIntent.putExtra("engagementId", engagementID)
+                        chatIntent.putExtra("customerID", lastEngagementInfo?.userId?.toString() ?: "")
+                        chatIntent.putExtra("DriverID", lastEngagementInfo?.driverId?.toString() ?: "")
+                        chatIntent.putExtra("customerName", lastEngagementInfo?.userName ?: "")
+                        chatIntent.putExtra("vehicle_detail", "${lastEngagementInfo?.vehicleName ?: ""}.${lastEngagementInfo?.driverCarNo ?: ""}")
+                        chatIntent.putExtra("userImage", userimage)
+                        startActivity(chatIntent)
                     },
                     onShareRide = {
                         viewModel.onShareRideClicked()
                     },
                     onSafety = {
-                        buttonSafty?.performClick()
+                        viewModel.showSafetySheet()
                     },
                     onUpdateFare = {
-                        bottomSheetBehavior?.setState(BottomSheetBehavior.STATE_COLLAPSED)
-                        nestedscroll?.scrollTo(0, 0)
                         openUpdateFareDialog()
                     },
                     onEditDestination = {
-                        llDropLocationFinal?.performClick()
+                        islocationUpdate = false
+                        val i = Intent(mContext, ChangeDropLocationActivityNew::class.java)
+                        i.putExtra("screen", "arrving")
+                        i.putExtra("engagement_id", engagementID)
+                        startActivityForResult(i, 101)
                     },
                     onEmergencyAssist = {
-                        rr_emergencyAssist?.performClick()
+                        viewModel.showEmergencySheet()
                     },
                     onShareTripDetails = {
-                        rr_shareDetailsRide?.performClick()
+                        try {
+                            val url = get(mContext, Preferences.SharingUrl)
+                            val shareIntent = Intent(Intent.ACTION_SEND)
+                            shareIntent.type = "text/plain"
+                            shareIntent.putExtra(Intent.EXTRA_SUBJECT, "InRide")
+                            shareIntent.putExtra(Intent.EXTRA_TEXT, url + shareEncyryptedId)
+                            startActivity(Intent.createChooser(shareIntent, "choose one"))
+                        } catch (e: Exception) { }
                     },
                     onInRideSupport = {
-                        tvCallSafety?.performClick()
+                        EmergencyAlertAPI()
                     },
                     onEmergencyCall = {
-                        btnPhoneEmergency?.performClick()
+                        val emergencyNumber = get(mContext, Preferences.KEY_EMERGENCY)
+                        if (emergencyNumber.isNotBlank() && emergencyNumber != "0") {
+                            Utils.openCallIntent(this@ArrvingDriverActivityNew, emergencyNumber)
+                        } else {
+                            Utils.openCallIntent(this@ArrvingDriverActivityNew, "911")
+                        }
                     },
                     onDismissSafety = {
-                        cancel_button?.performClick()
+                        EmergencyAlertDisableAPI()
+                        viewModel.dismissSafetySheet()
                     },
                     onDismissEmergency = {
-                        cancel_button_emergency?.performClick()
+                        val keyEmergency = get(mContext, Preferences.KEY_EMERGENCY)
+                        if (keyEmergency == "0") {
+                            viewModel.dismissEmergencySheet()
+                        } else {
+                            EmergencyAlertDisableAPI()
+                        }
                     }
                 )
             }
@@ -1246,55 +1187,55 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                 }.getType()
             )
 
-            if (lastEngagementInfo!!.driverFleet != null && lastEngagementInfo!!.driverFleet!!.fleet_name != null) {
-                cardCompanyInfo!!.setVisibility(View.VISIBLE)
+            if (lastEngagementInfo?.driverFleet != null && lastEngagementInfo?.driverFleet?.fleet_name != null) {
+                cardCompanyInfo?.setVisibility(View.VISIBLE)
                 if (get(mContext, Preferences.KEY_LANGUAGE).equals("en", ignoreCase = true)) {
-                    tvTaxiCompany!!.setText(lastEngagementInfo!!.driverFleet!!.fleet_name)
+                    tvTaxiCompany?.setText(lastEngagementInfo?.driverFleet?.fleet_name)
                 } else {
-                    tvTaxiCompany!!.setText(lastEngagementInfo!!.driverFleet!!.fleet_name_ar)
+                    tvTaxiCompany?.setText(lastEngagementInfo?.driverFleet?.fleet_name_ar)
                 }
 
-                tvLicenseNo!!.setText(lastEngagementInfo!!.driverFleet!!.commercial_reg_no)
-                tvCompanyRating!!.setText(lastEngagementInfo!!.driverFleet!!.company_rating)
+                tvLicenseNo?.setText(lastEngagementInfo?.driverFleet?.commercial_reg_no)
+                tvCompanyRating?.setText(lastEngagementInfo?.driverFleet?.company_rating)
             } else {
-                cardCompanyInfo!!.setVisibility(View.GONE)
+                cardCompanyInfo?.setVisibility(View.GONE)
             }
 
-            if (lastEngagementInfo!!.customer_ride_warning != null && lastEngagementInfo!!.customer_ride_warning != "") {
-                relCustomerWarningMessage!!.setVisibility(View.VISIBLE)
-                tvCustomerWarning!!.setText(lastEngagementInfo!!.customer_ride_warning)
+            if (lastEngagementInfo?.customer_ride_warning != null && lastEngagementInfo?.customer_ride_warning != "") {
+                relCustomerWarningMessage?.setVisibility(View.VISIBLE)
+                tvCustomerWarning?.setText(lastEngagementInfo?.customer_ride_warning)
             } else {
-                relCustomerWarningMessage!!.setVisibility(View.GONE)
+                relCustomerWarningMessage?.setVisibility(View.GONE)
             }
 
-            if (lastEngagementInfo!!.promotion != null && lastEngagementInfo!!.promotion != "") {
-                relativeLayoutInRideCoupon!!.setVisibility(View.VISIBLE)
-                vvCouponCode!!.setVisibility(View.VISIBLE)
-                textViewInRidePromoName!!.setText(lastEngagementInfo!!.promotion)
+            if (lastEngagementInfo?.promotion != null && lastEngagementInfo?.promotion != "") {
+                relativeLayoutInRideCoupon?.setVisibility(View.VISIBLE)
+                vvCouponCode?.setVisibility(View.VISIBLE)
+                textViewInRidePromoName?.setText(lastEngagementInfo?.promotion)
             } else {
-                relativeLayoutInRideCoupon!!.setVisibility(View.GONE)
-                if (lastEngagementInfo!!.customer_ride_warning != null && lastEngagementInfo!!.customer_ride_warning != "") {
-                    vvCouponCode!!.setVisibility(View.VISIBLE)
+                relativeLayoutInRideCoupon?.setVisibility(View.GONE)
+                if (lastEngagementInfo?.customer_ride_warning != null && lastEngagementInfo?.customer_ride_warning != "") {
+                    vvCouponCode?.setVisibility(View.VISIBLE)
                 } else {
-                    vvCouponCode!!.setVisibility(View.INVISIBLE)
+                    vvCouponCode?.setVisibility(View.INVISIBLE)
                 }
             }
-            if (lastEngagementInfo!!.total_messages != null && lastEngagementInfo!!.total_messages != 0) {
-                lottiChat!!.setVisibility(View.VISIBLE)
+            if (lastEngagementInfo?.total_messages != null && lastEngagementInfo?.total_messages != 0) {
+                lottiChat?.setVisibility(View.VISIBLE)
             } else {
-                lottiChat!!.setVisibility(View.GONE)
+                lottiChat?.setVisibility(View.GONE)
             }
-            currentStatus = lastEngagementInfo!!.status ?: 0
+            currentStatus = lastEngagementInfo?.status ?: 0
             Log.e("onMessageReceivedStatus", currentStatus.toString() + "")
             if (bottomSheetBehavior != null) {
-                if (bottomSheetBehaviorCallEmergency!!.getState() == BottomSheetBehavior.STATE_EXPANDED) {
-                    bottomSheetBehavior!!.setState(BottomSheetBehavior.STATE_COLLAPSED)
-                    backgroundTransparent!!.setAlpha(0f)
-                    nestedscroll!!.scrollTo(0, 0)
+                if (bottomSheetBehaviorCallEmergency?.getState() == BottomSheetBehavior.STATE_EXPANDED) {
+                    bottomSheetBehavior?.setState(BottomSheetBehavior.STATE_COLLAPSED)
+                    backgroundTransparent?.setAlpha(0f)
+                    nestedscroll?.scrollTo(0, 0)
                 } else {
-                    bottomSheetBehavior!!.setState(BottomSheetBehavior.STATE_EXPANDED)
-                    nestedscroll!!.scrollTo(0, 0)
-                    backgroundTransparent!!.setAlpha(1f)
+                    bottomSheetBehavior?.setState(BottomSheetBehavior.STATE_EXPANDED)
+                    nestedscroll?.scrollTo(0, 0)
+                    backgroundTransparent?.setAlpha(1f)
                 }
             }
 
@@ -1305,126 +1246,129 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
             }
 
             if (currentStatus == 2) {
-                if (lastEngagementInfo!!.slot_matched != null && lastEngagementInfo!!.slot_matched != 0) {
-                    rrUpdateFare!!.setVisibility(View.GONE)
+                if (lastEngagementInfo?.slot_matched != null && lastEngagementInfo?.slot_matched != 0) {
+                    rrUpdateFare?.setVisibility(View.GONE)
                 } else {
-                    rrUpdateFare!!.setVisibility(View.VISIBLE)
+                    rrUpdateFare?.setVisibility(View.VISIBLE)
                 }
 
-                llCancelRide!!.setVisibility(View.GONE)
-                relDriverFinishAnother!!.setVisibility(View.GONE)
-                btnCurrentPolyline!!.setVisibility(View.VISIBLE)
+                llCancelRide?.setVisibility(View.GONE)
+                relDriverFinishAnother?.setVisibility(View.GONE)
+                btnCurrentPolyline?.setVisibility(View.VISIBLE)
             } else {
                 if (currentStatus == 1) {
-                    rr_card_one!!.setVisibility(View.VISIBLE)
-                    rr_card_two_looking!!.setVisibility(View.GONE)
-                    if (lastEngagementInfo!!.slot_matched != null && lastEngagementInfo!!.slot_matched != 0) {
-                        rrUpdateFare!!.setVisibility(View.GONE)
+                    rr_card_one?.setVisibility(View.VISIBLE)
+                    rr_card_two_looking?.setVisibility(View.GONE)
+                    if (lastEngagementInfo?.slot_matched != null && lastEngagementInfo?.slot_matched != 0) {
+                        rrUpdateFare?.setVisibility(View.GONE)
                     } else {
-                        rrUpdateFare!!.setVisibility(View.VISIBLE)
+                        rrUpdateFare?.setVisibility(View.VISIBLE)
                     }
                     // Need comment
-                    buttonInrideAudio!!.setVisibility(View.GONE)
-                    buttonCallDriver!!.setVisibility(View.VISIBLE)
-                    llDropLocationFinal!!.setVisibility(View.VISIBLE)
+                    buttonInrideAudio?.setVisibility(View.GONE)
+                    buttonCallDriver?.setVisibility(View.VISIBLE)
+                    llDropLocationFinal?.setVisibility(View.VISIBLE)
                 }
-                btnCurrentPolyline!!.setVisibility(View.VISIBLE)
-                rrUpdateFare!!.setVisibility(View.GONE)
-                llCancelRide!!.setVisibility(View.VISIBLE)
-                relDriverFinishAnother!!.setVisibility(View.GONE)
+                btnCurrentPolyline?.setVisibility(View.VISIBLE)
+                rrUpdateFare?.setVisibility(View.GONE)
+                llCancelRide?.setVisibility(View.VISIBLE)
+                relDriverFinishAnother?.setVisibility(View.GONE)
                 if (currentStatus == 20) {
-                    btnCurrentPolyline!!.setVisibility(View.GONE)
-                    relDriverFinishAnother!!.setVisibility(View.VISIBLE)
+                    btnCurrentPolyline?.setVisibility(View.GONE)
+                    relDriverFinishAnother?.setVisibility(View.VISIBLE)
                     isRoR = true
-                    if (lastEngagementInfo!!.ror_latitude != null) {
-                        rorLatitude = lastEngagementInfo!!.ror_latitude ?: 0.0
-                        rorLongitude = lastEngagementInfo!!.ror_longitude ?: 0.0
+                    if (lastEngagementInfo?.ror_latitude != null) {
+                        rorLatitude = lastEngagementInfo?.ror_latitude ?: 0.0
+                        rorLongitude = lastEngagementInfo?.ror_longitude ?: 0.0
                     }
                 }
             }
 
 
-            if (lastEngagementInfo!!.driverId != null) {
-                driverID = lastEngagementInfo!!.driverId.toString() + ""
+            if (lastEngagementInfo?.driverId != null) {
+                driverID = lastEngagementInfo?.driverId.toString() + ""
             }
 
-            if (lastEngagementInfo!!.engagementId != null) {
-                engagementID = lastEngagementInfo!!.engagementId.toString() + ""
+            if (lastEngagementInfo?.engagementId != null) {
+                engagementID = lastEngagementInfo?.engagementId.toString() + ""
             }
-            shareEncyryptedId = lastEngagementInfo!!.encrypted + ""
-            driverNumber = lastEngagementInfo!!.phoneNo
-            driverName = lastEngagementInfo!!.userName
+            shareEncyryptedId = lastEngagementInfo?.encrypted + ""
+            driverNumber = lastEngagementInfo?.phoneNo
+            driverName = lastEngagementInfo?.userName
 
-            if (lastEngagementInfo!!.eta != null) {
-                driverETA = ceil(lastEngagementInfo!!.eta as Double).toInt()
+            if (lastEngagementInfo?.eta != null) {
+                driverETA = ceil(lastEngagementInfo?.eta as Double).toInt()
                 Time_toReac = driverETA.toString()
             }
 
             if (currentStatus == 1) {
                 val arrivingETA =
                     getString(R.string.arriving_in_time) + " " + driverETA + " " + getString(R.string.min)
-                textViewInRideState!!.setText(arrivingETA)
+                textViewInRideState?.setText(arrivingETA)
             } else if (currentStatus == 20) {
                 val arrivingETA =
                     getString(R.string.arriving_in_time) + " " + driverETA + " " + getString(R.string.min)
-                textViewInRideState!!.setText(arrivingETA)
+                textViewInRideState?.setText(arrivingETA)
             } else if (currentStatus == 2) {
                 val reachingETA =
                     getString(R.string.reaching_in_time) + " " + driverETA + " " + getString(R.string.min)
-                textViewInRideState!!.setText(reachingETA)
+                textViewInRideState?.setText(reachingETA)
             }
 
 
-            driverCarPlate = lastEngagementInfo!!.driverCarNo
+            driverCarPlate = lastEngagementInfo?.driverCarNo
 
-            textViewInRideDriverCarNumber!!.setText(lastEngagementInfo!!.driverCarNo)
+            textViewInRideDriverCarNumber?.setText(lastEngagementInfo?.driverCarNo)
             //   textViewFinalDropLocationClick.setText(lastEngagementInfo.getDropLocationAddress());
-            textViewInRideDriverName!!.setText(lastEngagementInfo!!.userName)
+            textViewInRideDriverName?.setText(lastEngagementInfo?.userName)
 
-            if (lastEngagementInfo!!.userImage != null && lastEngagementInfo!!.userImage != "") {
-                userimage = lastEngagementInfo!!.userImage
-                Picasso.get()
-                    .load(lastEngagementInfo!!.userImage)
-                    .error(R.drawable.ic_profile)
-                    .placeholder(R.drawable.ic_profile)
-                    .into(imageViewInRideDriver)
+            if (lastEngagementInfo?.userImage != null && lastEngagementInfo?.userImage != "") {
+                userimage = lastEngagementInfo?.userImage
+                // Only load into ImageView if it exists (removed in Compose migration)
+                imageViewInRideDriver?.let { target ->
+                    Picasso.get()
+                        .load(lastEngagementInfo?.userImage)
+                        .error(R.drawable.ic_profile)
+                        .placeholder(R.drawable.ic_profile)
+                        .into(target)
+                }
             }
 
-            sourceLatitude = lastEngagementInfo!!.pickupLatitude ?: 0.0
-            sourceLongitude = lastEngagementInfo!!.pickupLongitude ?: 0.0
+            sourceLatitude = lastEngagementInfo?.pickupLatitude ?: 0.0
+            sourceLongitude = lastEngagementInfo?.pickupLongitude ?: 0.0
 
-            driverLatitude = lastEngagementInfo!!.currentLocationLatitude ?: 0.0
+            driverLatitude = lastEngagementInfo?.currentLocationLatitude ?: 0.0
 
-            driverLongitude = lastEngagementInfo!!.currentLocationLongitude ?: 0.0
-
-
+            driverLongitude = lastEngagementInfo?.currentLocationLongitude ?: 0.0
 
 
 
-            if (lastEngagementInfo!!.vehicle_brand != null && (lastEngagementInfo!!.vehicle_brand != "null") && (lastEngagementInfo!!.vehicle_brand != "")) {
-                lblVehiclePlate!!.setText(lastEngagementInfo!!.vehicle_brand)
+
+
+            if (lastEngagementInfo?.vehicle_brand != null && (lastEngagementInfo?.vehicle_brand != "null") && (lastEngagementInfo?.vehicle_brand != "")) {
+                lblVehiclePlate?.setText(lastEngagementInfo?.vehicle_brand)
             }
-            if (lastEngagementInfo!!.vehicle_model != null && (lastEngagementInfo!!.vehicle_model != "null") && (lastEngagementInfo!!.vehicle_model != "")) {
-                lblVehicle_Model!!.setText(", " + lastEngagementInfo!!.vehicle_model)
+            if (lastEngagementInfo?.vehicle_model != null && (lastEngagementInfo?.vehicle_model != "null") && (lastEngagementInfo?.vehicle_model != "")) {
+                lblVehicle_Model?.setText(", " + lastEngagementInfo?.vehicle_model)
             }
-            if (lastEngagementInfo!!.vehicle_color != null && (lastEngagementInfo!!.vehicle_color != "null") && (lastEngagementInfo!!.vehicle_color != "")) {
-                lblVehicleColor!!.setText(lastEngagementInfo!!.vehicle_color)
+            if (lastEngagementInfo?.vehicle_color != null && (lastEngagementInfo?.vehicle_color != "null") && (lastEngagementInfo?.vehicle_color != "")) {
+                lblVehicleColor?.setText(lastEngagementInfo?.vehicle_color)
             }
 
-            tvPickup2!!.setText(lastEngagementInfo!!.pickupLocationAddress)
+            tvPickup2?.setText(lastEngagementInfo?.pickupLocationAddress)
 
             if (!islocationUpdate) {
-                tvDropLoc!!.setText(lastEngagementInfo!!.dropLocationAddress)
-                destinationLatitude = lastEngagementInfo!!.opDropLatitude ?: 0.0
-                destinationLongitude = lastEngagementInfo!!.opDropLongitude ?: 0.0
+                tvDropLoc?.setText(lastEngagementInfo?.dropLocationAddress)
+                destinationLatitude = lastEngagementInfo?.opDropLatitude ?: 0.0
+                destinationLongitude = lastEngagementInfo?.opDropLongitude ?: 0.0
             }
 
             if (!fromUpdatefare) {
-                textViewPayAmount!!.setText(lastEngagementInfo!!.currency + "" + lastEngagementInfo!!.final_settled_fare)
-                tvRemainingMessage!!.setText(lastEngagementInfo!!.payment_description)
+                textViewPayAmount?.setText(lastEngagementInfo?.currency + "" + lastEngagementInfo?.final_settled_fare)
+                tvRemainingMessage?.setText(lastEngagementInfo?.payment_description)
             }
 
-            generateImageToBitmap(lastEngagementInfo!!.markerIcon)
+            generateImageToBitmap(lastEngagementInfo?.markerIcon)
 
             Handler(Looper.getMainLooper()).postDelayed(object : Runnable {
                 override fun run() {
@@ -1437,8 +1381,8 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
             if (KEY_EMERGENCY == "1") {
             }
 
-            if (EngagementStatus.ACCEPTED.getOrdinal() == lastEngagementInfo!!.status) {
-                llCancelRide!!.setVisibility(View.VISIBLE)
+            if (EngagementStatus.ACCEPTED.getOrdinal() == lastEngagementInfo?.status) {
+                llCancelRide?.setVisibility(View.VISIBLE)
                 //  vvBaseLine4.setVisibility(View.VISIBLE);
                 // COMMENTED
                 if (getBool(mContext, Preferences.KEY_IS_SOCKET)) {
@@ -1460,8 +1404,8 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                 }catch (Exception e){
                     e.printStackTrace();
                 }*/
-            } else if (EngagementStatus.RIDE_ON_RIDE.getOrdinal() == lastEngagementInfo!!.status) {
-                llCancelRide!!.setVisibility(View.VISIBLE)
+            } else if (EngagementStatus.RIDE_ON_RIDE.getOrdinal() == lastEngagementInfo?.status) {
+                llCancelRide?.setVisibility(View.VISIBLE)
                 //  vvBaseLine4.setVisibility(View.VISIBLE);
                 // COMMENTED
                 if (getBool(mContext, Preferences.KEY_IS_SOCKET)) {
@@ -1483,16 +1427,16 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                 }catch (Exception e){
                     e.printStackTrace();
                 }*/
-            } else if (EngagementStatus.ARRIVED.getOrdinal() == lastEngagementInfo!!.status) {
+            } else if (EngagementStatus.ARRIVED.getOrdinal() == lastEngagementInfo?.status) {
                 // COMMENTED
                 if (getBool(mContext, Preferences.KEY_IS_SOCKET)) {
                     // Perform action if required
                 } else {
                     startShowingETA()
                 }
-                llCancelRide!!.setVisibility(View.VISIBLE)
+                llCancelRide?.setVisibility(View.VISIBLE)
                 //   vvBaseLine4.setVisibility(View.VISIBLE);
-                textViewInRideState!!.setText(getResources().getString(R.string.arrived_at_pickup))
+                textViewInRideState?.setText(getResources().getString(R.string.arrived_at_pickup))
 
                 val locationModel = LocationModel(mContext)
                 if (locationModel.latLngArray.size > 0) {
@@ -1501,71 +1445,12 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                     callApiPolyLineUpdate(encodeddValue)
                 }
 
-                Preferences.save(
-                    mContext,
-                    Preferences.RIDE_ARRIVED_TIME,
-                    lastEngagementInfo!!.arrived_at!!
-                )
-                val formatteDate = Utils.parseDateToyyyMMdd(lastEngagementInfo!!.arrived_at!!)
+                val arrivedAt = lastEngagementInfo?.arrived_at
+                if (arrivedAt != null) {
+                    Preferences.save(mContext, Preferences.RIDE_ARRIVED_TIME, arrivedAt)
+                    val formatteDate = Utils.parseDateToyyyMMdd(arrivedAt)
+                    val mTimeSec: Int = lastEngagementInfo?.fareDetails?.driverWaitTimeAfterArrival ?: 5
 
-                val mTimeSec: Int = lastEngagementInfo!!.fareDetails!!.driverWaitTimeAfterArrival!!
-
-                val df = SimpleDateFormat("yyyy-MM-dd HH:mm:ss")
-                var d: Date? = null
-                try {
-                    d = df.parse(formatteDate)
-                } catch (e: ParseException) {
-                    e.printStackTrace()
-                }
-
-                val cal = Calendar.getInstance()
-                cal.setTime(d)
-                cal.add(Calendar.MINUTE, mTimeSec)
-                val timeAfter5Min = df.format(cal.getTime())
-
-                save(mContext, Preferences.RIDE_ARRIVED_5_MINTIME, timeAfter5Min)
-                Log.e("getTimeDifferencetime1", timeAfter5Min)
-
-                relCustomerWarningMessage!!.setVisibility(View.GONE)
-                vvCouponCode!!.setVisibility(View.GONE)
-                checkCancelRequestTimer(lastEngagementInfo!!)
-                initiateCancelTimer(lastEngagementInfo!!)
-            } else if (EngagementStatus.STARTED.getOrdinal() == lastEngagementInfo!!.status) {
-                Preferences.save(
-                    mContext,
-                    Preferences.RIDE_START_TIME,
-                    lastEngagementInfo!!.rideStartTime!!
-                )
-
-
-                if (lastEngagementInfo!!.customer_ride_warning != null && lastEngagementInfo!!.customer_ride_warning != "") {
-                    relCustomerWarningMessage!!.setVisibility(View.VISIBLE)
-                    vvCouponCode!!.setVisibility(View.VISIBLE)
-                    tvCustomerWarning!!.setText(lastEngagementInfo!!.customer_ride_warning)
-                } else {
-                    relCustomerWarningMessage!!.setVisibility(View.GONE)
-                    vvCouponCode!!.setVisibility(View.GONE)
-                }
-
-
-
-                relWaitingTime!!.setVisibility(View.GONE)
-                relPaidWaitingTime!!.setVisibility(View.GONE)
-                vvPaidTimer!!.setVisibility(View.GONE)
-                vvFreeTimer!!.setVisibility(View.GONE)
-
-                clearCancelHandler()
-
-                // COMMENTED
-                if (getBool(mContext, Preferences.KEY_IS_SOCKET)) {
-                    // Perform action if required
-                } else {
-                    startShowingETA()
-                }
-
-                if (lastEngagementInfo!!.slot_matched != null && lastEngagementInfo!!.slot_matched != 0) {
-                    val formatteDate =
-                        Utils.parseDateToyyyMMdd(lastEngagementInfo!!.rideStartTime!!)
                     val df = SimpleDateFormat("yyyy-MM-dd HH:mm:ss")
                     var d: Date? = null
                     try {
@@ -1574,22 +1459,82 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                         e.printStackTrace()
                     }
 
-                    val mTimeSec = (lastEngagementInfo!!.slot_hour!! * 60).toInt()
+                    if (d != null) {
+                        val cal = Calendar.getInstance()
+                        cal.setTime(d)
+                        cal.add(Calendar.MINUTE, mTimeSec)
+                        val timeAfter5Min = df.format(cal.getTime())
 
-                    val cal = Calendar.getInstance()
-                    cal.setTime(d)
-                    cal.add(Calendar.MINUTE, mTimeSec)
-                    val timeAfter5Min = df.format(cal.getTime())
+                        save(mContext, Preferences.RIDE_ARRIVED_5_MINTIME, timeAfter5Min)
+                        Log.e("getTimeDifferencetime1", timeAfter5Min)
+                    }
+                }
 
-                    save(mContext, Preferences.RIDE_HOURLY_AFTER_COMPLETED, timeAfter5Min)
+                relCustomerWarningMessage?.setVisibility(View.GONE)
+                vvCouponCode?.setVisibility(View.GONE)
+                checkCancelRequestTimer(lastEngagementInfo ?: return)
+                initiateCancelTimer(lastEngagementInfo ?: return)
+            } else if (EngagementStatus.STARTED.getOrdinal() == lastEngagementInfo?.status) {
+                val rideStartTime = lastEngagementInfo?.rideStartTime
+                if (rideStartTime != null) {
+                    Preferences.save(mContext, Preferences.RIDE_START_TIME, rideStartTime)
+                }
 
+
+                if (lastEngagementInfo?.customer_ride_warning != null && lastEngagementInfo?.customer_ride_warning != "") {
+                    relCustomerWarningMessage?.setVisibility(View.VISIBLE)
+                    vvCouponCode?.setVisibility(View.VISIBLE)
+                    tvCustomerWarning?.setText(lastEngagementInfo?.customer_ride_warning)
+                } else {
+                    relCustomerWarningMessage?.setVisibility(View.GONE)
+                    vvCouponCode?.setVisibility(View.GONE)
+                }
+
+
+
+                relWaitingTime?.setVisibility(View.GONE)
+                relPaidWaitingTime?.setVisibility(View.GONE)
+                vvPaidTimer?.setVisibility(View.GONE)
+                vvFreeTimer?.setVisibility(View.GONE)
+
+                clearCancelHandler()
+
+                // COMMENTED
+                if (getBool(mContext, Preferences.KEY_IS_SOCKET)) {
+                    // Perform action if required
+                } else {
+                    startShowingETA()
+                }
+
+                if (lastEngagementInfo?.slot_matched != null && lastEngagementInfo?.slot_matched != 0) {
+                    val startTime = lastEngagementInfo?.rideStartTime
+                    if (startTime != null) {
+                        val formatteDate = Utils.parseDateToyyyMMdd(startTime)
+                        val df = SimpleDateFormat("yyyy-MM-dd HH:mm:ss")
+                        var d: Date? = null
+                        try {
+                            d = df.parse(formatteDate)
+                        } catch (e: ParseException) {
+                            e.printStackTrace()
+                        }
+
+                        val mTimeSec = ((lastEngagementInfo?.slot_hour ?: 0.0) * 60).toInt()
+
+                        if (d != null) {
+                            val cal = Calendar.getInstance()
+                            cal.setTime(d)
+                            cal.add(Calendar.MINUTE, mTimeSec)
+                            val timeAfter5Min = df.format(cal.getTime())
+                            save(mContext, Preferences.RIDE_HOURLY_AFTER_COMPLETED, timeAfter5Min)
+                        }
+                    }
                     initiateHourlyTimer()
                 }
-            } else if (EngagementStatus.RIDE_ON_RIDE.getOrdinal() == lastEngagementInfo!!.status) {
+            } else if (EngagementStatus.RIDE_ON_RIDE.getOrdinal() == lastEngagementInfo?.status) {
                 clearCancelHandler()
-                llCancelRide!!.setVisibility(View.VISIBLE)
+                llCancelRide?.setVisibility(View.VISIBLE)
             } else {
-                llCancelRide!!.setVisibility(View.GONE)
+                llCancelRide?.setVisibility(View.GONE)
                 //  vvBaseLine4.setVisibility(View.GONE);
                 // COMMENTED
                 if (getBool(mContext, Preferences.KEY_IS_SOCKET)) {
@@ -1598,6 +1543,9 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                     startShowingETA()
                 }
             }
+
+            // ─── Sync state to ViewModel for Compose UI ──────────────
+            lastEngagementInfo?.let { viewModel.applyEngagementData(it) }
         }
     }
 
@@ -1621,13 +1569,13 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
 
     var elapsedTime: Long = 0
     fun checkCancelRequestTimer(lastEngagementInfo: LastEngagementInfo) {
-        tvLblPaidTime!!.setText(mContext.getString(R.string.paid_time))
-        tvLblFreeTime!!.setText(mContext.getString(R.string.free_time))
+        tvLblPaidTime?.setText(mContext.getString(R.string.paid_time))
+        tvLblFreeTime?.setText(mContext.getString(R.string.free_time))
         val currentDateandTime = getCurrentTime()
 
         val time1 = parseDateToyyyMMdd(get(mContext, Preferences.RIDE_ARRIVED_TIME))
         val time2 = currentDateandTime
-        val mTimeSec: Int = lastEngagementInfo.fareDetails!!.driverWaitTimeAfterArrival!!
+        val mTimeSec: Int = lastEngagementInfo.fareDetails?.driverWaitTimeAfterArrival ?: 5
 
         val minute3ToMill = (mTimeSec * 60 * 1000).toLong()
         val totalTimeInMills = getTimeDifferenceInMillis(time1, time2)
@@ -1646,20 +1594,20 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                     var seconds = elapsedTime / 1000
                     val minutes = seconds / 60
                     seconds = seconds % 60
-                    tvPaidWaitingTime!!.setText(String.format("%02d:%02d", minutes, seconds))
+                    tvPaidWaitingTime?.setText(String.format("%02d:%02d", minutes, seconds))
 
-                    relWaitingTime!!.setVisibility(View.GONE)
-                    vvFreeTimer!!.setVisibility(View.GONE)
-                    vvPaidTimer!!.setVisibility(View.VISIBLE)
-                    relPaidWaitingTime!!.setVisibility(View.VISIBLE)
+                    relWaitingTime?.setVisibility(View.GONE)
+                    vvFreeTimer?.setVisibility(View.GONE)
+                    vvPaidTimer?.setVisibility(View.VISIBLE)
+                    relPaidWaitingTime?.setVisibility(View.VISIBLE)
                 }
             })
         } else {
             // For displaying free time
-            relWaitingTime!!.setVisibility(View.VISIBLE)
-            vvFreeTimer!!.setVisibility(View.VISIBLE)
-            vvPaidTimer!!.setVisibility(View.GONE)
-            relPaidWaitingTime!!.setVisibility(View.GONE)
+            relWaitingTime?.setVisibility(View.VISIBLE)
+            vvFreeTimer?.setVisibility(View.VISIBLE)
+            vvPaidTimer?.setVisibility(View.GONE)
+            relPaidWaitingTime?.setVisibility(View.GONE)
 
             val millisUntilFinished = getTimeDifference(
                 get(mContext, Preferences.RIDE_ARRIVED_5_MINTIME),
@@ -1673,12 +1621,12 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                 TimeUnit.MILLISECONDS.toSeconds(millisUntilFinished) % 60
             )
 
-            tvFreeWaitingTime!!.setText(text)
+            tvFreeWaitingTime?.setText(text)
             if (text == "00.00") {
-                relPaidWaitingTime!!.setVisibility(View.VISIBLE)
-                relWaitingTime!!.setVisibility(View.GONE)
-                vvFreeTimer!!.setVisibility(View.GONE)
-                vvPaidTimer!!.setVisibility(View.VISIBLE)
+                relPaidWaitingTime?.setVisibility(View.VISIBLE)
+                relWaitingTime?.setVisibility(View.GONE)
+                vvFreeTimer?.setVisibility(View.GONE)
+                vvPaidTimer?.setVisibility(View.VISIBLE)
             }
         }
     }
@@ -1714,14 +1662,14 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
 
     var elapsedTimeHourly: Long = 0
     fun checkHourlyTimer() {
-        tvLblPaidTime!!.setText(mContext.getString(R.string.extra_time))
-        tvLblFreeTime!!.setText(mContext.getString(R.string.reserverd_time))
+        tvLblPaidTime?.setText(mContext.getString(R.string.extra_time))
+        tvLblFreeTime?.setText(mContext.getString(R.string.reserverd_time))
 
         val currentDateandTime = getCurrentTime()
 
         val time1 = parseDateToyyyMMdd(get(mContext, Preferences.RIDE_START_TIME))
         val time2 = currentDateandTime
-        val mTimeSec = (lastEngagementInfo!!.slot_hour!! * 60).toInt()
+        val mTimeSec = ((lastEngagementInfo?.slot_hour ?: 0.0) * 60).toInt()
 
         val minute3ToMill = (mTimeSec * 60 * 1000).toLong()
         val totalTimeInMills = getTimeDifferenceInMillis(time1, time2)
@@ -1740,20 +1688,20 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                     var seconds = elapsedTimeHourly / 1000
                     val minutes = seconds / 60
                     seconds = seconds % 60
-                    tvPaidWaitingTime!!.setText(String.format("%02d:%02d", minutes, seconds))
+                    tvPaidWaitingTime?.setText(String.format("%02d:%02d", minutes, seconds))
 
-                    relWaitingTime!!.setVisibility(View.GONE)
-                    vvFreeTimer!!.setVisibility(View.GONE)
-                    vvPaidTimer!!.setVisibility(View.VISIBLE)
-                    relPaidWaitingTime!!.setVisibility(View.VISIBLE)
+                    relWaitingTime?.setVisibility(View.GONE)
+                    vvFreeTimer?.setVisibility(View.GONE)
+                    vvPaidTimer?.setVisibility(View.VISIBLE)
+                    relPaidWaitingTime?.setVisibility(View.VISIBLE)
                 }
             })
         } else {
             // For displaying free time
-            relWaitingTime!!.setVisibility(View.VISIBLE)
-            vvFreeTimer!!.setVisibility(View.VISIBLE)
-            vvPaidTimer!!.setVisibility(View.GONE)
-            relPaidWaitingTime!!.setVisibility(View.GONE)
+            relWaitingTime?.setVisibility(View.VISIBLE)
+            vvFreeTimer?.setVisibility(View.VISIBLE)
+            vvPaidTimer?.setVisibility(View.GONE)
+            relPaidWaitingTime?.setVisibility(View.GONE)
 
             val millisUntilFinished = getTimeDifference(
                 get(mContext, Preferences.RIDE_HOURLY_AFTER_COMPLETED),
@@ -1767,12 +1715,12 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                 TimeUnit.MILLISECONDS.toSeconds(millisUntilFinished) % 60
             )
 
-            tvFreeWaitingTime!!.setText(text)
+            tvFreeWaitingTime?.setText(text)
             if (text == "00.00") {
-                relPaidWaitingTime!!.setVisibility(View.VISIBLE)
-                relWaitingTime!!.setVisibility(View.GONE)
-                vvFreeTimer!!.setVisibility(View.GONE)
-                vvPaidTimer!!.setVisibility(View.VISIBLE)
+                relPaidWaitingTime?.setVisibility(View.VISIBLE)
+                relWaitingTime?.setVisibility(View.GONE)
+                vvFreeTimer?.setVisibility(View.GONE)
+                vvPaidTimer?.setVisibility(View.VISIBLE)
             }
         }
     }
@@ -1865,7 +1813,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                         } else {
                             runOnUiThread(object : Runnable {
                                 override fun run() {
-                                    tvTest!!.setText("Calling Api.." + numberOfAttempts)
+                                    tvTest?.setText("Calling Api.." + numberOfAttempts)
                                 }
                             })
 
@@ -1940,8 +1888,8 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
     fun EmergencyAlertAPI() {
         if (getInstance().isOnline()) {
             try {
-                pdLoadingSafety!!.setVisibility(View.VISIBLE)
-                tvCallSafety!!.setVisibility(View.GONE)
+                pdLoadingSafety?.setVisibility(View.VISIBLE)
+                tvCallSafety?.setVisibility(View.GONE)
 
                 val params = HashMap<String, String>()
                 params.put(Constants.KEY_ACCESS_TOKEN, get(mContext, Preferences.ACCESS_TOKEN))
@@ -1962,8 +1910,8 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                         call: Call<JsonObject?>,
                         response: Response<JsonObject?>
                     ) {
-                        pdLoadingSafety!!.setVisibility(View.GONE)
-                        tvCallSafety!!.setVisibility(View.VISIBLE)
+                        pdLoadingSafety?.setVisibility(View.GONE)
+                        tvCallSafety?.setVisibility(View.VISIBLE)
                         try {
                             val jObj = JSONObject(response.body().toString())
 
@@ -1974,19 +1922,19 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                                 val flag = jObj.getInt("flag")
                                 val _msg = jObj.getString("message")
                                 if (ApiResponseFlags.ACTION_RIDE.getOrdinal() == flag) {
-                                    tvMesageSafety!!.setVisibility(View.VISIBLE)
-                                    tvMesageSafety!!.setText(mContext.getString(R.string.operation_team_call))
+                                    tvMesageSafety?.setVisibility(View.VISIBLE)
+                                    tvMesageSafety?.setText(mContext.getString(R.string.operation_team_call))
                                     save(mContext, Preferences.KEY_EMERGENCY, "1")
                                     Handler(Looper.getMainLooper()).postDelayed(object : Runnable {
                                         override fun run() {
-                                            tvMesageSafety!!.setText(mContext.getString(R.string.everything_is_ok_i_don_t_need_help))
-                                            tvCallSafety!!.setVisibility(View.GONE)
-                                            tvDisableSafety!!.setVisibility(View.VISIBLE)
+                                            tvMesageSafety?.setText(mContext.getString(R.string.everything_is_ok_i_don_t_need_help))
+                                            tvCallSafety?.setVisibility(View.GONE)
+                                            tvDisableSafety?.setVisibility(View.VISIBLE)
 
-                                            slidingLayoutAssigning!!.setVisibility(View.VISIBLE)
-                                            bottomSheetBehavior!!.setDraggable(true)
-                                            slidingLayoutSafty!!.setVisibility(View.GONE)
-                                            backgroundTransparent_second!!.setVisibility(View.GONE)
+                                            slidingLayoutAssigning?.setVisibility(View.VISIBLE)
+                                            bottomSheetBehavior?.setDraggable(true)
+                                            slidingLayoutSafty?.setVisibility(View.GONE)
+                                            backgroundTransparent_second?.setVisibility(View.GONE)
                                         }
                                     }, 2000)
                                 } else if (flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
@@ -2001,8 +1949,8 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                     }
 
                     override fun onFailure(call: Call<JsonObject?>, t: Throwable) {
-                        pdLoadingSafety!!.setVisibility(View.GONE)
-                        tvCallSafety!!.setVisibility(View.VISIBLE)
+                        pdLoadingSafety?.setVisibility(View.GONE)
+                        tvCallSafety?.setVisibility(View.VISIBLE)
                         t.printStackTrace()
                         Toast.makeText(
                             mContext,
@@ -2012,8 +1960,8 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                     }
                 })
             } catch (e: Exception) {
-                pdLoadingSafety!!.setVisibility(View.GONE)
-                tvCallSafety!!.setVisibility(View.VISIBLE)
+                pdLoadingSafety?.setVisibility(View.GONE)
+                tvCallSafety?.setVisibility(View.VISIBLE)
                 e.printStackTrace()
             }
         } else {
@@ -2023,8 +1971,8 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
     fun EmergencyAlertDisableAPI() {
         if (getInstance().isOnline()) {
             try {
-                pdLoadingSafety!!.setVisibility(View.VISIBLE)
-                tvDisableSafety!!.setVisibility(View.GONE)
+                pdLoadingSafety?.setVisibility(View.VISIBLE)
+                tvDisableSafety?.setVisibility(View.GONE)
 
                 val params = HashMap<String, String>()
                 params.put(Constants.KEY_ACCESS_TOKEN, get(mContext, Preferences.ACCESS_TOKEN))
@@ -2044,8 +1992,8 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                         call: Call<JsonObject?>,
                         response: Response<JsonObject?>
                     ) {
-                        pdLoadingSafety!!.setVisibility(View.GONE)
-                        tvDisableSafety!!.setVisibility(View.VISIBLE)
+                        pdLoadingSafety?.setVisibility(View.GONE)
+                        tvDisableSafety?.setVisibility(View.VISIBLE)
                         try {
                             val jObj = JSONObject(response.body().toString())
 
@@ -2057,37 +2005,37 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                                 val _msg = jObj.getString("message")
                                 if (ApiResponseFlags.ACTION_RIDE.getOrdinal() == flag) {
                                     save(mContext, Preferences.KEY_EMERGENCY, "0")
-                                    slidingLayoutAssigning!!.setVisibility(View.VISIBLE)
-                                    bottomSheetBehavior!!.setDraggable(true)
-                                    slidingLayoutSafty!!.setVisibility(View.GONE)
-                                    backgroundTransparent_second!!.setVisibility(View.GONE)
+                                    slidingLayoutAssigning?.setVisibility(View.VISIBLE)
+                                    bottomSheetBehavior?.setDraggable(true)
+                                    slidingLayoutSafty?.setVisibility(View.GONE)
+                                    backgroundTransparent_second?.setVisibility(View.GONE)
 
-                                    tvMesageSafety!!.setText("")
-                                    tvCallSafety!!.setVisibility(View.VISIBLE)
-                                    tvDisableSafety!!.setVisibility(View.GONE)
+                                    tvMesageSafety?.setText("")
+                                    tvCallSafety?.setVisibility(View.VISIBLE)
+                                    tvDisableSafety?.setVisibility(View.GONE)
                                 } else if (flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                                     flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()
                                 ) {
                                     logoutUser(mContext, this@ArrvingDriverActivityNew)
                                 } else {
-                                    pdLoading!!.setVisibility(View.GONE)
-                                    cancel_button_emergency!!.setVisibility(View.VISIBLE)
+                                    pdLoading?.setVisibility(View.GONE)
+                                    cancel_button_emergency?.setVisibility(View.VISIBLE)
                                 }
                             }
                         } catch (e: Exception) {
                             e.printStackTrace()
 
-                            pdLoading!!.setVisibility(View.GONE)
-                            cancel_button_emergency!!.setVisibility(View.VISIBLE)
+                            pdLoading?.setVisibility(View.GONE)
+                            cancel_button_emergency?.setVisibility(View.VISIBLE)
                         }
                     }
 
                     override fun onFailure(call: Call<JsonObject?>, t: Throwable) {
                         t.printStackTrace()
-                        pdLoadingSafety!!.setVisibility(View.GONE)
-                        tvDisableSafety!!.setVisibility(View.VISIBLE)
-                        pdLoading!!.setVisibility(View.GONE)
-                        cancel_button_emergency!!.setVisibility(View.VISIBLE)
+                        pdLoadingSafety?.setVisibility(View.GONE)
+                        tvDisableSafety?.setVisibility(View.VISIBLE)
+                        pdLoading?.setVisibility(View.GONE)
+                        cancel_button_emergency?.setVisibility(View.VISIBLE)
 
                         Toast.makeText(
                             mContext,
@@ -2097,8 +2045,8 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                     }
                 })
             } catch (e: Exception) {
-                pdLoadingSafety!!.setVisibility(View.GONE)
-                tvDisableSafety!!.setVisibility(View.VISIBLE)
+                pdLoadingSafety?.setVisibility(View.GONE)
+                tvDisableSafety?.setVisibility(View.VISIBLE)
                 e.printStackTrace()
             }
         } else {
@@ -2151,19 +2099,19 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                                                 getString(R.string.arriving_in_time) + " " + total + " " + getString(
                                                     R.string.min
                                                 )
-                                            textViewInRideState!!.setText(arrivingETA)
+                                            textViewInRideState?.setText(arrivingETA)
                                         } else if (currentStatus == 20) {
                                             val arrivingETA =
                                                 getString(R.string.arriving_in_time) + " " + total + " " + getString(
                                                     R.string.min
                                                 )
-                                            textViewInRideState!!.setText(arrivingETA)
+                                            textViewInRideState?.setText(arrivingETA)
                                         } else if (currentStatus == 2) {
                                             val reachingETA =
                                                 getString(R.string.reaching_in_time) + " " + total + " " + getString(
                                                     R.string.min
                                                 )
-                                            textViewInRideState!!.setText(reachingETA)
+                                            textViewInRideState?.setText(reachingETA)
                                         }
                                         val lat =
                                             mDataObj.getDouble("start_latitude")
@@ -2344,7 +2292,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                 params.put("client_id", "EEBUOvQq7RRJBxJm")
                 params.put("access_token", get(mContext, Preferences.ACCESS_TOKEN))
                 params.put("operator_token", "249469694e7e17f335cf23e203dd64ba")
-                params.put("engagement_id", lastEngagementInfo!!.engagementId.toString() + "")
+                params.put("engagement_id", lastEngagementInfo?.engagementId.toString() + "")
                 params.put("action_type", "CLIENT")
                 params.put("encoded_path", encoded_path ?: "")
                 params.put("polygon_type", "ARRIVAL")
@@ -2449,7 +2397,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                         NotificationConstant.Companion.KEY_FLAG
                     ) == 600
                 ) {
-                    lottiChat!!.setVisibility(View.VISIBLE)
+                    lottiChat?.setVisibility(View.VISIBLE)
                 }
                 if (jObj.has(NotificationConstant.Companion.KEY_FLAG) && jObj.getInt(
                         NotificationConstant.Companion.KEY_FLAG
@@ -2458,8 +2406,8 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                     if (jObj.has("fare")) {
                         fromUpdatefare = true
                         val fare = jObj.getString("fare")
-                        textViewPayAmount!!.setText(lastEngagementInfo!!.currency + "" + fare)
-                        tvRemainingMessage!!.setText(lastEngagementInfo!!.payment_description)
+                        textViewPayAmount?.setText(lastEngagementInfo?.currency + "" + fare)
+                        tvRemainingMessage?.setText(lastEngagementInfo?.payment_description)
                     }
                 }
                 if (jObj.has(NotificationConstant.Companion.KEY_FLAG) && jObj.getInt(
@@ -2540,13 +2488,13 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                                 getString(R.string.arriving_in_time) + " " + total + " " + getString(
                                     R.string.min
                                 )
-                            textViewInRideState!!.setText(arrivingETA)
+                            textViewInRideState?.setText(arrivingETA)
                         } else if (currentStatus == 2) {
                             val reachingETA =
                                 getString(R.string.reaching_in_time) + " " + total + " " + getString(
                                     R.string.min
                                 )
-                            textViewInRideState!!.setText(reachingETA)
+                            textViewInRideState?.setText(reachingETA)
                         }
                         val lat = mDataObj.getDouble("start_latitude")
                         val lngg = mDataObj.getDouble("start_longitude")
@@ -2706,7 +2654,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                     NotificationConstant.Companion.KEY_FLAG
                 ) == 600
             ) {
-                lottiChat!!.setVisibility(View.VISIBLE)
+                lottiChat?.setVisibility(View.VISIBLE)
             }
             if (jObj.has(NotificationConstant.Companion.KEY_FLAG) && jObj.getInt(
                     NotificationConstant.Companion.KEY_FLAG
@@ -2715,8 +2663,8 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                 if (jObj.has("fare")) {
                     fromUpdatefare = true
                     val fare = jObj.getString("fare")
-                    textViewPayAmount!!.setText(lastEngagementInfo!!.currency + "" + fare)
-                    tvRemainingMessage!!.setText(lastEngagementInfo!!.payment_description)
+                    textViewPayAmount?.setText(lastEngagementInfo?.currency + "" + fare)
+                    tvRemainingMessage?.setText(lastEngagementInfo?.payment_description)
                 }
             }
             if (PushFlags.RIDE_ENDED.getOrdinal() == flag) {
@@ -2829,8 +2777,8 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                             if (jObj.getInt("flag") == 200) {
                                 if (mDialog != null) {
                                     mDialog.dismiss()
-                                    textViewPayAmount!!.setText(lastEngagementInfo!!.currency + "" + fare)
-                                    tvRemainingMessage!!.setText(lastEngagementInfo!!.payment_description)
+                                    textViewPayAmount?.setText(lastEngagementInfo?.currency + "" + fare)
+                                    tvRemainingMessage?.setText(lastEngagementInfo?.payment_description)
                                 }
                             } else if (jObj.getInt("flag") == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()) {
                                 if (!isDialodShow()) {
@@ -2926,15 +2874,15 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
     fun openUpdateFareDialog() {
         bottomSheetDialog = DialogBridge.showOfferFareBottomSheet(
             this,
-            lastEngagementInfo!!.currency!!,
+            lastEngagementInfo?.currency ?: "",
             object : OfferFareCallback {
                 override fun onConfirm(price: String) {
                     if (!price.isEmpty()) {
                         try {
                             val enteredFare = price.toDouble()
                             if (enteredFare != 0.0) {
-                                var rideFare = lastEngagementInfo!!.final_settled_fare?.toDouble() ?: 0.0
-                                if (lastEngagementInfo!!.final_settled_fare != null) {
+                                var rideFare = lastEngagementInfo?.final_settled_fare?.toDouble() ?: 0.0
+                                if (lastEngagementInfo?.final_settled_fare != null) {
                                     if (rideFare < enteredFare) {
                                         updateOfferFareByCustomer(enteredFare.toString() + "")
                                     } else {
@@ -2990,12 +2938,12 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                             val jObj = JSONObject(response.body().toString())
                             val flag = jObj.getInt("flag")
                             if (jObj.getInt("flag") == 200) {
-                                messagge!!.setText("" + jObj.getString("message"))
-                                if (llNoRegionFound!!.getVisibility() != View.VISIBLE) {
-                                    llNoRegionFound!!.setVisibility(View.VISIBLE)
-                                    llNoRegionFound!!.postDelayed(object : Runnable {
+                                messagge?.setText("" + jObj.getString("message"))
+                                if (llNoRegionFound?.getVisibility() != View.VISIBLE) {
+                                    llNoRegionFound?.setVisibility(View.VISIBLE)
+                                    llNoRegionFound?.postDelayed(object : Runnable {
                                         override fun run() {
-                                            llNoRegionFound!!.setVisibility(View.GONE)
+                                            llNoRegionFound?.setVisibility(View.GONE)
                                         }
                                     }, 3000)
                                 }
@@ -3304,16 +3252,16 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                     val currentDateandTime = sdf.format(Date())
 
                     //append the new text to the bottom of the TextView
-                    tvLogs!!.append(currentDateandTime + " ~ " + strTemp + "\n**********************\n")
+                    tvLogs?.append(currentDateandTime + " ~ " + strTemp + "\n**********************\n")
 
                     //scroll chat all the way to the bottom of the text
                     //HOWEVER, this won't scroll all the way down !!!
                     //chat_ScrollView.fullScroll(View.FOCUS_DOWN);
 
                     //INSTEAD, scroll all the way down with:
-                    scView!!.post(object : Runnable {
+                    scView?.post(object : Runnable {
                         override fun run() {
-                            scView!!.fullScroll(View.FOCUS_DOWN)
+                            scView?.fullScroll(View.FOCUS_DOWN)
                         }
                     })
                 }
@@ -5682,13 +5630,13 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
     var timerDriver: Timer? = null
     fun startTimerForLookingDriver() {
         Log.e("startTimerForLookingDriver===", "calling")
-        progressLine!!.setMax(40)
+        progressLine?.setMax(40)
         timerDriver = Timer()
         driverTimerTaskETA = object : TimerTask() {
             override fun run() {
                 val finalProgress = sessionTimer - 1
                 sessionTimer = finalProgress
-                progressLine!!.setProgress(sessionTimer)
+                progressLine?.setProgress(sessionTimer)
                 Log.e("ssddsfdfds", finalProgress.toString() + "")
                 if (finalProgress < 0) {
                     callCancelRequest("TIMER_END")
@@ -5843,8 +5791,8 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                             if (response.body()!!.flag != null) {
                                 if (ApiResponseFlags.SUCCESS_FLAG.getOrdinal() == response.body()!!.flag) {
                                     sessionid = "" // For managing driver eta timer
-                                    bottomSheetBehavior!!.setDraggable(true)
-                                    tvCancelRide!!.setText(
+                                    bottomSheetBehavior?.setDraggable(true)
+                                    tvCancelRide?.setText(
                                         mContext.getResources().getString(R.string.cancel_ride)
                                     )
                                     val gson = Gson()
@@ -5951,25 +5899,28 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                                         val userCurrentStatus =
                                             response.body()!!.data!!.userCurrentStatus
                                         sessionid = userCurrentStatus!!.sessionId.toString() + ""
-                                        tvCancelRide!!.setText(
+                                        tvCancelRide?.setText(
                                             mContext.getResources()
                                                 .getString(R.string.cancel_request)
                                         )
-                                        tvPickup2!!.setText(userCurrentStatus.pickupLocationAddress)
-                                        tvDropLoc!!.setText(userCurrentStatus.dropLocationAddress)
-                                        textViewPayAmount!!.setText(userCurrentStatus.currency + "" + userCurrentStatus.finalSettledFare)
-                                        tvRemainingMessage!!.setText(userCurrentStatus.payment_description)
+                                        tvPickup2?.setText(userCurrentStatus.pickupLocationAddress)
+                                        tvDropLoc?.setText(userCurrentStatus.dropLocationAddress)
+                                        textViewPayAmount?.setText(userCurrentStatus.currency + "" + userCurrentStatus.finalSettledFare)
+                                        tvRemainingMessage?.setText(userCurrentStatus.payment_description)
+
+                                        // Sync waiting session state to ViewModel for Compose UI
+                                        viewModel.handleLoginResponse(response.body()!!)
 
                                         if (userCurrentStatus.rebooked_after_cancel == 1) {
-                                            rr_card_one!!.setVisibility(View.GONE)
-                                            rr_card_two_looking!!.setVisibility(View.VISIBLE)
-                                            bottomSheetBehavior!!.setDraggable(false)
-                                            bottomSheetBehavior!!.setState(BottomSheetBehavior.STATE_EXPANDED)
+                                            rr_card_one?.setVisibility(View.GONE)
+                                            rr_card_two_looking?.setVisibility(View.VISIBLE)
+                                            bottomSheetBehavior?.setDraggable(false)
+                                            bottomSheetBehavior?.setState(BottomSheetBehavior.STATE_EXPANDED)
 
-                                            rrUpdateFare!!.setVisibility(View.GONE)
-                                            buttonInrideAudio!!.setVisibility(View.GONE)
-                                            buttonCallDriver!!.setVisibility(View.GONE)
-                                            llDropLocationFinal!!.setVisibility(View.GONE)
+                                            rrUpdateFare?.setVisibility(View.GONE)
+                                            buttonInrideAudio?.setVisibility(View.GONE)
+                                            buttonCallDriver?.setVisibility(View.GONE)
+                                            llDropLocationFinal?.setVisibility(View.GONE)
                                             startTimerForLookingDriver()
                                         } else {
                                             callCancelRequest("BUTTON_CLICK")

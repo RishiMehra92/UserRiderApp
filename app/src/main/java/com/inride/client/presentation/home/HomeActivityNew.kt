@@ -301,6 +301,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
     // fusedLocationClient inherited from BaseActivity
 
     var mapFragment: SupportMapFragment? = null
+    private var mapPlaceholder: com.inride.client.core.util.ZoomableImageView? = null
     var mReciever: BroadcastReceiver? = null
 
     fun broadcastIntent() {
@@ -706,6 +707,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         mapFragment = supportFragmentManager
             .findFragmentById(R.id.googleMap) as SupportMapFragment?
         mapFragment!!.getMapAsync(this)
+        mapPlaceholder = findViewById(R.id.mapPlaceholder)
         Log.d("HomeTime", "⏱ after getMapAsync: ${System.currentTimeMillis() - homeStart}ms")
 
         val defaultParamsCurrent =
@@ -3191,6 +3193,24 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
     override fun onMapReady(p0: GoogleMap) {
         Log.d("HomeTime", "⏱ onMapReady called")
         mapHelper.onMapReady(p0)
+        fadeOutMapPlaceholder()
+    }
+
+    /**
+     * Fades out the static map placeholder image after Google Maps is ready.
+     * The placeholder provides instant visual feedback while the map tiles load.
+     */
+    private fun fadeOutMapPlaceholder() {
+        mapPlaceholder?.let { placeholder ->
+            placeholder.animate()
+                .alpha(0f)
+                .setDuration(600)
+                .setStartDelay(300)
+                .withEndAction {
+                    placeholder.visibility = android.view.View.GONE
+                }
+                .start()
+        }
     }
 
     fun setupDestSearchBarCompose() {
