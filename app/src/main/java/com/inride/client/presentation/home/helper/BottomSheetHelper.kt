@@ -283,7 +283,10 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
                             isSearching = false,
                             searchResults = emptyList(),
                             requestDestinationFocus = false,
-                            selectAllDestination = false
+                            selectAllDestination = false,
+                            isSourceFocused = false,
+                            isDestinationFocused = false,
+                            showCurrentLocation = false
                         )
                     } else {
                         // XML-only path: original behavior

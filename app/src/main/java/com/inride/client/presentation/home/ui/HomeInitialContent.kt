@@ -86,7 +86,9 @@ data class WhereToUiState(
     /** Show "Current Location" item in list — only when source field is cleared. */
     val showCurrentLocation: Boolean = false,
     /** Set to true to select all text in destination field (e.g. when returning from edit). */
-    val selectAllDestination: Boolean = false
+    val selectAllDestination: Boolean = false,
+    val isSourceFocused: Boolean = false,
+    val isDestinationFocused: Boolean = false
 )
 
 /**
@@ -277,7 +279,12 @@ fun WhereToCard(
                 if (state.isSearching && state.searchResults.isNotEmpty()) {
                     SearchResultSection(
                         searchResults = state.searchResults,
+                        showCurrentLocation = state.showCurrentLocation,
+                        slideOffset = state.slideOffset,
+                        isSourceFocused = state.isSourceFocused,
+                        isDestinationFocused = state.isDestinationFocused,
                         onSetOnMapClick = callbacks.onSetOnMapClick,
+                        onCurrentLocationClick = callbacks.onCurrentLocationClick,
                         onSearchResultClick = callbacks.onSearchResultClick,
                         modifier = Modifier.alpha(expandedProgress)
                     )
@@ -706,7 +713,12 @@ private fun SearchInputRow(
 @Composable
 private fun SearchResultSection(
     searchResults: List<SearchResultItem>,
+    showCurrentLocation: Boolean = false,
+    slideOffset: Float = 0f,
+    isSourceFocused: Boolean = false,
+    isDestinationFocused: Boolean = false,
     onSetOnMapClick: () -> Unit,
+    onCurrentLocationClick: () -> Unit = {},
     onSearchResultClick: (SearchResultItem) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -723,9 +735,41 @@ private fun SearchResultSection(
             Divider(color = Color(0xFFF0F0F0), thickness = 1.dp)
         }
 
-        // "Set on Map" row (always visible in search results)
-        item {
-            Row(
+        // "Current Location" row when focus is on Start field
+        if (showCurrentLocation) {
+            item(key = "current_location_search") {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { onCurrentLocationClick() }
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Image(
+                        painter = painterResource(R.drawable.ic_current_location),
+                        contentDescription = null,
+                        modifier = Modifier.size(32.dp)
+                    )
+                    Spacer(modifier = Modifier.width(12.dp))
+                    PoppinsText(
+                        text = "Current Location",
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = InRideColors.Black
+                    )
+                }
+                Divider(
+                    color = Color(0xFFF0F0F0),
+                    thickness = 1.dp,
+                    modifier = Modifier.padding(horizontal = 16.dp)
+                )
+            }
+        }
+
+        // "Set on Map" row (always visible in search results, only at full height above peek)
+        if (slideOffset > 0.55f) {
+            item {
+                Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable { onSetOnMapClick() }
@@ -751,6 +795,7 @@ private fun SearchResultSection(
                 modifier = Modifier.padding(horizontal = 16.dp)
             )
         }
+    }
 
         // Search result items
         itemsIndexed(searchResults) { _, result ->
@@ -876,6 +921,8 @@ fun HomeTabListContent(
     currentEditFocus: Boolean,
     slideOffset: Float = 0f,
     showCurrentLocation: Boolean = false,
+    isSourceFocused: Boolean = false,
+    isDestinationFocused: Boolean = false,
     onItemClick: (com.inride.client.domain.models.hometab.List, String) -> Unit,
     onFavoriteClick: (com.inride.client.domain.models.hometab.List) -> Unit,
     onSetOnMapClick: () -> Unit,
@@ -897,8 +944,8 @@ fun HomeTabListContent(
         userScrollEnabled = slideOffset > 0.5f
     ) {
         // ── Special items only visible when bottom sheet is fully expanded ──
-        // "Current Location" — shown when focus is on Start field AND sheet is full view
-        if (showCurrentLocation && slideOffset > 0.9f) {
+        // "Current Location" — shown when focus is on Start field
+        if (showCurrentLocation) {
             item(key = "current_location") {
                 Row(
                     modifier = Modifier
@@ -928,8 +975,8 @@ fun HomeTabListContent(
             }
         }
 
-        // "Set on Map" — only visible when sheet is fully expanded
-        if (slideOffset > 0.9f) {
+        // "Set on Map" — only visible when sheet is fully expanded above peek threshold
+        if (slideOffset > 0.55f) {
             item(key = "set_on_map") {
                 Row(
                     modifier = Modifier

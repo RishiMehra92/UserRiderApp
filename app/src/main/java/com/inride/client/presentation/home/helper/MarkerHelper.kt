@@ -251,15 +251,18 @@ class MarkerHelper {
             // No selected region — show all drivers
             for (i in mDriverList.indices) {
                 val driver = mDriverList[i] ?: continue
+                
+                // Add removal to prevent orphaned duplicate car markers
+                driver.marker?.remove()
+                
                 driver.marker = MarkerHelper().addCarMarkerAndGet(
-                    LatLng(driver.latitude ?: 0.0, driver.longitude ?: 0.0), mMap
+                    LatLng(driver.latitude ?: 0.0, driver.longitude ?: 0.0), mMap, mContext
                 )
 
                 ZoomIcon.setIconAsPerZoomLevelCategory(
                     "7", mContext, zoomLevel, driver, null, null
                 )
                 val pastLatLng = LatLng(driver.latitude ?: 0.0, driver.longitude ?: 0.0)
-                driver.marker = MarkerHelper().addCarMarkerAndGet(pastLatLng, mMap, mContext)
 
                 for (j in mDriverList.indices) {
                     val otherDriver = mDriverList[j] ?: continue

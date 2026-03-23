@@ -766,9 +766,9 @@ class MapHelper(val activity: HomeActivityNew) {
             // Only show shimmer if this is a user drag, not the initial animation.
             if (activity.placePickerState.isVisible) {
                 activity.placePickerState.isShadowVisible = true
-                if (!activity.placePickerState.skipInitialShimmer) {
-                    activity.placePickerState.isLoading = true
-                }
+                // Note: We deliberately do NOT set isLoading = true here anymore.
+                // Setting isLoading = true during drag caused the UI to shimmer indefinitely until
+                // the reverse geolocate API responded, creating a bad UX and hiding the current address.
             }
             // Zoom tracking for scroll gesture management
             activity.mMap!!.cameraPosition.zoom.toInt()
@@ -793,6 +793,10 @@ class MapHelper(val activity: HomeActivityNew) {
                         if (driver.marker != null) {
                             driver.marker?.isVisible = false
                             driver.marker?.alpha = 0f
+                            
+                            // Prevent marker leakage on camera idle:
+                            driver.marker?.remove()
+                            
                             driver.marker =
                                 MarkerHelper().addCarMarkerAndGet(
                                     LatLng(

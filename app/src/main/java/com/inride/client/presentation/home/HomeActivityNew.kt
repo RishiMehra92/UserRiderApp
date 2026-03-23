@@ -743,7 +743,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         topBehaviour = TopSheetBehavior.from<View>(topBarAnimation!!)
 
         // Bottom sheet slide-up animation removed per user request
-     //   animateWhereToBottomSheet()
+       animateWhereToBottomSheet()
         binding!!.includeHomeInitial.shimmerViewHome.setShimmer(
             AlphaHighlightBuilder().setDuration(
                 2000L
@@ -950,6 +950,9 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             rideTime = ""
             rideDistance = ""
             if (mDriverList != null && mDriverList!!.size > 0) {
+                for (driver in mDriverList!!) {
+                    driver?.marker?.remove()
+                }
                 mDriverList!!.clear()
             }
 
@@ -1656,6 +1659,8 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                             currentEditFocus = currentEditFocus,
                             slideOffset = whereToState.slideOffset,
                             showCurrentLocation = whereToState.showCurrentLocation,
+                            isSourceFocused = whereToState.isSourceFocused,
+                            isDestinationFocused = whereToState.isDestinationFocused,
                             onItemClick = { item, tabName ->
                                 handleWhereToItemClick(item, tabName)
                             },
@@ -1798,6 +1803,29 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                 )
             }
         }
+        
+        animateInAppBanner(composeInAppBanner)
+    }
+
+    /**
+     * Animates the banner sliding from bottom to top, exactly like WhereToBottomSheet.
+     */
+    private fun animateInAppBanner(view: View?) {
+        if (view == null) return
+        view.visibility = android.view.View.INVISIBLE
+        view.viewTreeObserver.addOnGlobalLayoutListener(object : android.view.ViewTreeObserver.OnGlobalLayoutListener {
+            override fun onGlobalLayout() {
+                view.viewTreeObserver.removeOnGlobalLayoutListener(this)
+                view.translationY = 500f // Push down enough below the screen
+                view.visibility = android.view.View.VISIBLE
+                view.animate()
+                    .translationY(0f)
+                    .setDuration(600)
+                    .setStartDelay(300)
+                    .setInterpolator(android.view.animation.DecelerateInterpolator(1.5f))
+                    .start()
+            }
+        })
     }
 
     /**
@@ -1891,13 +1919,25 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                 openScheduleDialog()
             },
             onBackClick = {
-                // Clear destination text, preferences and search state
+                // If sliding down, close the Where-To experience
                 whereToState = whereToState.copy(
+                    sourceText = "",
                     destinationText = "",
                     isSearching = false,
-                    searchResults = emptyList()
+                    searchResults = emptyList(),
+                    showCurrentLocation = false,
+                    isSourceFocused = false,
+                    isDestinationFocused = false
                 )
+                binding?.includeHomeInitial?.editTextSearchInitial?.setText("")
                 binding?.includeHomeInitial?.editTextSearchDestInitial?.setText("")
+                Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, "")
+                Preferences.save(mContext, Preferences.KEY_SOURCE_IS_CUSTOM, "false")
+                Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, "0.0")
+                Preferences.save(mContext, Preferences.KEY_SOURCE_LONG, "0.0")
+                sourceLatitude = 0.0
+                sourceLongitude = 0.0
+
                 Preferences.save(mContext, Preferences.KEY_DESTINATION_NAME, "")
                 Preferences.save(mContext, Preferences.KEY_DESTINATION_LAT, "0.0")
                 Preferences.save(mContext, Preferences.KEY_DESTINATION_LONG, "0.0")
@@ -1913,14 +1953,56 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             onSourceFocused = {
                 Log.e("WhereToCompose", "onSourceFocused called -> currentEditFocus = false")
                 currentEditFocus = false  // Source focused
-                // Show "Current Location" in list when Start field is focused
-                whereToState = whereToState.copy(showCurrentLocation = true)
+                // Clear source text and reset preferences so user can type afresh
+                whereToState = whereToState.copy(
+                    sourceText = "",
+                    isSearching = false,
+                    searchResults = emptyList(),
+                    showCurrentLocation = true,
+                    isSourceFocused = true,
+                    isDestinationFocused = false
+                )
+                binding?.includeHomeInitial?.editTextSearchInitial?.setText("")
+                Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, "")
+                Preferences.save(mContext, Preferences.KEY_SOURCE_IS_CUSTOM, "false")
+                Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, "0.0")
+                Preferences.save(mContext, Preferences.KEY_SOURCE_LONG, "0.0")
+                sourceLatitude = 0.0
+                sourceLongitude = 0.0
             },
             onDestinationFocused = {
                 Log.e("WhereToCompose", "onDestinationFocused called -> currentEditFocus = true")
                 currentEditFocus = true  // Destination focused
-                // Hide "Current Location" from list when Destination field is focused
-                whereToState = whereToState.copy(showCurrentLocation = false)
+                
+                // If the user left the source empty, default it to Current Location
+                if (whereToState.sourceText.trim().isEmpty()) {
+                    val currentLocLabel = getString(R.string.current_location)
+                    whereToState = whereToState.copy(
+                        showCurrentLocation = false,
+                        sourceText = currentLocLabel,
+                        isSourceFocused = false,
+                        isDestinationFocused = true
+                    )
+                    binding?.includeHomeInitial?.editTextSearchInitial?.setText(currentLocLabel)
+                    Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, currentLocLabel)
+                    Preferences.save(mContext, Preferences.KEY_SOURCE_IS_CUSTOM, "false")
+                    
+                    if (Preferences.get(mContext, Preferences.KEY_LATITUDE) != "") {
+                        currentLatitude = Preferences.get(mContext, Preferences.KEY_LATITUDE).toDouble()
+                        currentLongitude = Preferences.get(mContext, Preferences.KEY_LONGITUDE).toDouble()
+                    }
+                    Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, currentLatitude.toString())
+                    Preferences.save(mContext, Preferences.KEY_SOURCE_LONG, currentLongitude.toString())
+                    sourceLatitude = currentLatitude
+                    sourceLongitude = currentLongitude
+                } else {
+                    // Hide "Current Location" from list when Destination field is focused
+                    whereToState = whereToState.copy(
+                        showCurrentLocation = false,
+                        isSourceFocused = false,
+                        isDestinationFocused = true
+                    )
+                }
             },
             onSourceTextChanged = { text ->
                 Log.d("WhereToCompose", "onSourceTextChanged: '$text' len=${text.length}")
@@ -3875,6 +3957,10 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             if (!isFromMarkerClick) {
                 binding!!.includeHomeInitial.editTextSearchInitial.setText(selectedPlaceSetOnMap)
             }
+            whereToState = whereToState.copy(sourceText = selectedPlaceSetOnMap)
+            sourceLatitude = selectedLatSetOnMap
+            sourceLongitude = selectedLongSetOnMap
+
             openFindADriverScreen("OPEN_PLACE_SOURCE_MAPMARKER")
         } else if (manageState == ApiResponseFlags.OPEN_PLACE_DEST_MAPMARKER) {
             binding!!.includeFindDriver.relativeFindDriver.visibility = View.VISIBLE
@@ -3889,6 +3975,12 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             Preferences.save(mContext, Preferences.KEY_DESTINATION_LAT, selectedLatSetOnMap.toString() + "")
             Preferences.save(mContext, Preferences.KEY_DESTINATION_LONG, selectedLongSetOnMap.toString() + "")
             Preferences.save(mContext, Preferences.KEY_DESTINATION_NAME, selectedPlaceSetOnMap + "")
+            
+            whereToState = whereToState.copy(destinationText = selectedPlaceSetOnMap)
+            binding!!.includeHomeInitial.editTextSearchDestInitial.setText(selectedPlaceSetOnMap)
+            destinationLatitude = selectedLatSetOnMap
+            destinationLongitude = selectedLongSetOnMap
+            
             openFindADriverScreen("OPEN_PLACE_DEST_MAPMARKER")
         }
     }
