@@ -64,6 +64,10 @@ class PlacePickerState {
     var isLoading by mutableStateOf(true)
     var isProgressVisible by mutableStateOf(false)
     var isShadowVisible by mutableStateOf(true)
+
+    /** When true, the initial camera animation won't re-trigger shimmer.
+     *  Cleared automatically on first camera idle. */
+    var skipInitialShimmer = false
 }
 
 // ─── Main Overlay ──────────────────────────────────────────────

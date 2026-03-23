@@ -445,7 +445,7 @@ fun SaveLocationScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(55.dp)
-                    .border(1.dp, InRideColors.GreyLight, RoundedCornerShape(8.dp))
+                    .border(1.5.dp, InRideColors.GreyLight, RoundedCornerShape(8.dp))
                     .background(InRideColors.White, RoundedCornerShape(8.dp))
                     .padding(8.dp)
             ) {

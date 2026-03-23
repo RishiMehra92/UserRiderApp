@@ -122,7 +122,7 @@ fun VerifyEmailScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(55.dp)
-                        .border(1.dp, borderColor, RoundedCornerShape(8.dp))
+                        .border(1.5.dp, borderColor, RoundedCornerShape(8.dp))
                         .clip(RoundedCornerShape(8.dp))
                         .background(Color.White)
                         .padding(horizontal = 15.dp),

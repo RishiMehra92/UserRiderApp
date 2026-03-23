@@ -952,16 +952,14 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             if (mDriverList != null && mDriverList!!.size > 0) {
                 mDriverList!!.clear()
             }
-            Preferences.save(
-                mContext,
-                Preferences.KEY_SOURCE_LAT,
-                currentLatitude.toString() + ""
-            )
-            Preferences.save(
-                mContext,
-                Preferences.KEY_SOURCE_LONG,
-                currentLongitude.toString() + ""
-            )
+
+            // Only reset source to current GPS if user hadn't selected a custom source.
+            // If the user selected a specific pickup address, preserve it.
+            val savedSourceName = Preferences.get(mContext, Preferences.KEY_SOURCE_NAME) ?: ""
+            if (savedSourceName.isEmpty() || savedSourceName == getString(R.string.current_location)) {
+                Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, currentLatitude.toString())
+                Preferences.save(mContext, Preferences.KEY_SOURCE_LONG, currentLongitude.toString())
+            }
 
             filterReverseGeoCodeData(false, false)
             noRegionDriverHelper.dismiss()
@@ -996,8 +994,8 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             destinationLongitude = savedDestLng.toDoubleOrNull() ?: 0.0
 
             // Sync Compose state — keep destination from Preferences
+            // (reuse savedSourceName from the guard check above)
             val savedDestName = Preferences.get(mContext, Preferences.KEY_DESTINATION_NAME) ?: ""
-            val savedSourceName = Preferences.get(mContext, Preferences.KEY_SOURCE_NAME) ?: ""
             val sourceText = if (savedSourceName.isNotEmpty()) savedSourceName
                 else getString(R.string.current_location)
             whereToState = whereToState.copy(
@@ -1915,17 +1913,20 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             onSourceFocused = {
                 Log.e("WhereToCompose", "onSourceFocused called -> currentEditFocus = false")
                 currentEditFocus = false  // Source focused
+                // Show "Current Location" in list when Start field is focused
+                whereToState = whereToState.copy(showCurrentLocation = true)
             },
             onDestinationFocused = {
                 Log.e("WhereToCompose", "onDestinationFocused called -> currentEditFocus = true")
                 currentEditFocus = true  // Destination focused
+                // Hide "Current Location" from list when Destination field is focused
+                whereToState = whereToState.copy(showCurrentLocation = false)
             },
             onSourceTextChanged = { text ->
                 Log.d("WhereToCompose", "onSourceTextChanged: '$text' len=${text.length}")
-                // Update showCurrentLocation: show only when source is empty
+                // Keep showCurrentLocation = true while source is focused (set by onSourceFocused)
                 whereToState = whereToState.copy(
-                    sourceText = text,
-                    showCurrentLocation = text.isEmpty()
+                    sourceText = text
                 )
                 currentEditFocus = false
                 // Trigger autocomplete search directly (bypass XML TextWatcher conditions)
@@ -1966,6 +1967,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                 binding?.includeHomeInitial?.editTextSearchInitial?.setText("")
                 binding?.includeHomeInitial?.llSearchView?.visibility = View.GONE
                 Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, "")
+                Preferences.save(mContext, Preferences.KEY_SOURCE_IS_CUSTOM, "false")
                 Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, "0.0")
                 Preferences.save(mContext, Preferences.KEY_SOURCE_LONG, "0.0")
                 sourceLatitude = 0.0
@@ -2007,6 +2009,9 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                 Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, dstLat)
                 Preferences.save(mContext, Preferences.KEY_SOURCE_LONG, dstLng)
                 Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, dstName)
+                // After swap, source is custom if it has a real address (not "Current Location")
+                val isCustomAfterSwap = dstName.isNotEmpty() && dstName != getString(R.string.current_location)
+                Preferences.save(mContext, Preferences.KEY_SOURCE_IS_CUSTOM, isCustomAfterSwap.toString())
                 Preferences.save(mContext, Preferences.KEY_DESTINATION_LAT, srcLat)
                 Preferences.save(mContext, Preferences.KEY_DESTINATION_LONG, srcLng)
                 Preferences.save(mContext, Preferences.KEY_DESTINATION_NAME, srcName)
@@ -2068,7 +2073,14 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         )
     }
 
+    private var lastWhereToItemClickTime = 0L
+
     private fun handleWhereToItemClick(item: com.inride.client.domain.models.hometab.List, tabName: String) {
+        // Debounce: prevent rapid double-taps from triggering multiple openFindADriverScreen calls
+        val now = System.currentTimeMillis()
+        if (now - lastWhereToItemClickTime < 800) return
+        lastWhereToItemClickTime = now
+
         // Hide keyboard first before processing the item click
         Utils.hideKeyboard(this@HomeActivityNew)
 
@@ -2123,6 +2135,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, latitude.toString())
             Preferences.save(mContext, Preferences.KEY_SOURCE_LONG, longitude.toString())
             Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, addressName)
+            Preferences.save(mContext, Preferences.KEY_SOURCE_IS_CUSTOM, "true")
             sourceLatitude = latitude ?: 0.0
             sourceLongitude = longitude ?: 0.0
             whereToState = whereToState.copy(sourceText = addressName, showCurrentLocation = false)
@@ -2263,6 +2276,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, currentLatitude.toString())
             Preferences.save(mContext, Preferences.KEY_SOURCE_LONG, currentLongitude.toString())
             Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, getString(R.string.current_location))
+            Preferences.save(mContext, Preferences.KEY_SOURCE_IS_CUSTOM, "false")
             sourceLatitude = currentLatitude
             sourceLongitude = currentLongitude
             whereToState = whereToState.copy(sourceText = getString(R.string.current_location))
@@ -2285,6 +2299,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             val addressName = result.primaryText
             if (!currentEditFocus) {
                 Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, addressName)
+                Preferences.save(mContext, Preferences.KEY_SOURCE_IS_CUSTOM, "true")
                 whereToState = whereToState.copy(sourceText = addressName)
                 binding?.includeHomeInitial?.editTextSearchInitial?.setText(addressName)
 
@@ -3816,6 +3831,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, selectedLatSetOnMap.toString() + "")
             Preferences.save(mContext, Preferences.KEY_SOURCE_LONG, selectedLongSetOnMap.toString() + "")
             Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, selectedPlaceSetOnMap + "")
+            Preferences.save(mContext, Preferences.KEY_SOURCE_IS_CUSTOM, "true")
 
             sourceLatitude = selectedLatSetOnMap
             sourceLongitude = selectedLongSetOnMap
@@ -3854,6 +3870,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, selectedLatSetOnMap.toString() + "")
             Preferences.save(mContext, Preferences.KEY_SOURCE_LONG, selectedLongSetOnMap.toString() + "")
             Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, selectedPlaceSetOnMap + "")
+            Preferences.save(mContext, Preferences.KEY_SOURCE_IS_CUSTOM, "true")
 
             if (!isFromMarkerClick) {
                 binding!!.includeHomeInitial.editTextSearchInitial.setText(selectedPlaceSetOnMap)

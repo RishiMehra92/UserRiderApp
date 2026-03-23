@@ -21,10 +21,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.foundation.text.BasicTextField
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsText
+import com.inride.client.presentation.theme.PoppinsTextField
 
 @Composable
 fun DiscountLayout(
@@ -70,39 +70,18 @@ fun DiscountLayout(
             }
 
             // Promo code input
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(5.dp)
-                    .background(
-                        color = InRideColors.GreyLight3,
-                        shape = RoundedCornerShape(4.dp)
-                    )
-                    .padding(5.dp),
-                contentAlignment = Alignment.CenterStart
-            ) {
-                BasicTextField(
-                    value = promoCode,
-                    onValueChange = {
-                        promoCode = it
-                        onPromoCodeChanged(it)
-                    },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(40.dp),
-                    decorationBox = { innerTextField ->
-                        if (promoCode.isEmpty()) {
-                            PoppinsText(
-                                text = "Enter promo code",
-                                fontSize = 14.sp,
-                                fontWeight = androidx.compose.ui.text.font.FontWeight.Normal,
-                                color = InRideColors.GreyLight
-                            )
-                        }
-                        innerTextField()
-                    }
-                )
-            }
+            PoppinsTextField(
+                value = promoCode,
+                onValueChange = {
+                    promoCode = it
+                    onPromoCodeChanged(it)
+                },
+                placeholder = "Enter promo code",
+                placeholderColor = InRideColors.GreyLight,
+                minHeight = 40.dp,
+                cornerRadius = 4.dp,
+                modifier = Modifier.padding(5.dp)
+            )
 
             // Activate button
             Box(

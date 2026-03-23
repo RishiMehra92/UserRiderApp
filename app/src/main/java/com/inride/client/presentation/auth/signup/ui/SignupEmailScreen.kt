@@ -216,7 +216,7 @@ private fun EmailInputField(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .border(1.dp, borderColor, RoundedCornerShape(8.dp))
+            .border(1.5.dp, borderColor, RoundedCornerShape(8.dp))
             .clip(RoundedCornerShape(8.dp))
             .background(InRideColors.White)
             .padding(horizontal = 16.dp, vertical = 14.dp),
@@ -276,7 +276,7 @@ private fun ReferralInputField(
         modifier = modifier
             .fillMaxWidth()
             .border(
-                width = if (isError) 1.dp else 0.dp,
+                width = if (isError) 1.5.dp else 0.dp,
                 color = borderColor,
                 shape = RoundedCornerShape(8.dp)
             )

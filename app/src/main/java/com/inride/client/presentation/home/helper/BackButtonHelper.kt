@@ -91,14 +91,17 @@ class BackButtonHelper(private val activity: HomeActivityNew) {
             // Sync Compose state — keep destination from Preferences
             val savedSourceName = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME) ?: ""
             val savedDestName = Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_NAME) ?: ""
-            val sourceText = if (savedSourceName.isNotEmpty()) savedSourceName
+            val isSourceCustom = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_IS_CUSTOM) == "true"
+            val sourceText = if (isSourceCustom && savedSourceName.isNotEmpty()
+                && savedSourceName != activity.mContext.getString(com.inride.client.R.string.current_location))
+                savedSourceName
                 else activity.mContext.getString(com.inride.client.R.string.current_location)
             activity.whereToState = activity.whereToState.copy(
                 sourceText = sourceText,
                 destinationText = savedDestName,
                 isSearching = false,
                 searchResults = emptyList(),
-                showCurrentLocation = savedSourceName.isEmpty()
+                showCurrentLocation = false
             )
 
             // Restore tab data and sync Compose UI

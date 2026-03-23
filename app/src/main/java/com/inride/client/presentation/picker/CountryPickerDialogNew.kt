@@ -10,8 +10,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -25,6 +26,7 @@ import com.inride.client.R
 import com.inride.client.presentation.composables.CountryItem
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
+import com.inride.client.presentation.theme.PoppinsTextField
 import java.util.Locale
 
 /**
@@ -110,13 +112,11 @@ class CountryPickerDialogNew : DialogFragment() {
                 .fillMaxWidth()
         ) {
             if (canSearch) {
-                TextField(
+                PoppinsTextField(
                     value = searchQuery.value,
                     onValueChange = { searchQuery.value = it },
-                    placeholder = { Text("Search countries...") },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(Color.White)
+                    placeholder = "Search countries...",
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
                 )
             }
 
@@ -134,7 +134,11 @@ class CountryPickerDialogNew : DialogFragment() {
                     )
                 }
             } else {
-                LazyColumn {
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 400.dp)
+                ) {
                     items(searchResults) { country ->
                         country.loadFlagByCode(requireContext())
                         CountryItem(

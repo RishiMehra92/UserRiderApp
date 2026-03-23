@@ -197,7 +197,7 @@ private fun SearchInputField(
             .padding(horizontal = 15.dp)
             .height(55.dp)
             .border(
-                width = 1.dp,
+                width = 1.5.dp,
                 color = Color(0xFFD0D0D0),
                 shape = RoundedCornerShape(8.dp)
             )

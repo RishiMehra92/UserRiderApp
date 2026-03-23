@@ -227,8 +227,6 @@ class MapHelper(val activity: HomeActivityNew) {
         activity.binding!!.includeHomeInitial.whereToLayout!!.setVisibility(View.GONE)
         activity.menuImgView!!.visibility = View.GONE
         activity.binding!!.txtMainHeading!!.visibility = View.GONE
-        activity.placePickerState.isVisible = true
-        activity.placePickerState.isLoading = true  // Ensure shimmer shows while geocode loads
         activity.placePickerState.isNoRegion = false
         activity.binding!!.composePlacePicker.visibility = View.VISIBLE
 
@@ -237,15 +235,48 @@ class MapHelper(val activity: HomeActivityNew) {
             activity.currentLongitude = Preferences.get(activity.mContext, Preferences.KEY_LONGITUDE).toDouble()
         }
         val currentLocation = LatLng(activity.currentLatitude, activity.currentLongitude)
-        if (activity.currentEditFocus) {
+
+        // Show saved address IMMEDIATELY (no shimmer) — refine when geocode returns
+        val isSource = activity.currentEditFocus
+        val savedName: String
+        val labelText: String
+        val subtitleText: String
+        if (isSource) {
+            savedName = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME) ?: ""
+            labelText = if (savedName.isNotEmpty()) activity.getString(R.string.conf_pickup_loc) else ""
+            subtitleText = if (savedName.isNotEmpty()) activity.getString(R.string.pick_uploc) else ""
+        } else {
+            savedName = Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_NAME) ?: ""
+            labelText = if (savedName.isNotEmpty()) activity.getString(R.string.cnf_drop) else ""
+            subtitleText = if (savedName.isNotEmpty()) activity.getString(R.string.destination) else ""
+        }
+
+        activity.placePickerState.isVisible = true
+        activity.placePickerState.isSource = isSource
+        activity.placePickerState.buttonText = if (isSource)
+            activity.getString(R.string.confirm_location)
+        else activity.getString(R.string.confirm_destination)
+
+        if (savedName.isNotEmpty()) {
+            // Address available — show it instantly, no shimmer
+            activity.placePickerState.isLoading = false
+            activity.placePickerState.placeName = labelText
+            activity.placePickerState.placeAddress = subtitleText
+            // Prevent the initial camera animation from re-showing shimmer
+            activity.placePickerState.skipInitialShimmer = true
+        } else {
+            // No saved address — show shimmer until geocode returns
+            activity.placePickerState.isLoading = true
+            activity.placePickerState.skipInitialShimmer = false
+        }
+
+        if (isSource) {
             activity.mMap!!.moveCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 16f))
             activity.mMap!!.animateCamera(
                 CameraUpdateFactory.newLatLngZoom(currentLocation, 17.0f),
                 800,
                 null
             )
-            activity.placePickerState.isSource = true
-            activity.placePickerState.buttonText = activity.getString(R.string.confirm_location)
         } else {
             activity.mMap!!.moveCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 18f))
             activity.mMap!!.animateCamera(
@@ -253,21 +284,18 @@ class MapHelper(val activity: HomeActivityNew) {
                 800,
                 null
             )
-
-            activity.placePickerState.isSource = false
-            activity.placePickerState.buttonText = activity.getString(R.string.confirm_destination)
         }
 
-        // Safety: trigger geocode directly after camera animation completes
-        // In case onCameraIdleListener doesn't fire (e.g. camera already at target)
+        // Trigger geocode after camera animation — updates address for exact map center.
+        // onCameraIdleListener will also trigger geocode, this is a safety fallback.
         @Suppress("DEPRECATION")
         Handler().postDelayed({
-            if (activity.placePickerState.isVisible && activity.placePickerState.isLoading) {
+            if (activity.placePickerState.isVisible) {
                 activity.selectedLatSetOnMap = activity.mMap!!.cameraPosition.target.latitude
                 activity.selectedLongSetOnMap = activity.mMap!!.cameraPosition.target.longitude
                 activity.filterReverseGeoCodeData(false, true)
             }
-        }, 1200)
+        }, 1000)
     }
 
     fun setOnMapSourceClick() {
@@ -734,12 +762,13 @@ class MapHelper(val activity: HomeActivityNew) {
         activity.mMap!!.isMyLocationEnabled = true
 
         activity.mMap!!.setOnCameraMoveListener {
-            // Place picker: show shadow and loading during camera move
+            // Place picker (Compose): show shadow during camera move.
+            // Only show shimmer if this is a user drag, not the initial animation.
             if (activity.placePickerState.isVisible) {
                 activity.placePickerState.isShadowVisible = true
-            }
-            if (activity.isComposePlacePickerVisible()) {
-                activity.placePickerState.isLoading = true
+                if (!activity.placePickerState.skipInitialShimmer) {
+                    activity.placePickerState.isLoading = true
+                }
             }
             // Zoom tracking for scroll gesture management
             activity.mMap!!.cameraPosition.zoom.toInt()
@@ -806,13 +835,11 @@ class MapHelper(val activity: HomeActivityNew) {
                 }
             }
 
+            // Place picker (Compose): trigger reverse geocode on camera idle
             if (activity.placePickerState.isVisible) {
                 activity.placePickerState.isShadowVisible = false
-                val latLng = activity.mMap!!.cameraPosition.target
-                callGetCityApiOnSetOnMap(latLng.latitude, latLng.longitude)
-            }
-            // Compose place picker: trigger geocode on camera idle
-            if (activity.isComposePlacePickerVisible()) {
+                // Clear the skip flag — next camera move (user drag) should show shimmer
+                activity.placePickerState.skipInitialShimmer = false
                 val latLng = activity.mMap!!.cameraPosition.target
                 callGetCityApiOnSetOnMap(latLng.latitude, latLng.longitude)
             }

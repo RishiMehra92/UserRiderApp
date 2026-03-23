@@ -342,14 +342,14 @@ class SplashScreenActivityNew : ComponentActivity() {
 
     private fun applyConfig() {
         try {
-                val jsonString = mFirebaseRemoteConfig?.getString("url_config") ?: return
-            //   val jsonString = mFirebaseRemoteConfig?.getString("customer_config_url_live") ?: return
+            // val jsonString = mFirebaseRemoteConfig?.getString("url_config") ?: return
+              val jsonString = mFirebaseRemoteConfig?.getString("customer_config_url_live") ?: return
 //           val jsonString = mFirebaseRemoteConfig?.getString("url_config_test") ?: return
-//            SocketConstant.SOCKET_PATH = "/engagement/socket.io"
+            // Socket paths now come from config as chat_socket_path / rides_socket_path
             Log.e("url_config_test", jsonString)
 
             val jsonConfig = JSONObject(jsonString)
-            val urlCountFromConfig = jsonConfig.getString("url_iterator-value").toInt()
+            val urlCountFromConfig = jsonConfig.optString("url_iterator-value", "3").toIntOrNull() ?: 3
             maxUrlRetries = if (urlCountFromConfig > 0) urlCountFromConfig else 3
 
             // Collect all available URLs from remote config
@@ -378,18 +378,32 @@ class SplashScreenActivityNew : ComponentActivity() {
             urlRetryCount = 0
             Log.d(TAG, "Base URL set: ${Constants.BASE_URL}, total URLs: ${baseUrls.size}")
 
-            val wssPUD = jsonConfig.getString("prod_url_driver3")
-            Preferences.save(this, Preferences.WEBSOCKET_URL, wssPUD)
+            // prod_url_driver3 may be absent in newer config — safe-get
+            val wssPUD = jsonConfig.optString("prod_url_driver3", "")
+            if (wssPUD.isNotEmpty()) {
+                Preferences.save(this, Preferences.WEBSOCKET_URL, wssPUD)
+            }
 
-            val encryptArray = jsonConfig.getJSONArray("encryptURLCustomer")
-          //  Log.e("ENCRYPTION_URLS", encryptArray.toString())
-            Preferences.save(this, Preferences.ENCRYPTION_URLS, encryptArray.toString())
+            // encryptURLCustomer may be empty or absent in config — safe-get
+            val encryptArray = jsonConfig.optJSONArray("encryptURLCustomer")
+            Preferences.save(this, Preferences.ENCRYPTION_URLS, encryptArray?.toString() ?: "[]")
 
 
-            SocketConstant.SERVER_URL = jsonConfig.getString("socket_url")
-            SocketConstant.SERVER_URL_REQUEST = jsonConfig.getString("socket_5013")
+            // Socket URLs — use optString so missing keys don't crash
+            jsonConfig.optString("socket_url", "").takeIf { it.isNotEmpty() }
+                ?.let { SocketConstant.SERVER_URL = it }
+            jsonConfig.optString("socket_5013", "").takeIf { it.isNotEmpty() }
+                ?.let { SocketConstant.SERVER_URL_REQUEST = it }
 
-            Preferences.save(this, Preferences.PAYOUT_BASE_URL, jsonConfig.getString("payout_url"))
+            // Socket paths — chat and rides use separate namespaces
+            jsonConfig.optString("chat_socket_path", "").takeIf { it.isNotEmpty() }
+                ?.let { SocketConstant.CHAT_SOCKET_PATH = it }
+            jsonConfig.optString("rides_socket_path", "").takeIf { it.isNotEmpty() }
+                ?.let { SocketConstant.RIDES_SOCKET_PATH = it }
+            Log.d(TAG, "Socket paths — chat: ${SocketConstant.CHAT_SOCKET_PATH}, rides: ${SocketConstant.RIDES_SOCKET_PATH}")
+
+            jsonConfig.optString("payout_url", "").takeIf { it.isNotEmpty() }
+                ?.let { Preferences.save(this, Preferences.PAYOUT_BASE_URL, it) }
 
             // Connect socket in background — don't block splash navigation
             Thread { MyApplication.REF_SMART_APPLICATION?.getSocketRequestManager()?.connectSocket(this) }.start()
@@ -416,12 +430,12 @@ class SplashScreenActivityNew : ComponentActivity() {
                 proceedAfterConfig()
             }
         } catch (e: Exception) {
+            Log.e(TAG, "applyConfig failed: ${e.message}", e)
             if (letsAttemptAgain == 0) {
                 letsAttemptAgain = 1
                 fetchRemoteConfig()
             } else {
                 tryAgainDialog()
-                e.printStackTrace()
             }
         }
     }

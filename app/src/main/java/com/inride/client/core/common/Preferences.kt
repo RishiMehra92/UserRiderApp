@@ -90,6 +90,8 @@ object Preferences {
     @JvmField var MIN_RECHARGE = "MIN_RECHARGE"
     @JvmField var KEY_DESTINATION_NAME_SHORT = "KEY_DESTINATION_NAME_SHORT"
     @JvmField var KEY_SOURCE_NAME_SHORT = "KEY_SOURCE_NAME_SHORT"
+    /** true when user explicitly selected a source (search, set on map, saved place, swap) */
+    @JvmField var KEY_SOURCE_IS_CUSTOM = "KEY_SOURCE_IS_CUSTOM"
     @JvmField var KEY_SESSION_TEXT = "KEY_SESSION_TEXT"
     @JvmField var KEY_PROMO_SETTING = "KEY_PROMO_SETTING"
     @JvmField var KEY_MORE_OFFER = "KEY_MORE_OFFER"

@@ -172,7 +172,7 @@ private fun NameInputField(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .border(1.dp, borderColor, RoundedCornerShape(8.dp))
+            .border(1.5.dp, borderColor, RoundedCornerShape(8.dp))
             .clip(RoundedCornerShape(8.dp))
             .background(InRideColors.White)
             .padding(horizontal = 16.dp, vertical = 14.dp),

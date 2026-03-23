@@ -271,7 +271,7 @@ private fun PhoneRow(
             .fillMaxWidth()
             .padding(horizontal = 20.dp)
             .height(48.dp)
-            .border(1.dp, Color(0xFFE0E0E0), RoundedCornerShape(8.dp))
+            .border(1.5.dp, Color(0xFFE0E0E0), RoundedCornerShape(8.dp))
             .clip(RoundedCornerShape(8.dp))
             .clickable { onClick() }
             .padding(horizontal = 12.dp),
@@ -349,7 +349,7 @@ private fun GoogleSignInButton(onClick: () -> Unit) {
             .fillMaxWidth()
             .padding(horizontal = 18.dp)
             .height(48.dp)
-            .border(1.dp, InRideColors.DarkBlue, RoundedCornerShape(8.dp))
+            .border(1.5.dp, InRideColors.DarkBlue, RoundedCornerShape(8.dp))
             .clip(RoundedCornerShape(8.dp))
             .clickable { onClick() }
     ) {

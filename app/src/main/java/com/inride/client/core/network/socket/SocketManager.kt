@@ -102,13 +102,13 @@ class SocketManager {
                 query = "user_id=${Preferences.get(mContext, Preferences.KEY_USER_ID)}&user_type=0&access_token=${Preferences.get(mContext, Preferences.ACCESS_TOKEN)}"
             }
 
-            // Use configured socket path (set from remote config url_config_test)
-//            if (!SocketConstant.SOCKET_PATH.isNullOrEmpty()) {
-//                options.path = SocketConstant.SOCKET_PATH
-//                Log.e("SocketManager", "Socket path APPLIED: ${options.path}, SERVER_URL: '${SocketConstant.SERVER_URL}'")
-//            } else {
-//                Log.e("SocketManager", "Socket path is NULL/EMPTY — using default /socket.io/, SERVER_URL: '${SocketConstant.SERVER_URL}'")
-//            }
+            // Use rides socket path from remote config
+            if (!SocketConstant.RIDES_SOCKET_PATH.isNullOrEmpty()) {
+                options.path = SocketConstant.RIDES_SOCKET_PATH
+                Log.d("SocketManager", "Rides socket path APPLIED: ${options.path}, SERVER_URL: '${SocketConstant.SERVER_URL}'")
+            } else {
+                Log.d("SocketManager", "Rides socket path is NULL — using default /socket.io/, SERVER_URL: '${SocketConstant.SERVER_URL}'")
+            }
 
             Logger.getLogger(javaClass.name).level = Level.ALL
 

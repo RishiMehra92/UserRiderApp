@@ -25,6 +25,11 @@ object SocketConstant {
     @JvmField
     var SERVER_URL_REQUEST = "http://40.172.238.170:5013"
 
+    /** Socket path for chat / support (from config: "chat_socket_path") */
     @JvmField
-    var SOCKET_PATH: String? = null
+    var CHAT_SOCKET_PATH: String? = null
+
+    /** Socket path for rides / driver tracking (from config: "rides_socket_path") */
+    @JvmField
+    var RIDES_SOCKET_PATH: String? = null
 }

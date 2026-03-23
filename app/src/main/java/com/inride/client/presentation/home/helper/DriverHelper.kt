@@ -82,6 +82,9 @@ class DriverHelper(private val activity: HomeActivityNew) {
         ) {
         } else {
             activity.mMap!!.clear()
+            // mMap.clear() removes markers from the map but doesn't clear the tracking lists.
+            // Clear markersCustomers so changeTimeInMarkerRegion doesn't hold stale references.
+            activity.markersCustomers.clear()
             activity.pathToDropLocationPolyline = null
             if (ActivityCompat.checkSelfPermission(
                     activity,

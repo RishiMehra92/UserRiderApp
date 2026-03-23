@@ -1,0 +1,142 @@
+package com.inride.client.presentation.theme
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+/**
+ * Reusable Poppins-family TextField composable used across the entire app.
+ * Provides consistent border (1.5 dp), font, colors, and placeholder styling.
+ *
+ * Usage:
+ * ```
+ * PoppinsTextField(
+ *     value = text,
+ *     onValueChange = { text = it },
+ *     placeholder = "Enter promo code"
+ * )
+ * ```
+ */
+@Composable
+fun PoppinsTextField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    placeholder: String = "",
+    fontSize: TextUnit = 14.sp,
+    fontWeight: FontWeight = FontWeight.Normal,
+    textColor: Color = InRideColors.Black,
+    placeholderColor: Color = Color(0xFFAAAAAA),
+    borderColor: Color = InRideColors.GreyLight2,
+    focusedBorderColor: Color = InRideColors.DarkBlue,
+    backgroundColor: Color = InRideColors.White,
+    cursorColor: Color = InRideColors.DarkBlue,
+    borderWidth: Dp = 1.5.dp,
+    cornerRadius: Dp = 8.dp,
+    minHeight: Dp = 50.dp,
+    contentPadding: Dp = 14.dp,
+    singleLine: Boolean = true,
+    enabled: Boolean = true,
+    readOnly: Boolean = false,
+    maxLines: Int = if (singleLine) 1 else Int.MAX_VALUE,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    keyboardActions: KeyboardActions = KeyboardActions.Default,
+    visualTransformation: VisualTransformation = VisualTransformation.None,
+    focusRequester: FocusRequester? = null,
+    leadingIcon: @Composable (() -> Unit)? = null,
+    trailingIcon: @Composable (() -> Unit)? = null
+) {
+    val shape = RoundedCornerShape(cornerRadius)
+    var isFocused by remember { mutableStateOf(false) }
+    val currentBorderColor = if (isFocused) focusedBorderColor else borderColor
+
+    BasicTextField(
+        value = value,
+        onValueChange = onValueChange,
+        enabled = enabled,
+        readOnly = readOnly,
+        textStyle = TextStyle(
+            fontFamily = PoppinsFamily,
+            fontWeight = fontWeight,
+            fontSize = fontSize,
+            color = textColor
+        ),
+        singleLine = singleLine,
+        maxLines = maxLines,
+        keyboardOptions = keyboardOptions,
+        keyboardActions = keyboardActions,
+        visualTransformation = visualTransformation,
+        cursorBrush = SolidColor(cursorColor),
+        decorationBox = { innerTextField ->
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(shape)
+                    .border(borderWidth, currentBorderColor, shape)
+                    .background(backgroundColor)
+                    .heightIn(min = minHeight)
+                    .padding(contentPadding),
+                verticalAlignment = if (singleLine) Alignment.CenterVertically else Alignment.Top
+            ) {
+                if (leadingIcon != null) {
+                    leadingIcon()
+                    Spacer(modifier = Modifier.width(8.dp))
+                }
+
+                Box(modifier = Modifier.weight(1f)) {
+                    if (value.isEmpty() && placeholder.isNotEmpty()) {
+                        PoppinsText(
+                            text = placeholder,
+                            fontSize = fontSize,
+                            fontWeight = fontWeight,
+                            color = placeholderColor
+                        )
+                    }
+                    innerTextField()
+                }
+
+                if (trailingIcon != null) {
+                    Spacer(modifier = Modifier.width(8.dp))
+                    trailingIcon()
+                }
+            }
+        },
+        modifier = modifier
+            .fillMaxWidth()
+            .onFocusChanged { isFocused = it.isFocused }
+            .then(
+                if (focusRequester != null) Modifier.focusRequester(focusRequester)
+                else Modifier
+            )
+    )
+}

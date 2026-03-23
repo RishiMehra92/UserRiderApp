@@ -119,12 +119,12 @@ class SocketRequestManager {
                 query = "user_id=${Preferences.get(mContext, Preferences.KEY_USER_ID)}&user_type=0&access_token=${Preferences.get(mContext, Preferences.ACCESS_TOKEN)}"
             }
 
-            // Use configured socket path (set from remote config url_config_test)
-            if (!SocketConstant.SOCKET_PATH.isNullOrEmpty()) {
-                options.path = SocketConstant.SOCKET_PATH
-                Log.e("SocketRequestManager", "Socket path APPLIED: ${options.path}, SERVER_URL_REQUEST: '${SocketConstant.SERVER_URL_REQUEST}'")
+            // Use chat socket path from remote config
+            if (!SocketConstant.CHAT_SOCKET_PATH.isNullOrEmpty()) {
+                options.path = SocketConstant.CHAT_SOCKET_PATH
+                Log.d("SocketRequestManager", "Chat socket path APPLIED: ${options.path}, SERVER_URL_REQUEST: '${SocketConstant.SERVER_URL_REQUEST}'")
             } else {
-                Log.e("SocketRequestManager", "Socket path is NULL/EMPTY — using default /socket.io/, SERVER_URL_REQUEST: '${SocketConstant.SERVER_URL_REQUEST}'")
+                Log.d("SocketRequestManager", "Chat socket path is NULL — using default /socket.io/, SERVER_URL_REQUEST: '${SocketConstant.SERVER_URL_REQUEST}'")
             }
 
             Logger.getLogger(javaClass.name).level = Level.ALL

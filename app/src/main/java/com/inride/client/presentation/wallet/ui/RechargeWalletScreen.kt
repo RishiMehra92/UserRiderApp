@@ -228,7 +228,7 @@ fun RechargeWalletScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(55.dp)
-                                .border(1.dp, borderColor, RoundedCornerShape(8.dp))
+                                .border(1.5.dp, borderColor, RoundedCornerShape(8.dp))
                                 .padding(horizontal = 12.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {

@@ -5,12 +5,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -25,6 +25,8 @@ import androidx.compose.ui.unit.sp
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsText
+import com.inride.client.presentation.theme.PoppinsTextField
+import com.inride.client.presentation.theme.noRippleClickable
 
 @Composable
 fun CountryPickerLayout(
@@ -42,56 +44,32 @@ fun CountryPickerLayout(
             .background(InRideColors.White)
     ) {
         // Search bar
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp)
-                .height(50.dp)
-                .background(
-                    color = InRideColors.GreyLight3,
-                    shape = RoundedCornerShape(8.dp)
+        PoppinsTextField(
+            value = searchText,
+            onValueChange = {
+                searchText = it
+                onSearch(it)
+            },
+            placeholder = "Search",
+            placeholderColor = InRideColors.GreyText,
+            leadingIcon = {
+                Icon(
+                    painter = painterResource(id = R.drawable.ic_search),
+                    contentDescription = "Search",
+                    modifier = Modifier.size(20.dp),
+                    tint = InRideColors.GreyIcon
                 )
-                .padding(10.dp),
-            contentAlignment = Alignment.CenterStart
-        ) {
-            Icon(
-                painter = painterResource(id = R.drawable.ic_search),
-                contentDescription = "Search",
-                modifier = Modifier
-                    .size(20.dp)
-                    .padding(end = 10.dp),
-                tint = InRideColors.GreyIcon
-            )
+            },
+            modifier = Modifier.padding(16.dp)
+        )
 
-            BasicTextField(
-                value = searchText,
-                onValueChange = {
-                    searchText = it
-                    onSearch(it)
-                },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = 5.dp),
-                decorationBox = { innerTextField ->
-                    if (searchText.isEmpty()) {
-                        PoppinsText(
-                            text = "Search",
-                            fontSize = 14.sp,
-                            fontWeight = androidx.compose.ui.text.font.FontWeight.Normal,
-                            color = InRideColors.GreyText
-                        )
-                    }
-                    innerTextField()
-                }
-            )
-        }
-
-        // Countries list
+        // Countries list — use heightIn(max) to avoid infinite-height crash
+        // when this composable is hosted inside a RecyclerView / ComposeView
         if (countries.isNotEmpty()) {
             LazyColumn(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .wrapContentHeight()
+                    .heightIn(max = 400.dp)
             ) {
                 items(countries.size) { index ->
                     PoppinsText(
@@ -101,6 +79,7 @@ fun CountryPickerLayout(
                         color = InRideColors.Black,
                         modifier = Modifier
                             .fillMaxWidth()
+                            .noRippleClickable { onCountrySelected(countries[index]) }
                             .padding(16.dp)
                     )
                 }

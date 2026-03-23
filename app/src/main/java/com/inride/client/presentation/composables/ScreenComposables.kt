@@ -37,6 +37,8 @@ import com.inride.client.presentation.theme.InRideColors
 import com.squareup.picasso.Picasso
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import com.inride.client.presentation.theme.PoppinsTextField
+import com.inride.client.presentation.theme.noRippleClickable
 
 private val poppinsRegular = FontFamily(Font(R.font.poppins_regular))
 private val poppinsMedium = FontFamily(Font(R.font.poppins_medium))
@@ -129,16 +131,15 @@ fun TopBarComposable(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .noRippleClickable({onBackClick() })
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
-            painter = painterResource(R.drawable.back_image_new_new),
+            painter = painterResource(R.drawable.ic_back_black_new),
             contentDescription = "Back",
-            modifier = Modifier
-                .size(35.dp)
-                .clickable { onBackClick() },
-            tint = Color.Unspecified
+            tint = Color.Unspecified,
+            modifier = Modifier.size(24.dp)
         )
         Spacer(modifier = Modifier.width(12.dp))
         Text(
@@ -256,39 +257,32 @@ fun SelectCountryScreen(
             onBackClick = onBackClick
         )
 
-        // Search bar
-        OutlinedTextField(
+        // Search bar — PoppinsTextField for consistent styling
+        PoppinsTextField(
             value = searchQuery,
             onValueChange = onSearchChange,
-            placeholder = {
-                Text(
-                    stringResource(R.string.search_for_a_country),
-                    fontFamily = poppinsRegular,
-                    color = Color.Gray
-                )
-            },
+            placeholder = stringResource(R.string.search_for_a_country),
             leadingIcon = {
                 Icon(
                     painter = painterResource(R.drawable.search),
                     contentDescription = null,
-                    modifier = Modifier.size(24.dp)
+                    modifier = Modifier.size(20.dp),
+                    tint = InRideColors.GreyIcon
                 )
             },
-            trailingIcon = {
-                if (searchQuery.isNotEmpty()) {
+            trailingIcon = if (searchQuery.isNotEmpty()) {
+                {
                     Icon(
                         painter = painterResource(R.drawable.ic_cross_internal),
                         contentDescription = "Clear",
                         modifier = Modifier
-                            .size(22.dp)
-                            .clickable { onClearClick() }
+                            .size(20.dp)
+                            .clickable { onClearClick() },
+                     //   tint = InRideColors.GreyIcon
                     )
                 }
-            },
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 10.dp),
-            singleLine = true
+            } else null,
+            modifier = Modifier.padding(horizontal = 20.dp, vertical = 5.dp)
         )
 
         // Country list

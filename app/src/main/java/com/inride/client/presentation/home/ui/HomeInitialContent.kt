@@ -43,6 +43,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
@@ -138,6 +139,7 @@ data class HomeInitialCallbacks(
  * Step 2 (half):       Same UI, more items visible as sheet slides up (~60% screen)
  * Step 3 (expanded):   "Set Destination" + source/dest inputs + tabs + full list
  */
+@OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
 fun WhereToCard(
     state: WhereToUiState,
@@ -150,15 +152,34 @@ fun WhereToCard(
 
     // FocusRequester for auto-focusing destination field when sheet expands
     val destinationFocusRequester = remember { FocusRequester() }
+    val keyboardController = LocalSoftwareKeyboardController.current
 
-    // Auto-focus destination when requestDestinationFocus is set
+    // Auto-focus destination when requestDestinationFocus is set.
+    // Retry with increasing delay because expanded content may not be composed yet
+    // on rapid collapse→expand gestures.
     LaunchedEffect(state.requestDestinationFocus) {
         if (state.requestDestinationFocus) {
-            try {
-                destinationFocusRequester.requestFocus()
-            } catch (_: Exception) {
-                // FocusRequester may not be attached yet if expanded content isn't composed
+            var focused = false
+            // Try up to 4 times with increasing delays (0, 100, 200, 300 ms)
+            for (attempt in 0..3) {
+                if (attempt > 0) kotlinx.coroutines.delay(100L * attempt)
+                try {
+                    destinationFocusRequester.requestFocus()
+                    focused = true
+                    break
+                } catch (_: Exception) {
+                    // FocusRequester may not be attached yet if expanded content isn't composed
+                }
             }
+            if (!focused) {
+                // Final fallback — wait longer for composition to settle
+                kotlinx.coroutines.delay(500L)
+                try { destinationFocusRequester.requestFocus() } catch (_: Exception) {}
+            }
+            // Explicitly show keyboard — on rapid slides the auto-show from focus
+            // can be suppressed by the previous collapse's hideKeyboard call
+            kotlinx.coroutines.delay(100L)
+            keyboardController?.show()
             callbacks.onDestinationFocusConsumed()
         }
     }
@@ -647,8 +668,8 @@ private fun SearchInputRow(
             )
         }
 
-        // Clear button (blue circled X — visible when field has text and is focused)
-        if (text.isNotEmpty() && isFocused) {
+        // Clear button (blue circled X — visible only when user has actively typed)
+        if (text.isNotEmpty() && isFocused && userHasTyped) {
             Box(
                 modifier = Modifier
                     .size(22.dp)
@@ -875,9 +896,70 @@ fun HomeTabListContent(
         modifier = modifier.fillMaxWidth(),
         userScrollEnabled = slideOffset > 0.5f
     ) {
-        val isFullyExpanded = slideOffset >= 1.0f
+        // ── Special items only visible when bottom sheet is fully expanded ──
+        // "Current Location" — shown when focus is on Start field AND sheet is full view
+        if (showCurrentLocation && slideOffset > 0.9f) {
+            item(key = "current_location") {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { onCurrentLocationClick() }
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Image(
+                        painter = painterResource(R.drawable.ic_current_location),
+                        contentDescription = null,
+                        modifier = Modifier.size(32.dp)
+                    )
+                    Spacer(modifier = Modifier.width(12.dp))
+                    PoppinsText(
+                        text = "Current Location",
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = InRideColors.Black
+                    )
+                }
+                Divider(
+                    color = Color(0xFFF0F0F0),
+                    thickness = 1.dp,
+                    modifier = Modifier.padding(horizontal = 16.dp)
+                )
+            }
+        }
 
-        // ── Regular items first (saved, recent, hospital) ──
+        // "Set on Map" — only visible when sheet is fully expanded
+        if (slideOffset > 0.9f) {
+            item(key = "set_on_map") {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { onSetOnMapClick() }
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Image(
+                        painter = painterResource(R.drawable.ic_set_on_map),
+                        contentDescription = null,
+                        modifier = Modifier.size(32.dp)
+                    )
+                    Spacer(modifier = Modifier.width(12.dp))
+                    PoppinsText(
+                        text = "Set on Map",
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = InRideColors.Black
+                    )
+                }
+                Divider(
+                    color = Color(0xFFF0F0F0),
+                    thickness = 1.dp,
+                    modifier = Modifier.padding(horizontal = 16.dp)
+                )
+            }
+        }
+
+        // ── Regular items (saved, recent, hospital, etc.) ──
         itemsIndexed(regularItems) { index, item ->
             if (item != null) {
                 // Skip items with latitude 0.0 (invalid/placeholder addresses)
@@ -893,82 +975,6 @@ fun HomeTabListContent(
                     onFavoriteClick = { onFavoriteClick(item) }
                 )
 
-                Divider(
-                    color = Color(0xFFF0F0F0),
-                    thickness = 1.dp,
-                    modifier = Modifier.padding(horizontal = 16.dp)
-                )
-            }
-        }
-
-        // ── "Current Location" — always shown when sheet is fully expanded (hardcoded, not data-dependent) ──
-        if (isFullyExpanded) {
-            item(key = "current_location") {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { onCurrentLocationClick() }
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Image(
-                        painter = painterResource(R.drawable.ic_current_location),
-                        contentDescription = null,
-                        modifier = Modifier.size(32.dp)
-                    )
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Column {
-                        PoppinsText(
-                            text = "Current Location",
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = InRideColors.Black
-                        )
-                        PoppinsText(
-                            text = "Set your current location",
-                            fontSize = 12.sp,
-                            color = Color(0xFF888888)
-                        )
-                    }
-                }
-                Divider(
-                    color = Color(0xFFF0F0F0),
-                    thickness = 1.dp,
-                    modifier = Modifier.padding(horizontal = 16.dp)
-                )
-            }
-        }
-
-        // ── "Set on Map" — always shown when sheet is fully expanded (hardcoded, not data-dependent) ──
-        if (isFullyExpanded) {
-            item(key = "set_on_map") {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { onSetOnMapClick() }
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Image(
-                        painter = painterResource(R.drawable.ic_set_on_map),
-                        contentDescription = null,
-                        modifier = Modifier.size(32.dp)
-                    )
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Column {
-                        PoppinsText(
-                            text = "Set on Map",
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = InRideColors.Black
-                        )
-                        PoppinsText(
-                            text = "Set location on map",
-                            fontSize = 12.sp,
-                            color = Color(0xFF888888)
-                        )
-                    }
-                }
                 Divider(
                     color = Color(0xFFF0F0F0),
                     thickness = 1.dp,

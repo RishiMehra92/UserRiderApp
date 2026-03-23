@@ -1160,8 +1160,8 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                                 }
                                             }
                                             activity.refreshVehicleLists()
-                                            // Refresh driver markers to reflect updated busy status
-                                            activity.refreshDriverMarkers()
+                                            // Note: markers are refreshed once at the end of this
+                                            // callback to avoid double source/destination markers.
                                         }
                                         if (activity.Oldregions.isNotEmpty()) {
                                             for (i in activity.Oldregions.indices) {
@@ -1253,8 +1253,9 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                                 }
                                             }
                                             activity.refreshVehicleLists()
-                                            // Refresh driver markers to reflect updated busy status
-                                            activity.refreshDriverMarkers()
+                                            // Note: driver/customer markers are refreshed once below
+                                            // after the driver list is rebuilt — no need to do it here
+                                            // to avoid double source/destination markers on the map.
                                         }
 
                                         // Initial population when Oldregions is empty
@@ -1312,8 +1313,8 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                         activity.binding!!.includeFindDriver.buttonConfirmSchedule.visibility = View.GONE
                                     }
 
-                                    // Map updates
-                                    activity.changeTimeInMarkerRegion("1", ArrayList<Region?>(response.body()?.regions ?: emptyList()), 0)
+                                    // Map updates — update markers exactly ONCE to avoid
+                                    // double source/destination markers on the map.
                                     val zoomLevel = activity.mMap!!.cameraPosition.zoom.toInt()
                                     Log.i("mDriverListSize", "" + (activity.mDriverList?.size ?: 0))
 
@@ -1328,7 +1329,15 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                         activity.mDriverList = ArrayList(response.body()!!.drivers)
 
                                         // Use Compose-aware marker update with selected region + busy check
+                                        // This handles BOTH driver markers AND customer (source/dest) markers
                                         activity.refreshDriverMarkers()
+                                    } else {
+                                        // No drivers available — still need to update customer markers (source/dest)
+                                        var selectedIndex = activity.regions.indexOfFirst { it?.isSelected == true }
+                                        if (selectedIndex < 0 && activity.regions.isNotEmpty()) selectedIndex = 0
+                                        if (selectedIndex >= 0) {
+                                            activity.changeTimeInMarkerRegion("1", activity.regions, selectedIndex)
+                                        }
                                     }
 
                                     // Always draw polyline after region fare loads — the initial

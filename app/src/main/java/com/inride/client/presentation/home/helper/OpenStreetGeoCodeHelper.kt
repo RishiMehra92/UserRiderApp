@@ -21,9 +21,20 @@ import retrofit2.Response
 class OpenStreetGeoCodeHelper(private val activity: HomeActivityNew) {
 
     fun filterReverseGeoCodeData(fromOnResume: Boolean, isFromSetOnMap: Boolean) {
-        if (isFromSetOnMap) {
+        // Don't reset to shimmer if place picker already has data showing —
+        // the geocode result will silently update the address when it arrives.
+        if (isFromSetOnMap && activity.placePickerState.placeName.isEmpty()) {
             activity.placePickerState.isLoading = true
         }
+
+        // If offline, stop shimmer immediately — no geocode API will be called
+        if (!MyApplication.getInstance().isOnline()) {
+            if (isFromSetOnMap) {
+                activity.placePickerState.isLoading = false
+            }
+            return
+        }
+
         val gson = Gson()
         val geoCodeSequenceData = Preferences.get(activity.mContext, Preferences.KEY_Reverse_SEQUANCE)
         if (!geoCodeSequenceData.equals("", ignoreCase = true)) {
@@ -52,7 +63,13 @@ class OpenStreetGeoCodeHelper(private val activity: HomeActivityNew) {
                     )
                     Log.e("GeoCodeAPI", "SELFAPI")
                 }
+            } else if (isFromSetOnMap) {
+                // No geocode providers configured — stop shimmer
+                activity.placePickerState.isLoading = false
             }
+        } else if (isFromSetOnMap) {
+            // No geocode sequence data — stop shimmer
+            activity.placePickerState.isLoading = false
         }
     }
 
@@ -388,7 +405,11 @@ class OpenStreetGeoCodeHelper(private val activity: HomeActivityNew) {
     ) {
         val updatePosition = linePosition + 1
         if (updatePosition >= modify.size) {
-            println("Position is greater than the list size.")
+            Log.w("GeoCodeAPI", "All geocode providers exhausted — stopping shimmer")
+            // All providers failed — stop the shimmer so user isn't stuck loading
+            if (isFromSetOnMap) {
+                activity.placePickerState.isLoading = false
+            }
         } else {
             val mapName = modify.get(updatePosition)!!.mapName
             if (mapName.equals("OPENSTREET", ignoreCase = true)) {
@@ -417,8 +438,15 @@ class OpenStreetGeoCodeHelper(private val activity: HomeActivityNew) {
     ) {
         if (MyApplication.getInstance().isOnline()) {
             try {
-                val lat = Preferences.get(activity, Preferences.KEY_LATITUDE)
-                val longt = Preferences.get(activity, Preferences.KEY_LONGITUDE)
+                val lat: String
+                val longt: String
+                if (isFromSetOnMap) {
+                    lat = activity.selectedLatSetOnMap.toString()
+                    longt = activity.selectedLongSetOnMap.toString()
+                } else {
+                    lat = Preferences.get(activity, Preferences.KEY_LATITUDE)
+                    longt = Preferences.get(activity, Preferences.KEY_LONGITUDE)
+                }
                 val local = LocaleHelper.getLanguage(MyApplication.getInstance())
                 val apiInterface =
                     ApiClient.openStreetClient.create<ApiInterface>(ApiInterface::class.java)

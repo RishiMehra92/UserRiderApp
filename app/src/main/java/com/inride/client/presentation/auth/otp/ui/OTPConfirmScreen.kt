@@ -265,7 +265,7 @@ private fun OTPInputField(
                         .weight(1f)
                         .height(56.dp)
                         .border(
-                            width = if (isFocused) 2.dp else 1.dp,
+                            width = if (isFocused) 2.dp else 1.5.dp,
                             color = borderColor,
                             shape = RoundedCornerShape(12.dp)
                         )
