@@ -225,6 +225,8 @@ class MapHelper(val activity: HomeActivityNew) {
     fun openPlacePicker() {
         activity.showLocation(false)
         activity.binding!!.includeHomeInitial.whereToLayout!!.setVisibility(View.GONE)
+        // Also hide the Compose Where-To card so it doesn't overlap the place picker
+        activity.showComposeWhereToSheet(false)
         activity.menuImgView!!.visibility = View.GONE
         activity.binding!!.txtMainHeading!!.visibility = View.GONE
         activity.placePickerState.isNoRegion = false

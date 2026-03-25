@@ -4,6 +4,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,11 +16,14 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Divider
 import androidx.compose.material3.ScrollableTabRow
 import androidx.compose.material3.Tab
@@ -28,6 +32,7 @@ import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -36,6 +41,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -60,6 +66,7 @@ import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsFamily
 import com.inride.client.presentation.theme.PoppinsText
+import com.inride.client.presentation.theme.noRippleClickable
 
 // ─── Data classes ────────────────────────────────────────────
 
@@ -115,6 +122,7 @@ data class HomeInitialCallbacks(
     val onSourceClearClick: () -> Unit = {},
     val onDestinationClearClick: () -> Unit = {},
     val onSwapClick: () -> Unit = {},
+    val onKeyboardDone: () -> Unit = {},
     val onTabSelected: (Int) -> Unit = {},
     val onItemClick: (com.inride.client.domain.models.hometab.List, String) -> Unit = { _, _ -> },
     val onItemFavoriteClick: (com.inride.client.domain.models.hometab.List) -> Unit = {},
@@ -127,20 +135,7 @@ data class HomeInitialCallbacks(
     val onSelectAllDestinationConsumed: () -> Unit = {}
 )
 
-// ─── Main WhereToCard with slide-based animations ────────────
 
-/**
- * The bottom sheet content with slide animations between collapsed and expanded
- * based on slideOffset (0.0 = collapsed, 1.0 = expanded).
- *
- * Collapsed: "Where To?" bar slides down/out
- * Expanded: "Set Destination" panel slides down from top
- *
- * 3-step behavior:
- * Step 1 (collapsed): "Where To?" bar + tabs + 1 visible item (~35% screen)
- * Step 2 (half):       Same UI, more items visible as sheet slides up (~60% screen)
- * Step 3 (expanded):   "Set Destination" + source/dest inputs + tabs + full list
- */
 @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
 fun WhereToCard(
@@ -186,14 +181,14 @@ fun WhereToCard(
         }
     }
 
-    // Collapsed "Where To?" bar: stays visible until 0.8 so there's no white gap
-    val collapsedAlpha = (1f - ((offset - 0.5f) / 0.3f)).coerceIn(0f, 1f)
+    // Collapsed "Where To?" bar: fades out faster (done by 0.6)
+    val collapsedAlpha = (1f - (offset / 0.4f)).coerceIn(0f, 1f)
 
-    // Expanded "Set Destination": fades in across the entire slide
-    val expandedProgress = offset.coerceIn(0f, 1f)
+    // Expanded "Set Destination": starts at 0.4, fully visible by 0.8 — faster fade in
+    val expandedProgress = ((offset - 0.4f) / 0.4f).coerceIn(0f, 1f)
 
-    // Slide down from above the card
-    val expandedSlideDown = (1f - offset) * -800f
+    // Slide down from above the card — faster approach
+    val expandedSlideDown = (1f - offset) * -500f
 
     // Rounded corners only when collapsed
     val cornerRadius = ((1f - offset) * 16f).coerceIn(0f, 16f)
@@ -257,10 +252,8 @@ fun WhereToCard(
                 val collapsedPlaceable = measurables[0].measure(constraints)
                 val expandedPlaceable = measurables[1].measure(constraints)
 
-                // Height stays at collapsed size until offset ~0.7, then grows
-                // to expanded size. This prevents white space below the
-                // "Where To?" bar while "Set Destination" slides in from above.
-                val heightProgress = ((offset - 0.7f) / 0.3f).coerceIn(0f, 1f)
+                // Height transitions from collapsed to expanded — starts at 0.4, done by 0.8
+                val heightProgress = ((offset - 0.4f) / 0.4f).coerceIn(0f, 1f)
                 val currentHeight = (collapsedPlaceable.height +
                         (expandedPlaceable.height - collapsedPlaceable.height) * heightProgress).toInt()
 
@@ -271,12 +264,13 @@ fun WhereToCard(
                     expandedPlaceable.placeRelative(0, expandedY)
                 }
             }
-
-            // Shared Content area (Tabs + List) — use weight(1f) instead of fillMaxSize
-            // so the Column gives this Box bounded remaining height. fillMaxSize in a
-            // Column can propagate unbounded constraints to LazyColumn, causing a crash.
+            
             Box(modifier = Modifier.fillMaxWidth().weight(1f).background(Color.White)) {
-                if (state.isSearching && state.searchResults.isNotEmpty()) {
+                
+                val has4Chars = state.sourceText.trim().length >= 4 && state.destinationText.trim().length >= 4
+                val isFullyExpanded = state.slideOffset > 0.98f
+
+                if (isFullyExpanded && has4Chars && state.isSearching && state.searchResults.isNotEmpty()) {
                     SearchResultSection(
                         searchResults = state.searchResults,
                         showCurrentLocation = state.showCurrentLocation,
@@ -285,8 +279,9 @@ fun WhereToCard(
                         isDestinationFocused = state.isDestinationFocused,
                         onSetOnMapClick = callbacks.onSetOnMapClick,
                         onCurrentLocationClick = callbacks.onCurrentLocationClick,
-                        onSearchResultClick = callbacks.onSearchResultClick,
-                        modifier = Modifier.alpha(expandedProgress)
+                        onSearchResultClick = callbacks.onSearchResultClick
+                        // INTENTIONALLY REMOVED modifier = Modifier.alpha(expandedProgress)
+                        // so it won't fade out to white unexpectedly when collapsing.
                     )
                 } else {
                     if (state.tabs.isNotEmpty()) {
@@ -295,11 +290,13 @@ fun WhereToCard(
                             selectedTabIndex = state.selectedTabIndex,
                             onTabSelected = callbacks.onTabSelected,
                             tabContent = tabContent,
-                            isLoading = state.isLoading
+                            isLoading = state.isLoading,
+                            showCurrentLocation = state.showCurrentLocation
                         )
                     } else {
-                        // Tabs not loaded yet or empty — show shimmer as loading indicator
-                        ShimmerPlaceholder(modifier = Modifier.fillMaxWidth())
+                        // Showing nothing instead of Shimmer, because Shimmer looks like
+                        // a search list and creates the "search view shows first then tab view" bug.
+                        Spacer(modifier = Modifier.fillMaxWidth().height(100.dp))
                     }
                 }
             }
@@ -323,7 +320,7 @@ private fun CollapsedWhereToBar(
             .padding(horizontal = 10.dp)
             .padding(top = 6.dp, bottom = 4.dp)
             .height(46.dp)
-            .border(1.5.dp, InRideColors.DarkBlue, RoundedCornerShape(24.dp))
+            .border(1.5.dp, InRideColors.BlueLight, RoundedCornerShape(24.dp))
             .clip(RoundedCornerShape(24.dp))
             .clickable { onWhereToClick() }
             .padding(horizontal = 14.dp),
@@ -331,18 +328,17 @@ private fun CollapsedWhereToBar(
     ) {
         // Search icon
         Image(
-            painter = painterResource(R.drawable.search),
+                    painter = painterResource(R.drawable.search),
             contentDescription = null,
-            modifier = Modifier.size(22.dp),
-            colorFilter = ColorFilter.tint(InRideColors.GreyText)
-        )
+            modifier = Modifier.size(20.dp),
+         )
 
         Spacer(modifier = Modifier.width(8.dp))
 
         // "Where To?" text
         PoppinsText(
             text = stringResource(R.string.text_where_to_go),
-            fontWeight = FontWeight.Bold,
+            fontWeight = FontWeight.SemiBold,
             color = InRideColors.Black,
             modifier = Modifier.weight(1f)
         )
@@ -365,7 +361,7 @@ private fun CollapsedWhereToBar(
                     Image(
                         painter = painterResource(R.drawable.ic_calendar),
                         contentDescription = "Schedule",
-                        modifier = Modifier.size(24.dp)
+                        modifier = Modifier.size(20.dp)
                     )
                 }
             }
@@ -410,7 +406,7 @@ private fun ExpandedSearchPanel(
                 text = state.scheduleText.ifEmpty {
                     stringResource(R.string.assigning_state_edit_text_hint)
                 },
-                fontSize = 20.sp,
+                fontSize = 18   .sp,
                 fontWeight = FontWeight.Bold,
                 color = InRideColors.Black,
                 modifier = Modifier
@@ -432,6 +428,7 @@ private fun ExpandedSearchPanel(
             onSourceClearClick = callbacks.onSourceClearClick,
             onDestinationClearClick = callbacks.onDestinationClearClick,
             onSwapClick = callbacks.onSwapClick,
+            onKeyboardDone = callbacks.onKeyboardDone,
             destinationFocusRequester = destinationFocusRequester,
             selectAllDestination = state.selectAllDestination,
             onSelectAllConsumed = callbacks.onSelectAllDestinationConsumed
@@ -453,6 +450,7 @@ private fun SearchInputCard(
     onSourceClearClick: () -> Unit,
     onDestinationClearClick: () -> Unit,
     onSwapClick: () -> Unit,
+    onKeyboardDone: () -> Unit = {},
     destinationFocusRequester: FocusRequester = remember { FocusRequester() },
     selectAllDestination: Boolean = false,
     onSelectAllConsumed: () -> Unit = {},
@@ -467,33 +465,33 @@ private fun SearchInputCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .border(1.5.dp, InRideColors.DarkBlue, RoundedCornerShape(12.dp))
+                .shadow(4.dp, RoundedCornerShape(12.dp), clip = false)
+                .background(Color.White, RoundedCornerShape(12.dp))
+                .border(1.5.dp, InRideColors.BlueLight, RoundedCornerShape(12.dp))
                 .padding(vertical = 4.dp)
         ) {
             // Source row
             SearchInputRow(
-                icon = R.drawable.ic_source_front,
+                icon = R.drawable.search,
                 text = sourceText, // Rely on actual text so the clear button can vanish
                 hint = "Start",
                 label = "Start",
                 isHintMode = sourceText.isEmpty(),
                 onTextChanged = onSourceTextChanged,
                 onFocused = onSourceFocused,
-                onClearClick = onSourceClearClick
+                onClearClick = onSourceClearClick,
+                onKeyboardDone = onKeyboardDone
             )
 
-            // Divider
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 12.dp)
-            ) {
-                Divider(color = Color(0xFFE0E0E0), thickness = 1.dp)
-            }
+            // Divider between source and destination
+            Divider(
+                color = Color(0xFFE8E8E8),
+                thickness = 0.5.dp
+            )
 
             // Destination row
             SearchInputRow(
-                icon = R.drawable.ic_destination_front,
+                icon = R.drawable.gray_search,
                 text = destinationText,
                 hint = stringResource(R.string.assigning_state_edit_text_hint),
                 label = "Destination",
@@ -501,6 +499,7 @@ private fun SearchInputCard(
                 onTextChanged = onDestinationTextChanged,
                 onFocused = onDestinationFocused,
                 onClearClick = onDestinationClearClick,
+                onKeyboardDone = onKeyboardDone,
                 focusRequester = destinationFocusRequester,
                 selectAll = selectAllDestination,
                 onSelectAllConsumed = onSelectAllConsumed
@@ -515,16 +514,16 @@ private fun SearchInputCard(
                 .size(36.dp)
                 .clip(CircleShape)
                 .background(Color.White)
-                .border(1.dp, Color(0xFFE0E0E0), CircleShape)
-                .clickable { onSwapClick() },
+              //  .border(1.dp, InRideColors.BlueLight, CircleShape)
+                .noRippleClickable( { onSwapClick() }),
             contentAlignment = Alignment.Center
         ) {
-            PoppinsText(
-                text = "⇅",
-                fontSize = 18.sp,
-                color = InRideColors.DarkBlue,
-                fontWeight = FontWeight.Bold
+            Image(
+                painter = painterResource(R.drawable.switch_address),
+                contentDescription = "Close",
+                modifier = Modifier.size(24.dp)
             )
+
         }
     }
 }
@@ -541,6 +540,7 @@ private fun SearchInputRow(
     onTextChanged: (String) -> Unit,
     onFocused: () -> Unit,
     onClearClick: () -> Unit,
+    onKeyboardDone: () -> Unit = {},
     focusRequester: FocusRequester? = null,
     selectAll: Boolean = false,
     onSelectAllConsumed: () -> Unit = {},
@@ -598,9 +598,11 @@ private fun SearchInputRow(
             .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // Icon
+        // Icon — blue search when focused, grey search when unfocused
         Image(
-            painter = painterResource(icon),
+            painter = painterResource(
+                if (isFocused) R.drawable.search else R.drawable.gray_search
+            ),
             contentDescription = null,
             modifier = Modifier.size(17.dp)
         )
@@ -613,75 +615,88 @@ private fun SearchInputRow(
                 PoppinsText(
                     text = label,
                     fontSize = 10.sp,
-                    color = InRideColors.GreyText
+                    color = if (isFocused) InRideColors.BlueLight else InRideColors.GreyText
                 )
             }
 
-            BasicTextField(
-                value = textFieldValue,
-                onValueChange = { newValue ->
-                    isSelectAllActive = false  // User started typing, clear selectAll flag
-                    userHasTyped = true         // User is actively typing — show cross button
-                    textFieldValue = newValue
-                    onTextChanged(newValue.text)
-                },
-                singleLine = true,
-                textStyle = TextStyle(
-                    fontFamily = PoppinsFamily,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Normal,
-                    color = InRideColors.Black
-                ),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .focusRequester(localFocusRequester)
-                    .onFocusChanged { focusState ->
-                        isFocused = focusState.isFocused
-                        if (focusState.isFocused) {
-                            if (isSelectAllActive) {
-                                // Keep full selection when selectAll was requested
-                                // (e.g. returning from edit — text should stay highlighted)
-                                textFieldValue = textFieldValue.copy(
-                                    selection = TextRange(0, textFieldValue.text.length)
-                                )
-                                isSelectAllActive = false
-                            } else {
-                                // Normal focus — move cursor to end
-                                textFieldValue = textFieldValue.copy(
-                                    selection = TextRange(textFieldValue.text.length)
-                                )
-                            }
-                            onFocused()
-                        }
-                    },
-                decorationBox = { innerTextField ->
-                    Box(
-                        modifier = Modifier.fillMaxWidth(),
-                        contentAlignment = Alignment.CenterStart
-                    ) {
-                        if (text.isEmpty()) {
-                            PoppinsText(
-                                text = hint,
-                                fontSize = 14.sp,
-                                color = Color(0xFFAAAAAA)
-                            )
-                        } else if (isHintMode) {
-                            // If it's hint mode but has text (e.g. Current Location),
-                            // we can render it identically but handle clicking via the row modifier
-                        }
-                        innerTextField()
-                    }
-                }
+            // Light blue selection highlight for selected text
+            val selectionColors = androidx.compose.foundation.text.selection.TextSelectionColors(
+                handleColor = InRideColors.DarkBlue,
+                backgroundColor = Color(0xFFD0D4FF) // light blue selection
             )
+            androidx.compose.runtime.CompositionLocalProvider(
+                androidx.compose.foundation.text.selection.LocalTextSelectionColors provides selectionColors
+            ) {
+                BasicTextField(
+                    value = textFieldValue,
+                    onValueChange = { newValue ->
+                        isSelectAllActive = false  // User started typing, clear selectAll flag
+                        userHasTyped = true         // User is actively typing — show cross button
+                        textFieldValue = newValue
+                        onTextChanged(newValue.text)
+                    },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(
+                        imeAction = androidx.compose.ui.text.input.ImeAction.Done
+                    ),
+                    keyboardActions = KeyboardActions(
+                        onDone = {
+                            onKeyboardDone()
+                        }
+                    ),
+                    textStyle = TextStyle(
+                        fontFamily = PoppinsFamily,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Normal,
+                        color = InRideColors.Black
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .focusRequester(localFocusRequester)
+                        .onFocusChanged { focusState ->
+                            isFocused = focusState.isFocused
+                            if (focusState.isFocused) {
+                                if (isSelectAllActive) {
+                                    textFieldValue = textFieldValue.copy(
+                                        selection = TextRange(0, textFieldValue.text.length)
+                                    )
+                                    isSelectAllActive = false
+                                } else {
+                                    textFieldValue = textFieldValue.copy(
+                                        selection = TextRange(textFieldValue.text.length)
+                                    )
+                                }
+                                onFocused()
+                            }
+                        },
+                    decorationBox = { innerTextField ->
+                        Box(
+                            modifier = Modifier.fillMaxWidth(),
+                            contentAlignment = Alignment.CenterStart
+                        ) {
+                            if (text.isEmpty()) {
+                                PoppinsText(
+                                    text = hint,
+                                    fontSize = 14.sp,
+                                    color = Color(0xFFAAAAAA)
+                                )
+                            } else if (isHintMode) {
+                                // Hint mode with text (e.g. Current Location)
+                            }
+                            innerTextField()
+                        }
+                    }
+                )
+            }
         }
 
         // Clear button (blue circled X — visible only when user has actively typed)
         if (text.isNotEmpty() && isFocused && userHasTyped) {
             Box(
                 modifier = Modifier
-                    .size(22.dp)
+                    .size(18.dp)
                     .clip(CircleShape)
-                    .background(InRideColors.DarkBlue)
+                  //  .background(InRideColors.DarkBlue)
                     .clickable {
                         // Clear entire text at once and reset preferences
                         textFieldValue = TextFieldValue(text = "", selection = TextRange(0))
@@ -692,12 +707,17 @@ private fun SearchInputRow(
                     },
                 contentAlignment = Alignment.Center
             ) {
-                PoppinsText(
-                    text = "✕",
-                    fontSize = 11.sp,
-                    color = Color.White,
-                    fontWeight = FontWeight.Bold
+                Image(
+                    painter = painterResource(R.drawable.small_cross),
+                    contentDescription = "Close",
+                    modifier = Modifier.size(18.dp)
                 )
+//                PoppinsText(
+//                    text = "✕",
+//                    fontSize = 11.sp,
+//                    color = Color.White,
+//                    fontWeight = FontWeight.Bold
+//                )
             }
             // Extra spacer so clear button doesn't overlap the swap button
             Spacer(modifier = Modifier.width(40.dp))
@@ -723,14 +743,17 @@ private fun SearchResultSection(
     modifier: Modifier = Modifier
 ) {
     LazyColumn(modifier = modifier.fillMaxWidth()) {
-        // "Search Result" header
+        // "Search Result" header — centered
         item {
             PoppinsText(
                 text = "Search Result",
                 fontSize = 16.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = InRideColors.Black,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 10.dp)
             )
             Divider(color = Color(0xFFF0F0F0), thickness = 1.dp)
         }
@@ -748,7 +771,7 @@ private fun SearchResultSection(
                     Image(
                         painter = painterResource(R.drawable.ic_current_location),
                         contentDescription = null,
-                        modifier = Modifier.size(32.dp)
+                        modifier = Modifier.size(20.dp)
                     )
                     Spacer(modifier = Modifier.width(12.dp))
                     PoppinsText(
@@ -779,7 +802,7 @@ private fun SearchResultSection(
                 Image(
                     painter = painterResource(R.drawable.ic_set_on_map),
                     contentDescription = null,
-                    modifier = Modifier.size(32.dp)
+                    modifier = Modifier.size(20.dp)
                 )
                 Spacer(modifier = Modifier.width(12.dp))
                 PoppinsText(
@@ -809,7 +832,7 @@ private fun SearchResultSection(
                 Image(
                     painter = painterResource(R.drawable.ic_search_place),
                     contentDescription = null,
-                    modifier = Modifier.size(32.dp)
+                    modifier = Modifier.size(20.dp)
                 )
                 Spacer(modifier = Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
@@ -824,7 +847,7 @@ private fun SearchResultSection(
                     if (result.secondaryText.isNotEmpty()) {
                         PoppinsText(
                             text = result.secondaryText,
-                            fontSize = 12.sp,
+                            fontSize = 13.sp,
                             color = Color(0xFF888888),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -835,9 +858,8 @@ private fun SearchResultSection(
                 Image(
                     painter = painterResource(R.drawable.new_saved_location),
                     contentDescription = "Save",
-                    modifier = Modifier.size(24.dp),
-                    colorFilter = ColorFilter.tint(InRideColors.DarkBlue)
-                )
+                    modifier = Modifier.size(20.dp),
+                 )
             }
             Divider(
                 color = Color(0xFFF0F0F0),
@@ -857,6 +879,7 @@ fun HomeTabSection(
     onTabSelected: (Int) -> Unit,
     tabContent: @Composable (tabIndex: Int, datum: Datum) -> Unit,
     isLoading: Boolean,
+    showCurrentLocation: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     var currentTabIndex by remember(selectedTabIndex) { mutableStateOf(selectedTabIndex) }
@@ -870,9 +893,31 @@ fun HomeTabSection(
                 edgePadding = 0.dp,
                 indicator = { tabPositions ->
                     if (currentTabIndex < tabPositions.size) {
-                        TabRowDefaults.Indicator(
-                            modifier = Modifier.tabIndicatorOffset(tabPositions[currentTabIndex]),
-                            color = InRideColors.DarkBlue
+                        val currentPos = tabPositions[currentTabIndex]
+                        val animLeft by androidx.compose.animation.core.animateDpAsState(
+                            targetValue = currentPos.left,
+                            animationSpec = androidx.compose.animation.core.tween(
+                                durationMillis = 250,
+                                easing = androidx.compose.animation.core.FastOutSlowInEasing
+                            ),
+                            label = "tabLeft"
+                        )
+                        val animWidth by androidx.compose.animation.core.animateDpAsState(
+                            targetValue = currentPos.width,
+                            animationSpec = androidx.compose.animation.core.tween(
+                                durationMillis = 250,
+                                easing = androidx.compose.animation.core.FastOutSlowInEasing
+                            ),
+                            label = "tabWidth"
+                        )
+                        Box(
+                            Modifier
+                                .fillMaxWidth()
+                                .wrapContentSize(Alignment.BottomStart)
+                                .offset(x = animLeft)
+                                .width(animWidth)
+                                .height(2.dp)
+                                .background(InRideColors.DarkBlue)
                         )
                     }
                 },
@@ -898,13 +943,15 @@ fun HomeTabSection(
             }
         }
 
-        // Tab content
+        // Tab content — key on showCurrentLocation to force recomposition when it toggles
         if (isLoading) {
             ShimmerPlaceholder(modifier = Modifier.fillMaxWidth())
         } else {
             val safeIndex = currentTabIndex.coerceIn(0, (tabs.size - 1).coerceAtLeast(0))
             if (tabs.isNotEmpty()) {
-                tabContent(safeIndex, tabs[safeIndex])
+                key(showCurrentLocation) {
+                    tabContent(safeIndex, tabs[safeIndex])
+                }
             }
         }
     }
@@ -943,7 +990,7 @@ fun HomeTabListContent(
         modifier = modifier.fillMaxWidth(),
         userScrollEnabled = slideOffset > 0.5f
     ) {
-        // ── Special items only visible when bottom sheet is fully expanded ──
+        // ── Special items ──
         // "Current Location" — shown when focus is on Start field
         if (showCurrentLocation) {
             item(key = "current_location") {
@@ -957,7 +1004,7 @@ fun HomeTabListContent(
                     Image(
                         painter = painterResource(R.drawable.ic_current_location),
                         contentDescription = null,
-                        modifier = Modifier.size(32.dp)
+                        modifier = Modifier.size(20.dp)
                     )
                     Spacer(modifier = Modifier.width(12.dp))
                     PoppinsText(
@@ -975,8 +1022,8 @@ fun HomeTabListContent(
             }
         }
 
-        // "Set on Map" — only visible when sheet is fully expanded above peek threshold
-        if (slideOffset > 0.55f) {
+        // "Set on Map" — only visible when sheet is fully expanded
+        if (slideOffset > 0.9f) {
             item(key = "set_on_map") {
                 Row(
                     modifier = Modifier
@@ -988,7 +1035,7 @@ fun HomeTabListContent(
                     Image(
                         painter = painterResource(R.drawable.ic_set_on_map),
                         contentDescription = null,
-                        modifier = Modifier.size(32.dp)
+                        modifier = Modifier.size(20.dp)
                     )
                     Spacer(modifier = Modifier.width(12.dp))
                     PoppinsText(
@@ -1056,16 +1103,16 @@ private fun HomeTabListItem(
         val iconRes = when {
             isCurrentLocation -> R.drawable.ic_current_location
             isSetOnMap -> R.drawable.ic_set_on_map
-            tabName == "Recent" -> R.drawable.ic_history_pressed
+            tabName == "Recent" -> R.drawable.ic_search_place
             tabName == "Saved" -> R.drawable.ic_saved_location
-            typeId == 13 || typeId == 22 -> getMetroDrawable(item.bg_color)
+            typeId == 13 || typeId == 20 -> getMetroDrawable(item.bg_color)
             else -> R.drawable.ic_search_place
         }
 
         Image(
             painter = painterResource(iconRes),
             contentDescription = null,
-            modifier = Modifier.size(32.dp)
+            modifier = Modifier.size(20.dp)
         )
 
         Spacer(modifier = Modifier.width(12.dp))
@@ -1082,7 +1129,7 @@ private fun HomeTabListItem(
             )
 
             if (!item.addressDes.isNullOrEmpty()) {
-                val subtitleColor = if (typeId == 13 || typeId == 22) {
+                val subtitleColor = if (typeId == 13 || typeId == 20) {
                     getMetroLineColor(item.bg_color)
                 } else {
                     Color(0xFF888888)
@@ -1098,7 +1145,7 @@ private fun HomeTabListItem(
         }
 
         // Distance (for metro stations)
-        if ((typeId == 13 || typeId == 22) && !item.distanceBetween.isNullOrEmpty()) {
+        if ((typeId == 13 || typeId == 20) && !item.distanceBetween.isNullOrEmpty()) {
             PoppinsText(
                 text = "${item.distanceBetween} km",
                 fontSize = 12.sp,
@@ -1107,18 +1154,18 @@ private fun HomeTabListItem(
             )
         }
 
-        // Favorite / Save icon
-        if (!isCurrentLocation && !isSetOnMap) {
+        // Favorite / Save icon — hide for "Saved" tab (already saved)
+        if (!isCurrentLocation && !isSetOnMap && tabName != "Saved") {
             Image(
                 painter = painterResource(
-                    if (item.isFavorite) R.drawable.ic_new_saved_selected_location
+                    if (item.isFavorite) R.drawable.saved_address
                     else R.drawable.new_saved_location
                 ),
                 contentDescription = if (item.isFavorite) "Saved" else "Save",
                 modifier = Modifier
-                    .size(24.dp)
+                    .size(20.dp)
                     .clickable { onFavoriteClick() },
-                colorFilter = if (!item.isFavorite) ColorFilter.tint(InRideColors.DarkBlue) else null
+              //  colorFilter = if (!item.isFavorite) ColorFilter.tint(InRideColors.DarkBlue) else null
             )
         }
     }

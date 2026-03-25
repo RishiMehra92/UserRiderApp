@@ -412,6 +412,15 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
                 // Update Compose Where-To UI with current slide offset
                 activity.updateWhereToSlideOffset(slideOffset)
 
+                // Instantly cancel search if user actively starts sliding the sheet down.
+                // This guarantees the UI smoothly transitions to the Tab view *during* the slide.
+                if (slideOffset < 0.98f && activity.whereToState.isSearching) {
+                    activity.whereToState = activity.whereToState.copy(
+                        isSearching = false,
+                        searchResults = emptyList()
+                    )
+                }
+
                 // Hide/show InApp popup banner based on slide direction
                 if (slideOffset > 0.05f) {
                     activity.hideInAppBanner()

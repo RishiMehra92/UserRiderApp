@@ -1776,7 +1776,7 @@ fun DrawerContent(
                     )
                     Text(
                         text = stringResource(R.string.edit_profile),
-                        fontSize = 10.sp,
+                        fontSize = 12.sp,
                         fontFamily = poppinsMedium,
                         color = InRideColors.TextColor
                     )

@@ -111,10 +111,18 @@ class DriverHelper(private val activity: HomeActivityNew) {
         }
 
         activity.binding!!.includeHomeInitial.whereToLayout!!.setVisibility(View.GONE)
+        activity.showComposeWhereToSheet(false)  // Explicitly hide Compose card too
         activity.menuImgView!!.visibility = View.GONE
         activity.binding!!.txtMainHeading!!.visibility = View.GONE
         activity.menuImgViewForNoInternet!!.visibility = View.GONE
         activity.binding!!.includeFindDriver.relativeFindDriver!!.visibility = View.VISIBLE
+
+        // Show shimmer while waiting for region fare API response
+        activity.shimmerLayout?.visibility = View.VISIBLE
+        activity.shimmerLayout?.startShimmer()
+        activity.binding!!.includeFindDriver.shimmerViewContainerCarList?.visibility = View.VISIBLE
+        activity.binding!!.includeFindDriver.shimmerViewContainerCarList?.startShimmer()
+        activity.shimmer_view_dialogFindDriverConfirm?.visibility = View.VISIBLE
 
         if (isFrom.equals("BOOK_AGAIN", ignoreCase = true)) {
             activity.sourceLatitude =

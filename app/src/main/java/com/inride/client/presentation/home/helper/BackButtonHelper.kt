@@ -136,7 +136,7 @@ class BackButtonHelper(private val activity: HomeActivityNew) {
                 activity.mMap!!.setPadding(0, 0, 0, padding)
             } else {
                 activity.binding!!.includeMapIcon.imgCurrentLocation.visibility = View.VISIBLE
-                activity.binding!!.includeMapIcon.googleLogo.visibility = View.VISIBLE
+                activity.binding!!.includeMapIcon.googleLogo.visibility = View.GONE
             }
 
             Log.e("editTextSearchDestInitial3 KeyboardFocus", "clear")

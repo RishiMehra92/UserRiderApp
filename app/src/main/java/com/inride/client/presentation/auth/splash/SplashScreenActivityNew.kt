@@ -325,7 +325,8 @@ class SplashScreenActivityNew : ComponentActivity() {
                     // for socket/encryption settings but do NOT navigate again
                     if (task.isSuccessful) {
                         try {
-                            val jsonString = mFirebaseRemoteConfig?.getString("url_config")
+                            //   val jsonString = mFirebaseRemoteConfig?.getString("url_config")
+                            val jsonString = mFirebaseRemoteConfig?.getString("customer_config_url_live")
                                 ?: return@addOnCompleteListener
                             val json = org.json.JSONObject(jsonString)
                             SocketConstant.SERVER_URL =
@@ -342,8 +343,8 @@ class SplashScreenActivityNew : ComponentActivity() {
 
     private fun applyConfig() {
         try {
-            // val jsonString = mFirebaseRemoteConfig?.getString("url_config") ?: return
-              val jsonString = mFirebaseRemoteConfig?.getString("customer_config_url_live") ?: return
+            //  val jsonString = mFirebaseRemoteConfig?.getString("url_config") ?: return
+             val jsonString = mFirebaseRemoteConfig?.getString("customer_config_url_live") ?: return
 //           val jsonString = mFirebaseRemoteConfig?.getString("url_config_test") ?: return
             // Socket paths now come from config as chat_socket_path / rides_socket_path
             Log.e("url_config_test", jsonString)

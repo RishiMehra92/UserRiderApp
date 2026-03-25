@@ -1015,16 +1015,10 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
     }
 
     private fun startOneZoomCycle(location: LatLng) {
-        // ── Step-1: Ripple for zoom 21 → ~18 (first 7 seconds) ──
-        createRipple(100.0)
+        // ── Ripple for the entire cycle matching full width at zoom 12 ──
+        createRipple(4000.0)
 
-        // ── Step-2: Ripple for zoom ~18 → ~15 (seconds 7-14) ──
-        zoomOutHandler.postDelayed({ createRipple(800.0) }, 7_000L)
-
-        // ── Step-3: Ripple for zoom ~15 → 12 (seconds 14-20) ──
-        zoomOutHandler.postDelayed({ createRipple(5_000.0) }, 14_000L)
-
-        // Smooth camera animation: zoom 16 → 12 over 20 seconds
+        // Smooth camera animation: zoom 21 → 12 over 20 seconds
         mMap?.animateCamera(
             CameraUpdateFactory.newLatLngZoom(location, ZOOM_END),
             ZOOM_OUT_DURATION.toInt(),
@@ -1350,15 +1344,9 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
         showMoreOffersDialog = true
     }
 
-    /**
-     * Reset map camera to initial zoomed-in position.
-     * Called when dialogs open so map looks clean behind the panel.
-     */
     private fun resetMapToInitialZoom() {
-        cancelZoomOut()
-        stopMapRippleAnimation()
-        val location = LatLng(sourceLatitude, sourceLongitude)
-        mMap?.animateCamera(CameraUpdateFactory.newLatLngZoom(location, ZOOM_START), 500, null)
+        // Intentionally empty. The looping zoom-out and ripple animation 
+        // should continue playing seamlessly underneath bottom sheets and dialogs.
     }
 
     // ════════════════════════════════════════════════════════════════

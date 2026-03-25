@@ -19,7 +19,7 @@
             android:id="@+id/relativeLayoutConfirmBottom"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/_10sdp"
+            android:layout_marginTop="@dimen/_14sdp"
             android:clickable="true"
             android:focusable="true">
 
@@ -29,8 +29,9 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/_10sdp"
                 android:layout_marginEnd="@dimen/_10sdp"
-                app:cardCornerRadius="@dimen/_15sdp"
-                app:cardBackgroundColor="@android:color/white"
+                app:cardCornerRadius="@dimen/_8sdp"
+                app:cardElevation="4dp"
+                app:cardBackgroundColor="@android:color/darker_gray"
                 >
 
                 <RelativeLayout
@@ -46,6 +47,7 @@
                         android:id="@+id/composeDestSearchBar"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:layout_marginTop="0dp"
                         android:visibility="visible" />
 
                     <!-- Old XML search bar — hidden, IDs kept for backward compat -->

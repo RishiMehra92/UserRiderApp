@@ -1063,7 +1063,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
                             try {
                                 if (response.body()!!.flag == 200) {
                                     activity.binding!!.includeMapIcon.imgCurrentLocation.visibility = View.VISIBLE
-                                    activity.binding!!.includeMapIcon.googleLogo.visibility = View.VISIBLE
+                                    activity.binding!!.includeMapIcon.googleLogo.visibility = View.GONE
                                     activity.rideTime = response.body()!!.customerrideTime.toString() + ""
                                     activity.rideDistance = response.body()!!.customerRideDistance.toString() + ""
                                     activity.mCurrency = response.body()!!.currency
@@ -1471,7 +1471,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
                             try {
                                 if (response.body()!!.flag == 200) {
                                     activity.binding!!.includeMapIcon.imgCurrentLocation.visibility = View.VISIBLE
-                                    activity.binding!!.includeMapIcon.googleLogo.visibility = View.VISIBLE
+                                    activity.binding!!.includeMapIcon.googleLogo.visibility = View.GONE
                                     activity.rideTime = response.body()!!.customerrideTime.toString() + ""
                                     activity.rideDistance = response.body()!!.customerRideDistance.toString() + ""
                                     activity.mCurrency = response.body()!!.currency

@@ -20,13 +20,11 @@ import androidx.compose.ui.unit.sp
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsText
+import com.inride.client.presentation.theme.noRippleClickable
 
-/**
- * Compose replacement for the XML destination search bar at the top of find driver screen.
- * Matches the iOS-style design: [← Back] [Destination Text...] [Edit]
- */
+
 @Composable
-fun DestinationSearchBar(
+    fun DestinationSearchBar(
     destinationText: String,
     onBackClick: () -> Unit,
     onEditClick: () -> Unit,
@@ -35,45 +33,44 @@ fun DestinationSearchBar(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 6.dp)
-            .clip(RoundedCornerShape(0.dp))
+            .noRippleClickable({ onEditClick() })
             .background(Color.White)
-            .padding(horizontal = 5.dp, vertical = 10.dp),
+            .padding(horizontal = 12.dp, vertical = 10.dp),
     ) {
-        // Back icon - aligned to start
-        Image(
-            painter = painterResource(R.drawable.ic_back_black_new),
-            contentDescription = "Back",
-            modifier = Modifier
-                .size(20.dp)
-                .align(Alignment.CenterStart)
-                .clickable { onBackClick() }
-        )
+            // Back icon - aligned to start
+            Image(
+                painter = painterResource(R.drawable.ic_back_black_new),
+                contentDescription = "Back",
+                modifier = Modifier
+                    .size(20.dp)
+                    .align(Alignment.CenterStart)
+                // .clickable { onBackClick() }
+            )
 
-        // Destination text - truly centered
-        PoppinsText(
-            text = destinationText,
-            fontSize = 15.sp,
-            fontWeight = FontWeight.Medium,
-            color = InRideColors.Black,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier
-                .align(Alignment.Center)
-                .padding(horizontal = 48.dp) // prevent overlap with icons
-                .clickable { onEditClick() }
-        )
+            // Destination text - truly centered
+            PoppinsText(
+                text = destinationText,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold,
+                color = InRideColors.Black,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .padding(horizontal = 48.dp) // prevent overlap with icons
+                //.clickable { onEditClick() }
+            )
 
-        // Edit text - aligned to end
-        PoppinsText(
-            text = "Edit",
-            fontSize = 15.sp,
-            fontWeight = FontWeight.SemiBold,
-            color = InRideColors.DarkBlue,
-            textDecoration = TextDecoration.Underline,
-            modifier = Modifier
-                .align(Alignment.CenterEnd)
-                .clickable { onEditClick() }
-        )
+            // Edit text - aligned to end
+            PoppinsText(
+                text = "Edit",
+                fontSize = 14.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = InRideColors.BlueLight,
+                textDecoration = TextDecoration.Underline,
+                modifier = Modifier
+                    .align(Alignment.CenterEnd)
+                // .clickable { onEditClick() }
+            )
     }
 }
