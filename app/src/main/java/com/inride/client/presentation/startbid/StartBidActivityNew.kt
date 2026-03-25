@@ -11,6 +11,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
+import android.view.View
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -284,6 +285,11 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
         }
         cancelDriverETATime()
         cancelZoomOut()
+        // Stop ripple and release map references
+        try { mapRipple?.stopRippleMapAnimation() } catch (_: Exception) {}
+        mapRipple = null
+        mMap = null
+        markersCustomers.clear()
         showDriverListDialog = false
         showMoreOffersDialog = false
         try { unregisterReceiver(mReceiver) } catch (_: Exception) {}
@@ -677,6 +683,7 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
     // Google Map callback
     // ════════════════════════════════════════════════════════════════
     override fun onMapReady(googleMap: GoogleMap) {
+        Log.d("StartBidNew", "onMapReady called! googleMap=$googleMap, srcLat=$sourceLatitude, srcLng=$sourceLongitude")
         mMap = googleMap
         mMap?.setMapStyle(MapStyleOptions.loadRawResourceStyle(this, R.raw.map_style))
 
@@ -961,6 +968,7 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
             mapRipple = null
 
             val currentLocation = LatLng(sourceLatitude, sourceLongitude)
+            Log.d("StartBidNew", "createRipple: mMap=${mMap != null}, loc=$currentLocation, distance=$distance")
             mMap?.let { map ->
                 mapRipple = MapRipple(map, currentLocation, this).apply {
                     withNumberOfRipples(3)
@@ -1540,14 +1548,25 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
             // ── Google Map (SupportMapFragment via AndroidView) ──
             AndroidView(
                 factory = { ctx ->
+                    Log.d("StartBidNew", "AndroidView factory: creating FragmentContainerView")
+                    val containerId = View.generateViewId()
                     FragmentContainerView(ctx).apply {
-                        id = R.id.googleMap
+                        id = containerId
                         post {
+                            if (isFinishing || isDestroyed) return@post
+                            // Remove any stale fragment first
+                            val existing = supportFragmentManager.findFragmentById(id)
+                            if (existing != null) {
+                                supportFragmentManager.beginTransaction()
+                                    .remove(existing)
+                                    .commitNowAllowingStateLoss()
+                            }
                             val fragment = SupportMapFragment.newInstance()
                             supportFragmentManager.beginTransaction()
                                 .replace(id, fragment)
-                                .commitAllowingStateLoss()
+                                .commitNowAllowingStateLoss()
                             fragment.getMapAsync(this@StartBidActivityNew)
+                            Log.d("StartBidNew", "Map fragment committed, waiting for onMapReady")
                         }
                     }
                 },

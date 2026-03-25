@@ -51,7 +51,7 @@ import com.inride.client.presentation.theme.noRippleClickable
             PoppinsText(
                 text = destinationText,
                 fontSize = 14.sp,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.SemiBold,
                 color = InRideColors.Black,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

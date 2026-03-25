@@ -37,7 +37,8 @@ fun EmergencyAssistSheet(
 ) {
     Column(
         modifier = modifier
-            .background(Color.White, RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
+            .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
+            .background(Color.White)
             .padding(horizontal = 16.dp)
     ) {
         // Drag handle

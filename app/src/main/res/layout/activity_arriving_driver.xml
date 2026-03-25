@@ -13,6 +13,14 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
+    <!-- Map placeholder shown while Google Map loads, auto zoom-out animation -->
+    <ImageView
+        android:id="@+id/mapPlaceholder"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="centerCrop"
+        android:src="@drawable/map" />
+
     <!-- Full-screen Compose overlay for all UI (bottom sheet, banners, overlays) -->
     <androidx.compose.ui.platform.ComposeView
         android:id="@+id/composeContent"

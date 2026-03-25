@@ -1,15 +1,13 @@
 package com.inride.client.presentation.home.ui
 
-import android.content.Context
-import android.view.WindowManager
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -19,8 +17,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -33,7 +29,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -45,6 +40,7 @@ import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsButton
 import com.inride.client.presentation.theme.PoppinsText
+import com.inride.client.presentation.theme.PoppinsTextField
 
 /**
  * State holder for the Promo Code bottom sheet.
@@ -91,29 +87,11 @@ fun PromoCodeBottomSheet(
             onDismiss()
         }
 
-        // Configure the popup window to use ADJUST_RESIZE so the sheet
-        // sticks directly above the keyboard without a gap.
-        val view = LocalView.current
-        LaunchedEffect(Unit) {
-            try {
-                val rootView = view.rootView
-                (rootView.layoutParams as? WindowManager.LayoutParams)?.let { lp ->
-                    lp.softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE or
-                            WindowManager.LayoutParams.SOFT_INPUT_STATE_UNCHANGED
-                    val wm = rootView.context.getSystemService(Context.WINDOW_SERVICE) as? WindowManager
-                    wm?.updateViewLayout(rootView, lp)
-                }
-            } catch (_: Exception) {
-                // Fallback: if we can't modify the popup window, the sheet
-                // still works — keyboard just may not stick perfectly.
-            }
-        }
-
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .fillMaxHeight(0.45f)
                 .navigationBarsPadding()
+                .imePadding()
                 .padding(horizontal = 20.dp)
                 .padding(top = 20.dp, bottom = 16.dp)
         ) {
@@ -142,17 +120,16 @@ fun PromoCodeBottomSheet(
             Spacer(modifier = Modifier.height(24.dp))
 
             // Promo code input field
-            OutlinedTextField(
+            PoppinsTextField(
                 value = promoCode,
                 onValueChange = { promoCode = it.uppercase() },
-                placeholder = {
-                    PoppinsText(
-                        text = stringResource(R.string.enter_promo_code),
-                        fontSize = 14.sp,
-                        color = Color(0xFF9E9E9E)
-                    )
-                },
+                placeholder = stringResource(R.string.enter_promo_code),
                 singleLine = true,
+                cornerRadius = 12.dp,
+                //minHeight = 55.dp,
+                borderColor = Color(0xFFE0E0E0),
+                focusedBorderColor = InRideColors.DarkBlue,
+                cursorColor = InRideColors.Black,
                 keyboardOptions = KeyboardOptions(
                     capitalization = KeyboardCapitalization.Characters,
                     imeAction = ImeAction.Done
@@ -164,18 +141,7 @@ fun PromoCodeBottomSheet(
                         }
                     }
                 ),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = InRideColors.DarkBlue,
-                    unfocusedBorderColor = Color(0xFFE0E0E0),
-                    cursorColor = InRideColors.Black,
-                    focusedTextColor = InRideColors.Black,
-                    unfocusedTextColor = InRideColors.Black
-                ),
-                shape = RoundedCornerShape(12.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(55.dp)
-                    .focusRequester(focusRequester)
+                focusRequester = focusRequester
             )
 
             // Error message
@@ -212,7 +178,7 @@ fun PromoCodeBottomSheet(
                 },
                 isEnabled = promoCode.isNotBlank() && !state.isLoading,
                 isLoading = state.isLoading,
-
+                height = 42.dp,
                 cornerRadius = 28.dp,
                 modifier = Modifier.fillMaxWidth()
             )

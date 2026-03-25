@@ -67,6 +67,7 @@ import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsFamily
 import com.inride.client.presentation.theme.PoppinsText
 import com.inride.client.presentation.theme.noRippleClickable
+import kotlinx.coroutines.launch
 
 // ─── Data classes ────────────────────────────────────────────
 
@@ -397,7 +398,7 @@ private fun ExpandedSearchPanel(
                 Image(
                     painter = painterResource(R.drawable.ic_cross_internal),
                     contentDescription = "Close",
-                    modifier = Modifier.size(16.dp)
+                    modifier = Modifier.size(28.dp)
                 )
             }
 
@@ -486,7 +487,7 @@ private fun SearchInputCard(
             // Divider between source and destination
             Divider(
                 color = Color(0xFFE8E8E8),
-                thickness = 0.5.dp
+                thickness = 0.7.dp
             )
 
             // Destination row
@@ -882,42 +883,93 @@ fun HomeTabSection(
     showCurrentLocation: Boolean = false,
     modifier: Modifier = Modifier
 ) {
-    var currentTabIndex by remember(selectedTabIndex) { mutableStateOf(selectedTabIndex) }
+    // Keep internal state stable across recompositions — don't recreate on
+    // selectedTabIndex change so animateDpAsState always has a previous value
+    var currentTabIndex by remember { mutableStateOf(selectedTabIndex) }
+    // Sync external selectedTabIndex changes without breaking animation
+    LaunchedEffect(selectedTabIndex) {
+        currentTabIndex = selectedTabIndex
+    }
+
+    // Track center + width with Animatable for reliable squeeze & stretch
+    val indicatorCenter = remember { androidx.compose.animation.core.Animatable(0f) }
+    val indicatorWidth = remember { androidx.compose.animation.core.Animatable(0f) }
+    // Track previous tab index to detect actual tab changes
+    var prevTabIndex by remember { mutableStateOf(currentTabIndex) }
+    // Coroutine scope for concurrent animations
+    val animScope = androidx.compose.runtime.rememberCoroutineScope()
 
     Column(modifier = modifier.fillMaxWidth()) {
         if (tabs.size > 1) {
             ScrollableTabRow(
                 selectedTabIndex = currentTabIndex.coerceIn(0, tabs.size - 1),
                 containerColor = Color.White,
-                contentColor = InRideColors.DarkBlue,
+                contentColor = InRideColors.BlueLight,
                 edgePadding = 0.dp,
                 indicator = { tabPositions ->
                     if (currentTabIndex < tabPositions.size) {
                         val currentPos = tabPositions[currentTabIndex]
-                        val animLeft by androidx.compose.animation.core.animateDpAsState(
-                            targetValue = currentPos.left,
-                            animationSpec = androidx.compose.animation.core.tween(
-                                durationMillis = 250,
-                                easing = androidx.compose.animation.core.FastOutSlowInEasing
-                            ),
-                            label = "tabLeft"
-                        )
-                        val animWidth by androidx.compose.animation.core.animateDpAsState(
-                            targetValue = currentPos.width,
-                            animationSpec = androidx.compose.animation.core.tween(
-                                durationMillis = 250,
-                                easing = androidx.compose.animation.core.FastOutSlowInEasing
-                            ),
-                            label = "tabWidth"
-                        )
+                        val targetCenterPx = with(LocalDensity.current) {
+                            (currentPos.left + currentPos.width / 2).toPx()
+                        }
+                        val targetWidthPx = with(LocalDensity.current) {
+                            currentPos.width.toPx()
+                        }
+                        val smallWidthPx = with(LocalDensity.current) { 6.dp.toPx() }
+
+                        // Run squeeze & stretch animation whenever tab changes
+                        LaunchedEffect(currentTabIndex) {
+                            if (indicatorCenter.value == 0f) {
+                                // First composition — snap to position
+                                indicatorCenter.snapTo(targetCenterPx)
+                                indicatorWidth.snapTo(targetWidthPx)
+                                prevTabIndex = currentTabIndex
+                            } else if (prevTabIndex != currentTabIndex) {
+                                prevTabIndex = currentTabIndex
+                                // Slide center to new tab
+                                animScope.launch {
+                                    indicatorCenter.animateTo(
+                                        targetCenterPx,
+                                        animationSpec = androidx.compose.animation.core.tween(
+                                            durationMillis = 400,
+                                            easing = androidx.compose.animation.core.FastOutSlowInEasing
+                                        )
+                                    )
+                                }
+                                // Squeeze then stretch width
+                                animScope.launch {
+                                    indicatorWidth.animateTo(
+                                        smallWidthPx,
+                                        animationSpec = androidx.compose.animation.core.tween(
+                                            durationMillis = 180,
+                                            easing = androidx.compose.animation.core.FastOutSlowInEasing
+                                        )
+                                    )
+                                    indicatorWidth.animateTo(
+                                        targetWidthPx,
+                                        animationSpec = androidx.compose.animation.core.tween(
+                                            durationMillis = 220,
+                                            easing = androidx.compose.animation.core.FastOutSlowInEasing
+                                        )
+                                    )
+                                }
+                            }
+                        }
+
+                        val density = LocalDensity.current
+                        val animLeftDp = with(density) { (indicatorCenter.value - indicatorWidth.value / 2).toDp() }
+                        val animWidthDp = with(density) { indicatorWidth.value.toDp() }
+
                         Box(
                             Modifier
                                 .fillMaxWidth()
                                 .wrapContentSize(Alignment.BottomStart)
-                                .offset(x = animLeft)
-                                .width(animWidth)
-                                .height(2.dp)
-                                .background(InRideColors.DarkBlue)
+                                .offset(x = animLeftDp)
+                                .width(animWidthDp)
+                                .padding(horizontal = 20.dp
+                                )
+                                .height(1.5.dp)
+                                .background(InRideColors.BlueLight, RoundedCornerShape(1.dp))
                         )
                     }
                 },
@@ -935,7 +987,7 @@ fun HomeTabSection(
                                 text = datum.typeName ?: "",
                                 fontSize = 14.sp,
                                 fontWeight = if (currentTabIndex == index) FontWeight.SemiBold else FontWeight.Normal,
-                                color = if (currentTabIndex == index) InRideColors.Black else Color(0xFF888888)
+                                color = if (currentTabIndex == index) InRideColors.BlueLight else Color(0xFF888888)
                             )
                         }
                     )

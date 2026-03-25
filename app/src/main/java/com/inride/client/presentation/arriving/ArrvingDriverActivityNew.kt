@@ -217,6 +217,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
     var tvRemainingMessage: TextView? = null
 
     var imageViewInRideDriver: CircleImageView? = null
+    private var mapPlaceholder: ImageView? = null
     var driverNumber: String? = ""
     var engagementID: String = ""
     var shareEncyryptedId: String = ""
@@ -315,6 +316,11 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
         windowManager.getDefaultDisplay().getMetrics(displayMetrics)
         setContentView(R.layout.activity_arriving_driver)
         screenHeight = displayMetrics.heightPixels
+
+        // Map placeholder — animate zoom-out while map tiles load
+        mapPlaceholder = findViewById(R.id.mapPlaceholder)
+        startMapPlaceholderZoomOut()
+
         cancelRideHelper = CancelRideHelper(this)
         val _mLayoutManager = LinearLayoutManager(getApplicationContext())
         mapFragment = getSupportFragmentManager()
@@ -890,6 +896,17 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
         moveCarDestination = LatLng(destinationLatitude, destinationLongitude)
         mMap!!.clear()
 
+        // Fade out map placeholder when tiles are rendered
+        mMap!!.setOnMapLoadedCallback {
+            fadeOutMapPlaceholder()
+        }
+        // Safety fallback: fade out after 4 seconds if tiles haven't loaded
+        Handler(Looper.getMainLooper()).postDelayed({
+            if (mapPlaceholder?.visibility == View.VISIBLE) {
+                fadeOutMapPlaceholder()
+            }
+        }, 4000)
+
 
 
         mMap!!.setPadding(10, 0, 0, 200)
@@ -1048,6 +1065,9 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                         i.putExtra("engagement_id", engagementID)
                         startActivityForResult(i, 101)
                     },
+                    onBackClick = {
+                        onBackPressed()
+                    },
                     onEmergencyAssist = {
                         viewModel.showEmergencySheet()
                     },
@@ -1086,6 +1106,38 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                     }
                 )
             }
+        }
+    }
+
+    /**
+     * Starts a slow zoom-out on the map placeholder while map loads.
+     */
+    private fun startMapPlaceholderZoomOut() {
+        mapPlaceholder?.let { placeholder ->
+            placeholder.scaleX = 1.5f
+            placeholder.scaleY = 1.5f
+            placeholder.animate()
+                .scaleX(1.0f)
+                .scaleY(1.0f)
+                .setDuration(800)
+                .setInterpolator(android.view.animation.LinearInterpolator())
+                .start()
+        }
+    }
+
+    /**
+     * Fades out the map placeholder after tiles are rendered.
+     */
+    private fun fadeOutMapPlaceholder() {
+        mapPlaceholder?.let { placeholder ->
+            if (placeholder.alpha == 0f) return@let
+            placeholder.animate()
+                .alpha(0f)
+                .setDuration(150)
+                .withEndAction {
+                    placeholder.visibility = View.GONE
+                }
+                .start()
         }
     }
 
@@ -3108,7 +3160,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
     }
 
     private fun createStoreMarker(time: String?): Bitmap {
-        return MarkerHelper().createStoreMarker(time, this)
+        return MarkerHelper().createStoreMarker(time, layoutInflater)
     }
 
     fun addCustomerPointAArrived(map: GoogleMap, latLng: LatLng): Marker {

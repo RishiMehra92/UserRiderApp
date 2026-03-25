@@ -344,8 +344,22 @@ class SplashScreenActivityNew : ComponentActivity() {
     private fun applyConfig() {
         try {
             //  val jsonString = mFirebaseRemoteConfig?.getString("url_config") ?: return
-             val jsonString = mFirebaseRemoteConfig?.getString("customer_config_url_live") ?: return
+             val jsonString = mFirebaseRemoteConfig?.getString("customer_config_url_live").orEmpty()
 //           val jsonString = mFirebaseRemoteConfig?.getString("url_config_test") ?: return
+
+            // If config key is empty/missing, fall back to cached URL and proceed
+            if (jsonString.isEmpty()) {
+                Log.w(TAG, "customer_config_url_live is empty — using cached URL")
+                val cachedUrl = Preferences.get(this, Preferences.REMOTE_BASE_URL)
+                if (!cachedUrl.isNullOrEmpty()) {
+                    Constants.BASE_URL = cachedUrl
+                    proceedAfterConfig()
+                } else {
+                    tryAgainDialog()
+                }
+                return
+            }
+
             // Socket paths now come from config as chat_socket_path / rides_socket_path
             Log.e("url_config_test", jsonString)
 
@@ -432,7 +446,13 @@ class SplashScreenActivityNew : ComponentActivity() {
             }
         } catch (e: Exception) {
             Log.e(TAG, "applyConfig failed: ${e.message}", e)
-            if (letsAttemptAgain == 0) {
+            // Try cached URL before showing error
+            val cachedUrl = Preferences.get(this, Preferences.REMOTE_BASE_URL)
+            if (!cachedUrl.isNullOrEmpty()) {
+                Log.w(TAG, "applyConfig failed — proceeding with cached URL: $cachedUrl")
+                Constants.BASE_URL = cachedUrl
+                proceedAfterConfig()
+            } else if (letsAttemptAgain == 0) {
                 letsAttemptAgain = 1
                 fetchRemoteConfig()
             } else {

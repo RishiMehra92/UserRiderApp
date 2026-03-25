@@ -38,20 +38,12 @@ fun SafetyToolkitSheet(
 ) {
     Column(
         modifier = modifier
-            .background(Color.White, RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
+            .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
+            .background(Color.White)
     ) {
-        // Blue spacer at top
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(20.dp)
-                .background(BlueNew)
-        )
-
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(Color.White, RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
                 .padding(horizontal = 16.dp)
         ) {
             // Drag handle

@@ -6,8 +6,10 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -17,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import com.inride.client.presentation.arriving.model.ArrivingUiState
 import com.inride.client.presentation.arriving.model.RidePhase
 import com.inride.client.presentation.arriving.viewmodel.ArrivingDriverViewModel
+import com.inride.client.presentation.home.ui.DestinationSearchBar
 
 /**
  * Root Compose screen for ArrvingDriverActivityNew.
@@ -35,6 +38,7 @@ fun ArrivingDriverScreen(
     onSafety: () -> Unit,
     onUpdateFare: () -> Unit,
     onEditDestination: () -> Unit,
+    onBackClick: () -> Unit,
     onEmergencyAssist: () -> Unit,
     onShareTripDetails: () -> Unit,
     onInRideSupport: () -> Unit,
@@ -54,6 +58,7 @@ fun ArrivingDriverScreen(
         onSafety = onSafety,
         onUpdateFare = onUpdateFare,
         onEditDestination = onEditDestination,
+        onBackClick = onBackClick,
         onEmergencyAssist = onEmergencyAssist,
         onShareTripDetails = onShareTripDetails,
         onInRideSupport = onInRideSupport,
@@ -74,6 +79,7 @@ fun ArrivingDriverScreenContent(
     onSafety: () -> Unit,
     onUpdateFare: () -> Unit,
     onEditDestination: () -> Unit,
+    onBackClick: () -> Unit,
     onEmergencyAssist: () -> Unit,
     onShareTripDetails: () -> Unit,
     onInRideSupport: () -> Unit,
@@ -83,6 +89,19 @@ fun ArrivingDriverScreenContent(
     modifier: Modifier = Modifier
 ) {
     Box(modifier = modifier.fillMaxSize()) {
+        // Destination search bar at the top — behind/above the bottom sheet
+        if (state.dropAddress.isNotBlank()) {
+            DestinationSearchBar(
+                destinationText = state.dropAddress,
+                onBackClick = onBackClick,
+                onEditClick = onEditDestination,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .align(Alignment.TopCenter)
+                    .padding(top = 10.dp)
+            )
+        }
+
         // Main bottom card — sits at the bottom of the screen
         Column(
             modifier = Modifier
@@ -131,22 +150,28 @@ fun ArrivingDriverScreenContent(
             exit = slideOutVertically { it },
             modifier = Modifier.align(Alignment.BottomCenter)
         ) {
-            // Dim background
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(Color(0xA1B8BAC6))
-            )
-            SafetyToolkitSheet(
-                state = state,
-                onEmergencyAssist = onEmergencyAssist,
-                onShareTrip = onShareTripDetails,
-                onInRideSupport = onInRideSupport,
-                onDismiss = onDismissSafety,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .align(Alignment.BottomCenter)
-            )
+            Box(modifier = Modifier.fillMaxSize()) {
+                // Dim background
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Color(0xA1B8BAC6))
+                        .clickable(
+                            indication = null,
+                            interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+                        ) { onDismissSafety() }
+                )
+                SafetyToolkitSheet(
+                    state = state,
+                    onEmergencyAssist = onEmergencyAssist,
+                    onShareTrip = onShareTripDetails,
+                    onInRideSupport = onInRideSupport,
+                    onDismiss = onDismissSafety,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .align(Alignment.BottomCenter)
+                )
+            }
         }
 
         // Emergency assist overlay
@@ -156,19 +181,25 @@ fun ArrivingDriverScreenContent(
             exit = slideOutVertically { it },
             modifier = Modifier.align(Alignment.BottomCenter)
         ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(Color(0xA1B8BAC6))
-            )
-            EmergencyAssistSheet(
-                state = state,
-                onCallEmergency = onEmergencyCall,
-                onDismiss = onDismissEmergency,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .align(Alignment.BottomCenter)
-            )
+            Box(modifier = Modifier.fillMaxSize()) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Color(0xA1B8BAC6))
+                        .clickable(
+                            indication = null,
+                            interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+                        ) { onDismissEmergency() }
+                )
+                EmergencyAssistSheet(
+                    state = state,
+                    onCallEmergency = onEmergencyCall,
+                    onDismiss = onDismissEmergency,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .align(Alignment.BottomCenter)
+                )
+            }
         }
     }
 }

@@ -183,7 +183,7 @@ class RatingScreenActivityNew : AppCompatActivity() {
     @Composable
     private fun RatingScreenContent() {
         val moreReasons by viewModel.moreReasons.observeAsState(emptyList())
-        var selectedRating by remember { mutableIntStateOf(0) }
+        var selectedRating by remember { mutableIntStateOf(3) }
         val isSubmitting by _isSubmitting
 
         // Bottom sheet state — which reason category is currently open

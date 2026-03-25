@@ -71,9 +71,16 @@ fun ArrivingDriverCard(
     onEditDestination: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
+        color = Color.White,
+        shadowElevation = 8.dp,
+        tonalElevation = 0.dp
+    ) {
     Column(
-        modifier = modifier
-            .background(Color.White, RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
+        modifier = Modifier
+            .fillMaxWidth()
             .verticalScroll(rememberScrollState())
     ) {
         // ── Promo banner ──
@@ -180,8 +187,8 @@ fun ArrivingDriverCard(
             )
 
             Spacer(modifier = Modifier.height(16.dp))
-        }
-    }
+        } // end Column
+    } // end Surface
 }
 
 // ─── Promo / Warning Banners ────────────────────────────────────────────
@@ -780,53 +787,61 @@ fun LookingForDriverCard(
     progress: Int,
     modifier: Modifier = Modifier
 ) {
-    Column(
-        modifier = modifier
-            .background(Color.White, RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
-            .padding(16.dp)
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
+        color = Color.White,
+        shadowElevation = 8.dp,
+        tonalElevation = 0.dp
     ) {
-        // Drag handle
-        Box(
-            modifier = Modifier
-                .width(40.dp)
-                .height(6.dp)
-                .clip(RoundedCornerShape(3.dp))
-                .background(Color.LightGray)
-                .align(Alignment.CenterHorizontally)
-        )
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        Text(
-            text = "Looking for driver",
-            fontSize = 18.sp,
-            fontFamily = PoppinsFamily,
-            fontWeight = FontWeight.Bold,
-            color = Color.Black
-        )
-
-        Spacer(modifier = Modifier.height(4.dp))
-
-        Text(
-            text = "Please wait while we find a driver for you",
-            fontSize = 13.sp,
-            fontFamily = PoppinsFamily,
-            color = GreyDark
-        )
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        LinearProgressIndicator(
-            progress = progress / 100f,
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(6.dp)
-                .clip(RoundedCornerShape(3.dp)),
-            color = GreenOnline,
-            trackColor = LightGrey
-        )
+                .padding(16.dp)
+        ) {
+            // Drag handle
+            Box(
+                modifier = Modifier
+                    .width(40.dp)
+                    .height(6.dp)
+                    .clip(RoundedCornerShape(3.dp))
+                    .background(Color.LightGray)
+                    .align(Alignment.CenterHorizontally)
+            )
 
-        Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(16.dp))
+
+            Text(
+                text = "Looking for driver",
+                fontSize = 18.sp,
+                fontFamily = PoppinsFamily,
+                fontWeight = FontWeight.Bold,
+                color = Color.Black
+            )
+
+            Spacer(modifier = Modifier.height(4.dp))
+
+            Text(
+                text = "Please wait while we find a driver for you",
+                fontSize = 13.sp,
+                fontFamily = PoppinsFamily,
+                color = GreyDark
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            LinearProgressIndicator(
+                progress = progress / 100f,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(6.dp)
+                    .clip(RoundedCornerShape(3.dp)),
+                color = GreenOnline,
+                trackColor = LightGrey
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+        }
     }
 }
 
