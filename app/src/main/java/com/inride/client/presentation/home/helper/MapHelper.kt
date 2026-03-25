@@ -843,7 +843,7 @@ class MapHelper(val activity: HomeActivityNew) {
                         callGetCityApiOnSetOnMap(latLng.latitude, latLng.longitude)
                     }
                 }
-                geocodeDebounceHandler.postDelayed(geocodeDebounceRunnable!!, 300)
+                geocodeDebounceHandler.postDelayed(geocodeDebounceRunnable!!, 150)
             }
         }
 

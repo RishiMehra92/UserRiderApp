@@ -30,6 +30,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
@@ -178,8 +179,8 @@ fun PlacePickerOverlay(
                         RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)
                     )
             ) {
-                if (state.isLoading) {
-                    // Shimmer loading state
+                if (state.isLoading && state.placeName.isEmpty()) {
+                    // Shimmer loading state (initial load only)
                     PlacePickerShimmer()
                 } else if (state.isNoRegion) {
                     // No region found state
@@ -195,6 +196,7 @@ fun PlacePickerOverlay(
                         placeName = state.placeName,
                         placeAddress = state.placeAddress,
                         buttonText = state.buttonText,
+                        isLoading = state.isLoading,
                         isProgressVisible = state.isProgressVisible,
                         onConfirmClick = onConfirmClick
                     )
@@ -211,6 +213,7 @@ private fun PlacePickerDataFound(
     placeName: String,
     placeAddress: String,
     buttonText: String,
+    isLoading: Boolean,
     isProgressVisible: Boolean,
     onConfirmClick: () -> Unit
 ) {
@@ -229,7 +232,8 @@ private fun PlacePickerDataFound(
                     fontWeight = FontWeight.Normal,
                     color = Color(0xFF595968), // icon_tint
                     maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.alpha(if (isLoading) 0.6f else 1.0f)
                 )
             }
 
@@ -242,7 +246,7 @@ private fun PlacePickerDataFound(
                     color = Color(0xFF2F313E), // blackupdated
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(top = 5.dp)
+                    modifier = Modifier.padding(top = 5.dp).alpha(if (isLoading) 0.6f else 1.0f)
                 )
             }
         }

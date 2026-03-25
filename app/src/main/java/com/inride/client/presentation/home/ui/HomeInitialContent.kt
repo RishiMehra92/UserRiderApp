@@ -272,10 +272,11 @@ fun WhereToCard(
             
             Box(modifier = Modifier.fillMaxWidth().weight(1f).background(Color.White)) {
                 
-                val has4Chars = state.sourceText.trim().length >= 4 && state.destinationText.trim().length >= 4
-                val isFullyExpanded = state.slideOffset > 0.98f
+                val focusedText = if (state.isSourceFocused) state.sourceText else if (state.isDestinationFocused) state.destinationText else ""
+                val hasMinChars = focusedText.trim().length >= 4
+                val isFullyExpanded = state.slideOffset > 0.05f
 
-                if (isFullyExpanded && has4Chars && state.isSearching && state.searchResults.isNotEmpty()) {
+                if (isFullyExpanded && hasMinChars && state.isSearching && state.searchResults.isNotEmpty()) {
                     SearchResultSection(
                         searchResults = state.searchResults,
                         showCurrentLocation = state.showCurrentLocation,
@@ -619,7 +620,7 @@ private fun SearchInputRow(
                 try { localFocusRequester.requestFocus() } catch (e: Exception) {}
                 onFocused()
             }
-            .padding(horizontal = 12.dp),
+            .padding(start = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         // Icon — blue search when focused, grey search when unfocused
@@ -823,7 +824,7 @@ private fun SearchResultSection(
         }
 
         // "Set on Map" row (always visible in search results, only at full height above peek)
-        if (slideOffset > 0.55f) {
+        if (slideOffset > 0.05f) {
             item {
                 Row(
                 modifier = Modifier
@@ -1108,7 +1109,7 @@ fun HomeTabListContent(
         }
 
         // "Set on Map" — only visible when sheet is fully expanded
-        if (slideOffset > 0.9f) {
+        if (slideOffset > 0.05f) {
             item(key = "set_on_map") {
                 Row(
                     modifier = Modifier

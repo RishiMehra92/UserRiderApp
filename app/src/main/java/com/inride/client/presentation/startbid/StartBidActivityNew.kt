@@ -951,7 +951,7 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
         /** Target camera zoom (zoomed-out). */
         private const val ZOOM_END = 12f
         /** Duration (ms) for one zoom-out cycle. */
-        private const val ZOOM_OUT_DURATION = 20_000L
+        private const val ZOOM_OUT_DURATION = 10_000L
         /** Ripple animation cycle duration — each layer expands over this time. */
         private const val RIPPLE_DURATION = 3_000L
     }

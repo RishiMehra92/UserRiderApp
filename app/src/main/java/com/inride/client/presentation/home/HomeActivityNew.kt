@@ -810,9 +810,8 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         behaviorConfirm!!.maxHeight = screenHeight
         // Enable 3-state bottom sheet: collapsed → half-expanded → expanded
         // Calculate peekHeight dynamically based on payment bar + content needed.
-        // Payment bar overlaps the bottom of the vehicle sheet, so we must add its
-        // height to the content we want visible above it.
         behaviorConfirm!!.isFitToContents = false
+        
         val dp = resources.displayMetrics.density
         val paymentPeek = behaviorConfirmButton!!.peekHeight // from XML _170sdp
         // Calculate scalable gaps directly from resources to adapt to different screen sizes properly
@@ -3236,6 +3235,8 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                 homeTabListModel!!.add(1, recentSearchModel)
             }
         }
+        // Sync local address updates to Compose UI immediately
+        refreshWhereToTabs()
         // Note: city_address already running in parallel, no need to call again
     }
 
@@ -3632,15 +3633,15 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
      */
     private fun startMapPlaceholderZoomOut() {
         mapPlaceholder?.let { placeholder ->
-            // Start zoomed in, then zoom out to normal while map loads
-            placeholder.scaleX = 2f
-            placeholder.scaleY = 2f
+            // Start zoomed in (now 1.5x for a smoother feel)
+            placeholder.scaleX = 1.5f
+            placeholder.scaleY = 1.5f
 
             placeholder.animate()
-                .scaleX(1.5f)
-                .scaleY(1.5f)
-                .setDuration(300)
-                .setInterpolator(android.view.animation.LinearInterpolator())
+                .scaleX(1.0f)
+                .scaleY(1.0f)
+                .setDuration(300) // Fast 300ms zoom-in
+                .setInterpolator(android.view.animation.DecelerateInterpolator())
                 .start()
         }
     }
@@ -3651,6 +3652,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
     private fun fadeOutMapPlaceholder() {
         mapPlaceholder?.let { placeholder ->
             if (placeholder.alpha == 0f) return@let
+            
             placeholder.animate()
                 .alpha(0f)
                 .setDuration(150)
