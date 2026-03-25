@@ -896,16 +896,6 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
         moveCarDestination = LatLng(destinationLatitude, destinationLongitude)
         mMap!!.clear()
 
-        // Fade out map placeholder when tiles are rendered
-        mMap!!.setOnMapLoadedCallback {
-            fadeOutMapPlaceholder()
-        }
-        // Safety fallback: fade out after 4 seconds if tiles haven't loaded
-        Handler(Looper.getMainLooper()).postDelayed({
-            if (mapPlaceholder?.visibility == View.VISIBLE) {
-                fadeOutMapPlaceholder()
-            }
-        }, 4000)
 
 
 
@@ -1114,26 +1104,30 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
      */
     private fun startMapPlaceholderZoomOut() {
         mapPlaceholder?.let { placeholder ->
-            placeholder.scaleX = 1.5f
-            placeholder.scaleY = 1.5f
+            placeholder.scaleX = 2f
+            placeholder.scaleY = 2f
             placeholder.animate()
-                .scaleX(1.0f)
-                .scaleY(1.0f)
-                .setDuration(800)
+                .scaleX(1.5f)
+                .scaleY(1.5f)
+                .setDuration(400)
                 .setInterpolator(android.view.animation.LinearInterpolator())
+                .withEndAction {
+                    // After zoom-out completes, immediately start fading out
+                    fadeOutMapPlaceholder()
+                }
                 .start()
         }
     }
 
     /**
-     * Fades out the map placeholder after tiles are rendered.
+     * Fades out the map placeholder.
      */
     private fun fadeOutMapPlaceholder() {
         mapPlaceholder?.let { placeholder ->
             if (placeholder.alpha == 0f) return@let
             placeholder.animate()
                 .alpha(0f)
-                .setDuration(150)
+                .setDuration(300)
                 .withEndAction {
                     placeholder.visibility = View.GONE
                 }

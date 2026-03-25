@@ -277,16 +277,18 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
                         activity.binding!!.includeHomeInitial.llWhereSourceForBottoms.visibility = View.GONE
                         activity.binding!!.includeHomeInitial.imgCollepseSheet.visibility = View.GONE
                         activity.binding!!.includeHomeInitial.textScheduleTimeDate.visibility = View.GONE
-                        // Clear search state and reset focus request so next expand
-                        // can toggle requestDestinationFocus from false→true reliably
+                        // Clear search state, schedule display, and reset focus request
+                        // so next expand can toggle requestDestinationFocus from false→true reliably
                         activity.whereToState = activity.whereToState.copy(
                             isSearching = false,
                             searchResults = emptyList(),
                             requestDestinationFocus = false,
                             selectAllDestination = false,
+                            selectAllSource = false,
                             isSourceFocused = false,
                             isDestinationFocused = false,
-                            showCurrentLocation = false
+                            showCurrentLocation = false,
+                            scheduleText = ""
                         )
                     } else {
                         // XML-only path: original behavior
@@ -345,6 +347,9 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
                         // show even on rapid repeated slide gestures
                         activity.refreshWhereToTabs()
 
+                        // Restore schedule visibility and text on expand
+                        val expandScheduleText = if (activity.isScheduleON) activity.scheduleDateTime else ""
+
                         if (activity.isBackFromVehicleListing) {
                             // Back from vehicle listing — keep selected destination, focus with select-all
                             activity.isBackFromVehicleListing = false
@@ -357,7 +362,8 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
                                 searchResults = emptyList(),
                                 showCurrentLocation = false,
                                 requestDestinationFocus = true,
-                                selectAllDestination = true
+                                selectAllDestination = true,
+                                scheduleText = expandScheduleText
                             )
                         } else {
                             // Normal expand — clear destination for fresh entry
@@ -373,7 +379,8 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
                                 isSearching = false,
                                 searchResults = emptyList(),
                                 showCurrentLocation = false,
-                                requestDestinationFocus = true
+                                requestDestinationFocus = true,
+                                scheduleText = expandScheduleText
                             )
                         }
                         // Reset focus to destination

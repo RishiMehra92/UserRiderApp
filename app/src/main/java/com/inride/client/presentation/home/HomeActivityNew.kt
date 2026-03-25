@@ -2003,10 +2003,9 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                         destinationLongitude = 0.0
                     }
 
-                    // Clear source text and reset preferences so user can type afresh
-                    skipNextSearchTrigger = true
+                    // Keep source text — select-all on tap lets user type to replace.
+                    // Only update focus flags and show Current Location option.
                     whereToState = whereToState.copy(
-                        sourceText = "",
                         destinationText = destText,
                         isSearching = false,
                         searchResults = emptyList(),
@@ -2014,16 +2013,6 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                         isSourceFocused = true,
                         isDestinationFocused = false
                     )
-                    binding?.includeHomeInitial?.editTextSearchInitial?.setText("")
-                    Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, "")
-                    Preferences.save(mContext, Preferences.KEY_SOURCE_IS_CUSTOM, "false")
-                    Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, "0.0")
-                    Preferences.save(mContext, Preferences.KEY_SOURCE_LONG, "0.0")
-                    sourceLatitude = 0.0
-                    sourceLongitude = 0.0
-                    // Force recomposition so tab list updates with Current Location item
-                    whereToVersion++
-                    android.os.Handler(android.os.Looper.getMainLooper()).post { skipNextSearchTrigger = false }
                 }
             },
             onDestinationFocused = {
@@ -2256,6 +2245,9 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             },
             onSelectAllDestinationConsumed = {
                 whereToState = whereToState.copy(selectAllDestination = false)
+            },
+            onSelectAllSourceConsumed = {
+                whereToState = whereToState.copy(selectAllSource = false)
             }
         )
     }
@@ -3641,13 +3633,13 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
     private fun startMapPlaceholderZoomOut() {
         mapPlaceholder?.let { placeholder ->
             // Start zoomed in, then zoom out to normal while map loads
-            placeholder.scaleX = 1.5f
-            placeholder.scaleY = 1.5f
+            placeholder.scaleX = 2f
+            placeholder.scaleY = 2f
 
             placeholder.animate()
-                .scaleX(1.0f)
-                .scaleY(1.0f)
-                .setDuration(800)
+                .scaleX(1.5f)
+                .scaleY(1.5f)
+                .setDuration(300)
                 .setInterpolator(android.view.animation.LinearInterpolator())
                 .start()
         }

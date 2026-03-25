@@ -95,6 +95,8 @@ data class WhereToUiState(
     val showCurrentLocation: Boolean = false,
     /** Set to true to select all text in destination field (e.g. when returning from edit). */
     val selectAllDestination: Boolean = false,
+    /** Set to true to select all text in source field (e.g. when returning from edit). */
+    val selectAllSource: Boolean = false,
     val isSourceFocused: Boolean = false,
     val isDestinationFocused: Boolean = false
 )
@@ -133,7 +135,9 @@ data class HomeInitialCallbacks(
     /** Called after destination focus request has been consumed to reset the flag. */
     val onDestinationFocusConsumed: () -> Unit = {},
     /** Called after selectAll on destination has been consumed to reset the flag. */
-    val onSelectAllDestinationConsumed: () -> Unit = {}
+    val onSelectAllDestinationConsumed: () -> Unit = {},
+    /** Called after selectAll on source has been consumed to reset the flag. */
+    val onSelectAllSourceConsumed: () -> Unit = {}
 )
 
 
@@ -432,7 +436,9 @@ private fun ExpandedSearchPanel(
             onKeyboardDone = callbacks.onKeyboardDone,
             destinationFocusRequester = destinationFocusRequester,
             selectAllDestination = state.selectAllDestination,
-            onSelectAllConsumed = callbacks.onSelectAllDestinationConsumed
+            onSelectAllConsumed = callbacks.onSelectAllDestinationConsumed,
+            selectAllSource = state.selectAllSource,
+            onSelectAllSourceConsumed = callbacks.onSelectAllSourceConsumed
         )
     }
 }
@@ -455,6 +461,8 @@ private fun SearchInputCard(
     destinationFocusRequester: FocusRequester = remember { FocusRequester() },
     selectAllDestination: Boolean = false,
     onSelectAllConsumed: () -> Unit = {},
+    selectAllSource: Boolean = false,
+    onSelectAllSourceConsumed: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     Box(
@@ -474,14 +482,16 @@ private fun SearchInputCard(
             // Source row
             SearchInputRow(
                 icon = R.drawable.search,
-                text = sourceText, // Rely on actual text so the clear button can vanish
+                text = sourceText,
                 hint = "Start",
                 label = "Start",
                 isHintMode = sourceText.isEmpty(),
                 onTextChanged = onSourceTextChanged,
                 onFocused = onSourceFocused,
                 onClearClick = onSourceClearClick,
-                onKeyboardDone = onKeyboardDone
+                onKeyboardDone = onKeyboardDone,
+                selectAll = selectAllSource,
+                onSelectAllConsumed = onSelectAllSourceConsumed
             )
 
             // Divider between source and destination
@@ -554,6 +564,8 @@ private fun SearchInputRow(
     var isSelectAllActive by remember { mutableStateOf(false) }
     // Cross button only shows after user has actually typed something (not on programmatic text set)
     var userHasTyped by remember { mutableStateOf(false) }
+    // Counter to trigger deferred select-all (incremented to force LaunchedEffect re-run)
+    var pendingSelectAll by remember { mutableStateOf(0) }
 
     // Use TextFieldValue to manage cursor position — always place cursor at end
     // when text changes externally (swap, set-on-map, initial load)
@@ -588,6 +600,17 @@ private fun SearchInputRow(
         }
     }
 
+    // Deferred select-all: waits one frame so the BasicTextField tap doesn't override
+    LaunchedEffect(pendingSelectAll) {
+        if (pendingSelectAll > 0 && textFieldValue.text.isNotEmpty()) {
+            // Small delay lets BasicTextField finish processing the tap
+            kotlinx.coroutines.delay(50)
+            textFieldValue = textFieldValue.copy(
+                selection = TextRange(0, textFieldValue.text.length)
+            )
+        }
+    }
+
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -605,7 +628,10 @@ private fun SearchInputRow(
                 if (isFocused) R.drawable.search else R.drawable.gray_search
             ),
             contentDescription = null,
-            modifier = Modifier.size(17.dp)
+            modifier = Modifier
+                .size(25.dp)
+                .align(Alignment.CenterVertically)
+                .padding( top = 10.dp)
         )
 
         Spacer(modifier = Modifier.width(10.dp))
@@ -631,10 +657,15 @@ private fun SearchInputRow(
                 BasicTextField(
                     value = textFieldValue,
                     onValueChange = { newValue ->
+                        val textActuallyChanged = newValue.text != textFieldValue.text
                         isSelectAllActive = false  // User started typing, clear selectAll flag
-                        userHasTyped = true         // User is actively typing — show cross button
+                        if (textActuallyChanged) {
+                            userHasTyped = true    // Show cross only when keyboard key pressed
+                        }
                         textFieldValue = newValue
-                        onTextChanged(newValue.text)
+                        if (textActuallyChanged) {
+                            onTextChanged(newValue.text)
+                        }
                     },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(
@@ -655,19 +686,24 @@ private fun SearchInputRow(
                         .fillMaxWidth()
                         .focusRequester(localFocusRequester)
                         .onFocusChanged { focusState ->
+                            val wasFocused = isFocused
                             isFocused = focusState.isFocused
                             if (focusState.isFocused) {
                                 if (isSelectAllActive) {
-                                    textFieldValue = textFieldValue.copy(
-                                        selection = TextRange(0, textFieldValue.text.length)
-                                    )
+                                    // Programmatic selectAll (e.g. returning from edit)
+                                    // Use deferred select so tap doesn't override
                                     isSelectAllActive = false
-                                } else {
-                                    textFieldValue = textFieldValue.copy(
-                                        selection = TextRange(textFieldValue.text.length)
-                                    )
+                                    userHasTyped = false
+                                    pendingSelectAll++
+                                } else if (!wasFocused && textFieldValue.text.isNotEmpty()) {
+                                    // User tapped on field — deferred select all, hide cross
+                                    userHasTyped = false
+                                    pendingSelectAll++
                                 }
                                 onFocused()
+                            } else {
+                                // Lost focus — reset typing flag
+                                userHasTyped = false
                             }
                         },
                     decorationBox = { innerTextField ->
@@ -691,40 +727,36 @@ private fun SearchInputRow(
             }
         }
 
-        // Clear button (blue circled X — visible only when user has actively typed)
-        if (text.isNotEmpty() && isFocused && userHasTyped) {
-            Box(
-                modifier = Modifier
-                    .size(18.dp)
-                    .clip(CircleShape)
-                  //  .background(InRideColors.DarkBlue)
-                    .clickable {
-                        // Clear entire text at once and reset preferences
-                        textFieldValue = TextFieldValue(text = "", selection = TextRange(0))
-                        onTextChanged("")
-                        onClearClick()
-                        userHasTyped = false
-                        try { localFocusRequester.requestFocus() } catch (e: Exception) {}
-                    },
-                contentAlignment = Alignment.Center
-            ) {
-                Image(
-                    painter = painterResource(R.drawable.small_cross),
-                    contentDescription = "Close",
-                    modifier = Modifier.size(18.dp)
-                )
-//                PoppinsText(
-//                    text = "✕",
-//                    fontSize = 11.sp,
-//                    color = Color.White,
-//                    fontWeight = FontWeight.Bold
-//                )
+        // Right-side area: fixed width for clear button + swap button space
+        Box(
+            modifier = Modifier
+                .width(52.dp)
+                .align(Alignment.CenterVertically),
+            contentAlignment = Alignment.CenterStart
+        ) {
+            // Clear button — visible only when user has actively typed
+            if (text.isNotEmpty() && isFocused && userHasTyped) {
+                Box(
+                    modifier = Modifier
+                        .size(18.dp)
+                        .clip(CircleShape)
+                        .padding(end = 20.dp, top = 10.dp)
+                        .clickable {
+                            textFieldValue = TextFieldValue(text = "", selection = TextRange(0))
+                            onTextChanged("")
+                            onClearClick()
+                            userHasTyped = false
+                            try { localFocusRequester.requestFocus() } catch (e: Exception) {}
+                        },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Image(
+                        painter = painterResource(R.drawable.small_cross),
+                        contentDescription = "Clear",
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
             }
-            // Extra spacer so clear button doesn't overlap the swap button
-            Spacer(modifier = Modifier.width(40.dp))
-        } else {
-            // Reserve space for swap button even when no clear button
-            Spacer(modifier = Modifier.width(40.dp))
         }
     }
 }
@@ -904,7 +936,7 @@ fun HomeTabSection(
             ScrollableTabRow(
                 selectedTabIndex = currentTabIndex.coerceIn(0, tabs.size - 1),
                 containerColor = Color.White,
-                contentColor = InRideColors.BlueLight,
+                contentColor = InRideColors.Transparent,
                 edgePadding = 0.dp,
                 indicator = { tabPositions ->
                     if (currentTabIndex < tabPositions.size) {
@@ -969,7 +1001,8 @@ fun HomeTabSection(
                                 .padding(horizontal = 20.dp
                                 )
                                 .height(1.5.dp)
-                                .background(InRideColors.BlueLight, RoundedCornerShape(1.dp))
+                                .background(InRideColors.BlueLight, RoundedCornerShape(1.dp)
+                                )
                         )
                     }
                 },

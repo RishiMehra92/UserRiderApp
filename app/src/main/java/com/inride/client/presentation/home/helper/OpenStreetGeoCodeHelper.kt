@@ -21,9 +21,8 @@ import retrofit2.Response
 class OpenStreetGeoCodeHelper(private val activity: HomeActivityNew) {
 
     fun filterReverseGeoCodeData(fromOnResume: Boolean, isFromSetOnMap: Boolean) {
-        // Don't reset to shimmer if place picker already has data showing —
-        // the geocode result will silently update the address when it arrives.
-        if (isFromSetOnMap && activity.placePickerState.placeName.isEmpty()) {
+        // Show shimmer while geocode API is in flight
+        if (isFromSetOnMap) {
             activity.placePickerState.isLoading = true
         }
 
@@ -142,11 +141,9 @@ class OpenStreetGeoCodeHelper(private val activity: HomeActivityNew) {
                                                 splitName
                                             )
                                         }
-                                        // Update Compose place picker if visible
+                                        // Update Compose place picker with actual address
                                         activity.updatePlacePickerComposeData(
-                                            placeName = if (activity.currentEditFocus)
-                                                activity.mContext.getString(R.string.conf_pickup_loc)
-                                            else activity.mContext.getString(R.string.cnf_drop),
+                                            placeName = splitName,
                                             placeAddress = if (activity.currentEditFocus)
                                                 activity.mContext.getString(R.string.pick_uploc)
                                             else activity.mContext.getString(R.string.destination)

@@ -211,11 +211,8 @@ class PlacePickerActivityNew : BaseActivity(), OnMapReadyCallback {
                 callGeoCode(latitude, longitude)
 
                 map.clear()
-                map.setOnMapLoadedCallback {
-                    setPlaceDetails(latitude, longitude, Utils.shorAddres(shortAddress), fullAddress)
-                    val targetZoom = if (isSource == 1) sourceZoom else zoom
-                    map.moveCamera(CameraUpdateFactory.newLatLngZoom(LatLng(latitude, longitude), targetZoom))
-                }
+                val targetZoom = if (isSource == 1) sourceZoom else zoom
+                map.animateCamera(CameraUpdateFactory.newLatLngZoom(LatLng(latitude, longitude), targetZoom))
             }
 
             override fun onError(error: Status) {
@@ -413,21 +410,17 @@ class PlacePickerActivityNew : BaseActivity(), OnMapReadyCallback {
         when (isSource) {
             1 -> {
                 map.moveCamera(CameraUpdateFactory.newLatLngZoom(LatLng(latitude, longitude), Constants.DEFAULT_SOURCE_ZOOM))
-                Handler(Looper.getMainLooper()).postDelayed({
-                    map.animateCamera(
-                        CameraUpdateFactory.newLatLngZoom(LatLng(latitude, longitude), Constants.SOURCE_ZOOM),
-                        400, null
-                    )
-                }, 750)
+                map.animateCamera(
+                    CameraUpdateFactory.newLatLngZoom(LatLng(latitude, longitude), Constants.SOURCE_ZOOM),
+                    400, null
+                )
             }
             2 -> {
                 map.moveCamera(CameraUpdateFactory.newLatLngZoom(LatLng(latitude, longitude), Constants.DEFAULT_ZOOM_ANIMATION))
-                Handler(Looper.getMainLooper()).postDelayed({
-                    map.animateCamera(
-                        CameraUpdateFactory.newLatLngZoom(LatLng(latitude, longitude), zoom),
-                        400, null
-                    )
-                }, 750)
+                map.animateCamera(
+                    CameraUpdateFactory.newLatLngZoom(LatLng(latitude, longitude), zoom),
+                    400, null
+                )
             }
             else -> {
                 map.moveCamera(CameraUpdateFactory.newLatLngZoom(LatLng(latitude, longitude), sourceZoom))

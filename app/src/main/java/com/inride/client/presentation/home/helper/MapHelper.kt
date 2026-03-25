@@ -70,6 +70,10 @@ import kotlin.math.roundToInt
 
 class MapHelper(val activity: HomeActivityNew) {
 
+    // Debounce handler for place picker geocode calls on camera idle
+    private val geocodeDebounceHandler = Handler(android.os.Looper.getMainLooper())
+    private var geocodeDebounceRunnable: Runnable? = null
+
     fun setupGoogleMap(durationMS: Int) {
         var bottom = 30
         val top = (activity.screenHeight / 100.0f).toInt() * 11
@@ -224,11 +228,11 @@ class MapHelper(val activity: HomeActivityNew) {
 
     fun openPlacePicker() {
         activity.showLocation(false)
-        activity.binding!!.includeHomeInitial.whereToLayout!!.setVisibility(View.GONE)
+        activity.binding!!.includeHomeInitial.whereToLayout.setVisibility(View.GONE)
         // Also hide the Compose Where-To card so it doesn't overlap the place picker
         activity.showComposeWhereToSheet(false)
         activity.menuImgView!!.visibility = View.GONE
-        activity.binding!!.txtMainHeading!!.visibility = View.GONE
+        activity.binding!!.txtMainHeading.visibility = View.GONE
         activity.placePickerState.isNoRegion = false
         activity.binding!!.composePlacePicker.visibility = View.VISIBLE
 
@@ -236,8 +240,9 @@ class MapHelper(val activity: HomeActivityNew) {
             activity.currentLatitude = Preferences.get(activity.mContext, Preferences.KEY_LATITUDE).toDouble()
             activity.currentLongitude = Preferences.get(activity.mContext, Preferences.KEY_LONGITUDE).toDouble()
         }
-        val currentLocation = LatLng(activity.currentLatitude, activity.currentLongitude)
 
+        val currentLocation = LatLng(activity.currentLatitude, activity.currentLongitude)
+        print("sdfhjsdh ${currentLocation}")
         // Show saved address IMMEDIATELY (no shimmer) — refine when geocode returns
         val isSource = activity.currentEditFocus
         val savedName: String
@@ -273,31 +278,16 @@ class MapHelper(val activity: HomeActivityNew) {
         }
 
         if (isSource) {
-            activity.mMap!!.moveCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 16f))
-            activity.mMap!!.animateCamera(
-                CameraUpdateFactory.newLatLngZoom(currentLocation, 17.0f),
-                800,
-                null
-            )
+            activity.mMap!!.moveCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 17.0f))
         } else {
-            activity.mMap!!.moveCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 18f))
-            activity.mMap!!.animateCamera(
-                CameraUpdateFactory.newLatLngZoom(currentLocation, 15.0f),
-                800,
-                null
-            )
+            activity.mMap!!.moveCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 15.0f))
         }
 
-        // Trigger geocode after camera animation — updates address for exact map center.
-        // onCameraIdleListener will also trigger geocode, this is a safety fallback.
-        @Suppress("DEPRECATION")
-        Handler().postDelayed({
-            if (activity.placePickerState.isVisible) {
-                activity.selectedLatSetOnMap = activity.mMap!!.cameraPosition.target.latitude
-                activity.selectedLongSetOnMap = activity.mMap!!.cameraPosition.target.longitude
-                activity.filterReverseGeoCodeData(false, true)
-            }
-        }, 1000)
+        // Trigger geocode immediately for map center — no need for camera animation delay.
+        // onCameraIdleListener will handle subsequent drags.
+        activity.selectedLatSetOnMap = currentLocation.latitude
+        activity.selectedLongSetOnMap = currentLocation.longitude
+        activity.filterReverseGeoCodeData(false, true)
     }
 
     fun setOnMapSourceClick() {
@@ -311,7 +301,7 @@ class MapHelper(val activity: HomeActivityNew) {
         activity.isFromMarkerClick = false
         activity.binding!!.includeMapIcon.imgCurrentLocation.visibility = View.GONE
         activity.binding!!.includeMapIcon.googleLogo.visibility = View.GONE
-        activity.binding!!.rrBlurToolbar!!.visibility = View.GONE
+        activity.binding!!.rrBlurToolbar.visibility = View.GONE
         activity.manageState = ApiResponseFlags.OPEN_PLACE_SOURCE
 
         Utils.hideKeyboard(activity)
@@ -330,7 +320,7 @@ class MapHelper(val activity: HomeActivityNew) {
         activity.isFromMarkerClick = false
         activity.binding!!.includeMapIcon.imgCurrentLocation.visibility = View.GONE
         activity.binding!!.includeMapIcon.googleLogo.visibility = View.GONE
-        activity.binding!!.rrBlurToolbar!!.visibility = View.GONE
+        activity.binding!!.rrBlurToolbar.visibility = View.GONE
         activity.manageState = ApiResponseFlags.OPEN_PLACE_DEST
         Utils.hideKeyboard(activity)
         activity.currentEditFocus = false
@@ -841,13 +831,19 @@ class MapHelper(val activity: HomeActivityNew) {
                 }
             }
 
-            // Place picker (Compose): trigger reverse geocode on camera idle
+            // Place picker (Compose): trigger reverse geocode on camera idle (debounced)
             if (activity.placePickerState.isVisible) {
                 activity.placePickerState.isShadowVisible = false
-                // Clear the skip flag — next camera move (user drag) should show shimmer
                 activity.placePickerState.skipInitialShimmer = false
+                // Cancel any pending geocode call and debounce by 300ms
+                geocodeDebounceRunnable?.let { geocodeDebounceHandler.removeCallbacks(it) }
                 val latLng = activity.mMap!!.cameraPosition.target
-                callGetCityApiOnSetOnMap(latLng.latitude, latLng.longitude)
+                geocodeDebounceRunnable = Runnable {
+                    if (activity.placePickerState.isVisible) {
+                        callGetCityApiOnSetOnMap(latLng.latitude, latLng.longitude)
+                    }
+                }
+                geocodeDebounceHandler.postDelayed(geocodeDebounceRunnable!!, 300)
             }
         }
 

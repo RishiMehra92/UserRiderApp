@@ -331,8 +331,8 @@ private fun WheelColumn(
                 if (!isBlank) {
                     PoppinsText(
                         text = paddedItems[index],
-                        fontSize = 16.sp,
-                        fontWeight = if (abs(distance) < 0.5f) FontWeight.Bold else FontWeight.Normal,
+                        fontSize = 14.sp,
+                        fontWeight = if (abs(distance) < 0.5f) FontWeight.SemiBold else FontWeight.Normal,
                         color = InRideColors.Black,
                         textAlign = TextAlign.Center,
                         maxLines = 1

@@ -187,7 +187,8 @@ fun ArrivingDriverCard(
             )
 
             Spacer(modifier = Modifier.height(16.dp))
-        } // end Column
+        } // end inner content Column
+    } // end scrollable Column
     } // end Surface
 }
 
