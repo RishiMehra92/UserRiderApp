@@ -32,10 +32,6 @@ import javax.inject.Inject
 import com.inride.client.presentation.savedplace.ui.AddSavedPlaceScreen
 import com.inride.client.presentation.savedplace.ui.AddSavedPlaceUiState
 
-/**
- * Compose replacement for AddSavedPlaceActivity.java.
- * MVVM + Hilt + Compose with coroutine-based search.
- */
 @AndroidEntryPoint
 class AddSavedPlaceActivityNew : ComponentActivity() {
 
@@ -102,8 +98,12 @@ class AddSavedPlaceActivityNew : ComponentActivity() {
         addressType = intent.getStringExtra("address_type") ?: ""
         initialAddress = intent.getStringExtra("address") ?: ""
 
+        Log.d(TAG, "parseIntentExtras: addressId=$addressId, addressType=$addressType, initialAddress=$initialAddress")
+
         if (initialAddress.isNotEmpty()) {
             uiState = uiState.copy(searchQuery = initialAddress)
+            // Trigger search for initial address (like old TextWatcher behavior)
+            triggerSearch(initialAddress)
         }
     }
 
@@ -132,6 +132,8 @@ class AddSavedPlaceActivityNew : ComponentActivity() {
         val language = Preferences.get(this, Preferences.KEY_LANGUAGE) ?: ""
         val googleMapKey = Preferences.get(this, Preferences.KEY_GOOGLE_MAP_KEY) ?: ""
 
+        Log.d(TAG, "triggerSearch: query='$query', searchSeq.empty=${searchSequence.isEmpty()}, lat=$lat, lng=$lng")
+
         viewModel.onSearchQueryChanged(
             query = query,
             searchSequenceJson = searchSequence,
@@ -150,6 +152,8 @@ class AddSavedPlaceActivityNew : ComponentActivity() {
         val lat = prediction.lat
         val lng = prediction.lng
 
+        Log.d(TAG, "handleGoogleResultClick: desc=${prediction.description}, lat=$lat, lng=$lng, placeId=${prediction.placeId}")
+
         if (lat != null && lat != 0.0 && lng != null && lng != 0.0) {
             navigateToAddPlace(lat, lng, prediction.description ?: "")
             return
@@ -158,6 +162,7 @@ class AddSavedPlaceActivityNew : ComponentActivity() {
         // Need to resolve placeId
         val placeId = prediction.placeId
         if (placeId.isNullOrEmpty()) {
+            Log.e(TAG, "handleGoogleResultClick: placeId is null or empty!")
             Toast.makeText(this, getString(R.string.something_went_wrong), Toast.LENGTH_SHORT).show()
             return
         }
@@ -197,9 +202,12 @@ class AddSavedPlaceActivityNew : ComponentActivity() {
         val lng = model.lon?.toDoubleOrNull() ?: 0.0
         val address = model.address_name ?: ""
 
+        Log.d(TAG, "handleSelfServerResultClick: address=$address, lat=$lat, lng=$lng")
+
         if (lat != 0.0 && lng != 0.0) {
             navigateToAddPlace(lat, lng, address)
         } else {
+            Log.e(TAG, "handleSelfServerResultClick: invalid coordinates")
             Toast.makeText(this, getString(R.string.something_went_wrong), Toast.LENGTH_SHORT).show()
         }
     }
@@ -220,8 +228,9 @@ class AddSavedPlaceActivityNew : ComponentActivity() {
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode == REQUEST_ADD_PLACE) {
-            // Place was saved — finish this screen and return to Account
+        Log.d(TAG, "onActivityResult: requestCode=$requestCode, resultCode=$resultCode")
+        if (requestCode == REQUEST_ADD_PLACE && resultCode == RESULT_OK) {
+            // Place was saved — finish this screen and return to SavedLocation
             finish()
         } else if (resultCode == RESULT_OK && requestCode == 2022) {
             // From place picker (if ever re-enabled)

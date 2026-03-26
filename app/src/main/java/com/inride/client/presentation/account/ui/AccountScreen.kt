@@ -279,7 +279,7 @@ fun AccountScreen(
                     modifier = Modifier.padding(start = 17.dp, top = 22.dp, end = 15.dp)
                 )
 
-                if (uiState.savedLocations.isEmpty()) {
+                if (uiState.savedLocations.isEmpty()||uiState.savedLocations.size<=2) {
                     // Add favourite location row
                     Row(
                         modifier = Modifier
@@ -302,7 +302,8 @@ fun AccountScreen(
                             fontSize = 14.sp
                         )
                     }
-                } else {
+                }
+                else {
                     // Show saved locations (max 2)
                     uiState.savedLocations.take(2).forEach { location ->
                         SavedLocationRow(location)
@@ -540,7 +541,7 @@ private fun SavedLocationRow(location: SavedLocationItem) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
-            painter = painterResource(R.drawable.saved_address),
+            painter = painterResource(R.drawable.search),
             contentDescription = "Location",
             tint = Color.Unspecified,
             modifier = Modifier.size(22.dp)

@@ -75,30 +75,44 @@ class MapHelper(val activity: HomeActivityNew) {
     private var geocodeDebounceRunnable: Runnable? = null
 
     fun setupGoogleMap(durationMS: Int) {
-        var bottom = 30
-        val top = (activity.screenHeight / 100.0f).toInt() * 11
-        if (activity.promoBannerState.isVisible) {
-            bottom = (activity.screenHeight / 100.0f).toInt() * 52
-         } else {
-            bottom = (activity.screenHeight / 100.0f).toInt() * 40
-            Log.e("sdfdssdfds2", bottom.toString() + "")
+        if (activity.mMap == null) return
+
+        val dp = activity.resources.displayMetrics.density
+
+        // Use actual bottom sheet peek height for bottom padding
+        val sheetPeek = activity.behaviorConfirm?.peekHeight
+            ?: ((activity.screenHeight * 0.40f).toInt())
+        // Add extra gap so bottom marker isn't hidden behind the sheet
+        val bottom = sheetPeek + (40 * dp).toInt()
+        // Use actual destination view height for top padding so marker doesn't hide behind it
+        val destView = activity.binding?.includeFindDriver?.relativeLayoutConfirmBottom
+        val topViewHeight = if (destView != null && destView.visibility == View.VISIBLE) {
+            destView.height + (16 * dp).toInt()  // view height + marker gap
+        } else {
+            (64 * dp).toInt()
         }
+        val top = topViewHeight
+        val horizontal = (32 * dp).toInt()
 
-        val sourceLocation = LatLng(activity.sourceLatitude, activity.sourceLongitude)
-        val destinationLocation = LatLng(activity.destinationLatitude, activity.destinationLongitude)
-
+        // Build bounds from source, destination AND all polyline points
         val builder = LatLngBounds.Builder()
-        builder.include(sourceLocation).include(destinationLocation)
+        builder.include(LatLng(activity.sourceLatitude, activity.sourceLongitude))
+        builder.include(LatLng(activity.destinationLatitude, activity.destinationLongitude))
 
-        val padding = (activity.screenHeight / 100.0f).toInt() * 11
-        if (activity.mMap != null) {
-            activity.mMap!!.setPadding(60, top, 60, bottom)
-            activity.mMap!!.animateCamera(
-                CameraUpdateFactory.newLatLngBounds(builder.build(), padding),
-                durationMS,
-                null
-            )
+        // Include polyline points so curved routes aren't clipped
+        activity.pathToDropLocationPolyline?.points?.forEach { point ->
+            builder.include(point)
         }
+
+        // Map padding pushes the "visible area" inward so bounds fit above the sheet
+        activity.mMap!!.setPadding(horizontal, top, horizontal, bottom)
+
+        val boundsInternalPadding = (12 * dp).toInt()
+        activity.mMap!!.animateCamera(
+            CameraUpdateFactory.newLatLngBounds(builder.build(), boundsInternalPadding),
+            durationMS,
+            null
+        )
     }
 
     fun setupCurrentLocationButton() {
@@ -242,7 +256,7 @@ class MapHelper(val activity: HomeActivityNew) {
         }
 
         val currentLocation = LatLng(activity.currentLatitude, activity.currentLongitude)
-        print("sdfhjsdh ${currentLocation}")
+
         // Show saved address IMMEDIATELY (no shimmer) — refine when geocode returns
         val isSource = activity.currentEditFocus
         val savedName: String
@@ -452,7 +466,7 @@ class MapHelper(val activity: HomeActivityNew) {
     fun getTextBitmap(context: Context, text: String?, fontSize: Int): Bitmap {
         min(ASSL.Xscale(), ASSL.Yscale())
         val textView = TextView(context)
-        val textToWrite = if (text == null) "--" else text
+        val textToWrite = text ?: "--"
         textView.text = textToWrite
 
         textView.setTextSize(TypedValue.COMPLEX_UNIT_PX, (2 * fontSize.toFloat()).toInt().toFloat())
@@ -487,12 +501,18 @@ class MapHelper(val activity: HomeActivityNew) {
                 e.printStackTrace()
             }
             val extraMargin = if (text.equals("-", ignoreCase = true)) (50f * 2).toInt() else 0
+
+            // Increase text size for the min/mins label
+            val originalTextSize = paint.textSize
+            paint.textSize = originalTextSize * 2.0f
             canvasText.drawText(
                 minsText,
                 (canvasText.width / 2).toFloat(),
                 ((23f * 2).toInt() + boundsText.height() + extraMargin).toFloat(),
                 paint
             )
+            // Restore original text size for the number
+            paint.textSize = originalTextSize
             canvasText.drawText(
                 textToWrite,
                 (canvasText.width / 2).toFloat(),
@@ -582,7 +602,8 @@ class MapHelper(val activity: HomeActivityNew) {
         poolMarkerOptionStart.title("Pickup location")
         poolMarkerOptionStart.position(latLng)
         poolMarkerOptionStart.zIndex(2.0f)
-        poolMarkerOptionStart.icon(BitmapDescriptorFactory.fromResource(R.drawable.source_marker_marker))
+        poolMarkerOptionStart.icon(BitmapDescriptorFactory.fromResource(R.drawable.place_picker_marker))
+       // poolMarkerOptionStart.icon(BitmapDescriptorFactory.fromResource(R.drawable.source_marker_marker))
         return activity.mMap!!.addMarker(poolMarkerOptionStart)
     }
 

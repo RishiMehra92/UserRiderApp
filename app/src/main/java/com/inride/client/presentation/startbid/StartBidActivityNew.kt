@@ -286,9 +286,10 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
         cancelDriverETATime()
         cancelZoomOut()
         // Stop ripple and release map references
-        try { mapRipple?.stopRippleMapAnimation() } catch (_: Exception) {}
-        mapRipple = null
+        stopMapRippleAnimation()
+        mMap?.clear()
         mMap = null
+        mapRipple = null
         markersCustomers.clear()
         showDriverListDialog = false
         showMoreOffersDialog = false
@@ -947,7 +948,7 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
 
     companion object {
         /** Initial camera zoom (very close-up on pickup). */
-        private const val ZOOM_START = 21f
+        private const val ZOOM_START = 24f
         /** Target camera zoom (zoomed-out). */
         private const val ZOOM_END = 12f
         /** Duration (ms) for one zoom-out cycle. */
@@ -990,51 +991,59 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
         try {
             mapRipple?.stopRippleMapAnimation()
             mapRipple = null
-            val location = LatLng(sourceLatitude, sourceLongitude)
-            mMap?.clear()
-            markersCustomers.clear()
-            addCustomerMarker(addCustomerPointA(location, ""))
+            // Note: do NOT call mMap?.clear() here — it removes markers and polylines too.
+            // The ripple library handles its own overlay cleanup via stopRippleMapAnimation().
         } catch (_: Exception) {}
     }
 
     // ── Looping zoom-out animation ──
 
     private val zoomOutHandler = Handler(Looper.getMainLooper())
+    /** Guard against overlapping zoom cycles. */
+    private var isZoomingOut = false
 
     /**
      * Continuously zooms from [ZOOM_START] → [ZOOM_END], then snaps back
      * to [ZOOM_START] and repeats.
      *
-     * The ripple is recreated only 3 times per 20-second zoom cycle
-     * (at t=0 s, t=7 s, t=14 s) so each ripple runs for ~7 s —
-     * more than two full 3-second expansion cycles — and the 3 layers
-     * are always clearly visible.
+     * Safe to call multiple times — cancels any running cycle first.
      */
     private fun startLoopingZoomOut() {
-        zoomOutHandler.removeCallbacksAndMessages(null)
+        val map = mMap ?: run {
+            Log.w("StartBidNew", "startLoopingZoomOut: mMap is null, skipping")
+            return
+        }
 
+        // Cancel any existing cycle first
+        cancelZoomOut()
+
+        isZoomingOut = true
         val location = LatLng(sourceLatitude, sourceLongitude)
 
         // Ensure camera starts at ZOOM_START
-        mMap?.moveCamera(CameraUpdateFactory.newLatLngZoom(location, ZOOM_START))
+        map.moveCamera(CameraUpdateFactory.newLatLngZoom(location, ZOOM_START))
 
         // Kick off the first cycle
         startOneZoomCycle(location)
     }
 
     private fun startOneZoomCycle(location: LatLng) {
-        // ── Ripple for the entire cycle matching full width at zoom 12 ──
+        if (!isZoomingOut) return
+        val map = mMap ?: return
+
+        // ── Ripple for the entire cycle ──
         createRipple(4000.0)
 
-        // Smooth camera animation: zoom 21 → 12 over 20 seconds
-        mMap?.animateCamera(
+        // Smooth camera animation: zoom ZOOM_START → ZOOM_END
+        map.animateCamera(
             CameraUpdateFactory.newLatLngZoom(location, ZOOM_END),
             ZOOM_OUT_DURATION.toInt(),
             object : GoogleMap.CancelableCallback {
                 override fun onFinish() {
-                    // Reached zoom 12 → snap back to zoom 16 and repeat
-                    mMap?.moveCamera(CameraUpdateFactory.newLatLngZoom(location, ZOOM_START))
-                    // Small pause before next cycle so user sees the reset
+                    if (!isZoomingOut) return
+                    val currentMap = mMap ?: return
+                    // Snap back to ZOOM_START and repeat
+                    currentMap.moveCamera(CameraUpdateFactory.newLatLngZoom(location, ZOOM_START))
                     zoomOutHandler.postDelayed({ startOneZoomCycle(location) }, 500)
                 }
                 override fun onCancel() { /* cancelled externally — do nothing */ }
@@ -1043,7 +1052,10 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
     }
 
     private fun cancelZoomOut() {
+        isZoomingOut = false
         zoomOutHandler.removeCallbacksAndMessages(null)
+        // Stop any running camera animation so onFinish won't fire
+        try { mMap?.stopAnimation() } catch (_: Exception) {}
     }
 
     private fun startProgressiveDriverReveal() {

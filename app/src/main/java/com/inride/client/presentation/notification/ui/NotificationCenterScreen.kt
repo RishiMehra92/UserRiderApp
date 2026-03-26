@@ -40,7 +40,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.remember
-import com.inride.client.presentation.theme.noRippleClickable
+ import com.inride.client.presentation.theme.noRippleClickable
 
 /**
  * UI state for the Notification Center screen.
@@ -123,7 +123,15 @@ fun NotificationCenterScreen(
                     Spacer(modifier = Modifier.height(15.dp))
                     PoppinsText(
                         text = stringResource(R.string.no_current_notification),
-                        fontSize = 14.sp
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Medium,
+                                color = InRideColors.TextColor
+                    )
+                    Spacer(modifier = Modifier.height(15.dp))
+                    PoppinsText(
+                        text = stringResource(R.string.no_current_notification_new),
+                        fontSize = 14.sp,
+                                color = InRideColors.GreyLight4
                     )
                 }
             } else if (!uiState.isLoading) {

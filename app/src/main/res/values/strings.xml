@@ -1661,7 +1661,9 @@
     <string name="unable_to_connect_server">Unable to connect to the server. Please check your internet connection and try again or relaunch the app</string>
     <string name="please_check_your_internet_connection_and_try_again">Please check your internet connection and try again</string>
      <string name="wallet_balance_low">Your wallet balance does not have enough balance for this ride please add remaining amount</string>
-    <string name="no_current_notification">No Current Notifications</string>
+   <!-- <string name="no_current_notification">No Current Notifications</string>-->
+    <string name="no_current_notification">You don\'t have any notifications yet. </string>
+    <string name="no_current_notification_new">Stay tuned for latest update! </string>
     <string name="read_less">Read Less</string>
     <string name="read_more">Read More</string>
 	<string name="driver_provided_by">Driver Provided By</string>

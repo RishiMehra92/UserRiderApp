@@ -32,6 +32,7 @@ import java.util.Locale
 import com.inride.client.presentation.account.ui.AccountScreen
 import com.inride.client.presentation.account.ui.AccountUiState
 import com.inride.client.presentation.account.ui.SavedLocationItem
+import com.inride.client.presentation.savedplace.AddSavedPlaceActivityNew
 
 /**
  * MVVM + Hilt + Compose replacement for AccountActivity.
@@ -79,7 +80,7 @@ class AccountActivityNew : ComponentActivity() {
                         overridePendingTransition(R.anim.right_in, R.anim.right_out)
                     },
                     onAddFavLocationClick = {
-                        startActivity(Intent(this, com.inride.client.presentation.savedplace.AddSavedPlaceActivityNew::class.java))
+                        startActivity(Intent(this,  AddSavedPlaceActivityNew::class.java))
                     },
                     onManageSavedLocationClick = {
                         startActivity(Intent(this, SavedLocationActivityNew::class.java))

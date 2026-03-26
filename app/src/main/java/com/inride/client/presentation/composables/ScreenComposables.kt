@@ -37,6 +37,7 @@ import com.inride.client.presentation.theme.InRideColors
 import com.squareup.picasso.Picasso
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import com.inride.client.presentation.theme.PoppinsText
 import com.inride.client.presentation.theme.PoppinsTextField
 import com.inride.client.presentation.theme.noRippleClickable
 
@@ -131,7 +132,7 @@ fun TopBarComposable(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .noRippleClickable({onBackClick() })
+            .noRippleClickable({ onBackClick() })
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -182,7 +183,12 @@ fun EnterPromocodeScreen(
             OutlinedTextField(
                 value = promocode,
                 onValueChange = onPromocodeChange,
-                label = { Text(stringResource(R.string.enter_promo_code), fontFamily = poppinsRegular) },
+                label = {
+                    Text(
+                        stringResource(R.string.enter_promo_code),
+                        fontFamily = poppinsRegular
+                    )
+                },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
                 trailingIcon = {
@@ -278,7 +284,7 @@ fun SelectCountryScreen(
                         modifier = Modifier
                             .size(20.dp)
                             .clickable { onClearClick() },
-                     //   tint = InRideColors.GreyIcon
+                        //   tint = InRideColors.GreyIcon
                     )
                 }
             } else null,
@@ -642,7 +648,12 @@ fun PaymentCardScreen(
             ) {
                 Column(modifier = Modifier.padding(14.dp)) {
                     // Card holder
-                    Text("Card holder", fontFamily = poppinsRegular, fontSize = 16.sp, color = Color.Gray)
+                    Text(
+                        "Card holder",
+                        fontFamily = poppinsRegular,
+                        fontSize = 16.sp,
+                        color = Color.Gray
+                    )
                     BasicTextField(
                         value = cardHolder,
                         onValueChange = onCardHolderChange,
@@ -650,14 +661,22 @@ fun PaymentCardScreen(
                             .fillMaxWidth()
                             .height(45.dp),
                         singleLine = true,
-                        textStyle = androidx.compose.ui.text.TextStyle(fontFamily = poppinsRegular, color = Color.Black)
+                        textStyle = androidx.compose.ui.text.TextStyle(
+                            fontFamily = poppinsRegular,
+                            color = Color.Black
+                        )
                     )
                     Divider(color = InRideColors.DarkBlue, thickness = 1.dp)
 
                     Spacer(modifier = Modifier.height(10.dp))
 
                     // Card number
-                    Text("Card number", fontFamily = poppinsRegular, fontSize = 16.sp, color = Color.Gray)
+                    Text(
+                        "Card number",
+                        fontFamily = poppinsRegular,
+                        fontSize = 16.sp,
+                        color = Color.Gray
+                    )
                     BasicTextField(
                         value = cardNumber,
                         onValueChange = { if (it.length <= 16) onCardNumberChange(it) },
@@ -666,7 +685,10 @@ fun PaymentCardScreen(
                             .height(45.dp),
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        textStyle = androidx.compose.ui.text.TextStyle(fontFamily = poppinsRegular, color = Color.Black)
+                        textStyle = androidx.compose.ui.text.TextStyle(
+                            fontFamily = poppinsRegular,
+                            color = Color.Black
+                        )
                     )
                     Divider(color = InRideColors.DarkBlue, thickness = 1.dp)
 
@@ -677,7 +699,13 @@ fun PaymentCardScreen(
                         // Expiry date
                         Column(modifier = Modifier.width(120.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text("Expiry date", fontFamily = poppinsRegular, fontSize = 16.sp, color = Color.Gray, modifier = Modifier.weight(1f))
+                                Text(
+                                    "Expiry date",
+                                    fontFamily = poppinsRegular,
+                                    fontSize = 16.sp,
+                                    color = Color.Gray,
+                                    modifier = Modifier.weight(1f)
+                                )
                                 Icon(
                                     painter = painterResource(R.drawable.ic_info_icon),
                                     contentDescription = "Info",
@@ -697,16 +725,28 @@ fun PaymentCardScreen(
                                     modifier = Modifier.weight(1f),
                                     singleLine = true,
                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                                    textStyle = androidx.compose.ui.text.TextStyle(fontFamily = poppinsRegular, color = Color.Black, textAlign = TextAlign.Center)
+                                    textStyle = androidx.compose.ui.text.TextStyle(
+                                        fontFamily = poppinsRegular,
+                                        color = Color.Black,
+                                        textAlign = TextAlign.Center
+                                    )
                                 )
-                                Text("/", color = Color.Gray, modifier = Modifier.padding(horizontal = 4.dp))
+                                Text(
+                                    "/",
+                                    color = Color.Gray,
+                                    modifier = Modifier.padding(horizontal = 4.dp)
+                                )
                                 BasicTextField(
                                     value = expYear,
                                     onValueChange = { if (it.length <= 2) onExpYearChange(it) },
                                     modifier = Modifier.weight(1f),
                                     singleLine = true,
                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                                    textStyle = androidx.compose.ui.text.TextStyle(fontFamily = poppinsRegular, color = Color.Black, textAlign = TextAlign.Center)
+                                    textStyle = androidx.compose.ui.text.TextStyle(
+                                        fontFamily = poppinsRegular,
+                                        color = Color.Black,
+                                        textAlign = TextAlign.Center
+                                    )
                                 )
                             }
                             Divider(color = InRideColors.DarkBlue, thickness = 1.dp)
@@ -717,7 +757,13 @@ fun PaymentCardScreen(
                         // CVV
                         Column(modifier = Modifier.width(120.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text("CVV", fontFamily = poppinsRegular, fontSize = 16.sp, color = Color.Gray, modifier = Modifier.weight(1f))
+                                Text(
+                                    "CVV",
+                                    fontFamily = poppinsRegular,
+                                    fontSize = 16.sp,
+                                    color = Color.Gray,
+                                    modifier = Modifier.weight(1f)
+                                )
                                 Icon(
                                     painter = painterResource(R.drawable.ic_info_icon),
                                     contentDescription = "Info",
@@ -735,7 +781,11 @@ fun PaymentCardScreen(
                                     .height(45.dp),
                                 singleLine = true,
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                                textStyle = androidx.compose.ui.text.TextStyle(fontFamily = poppinsRegular, color = Color.Black, textAlign = TextAlign.Center)
+                                textStyle = androidx.compose.ui.text.TextStyle(
+                                    fontFamily = poppinsRegular,
+                                    color = Color.Black,
+                                    textAlign = TextAlign.Center
+                                )
                             )
                             Divider(color = InRideColors.DarkBlue, thickness = 1.dp)
                         }
@@ -750,9 +800,30 @@ fun PaymentCardScreen(
                     .padding(vertical = 8.dp),
                 horizontalArrangement = Arrangement.Center
             ) {
-                Icon(painter = painterResource(R.drawable.ic_visa), contentDescription = null, modifier = Modifier.size(width = 40.dp, height = 35.dp).padding(14.dp), tint = Color.Unspecified)
-                Icon(painter = painterResource(R.drawable.ic_master), contentDescription = null, modifier = Modifier.size(width = 40.dp, height = 35.dp).padding(14.dp), tint = Color.Unspecified)
-                Icon(painter = painterResource(R.drawable.ic_mada), contentDescription = null, modifier = Modifier.size(width = 40.dp, height = 35.dp).padding(14.dp), tint = Color.Unspecified)
+                Icon(
+                    painter = painterResource(R.drawable.ic_visa),
+                    contentDescription = null,
+                    modifier = Modifier
+                        .size(width = 40.dp, height = 35.dp)
+                        .padding(14.dp),
+                    tint = Color.Unspecified
+                )
+                Icon(
+                    painter = painterResource(R.drawable.ic_master),
+                    contentDescription = null,
+                    modifier = Modifier
+                        .size(width = 40.dp, height = 35.dp)
+                        .padding(14.dp),
+                    tint = Color.Unspecified
+                )
+                Icon(
+                    painter = painterResource(R.drawable.ic_mada),
+                    contentDescription = null,
+                    modifier = Modifier
+                        .size(width = 40.dp, height = 35.dp)
+                        .padding(14.dp),
+                    tint = Color.Unspecified
+                )
             }
 
             if (verifyOrderText.isNotEmpty()) {
@@ -1761,40 +1832,40 @@ fun DrawerContent(
                     imageUrl = profileImageUrl,
                     placeholderRes = R.drawable.nav_profile_img,
                     modifier = Modifier
-                        .size(45.dp)
+                        .size(55.dp)
                         .clip(CircleShape)
                 )
                 Spacer(modifier = Modifier.width(10.dp))
                 Column {
-                    Text(
+                    PoppinsText(
                         text = userName,
-                        fontSize = 14.sp,
-                        fontFamily = poppinsBold,
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Bold,
                         color = InRideColors.TextColor,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
-                    Text(
+
+                    PoppinsText(
                         text = stringResource(R.string.edit_profile),
-                        fontSize = 12.sp,
-                        fontFamily = poppinsMedium,
                         color = InRideColors.TextColor
                     )
+
                 }
             }
-            Spacer(modifier = Modifier.height(5.dp))
+            Spacer(modifier = Modifier.height(15.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     painter = painterResource(R.drawable.baseline_star_24),
                     contentDescription = null,
-                    modifier = Modifier.size(12.dp),
+                    modifier = Modifier.size(14.dp),
                     tint = InRideColors.DarkBlue
                 )
                 Spacer(modifier = Modifier.width(3.dp))
-                Text(
+                PoppinsText(
                     text = ratingText,
-                    fontSize = 11.sp,
-                    fontFamily = poppinsMedium,
+                   // fontSize = 11.sp,
+                    //fontFamily = poppinsMedium,
                     color = InRideColors.TextColor
                 )
             }
@@ -1829,6 +1900,7 @@ fun DrawerContent(
                         .background(Color(0xFFF0F0F0))
                 )
 
+                Spacer(modifier = Modifier.height(10.dp))
                 // Follow Us header
                 SocialRow(
                     iconRes = R.drawable.follow_us_new,
@@ -1869,20 +1941,32 @@ fun DrawerContent(
             contentAlignment = Alignment.CenterStart
         ) {
             Column(modifier = Modifier.padding(horizontal = 10.dp)) {
-                Text(
+                PoppinsText(
                     text = stringResource(R.string.become_a_driver),
-                    fontSize = 12.sp,
-                    fontFamily = poppinsBold,
-                    color = Color(0xFF7074C2),
-                    maxLines = 1
+                    maxLines = 1,
+                    fontWeight = FontWeight.Medium,
+                    color = InRideColors.BlueLight
                 )
-                Text(
+                PoppinsText(
                     text = stringResource(R.string.earn_money_on_your_schedule),
-                    fontSize = 10.sp,
-                    fontFamily = poppinsMedium,
-                    color = Color(0xFF7074C2),
-                    maxLines = 1
+                    maxLines = 1,
+                    fontSize = 13.sp,
+                    color = InRideColors.BlueLight
                 )
+//                Text(
+//                    text = stringResource(R.string.become_a_driver),
+//                    fontSize = 12.sp,
+//                    fontFamily = poppinsBold,
+//                    color = Color(0xFF7074C2),
+//                    maxLines = 1
+//                )
+//                Text(
+//                    text = stringResource(R.string.earn_money_on_your_schedule),
+//                    fontSize = 10.sp,
+//                    fontFamily = poppinsMedium,
+//                    color = Color(0xFF7074C2),
+//                    maxLines = 1
+//                )
             }
         }
     }
@@ -1899,21 +1983,28 @@ private fun SocialRow(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(enabled = onClick != {}) { onClick() }
-            .padding(horizontal = 14.dp, vertical = 8.dp),
+            .padding(start = 20.dp, end = 14.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
             painter = painterResource(iconRes),
             contentDescription = label,
-            modifier = Modifier.size(16.dp),
+            modifier = Modifier.size(20.dp),
             tint = Color.Unspecified
         )
         Spacer(modifier = Modifier.width(12.dp))
-        Text(
+        PoppinsText(
             text = label,
-            fontSize = 16.sp,
-            fontFamily = if (isBold) poppinsBold else poppinsRegular,
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Normal,
             color = InRideColors.TextColor
         )
+//        Text(
+//            text = label,
+//            fontSize = 18.sp,
+//            fontWeight = poppinsMedium,
+//            fontFamily = if (isBold) poppinsBold else poppinsRegular,
+//            color = InRideColors.TextColor
+//        )
     }
 }

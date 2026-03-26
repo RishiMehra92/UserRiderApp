@@ -35,6 +35,7 @@ object InRideColors {
     val GreyLight = Color(0xFFF2F2F2)
     val GreyLight2 = Color(0xFFCDCED8)
     val GreyLight3 = Color(0xFF818391)
+    val GreyLight4 = Color(0xFFA9ABB9)
     val Green = Color(0xFF32BB78)
     val Red = Color(0xFFC91D2B)
     val RedNew = Color(0xFFE00000)

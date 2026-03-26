@@ -50,19 +50,17 @@ class AddSavedPlaceViewModel @Inject constructor(
     ) {
         searchJob?.cancel()
 
-        if (query.length <= 3) {
+        if (query.length < 2) {
             _searchResults.value = emptyList()
             return
         }
-
-        // Match old behavior: only search on even-length queries for throttling
-        if (query.length % 2 != 0) return
 
         searchJob = viewModelScope.launch {
             delay(DEBOUNCE_MS)
             _isSearching.value = true
 
             try {
+                Log.d(TAG, "Searching: query='$query', seqJson.length=${searchSequenceJson.length}")
                 val results = repository.searchAddress(
                     searchKey = query,
                     searchSequenceJson = searchSequenceJson,
@@ -71,6 +69,7 @@ class AddSavedPlaceViewModel @Inject constructor(
                     language = language,
                     googleMapKey = googleMapKey
                 )
+                Log.d(TAG, "Search returned ${results.size} results")
                 _searchResults.value = results
             } catch (e: Exception) {
                 Log.e(TAG, "Search failed", e)

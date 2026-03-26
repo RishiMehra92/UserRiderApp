@@ -96,10 +96,10 @@
                 android:layout_width="@dimen/_50sdp"
                 android:layout_height="@dimen/_50sdp"
                 android:layout_gravity="center_vertical"
-                android:layout_marginStart="@dimen/_10sdp"
+                android:layout_marginStart="@dimen/_15sdp"
                 android:background="@drawable/shadow_circle"
                 android:padding="@dimen/_8sdp"
-                android:src="@drawable/new_side_menu" />
+                android:src="@drawable/new_side_menu_new" />
 
             <TextView
                 android:id="@+id/textView3"
@@ -113,6 +113,8 @@
                 android:layout_height="wrap_content"
                 android:layout_centerHorizontal="true"
                 android:layout_centerVertical="true"
+                android:layout_marginTop="@dimen/_10sdp"
+                android:layout_alignParentBottom="true"
                 android:fontFamily="@font/poppins_bold"
                 android:text="InRide"
                 android:textColor="@color/dark_blue"

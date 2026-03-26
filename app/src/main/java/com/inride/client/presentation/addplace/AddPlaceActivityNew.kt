@@ -195,6 +195,7 @@ class AddPlaceActivityNew : ComponentActivity() {
             Utils.setSavedAddressOnLocalHomeTab(this, mList, "Saved")
 
             if (uiState.isSavedLocation) {
+                setResult(RESULT_OK)
                 finish()
             } else {
                 val intent = Intent(this, HomeActivityNew::class.java)

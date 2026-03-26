@@ -352,59 +352,62 @@ fun MoreOffersBottomSheet(
 
                     Spacer(modifier = Modifier.height(24.dp))
 
-                    // ── Current fare pill ──
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(Color(0xFFF0F0F8))
-                            .padding(horizontal = 24.dp, vertical = 10.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        PoppinsText(
-                            text = "${fareState.currency} ${"%.1f".format(fareState.currentFare)}",
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = InRideColors.Black
+                    // ── Fare section (only when change fare is available and range is valid) ──
+                    if (state.showChangeFare && fareState.maxFare > fareState.minFare) {
+                        // ── Current fare pill ──
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(Color(0xFFF0F0F8))
+                                .padding(horizontal = 24.dp, vertical = 10.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            PoppinsText(
+                                text = "${fareState.currency} ${"%.1f".format(fareState.currentFare)}",
+                                fontSize = 20.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = InRideColors.Black
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.height(16.dp))
+
+                        // ── Min / Max labels ──
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            PoppinsText(
+                                text = "Min",
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = InRideColors.Black
+                            )
+                            PoppinsText(
+                                text = "Max",
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = InRideColors.Black
+                            )
+                        }
+
+                        // ── Fare slider ──
+                        val range = fareState.minFare.toFloat()..fareState.maxFare.toFloat()
+                        Slider(
+                            value = fareState.currentFare.toFloat()
+                                .coerceIn(range.start, range.endInclusive),
+                            onValueChange = { newValue ->
+                                onFareChanged(newValue.toDouble())
+                            },
+                            valueRange = range,
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = SliderDefaults.colors(
+                                thumbColor = InRideColors.BlueLight,
+                                activeTrackColor = InRideColors.BlueLight,
+                                inactiveTrackColor = Color(0xFFE0E0E0)
+                            )
                         )
                     }
-
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    // ── Min / Max labels ──
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        PoppinsText(
-                            text = "Min",
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = InRideColors.Black
-                        )
-                        PoppinsText(
-                            text = "Max",
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = InRideColors.Black
-                        )
-                    }
-
-                    // ── Fare slider ──
-                    val range = fareState.minFare.toFloat()..fareState.maxFare.toFloat()
-                    Slider(
-                        value = fareState.currentFare.toFloat()
-                            .coerceIn(range.start, range.endInclusive),
-                        onValueChange = { newValue ->
-                            onFareChanged(newValue.toDouble())
-                        },
-                        valueRange = range,
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = SliderDefaults.colors(
-                            thumbColor = InRideColors.BlueLight,
-                            activeTrackColor = InRideColors.BlueLight,
-                            inactiveTrackColor = Color(0xFFE0E0E0)
-                        )
-                    )
 
                     Spacer(modifier = Modifier.height(24.dp))
 

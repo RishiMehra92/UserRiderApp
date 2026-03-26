@@ -195,7 +195,7 @@ private fun SearchInputField(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 15.dp)
-            .height(55.dp)
+            .height(42.dp)
             .border(
                 width = 1.5.dp,
                 color = Color(0xFFD0D0D0),
@@ -213,10 +213,10 @@ private fun SearchInputField(
         ) {
             // Search icon
             Icon(
-                painter = painterResource(R.drawable.ic_destination_front),
+                painter = painterResource(R.drawable.search),
                 contentDescription = null,
                 tint = Color.Unspecified,
-                modifier = Modifier.size(26.dp)
+                modifier = Modifier.size(14.dp)
             )
 
             Spacer(modifier = Modifier.width(10.dp))
@@ -266,7 +266,7 @@ private fun SearchInputField(
                     contentDescription = "Clear",
                     tint = Color.Unspecified,
                     modifier = Modifier
-                        .size(20.dp)
+                        .size(14.dp)
                         .clickable { onClear() }
                 )
             }
@@ -288,10 +288,10 @@ private fun GoogleResultItem(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
-            painter = painterResource(R.drawable.ic_destination_front),
+            painter = painterResource(R.drawable.search),
             contentDescription = null,
             tint = Color.Unspecified,
-            modifier = Modifier.size(22.dp)
+            modifier = Modifier.size(14.dp)
         )
 
         Spacer(modifier = Modifier.width(12.dp))
@@ -322,10 +322,10 @@ private fun SelfServerResultItem(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
-            painter = painterResource(R.drawable.ic_destination_front),
+            painter = painterResource(R.drawable.search),
             contentDescription = null,
             tint = Color.Unspecified,
-            modifier = Modifier.size(22.dp)
+            modifier = Modifier.size(14.dp)
         )
 
         Spacer(modifier = Modifier.width(12.dp))

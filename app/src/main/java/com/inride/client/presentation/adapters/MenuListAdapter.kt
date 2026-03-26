@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.shape.CircleShape
@@ -25,6 +26,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.GravityCompat
@@ -56,14 +58,19 @@ class MenuListAdapter(
 
     @Composable
     fun ComposeAdapter() {
+        val items = menuItems.value.filterNotNull()
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(InRideColors.White)
         ) {
-            menuItems.value.forEach { menuItem ->
-                if (menuItem != null) {
-                    MenuItem(menuItem = menuItem)
+            items.forEachIndexed { index, menuItem ->
+                if (index == 0) {
+                    Spacer(modifier = Modifier.height(10.dp))
+                }
+                MenuItem(menuItem = menuItem)
+                if (index == items.lastIndex) {
+                    Spacer(modifier = Modifier.height(10.dp))
                 }
             }
         }
@@ -79,13 +86,13 @@ class MenuListAdapter(
                 .fillMaxWidth()
                 .background(InRideColors.White)
                 .clickable { handleMenuClick(menuItem) }
-                .padding(horizontal = 14.dp, vertical = 8.dp),
+                .padding(start = 20.dp, end = 14.dp, top = 8.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
                 painter = painterResource(id = iconRes),
                 contentDescription = menuItem.name.orEmpty(),
-                modifier = Modifier.size(16.dp),
+                modifier = Modifier.size(20.dp),
                 tint = Color.Unspecified
             )
 
@@ -93,10 +100,10 @@ class MenuListAdapter(
 
             PoppinsText(
                 text = menuItem.name.orEmpty(),
-                modifier = Modifier
-                    .weight(1f),
-                color = InRideColors.TextColor,
-                fontSize = 16.sp
+                modifier = Modifier.weight(1f),
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Normal,
+                color = InRideColors.TextColor
             )
 
             if (showNewBadge) {
@@ -108,11 +115,11 @@ class MenuListAdapter(
             }
 
             if (menuItem.isNotificationShow) {
-                Icon(
-                    imageVector = Icons.Default.Notifications,
-                    contentDescription = "Notification",
-                    modifier = Modifier.size(20.dp),
-                    tint = InRideColors.Red
+                PoppinsText(
+                    text = "New",
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = InRideColors.Red
                 )
             }
         }

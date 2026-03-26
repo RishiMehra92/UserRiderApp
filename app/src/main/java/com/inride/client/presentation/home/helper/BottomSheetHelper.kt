@@ -238,8 +238,19 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
                         activity.binding!!.includeHomeInitial.llWhereSourceForBottoms.visibility = View.GONE
                         activity.binding!!.includeHomeInitial.imgCollepseSheet.visibility = View.GONE
                         activity.binding!!.includeHomeInitial.textScheduleTimeDate.visibility = View.GONE
-                        // Clear search state, schedule display, and reset focus request
-                        // so next expand can toggle requestDestinationFocus from false→true reliably
+
+                        // Clear schedule if active on sheet collapse
+                        if (activity.isScheduleON) {
+                            activity.isScheduleON = false
+                            activity.scheduleDateTime = ""
+                            activity.scheduleDateTimeFormate = ""
+                            activity.singleClickScheduleRIde = true
+                            activity.binding?.includeHomeInitial?.txtNewScheduleView?.visibility = View.VISIBLE
+                            activity.binding?.includeHomeInitial?.txtScheduleTimeView?.visibility = View.GONE
+                        }
+
+                        // Clear search state and reset focus request
+                        // so next expand can toggle requestDestinationFocus from false→true reliably.
                         activity.whereToState = activity.whereToState.copy(
                             isSearching = false,
                             searchResults = emptyList(),
@@ -251,11 +262,6 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
                             showCurrentLocation = false,
                             scheduleText = ""
                         )
-                        // Also clear activity-level schedule data so the vehicle
-                        // listing screen won't show stale schedule text
-                        activity.isScheduleON = false
-                        activity.scheduleDateTime = ""
-                        activity.scheduleDateTimeFormate = ""
                     } else {
                         // XML-only path: original behavior
                         activity.binding!!.includeHomeInitial.llWhereTo.alpha = 1f

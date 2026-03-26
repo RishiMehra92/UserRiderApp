@@ -118,6 +118,19 @@ fun SavedLocationScreen(
         // ── Content ──────────────────────────────────────────
         if (uiState.isShimmerLoading) {
             ShimmerPlaceholder()
+        } else if (uiState.locations.isEmpty()) {
+            // No addresses — show empty state
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                PoppinsText(
+                    text = stringResource(R.string.no_location_found),
+                    fontSize = 15.sp,
+                    color = Color(0xFF999999),
+                    textAlign = TextAlign.Center
+                )
+            }
         } else {
             LazyColumn(
                 modifier = Modifier
@@ -194,7 +207,7 @@ private fun SavedLocationRow(
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    painter = painterResource(id = R.drawable.new_saved_location),
+                    painter = painterResource(id = R.drawable.delet_save_address),
                     contentDescription = "Delete",
                     tint = Color.Unspecified,
                     modifier = Modifier.size(18.dp)
@@ -242,7 +255,7 @@ private fun ShimmerPlaceholder() {
             .fillMaxWidth()
             .padding(top = 15.dp)
     ) {
-        repeat(8) {
+        repeat(15) {
             ShimmerRow(brush)
         }
     }

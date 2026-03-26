@@ -701,7 +701,7 @@ class OfferYourFareActivityNew : AppCompatActivity(), Internetchange {
                             .align(Alignment.TopStart)
                     ) {
                         Icon(
-                            painter = painterResource(R.drawable.dialog_cancel_ic),
+                            painter = painterResource(R.drawable.close_new_grey),
                             contentDescription = "Back",
                             tint = Color.Unspecified,
                             modifier = Modifier.size(24.dp)

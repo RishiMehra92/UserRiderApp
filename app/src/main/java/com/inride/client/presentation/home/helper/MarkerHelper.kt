@@ -30,8 +30,10 @@ import kotlin.jvm.internal.Intrinsics
 class MarkerHelper {
 
     companion object {
-        /** Scale factor for all customer markers (0.7 = 30% smaller) */
+        /** Scale factor for source/destination/no-driver markers */
         const val MARKER_SCALE = 0.55f
+        /** Scale factor for arrived/schedule text markers (slightly larger for readability) */
+        const val MARKER_SCALE_ARRIVED = 0.8f
     }
 
     fun createStoreMarker(time: String?, layoutInflater: LayoutInflater): Bitmap {

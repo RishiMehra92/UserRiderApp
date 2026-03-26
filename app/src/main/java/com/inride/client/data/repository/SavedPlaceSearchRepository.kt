@@ -9,6 +9,7 @@ import com.inride.client.data.remote.ApiServiceNew
 import com.inride.client.data.remote.GoogleMapsApiService
 import com.inride.client.data.remote.response.autocompleteResponse.PlacesAutocompleteResponse
 import com.inride.client.data.remote.response.autocompleteResponse.Prediction
+import android.util.Log
 import org.json.JSONArray
 import org.json.JSONObject
 import javax.inject.Inject
@@ -23,6 +24,9 @@ class SavedPlaceSearchRepository @Inject constructor(
     private val apiServiceNew: ApiServiceNew,
     private val googleMapsApiService: GoogleMapsApiService
 ) {
+    companion object {
+        private const val TAG = "SavedPlaceSearchRepo"
+    }
 
     /**
      * Sealed class representing a search result item (unified for all providers).
@@ -56,10 +60,14 @@ class SavedPlaceSearchRepository @Inject constructor(
 
         if (priorities.isEmpty()) return emptyList()
 
+        Log.d(TAG, "searchAddress: key='$searchKey', priorities=${priorities.size}")
+
         // Try each provider in priority order, fallback on failure
         for (priority in priorities) {
             val mapName = priority.mapName ?: continue
             val baseUrl = priority.info?.url ?: continue
+
+            Log.d(TAG, "Trying provider: $mapName, baseUrl=$baseUrl")
 
             try {
                 val results = when {

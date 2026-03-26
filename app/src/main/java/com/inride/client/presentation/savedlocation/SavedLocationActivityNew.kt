@@ -203,6 +203,9 @@ class SavedLocationActivityNew : ComponentActivity() {
     private fun callDeleteAddress(address: SavedAddress) {
         if (!MyApplication.getInstance().isOnline()) return
 
+        // Find the index before making the API call so we can remove it locally on success
+        val deleteIndex = rawAddresses.indexOfFirst { it.id == address.id }
+
         try {
             val apiInterface = ApiClient.client?.create(ApiInterface::class.java)
             val currentLatitude = Preferences.get(this, Preferences.KEY_LATITUDE)
@@ -227,7 +230,18 @@ class SavedLocationActivityNew : ComponentActivity() {
                     try {
                         if (response.code() == 200) {
                             Utils.deleteSavedAddres(this@SavedLocationActivityNew, address.id ?: 0, "Saved")
-                            fetchAddress()
+                            // Remove the item locally instead of re-fetching the entire list
+                            if (deleteIndex in rawAddresses.indices) {
+                                rawAddresses.removeAt(deleteIndex)
+                                val updatedItems = rawAddresses.map { addr ->
+                                    SavedLocationListItem(
+                                        id = addr.id ?: 0,
+                                        addressName = if (!addr.addr.isNullOrEmpty()) addr.addr ?: "" else (addr.instr ?: ""),
+                                        addressDescription = addr.instr ?: ""
+                                    )
+                                }
+                                uiState = uiState.copy(locations = updatedItems)
+                            }
                         } else if (response.code() == 401 || response.code() == 101) {
                             logoutUser()
                         }

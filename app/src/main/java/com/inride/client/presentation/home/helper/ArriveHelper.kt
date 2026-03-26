@@ -36,8 +36,8 @@ class ArriveHelper {
         )
         val canvas = Canvas(bitmap)
         markerLayout.draw(canvas)
-        // Scale down the marker
-        val scale = MarkerHelper.MARKER_SCALE
+        // Scale down the arrived marker (larger scale for readability)
+        val scale = MarkerHelper.MARKER_SCALE_ARRIVED
         val scaledWidth = (bitmap.width * scale).toInt()
         val scaledHeight = (bitmap.height * scale).toInt()
         return Bitmap.createScaledBitmap(bitmap, scaledWidth, scaledHeight, true)
@@ -85,8 +85,8 @@ class ArriveHelper {
                 paint
             )
         }
-        // Scale down the marker
-        val scale = MarkerHelper.MARKER_SCALE
+        // Scale down the arrived marker (larger scale for readability)
+        val scale = MarkerHelper.MARKER_SCALE_ARRIVED
         val scaledWidth = (bmpText.width * scale).toInt()
         val scaledHeight = (bmpText.height * scale).toInt()
         return Bitmap.createScaledBitmap(bmpText, scaledWidth, scaledHeight, true)
@@ -114,8 +114,8 @@ class ArriveHelper {
         )
         val canvas = Canvas(bitmap)
         markerLayout.draw(canvas)
-        // Scale down the marker
-        val scale = MarkerHelper.MARKER_SCALE
+        // Scale down the schedule marker (larger scale for readability)
+        val scale = MarkerHelper.MARKER_SCALE_ARRIVED
         val scaledWidth = (bitmap.width * scale).toInt()
         val scaledHeight = (bitmap.height * scale).toInt()
         return Bitmap.createScaledBitmap(bitmap, scaledWidth, scaledHeight, true)

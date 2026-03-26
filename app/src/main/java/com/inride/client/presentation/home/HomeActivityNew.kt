@@ -1546,12 +1546,38 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                 sourceLatitude = currentLatitude
                 sourceLongitude = currentLongitude
 
+                // Cancel schedule if active — reset to initial schedule icon
+                if (isScheduleON) {
+                    isScheduleON = false
+                    scheduleDateTime = ""
+                    scheduleDateTimeFormate = ""
+                    singleClickScheduleRIde = true
+                    binding?.includeHomeInitial?.txtNewScheduleView?.visibility = View.VISIBLE
+                    binding?.includeHomeInitial?.txtScheduleTimeView?.visibility = View.GONE
+                }
+
+                // Clear custom markers and polyline from the map
+                MarkerHelper().clearCustomerMarkers(markersCustomers)
+                if (pathToDropLocationPolyline != null) {
+                    pathToDropLocationPolyline!!.remove()
+                    pathToDropLocationPolyline = null
+                }
+
                 // Update WhereTo source field with "Current Location"
                 whereToState = whereToState.copy(
                     sourceText = currentLocLabel,
-                    showCurrentLocation = false
+                    destinationText = "",
+                    showCurrentLocation = false,
+                    scheduleText = ""
                 )
                 binding?.includeHomeInitial?.editTextSearchInitial?.setText(currentLocLabel)
+
+                // Clear destination data
+                Preferences.save(mContext, Preferences.KEY_DESTINATION_LAT, "")
+                Preferences.save(mContext, Preferences.KEY_DESTINATION_LONG, "")
+                Preferences.save(mContext, Preferences.KEY_DESTINATION_NAME, "")
+                destinationLatitude = 0.0
+                destinationLongitude = 0.0
 
                 behaviorInitial!!.setState(BottomSheetBehavior.STATE_COLLAPSED)
             }
@@ -1977,6 +2003,18 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                 )
                 binding?.includeHomeInitial?.llSearchView?.visibility = View.GONE
                 Utils.hideKeyboard(this@HomeActivityNew)
+
+                // Clear schedule if active
+                if (isScheduleON) {
+                    isScheduleON = false
+                    scheduleDateTime = ""
+                    scheduleDateTimeFormate = ""
+                    singleClickScheduleRIde = true
+                    whereToState = whereToState.copy(scheduleText = "")
+                    binding?.includeHomeInitial?.txtNewScheduleView?.visibility = View.VISIBLE
+                    binding?.includeHomeInitial?.txtScheduleTimeView?.visibility = View.GONE
+                }
+
                 binding?.root?.postDelayed({
                     behaviorInitial?.state = BottomSheetBehavior.STATE_COLLAPSED
                 }, 200)
@@ -3618,6 +3656,10 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             userDataHelper.fetchWalletBalance()
         }
 
+    /** Timestamp when placeholder animation started — ensures minimum display time. */
+    private var placeholderStartTime = 0L
+    private val PLACEHOLDER_MIN_DISPLAY_MS = 1500L // minimum 1.5 seconds visible
+
     override fun onMapReady(p0: GoogleMap) {
         Log.d("HomeTime", "⏱ onMapReady called")
         mapHelper.onMapReady(p0)
@@ -3625,37 +3667,52 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         // Wait for map tiles to fully render before fading out placeholder
         p0.setOnMapLoadedCallback {
             Log.d("HomeTime", "⏱ onMapLoaded — tiles rendered")
-            fadeOutMapPlaceholder()
+            fadeOutMapPlaceholderSafe()
         }
 
-        // Safety fallback: if tiles take too long, fade out after 2 seconds
+        // Safety fallback: if tiles take too long, fade out after 4 seconds
         android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
             if (mapPlaceholder?.visibility == android.view.View.VISIBLE) {
                 Log.d("HomeTime", "⏱ fallback fade-out triggered")
                 fadeOutMapPlaceholder()
             }
-        }, 2000)
+        }, 4000)
     }
 
     /**
-     * Starts a single slow zoom-out animation on the map placeholder,
-     * like a real map loading — zoomed in initially and slowly zooming out.
-     * Stays visible until fadeOutMapPlaceholder() is called when map tiles load.
+     * Starts zoom-out animation on the map placeholder.
+     * Records start time so fade-out respects minimum display duration.
      */
     private fun startMapPlaceholderZoomOut() {
         mapPlaceholder?.let { placeholder ->
-            // Start zoomed in
-            placeholder.scaleX = 1.6f
-            placeholder.scaleY = 1.6f
+            placeholderStartTime = System.currentTimeMillis()
+            placeholder.scaleX = 3.0f
+            placeholder.scaleY = 3.0f
             placeholder.alpha = 1f
             placeholder.visibility = android.view.View.VISIBLE
-            // Smooth single zoom-out over 3 seconds
+            // Single fast zoom-out from 3.0x → 1.0x over 3 seconds.
             placeholder.animate()
                 .scaleX(1.0f)
                 .scaleY(1.0f)
                 .setDuration(3000)
-                .setInterpolator(android.view.animation.DecelerateInterpolator())
+                .setInterpolator(android.view.animation.LinearInterpolator())
                 .start()
+        }
+    }
+
+    /**
+     * Ensures placeholder is visible for at least [PLACEHOLDER_MIN_DISPLAY_MS]
+     * before fading out. If map loads too fast (cached), delays the fade.
+     */
+    private fun fadeOutMapPlaceholderSafe() {
+        val elapsed = System.currentTimeMillis() - placeholderStartTime
+        val remaining = PLACEHOLDER_MIN_DISPLAY_MS - elapsed
+        if (remaining > 0) {
+            android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                fadeOutMapPlaceholder()
+            }, remaining)
+        } else {
+            fadeOutMapPlaceholder()
         }
     }
 
@@ -3665,7 +3722,6 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
     private fun fadeOutMapPlaceholder() {
         mapPlaceholder?.let { placeholder ->
             if (placeholder.alpha == 0f) return@let
-            // Cancel any running pulse animation
             placeholder.animate().cancel()
             placeholder.animate()
                 .alpha(0f)

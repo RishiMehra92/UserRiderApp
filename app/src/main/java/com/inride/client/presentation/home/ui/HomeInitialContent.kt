@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
@@ -328,9 +329,9 @@ private fun CollapsedWhereToBar(
             .fillMaxWidth()
             .padding(horizontal = 10.dp)
             .padding(top = 6.dp, bottom = 4.dp)
-            .height(46.dp)
-            .border(1.5.dp, InRideColors.BlueLight, RoundedCornerShape(24.dp))
-            .clip(RoundedCornerShape(24.dp))
+            .height(50.dp)
+            .border(1.5.dp, InRideColors.BlueLight, RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(12.dp))
             .clickable { onWhereToClick() }
             .padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -349,6 +350,7 @@ private fun CollapsedWhereToBar(
             text = stringResource(R.string.text_where_to_go),
             fontWeight = FontWeight.SemiBold,
             color = InRideColors.Black,
+            fontSize = 16.sp,
             modifier = Modifier.weight(1f)
         )
 
@@ -404,9 +406,9 @@ private fun ExpandedSearchPanel(
                 contentAlignment = Alignment.Center
             ) {
                 Image(
-                    painter = painterResource(R.drawable.ic_cross_internal),
+                    painter = painterResource(R.drawable.cross),
                     contentDescription = "Close",
-                    modifier = Modifier.size(28.dp)
+                    modifier = Modifier.size(16.dp)
                 )
             }
 
@@ -416,7 +418,7 @@ private fun ExpandedSearchPanel(
                     stringResource(R.string.assigning_state_edit_text_hint)
                 },
                 fontSize = 18   .sp,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.SemiBold,
                 color = InRideColors.Black,
                 modifier = Modifier
                     .weight(1f)
@@ -536,7 +538,7 @@ private fun SearchInputCard(
             Image(
                 painter = painterResource(R.drawable.switch_address),
                 contentDescription = "Close",
-                modifier = Modifier.size(24.dp)
+                modifier = Modifier.size(28.dp)
             )
 
         }
@@ -683,7 +685,7 @@ private fun SearchInputRow(
                     textStyle = TextStyle(
                         fontFamily = PoppinsFamily,
                         fontSize = 14.sp,
-                        fontWeight = FontWeight.Normal,
+                        fontWeight = FontWeight.Medium,
                         color = InRideColors.Black
                     ),
                     modifier = Modifier
@@ -734,7 +736,7 @@ private fun SearchInputRow(
         // Right-side area: clear button to the left of the swap button
         Box(
             modifier = Modifier
-                .width(72.dp)
+                .width(74.dp)
                 .align(Alignment.CenterVertically),
             contentAlignment = Alignment.CenterStart
         ) {
@@ -756,7 +758,7 @@ private fun SearchInputRow(
                     Image(
                         painter = painterResource(R.drawable.small_cross),
                         contentDescription = "Clear",
-                        modifier = Modifier.size(18.dp)
+                        modifier = Modifier.size(20.dp)
                     )
                 }
             }
@@ -766,6 +768,7 @@ private fun SearchInputRow(
 
 // ─── Search Result Section (inline) ─────────────────────────
 
+@OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
 private fun SearchResultSection(
     searchResults: List<SearchResultItem>,
@@ -778,24 +781,29 @@ private fun SearchResultSection(
     onSearchResultClick: (SearchResultItem) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val nestedScrollInterop = rememberNestedScrollInteropConnection()
     val searchListState = rememberLazyListState()
+    val keyboardCtrl = LocalSoftwareKeyboardController.current
 
     // Reset scroll to top whenever search results change
     LaunchedEffect(searchResults) {
         searchListState.scrollToItem(0)
     }
 
-    val searchForwardConnection = remember(nestedScrollInterop) {
+    // Search mode: NEVER collapse the sheet via scroll.
+    // Swipe-down at list top only hides the keyboard.
+    val searchForwardConnection = remember(keyboardCtrl) {
         object : androidx.compose.ui.input.nestedscroll.NestedScrollConnection {
             override fun onPreScroll(
                 available: androidx.compose.ui.geometry.Offset,
                 source: androidx.compose.ui.input.nestedscroll.NestedScrollSource
             ): androidx.compose.ui.geometry.Offset {
+                // At top + swiping down → hide keyboard, consume gesture (don't collapse sheet)
                 if (available.y > 0 && !searchListState.canScrollBackward) {
-                    return nestedScrollInterop.onPreScroll(available, source)
+                    keyboardCtrl?.hide()
+                    return available
                 }
-                return nestedScrollInterop.onPreScroll(available, source)
+                // Otherwise let the LazyColumn handle the scroll
+                return androidx.compose.ui.geometry.Offset.Zero
             }
 
             override fun onPostScroll(
@@ -803,41 +811,44 @@ private fun SearchResultSection(
                 available: androidx.compose.ui.geometry.Offset,
                 source: androidx.compose.ui.input.nestedscroll.NestedScrollSource
             ): androidx.compose.ui.geometry.Offset {
-                return nestedScrollInterop.onPostScroll(consumed, available, source)
+                return androidx.compose.ui.geometry.Offset.Zero
             }
 
             override suspend fun onPreFling(available: androidx.compose.ui.unit.Velocity): androidx.compose.ui.unit.Velocity {
+                // At top + flinging down → hide keyboard, consume fling
                 if (available.y > 0 && !searchListState.canScrollBackward) {
-                    return nestedScrollInterop.onPreFling(available)
+                    keyboardCtrl?.hide()
+                    return available
                 }
-                return nestedScrollInterop.onPreFling(available)
+                return androidx.compose.ui.unit.Velocity.Zero
             }
 
             override suspend fun onPostFling(
                 consumed: androidx.compose.ui.unit.Velocity,
                 available: androidx.compose.ui.unit.Velocity
             ): androidx.compose.ui.unit.Velocity {
-                return nestedScrollInterop.onPostFling(consumed, available)
+                return androidx.compose.ui.unit.Velocity.Zero
             }
         }
     }
     LazyColumn(
         state = searchListState,
         modifier = modifier
-            .fillMaxWidth()
+            .fillMaxSize()
             .nestedScroll(searchForwardConnection)
+            .imePadding()
     ) {
         // "Search Result" header — centered
         item {
             PoppinsText(
                 text = "Search Result",
-                fontSize = 16.sp,
-                fontWeight = FontWeight.SemiBold,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Medium,
                 color = InRideColors.Black,
                 textAlign = TextAlign.Center,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 10.dp)
+                    .padding(horizontal = 16.dp, vertical = 8.dp)
             )
             Divider(color = Color(0xFFF0F0F0), thickness = 1.dp)
         }
@@ -1146,12 +1157,12 @@ fun HomeTabListContent(
                 available: androidx.compose.ui.geometry.Offset,
                 source: androidx.compose.ui.input.nestedscroll.NestedScrollSource
             ): androidx.compose.ui.geometry.Offset {
-                // Scrolling down (finger moving down = available.y > 0) and list is at top:
-                // forward entirely to parent sheet so it can collapse on the first swipe
+                // At top + scrolling down → forward to parent sheet to collapse
                 if (available.y > 0 && !listState.canScrollBackward) {
                     return nestedScrollInterop.onPreScroll(available, source)
                 }
-                return nestedScrollInterop.onPreScroll(available, source)
+                // Otherwise let the LazyColumn handle the scroll
+                return androidx.compose.ui.geometry.Offset.Zero
             }
 
             override fun onPostScroll(
@@ -1163,11 +1174,11 @@ fun HomeTabListContent(
             }
 
             override suspend fun onPreFling(available: androidx.compose.ui.unit.Velocity): androidx.compose.ui.unit.Velocity {
-                // At the top and flinging down → forward fling to sheet
+                // At top + flinging down → forward to parent sheet
                 if (available.y > 0 && !listState.canScrollBackward) {
                     return nestedScrollInterop.onPreFling(available)
                 }
-                return nestedScrollInterop.onPreFling(available)
+                return androidx.compose.ui.unit.Velocity.Zero
             }
 
             override suspend fun onPostFling(
