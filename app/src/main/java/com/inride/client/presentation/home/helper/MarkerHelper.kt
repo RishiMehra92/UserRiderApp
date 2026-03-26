@@ -29,6 +29,11 @@ import kotlin.jvm.internal.Intrinsics
 
 class MarkerHelper {
 
+    companion object {
+        /** Scale factor for all customer markers (0.7 = 30% smaller) */
+        const val MARKER_SCALE = 0.55f
+    }
+
     fun createStoreMarker(time: String?, layoutInflater: LayoutInflater): Bitmap {
         val markerLayout = layoutInflater.inflate(R.layout.store_marker_layout, null)
         val markerImage = markerLayout.findViewById<View?>(R.id.marker_image) as ImageView
@@ -47,7 +52,10 @@ class MarkerHelper {
         )
         val canvas = Canvas(bitmap)
         markerLayout.draw(canvas)
-        return bitmap
+        // Scale down the marker
+        val scaledWidth = (bitmap.width * MARKER_SCALE).toInt()
+        val scaledHeight = (bitmap.height * MARKER_SCALE).toInt()
+        return Bitmap.createScaledBitmap(bitmap, scaledWidth, scaledHeight, true)
     }
 
     fun addSourceSetOnMapMarker(map: GoogleMap, latLng: LatLng, mContext: Context): Marker? {
@@ -259,6 +267,7 @@ class MarkerHelper {
         destinationLatitude: Double,
         destinationLongitude: Double,
         isScheduleON: Boolean,
+        scheduleDateTime: String = "",
         mMap: GoogleMap?,
         mContext: Context,
         markersCustomers: ArrayList<Marker>,
@@ -333,7 +342,7 @@ class MarkerHelper {
                 MarkerHelper().addCustomerMarker(
                     "5",
                     AddCustomerHelper().addCustomerSchedulePointA(
-                        mMap!!, currentLocationz, "" + timeToReachCustomer,
+                        mMap!!, currentLocationz, scheduleDateTime,
                         layoutInflater = layoutInflater
                     ), markersCustomers
                 )

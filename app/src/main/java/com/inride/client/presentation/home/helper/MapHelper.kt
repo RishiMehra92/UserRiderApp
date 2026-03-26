@@ -277,17 +277,21 @@ class MapHelper(val activity: HomeActivityNew) {
             activity.placePickerState.skipInitialShimmer = false
         }
 
+        activity.selectedLatSetOnMap = currentLocation.latitude
+        activity.selectedLongSetOnMap = currentLocation.longitude
+
         if (isSource) {
             activity.mMap!!.moveCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 17.0f))
         } else {
             activity.mMap!!.moveCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 15.0f))
         }
 
-        // Trigger geocode immediately for map center — no need for camera animation delay.
-        // onCameraIdleListener will handle subsequent drags.
-        activity.selectedLatSetOnMap = currentLocation.latitude
-        activity.selectedLongSetOnMap = currentLocation.longitude
-        activity.filterReverseGeoCodeData(false, true)
+        if (savedName.isEmpty()) {
+            // No saved address — trigger geocode immediately to get address
+            activity.filterReverseGeoCodeData(false, true)
+        }
+        // When savedName is available, the address is already shown instantly above.
+        // onCameraIdleListener will handle geocoding for subsequent map drags.
     }
 
     fun setOnMapSourceClick() {
@@ -437,6 +441,7 @@ class MapHelper(val activity: HomeActivityNew) {
             destinationLatitude = activity.destinationLatitude,
             destinationLongitude = activity.destinationLongitude,
             isScheduleON = activity.isScheduleON,
+            scheduleDateTime = activity.scheduleDateTime,
             mMap = activity.mMap,
             mContext = activity,
             markersCustomers = activity.markersCustomers,
@@ -606,12 +611,15 @@ class MapHelper(val activity: HomeActivityNew) {
 
         // Show Compose place picker overlay with current address pre-populated
         val sourceName = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME) ?: ""
+        activity.placePickerState.isNoRegion = false
         activity.placePickerState.isVisible = true
         activity.placePickerState.isSource = true
         activity.placePickerState.buttonText = activity.getString(R.string.confirm_location)
         activity.placePickerState.isLoading = false
         activity.placePickerState.placeName = if (sourceName.isNotEmpty()) activity.getString(R.string.conf_pickup_loc) else ""
         activity.placePickerState.placeAddress = if (sourceName.isNotEmpty()) activity.getString(R.string.pick_uploc) else ""
+        // Make the ComposeView visible (state alone isn't enough — the View must be VISIBLE)
+        activity.binding!!.composePlacePicker.visibility = View.VISIBLE
 
         activity.mMap!!.cameraPosition.zoom.toInt()
         val currentLocation = LatLng(activity.sourceLatitude, activity.sourceLongitude)
@@ -651,12 +659,15 @@ class MapHelper(val activity: HomeActivityNew) {
 
         // Show Compose place picker overlay with current address pre-populated
         val destName = Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_NAME) ?: ""
+        activity.placePickerState.isNoRegion = false
         activity.placePickerState.isVisible = true
         activity.placePickerState.isSource = false
         activity.placePickerState.buttonText = activity.getString(R.string.confirm_destination)
         activity.placePickerState.isLoading = false
         activity.placePickerState.placeName = if (destName.isNotEmpty()) activity.getString(R.string.cnf_drop) else ""
         activity.placePickerState.placeAddress = if (destName.isNotEmpty()) activity.getString(R.string.destination) else ""
+        // Make the ComposeView visible
+        activity.binding!!.composePlacePicker.visibility = View.VISIBLE
 
         val currentLocation = LatLng(activity.destinationLatitude, activity.destinationLongitude)
         activity.mMap!!.moveCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 12f))
@@ -671,10 +682,17 @@ class MapHelper(val activity: HomeActivityNew) {
     }
 
     fun onMarkerClick(marker: Marker): Boolean {
-        if (activity.markersCustomers != null && activity.markersCustomers.isNotEmpty() && activity.markersCustomers[0] == marker) {
-            openSourcePickerFroFindDriverScreen()
-        } else if (activity.markersCustomers != null && activity.markersCustomers.isNotEmpty() && activity.markersCustomers[1] == marker) {
-            openDestinationPickerFroFindDriverScreen()
+        if (activity.markersCustomers.size >= 2) {
+            when (marker) {
+                activity.markersCustomers[0] -> {
+                    openSourcePickerFroFindDriverScreen()
+                    return true // consume click — prevent default info window & camera move
+                }
+                activity.markersCustomers[1] -> {
+                    openDestinationPickerFroFindDriverScreen()
+                    return true
+                }
+            }
         }
         return false
     }
@@ -834,16 +852,22 @@ class MapHelper(val activity: HomeActivityNew) {
             // Place picker (Compose): trigger reverse geocode on camera idle (debounced)
             if (activity.placePickerState.isVisible) {
                 activity.placePickerState.isShadowVisible = false
-                activity.placePickerState.skipInitialShimmer = false
-                // Cancel any pending geocode call and debounce by 300ms
-                geocodeDebounceRunnable?.let { geocodeDebounceHandler.removeCallbacks(it) }
-                val latLng = activity.mMap!!.cameraPosition.target
-                geocodeDebounceRunnable = Runnable {
-                    if (activity.placePickerState.isVisible) {
-                        callGetCityApiOnSetOnMap(latLng.latitude, latLng.longitude)
+
+                // Skip the first camera idle when address is already shown (e.g., opening
+                // Set on Map with a saved address). Only geocode on subsequent map drags.
+                if (activity.placePickerState.skipInitialShimmer) {
+                    activity.placePickerState.skipInitialShimmer = false
+                } else {
+                    // Cancel any pending geocode call and debounce by 150ms
+                    geocodeDebounceRunnable?.let { geocodeDebounceHandler.removeCallbacks(it) }
+                    val latLng = activity.mMap!!.cameraPosition.target
+                    geocodeDebounceRunnable = Runnable {
+                        if (activity.placePickerState.isVisible) {
+                            callGetCityApiOnSetOnMap(latLng.latitude, latLng.longitude)
+                        }
                     }
+                    geocodeDebounceHandler.postDelayed(geocodeDebounceRunnable!!, 150)
                 }
-                geocodeDebounceHandler.postDelayed(geocodeDebounceRunnable!!, 150)
             }
         }
 

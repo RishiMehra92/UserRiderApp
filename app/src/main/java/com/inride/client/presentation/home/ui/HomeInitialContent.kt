@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -47,9 +48,11 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.rememberNestedScrollInteropConnection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
@@ -728,10 +731,10 @@ private fun SearchInputRow(
             }
         }
 
-        // Right-side area: fixed width for clear button + swap button space
+        // Right-side area: clear button to the left of the swap button
         Box(
             modifier = Modifier
-                .width(52.dp)
+                .width(72.dp)
                 .align(Alignment.CenterVertically),
             contentAlignment = Alignment.CenterStart
         ) {
@@ -741,7 +744,6 @@ private fun SearchInputRow(
                     modifier = Modifier
                         .size(18.dp)
                         .clip(CircleShape)
-                        .padding(end = 20.dp, top = 10.dp)
                         .clickable {
                             textFieldValue = TextFieldValue(text = "", selection = TextRange(0))
                             onTextChanged("")
@@ -776,7 +778,55 @@ private fun SearchResultSection(
     onSearchResultClick: (SearchResultItem) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    LazyColumn(modifier = modifier.fillMaxWidth()) {
+    val nestedScrollInterop = rememberNestedScrollInteropConnection()
+    val searchListState = rememberLazyListState()
+
+    // Reset scroll to top whenever search results change
+    LaunchedEffect(searchResults) {
+        searchListState.scrollToItem(0)
+    }
+
+    val searchForwardConnection = remember(nestedScrollInterop) {
+        object : androidx.compose.ui.input.nestedscroll.NestedScrollConnection {
+            override fun onPreScroll(
+                available: androidx.compose.ui.geometry.Offset,
+                source: androidx.compose.ui.input.nestedscroll.NestedScrollSource
+            ): androidx.compose.ui.geometry.Offset {
+                if (available.y > 0 && !searchListState.canScrollBackward) {
+                    return nestedScrollInterop.onPreScroll(available, source)
+                }
+                return nestedScrollInterop.onPreScroll(available, source)
+            }
+
+            override fun onPostScroll(
+                consumed: androidx.compose.ui.geometry.Offset,
+                available: androidx.compose.ui.geometry.Offset,
+                source: androidx.compose.ui.input.nestedscroll.NestedScrollSource
+            ): androidx.compose.ui.geometry.Offset {
+                return nestedScrollInterop.onPostScroll(consumed, available, source)
+            }
+
+            override suspend fun onPreFling(available: androidx.compose.ui.unit.Velocity): androidx.compose.ui.unit.Velocity {
+                if (available.y > 0 && !searchListState.canScrollBackward) {
+                    return nestedScrollInterop.onPreFling(available)
+                }
+                return nestedScrollInterop.onPreFling(available)
+            }
+
+            override suspend fun onPostFling(
+                consumed: androidx.compose.ui.unit.Velocity,
+                available: androidx.compose.ui.unit.Velocity
+            ): androidx.compose.ui.unit.Velocity {
+                return nestedScrollInterop.onPostFling(consumed, available)
+            }
+        }
+    }
+    LazyColumn(
+        state = searchListState,
+        modifier = modifier
+            .fillMaxWidth()
+            .nestedScroll(searchForwardConnection)
+    ) {
         // "Search Result" header — centered
         item {
             PoppinsText(
@@ -932,7 +982,7 @@ fun HomeTabSection(
     // Coroutine scope for concurrent animations
     val animScope = androidx.compose.runtime.rememberCoroutineScope()
 
-    Column(modifier = modifier.fillMaxWidth()) {
+    Column(modifier = modifier.fillMaxWidth().fillMaxSize()) {
         if (tabs.size > 1) {
             ScrollableTabRow(
                 selectedTabIndex = currentTabIndex.coerceIn(0, tabs.size - 1),
@@ -1030,13 +1080,17 @@ fun HomeTabSection(
         }
 
         // Tab content — key on showCurrentLocation to force recomposition when it toggles
-        if (isLoading) {
-            ShimmerPlaceholder(modifier = Modifier.fillMaxWidth())
-        } else {
-            val safeIndex = currentTabIndex.coerceIn(0, (tabs.size - 1).coerceAtLeast(0))
-            if (tabs.isNotEmpty()) {
-                key(showCurrentLocation) {
-                    tabContent(safeIndex, tabs[safeIndex])
+        // weight(1f) ensures the LazyColumn inside fills remaining space below tabs
+        // and gets proper bounded height for scrolling
+        Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
+            if (isLoading) {
+                ShimmerPlaceholder(modifier = Modifier.fillMaxWidth())
+            } else {
+                val safeIndex = currentTabIndex.coerceIn(0, (tabs.size - 1).coerceAtLeast(0))
+                if (tabs.isNotEmpty()) {
+                    key(showCurrentLocation) {
+                        tabContent(safeIndex, tabs[safeIndex])
+                    }
                 }
             }
         }
@@ -1070,10 +1124,65 @@ fun HomeTabListContent(
         item.addressName != "Current Location"
     }
 
-    // Disable LazyColumn scrolling when bottom sheet is collapsed/half to prevent
-    // scroll gesture conflict with BottomSheetBehavior — fixes single-click not registering
+    // Bridge Compose nested scroll with the parent XML BottomSheetBehavior.
+    // Custom connection that checks canScrollBackward BEFORE letting LazyColumn
+    // consume the gesture — so the very first downward swipe at index 0 collapses
+    // the sheet instead of being eaten by overscroll.
+    val nestedScrollInterop = rememberNestedScrollInteropConnection()
+    val listState = rememberLazyListState()
+
+    // Reset scroll to index 0 whenever the sheet expands —
+    // prevents stale scroll position from a previous expansion.
+    val isExpanded = slideOffset > 0.5f
+    LaunchedEffect(isExpanded) {
+        if (isExpanded) {
+            listState.scrollToItem(0)
+        }
+    }
+
+    val forwardScrollConnection = remember(nestedScrollInterop) {
+        object : androidx.compose.ui.input.nestedscroll.NestedScrollConnection {
+            override fun onPreScroll(
+                available: androidx.compose.ui.geometry.Offset,
+                source: androidx.compose.ui.input.nestedscroll.NestedScrollSource
+            ): androidx.compose.ui.geometry.Offset {
+                // Scrolling down (finger moving down = available.y > 0) and list is at top:
+                // forward entirely to parent sheet so it can collapse on the first swipe
+                if (available.y > 0 && !listState.canScrollBackward) {
+                    return nestedScrollInterop.onPreScroll(available, source)
+                }
+                return nestedScrollInterop.onPreScroll(available, source)
+            }
+
+            override fun onPostScroll(
+                consumed: androidx.compose.ui.geometry.Offset,
+                available: androidx.compose.ui.geometry.Offset,
+                source: androidx.compose.ui.input.nestedscroll.NestedScrollSource
+            ): androidx.compose.ui.geometry.Offset {
+                return nestedScrollInterop.onPostScroll(consumed, available, source)
+            }
+
+            override suspend fun onPreFling(available: androidx.compose.ui.unit.Velocity): androidx.compose.ui.unit.Velocity {
+                // At the top and flinging down → forward fling to sheet
+                if (available.y > 0 && !listState.canScrollBackward) {
+                    return nestedScrollInterop.onPreFling(available)
+                }
+                return nestedScrollInterop.onPreFling(available)
+            }
+
+            override suspend fun onPostFling(
+                consumed: androidx.compose.ui.unit.Velocity,
+                available: androidx.compose.ui.unit.Velocity
+            ): androidx.compose.ui.unit.Velocity {
+                return nestedScrollInterop.onPostFling(consumed, available)
+            }
+        }
+    }
     LazyColumn(
-        modifier = modifier.fillMaxWidth(),
+        state = listState,
+        modifier = modifier
+            .fillMaxWidth()
+            .nestedScroll(forwardScrollConnection),
         userScrollEnabled = slideOffset > 0.5f
     ) {
         // ── Special items ──

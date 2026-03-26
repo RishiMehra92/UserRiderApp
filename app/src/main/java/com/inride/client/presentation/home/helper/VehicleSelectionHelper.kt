@@ -23,8 +23,8 @@ class VehicleSelectionHelper(private val activity: HomeActivityNew) {
             onHourlyIncrement = { index -> handleHourlyIncrement(index, isSecondList) },
             onHourlyDecrement = { index -> handleHourlyDecrement(index, isSecondList) },
             onExpandBottomSheet = {
-                // Go to half-expanded first (shows all vehicles + payment)
-                activity.behaviorConfirm?.state = BottomSheetBehavior.STATE_HALF_EXPANDED
+                // Expand to full vehicle list (75% max height)
+                activity.behaviorConfirm?.state = BottomSheetBehavior.STATE_EXPANDED
             }
         )
     }
@@ -64,6 +64,7 @@ class VehicleSelectionHelper(private val activity: HomeActivityNew) {
                 activity.destinationLatitude,
                 activity.destinationLongitude,
                 activity.isScheduleON,
+                activity.scheduleDateTime,
                 activity.mMap,
                 activity,
                 activity.markersCustomers,

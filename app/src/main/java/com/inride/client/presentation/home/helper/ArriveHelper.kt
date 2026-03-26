@@ -36,7 +36,11 @@ class ArriveHelper {
         )
         val canvas = Canvas(bitmap)
         markerLayout.draw(canvas)
-        return bitmap
+        // Scale down the marker
+        val scale = MarkerHelper.MARKER_SCALE
+        val scaledWidth = (bitmap.width * scale).toInt()
+        val scaledHeight = (bitmap.height * scale).toInt()
+        return Bitmap.createScaledBitmap(bitmap, scaledWidth, scaledHeight, true)
     }
 
     fun getArriveTextBitmap(context: Context, text: String?, fontSize: Int): Bitmap {
@@ -81,7 +85,11 @@ class ArriveHelper {
                 paint
             )
         }
-        return bmpText
+        // Scale down the marker
+        val scale = MarkerHelper.MARKER_SCALE
+        val scaledWidth = (bmpText.width * scale).toInt()
+        val scaledHeight = (bmpText.height * scale).toInt()
+        return Bitmap.createScaledBitmap(bmpText, scaledWidth, scaledHeight, true)
     }
 
     fun getScheduleDateTextBitmapSvg(
@@ -106,7 +114,11 @@ class ArriveHelper {
         )
         val canvas = Canvas(bitmap)
         markerLayout.draw(canvas)
-        return bitmap
+        // Scale down the marker
+        val scale = MarkerHelper.MARKER_SCALE
+        val scaledWidth = (bitmap.width * scale).toInt()
+        val scaledHeight = (bitmap.height * scale).toInt()
+        return Bitmap.createScaledBitmap(bitmap, scaledWidth, scaledHeight, true)
     }
 
     fun bitmapDescriptorFromVector(mContext: Context, vectorResId: Int): BitmapDescriptor {
@@ -124,6 +136,11 @@ class ArriveHelper {
         )
         val canvas = Canvas(bitmap)
         vectorDrawable.draw(canvas)
-        return BitmapDescriptorFactory.fromBitmap(bitmap)
+        // Scale down the marker
+        val scale = MarkerHelper.MARKER_SCALE
+        val scaledWidth = (bitmap.width * scale).toInt()
+        val scaledHeight = (bitmap.height * scale).toInt()
+        val scaledBitmap = Bitmap.createScaledBitmap(bitmap, scaledWidth, scaledHeight, true)
+        return BitmapDescriptorFactory.fromBitmap(scaledBitmap)
     }
 }

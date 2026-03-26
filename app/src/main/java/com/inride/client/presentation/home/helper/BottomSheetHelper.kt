@@ -87,19 +87,14 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
                 // Skip vehicle list visibility changes while region fare API is loading
                 // (shimmer is active — don't let sheet callbacks re-show the old data)
                 if (activity.isRegionFareLoading) {
-                    // Still handle payment bar visibility
                     when (newState) {
                         BottomSheetBehavior.STATE_COLLAPSED -> {
                             activity.behaviorConfirmButton!!.isHideable = false
                             activity.behaviorConfirmButton!!.setState(BottomSheetBehavior.STATE_EXPANDED)
                             activity.binding!!.includeFindDriver.slidingLayoutBottomConfirm.alpha = 1f
                         }
-                        BottomSheetBehavior.STATE_HALF_EXPANDED -> {
-                            activity.behaviorConfirmButton!!.isHideable = false
-                            activity.behaviorConfirmButton!!.setState(BottomSheetBehavior.STATE_EXPANDED)
-                            activity.binding!!.includeFindDriver.slidingLayoutBottomConfirm.alpha = 1f
-                        }
                         BottomSheetBehavior.STATE_EXPANDED -> {
+                            // Expanded at 75% — hide payment bar
                             activity.behaviorConfirmButton!!.isHideable = true
                             activity.behaviorConfirmButton!!.setState(BottomSheetBehavior.STATE_HIDDEN)
                         }
@@ -109,69 +104,44 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
 
                 when (newState) {
                     BottomSheetBehavior.STATE_DRAGGING, BottomSheetBehavior.STATE_SETTLING -> {
-                        // Disable internal list scroll during drag so gestures go to the sheet
                         activity.isVehicleSheetExpanded = false
-                        // During drag/settle, refresh lists so Compose shows latest selection
                         activity.refreshVehicleLists()
-                        // Ensure BOTH lists are visible for crossfade
                         activity.recyclerViewVehicle!!.visibility = View.VISIBLE
                         activity.recyclerViewVehicleSecond!!.visibility = View.VISIBLE
                         return
                     }
                     BottomSheetBehavior.STATE_COLLAPSED -> {
-                        // Collapsed: show collapsed list (3 items) + payment visible
+                        // Collapsed: show collapsed list + payment visible
                         activity.isVehicleSheetExpanded = false
                         activity.behaviorConfirmButton!!.isHideable = false
                         activity.behaviorConfirmButton!!.setState(BottomSheetBehavior.STATE_EXPANDED)
                         activity.binding!!.includeFindDriver.slidingLayoutBottomConfirm.alpha = 1f
                         activity.refreshVehicleLists()
 
-                        // Show collapsed list, hide full list
                         activity.recyclerViewVehicle!!.visibility = View.GONE
                         activity.recyclerViewVehicle!!.alpha = 0f
                         activity.recyclerViewVehicleSecond!!.visibility = View.VISIBLE
                         activity.recyclerViewVehicleSecond!!.alpha = 1f
                         activity.isupDonw = false
 
-                        // Show current location button above collapsed sheet
                         activity.binding!!.includeMapIcon.imgCurrentLocation.visibility = View.VISIBLE
                     }
-                    BottomSheetBehavior.STATE_HALF_EXPANDED -> {
-                        // Half-expanded: show full vehicle list + payment still visible
-                        activity.isVehicleSheetExpanded = false
-                        activity.behaviorConfirmButton!!.isHideable = false
-                        activity.behaviorConfirmButton!!.setState(BottomSheetBehavior.STATE_EXPANDED)
-                        activity.binding!!.includeFindDriver.slidingLayoutBottomConfirm.alpha = 1f
+                    BottomSheetBehavior.STATE_EXPANDED -> {
+                        // Expanded (75% max): full vehicle list, payment hidden
+                        activity.isVehicleSheetExpanded = true
+                        activity.behaviorConfirmButton!!.isHideable = true
+                        activity.behaviorConfirmButton!!.setState(BottomSheetBehavior.STATE_HIDDEN)
                         activity.refreshVehicleLists()
 
-                        // Show full vehicle list, hide collapsed list
                         activity.recyclerViewVehicleSecond!!.visibility = View.GONE
                         activity.recyclerViewVehicleSecond!!.alpha = 0f
                         activity.recyclerViewVehicle!!.visibility = View.VISIBLE
                         activity.recyclerViewVehicle!!.alpha = 1f
                         activity.isupDonw = true
 
-                        // Show current location button above half-expanded sheet
-                        activity.binding!!.includeMapIcon.imgCurrentLocation.visibility = View.VISIBLE
-                    }
-                    BottomSheetBehavior.STATE_EXPANDED -> {
-                        // Fully expanded: all vehicles, list can scroll internally
-                        activity.isVehicleSheetExpanded = true
-                        activity.behaviorConfirmButton!!.isHideable = true
-                        activity.behaviorConfirmButton!!.setState(BottomSheetBehavior.STATE_HIDDEN)
-                        activity.refreshVehicleLists()
-
-                        // Full vehicle list visible
-                        activity.recyclerViewVehicleSecond!!.visibility = View.GONE
-                        activity.recyclerViewVehicleSecond!!.alpha = 0f
-                        activity.recyclerViewVehicle!!.visibility = View.VISIBLE
-                        activity.recyclerViewVehicle!!.alpha = 1f
-
-                        // Hide current location button when sheet is fully expanded
                         activity.binding!!.includeMapIcon.imgCurrentLocation.visibility = View.GONE
                     }
                 }
-                // Promo banner stays visible in all states
                 if (activity.promoBannerState.isVisible) {
                     activity.binding!!.includeFindDriver.composePromoBanner.visibility = View.VISIBLE
                     activity.binding!!.includeFindDriver.composePromoBanner.alpha = 1f
@@ -179,28 +149,20 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
             }
 
             override fun onSlide(bottomSheet: View, slideOffset: Float) {
-                // No grey overlay on map — remove dimmer
-                // activity.binding!!.includeFindDriver.imgDimmer!!.alpha = slideOffset
-
-                // Promo banner stays visible always (sticky at top)
                 if (activity.promoBannerState.isVisible) {
                     activity.binding!!.includeFindDriver.composePromoBanner.alpha = 1f
                 }
 
                 // Crossfade: collapsed list → full list between 0.0 → 0.3
-                // IMPORTANT: Only change alpha during slide — visibility changes trigger relayout
-                // which fights with the BottomSheetBehavior and causes the sheet to get stuck.
-                // Actual visibility toggling is done in onStateChanged.
                 val listSwapProgress = (slideOffset / 0.3f).coerceIn(0f, 1f)
                 activity.recyclerViewVehicleSecond!!.alpha = 1f - listSwapProgress
                 activity.recyclerViewVehicle!!.alpha = listSwapProgress
 
-                // Payment section: fade out approaching expanded (0.7→1.0)
-                // DO NOT call setState here — it fights with 3-state snapping.
-                val paymentAlpha = ((1f - slideOffset) / 0.3f).coerceIn(0f, 1f)
+                // Payment section: fade out as sheet expands (0.5→1.0)
                 try {
+                    val paymentAlpha = ((1f - slideOffset) / 0.5f).coerceIn(0f, 1f)
                     activity.binding!!.includeFindDriver.slidingLayoutBottomConfirm.alpha =
-                        if (slideOffset > 0.7f) paymentAlpha else 1f
+                        if (slideOffset > 0.5f) paymentAlpha else 1f
                 } catch (_: Exception) {}
 
                 // Slide current location button with bottom sheet
@@ -233,9 +195,8 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
 
     fun setupBehaviorInitialCallbacks() {
         HomeActivityNew.behaviorInitial!!.isDraggable = true
-        activity.binding!!.includeHomeInitial.slidingLayoutInital!!.setOnDragListener { view, dragEvent ->
-            Log.e("Aman--", "dragEvent+ " + dragEvent)
-            false
+        activity.binding!!.includeHomeInitial.slidingLayoutInital.setOnDragListener { view, dragEvent ->
+             false
         }
 
         activity.topBehaviour!!.setTopSheetCallback(object : TopSheetCallback() {
@@ -290,6 +251,11 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
                             showCurrentLocation = false,
                             scheduleText = ""
                         )
+                        // Also clear activity-level schedule data so the vehicle
+                        // listing screen won't show stale schedule text
+                        activity.isScheduleON = false
+                        activity.scheduleDateTime = ""
+                        activity.scheduleDateTimeFormate = ""
                     } else {
                         // XML-only path: original behavior
                         activity.binding!!.includeHomeInitial.llWhereTo.alpha = 1f
@@ -318,7 +284,7 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
                     } else {
                         activity.binding!!.includeHomeInitial.textScheduleTimeDate.text = activity.getString(R.string.assigning_state_edit_text_hint)
                     }
-                    activity.binding!!.includeHomeInitial.rrWhereTOBackground!!.background =
+                    activity.binding!!.includeHomeInitial.rrWhereTOBackground.background =
                         activity.getDrawable(R.drawable.rounded_dialog)
                 } else if (newState == BottomSheetBehavior.STATE_EXPANDED) {
                     Log.e("BottomSheetBehavior", "STATE_EXPANDED")
@@ -333,7 +299,7 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
                         activity.binding!!.includeHomeInitial.llWhereSourceForBottoms.visibility = View.GONE
                         activity.binding!!.includeHomeInitial.imgCollepseSheet.visibility = View.GONE
                         activity.binding!!.includeHomeInitial.textScheduleTimeDate.visibility = View.GONE
-                        activity.binding!!.includeHomeInitial.rrWhereTOBackground!!.background =
+                        activity.binding!!.includeHomeInitial.rrWhereTOBackground.background =
                             activity.getDrawable(R.drawable.plan_rounded_dialog)
 
                         // Determine source text: "Current Location" unless user explicitly selected
@@ -753,8 +719,7 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
 
     fun handleDispatchTouchEvent(ev: MotionEvent) {
         val currentState = activity.behaviorConfirm!!.getState()
-        if (currentState == BottomSheetBehavior.STATE_EXPANDED ||
-            currentState == BottomSheetBehavior.STATE_HALF_EXPANDED) {
+        if (currentState == BottomSheetBehavior.STATE_EXPANDED) {
             val outRect = Rect()
             activity.binding!!.includeFindDriver.slidingLayoutConfirm.getGlobalVisibleRect(outRect)
 

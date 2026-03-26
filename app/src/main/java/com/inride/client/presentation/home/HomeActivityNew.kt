@@ -807,28 +807,25 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         } catch (e: Exception) {
             e.printStackTrace()
         }
-        behaviorConfirm!!.maxHeight = screenHeight
-        // Enable 3-state bottom sheet: collapsed → half-expanded → expanded
-        // Calculate peekHeight dynamically based on payment bar + content needed.
-        behaviorConfirm!!.isFitToContents = false
-        
+        // 2-state bottom sheet: collapsed (peek) → expanded (capped at 75% screen).
+        // isFitToContents = true gives only collapsed + expanded (no half-expanded step).
+        // maxHeight caps expansion so the sheet never goes beyond 75%.
+        behaviorConfirm!!.isFitToContents = true
+        behaviorConfirm!!.maxHeight = (screenHeight * 0.75f).toInt()
+
         val dp = resources.displayMetrics.density
         val paymentPeek = behaviorConfirmButton!!.peekHeight // from XML _170sdp
-        // Calculate scalable gaps directly from resources to adapt to different screen sizes properly
-        val sdp5 = (5f * dp).toInt() // Fallback to 5dp roughly equal to _5sdp
-        
+        val sdp5 = (5f * dp).toInt()
+
         // Content above payment bar: containerPad(8) + handle(4) + optionsGap(_5sdp) + rideOptions(~44dp) + listGap(_5sdp) + extraBuffer(2dp)
         val topStaticPx = (58 * dp).toInt() + (2 * sdp5)
-        
+
         // 1 Item height = ~86dp to ensure no clipping bounds
         val singleItemPx = (86 * dp).toInt()
-        
+
         val oneItemPx = topStaticPx + singleItemPx
-        val twoItemPx = topStaticPx + (singleItemPx * 2)
-        
+
         behaviorConfirm!!.peekHeight = paymentPeek + oneItemPx
-        // Increase upper bound for half expanded slightly to allow 2 items to fit on smaller screens smoothly
-        behaviorConfirm!!.halfExpandedRatio = ((paymentPeek + twoItemPx).toFloat() / screenHeight).coerceIn(0.25f, 0.85f)
         behaviorConfirmButton!!.maxHeight = 300 * 3
         // Set initial container style (no promo at startup)
         updateVehicleListContainerStyle(false)
@@ -1539,17 +1536,22 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             if (fromDriver) {
                 openFindADriverScreen("fromDriver")
             } else {
+                // Set current location as source
+                val currentLocLabel = getString(R.string.current_location)
                 Preferences.save(mContext, Preferences.SELECTED_PLACE, "SEARCHING")
-                Preferences.save(
-                    mContext,
-                    Preferences.KEY_SOURCE_LAT,
-                    currentLatitude.toString() + ""
+                Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, currentLatitude.toString())
+                Preferences.save(mContext, Preferences.KEY_SOURCE_LONG, currentLongitude.toString())
+                Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, currentLocLabel)
+                Preferences.save(mContext, Preferences.KEY_SOURCE_IS_CUSTOM, "false")
+                sourceLatitude = currentLatitude
+                sourceLongitude = currentLongitude
+
+                // Update WhereTo source field with "Current Location"
+                whereToState = whereToState.copy(
+                    sourceText = currentLocLabel,
+                    showCurrentLocation = false
                 )
-                Preferences.save(
-                    mContext,
-                    Preferences.KEY_SOURCE_LONG,
-                    currentLongitude.toString() + ""
-                )
+                binding?.includeHomeInitial?.editTextSearchInitial?.setText(currentLocLabel)
 
                 behaviorInitial!!.setState(BottomSheetBehavior.STATE_COLLAPSED)
             }
@@ -2059,8 +2061,11 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             },
             onSourceTextChanged = { text ->
                 Log.d("WhereToCompose", "onSourceTextChanged: '$text' len=${text.length}")
-                // Keep showCurrentLocation = true while source is focused (set by onSourceFocused)
-                whereToState = whereToState.copy(sourceText = text)
+                whereToState = whereToState.copy(
+                    sourceText = text,
+                    isSourceFocused = true,
+                    isDestinationFocused = false
+                )
                 currentEditFocus = false
                 // Skip search if this was a programmatic text change (e.g. from search result click)
                 if (skipNextSearchTrigger) {
@@ -2077,7 +2082,11 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             },
             onDestinationTextChanged = { text ->
                 Log.d("WhereToCompose", "onDestinationTextChanged: '$text' len=${text.length}")
-                whereToState = whereToState.copy(destinationText = text)
+                whereToState = whereToState.copy(
+                    destinationText = text,
+                    isSourceFocused = false,
+                    isDestinationFocused = true
+                )
                 currentEditFocus = true
                 // Skip search if this was a programmatic text change (e.g. from search result click)
                 if (skipNextSearchTrigger) {
@@ -3619,28 +3628,32 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             fadeOutMapPlaceholder()
         }
 
-        // Safety fallback: if tiles take too long, fade out after 4 seconds
+        // Safety fallback: if tiles take too long, fade out after 2 seconds
         android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
             if (mapPlaceholder?.visibility == android.view.View.VISIBLE) {
                 Log.d("HomeTime", "⏱ fallback fade-out triggered")
                 fadeOutMapPlaceholder()
             }
-        }, 4000)
+        }, 2000)
     }
 
     /**
-     * Starts a slow zoom-out on the map placeholder while map loads.
+     * Starts a single slow zoom-out animation on the map placeholder,
+     * like a real map loading — zoomed in initially and slowly zooming out.
+     * Stays visible until fadeOutMapPlaceholder() is called when map tiles load.
      */
     private fun startMapPlaceholderZoomOut() {
         mapPlaceholder?.let { placeholder ->
-            // Start zoomed in (now 1.5x for a smoother feel)
-            placeholder.scaleX = 1.5f
-            placeholder.scaleY = 1.5f
-
+            // Start zoomed in
+            placeholder.scaleX = 1.6f
+            placeholder.scaleY = 1.6f
+            placeholder.alpha = 1f
+            placeholder.visibility = android.view.View.VISIBLE
+            // Smooth single zoom-out over 3 seconds
             placeholder.animate()
                 .scaleX(1.0f)
                 .scaleY(1.0f)
-                .setDuration(300) // Fast 300ms zoom-in
+                .setDuration(3000)
                 .setInterpolator(android.view.animation.DecelerateInterpolator())
                 .start()
         }
@@ -3652,10 +3665,11 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
     private fun fadeOutMapPlaceholder() {
         mapPlaceholder?.let { placeholder ->
             if (placeholder.alpha == 0f) return@let
-            
+            // Cancel any running pulse animation
+            placeholder.animate().cancel()
             placeholder.animate()
                 .alpha(0f)
-                .setDuration(150)
+                .setDuration(200)
                 .withEndAction {
                     placeholder.visibility = android.view.View.GONE
                 }
