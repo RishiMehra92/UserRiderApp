@@ -13,3 +13,7 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# APK and DM files
+*.apk
+*.dm
