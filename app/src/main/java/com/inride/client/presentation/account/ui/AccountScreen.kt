@@ -279,7 +279,8 @@ fun AccountScreen(
                     modifier = Modifier.padding(start = 17.dp, top = 22.dp, end = 15.dp)
                 )
 
-                if (uiState.savedLocations.isEmpty()||uiState.savedLocations.size<=2) {
+                if (uiState.savedLocations.isEmpty()//||uiState.savedLocations.size<=2
+                    ) {
                     // Add favourite location row
                     Row(
                         modifier = Modifier

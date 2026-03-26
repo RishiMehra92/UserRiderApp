@@ -353,6 +353,12 @@ class SplashScreenActivityNew : ComponentActivity() {
                 val cachedUrl = Preferences.get(this, Preferences.REMOTE_BASE_URL)
                 if (!cachedUrl.isNullOrEmpty()) {
                     Constants.BASE_URL = cachedUrl
+                    // Restore cached dynamic URLs
+                    // Polyline URL restoration disabled — using static OPEN_STREET_POLYLINE_URL
+                    // Preferences.get(this, Preferences.REMOTE_POLYLINE_URL).takeIf { it.isNotEmpty() }
+                    //     ?.let { Constants.POLYLINE_URL = it }
+                    Preferences.get(this, Preferences.REMOTE_REVERSE_GEOCODE_URL).takeIf { it.isNotEmpty() }
+                        ?.let { Constants.REVERSE_GEOCODE_URL = it }
                     proceedAfterConfig()
                 } else {
                     tryAgainDialog()
@@ -420,6 +426,22 @@ class SplashScreenActivityNew : ComponentActivity() {
             jsonConfig.optString("payout_url", "").takeIf { it.isNotEmpty() }
                 ?.let { Preferences.save(this, Preferences.PAYOUT_BASE_URL, it) }
 
+            // Dynamic polyline URL from remote config — disabled, using static OPEN_STREET_POLYLINE_URL
+            // jsonConfig.optString("POLYLINE_ULR", "").takeIf { it.isNotEmpty() }
+            //     ?.let {
+            //         Constants.POLYLINE_URL = it
+            //         Preferences.save(this, Preferences.REMOTE_POLYLINE_URL, it)
+            //         Log.d(TAG, "POLYLINE_URL set from remote config: $it")
+            //     }
+
+            // Dynamic reverse geocode URL from remote config
+            jsonConfig.optString("REVERSE_GEOCODE_ULR", "").takeIf { it.isNotEmpty() }
+                ?.let {
+                    Constants.REVERSE_GEOCODE_URL = it
+                    Preferences.save(this, Preferences.REMOTE_REVERSE_GEOCODE_URL, it)
+                    Log.d(TAG, "REVERSE_GEOCODE_URL set from remote config: $it")
+                }
+
             // Connect socket in background — don't block splash navigation
             Thread { MyApplication.REF_SMART_APPLICATION?.getSocketRequestManager()?.connectSocket(this) }.start()
 
@@ -451,6 +473,12 @@ class SplashScreenActivityNew : ComponentActivity() {
             if (!cachedUrl.isNullOrEmpty()) {
                 Log.w(TAG, "applyConfig failed — proceeding with cached URL: $cachedUrl")
                 Constants.BASE_URL = cachedUrl
+                // Restore cached dynamic URLs
+                // Polyline URL restoration disabled — using static OPEN_STREET_POLYLINE_URL
+                // Preferences.get(this, Preferences.REMOTE_POLYLINE_URL).takeIf { it.isNotEmpty() }
+                //     ?.let { Constants.POLYLINE_URL = it }
+                Preferences.get(this, Preferences.REMOTE_REVERSE_GEOCODE_URL).takeIf { it.isNotEmpty() }
+                    ?.let { Constants.REVERSE_GEOCODE_URL = it }
                 proceedAfterConfig()
             } else if (letsAttemptAgain == 0) {
                 letsAttemptAgain = 1

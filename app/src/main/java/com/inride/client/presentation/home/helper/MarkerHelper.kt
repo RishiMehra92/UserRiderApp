@@ -40,8 +40,12 @@ class MarkerHelper {
         val markerLayout = layoutInflater.inflate(R.layout.store_marker_layout, null)
         val markerImage = markerLayout.findViewById<View?>(R.id.marker_image) as ImageView
         val markerRating = markerLayout.findViewById<View?>(R.id.marker_text) as TextView
+        val markerMin = markerLayout.findViewById<TextView>(R.id.timemin)
         markerImage.setImageResource(R.drawable.marker_newpink)
         markerRating.text = time
+        // Increase text sizes for better readability after MARKER_SCALE is applied
+        markerRating.textSize = 24f  // was 15dp in XML
+        markerMin.textSize = 16f     // was 10dp in XML
         markerLayout.measure(
             View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
             View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)

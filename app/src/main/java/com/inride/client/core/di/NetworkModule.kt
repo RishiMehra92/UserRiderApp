@@ -221,7 +221,7 @@ object NetworkModule {
     @PolylineRetrofit
     fun providePolylineRetrofit(): Retrofit {
         return Retrofit.Builder()
-            .baseUrl("https://routing.openstreetmap.de/")
+            .baseUrl(Constants.OPEN_STREET_POLYLINE_URL)
             .addConverterFactory(GsonConverterFactory.create())
             .client(buildLightClient())
             .build()

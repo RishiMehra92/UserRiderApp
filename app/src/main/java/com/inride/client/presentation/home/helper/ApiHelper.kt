@@ -490,7 +490,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
                 val longt = Preferences.get(activity, Preferences.KEY_LONGITUDE)
                 val local = LocaleHelper.getLanguage(MyApplication.getInstance())
                 val apiInterface = ApiClient.client.create<ApiInterface>(ApiInterface::class.java)
-                val urlForSelf = "http://157.175.112.169/nominatim/reverse.php?lat=" + lat +
+                val urlForSelf = "${Constants.REVERSE_GEOCODE_URL}?lat=" + lat +
                         "&lon=" + longt + "&zoom=18&format=jsonv2&accept-language=" + local
                 val resultCall = apiInterface.getGoogleDirection(urlForSelf)
                 resultCall.enqueue(object : Callback<JsonObject?> {

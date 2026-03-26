@@ -38,7 +38,7 @@ class AddSavedPlaceViewModel @Inject constructor(
 
     /**
      * Debounced search — cancels previous search if user is still typing.
-     * Only triggers when query length > 3 and length is even (matches old behavior).
+     * Triggers when query length >= 2 with 300ms debounce.
      */
     fun onSearchQueryChanged(
         query: String,

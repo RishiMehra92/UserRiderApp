@@ -13,6 +13,7 @@ import com.inride.client.core.common.Preferences
 import com.inride.client.presentation.home.HomeActivityNew
 import com.inride.client.core.network.retrofit.ApiClient
 import com.inride.client.core.network.retrofit.ApiInterface
+import com.inride.client.core.network.retrofit.Constants
 import org.json.JSONObject
 import retrofit2.Call
 import retrofit2.Callback
@@ -449,7 +450,7 @@ class OpenStreetGeoCodeHelper(private val activity: HomeActivityNew) {
                     ApiClient.openStreetClient.create<ApiInterface>(ApiInterface::class.java)
 
                 val urlForSelf =
-                    "http://157.175.112.169/nominatim/reverse.php?lat=" + lat + "&lon=" + longt + "&zoom=18&format=jsonv2&accept-language=" + local
+                    "${Constants.REVERSE_GEOCODE_URL}?lat=" + lat + "&lon=" + longt + "&zoom=18&format=jsonv2&accept-language=" + local
                 val resultCall = apiInterface.getGoogleDirection(urlForSelf)
                 resultCall.enqueue(object : Callback<JsonObject?> {
                     override fun onResponse(

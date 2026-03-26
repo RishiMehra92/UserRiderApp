@@ -20,6 +20,14 @@ object Constants {
     const val DEVSMP_URL: String = "https://devsmp.bee-ride.com/"
     const val OPEN_STREET_URL: String = "https://nominatim.openstreetmap.org/"
     const val OPEN_STREET_POLYLINE_URL: String = "https://routing.openstreetmap.de/"
+
+    /** Dynamic reverse-geocode URL from remote config (e.g. "http://157.175.112.169/nominatim/reverse.php") */
+    @JvmField
+    var REVERSE_GEOCODE_URL: String = "http://157.175.112.169/nominatim/reverse.php"
+
+    /** Dynamic polyline/routing URL from remote config (e.g. "https://routing.openstreetmap.de/") */
+    @JvmField
+    var POLYLINE_URL: String = OPEN_STREET_POLYLINE_URL
     const val GOOGLE_MAP_URL: String = "https://maps.googleapis.com/"
     const val LIVE_BASE_URL: String = "https://rides.bee-ride.com/"
     const val GENERAL_NOTIFICATION_ID: String = "general"

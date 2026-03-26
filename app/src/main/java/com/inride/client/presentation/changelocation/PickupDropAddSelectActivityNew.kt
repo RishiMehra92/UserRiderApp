@@ -38,6 +38,7 @@ import com.inride.client.core.common.TouchableMapFragment
 import com.inride.client.databinding.LayoutPlacePickerSecondBinding
 import com.inride.client.core.network.retrofit.ApiClient
 import com.inride.client.core.network.retrofit.ApiInterface
+import com.inride.client.core.network.retrofit.Constants
 import com.inride.client.core.util.Utils
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
@@ -536,7 +537,7 @@ import kotlin.math.absoluteValue
             val apiInterface = ApiClient.openStreetClient.create(ApiInterface::class.java)
 
             val urlForSelf =
-                "http://157.175.112.169/nominatim/reverse.php?lat=$lat&lon=$longt&zoom=18&format=jsonv2&accept-language=$local"
+                "${Constants.REVERSE_GEOCODE_URL}?lat=$lat&lon=$longt&zoom=18&format=jsonv2&accept-language=$local"
             val resultCall = apiInterface.getGoogleDirection(urlForSelf)
 
             resultCall.enqueue(object : Callback<JsonObject> {

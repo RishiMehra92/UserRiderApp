@@ -32,7 +32,6 @@ import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsButton
 import com.inride.client.presentation.theme.PoppinsText
 
-private val LightBlue = Color(0xFF6F71C3)
 
 @Composable
 fun LocationPermissionScreen(

@@ -96,8 +96,12 @@ class SavedPlaceSearchRepository @Inject constructor(
     }
 
     private suspend fun searchOpenPremises(url: String): List<SearchResult> {
+        Log.d(TAG, "searchOpenPremises: url=$url")
         val response = apiServiceNew.searchAutoCompleteOpenPremises(url)
-        if (!response.isSuccessful || response.body() == null) return emptyList()
+        if (!response.isSuccessful || response.body() == null) {
+            Log.e(TAG, "searchOpenPremises failed: code=${response.code()}")
+            return emptyList()
+        }
 
         val jsonArray = JSONArray(response.body().toString())
         val results = mutableListOf<SearchResult>()
@@ -120,9 +124,13 @@ class SavedPlaceSearchRepository @Inject constructor(
      * Returns Pair(lat, lng) or null on failure.
      */
     suspend fun resolveGooglePlaceDetails(placeId: String, googleMapKey: String): Pair<Double, Double>? {
+        Log.d(TAG, "resolveGooglePlaceDetails: placeId=$placeId")
         return try {
             val response = googleMapsApiService.getGooglePlaceApi(placeId, googleMapKey)
-            if (!response.isSuccessful || response.body() == null) return null
+            if (!response.isSuccessful || response.body() == null) {
+                Log.e(TAG, "resolveGooglePlaceDetails failed: code=${response.code()}")
+                return null
+            }
 
             val json = JSONObject(response.body().toString())
             val result = json.optJSONObject("result") ?: return null
@@ -138,21 +146,31 @@ class SavedPlaceSearchRepository @Inject constructor(
     }
 
     private suspend fun searchGoogle(url: String): List<SearchResult> {
+        Log.d(TAG, "searchGoogle: url=$url")
         val response = apiServiceNew.searchAutoComplete(url)
-        if (!response.isSuccessful || response.body() == null) return emptyList()
+        if (!response.isSuccessful || response.body() == null) {
+            Log.e(TAG, "searchGoogle failed: code=${response.code()}")
+            return emptyList()
+        }
 
         val mObj = JSONObject(response.body().toString())
         val placesResponse = GsonBuilder().create()
             .fromJson(mObj.toString(), PlacesAutocompleteResponse::class.java)
 
-        return placesResponse.predictions?.map { prediction ->
+        val results = placesResponse.predictions?.map { prediction ->
             SearchResult.GoogleResult(prediction)
         } ?: emptyList()
+        Log.d(TAG, "searchGoogle: found ${results.size} results")
+        return results
     }
 
     private suspend fun searchSelfServer(url: String): List<SearchResult> {
+        Log.d(TAG, "searchSelfServer: url=$url")
         val response = apiServiceNew.searchAutoComplete(url)
-        if (!response.isSuccessful || response.body() == null) return emptyList()
+        if (!response.isSuccessful || response.body() == null) {
+            Log.e(TAG, "searchSelfServer failed: code=${response.code()}")
+            return emptyList()
+        }
 
         val mObj = JSONObject(response.body().toString())
         val jsonArray = mObj.optJSONArray("data") ?: return emptyList()

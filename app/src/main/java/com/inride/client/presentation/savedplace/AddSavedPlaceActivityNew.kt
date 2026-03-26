@@ -213,6 +213,7 @@ class AddSavedPlaceActivityNew : ComponentActivity() {
     }
 
     private fun navigateToAddPlace(latitude: Double, longitude: Double, fullAddress: String) {
+        Log.d(TAG, "navigateToAddPlace: lat=$latitude, lng=$longitude, address=$fullAddress, addressId=$addressId, addressType=$addressType")
         val intent = Intent(this, AddPlaceActivityNew::class.java).apply {
             putExtra("isSavedLocation", true)
             putExtra("latitude", latitude)

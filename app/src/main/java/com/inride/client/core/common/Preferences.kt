@@ -112,6 +112,8 @@ object Preferences {
     @JvmField var LAST_MESSAGE = "LAST_MESSAGE"
     @JvmField var IS_NEW_PROMO = "IS_NEW_PROMO"
     @JvmField var BASE_URL_LIST = "BASE_URL_LIST"
+    @JvmField var REMOTE_POLYLINE_URL = "REMOTE_POLYLINE_URL"
+    @JvmField var REMOTE_REVERSE_GEOCODE_URL = "REMOTE_REVERSE_GEOCODE_URL"
     @JvmField var KEY_CURRENT_STATE = "KEY_CURRENT_STATE"
     @JvmField var SP_LAST_PUSH_RECEIVED_TIME = "last_push_received_time"
 
