@@ -69,8 +69,8 @@ fun VehicleRegionList(
             }
         }
     } else {
-        // Plain Column for the abbreviated second list: NO scroll handling, 
-        // NO nested scroll interop. All touch/drag gestures pass through 
+        // Plain Column for the abbreviated second list: NO scroll handling,
+        // NO nested scroll interop. All touch/drag gestures pass through
         // to the parent View system.
         Column(
             modifier = modifier.fillMaxWidth()

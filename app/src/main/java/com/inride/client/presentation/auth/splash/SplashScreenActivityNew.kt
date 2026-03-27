@@ -438,7 +438,7 @@ class SplashScreenActivityNew : ComponentActivity() {
                 ?.let {
                     Constants.REVERSE_GEOCODE_URL = it
                     Preferences.save(this, Preferences.REMOTE_REVERSE_GEOCODE_URL, it)
-                    Log.d(TAG, "REVERSE_GEOCODE_URL set from remote config: $it")
+                        Log.d(TAG, "REVERSE_GEOCODE_URL set from remote config: $it")
                 }
 
             // Connect socket in background — don't block splash navigation

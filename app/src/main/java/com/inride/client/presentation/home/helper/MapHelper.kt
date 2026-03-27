@@ -310,6 +310,8 @@ class MapHelper(val activity: HomeActivityNew) {
         activity.placePickerState.isLoading = savedName.isEmpty()
         activity.placePickerState.skipInitialShimmer = savedName.isNotEmpty()
 
+        // Reset stale name so confirm won't send the previous session's address
+        activity.selectedPlaceSetOnMap = ""
         activity.selectedLatSetOnMap = currentLocation.latitude
         activity.selectedLongSetOnMap = currentLocation.longitude
 
@@ -658,6 +660,8 @@ class MapHelper(val activity: HomeActivityNew) {
         activity.placePickerState.isLoading = false
         activity.placePickerState.placeName = if (sourceName.isNotEmpty()) activity.getString(R.string.conf_pickup_loc) else ""
         activity.placePickerState.placeAddress = if (sourceName.isNotEmpty()) activity.getString(R.string.pick_uploc) else ""
+        // Reset stale name so confirm won't send the previous session's address
+        activity.selectedPlaceSetOnMap = ""
         // Make the ComposeView visible (state alone isn't enough — the View must be VISIBLE)
         activity.binding!!.composePlacePicker.visibility = View.VISIBLE
 
@@ -706,6 +710,8 @@ class MapHelper(val activity: HomeActivityNew) {
         activity.placePickerState.isLoading = false
         activity.placePickerState.placeName = if (destName.isNotEmpty()) activity.getString(R.string.cnf_drop) else ""
         activity.placePickerState.placeAddress = if (destName.isNotEmpty()) activity.getString(R.string.destination) else ""
+        // Reset stale name so confirm won't send the previous session's address
+        activity.selectedPlaceSetOnMap = ""
         // Make the ComposeView visible
         activity.binding!!.composePlacePicker.visibility = View.VISIBLE
 

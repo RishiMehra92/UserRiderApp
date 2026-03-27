@@ -205,6 +205,10 @@ fun WhereToCard(
     Box(
         modifier = modifier
             .fillMaxSize()
+            .shadow(
+                elevation = 8.dp,
+                shape = RoundedCornerShape(topStart = cornerRadius.dp, topEnd = cornerRadius.dp)
+            )
             .background(
                 Color.White,
                 RoundedCornerShape(topStart = cornerRadius.dp, topEnd = cornerRadius.dp)

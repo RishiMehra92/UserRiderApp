@@ -482,7 +482,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_below="@+id/composePromoBanner"
-                        android:background="@drawable/background_blue_promo"
+                        android:background="@android:color/transparent"
                         android:tag="@string/dont_touch_me"
                         android:paddingTop="@dimen/_3sdp"
                         android:paddingBottom="@dimen/_3sdp"
@@ -603,8 +603,8 @@
                         android:id="@+id/rlVehicleListContainer"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
-                        android:background="@drawable/bg_bottom_sheet_rounded"
                         android:elevation="50dp"
+                        android:background="@color/white"
                         android:paddingTop="8dp">
 
 
@@ -807,7 +807,6 @@
                             android:layout_height="wrap_content"
                             android:layout_below="@+id/composeRideOptions"
                             android:layout_marginTop="@dimen/_5sdp"
-                            android:background="@drawable/rounded_dialog_for_confirm_request"
                             android:visibility="gone" />
                         <androidx.compose.ui.platform.ComposeView
                             android:id="@+id/composeVehicleListSecond"
@@ -815,7 +814,6 @@
                             android:layout_height="wrap_content"
                             android:layout_below="@+id/composeRideOptions"
                             android:layout_marginTop="@dimen/_5sdp"
-                            android:background="@drawable/rounded_dialog_for_confirm_request"
                             android:visibility="gone" />
 
                         <com.facebook.shimmer.ShimmerFrameLayout
@@ -1060,7 +1058,6 @@
                     android:id="@+id/composePaymentSection"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:background="@android:color/transparent"
                     android:visibility="visible" />
 
                 <RelativeLayout

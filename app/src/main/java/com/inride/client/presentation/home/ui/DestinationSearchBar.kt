@@ -24,7 +24,7 @@ import com.inride.client.presentation.theme.noRippleClickable
 
 
 @Composable
-    fun DestinationSearchBar(
+        fun DestinationSearchBar(
     destinationText: String,
     onBackClick: () -> Unit,
     onEditClick: () -> Unit,

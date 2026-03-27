@@ -3,11 +3,12 @@
     <!-- Shadow layer at top -->
     <item>
         <shape android:shape="rectangle">
-            <padding android:top="@dimen/_4sdp" />
+            <padding android:top="@dimen/_3sdp" />
             <gradient
                 android:angle="90"
                 android:endColor="@color/transparent"
-                android:startColor="#33000000" />
+                android:gradientRadius="@dimen/_100sdp"
+                android:startColor="@color/black" />
             <corners
                 android:topLeftRadius="16dp"
                 android:topRightRadius="16dp" />
@@ -16,7 +17,6 @@
     <!-- White background -->
     <item>
         <shape android:shape="rectangle">
-            <padding android:top="@dimen/_5sdp" />
             <solid android:color="@android:color/white" />
             <corners
                 android:topLeftRadius="16dp"

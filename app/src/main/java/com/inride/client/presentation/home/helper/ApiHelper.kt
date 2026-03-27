@@ -448,75 +448,114 @@ class ApiHelper(private val activity: HomeActivityNew) {
     }
 
     fun callCurrentLocation() {
-        if (MyApplication.getInstance().isOnline()) {
-            try {
-                val lat = Preferences.get(activity, Preferences.KEY_LATITUDE)
-                val longt = Preferences.get(activity, Preferences.KEY_LONGITUDE)
-                val apiInterface =
-                    ApiClient.openStreetClient.create<ApiInterface>(ApiInterface::class.java)
-                val local = LocaleHelper.getLanguage(MyApplication.getInstance())
+        if (!MyApplication.getInstance().isOnline()) return
 
-                val resultCall = apiInterface.geoCodeNew("json", lat, longt, local)
-                resultCall.enqueue(object : Callback<JsonObject?> {
-                    override fun onResponse(
-                        call: Call<JsonObject?>,
-                        response: Response<JsonObject?>
-                    ) {
-                        try {
-                            val mObj = JSONObject(response.body().toString())
-                            val splitName: Array<String?> = mObj.getString("display_name").split(",".toRegex())
-                                .dropLastWhile { it.isEmpty() }.toTypedArray()
-                            Preferences.save(activity.mContext, Preferences.KEY_CURRENT_LOCATION, splitName[0] ?: "")
-                            activity.binding!!.includeHomeInitial.editTextSearchInitial.setText(activity.getString(R.string.current_location))
-                            activity.binding!!.includeHomeInitial.editTextSearchDestInitial.requestFocus()
-                        } catch (e: Exception) {
-                            e.printStackTrace()
-                        }
-                    }
+        val lat = Preferences.get(activity, Preferences.KEY_LATITUDE) ?: ""
+        val longt = Preferences.get(activity, Preferences.KEY_LONGITUDE) ?: ""
+        val local = LocaleHelper.getLanguage(MyApplication.getInstance()) ?: "en"
 
-                    override fun onFailure(call: Call<JsonObject?>, t: Throwable) {
-                    }
-                })
-            } catch (e: Exception) {
-                e.printStackTrace()
+        // Use the standardized fallback mechanism
+        performStandardReverseGeocode(
+            lat = lat,
+            longt = longt,
+            local = local,
+            onSuccess = { splitName ->
+                Preferences.save(activity.mContext, Preferences.KEY_CURRENT_LOCATION, splitName)
+                activity.binding!!.includeHomeInitial.editTextSearchInitial.setText(activity.getString(R.string.current_location))
+                activity.whereToState = activity.whereToState.copy(sourceText = activity.getString(R.string.current_location))
+                activity.binding!!.includeHomeInitial.editTextSearchDestInitial.requestFocus()
+            },
+            onFailure = {
+                Log.e("ApiHelper", "All geocode attempts failed for callCurrentLocation")
             }
+        )
+    }
+
+    private fun performStandardReverseGeocode(
+        lat: String,
+        longt: String,
+        local: String,
+        onSuccess: (String) -> Unit,
+        onFailure: () -> Unit
+    ) {
+        // 1. Try primary REVERSE_GEOCODE_URL
+        performGeocodeRequest(
+            baseUrl = Constants.REVERSE_GEOCODE_URL,
+            lat = lat,
+            longt = longt,
+            local = local,
+            onSuccess = onSuccess,
+            onFailure = {
+                // 2. Fallback to public Nominatim
+                Log.w("ApiHelper", "Primary geocode failed, attempting fallback to public Nominatim")
+                performGeocodeRequest(
+                    baseUrl = "https://nominatim.openstreetmap.org/reverse",
+                    lat = lat ?: "",
+                    longt = longt ?: "",
+                    local = local ?: "en",
+                    onSuccess = onSuccess,
+                    onFailure = onFailure
+                )
+            }
+        )
+    }
+
+    private fun performGeocodeRequest(
+        baseUrl: String,
+        lat: String,
+        longt: String,
+        local: String,
+        onSuccess: (String) -> Unit,
+        onFailure: () -> Unit
+    ) {
+        try {
+            val apiInterface = ApiClient.openStreetClient.create(ApiInterface::class.java)
+            val separator = if (baseUrl.contains("?")) "&" else "?"
+            val finalUrl = "${baseUrl}${separator}lat=$lat&lon=$longt&zoom=18&format=jsonv2&accept-language=$local"
+
+            Log.d("GeoCodeAPI", "Requesting URL: $finalUrl")
+
+            val resultCall = apiInterface.getGoogleDirection(finalUrl)
+            resultCall.enqueue(object : Callback<JsonObject?> {
+                override fun onResponse(call: Call<JsonObject?>, response: Response<JsonObject?>) {
+                    try {
+                        val body = response.body()
+                        if (!response.isSuccessful || body == null) {
+                            onFailure()
+                            return
+                        }
+
+                        val mObj = JSONObject(body.toString())
+                        if (mObj.has("error")) {
+                            onFailure()
+                            return
+                        }
+
+                        val splitName = mObj.optString("display_name", "")
+                        if (splitName.isNotEmpty()) {
+                            onSuccess(splitName)
+                        } else {
+                            onFailure()
+                        }
+                    } catch (e: Exception) {
+                        Log.e("GeoCodeAPI", "Parse error", e)
+                        onFailure()
+                    }
+                }
+
+                override fun onFailure(call: Call<JsonObject?>, t: Throwable) {
+                    Log.e("GeoCodeAPI", "Network failure", t)
+                    onFailure()
+                }
+            })
+        } catch (e: Exception) {
+            Log.e("GeoCodeAPI", "Exception in performGeocodeRequest", e)
+            onFailure()
         }
     }
 
     fun callCurrentLocationFromSelfServer() {
-        if (MyApplication.getInstance().isOnline()) {
-            try {
-                val lat = Preferences.get(activity, Preferences.KEY_LATITUDE)
-                val longt = Preferences.get(activity, Preferences.KEY_LONGITUDE)
-                val local = LocaleHelper.getLanguage(MyApplication.getInstance())
-                val apiInterface = ApiClient.client.create<ApiInterface>(ApiInterface::class.java)
-                val urlForSelf = "${Constants.REVERSE_GEOCODE_URL}?lat=" + lat +
-                        "&lon=" + longt + "&zoom=18&format=jsonv2&accept-language=" + local
-                val resultCall = apiInterface.getGoogleDirection(urlForSelf)
-                resultCall.enqueue(object : Callback<JsonObject?> {
-                    override fun onResponse(
-                        call: Call<JsonObject?>,
-                        response: Response<JsonObject?>
-                    ) {
-                        try {
-                            val mObj = JSONObject(response.body().toString())
-                            val splitName: Array<String?> = mObj.getString("display_name").split(",".toRegex())
-                                .dropLastWhile { it.isEmpty() }.toTypedArray()
-                            Preferences.save(activity.mContext, Preferences.KEY_CURRENT_LOCATION, splitName[0] ?: "")
-                            activity.binding!!.includeHomeInitial.editTextSearchInitial.setText(activity.getString(R.string.current_location))
-                            activity.binding!!.includeHomeInitial.editTextSearchDestInitial.requestFocus()
-                        } catch (e: Exception) {
-                            e.printStackTrace()
-                        }
-                    }
-
-                    override fun onFailure(call: Call<JsonObject?>, t: Throwable) {
-                    }
-                })
-            } catch (e: Exception) {
-                e.printStackTrace()
-            }
-        }
+        callCurrentLocation() // Now uses the same standardized fallback mechanism
     }
 
     fun callApiOpenStreetPolyline(linePosition: Int, modify: ArrayList<MapPriority?>) {

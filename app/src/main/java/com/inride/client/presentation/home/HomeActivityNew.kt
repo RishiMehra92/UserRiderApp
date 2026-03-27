@@ -4117,13 +4117,33 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             selectedLongSetOnMap = cameraTarget.longitude
             Log.d("SetOnMap", "Confirm: using camera lat=${cameraTarget.latitude}, lng=${cameraTarget.longitude}")
         }
-        // Fallback: if geocode hasn't set selectedPlaceSetOnMap, read from saved preferences
+        // Fallback 1: if geocode hasn't set selectedPlaceSetOnMap, read from saved preferences
+        // Convention: currentEditFocus=true → SOURCE, currentEditFocus=false → DESTINATION
         if (selectedPlaceSetOnMap.isEmpty()) {
             val savedName = if (currentEditFocus)
                 Preferences.get(mContext, Preferences.KEY_SOURCE_NAME)
             else Preferences.get(mContext, Preferences.KEY_DESTINATION_NAME)
+            Log.d("SetOnMap", "Confirm: selectedPlaceSetOnMap was empty, pulled fallback from Preferences: '$savedName' (currentEditFocus=$currentEditFocus)")
             if (!savedName.isNullOrEmpty()) {
                 selectedPlaceSetOnMap = savedName
+            }
+        }
+
+        // Fallback 2: if still empty, use Android's built-in Geocoder as last resort
+        if (selectedPlaceSetOnMap.isEmpty() && selectedLatSetOnMap != 0.0 && selectedLongSetOnMap != 0.0) {
+            try {
+                val geocoder = android.location.Geocoder(mContext, java.util.Locale.getDefault())
+                @Suppress("DEPRECATION")
+                val addresses = geocoder.getFromLocation(selectedLatSetOnMap, selectedLongSetOnMap, 1)
+                if (!addresses.isNullOrEmpty()) {
+                    val addressLine = addresses[0].getAddressLine(0) ?: ""
+                    if (addressLine.isNotEmpty()) {
+                        selectedPlaceSetOnMap = addressLine
+                        Log.d("SetOnMap", "Confirm: got address from Android Geocoder: '$addressLine'")
+                    }
+                }
+            } catch (e: Exception) {
+                Log.e("SetOnMap", "Android Geocoder fallback failed", e)
             }
         }
 
@@ -4137,7 +4157,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         showComposeWhereToSheet(true)
         forceComposeReLayout()
 
-        Log.d("SetOnMap", "Confirm: manageState=$manageState, lat=$selectedLatSetOnMap, lng=$selectedLongSetOnMap, place='$selectedPlaceSetOnMap'")
+            Log.d("SetOnMap", "Confirm: manageState=$manageState, lat=$selectedLatSetOnMap, lng=$selectedLongSetOnMap, place='$selectedPlaceSetOnMap'")
 
         if (manageState == ApiResponseFlags.OPEN_PLACE_SOURCE) {
             binding!!.includeHomeInitial.whereToLayout.setVisibility(View.VISIBLE)
@@ -4150,18 +4170,16 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             sourceLongitude = selectedLongSetOnMap
             Log.d("SetOnMap", "OPEN_PLACE_SOURCE: srcLat=$sourceLatitude, srcLng=$sourceLongitude, name='$selectedPlaceSetOnMap'")
 
-            if (!isFromMarkerClick) {
-                Preferences.save(mContext, Preferences.SELECTED_PLACE, "PLACE_CLICK")
-                Preferences.saveInt(mContext, Preferences.SELECTED_PLACE_LENGTH, selectedPlaceSetOnMap.length)
-                binding!!.includeHomeInitial.editTextSearchInitial.setText(selectedPlaceSetOnMap)
-                whereToState = whereToState.copy(
-                    sourceText = selectedPlaceSetOnMap,
-                    showCurrentLocation = false,
-                    isSearching = false,
-                    searchResults = emptyList(),
-                    requestDestinationFocus = true
-                )
-            }
+            Preferences.save(mContext, Preferences.SELECTED_PLACE, "PLACE_CLICK")
+            Preferences.saveInt(mContext, Preferences.SELECTED_PLACE_LENGTH, selectedPlaceSetOnMap.length)
+            binding!!.includeHomeInitial.editTextSearchInitial.setText(selectedPlaceSetOnMap)
+            whereToState = whereToState.copy(
+                sourceText = selectedPlaceSetOnMap,
+                showCurrentLocation = false,
+                isSearching = false,
+                searchResults = emptyList(),
+                requestDestinationFocus = true
+            )
         } else if (manageState == ApiResponseFlags.OPEN_PLACE_DEST) {
             binding!!.includeHomeInitial.whereToLayout.setVisibility(View.VISIBLE)
             Preferences.save(mContext, Preferences.KEY_DESTINATION_LAT, selectedLatSetOnMap.toString())
@@ -4215,11 +4233,9 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, selectedPlaceSetOnMap)
             Preferences.save(mContext, Preferences.KEY_SOURCE_IS_CUSTOM, "true")
 
-            if (!isFromMarkerClick) {
-                Preferences.save(mContext, Preferences.SELECTED_PLACE, "PLACE_CLICK")
-                Preferences.saveInt(mContext, Preferences.SELECTED_PLACE_LENGTH, selectedPlaceSetOnMap.length)
-                binding!!.includeHomeInitial.editTextSearchInitial.setText(selectedPlaceSetOnMap)
-            }
+            Preferences.save(mContext, Preferences.SELECTED_PLACE, "PLACE_CLICK")
+            Preferences.saveInt(mContext, Preferences.SELECTED_PLACE_LENGTH, selectedPlaceSetOnMap.length)
+            binding!!.includeHomeInitial.editTextSearchInitial.setText(selectedPlaceSetOnMap)
             whereToState = whereToState.copy(sourceText = selectedPlaceSetOnMap)
             sourceLatitude = selectedLatSetOnMap
             sourceLongitude = selectedLongSetOnMap
@@ -4383,14 +4399,14 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
     fun isComposePlacePickerVisible(): Boolean = placePickerState.isVisible
 
     /** Update Compose place picker with geocode data (called from OpenStreetGeoCodeHelper).
-     *  Always shows "Confirm Pickup/Drop Location" label — not the geocoded address. */
+     *  Always shows "Confirm Pickup/Drop Location" label as per user request. */
     fun updatePlacePickerComposeData(placeName: String, placeAddress: String) {
         if (isComposePlacePickerVisible()) {
             placePickerState.isLoading = false
             placePickerState.isNoRegion = false
             placePickerState.isSource = currentEditFocus
 
-            // Always set the confirm label text
+            // Always set the confirm label text as per user request
             placePickerState.placeName = if (currentEditFocus)
                 getString(R.string.conf_pickup_loc)
             else getString(R.string.cnf_drop)

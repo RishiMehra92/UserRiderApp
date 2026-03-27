@@ -153,36 +153,87 @@ class EditLocationSearchPickupPlaceActivityNew : ComponentActivity() {
 
             if (latitude == 0.0 && longitude == 0.0) return
 
-            val local = Preferences.get(this, Preferences.KEY_LANGUAGE).ifEmpty { "en" }
-            val apiInterface = ApiClient.openStreetClient.create(ApiInterface::class.java)
-            val url = "${Constants.REVERSE_GEOCODE_URL}?lat=$latitude&lon=$longitude&zoom=18&format=jsonv2&accept-language=$local"
+            val local = Preferences.get(this, Preferences.KEY_LANGUAGE) ?: "en"
+            
+            // 1. Try primary REVERSE_GEOCODE_URL
+            performInitialGeocode(
+                baseUrl = Constants.REVERSE_GEOCODE_URL,
+                lat = latitude.toString(),
+                lon = longitude.toString(),
+                local = local,
+                onFailure = {
+                    // 2. Fallback to public Nominatim
+                    Log.w(TAG, "Primary geocode failed, attempting fallback to public Nominatim")
+                    performInitialGeocode(
+                        baseUrl = "https://nominatim.openstreetmap.org/reverse",
+                        lat = latitude.toString(),
+                        lon = longitude.toString(),
+                        local = local,
+                        onFailure = {
+                            Log.e(TAG, "All geocode attempts failed")
+                        }
+                    )
+                }
+            )
+        } catch (e: Exception) {
+            Log.e(TAG, "ReverseGeocode error", e)
+        }
+    }
 
-            val resultCall = apiInterface.getGoogleDirection(url)
+    private fun performInitialGeocode(
+        baseUrl: String,
+        lat: String,
+        lon: String,
+        local: String,
+        onFailure: () -> Unit
+    ) {
+        try {
+            val apiInterface = ApiClient.openStreetClient.create(ApiInterface::class.java)
+            val separator = if (baseUrl.contains("?")) "&" else "?"
+            val finalUrl = "${baseUrl}${separator}lat=$lat&lon=$lon&zoom=18&format=jsonv2&accept-language=$local"
+
+            Log.d(TAG, "Requesting URL: $finalUrl")
+
+            val resultCall = apiInterface.getGoogleDirection(finalUrl)
             resultCall.enqueue(object : retrofit2.Callback<com.google.gson.JsonObject?> {
                 override fun onResponse(
                     call: retrofit2.Call<com.google.gson.JsonObject?>,
                     response: retrofit2.Response<com.google.gson.JsonObject?>
                 ) {
                     try {
-                        val mObj = org.json.JSONObject(response.body().toString())
-                        if (!mObj.has("error")) {
-                            val address = mObj.getString("display_name")
-                            uiState = uiState.copy(sourceQuery = address)
-                            Preferences.save(this@EditLocationSearchPickupPlaceActivityNew, Preferences.KEY_SOURCE_LAT, latitude.toString())
-                            Preferences.save(this@EditLocationSearchPickupPlaceActivityNew, Preferences.KEY_SOURCE_LONG, longitude.toString())
-                            Preferences.save(this@EditLocationSearchPickupPlaceActivityNew, Preferences.KEY_SOURCE_NAME, address)
+                        val body = response.body()
+                        if (!response.isSuccessful || body == null) {
+                            onFailure()
+                            return
                         }
+
+                        val mObj = org.json.JSONObject(body.toString())
+                        if (mObj.has("error")) {
+                            Log.e(TAG, "Server returned error: ${mObj.optString("error")}")
+                            onFailure()
+                            return
+                        }
+
+                        val address = mObj.getString("display_name")
+                        uiState = uiState.copy(sourceQuery = address)
+                        Preferences.save(this@EditLocationSearchPickupPlaceActivityNew, Preferences.KEY_SOURCE_LAT, lat)
+                        Preferences.save(this@EditLocationSearchPickupPlaceActivityNew, Preferences.KEY_SOURCE_LONG, lon)
+                        Preferences.save(this@EditLocationSearchPickupPlaceActivityNew, Preferences.KEY_SOURCE_NAME, address)
+
                     } catch (e: Exception) {
                         Log.e(TAG, "ReverseGeocode parse error", e)
+                        onFailure()
                     }
                 }
 
                 override fun onFailure(call: retrofit2.Call<com.google.gson.JsonObject?>, t: Throwable) {
-                    Log.e(TAG, "ReverseGeocode failed", t)
+                    Log.e(TAG, "ReverseGeocode network failed", t)
+                    onFailure()
                 }
             })
         } catch (e: Exception) {
-            Log.e(TAG, "ReverseGeocode error", e)
+            Log.e(TAG, "Exception in performInitialGeocode", e)
+            onFailure()
         }
     }
 
