@@ -137,7 +137,9 @@ fun ArrivingDriverScreenContent(
                         onSafety = onSafety,
                         onUpdateFare = onUpdateFare,
                         onEditDestination = onEditDestination,
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .fillMaxHeight(0.65f)
                     )
                 }
             }

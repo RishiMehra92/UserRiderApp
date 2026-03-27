@@ -88,7 +88,8 @@ class RefrralHelper(private val activity: HomeActivityNew) {
             activity.appliedPromo = promoSetting.promo_id
             // Collapse sheet to 2-item view first, then play firework
             activity.behaviorConfirm?.state = BottomSheetBehavior.STATE_COLLAPSED
-            activity.callApiGetRegionFare()
+            // Skip shimmer — just update fares in-place after API response
+            activity.callApiGetRegionFare(showShimmer = false)
             Log.e("PromoBanner", "Applied promo: ${activity.appliedPromo}")
             Handler(android.os.Looper.getMainLooper()).postDelayed({
                 activity.hidePromoBanner()
@@ -192,7 +193,8 @@ class RefrralHelper(private val activity: HomeActivityNew) {
 
                                 // Collapse sheet to 2-item view, then play firework
                                 activity.behaviorConfirm?.state = BottomSheetBehavior.STATE_COLLAPSED
-                                activity.apiHelper.callApiGetRegionFare()
+                                // Skip shimmer — just update fares in-place after API response
+                                activity.apiHelper.callApiGetRegionFare(showShimmer = false)
 
                                 // Play firework after sheet settles
                                 Handler(android.os.Looper.getMainLooper()).postDelayed({

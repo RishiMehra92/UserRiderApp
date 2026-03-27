@@ -226,12 +226,17 @@ class PlacePickerActivityNew : BaseActivity(), OnMapReadyCallback {
     // ─────────────────────────────────────────────────────────────
 
     private fun bindViews() {
-        when (isSource) {
-            1 -> {
+        when {
+            // Edit destination flow from arriving screen — show "Confirm DropOff Location"
+            isEditDestination -> {
+                binding.markerImageView.setImageResource(R.drawable.ic_destination_pin)
+                binding.btnConfirmDestination.text = getString(R.string.cnf_drop)
+            }
+            isSource == 1 -> {
                 binding.markerImageView.setImageResource(R.drawable.ic_source_pin)
                 binding.btnConfirmDestination.text = getString(R.string.confirm_location)
             }
-            2 -> {
+            isSource == 2 -> {
                 binding.markerImageView.setImageResource(R.drawable.ic_destination_pin)
                 binding.btnConfirmDestination.text = getString(R.string.confirm_destination)
             }
@@ -248,6 +253,19 @@ class PlacePickerActivityNew : BaseActivity(), OnMapReadyCallback {
 
     private fun onConfirmDestination() {
         if (fullAddress.isNotEmpty()) {
+            // Edit destination flow — always return result to the calling activity
+            if (isEditDestination) {
+                val returnIntent = Intent().apply {
+                    putExtra("sourceLatitude", latitude)
+                    putExtra("sourceLongitude", longitude)
+                    putExtra("fullAddress", fullAddress)
+                    putExtra("shortAddress", Utils.shorAddres(fullAddress))
+                }
+                setResult(RESULT_OK, returnIntent)
+                finish()
+                return
+            }
+
             when (isSource) {
                 1 -> {
                     val returnIntent = Intent().apply {

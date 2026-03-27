@@ -79,6 +79,22 @@ class ApiHelper(private val activity: HomeActivityNew) {
         return if (!saved.isNullOrBlank() && saved != "0.0") saved else value.toString()
     }
 
+    /**
+     * Returns the actual pickup address for API calls.
+     * If KEY_SOURCE_NAME contains "Current Location" label text (for display),
+     * returns the real geocoded address from KEY_CURRENT_LOCATION instead.
+     */
+    private fun safePickupAddress(): String {
+        val sourceName = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME) ?: ""
+        val currentLocLabel = activity.getString(R.string.current_location)
+        return if (sourceName.isEmpty() || sourceName == currentLocLabel) {
+            val actualAddress = Preferences.get(activity.mContext, Preferences.KEY_CURRENT_LOCATION) ?: ""
+            if (actualAddress.isNotEmpty()) actualAddress else sourceName
+        } else {
+            sourceName
+        }
+    }
+
     fun callFetchAddress(type: String) {
         Log.e("testestest", type)
         if (MyApplication.getInstance().isOnline()) {
@@ -698,7 +714,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
                 params["drop_location_address"] = Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_NAME) + ""
                 params["latitude"] = activity.sourceLatitude.toString() + ""
                 params["op_drop_latitude"] = activity.destinationLatitude.toString() + ""
-                params["pickup_location_address"] = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME)
+                params["pickup_location_address"] = safePickupAddress()
                 params["promo_to_apply"] = "-1"
                 params["pickup_time"] = utcScheduleDateTime
                 params["op_drop_longitude"] = activity.destinationLongitude.toString() + ""
@@ -783,7 +799,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
                 params["ride_distance"] = "0"
                 params["latitude"] = safeLatitude(activity.currentLatitude, Preferences.KEY_SOURCE_LAT)
                 params["op_drop_latitude"] = safeLatitude(activity.currentLatitude, Preferences.KEY_SOURCE_LAT)
-                params["pickup_location_address"] = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME)
+                params["pickup_location_address"] = safePickupAddress()
                 params["promo_to_apply"] = "-1"
                 params["ride_time"] = "0"
                 params["requestType"] = "SEARCH"
@@ -834,7 +850,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
                 params["ride_distance"] = "0"
                 params["latitude"] = activity.currentLatitude.toString() + ""
                 params["op_drop_latitude"] = activity.currentLatitude.toString() + ""
-                params["pickup_location_address"] = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME)
+                params["pickup_location_address"] = safePickupAddress()
                 params["promo_to_apply"] = "-1"
                 params["ride_time"] = "0"
                 params["requestType"] = "LOOP"
@@ -1039,26 +1055,29 @@ class ApiHelper(private val activity: HomeActivityNew) {
         }
     }
 
-    fun callApiGetRegionFare() {
+    @JvmOverloads
+    fun callApiGetRegionFare(showShimmer: Boolean = true) {
         activity.isPromoVisible = false
         // Save selected region index before API call to preserve selection
         val savedSelectedIndex = activity.regions.indexOfFirst { it?.isSelected == true }
         if (MyApplication.getInstance().isOnline()) {
-            // Flag prevents bottom sheet callbacks from re-showing vehicle lists during shimmer
-            activity.isRegionFareLoading = true
-            activity.shimmerLayout?.visibility = View.VISIBLE
-            activity.binding!!.includeFindDriver.shimmerViewContainerCarList.visibility = View.VISIBLE
-            activity.binding!!.includeFindDriver.shimmerViewContainerCarList.startShimmer()
-            activity.shimmer_view_container_two?.startShimmer()
-            activity.shimmer_view_dialogFindDriverConfirm?.visibility = View.VISIBLE
-            // Hide confirm button + payment area during loading — show shimmer instead of "Select"
-            activity.binding!!.includeFindDriver.buttonConfirmRequest.visibility = View.GONE
-            activity.binding!!.includeFindDriver.buttonConfirmSchedule.visibility = View.GONE
-            activity.binding!!.includeFindDriver.btnConfirmRequestDisabled.visibility = View.GONE
-            activity.binding!!.includeFindDriver.llPaymentDialog.visibility = View.GONE
-            activity.binding!!.includeFindDriver.llPromoCode.visibility = View.GONE
-            activity.recyclerViewVehicle!!.visibility = View.GONE
-            activity.recyclerViewVehicleSecond!!.visibility = View.GONE
+            if (showShimmer) {
+                // Flag prevents bottom sheet callbacks from re-showing vehicle lists during shimmer
+                activity.isRegionFareLoading = true
+                activity.shimmerLayout?.visibility = View.VISIBLE
+                activity.binding!!.includeFindDriver.shimmerViewContainerCarList.visibility = View.VISIBLE
+                activity.binding!!.includeFindDriver.shimmerViewContainerCarList.startShimmer()
+                activity.shimmer_view_container_two?.startShimmer()
+                activity.shimmer_view_dialogFindDriverConfirm?.visibility = View.VISIBLE
+                // Hide confirm button + payment area during loading — show shimmer instead of "Select"
+                activity.binding!!.includeFindDriver.buttonConfirmRequest.visibility = View.GONE
+                activity.binding!!.includeFindDriver.buttonConfirmSchedule.visibility = View.GONE
+                activity.binding!!.includeFindDriver.btnConfirmRequestDisabled.visibility = View.GONE
+                activity.binding!!.includeFindDriver.llPaymentDialog.visibility = View.GONE
+                activity.binding!!.includeFindDriver.llPromoCode.visibility = View.GONE
+                activity.recyclerViewVehicle!!.visibility = View.GONE
+                activity.recyclerViewVehicleSecond!!.visibility = View.GONE
+            }
             try {
                 val apiInterface = ApiClient.client.create<ApiInterface>(ApiInterface::class.java)
                 val params = HashMap<String, String>()
@@ -1069,7 +1088,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
                 params["drop_location_address"] = Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_NAME) + ""
                 params["latitude"] = safeLatitude(activity.sourceLatitude, Preferences.KEY_SOURCE_LAT)
                 params["op_drop_latitude"] = safeLatitude(activity.destinationLatitude, Preferences.KEY_DESTINATION_LAT)
-                params["pickup_location_address"] = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME)
+                params["pickup_location_address"] = safePickupAddress()
                 params["op_drop_longitude"] = safeLatitude(activity.destinationLongitude, Preferences.KEY_DESTINATION_LONG)
                 params["longitude"] = safeLatitude(activity.sourceLongitude, Preferences.KEY_SOURCE_LONG)
                 Log.d("RegionFareAPI", "op_drop_lat=${params["op_drop_latitude"]}, op_drop_lng=${params["op_drop_longitude"]}")
@@ -1478,7 +1497,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
                 params["ride_distance"] = "0"
                 params["latitude"] = safeLatitude(activity.sourceLatitude, Preferences.KEY_SOURCE_LAT)
                 params["op_drop_latitude"] = safeLatitude(activity.destinationLatitude, Preferences.KEY_DESTINATION_LAT)
-                params["pickup_location_address"] = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME)
+                params["pickup_location_address"] = safePickupAddress()
                 params["ride_time"] = "0"
                 params["requestType"] = "SEARCH"
 
@@ -1734,7 +1753,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
                 params["ride_distance"] = activity.rideDistance
                 params["latitude"] = activity.sourceLatitude.toString() + ""
                 params["op_drop_latitude"] = activity.destinationLatitude.toString() + ""
-                params["pickup_location_address"] = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME)
+                params["pickup_location_address"] = safePickupAddress()
                 params["ride_time"] = activity.rideTime
                 params["requestType"] = "LOOP"
                 params["op_drop_longitude"] = activity.destinationLongitude.toString() + ""
@@ -2502,13 +2521,10 @@ class ApiHelper(private val activity: HomeActivityNew) {
                 params["ride_distance"] = mRegionObj.rideDistance.toString() + ""
                 params["latitude"] = activity.sourceLatitude.toString() + ""
                 params["op_drop_latitude"] = activity.destinationLatitude.toString() + ""
-                params["pickup_location_address"] = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME) + ""
+                params["pickup_location_address"] = safePickupAddress()
 
-                if (Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME_SHORT).equals("", ignoreCase = true)) {
-                    params["short_picup_address"] = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME) + ""
-                } else {
-                    params["short_picup_address"] = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME_SHORT) + ""
-                }
+                val shortSrc = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME_SHORT) ?: ""
+                params["short_picup_address"] = if (shortSrc.isEmpty()) safePickupAddress() else shortSrc
 
                 if (Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_NAME_SHORT).equals("", ignoreCase = true)) {
                     params["short_drop_address"] = Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_NAME) + ""
@@ -2560,7 +2576,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                 i.putExtra("ride_distance", mRegionObj.rideDistance.toString() + "")
                                 i.putExtra("latitude", activity.sourceLatitude)
                                 i.putExtra("op_drop_latitude", activity.destinationLatitude)
-                                i.putExtra("pickup_location_address", Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME) + "")
+                                i.putExtra("pickup_location_address", safePickupAddress())
                                 i.putExtra("ride_time", mRegionObj.rideTime.toString() + "")
                                 i.putExtra("driver_eta_time", mRegionObj.nearestDriverEta.toString() + "")
                                 i.putExtra("op_drop_longitude", activity.destinationLongitude)
@@ -2637,7 +2653,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
                 params["ride_distance"] = mRegionObj.rideDistance.toString() + ""
                 params["latitude"] = activity.sourceLatitude.toString() + ""
                 params["op_drop_latitude"] = activity.destinationLatitude.toString() + ""
-                params["pickup_location_address"] = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME) + ""
+                params["pickup_location_address"] = safePickupAddress()
                 params["promo_to_apply"] = "-1"
                 params["promo_applied"] = "0"
 
@@ -2658,11 +2674,8 @@ class ApiHelper(private val activity: HomeActivityNew) {
                 params["slot_matched"] = mRegionObj.selected_slot_matched.toString() + ""
                 params["slot_hour"] = mRegionObj.slot_hour + ""
 
-                if (Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME_SHORT).equals("", ignoreCase = true)) {
-                    params["short_picup_address"] = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME) + ""
-                } else {
-                    params["short_picup_address"] = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME_SHORT) + ""
-                }
+                val shortSrc = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME_SHORT) ?: ""
+                params["short_picup_address"] = if (shortSrc.isEmpty()) safePickupAddress() else shortSrc
 
                 if (Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_NAME_SHORT).equals("", ignoreCase = true)) {
                     params["short_drop_address"] = Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_NAME) + ""
@@ -2693,7 +2706,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                 i.putExtra("ride_distance", mRegionObj.rideDistance.toString() + "")
                                 i.putExtra("latitude", activity.sourceLatitude)
                                 i.putExtra("op_drop_latitude", activity.destinationLatitude)
-                                i.putExtra("pickup_location_address", Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME) + "")
+                                i.putExtra("pickup_location_address", safePickupAddress())
                                 i.putExtra("ride_time", mRegionObj.rideTime.toString() + "")
                                 i.putExtra("driver_eta_time", mRegionObj.nearestDriverEta.toString() + "")
                                 i.putExtra("op_drop_longitude", activity.destinationLongitude)

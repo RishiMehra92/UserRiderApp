@@ -103,6 +103,7 @@ import com.inride.client.presentation.wallet.AddDifferenceWalletActivityNew
 import com.inride.client.presentation.wallet.WalletBalanceActivityNew
 import com.inride.client.core.receiver.MyReceiver
 import com.inride.client.core.network.retrofit.ApiResponseFlags
+import com.inride.client.core.network.retrofit.Constants
 import com.inride.client.core.network.socket.CustomerRequestSocket
 import com.makeramen.roundedimageview.RoundedImageView
 import org.greenrobot.eventbus.EventBus
@@ -3481,8 +3482,9 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         apiHelper.callApiWhereToNearMe()
     }
 
-    fun callApiGetRegionFare() {
-        apiHelper.callApiGetRegionFare()
+    @JvmOverloads
+    fun callApiGetRegionFare(showShimmer: Boolean = true) {
+        apiHelper.callApiGetRegionFare(showShimmer)
     }
 
 
@@ -4117,33 +4119,24 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             selectedLongSetOnMap = cameraTarget.longitude
             Log.d("SetOnMap", "Confirm: using camera lat=${cameraTarget.latitude}, lng=${cameraTarget.longitude}")
         }
-        // Fallback 1: if geocode hasn't set selectedPlaceSetOnMap, read from saved preferences
-        // Convention: currentEditFocus=true → SOURCE, currentEditFocus=false → DESTINATION
-        if (selectedPlaceSetOnMap.isEmpty()) {
-            val savedName = if (currentEditFocus)
-                Preferences.get(mContext, Preferences.KEY_SOURCE_NAME)
-            else Preferences.get(mContext, Preferences.KEY_DESTINATION_NAME)
-            Log.d("SetOnMap", "Confirm: selectedPlaceSetOnMap was empty, pulled fallback from Preferences: '$savedName' (currentEditFocus=$currentEditFocus)")
-            if (!savedName.isNullOrEmpty()) {
-                selectedPlaceSetOnMap = savedName
-            }
-        }
-
-        // Fallback 2: if still empty, use Android's built-in Geocoder as last resort
+        // If async geocode hasn't set the address yet, do a synchronous reverse geocode
+        // from the CURRENT camera position (REVERSE_GEOCODE_URL → Nominatim fallback).
+        // We do NOT read from Preferences here because they may contain a stale address
+        // from a previous set-on-map session.
         if (selectedPlaceSetOnMap.isEmpty() && selectedLatSetOnMap != 0.0 && selectedLongSetOnMap != 0.0) {
-            try {
-                val geocoder = android.location.Geocoder(mContext, java.util.Locale.getDefault())
-                @Suppress("DEPRECATION")
-                val addresses = geocoder.getFromLocation(selectedLatSetOnMap, selectedLongSetOnMap, 1)
-                if (!addresses.isNullOrEmpty()) {
-                    val addressLine = addresses[0].getAddressLine(0) ?: ""
-                    if (addressLine.isNotEmpty()) {
-                        selectedPlaceSetOnMap = addressLine
-                        Log.d("SetOnMap", "Confirm: got address from Android Geocoder: '$addressLine'")
-                    }
+            Log.d("SetOnMap", "Confirm: address empty, doing sync geocode for lat=$selectedLatSetOnMap, lng=$selectedLongSetOnMap")
+            val syncAddress = fetchAddressSync(selectedLatSetOnMap, selectedLongSetOnMap)
+            if (syncAddress.isNotEmpty()) {
+                selectedPlaceSetOnMap = syncAddress
+                // Also save to preferences so downstream code can read it
+                if (currentEditFocus) {
+                    Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, syncAddress)
+                    Preferences.save(mContext, Preferences.KEY_SOURCE_NAME_SHORT, syncAddress)
+                } else {
+                    Preferences.save(mContext, Preferences.KEY_DESTINATION_NAME, syncAddress)
+                    Preferences.save(mContext, Preferences.KEY_DESTINATION_NAME_SHORT, syncAddress)
                 }
-            } catch (e: Exception) {
-                Log.e("SetOnMap", "Android Geocoder fallback failed", e)
+                Log.d("SetOnMap", "Confirm: got address from sync geocode: '$syncAddress'")
             }
         }
 
@@ -4271,6 +4264,60 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
 
         // Reset search trigger flag after all synchronous callbacks complete
         android.os.Handler(android.os.Looper.getMainLooper()).post { skipNextSearchTrigger = false }
+    }
+
+    /**
+     * Synchronous reverse geocode: tries REVERSE_GEOCODE_URL first, then public Nominatim.
+     * Runs on a background thread with a 5-second timeout.
+     * Returns display_name or empty string on failure.
+     */
+    private fun fetchAddressSync(lat: Double, lng: Double): String {
+        val local = com.inride.client.core.util.LocaleHelper.getLanguage(
+            com.inride.client.core.util.MyApplication.getInstance()
+        ) ?: "en"
+
+        val urls = listOf(
+            "${Constants.REVERSE_GEOCODE_URL}?lat=$lat&lon=$lng&zoom=18&format=json&accept-language=$local",
+            "https://nominatim.openstreetmap.org/reverse?lat=$lat&lon=$lng&zoom=18&format=json&accept-language=$local"
+        )
+
+        val latch = java.util.concurrent.CountDownLatch(1)
+        var result = ""
+
+        Thread {
+            for (url in urls) {
+                try {
+                    Log.d("SetOnMap", "fetchAddressSync trying: $url")
+                    val connection = java.net.URL(url).openConnection() as java.net.HttpURLConnection
+                    connection.connectTimeout = 4000
+                    connection.readTimeout = 4000
+                    connection.setRequestProperty("User-Agent", "InRide-Android-App")
+                    connection.connect()
+
+                    if (connection.responseCode == 200) {
+                        val responseText = connection.inputStream.bufferedReader().readText()
+                        val json = org.json.JSONObject(responseText)
+                        val displayName = json.optString("display_name", "")
+                        if (displayName.isNotEmpty()) {
+                            result = displayName
+                            Log.d("SetOnMap", "fetchAddressSync success from: $url")
+                            break
+                        }
+                    }
+                    connection.disconnect()
+                } catch (e: Exception) {
+                    Log.e("SetOnMap", "fetchAddressSync failed for $url", e)
+                }
+            }
+            latch.countDown()
+        }.start()
+
+        try {
+            latch.await(5, java.util.concurrent.TimeUnit.SECONDS)
+        } catch (_: InterruptedException) {
+            Log.e("SetOnMap", "fetchAddressSync timed out")
+        }
+        return result
     }
 
     private fun onPlacePickerNoRegionConfirmClick() {

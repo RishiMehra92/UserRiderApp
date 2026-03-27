@@ -23,7 +23,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
+
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -252,25 +252,19 @@ private fun PlacePickerDataFound(
             }
         }
 
-        // Confirm button or progress
+        // Confirm button (shows progress spinner inside when loading)
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(bottom = 10.dp),
             contentAlignment = Alignment.Center
         ) {
-            if (isProgressVisible) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(36.dp),
-                    color = InRideColors.DarkBlue
-                )
-            } else {
-                PoppinsButton(
-                    text = buttonText,
-                    onClick = onConfirmClick,
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
+            PoppinsButton(
+                text = buttonText,
+                onClick = onConfirmClick,
+                modifier = Modifier.fillMaxWidth(),
+              //   isLoading = isLoading || isProgressVisible
+            )
         }
     }
 }

@@ -78,22 +78,35 @@ class MapHelper(val activity: HomeActivityNew) {
     fun setupGoogleMap(durationMS: Int) {
         if (activity.mMap == null) return
 
+        // Post to ensure views are measured (especially Compose DestinationSearchBar)
+        val destView = activity.binding?.includeFindDriver?.relativeLayoutConfirmBottom
+        destView?.post {
+            applyMapBoundsAndPadding(durationMS)
+        } ?: applyMapBoundsAndPadding(durationMS)
+    }
+
+    private fun applyMapBoundsAndPadding(durationMS: Int) {
+        if (activity.mMap == null) return
+
         val dp = activity.resources.displayMetrics.density
 
         // Use actual bottom sheet peek height for bottom padding
         val sheetPeek = activity.behaviorConfirm?.peekHeight
-            ?: ((activity.screenHeight * 0.40f).toInt())
+            ?: ((activity.screenHeight * 0.45f).toInt())
         // Add extra gap so bottom marker isn't hidden behind the sheet
-        val bottom = sheetPeek + (40 * dp).toInt()
-        // Use actual destination view height for top padding so marker doesn't hide behind it
+        val bottom = sheetPeek + (60 * dp).toInt()
+
+        // Top padding: DestinationSearchBar height + extra space for source marker
         val destView = activity.binding?.includeFindDriver?.relativeLayoutConfirmBottom
-        val topViewHeight = if (destView != null && destView.visibility == View.VISIBLE) {
-            destView.height + (16 * dp).toInt()  // view height + marker gap
+        val measuredHeight = if (destView != null && destView.visibility == View.VISIBLE && destView.height > 0) {
+            destView.height
         } else {
-            (64 * dp).toInt()
+            0
         }
-        val top = topViewHeight
-        val horizontal = (32 * dp).toInt()
+        // Minimum top padding = 14sdp margin + search bar (~48dp) + marker pin height + gap
+        val minTopPadding = (100 * dp).toInt()
+        val top = maxOf(measuredHeight + (40 * dp).toInt(), minTopPadding)
+        val horizontal = (40 * dp).toInt()
 
         // Build bounds from source, destination AND all polyline points
         val builder = LatLngBounds.Builder()
@@ -108,7 +121,8 @@ class MapHelper(val activity: HomeActivityNew) {
         // Map padding pushes the "visible area" inward so bounds fit above the sheet
         activity.mMap!!.setPadding(horizontal, top, horizontal, bottom)
 
-        val boundsInternalPadding = (12 * dp).toInt()
+        // Extra internal padding to keep markers away from edges — reduces zoom
+        val boundsInternalPadding = (24 * dp).toInt()
         activity.mMap!!.animateCamera(
             CameraUpdateFactory.newLatLngBounds(builder.build(), boundsInternalPadding),
             durationMS,
@@ -307,8 +321,10 @@ class MapHelper(val activity: HomeActivityNew) {
         // Always set labels so the confirm text is visible from the start
         activity.placePickerState.placeName = labelText
         activity.placePickerState.placeAddress = subtitleText
-        activity.placePickerState.isLoading = savedName.isEmpty()
-        activity.placePickerState.skipInitialShimmer = savedName.isNotEmpty()
+        // Always show loading shimmer — we'll always trigger a fresh geocode
+        activity.placePickerState.isLoading = true
+        // Skip the first onCameraIdle geocode since we trigger one manually below
+        activity.placePickerState.skipInitialShimmer = true
 
         // Reset stale name so confirm won't send the previous session's address
         activity.selectedPlaceSetOnMap = ""
@@ -321,12 +337,9 @@ class MapHelper(val activity: HomeActivityNew) {
             activity.mMap!!.moveCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 15.0f))
         }
 
-        if (savedName.isEmpty()) {
-            // No saved address — trigger geocode immediately to get address
-            activity.filterReverseGeoCodeData(false, true)
-        }
-        // When savedName is available, the address is already shown instantly above.
-        // onCameraIdleListener will handle geocoding for subsequent map drags.
+        // ALWAYS trigger a fresh geocode — even if savedName exists from a previous pick.
+        // The user's map position may have changed, so we need a fresh address.
+        activity.filterReverseGeoCodeData(false, true)
     }
 
     fun setOnMapSourceClick() {
@@ -651,21 +664,22 @@ class MapHelper(val activity: HomeActivityNew) {
         activity.binding!!.txtMainHeading.visibility = View.GONE
         activity.binding!!.includeFindDriver.relativeFindDriver.visibility = View.GONE
 
-        // Show Compose place picker overlay with current address pre-populated
-        val sourceName = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME) ?: ""
+        // Show Compose place picker overlay — always trigger fresh geocode
         activity.placePickerState.isNoRegion = false
         activity.placePickerState.isVisible = true
         activity.placePickerState.isSource = true
         activity.placePickerState.buttonText = activity.getString(R.string.confirm_location)
-        activity.placePickerState.isLoading = false
-        activity.placePickerState.placeName = if (sourceName.isNotEmpty()) activity.getString(R.string.conf_pickup_loc) else ""
-        activity.placePickerState.placeAddress = if (sourceName.isNotEmpty()) activity.getString(R.string.pick_uploc) else ""
+        activity.placePickerState.isLoading = true
+        activity.placePickerState.skipInitialShimmer = true
+        activity.placePickerState.placeName = activity.getString(R.string.conf_pickup_loc)
+        activity.placePickerState.placeAddress = activity.getString(R.string.pick_uploc)
         // Reset stale name so confirm won't send the previous session's address
         activity.selectedPlaceSetOnMap = ""
+        activity.selectedLatSetOnMap = activity.sourceLatitude
+        activity.selectedLongSetOnMap = activity.sourceLongitude
         // Make the ComposeView visible (state alone isn't enough — the View must be VISIBLE)
         activity.binding!!.composePlacePicker.visibility = View.VISIBLE
 
-        activity.mMap!!.cameraPosition.zoom.toInt()
         val currentLocation = LatLng(activity.sourceLatitude, activity.sourceLongitude)
         @Suppress("DEPRECATION")
         Handler().postDelayed({
@@ -675,6 +689,9 @@ class MapHelper(val activity: HomeActivityNew) {
                 null
             )
         }, 500)
+
+        // Trigger fresh geocode for current position
+        activity.filterReverseGeoCodeData(false, true)
     }
 
     fun openDestinationPickerFroFindDriverScreen() {
@@ -701,17 +718,19 @@ class MapHelper(val activity: HomeActivityNew) {
         activity.binding!!.txtMainHeading!!.visibility = View.GONE
         activity.binding!!.includeFindDriver.relativeFindDriver!!.visibility = View.GONE
 
-        // Show Compose place picker overlay with current address pre-populated
-        val destName = Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_NAME) ?: ""
+        // Show Compose place picker overlay — always trigger fresh geocode
         activity.placePickerState.isNoRegion = false
         activity.placePickerState.isVisible = true
         activity.placePickerState.isSource = false
         activity.placePickerState.buttonText = activity.getString(R.string.confirm_destination)
-        activity.placePickerState.isLoading = false
-        activity.placePickerState.placeName = if (destName.isNotEmpty()) activity.getString(R.string.cnf_drop) else ""
-        activity.placePickerState.placeAddress = if (destName.isNotEmpty()) activity.getString(R.string.destination) else ""
+        activity.placePickerState.isLoading = true
+        activity.placePickerState.skipInitialShimmer = true
+        activity.placePickerState.placeName = activity.getString(R.string.cnf_drop)
+        activity.placePickerState.placeAddress = activity.getString(R.string.destination)
         // Reset stale name so confirm won't send the previous session's address
         activity.selectedPlaceSetOnMap = ""
+        activity.selectedLatSetOnMap = activity.destinationLatitude
+        activity.selectedLongSetOnMap = activity.destinationLongitude
         // Make the ComposeView visible
         activity.binding!!.composePlacePicker.visibility = View.VISIBLE
 
@@ -725,6 +744,9 @@ class MapHelper(val activity: HomeActivityNew) {
                 null
             )
         }, 500)
+
+        // Trigger fresh geocode for current position
+        activity.filterReverseGeoCodeData(false, true)
     }
 
     fun onMarkerClick(marker: Marker): Boolean {
@@ -819,12 +841,13 @@ class MapHelper(val activity: HomeActivityNew) {
 
         activity.mMap!!.setOnCameraMoveListener {
             // Place picker (Compose): show shadow during camera move.
-            // Only show shimmer if this is a user drag, not the initial animation.
             if (activity.placePickerState.isVisible) {
                 activity.placePickerState.isShadowVisible = true
-                // Note: We deliberately do NOT set isLoading = true here anymore.
-                // Setting isLoading = true during drag caused the UI to shimmer indefinitely until
-                // the reverse geolocate API responded, creating a bad UX and hiding the current address.
+                // Clear stale address — user is dragging to a new location.
+                // This prevents confirm from using the old geocoded address.
+                // The new address will be set by onCameraIdle geocode, or
+                // by fetchAddressSync() in onPlacePickerConfirmClick if needed.
+                activity.selectedPlaceSetOnMap = ""
             }
             // Zoom tracking for scroll gesture management
             activity.mMap!!.cameraPosition.zoom.toInt()

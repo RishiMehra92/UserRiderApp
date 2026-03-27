@@ -280,7 +280,13 @@ class ChangeDropLocationActivityNew : BaseActivity() {
         if (item.placeId.isNotEmpty()) {
             resolveGooglePlaceAndUpdate(item)
         } else {
-            updateLocAPI(item.latitude, item.longitude, item.fullAddress, false, "")
+            updateLocAPI(
+                item.latitude.ifEmpty { "0.0" },
+                item.longitude.ifEmpty { "0.0" },
+                item.fullAddress,
+                false,
+                ""
+            )
         }
     }
 
@@ -296,19 +302,20 @@ class ChangeDropLocationActivityNew : BaseActivity() {
                             com.inride.client.data.remote.response.placeDetail.PlaceDetailsResponse::class.java
                         )
                         if (placeDetails.status == "OK" && placeDetails.result != null) {
-                            val lat = placeDetails.result.geometry.location.lat.toString()
-                            val lng = placeDetails.result.geometry.location.lng.toString()
-                            Preferences.save(this@ChangeDropLocationActivityNew, Preferences.KEY_DESTINATION_LAT, lat)
-                            Preferences.save(this@ChangeDropLocationActivityNew, Preferences.KEY_DESTINATION_LONG, lng)
+                            val lat = placeDetails.result.geometry.location.lat
+                            val lng = placeDetails.result.geometry.location.lng
+                            Preferences.save(this@ChangeDropLocationActivityNew, Preferences.KEY_DESTINATION_LAT, lat.toString())
+                            Preferences.save(this@ChangeDropLocationActivityNew, Preferences.KEY_DESTINATION_LONG, lng.toString())
                             Preferences.save(this@ChangeDropLocationActivityNew, Preferences.KEY_DESTINATION_NAME, item.fullAddress)
 
                             val pred = Prediction().apply {
-                                this.lat = placeDetails.result.geometry.location.lat
-                                this.lng = placeDetails.result.geometry.location.lng
+                                this.lat = lat
+                                this.lng = lng
                                 this.description = item.fullAddress
                             }
                             com.inride.client.core.util.Utils.setRecentList(this@ChangeDropLocationActivityNew, pred)
-                            updateLocAPI(lat, lng, item.fullAddress, false, "")
+
+                            updateLocAPI(lat.toString(), lng.toString(), item.fullAddress, false, "")
                         }
                     } catch (e: Exception) {
                         e.printStackTrace()

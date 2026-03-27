@@ -227,6 +227,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
     var isRoR: Boolean = false
     private var cancelRideHelper: CancelRideHelper? = null
     var driverLocationMarker: Marker? = null
+    private var isMapInitialized = false
     var lastEngagementInfo: LastEngagementInfo? = null
     var userCurrentStatus: UserCurrentStatus? = null
     var userimage: String? = ""
@@ -895,107 +896,147 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
 
     override fun onMapReady(googleMap: GoogleMap) {
         mMap = googleMap
-        mMap!!.setMapStyle(MapStyleOptions.loadRawResourceStyle(this, R.raw.map_style))
+
+        if (!isMapInitialized) {
+            // ─── First-time map setup (only once) ───
+            mMap!!.setMapStyle(MapStyleOptions.loadRawResourceStyle(this, R.raw.map_style))
+
+            // Bottom padding accounts for Compose bottom sheet (~65% of screen)
+            val bottomPad = (screenHeight * 0.55f).toInt()
+            mMap!!.setPadding(10, 80, 10, bottomPad)
+            mMap!!.uiSettings.isRotateGesturesEnabled = false
+
+            mMap!!.setOnCameraIdleListener(object : OnCameraIdleListener {
+                override fun onCameraIdle() {
+                    mMap!!.uiSettings.isScrollGesturesEnabled = true
+                    mMap!!.uiSettings.isScrollGesturesEnabledDuringRotateOrZoom = true
+                }
+            })
+
+            // ─── ViewModel: Observe UI events for navigation/dialogs ────────
+            observeViewModelEvents()
+
+            // ─── ViewModel: Load initial ride state ─────────────────────────
+            viewModel.loadRideState()
+
+            // ─── Compose: Setup bottom sheet UI (incremental migration) ─────
+            setupComposeBottomSheet()
+
+            isMapInitialized = true
+        }
+
+        // ─── Refresh markers & polyline (called on every map-ready / status update) ───
+        refreshMarkersAndPolyline(isInitialZoom = true)
+    }
+
+    /**
+     * Creates markers and draws polyline based on current ride status.
+     * Called on initial map setup AND on every status update.
+     * Does NOT call mMap.clear() — only clears customer markers to avoid
+     * the map turning blue/blank during re-initialization.
+     */
+    fun refreshMarkersAndPolyline(isInitialZoom: Boolean = false) {
+        val map = mMap ?: return
+
         moveCarInitialSource = LatLng(sourceLatitude, sourceLongitude)
         moveCarDestination = LatLng(destinationLatitude, destinationLongitude)
-        mMap!!.clear()
-
-
-
-
-        mMap!!.setPadding(10, 0, 0, 200)
-        mMap!!.uiSettings.isRotateGesturesEnabled = false
 
         val driverLatLng = LatLng(
             lastEngagementInfo?.currentLocationLatitude ?: 0.0,
             lastEngagementInfo?.currentLocationLongitude ?: 0.0
         )
 
-        Log.e("markerCreateNew", currentStatus.toString() + "")
+        Log.e("markerCreateNew", "refreshMarkersAndPolyline status=$currentStatus")
 
-        if (currentStatus == EngagementStatus.ACCEPTED.getOrdinal()) {
-            filterPolylineData(
-                "1",
-                driverLatLng,
-                moveCarInitialSource!!,
-                moveCarDestination!!,
-                true
-            )
-            //callApiOpenStreetPolyline("1",driverLatLng,moveCarInitialSource,moveCarDestination,true);
-        } else if (currentStatus == EngagementStatus.RIDE_ON_RIDE.getOrdinal()) {
-            moveCarInitialSource = LatLng(driverLatitude, driverLongitude)
-            moveCarDestination = LatLng(sourceLatitude, sourceLongitude)
-            filterPolylineData(
-                "6",
-                driverLatLng,
-                moveCarInitialSource!!,
-                moveCarDestination!!,
-                true
-            )
-        } else if (currentStatus == EngagementStatus.ARRIVED.getOrdinal()) {
-            clearCustomerMarkers()
-            addCustomerMarker(
-                addCustomerPointAArrived(mMap!!, moveCarInitialSource!!),
-                "arrivedSource"
-            )
-            driverLocationMarker = getAssignedDriverCarMarkerOptions("1183", driverLatLng)
-            addCustomerMarker(driverLocationMarker!!, "driverMarker")
-            //callApiOpenStreetPolyline("2",driverLatLng,moveCarInitialSource,moveCarDestination,true);
-        } else {
-            filterPolylineData(
-                "3",
-                driverLatLng,
-                moveCarInitialSource!!,
-                moveCarDestination!!,
-                true
-            )
-            //callApiOpenStreetPolyline("3",driverLatLng,moveCarInitialSource,moveCarDestination,true);
+        // ── Always clear old markers & polyline, then re-add ──
+        clearCustomerMarkers()
+        if (pathToDropLocationPolyline != null) {
+            pathToDropLocationPolyline!!.remove()
+            pathToDropLocationPolyline = null
         }
 
-        mMap!!.moveCamera(CameraUpdateFactory.newLatLngZoom(moveCarInitialSource!!, 14f))
-
-
-        mMap!!.setOnCameraIdleListener(object : OnCameraIdleListener {
-            override fun onCameraIdle() {
-                mMap!!.uiSettings.isScrollGesturesEnabled = true
-                mMap!!.uiSettings.isScrollGesturesEnabledDuringRotateOrZoom = true
-
-                val zoomLevel = mMap!!.cameraPosition.zoom.toInt()
-                Log.e("shubham-zoomLevel", zoomLevel.toString() + "")
-
-                if (carImageIcon != null) {
-                    /*if(zoomLevel  <= 12){
-                                               Log.e("zoomLevel 120",zoomLevel+"");
-                                                 Bitmap b = Bitmap.createScaledBitmap(carImageIcon, 35, 67, false);
-                                                updateDriverCarMarkerOptions(b);
-                                            }
-                                           else if(zoomLevel <= 14){
-                                               Log.e("zoomLevel14",zoomLevel+"");
-                                                Bitmap b = Bitmap.createScaledBitmap(carImageIcon, 40, 76, false);
-                                                updateDriverCarMarkerOptions(b);
-                                           }
-                                           else if(zoomLevel <= 16){
-                                               Log.e("zoomLevel16",zoomLevel+"");
-                                                Bitmap b = Bitmap.createScaledBitmap(carImageIcon, 50, 95, false);
-                                                updateDriverCarMarkerOptions(b);
-                                           }
-                                           else if(zoomLevel  <= 21){
-                                               Log.e("zoomLevel18",zoomLevel+"");
-                                                Bitmap b = Bitmap.createScaledBitmap(carImageIcon, 60, 114, false);
-                                                updateDriverCarMarkerOptions(b);
-                                           }*/
-                }
+        // ── Add source/destination markers based on current status ──
+        when (currentStatus) {
+            EngagementStatus.ACCEPTED.getOrdinal() -> {
+                // Source marker (pickup) + driver marker
+                addCustomerMarker(addCustomerPointA(map, moveCarInitialSource!!), "acceptedSource")
+                driverLocationMarker = getAssignedDriverCarMarkerOptions("refresh_accepted", driverLatLng)
+                addCustomerMarker(driverLocationMarker!!, "driverMarker")
             }
-        })
+            EngagementStatus.ARRIVED.getOrdinal() -> {
+                // Source marker (arrived style) + driver marker
+                addCustomerMarker(addCustomerPointAArrived(map, moveCarInitialSource!!), "arrivedSource")
+                driverLocationMarker = getAssignedDriverCarMarkerOptions("refresh_arrived", driverLatLng)
+                addCustomerMarker(driverLocationMarker!!, "driverMarker")
+            }
+            EngagementStatus.STARTED.getOrdinal() -> {
+                // Destination marker + driver marker (ride in progress)
+                addCustomerMarker(addCustomerPointB(map, moveCarDestination!!), "destination")
+                driverLocationMarker = getAssignedDriverCarMarkerOptions("refresh_started", driverLatLng)
+                addCustomerMarker(driverLocationMarker!!, "driverMarker")
+            }
+            EngagementStatus.RIDE_ON_RIDE.getOrdinal() -> {
+                moveCarInitialSource = LatLng(driverLatitude, driverLongitude)
+                moveCarDestination = LatLng(sourceLatitude, sourceLongitude)
+                addCustomerMarker(addCustomerPointA(map, moveCarInitialSource!!), "acceptedSource")
+                driverLocationMarker = getAssignedDriverCarMarkerOptions("refresh_ror", driverLatLng)
+                addCustomerMarker(driverLocationMarker!!, "driverMarker")
+            }
+            else -> {
+                // Default: destination + driver
+                addCustomerMarker(addCustomerPointB(map, moveCarDestination!!), "destination")
+                driverLocationMarker = getAssignedDriverCarMarkerOptions("refresh_default", driverLatLng)
+                addCustomerMarker(driverLocationMarker!!, "driverMarker")
+            }
+        }
 
-        // ─── ViewModel: Observe UI events for navigation/dialogs ────────
-        observeViewModelEvents()
+        // ── Set driver marker rotation ──
+        try {
+            val prevLoc = android.location.Location("provider").apply {
+                latitude = moveCarDestination!!.latitude
+                longitude = moveCarDestination!!.longitude
+            }
+            val newLoc = android.location.Location("provider").apply {
+                latitude = moveCarInitialSource!!.latitude
+                longitude = moveCarInitialSource!!.longitude
+            }
+            driverLocationMarker?.rotation = prevLoc.bearingTo(newLoc)
+        } catch (e: Exception) {
+            Log.e("ArrivingDriver", "Error setting marker rotation", e)
+        }
 
-        // ─── ViewModel: Load initial ride state ─────────────────────────
-        viewModel.loadRideState()
+        // ── Zoom to fit markers on initial load ──
+        if (isInitialZoom) {
+            try {
+                val builder = LatLngBounds.Builder()
+                builder.include(driverLatLng)
+                builder.include(moveCarInitialSource!!)
+                if (currentStatus == EngagementStatus.STARTED.getOrdinal()) {
+                    builder.include(moveCarDestination!!)
+                }
+                val padding = (screenHeight / 100.0f).toInt() * 15
+                map.animateCamera(
+                    CameraUpdateFactory.newLatLngBounds(builder.build(), padding),
+                    1000, null
+                )
+            } catch (e: Exception) {
+                map.moveCamera(CameraUpdateFactory.newLatLngZoom(moveCarInitialSource!!, 14f))
+            }
+        }
 
-        // ─── Compose: Setup bottom sheet UI (incremental migration) ─────
-        setupComposeBottomSheet()
+        // ── Draw polyline (async — markers are already visible) ──
+        when (currentStatus) {
+            EngagementStatus.ACCEPTED.getOrdinal() -> {
+                filterPolylineData("1", driverLatLng, moveCarInitialSource!!, moveCarDestination!!, false)
+            }
+            EngagementStatus.RIDE_ON_RIDE.getOrdinal() -> {
+                filterPolylineData("6", driverLatLng, moveCarInitialSource!!, moveCarDestination!!, false)
+            }
+            EngagementStatus.STARTED.getOrdinal() -> {
+                filterPolylineData("3", driverLatLng, moveCarInitialSource!!, moveCarDestination!!, false)
+            }
+            // ARRIVED status — no polyline needed, driver is at pickup
+        }
     }
 
     /**
@@ -1418,7 +1459,13 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
 
             Handler(Looper.getMainLooper()).postDelayed(object : Runnable {
                 override fun run() {
-                    mapFragment!!.getMapAsync(this@ArrvingDriverActivityNew)
+                    if (isMapInitialized && mMap != null) {
+                        // Map already initialized — just refresh markers & polyline
+                        refreshMarkersAndPolyline(isInitialZoom = false)
+                    } else {
+                        // First time — trigger full map setup
+                        mapFragment!!.getMapAsync(this@ArrvingDriverActivityNew)
+                    }
                 }
             }, 900)
 
@@ -2182,37 +2229,11 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
 
                                         runOnUiThread(object : Runnable {
                                             override fun run() {
-                                                //animateCamera(pastLatLong);
-                                                if (currentStatus == EngagementStatus.ACCEPTED.getOrdinal()) {
-                                                    AnimationCarUtils.updateBusLocation(
-                                                        pastLatLong!!,
-                                                        currentLatLong!!,
-                                                        driverLocationMarker!!
-                                                    )
-                                                } else if (currentStatus == EngagementStatus.STARTED.getOrdinal()) {
-                                                    AnimationCarUtils.updateBusLocation(
-                                                        pastLatLong!!,
-                                                        currentLatLong!!,
-                                                        driverLocationMarker!!
-                                                    )
-                                                } else if (currentStatus == EngagementStatus.RIDE_ON_RIDE.getOrdinal()) {
-                                                    AnimationCarUtils.updateBusLocation(
-                                                        pastLatLong!!,
-                                                        currentLatLong!!,
-                                                        driverLocationMarker!!
-                                                    )
-                                                } else if (currentStatus == EngagementStatus.ARRIVED.getOrdinal()) {
-                                                    AnimationCarUtils.updateBusLocation(
-                                                        pastLatLong!!,
-                                                        currentLatLong!!,
-                                                        driverLocationMarker!!
-                                                    )
-                                                } else if (currentStatus == 3) {
-                                                    AnimationCarUtils.updateBusLocation(
-                                                        pastLatLong!!,
-                                                        currentLatLong!!,
-                                                        driverLocationMarker!!
-                                                    )
+                                                val marker = driverLocationMarker
+                                                val past = pastLatLong
+                                                val current = currentLatLong
+                                                if (marker != null && past != null && current != null) {
+                                                    AnimationCarUtils.updateBusLocation(past, current, marker)
                                                 }
                                                 Handler(Looper.getMainLooper())
                                                     .postDelayed(object : Runnable {
@@ -2241,24 +2262,8 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                                                                     true
                                                                 )
                                                             } else if (currentStatus == EngagementStatus.ARRIVED.getOrdinal()) {
-                                                                clearCustomerMarkers()
-                                                                addCustomerMarker(
-                                                                    addCustomerPointAArrived(
-                                                                        mMap!!,
-                                                                        moveCarInitialSource!!
-                                                                    ),
-                                                                    "arrivedSource"
-                                                                )
-                                                                driverLocationMarker =
-                                                                    getAssignedDriverCarMarkerOptions(
-                                                                        "1183",
-                                                                        moveCarCurrentSource!!
-                                                                    )
-                                                                addCustomerMarker(
-                                                                    driverLocationMarker!!,
-                                                                    "driverMarker"
-                                                                )
-                                                                //callOpenStreetAnimatePolyline("5",pastLatLong, currentLatLong,moveCarCurrentSource,moveCarInitialSource,moveCarDestination,true);
+                                                                // Markers managed by refreshMarkersAndPolyline();
+                                                                // driver position already animated by AnimationCarUtils above.
                                                             } else {
                                                                 AnimatefilterPolylineData(
                                                                     "4",
@@ -2561,31 +2566,11 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
 
                         runOnUiThread(object : Runnable {
                             override fun run() {
-                                //animateCamera(pastLatLong);
-                                if (currentStatus == EngagementStatus.ACCEPTED.getOrdinal()) {
-                                    AnimationCarUtils.updateBusLocation(
-                                        pastLatLong!!,
-                                        currentLatLong!!,
-                                        driverLocationMarker!!
-                                    )
-                                } else if (currentStatus == EngagementStatus.STARTED.getOrdinal()) {
-                                    AnimationCarUtils.updateBusLocation(
-                                        pastLatLong!!,
-                                        currentLatLong!!,
-                                        driverLocationMarker!!
-                                    )
-                                } else if (currentStatus == EngagementStatus.ARRIVED.getOrdinal()) {
-                                    AnimationCarUtils.updateBusLocation(
-                                        pastLatLong!!,
-                                        currentLatLong!!,
-                                        driverLocationMarker!!
-                                    )
-                                } else if (currentStatus == 3) {
-                                    AnimationCarUtils.updateBusLocation(
-                                        pastLatLong!!,
-                                        currentLatLong!!,
-                                        driverLocationMarker!!
-                                    )
+                                val marker = driverLocationMarker
+                                val past = pastLatLong
+                                val current = currentLatLong
+                                if (marker != null && past != null && current != null) {
+                                    AnimationCarUtils.updateBusLocation(past, current, marker)
                                 }
                                 Handler(Looper.getMainLooper()).postDelayed(object : Runnable {
                                     override fun run() {
@@ -2604,23 +2589,8 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
 
                                             //  callOpenStreetAnimatePolyline("4",pastLatLong, currentLatLong,moveCarCurrentSource,moveCarInitialSource,moveCarDestination,true);
                                         } else if (currentStatus == EngagementStatus.ARRIVED.getOrdinal()) {
-                                            clearCustomerMarkers()
-                                            addCustomerMarker(
-                                                addCustomerPointAArrived(
-                                                    mMap!!,
-                                                    moveCarInitialSource!!
-                                                ), "arrivedSource"
-                                            )
-                                            driverLocationMarker =
-                                                getAssignedDriverCarMarkerOptions(
-                                                    "1183",
-                                                    moveCarCurrentSource!!
-                                                )
-                                            addCustomerMarker(
-                                                driverLocationMarker!!,
-                                                "driverMarker"
-                                            )
-                                            //callOpenStreetAnimatePolyline("5",pastLatLong, currentLatLong,moveCarCurrentSource,moveCarInitialSource,moveCarDestination,true);
+                                            // Markers managed by refreshMarkersAndPolyline();
+                                            // driver position already animated by AnimationCarUtils above.
                                         } else {
                                             AnimatefilterPolylineData(
                                                 "4",
@@ -3443,26 +3413,8 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
         Log.e("typetypetype", isZoomPerform.toString() + "")
         if (getInstance().isOnline()) {
             try {
-                clearCustomerMarkers()
-                if (currentStatus == EngagementStatus.ACCEPTED.getOrdinal()) {
-                    addCustomerMarker(addCustomerPointA(mMap!!, source), "acceptedSource")
-                } else if (currentStatus == EngagementStatus.ARRIVED.getOrdinal()) {
-                    addCustomerMarker(addCustomerPointA(mMap!!, source), "arrivedSource")
-                    addCustomerMarker(addCustomerPointB(mMap!!, destination), "arrivedDestination")
-                } else if (currentStatus == EngagementStatus.RIDE_ON_RIDE.getOrdinal()) {
-                    addCustomerMarker(addCustomerPointA(mMap!!, source), "acceptedSource")
-                } else {
-                    // addCustomerMarker(addCustomerPointA(mMap,source));
-                    addCustomerMarker(addCustomerPointB(mMap!!, destination), "destination")
-                }
-                if (!isZoomPerform) {
-                    driverLocationMarker =
-                        getAssignedDriverCarMarkerOptions("1183", moveCarCurrentSource!!)
-                    addCustomerMarker(driverLocationMarker!!, "driverMarker")
-                } else {
-                    driverLocationMarker = getAssignedDriverCarMarkerOptions("1186", driverLatLng)
-                    addCustomerMarker(driverLocationMarker!!, "driverMarker")
-                }
+                // Markers are now managed by refreshMarkersAndPolyline() —
+                // this method only handles polyline drawing.
                 val prevLoc = Location("service Provider")
                 prevLoc.latitude = destination.latitude
                 prevLoc.longitude = destination.longitude
@@ -3473,7 +3425,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                 Log.i("newSource", "" + newLoc.toString())
 
                 val rotation = prevLoc.bearingTo(newLoc)
-                driverLocationMarker!!.rotation = rotation
+                driverLocationMarker?.rotation = rotation
 
                 var polySourceLatitude = ""
                 var polySourceLongitude = ""
@@ -3701,26 +3653,8 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
     ) {
         if (getInstance().isOnline()) {
             try {
-                clearCustomerMarkers()
-                if (currentStatus == EngagementStatus.ACCEPTED.getOrdinal()) {
-                    addCustomerMarker(addCustomerPointA(mMap!!, source), "acceptedSource")
-                } else if (currentStatus == EngagementStatus.RIDE_ON_RIDE.getOrdinal()) {
-                    addCustomerMarker(addCustomerPointA(mMap!!, source), "acceptedSource")
-                } else if (currentStatus == EngagementStatus.ARRIVED.getOrdinal()) {
-                    addCustomerMarker(addCustomerPointA(mMap!!, source), "arrivedSource")
-                    addCustomerMarker(addCustomerPointB(mMap!!, destination), "arrivedDestination")
-                } else {
-                    // addCustomerMarker(addCustomerPointA(mMap,source));
-                    addCustomerMarker(addCustomerPointB(mMap!!, destination), "destination")
-                }
-                if (!isZoomPerform) {
-                    driverLocationMarker =
-                        getAssignedDriverCarMarkerOptions("1183", moveCarCurrentSource!!)
-                    addCustomerMarker(driverLocationMarker!!, "driverMarker")
-                } else {
-                    driverLocationMarker = getAssignedDriverCarMarkerOptions("1186", driverLatLng)
-                    addCustomerMarker(driverLocationMarker!!, "driverMarker")
-                }
+                // Markers are now managed by refreshMarkersAndPolyline() —
+                // this method only handles polyline drawing.
                 val prevLoc = Location("service Provider")
                 prevLoc.latitude = destination.latitude
                 prevLoc.longitude = destination.longitude
@@ -3731,7 +3665,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                 Log.i("newSource", "" + newLoc.toString())
 
                 val rotation = prevLoc.bearingTo(newLoc)
-                driverLocationMarker!!.rotation = rotation
+                driverLocationMarker?.rotation = rotation
 
                 var polySourceLatitude = ""
                 var polySourceLongitude = ""
@@ -3985,26 +3919,8 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
     ) {
         if (getInstance().isOnline()) {
             try {
-                clearCustomerMarkers()
-                if (currentStatus == EngagementStatus.ACCEPTED.getOrdinal()) {
-                    addCustomerMarker(addCustomerPointA(mMap!!, source), "acceptedSource")
-                } else if (currentStatus == EngagementStatus.RIDE_ON_RIDE.getOrdinal()) {
-                    addCustomerMarker(addCustomerPointA(mMap!!, source), "acceptedSource")
-                } else if (currentStatus == EngagementStatus.ARRIVED.getOrdinal()) {
-                    addCustomerMarker(addCustomerPointA(mMap!!, source), "arrivedSource")
-                    addCustomerMarker(addCustomerPointB(mMap!!, destination), "arrivedDestination")
-                } else {
-                    // addCustomerMarker(addCustomerPointA(mMap,source));
-                    addCustomerMarker(addCustomerPointB(mMap!!, destination), "destination")
-                }
-                if (!isZoomPerform) {
-                    driverLocationMarker =
-                        getAssignedDriverCarMarkerOptions("1183", moveCarCurrentSource!!)
-                    addCustomerMarker(driverLocationMarker!!, "driverMarker")
-                } else {
-                    driverLocationMarker = getAssignedDriverCarMarkerOptions("1186", driverLatLng)
-                    addCustomerMarker(driverLocationMarker!!, "driverMarker")
-                }
+                // Markers are now managed by refreshMarkersAndPolyline() —
+                // this method only handles polyline drawing.
                 val prevLoc = Location("service Provider")
                 prevLoc.latitude = destination.latitude
                 prevLoc.longitude = destination.longitude
@@ -4015,7 +3931,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                 Log.i("newSource", "" + newLoc.toString())
 
                 val rotation = prevLoc.bearingTo(newLoc)
-                driverLocationMarker!!.rotation = rotation
+                driverLocationMarker?.rotation = rotation
 
                 var polySourceLatitude = ""
                 var polySourceLongitude = ""
@@ -4427,22 +4343,8 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
         Log.e("typetypetype", driverLatLng.latitude.toString() + "")
         if (getInstance().isOnline()) {
             try {
-                clearOtherMarkers()
-                //clearCustomerMarkers();
-                if (currentStatus == EngagementStatus.ACCEPTED.getOrdinal()) {
-                    addCustomerMarker(addCustomerPointA(mMap!!, source), "acceptedSource")
-                } else if (currentStatus == EngagementStatus.RIDE_ON_RIDE.getOrdinal()) {
-                    addCustomerMarker(addCustomerPointA(mMap!!, source), "acceptedSource")
-                } else if (currentStatus == EngagementStatus.ARRIVED.getOrdinal()) {
-                    addCustomerMarker(addCustomerPointAArrived(mMap!!, source), "arrivedSource")
-                    addCustomerMarker(
-                        addCustomerPointBArrived(mMap!!, destination),
-                        "arrivedDestination"
-                    )
-                } else {
-                    // addCustomerMarker(addCustomerPointA(mMap,source));
-                    addCustomerMarker(addCustomerPointB(mMap!!, destination), "destination")
-                }
+                // Markers are now managed by refreshMarkersAndPolyline() —
+                // this method only handles polyline drawing + driver animation.
                 var polySourceLatitude = ""
                 var polySourceLongitude = ""
                 var polyDestinationLatitude = ""
@@ -4693,22 +4595,8 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
     ) {
         if (getInstance().isOnline()) {
             try {
-                clearOtherMarkers()
-                //clearCustomerMarkers();
-                if (currentStatus == EngagementStatus.ACCEPTED.getOrdinal()) {
-                    addCustomerMarker(addCustomerPointA(mMap!!, source), "acceptedSource")
-                } else if (currentStatus == EngagementStatus.RIDE_ON_RIDE.getOrdinal()) {
-                    addCustomerMarker(addCustomerPointA(mMap!!, source), "acceptedSource")
-                } else if (currentStatus == EngagementStatus.ARRIVED.getOrdinal()) {
-                    addCustomerMarker(addCustomerPointAArrived(mMap!!, source), "arrivedSource")
-                    addCustomerMarker(
-                        addCustomerPointBArrived(mMap!!, destination),
-                        "arrivedDestination"
-                    )
-                } else {
-                    // addCustomerMarker(addCustomerPointA(mMap,source));
-                    addCustomerMarker(addCustomerPointB(mMap!!, destination), "destination")
-                }
+                // Markers are now managed by refreshMarkersAndPolyline() —
+                // this method only handles polyline drawing + driver animation.
                 var polySourceLatitude = ""
                 var polySourceLongitude = ""
                 var polyDestinationLatitude = ""
@@ -4970,22 +4858,8 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
     ) {
         if (getInstance().isOnline()) {
             try {
-                clearOtherMarkers()
-                //clearCustomerMarkers();
-                if (currentStatus == EngagementStatus.ACCEPTED.getOrdinal()) {
-                    addCustomerMarker(addCustomerPointA(mMap!!, source), "acceptedSource")
-                } else if (currentStatus == EngagementStatus.RIDE_ON_RIDE.getOrdinal()) {
-                    addCustomerMarker(addCustomerPointA(mMap!!, source), "acceptedSource")
-                } else if (currentStatus == EngagementStatus.ARRIVED.getOrdinal()) {
-                    addCustomerMarker(addCustomerPointAArrived(mMap!!, source), "arrivedSource")
-                    addCustomerMarker(
-                        addCustomerPointBArrived(mMap!!, destination),
-                        "arrivedDestination"
-                    )
-                } else {
-                    // addCustomerMarker(addCustomerPointA(mMap,source));
-                    addCustomerMarker(addCustomerPointB(mMap!!, destination), "destination")
-                }
+                // Markers are now managed by refreshMarkersAndPolyline() —
+                // this method only handles polyline drawing + driver animation.
                 var polySourceLatitude = ""
                 var polySourceLongitude = ""
                 var polyDestinationLatitude = ""
@@ -5329,26 +5203,8 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
         Log.e("typetypetype", isZoomPerform.toString() + "")
         if (getInstance().isOnline()) {
             try {
-                clearCustomerMarkers()
-                if (currentStatus == EngagementStatus.ACCEPTED.getOrdinal()) {
-                    addCustomerMarker(addCustomerPointA(mMap!!, source), "acceptedSource")
-                } else if (currentStatus == EngagementStatus.RIDE_ON_RIDE.getOrdinal()) {
-                    addCustomerMarker(addCustomerPointA(mMap!!, source), "acceptedSource")
-                } else if (currentStatus == EngagementStatus.ARRIVED.getOrdinal()) {
-                    addCustomerMarker(addCustomerPointA(mMap!!, source), "arrivedSource")
-                    addCustomerMarker(addCustomerPointB(mMap!!, destination), "arrivedDestination")
-                } else {
-                    // addCustomerMarker(addCustomerPointA(mMap,source));
-                    addCustomerMarker(addCustomerPointB(mMap!!, destination), "destination")
-                }
-                if (!isZoomPerform) {
-                    driverLocationMarker =
-                        getAssignedDriverCarMarkerOptions("1183", moveCarCurrentSource!!)
-                    addCustomerMarker(driverLocationMarker!!, "driverMarker")
-                } else {
-                    driverLocationMarker = getAssignedDriverCarMarkerOptions("1186", driverLatLng)
-                    addCustomerMarker(driverLocationMarker!!, "driverMarker")
-                }
+                // Markers are now managed by refreshMarkersAndPolyline() —
+                // this method only handles polyline drawing.
                 val prevLoc = Location("service Provider")
                 prevLoc.latitude = destination.latitude
                 prevLoc.longitude = destination.longitude
@@ -5359,7 +5215,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                 Log.i("newSource", "" + newLoc.toString())
 
                 val rotation = prevLoc.bearingTo(newLoc)
-                driverLocationMarker!!.rotation = rotation
+                driverLocationMarker?.rotation = rotation
 
                 var polySourceLatitude = ""
                 var polySourceLongitude = ""
