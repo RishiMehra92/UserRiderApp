@@ -86,6 +86,11 @@ object NetworkModule {
                 if (!currentBaseUrl.isNullOrEmpty()) {
                     try {
                         val newBaseUrl = currentBaseUrl.toHttpUrl()
+                        // Skip rewriting for @Url requests targeting external hosts
+                        // (e.g. ORS polyline, Google Directions, SelfServer)
+                        if (original.url.host != newBaseUrl.host) {
+                            return@addInterceptor chain.proceed(original)
+                        }
                         val basePath = newBaseUrl.encodedPath.trimEnd('/')
                         val originalPath = original.url.encodedPath
 
@@ -220,8 +225,10 @@ object NetworkModule {
     @Singleton
     @PolylineRetrofit
     fun providePolylineRetrofit(): Retrofit {
+        val baseUrl = Constants.POLYLINE_URL.takeIf { it.isNotBlank() }
+            ?: Constants.OPEN_STREET_POLYLINE_URL
         return Retrofit.Builder()
-            .baseUrl(Constants.OPEN_STREET_POLYLINE_URL)
+            .baseUrl(Constants.ensureTrailingSlash(baseUrl))
             .addConverterFactory(GsonConverterFactory.create())
             .client(buildLightClient())
             .build()

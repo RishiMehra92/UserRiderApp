@@ -239,15 +239,9 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
                         activity.binding!!.includeHomeInitial.imgCollepseSheet.visibility = View.GONE
                         activity.binding!!.includeHomeInitial.textScheduleTimeDate.visibility = View.GONE
 
-                        // Clear schedule if active on sheet collapse
-                        if (activity.isScheduleON) {
-                            activity.isScheduleON = false
-                            activity.scheduleDateTime = ""
-                            activity.scheduleDateTimeFormate = ""
-                            activity.singleClickScheduleRIde = true
-                            activity.binding?.includeHomeInitial?.txtNewScheduleView?.visibility = View.VISIBLE
-                            activity.binding?.includeHomeInitial?.txtScheduleTimeView?.visibility = View.GONE
-                        }
+                        // Do NOT clear schedule on sheet collapse — the schedule
+                        // must survive until the vehicle listing reads it.
+                        // Schedule is explicitly cleared in onBackClick and ride-cancel flows.
 
                         // Clear search state and reset focus request
                         // so next expand can toggle requestDestinationFocus from false→true reliably.

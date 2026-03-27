@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.sp
 import com.inride.client.R
 import com.inride.client.presentation.arriving.model.ArrivingUiState
 import com.inride.client.presentation.arriving.model.EmergencyState
+import com.inride.client.presentation.theme.PoppinsText
 
 /**
  * Emergency Assist bottom sheet overlay.
@@ -60,11 +61,10 @@ fun EmergencyAssistSheet(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
+            PoppinsText(
                 text = "Emergency assist",
-                fontSize = 18.sp,
-                fontFamily = PoppinsFamily,
-                fontWeight = FontWeight.Bold,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.SemiBold,
                 color = Color.Black
             )
 
@@ -93,10 +93,8 @@ fun EmergencyAssistSheet(
         Spacer(modifier = Modifier.height(8.dp))
 
         // Description
-        Text(
+        PoppinsText(
             text = "Give operator all information. We don't share it automatically.",
-            fontSize = 14.sp,
-            fontFamily = PoppinsFamily,
             color = GreyDark
         )
 
@@ -144,13 +142,12 @@ fun EmergencyAssistSheet(
                     color = Color.White
                 )
             } else {
-                Text(
+                PoppinsText(
                     text = if (state.emergencyNumber.isNotBlank())
                         "Call ${state.emergencyNumber}"
                     else "Call",
-                    fontSize = 16.sp,
-                    fontFamily = PoppinsFamily,
-                    fontWeight = FontWeight.Bold,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.SemiBold,
                     color = Color.White
                 )
             }
@@ -178,10 +175,8 @@ private fun EmergencyInfoRow(
             tint = Color.Unspecified
         )
         Spacer(modifier = Modifier.width(12.dp))
-        Text(
+        PoppinsText(
             text = text,
-            fontSize = 15.sp,
-            fontFamily = PoppinsFamily,
             fontWeight = FontWeight.Medium,
             color = Color.Black,
             maxLines = 1,

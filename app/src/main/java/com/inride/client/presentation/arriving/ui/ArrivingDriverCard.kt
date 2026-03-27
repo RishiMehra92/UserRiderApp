@@ -8,12 +8,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Email
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -21,11 +17,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.Font
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -34,15 +27,7 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.inride.client.R
 import com.inride.client.presentation.arriving.model.*
-
-// ─── Theme Constants ────────────────────────────────────────────────────
-
-internal val PoppinsFamily = FontFamily(
-    Font(R.font.poppins_regular),
-    Font(R.font.poppins_medium, FontWeight.Medium),
-    Font(R.font.poppins_semibold, FontWeight.SemiBold),
-    Font(R.font.poppins_bold, FontWeight.Bold)
-)
+import com.inride.client.presentation.theme.PoppinsText
 
 internal val BlueNew = Color(0xFF1A73E8)
 internal val DarkBlue = Color(0xFF1A237E)
@@ -211,10 +196,9 @@ private fun PromoBanner(promoName: String) {
             tint = Color.White
         )
         Spacer(modifier = Modifier.width(6.dp))
-        Text(
+        PoppinsText(
             text = promoName,
             fontSize = 12.sp,
-            fontFamily = PoppinsFamily,
             fontWeight = FontWeight.Medium,
             color = Color.White,
             maxLines = 2
@@ -231,10 +215,9 @@ private fun WarningBanner(message: String) {
             .padding(horizontal = 8.dp, vertical = 4.dp),
         contentAlignment = Alignment.Center
     ) {
-        Text(
+        PoppinsText(
             text = message,
             fontSize = 12.sp,
-            fontFamily = PoppinsFamily,
             fontWeight = FontWeight.Medium,
             color = Color.White,
             textAlign = TextAlign.Center,
@@ -253,17 +236,15 @@ private fun WaitingTimeBanner(label: String, time: String, backgroundColor: Colo
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(
+        PoppinsText(
             text = label,
             fontSize = 12.sp,
-            fontFamily = PoppinsFamily,
             fontWeight = FontWeight.Medium,
             color = Color.White
         )
-        Text(
+        PoppinsText(
             text = time,
             fontSize = 12.sp,
-            fontFamily = PoppinsFamily,
             fontWeight = FontWeight.Medium,
             color = Color.White
         )
@@ -281,11 +262,10 @@ private fun RideStatusHeader(state: ArrivingUiState) {
         else -> "Arriving"
     }
 
-    Text(
+    PoppinsText(
         text = statusText,
-        fontSize = 18.sp,
-        fontFamily = PoppinsFamily,
-        fontWeight = FontWeight.Bold,
+        fontSize = 14.sp,
+        fontWeight = FontWeight.SemiBold,
         color = Color.Black,
         modifier = Modifier.padding(start = 2.dp, top = 4.dp)
     )
@@ -302,27 +282,21 @@ private fun VehicleDetailsRow(state: ArrivingUiState) {
         // Vehicle brand, model, color
         Row(modifier = Modifier.weight(1f)) {
             if (state.driverInfo.vehicleBrand.isNotBlank()) {
-                Text(
+                PoppinsText(
                     text = state.driverInfo.vehicleBrand,
-                    fontSize = 14.sp,
-                    fontFamily = PoppinsFamily,
                     color = TextColor
                 )
             }
             if (state.driverInfo.vehicleModel.isNotBlank()) {
-                Text(
+                PoppinsText(
                     text = ", ${state.driverInfo.vehicleModel}",
-                    fontSize = 14.sp,
-                    fontFamily = PoppinsFamily,
                     color = TextColor,
                     modifier = Modifier.padding(start = 2.dp)
                 )
             }
             if (state.driverInfo.vehicleColor.isNotBlank()) {
-                Text(
+                PoppinsText(
                     text = state.driverInfo.vehicleColor,
-                    fontSize = 14.sp,
-                    fontFamily = PoppinsFamily,
                     color = TextColor,
                     modifier = Modifier.padding(start = 5.dp)
                 )
@@ -330,10 +304,8 @@ private fun VehicleDetailsRow(state: ArrivingUiState) {
         }
         // Car plate number
         if (state.driverInfo.vehiclePlate.isNotBlank()) {
-            Text(
+            PoppinsText(
                 text = state.driverInfo.vehiclePlate,
-                fontSize = 14.sp,
-                fontFamily = PoppinsFamily,
                 fontWeight = FontWeight.SemiBold,
                 color = TextColor,
                 modifier = Modifier
@@ -383,10 +355,8 @@ private fun DriverActionRow(
                 )
             }
             Spacer(modifier = Modifier.height(5.dp))
-            Text(
+            PoppinsText(
                 text = state.driverInfo.name,
-                fontSize = 14.sp,
-                fontFamily = PoppinsFamily,
                 color = TextColor,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -420,10 +390,8 @@ private fun DriverActionRow(
                 }
             }
             Spacer(modifier = Modifier.height(5.dp))
-            Text(
+            PoppinsText(
                 text = "Chat",
-                fontSize = 14.sp,
-                fontFamily = PoppinsFamily,
                 color = TextColor,
                 textAlign = TextAlign.Center
             )
@@ -443,10 +411,8 @@ private fun DriverActionRow(
                 tint = Color.Unspecified
             )
             Spacer(modifier = Modifier.height(5.dp))
-            Text(
+            PoppinsText(
                 text = "Safety",
-                fontSize = 14.sp,
-                fontFamily = PoppinsFamily,
                 color = TextColor,
                 textAlign = TextAlign.Center
             )
@@ -476,19 +442,17 @@ private fun CompanyInfoCard(info: CompanyInfo) {
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text(
+                    PoppinsText(
                         text = "Driver provided by",
-                        fontSize = 16.sp,
-                        fontFamily = PoppinsFamily,
+                        fontSize = 14.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = Color.Black,
                         modifier = Modifier.weight(1f)
                     )
                     // Verified badge
-                    Text(
+                    PoppinsText(
                         text = "Verified",
                         fontSize = 10.sp,
-                        fontFamily = PoppinsFamily,
                         fontWeight = FontWeight.SemiBold,
                         color = BlueNew,
                         modifier = Modifier
@@ -499,17 +463,15 @@ private fun CompanyInfoCard(info: CompanyInfo) {
 
                 Spacer(modifier = Modifier.height(4.dp))
 
-                Text(
+                PoppinsText(
                     text = info.name,
                     fontSize = 11.sp,
-                    fontFamily = PoppinsFamily,
                     color = TextColor
                 )
                 if (info.licenseNumber.isNotBlank()) {
-                    Text(
+                    PoppinsText(
                         text = info.licenseNumber,
                         fontSize = 11.sp,
-                        fontFamily = PoppinsFamily,
                         color = TextColor
                     )
                 }
@@ -522,10 +484,9 @@ private fun CompanyInfoCard(info: CompanyInfo) {
                             tint = Color(0xFFFFC107)
                         )
                         Spacer(modifier = Modifier.width(2.dp))
-                        Text(
+                        PoppinsText(
                             text = info.rating,
                             fontSize = 11.sp,
-                            fontFamily = PoppinsFamily,
                             color = TextColor
                         )
                     }
@@ -594,20 +555,15 @@ private fun RideDetailsCard(
 
             // Address text column
             Column(modifier = Modifier.weight(1f)) {
-                Text(
+                PoppinsText(
                     text = state.pickupAddress.ifBlank { "Pickup location" },
-                    fontSize = 14.sp,
-                    fontFamily = PoppinsFamily,
                     color = TextColor,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
                 Spacer(modifier = Modifier.height(16.dp))
-                Text(
+                PoppinsText(
                     text = state.dropAddress.ifBlank { "Drop location" },
-                    fontSize = 14.sp,
-                    fontFamily = PoppinsFamily,
-                    fontWeight = FontWeight.Medium,
                     color = TextColor,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -635,11 +591,8 @@ private fun RideDetailsCard(
                     tint = Color.Unspecified
                 )
                 Spacer(modifier = Modifier.width(8.dp))
-                Text(
+                PoppinsText(
                     text = "Edit destination",
-                    fontSize = 14.sp,
-                    fontFamily = PoppinsFamily,
-                    fontWeight = FontWeight.Medium,
                     color = Color.Black
                 )
             }
@@ -670,27 +623,23 @@ private fun PaymentCard(state: ArrivingUiState) {
                     tint = Color.Unspecified
                 )
                 Spacer(modifier = Modifier.width(8.dp))
-                Text(
+                PoppinsText(
                     text = "Ride fare",
-                    fontSize = 14.sp,
-                    fontFamily = PoppinsFamily,
                     color = Color.Black
                 )
             }
-            Text(
+            PoppinsText(
                 text = "${state.currency} ${state.fareAmount}",
-                fontSize = 18.sp,
-                fontFamily = PoppinsFamily,
+                fontSize = 16.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = TextColor
             )
         }
         if (state.paymentDescription.isNotBlank()) {
             Spacer(modifier = Modifier.height(4.dp))
-            Text(
+            PoppinsText(
                 text = state.paymentDescription,
-                fontSize = 13.sp,
-                fontFamily = PoppinsFamily,
+                fontSize = 11.sp,
                 color = BlueNew
             )
         }
@@ -763,10 +712,8 @@ private fun ActionRow(
             tint = Color.Unspecified
         )
         Spacer(modifier = Modifier.width(12.dp))
-        Text(
+        PoppinsText(
             text = label,
-            fontSize = 14.sp,
-            fontFamily = PoppinsFamily,
             color = Color.Black,
             modifier = Modifier.weight(1f)
         )
@@ -812,20 +759,18 @@ fun LookingForDriverCard(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            Text(
+            PoppinsText(
                 text = "Looking for driver",
-                fontSize = 18.sp,
-                fontFamily = PoppinsFamily,
-                fontWeight = FontWeight.Bold,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.SemiBold,
                 color = Color.Black
             )
 
             Spacer(modifier = Modifier.height(4.dp))
 
-            Text(
+            PoppinsText(
                 text = "Please wait while we find a driver for you",
-                fontSize = 13.sp,
-                fontFamily = PoppinsFamily,
+                fontSize = 11.sp,
                 color = GreyDark
             )
 
@@ -864,11 +809,10 @@ fun DriverFinishingBanner(modifier: Modifier = Modifier) {
             tint = Color.Unspecified
         )
         Spacer(modifier = Modifier.width(5.dp))
-        Text(
+        PoppinsText(
             text = "Your driver is finishing another ride nearby",
             fontSize = 12.sp,
-            fontFamily = PoppinsFamily,
-            fontWeight = FontWeight.Bold,
+            fontWeight = FontWeight.Medium,
             color = Color.Black
         )
     }

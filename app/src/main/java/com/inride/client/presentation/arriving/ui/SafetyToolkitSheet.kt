@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.sp
 import com.inride.client.R
 import com.inride.client.presentation.arriving.model.ArrivingUiState
 import com.inride.client.presentation.arriving.model.EmergencyState
+import com.inride.client.presentation.theme.PoppinsText
 
 /**
  * Safety Toolkit bottom sheet overlay.
@@ -65,11 +66,10 @@ fun SafetyToolkitSheet(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
+                PoppinsText(
                     text = "Safety toolkit",
-                    fontSize = 18.sp,
-                    fontFamily = PoppinsFamily,
-                    fontWeight = FontWeight.Bold,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.SemiBold,
                     color = Color.Black
                 )
                 IconButton(onClick = onDismiss) {
@@ -83,10 +83,8 @@ fun SafetyToolkitSheet(
             }
 
             // Subtitle
-            Text(
+            PoppinsText(
                 text = "These features help you stay safe",
-                fontSize = 14.sp,
-                fontFamily = PoppinsFamily,
                 fontWeight = FontWeight.SemiBold,
                 color = Color.Black
             )
@@ -131,18 +129,15 @@ fun SafetyToolkitSheet(
                 )
                 Spacer(modifier = Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(
+                    PoppinsText(
                         text = "In-ride support",
-                        fontSize = 15.sp,
-                        fontFamily = PoppinsFamily,
                         fontWeight = FontWeight.Medium,
                         color = Color.Black
                     )
                     if (state.safetyMessage.isNotBlank()) {
-                        Text(
+                        PoppinsText(
                             text = state.safetyMessage,
                             fontSize = 12.sp,
-                            fontFamily = PoppinsFamily,
                             color = Color.Black
                         )
                     }
@@ -156,10 +151,9 @@ fun SafetyToolkitSheet(
                         )
                     }
                     EmergencyState.ACTIVE -> {
-                        Text(
+                        PoppinsText(
                             text = "Disabled",
                             fontSize = 12.sp,
-                            fontFamily = PoppinsFamily,
                             fontWeight = FontWeight.SemiBold,
                             color = Color.White,
                             modifier = Modifier
@@ -168,10 +162,9 @@ fun SafetyToolkitSheet(
                         )
                     }
                     else -> {
-                        Text(
+                        PoppinsText(
                             text = "Call me",
                             fontSize = 12.sp,
-                            fontFamily = PoppinsFamily,
                             fontWeight = FontWeight.SemiBold,
                             color = Color.White,
                             modifier = Modifier
@@ -210,17 +203,14 @@ private fun SafetyActionItem(
         )
         Spacer(modifier = Modifier.width(12.dp))
         Column {
-            Text(
+            PoppinsText(
                 text = title,
-                fontSize = 15.sp,
-                fontFamily = PoppinsFamily,
                 fontWeight = FontWeight.Medium,
                 color = titleColor
             )
-            Text(
+            PoppinsText(
                 text = subtitle,
                 fontSize = 12.sp,
-                fontFamily = PoppinsFamily,
                 color = Color.Black
             )
         }

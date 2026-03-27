@@ -1262,6 +1262,7 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
     // ════════════════════════════════════════════════════════════════
     private fun handleUserStatusResponse(response: RideStatusResponse) {
         val gson = Gson()
+        Log.d("StartBidNew", "handleUserStatusResponse: flag=${response.flag}")
 
         // Check for encrypted data
         if (ApiResponseFlags.ACTION_RIDE.getOrdinal() == response.flag) {
@@ -1274,16 +1275,61 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
             }
         }
 
+        // Flag 402 — bidding session timed out / no drivers found → show "More Offers" dialog
+        if (response.flag == 402) {
+            Log.d("StartBidNew", "Flag 402: showing more offers dialog")
+            if (!showMoreOffersDialog) {
+                cancelDriverETATime()
+                showDriverListDialog = false
+                showFarePanel = false
+                showMoreOffersDialogWithType("1")
+            }
+            return
+        }
+
+        // Flag 105 — active bidding session (drivers may still be bidding)
+        if (response.flag == 105) {
+            Preferences.save(this, Preferences.LAST_RIDE_DATA, "")
+            if (response.lastEngagementInfo != null) {
+                val lastEngagement = response.lastEngagementInfo?.getOrNull(0) ?: run {
+                    // Empty list — still in bidding, stay on screen
+                    Log.d("StartBidNew", "Flag 105: empty lastEngagementInfo, staying on bidding screen")
+                    return
+                }
+                if (EngagementStatus.ACCEPTED.getOrdinal() == lastEngagement.status ||
+                    EngagementStatus.STARTED.getOrdinal() == lastEngagement.status ||
+                    EngagementStatus.RIDE_ON_RIDE.getOrdinal() == lastEngagement.status ||
+                    EngagementStatus.ARRIVED.getOrdinal() == lastEngagement.status
+                ) {
+                    // Ride accepted — navigate to arriving driver screen
+                    cancelDriverETATime()
+                    val engData = gson.toJson(lastEngagement)
+                    Preferences.save(this, Preferences.LAST_ENGAGEMENT_DATA, engData)
+                    val i = Intent(this, ArrvingDriverActivityNew::class.java)
+                    i.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_NEW_TASK)
+                    startActivity(i)
+                    activeBid.clear()
+                    driverList.clear()
+                    return
+                } else {
+                    // Engagement exists but not yet accepted — still bidding, stay on screen
+                    Log.d("StartBidNew", "Flag 105: engagement status=${lastEngagement.status}, staying on bidding screen")
+                    return
+                }
+            }
+            // lastEngagementInfo is null — still in bidding, stay on screen
+            Log.d("StartBidNew", "Flag 105: null lastEngagementInfo, staying on bidding screen")
+            return
+        }
+
+        // Flag 132/5/107/178 — engagement data (ride accepted by driver via other means)
         if (ApiResponseFlags.ENGAGEMENT_DATA.getOrdinal() == response.flag ||
-            response.flag == 132 || response.flag == 105 ||
+            response.flag == 132 ||
             response.flag == 5 || response.flag == 107 || response.flag == 178
         ) {
             Preferences.save(this, Preferences.LAST_RIDE_DATA, "")
-            if (response.lastEngagementInfo != null &&
-                (response.flag == 132 || response.flag == 105 ||
-                 response.flag == 5 || response.flag == 107 || response.flag == 178)
-            ) {
-                val lastEngagement = response.lastEngagementInfo?.get(0) ?: return
+            if (response.lastEngagementInfo != null) {
+                val lastEngagement = response.lastEngagementInfo?.getOrNull(0) ?: return
                 val engData = gson.toJson(lastEngagement)
                 if (EngagementStatus.ACCEPTED.getOrdinal() == lastEngagement.status ||
                     EngagementStatus.STARTED.getOrdinal() == lastEngagement.status ||
@@ -1303,6 +1349,7 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
                     return
                 }
             }
+            return
         }
 
         if (response.flag == 134) {
@@ -1327,11 +1374,13 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
             return
         }
 
-        // Default: navigate home
+        // Default: navigate home (only for flags we don't recognize)
         if (response.flag != null &&
-            response.flag != 105 && response.flag != 132 &&
-            response.flag != 5 && response.flag != 107 && response.flag != 178
+            response.flag != 105 && response.flag != 402 &&
+            response.flag != 132 && response.flag != 5 &&
+            response.flag != 107 && response.flag != 178
         ) {
+            Log.d("StartBidNew", "Unhandled flag=${response.flag}, navigating to home")
             navigateToHome()
         }
     }

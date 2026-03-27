@@ -354,9 +354,8 @@ class SplashScreenActivityNew : ComponentActivity() {
                 if (!cachedUrl.isNullOrEmpty()) {
                     Constants.BASE_URL = cachedUrl
                     // Restore cached dynamic URLs
-                    // Polyline URL restoration disabled — using static OPEN_STREET_POLYLINE_URL
-                    // Preferences.get(this, Preferences.REMOTE_POLYLINE_URL).takeIf { it.isNotEmpty() }
-                    //     ?.let { Constants.POLYLINE_URL = it }
+                    Preferences.get(this, Preferences.REMOTE_POLYLINE_URL).takeIf { it.isNotEmpty() }
+                        ?.let { Constants.POLYLINE_URL = Constants.ensureTrailingSlash(it) }
                     Preferences.get(this, Preferences.REMOTE_REVERSE_GEOCODE_URL).takeIf { it.isNotEmpty() }
                         ?.let { Constants.REVERSE_GEOCODE_URL = it }
                     proceedAfterConfig()
@@ -426,13 +425,13 @@ class SplashScreenActivityNew : ComponentActivity() {
             jsonConfig.optString("payout_url", "").takeIf { it.isNotEmpty() }
                 ?.let { Preferences.save(this, Preferences.PAYOUT_BASE_URL, it) }
 
-            // Dynamic polyline URL from remote config — disabled, using static OPEN_STREET_POLYLINE_URL
-            // jsonConfig.optString("POLYLINE_ULR", "").takeIf { it.isNotEmpty() }
-            //     ?.let {
-            //         Constants.POLYLINE_URL = it
-            //         Preferences.save(this, Preferences.REMOTE_POLYLINE_URL, it)
-            //         Log.d(TAG, "POLYLINE_URL set from remote config: $it")
-            //     }
+            // Dynamic polyline URL from remote config — falls back to OPEN_STREET_POLYLINE_URL if not set
+            jsonConfig.optString("POLYLINE_ULR", "").takeIf { it.isNotEmpty() }
+                ?.let {
+                    Constants.POLYLINE_URL = Constants.ensureTrailingSlash(it)
+                    Preferences.save(this, Preferences.REMOTE_POLYLINE_URL, it)
+                    Log.d(TAG, "POLYLINE_URL set from remote config: ${Constants.POLYLINE_URL}")
+                }
 
             // Dynamic reverse geocode URL from remote config
             jsonConfig.optString("REVERSE_GEOCODE_ULR", "").takeIf { it.isNotEmpty() }
@@ -474,9 +473,8 @@ class SplashScreenActivityNew : ComponentActivity() {
                 Log.w(TAG, "applyConfig failed — proceeding with cached URL: $cachedUrl")
                 Constants.BASE_URL = cachedUrl
                 // Restore cached dynamic URLs
-                // Polyline URL restoration disabled — using static OPEN_STREET_POLYLINE_URL
-                // Preferences.get(this, Preferences.REMOTE_POLYLINE_URL).takeIf { it.isNotEmpty() }
-                //     ?.let { Constants.POLYLINE_URL = it }
+                Preferences.get(this, Preferences.REMOTE_POLYLINE_URL).takeIf { it.isNotEmpty() }
+                    ?.let { Constants.POLYLINE_URL = Constants.ensureTrailingSlash(it) }
                 Preferences.get(this, Preferences.REMOTE_REVERSE_GEOCODE_URL).takeIf { it.isNotEmpty() }
                     ?.let { Constants.REVERSE_GEOCODE_URL = it }
                 proceedAfterConfig()

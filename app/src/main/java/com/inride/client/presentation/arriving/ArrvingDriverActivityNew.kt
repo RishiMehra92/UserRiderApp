@@ -1215,11 +1215,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
         MyApplication.REF_SMART_APPLICATION!!.getSocketRequestManager()!!.connectSocket(this)
         changeScreenAsPerRideStatus()
         callApiLoginAccessToken(mContext, "")
-        if (getBool(mContext, Preferences.KEY_IS_SOCKET)) {
-        } else {
-            // getArrivingETA();
-            //callApiLoginAccessToken(mContext);
-        }
+        // Always poll status as fallback — socket provides real-time, polling is safety net
     }
 
     override fun onPause() {
@@ -1435,11 +1431,8 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                 llCancelRide?.visibility = View.VISIBLE
                 //  vvBaseLine4.setVisibility(View.VISIBLE);
                 // COMMENTED
-                if (getBool(mContext, Preferences.KEY_IS_SOCKET)) {
-                    // Perform action if required
-                } else {
-                    startShowingETA()
-                }
+                // Always start polling as fallback — socket provides real-time updates
+                startShowingETA()
 
                 /*Intent i = new Intent(mContext, ForegroundLocationService.class);
                 i.putExtra("type","Arriving");
@@ -1458,11 +1451,8 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                 llCancelRide?.visibility = View.VISIBLE
                 //  vvBaseLine4.setVisibility(View.VISIBLE);
                 // COMMENTED
-                if (getBool(mContext, Preferences.KEY_IS_SOCKET)) {
-                    // Perform action if required
-                } else {
-                    startShowingETA()
-                }
+                // Always start polling as fallback — socket provides real-time updates
+                startShowingETA()
 
                 /*Intent i = new Intent(mContext, ForegroundLocationService.class);
                 i.putExtra("type","Arriving");
@@ -1479,11 +1469,8 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                 }*/
             } else if (EngagementStatus.ARRIVED.getOrdinal() == lastEngagementInfo?.status) {
                 // COMMENTED
-                if (getBool(mContext, Preferences.KEY_IS_SOCKET)) {
-                    // Perform action if required
-                } else {
-                    startShowingETA()
-                }
+                // Always start polling as fallback — socket provides real-time updates
+                startShowingETA()
                 llCancelRide?.visibility = View.VISIBLE
                 //   vvBaseLine4.setVisibility(View.VISIBLE);
                 textViewInRideState?.text = getResources().getString(R.string.arrived_at_pickup)
@@ -1550,11 +1537,8 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                 clearCancelHandler()
 
                 // COMMENTED
-                if (getBool(mContext, Preferences.KEY_IS_SOCKET)) {
-                    // Perform action if required
-                } else {
-                    startShowingETA()
-                }
+                // Always start polling as fallback — socket provides real-time updates
+                startShowingETA()
 
                 if (lastEngagementInfo?.slot_matched != null && lastEngagementInfo?.slot_matched != 0) {
                     val startTime = lastEngagementInfo?.rideStartTime
@@ -1587,11 +1571,8 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                 llCancelRide?.visibility = View.GONE
                 //  vvBaseLine4.setVisibility(View.GONE);
                 // COMMENTED
-                if (getBool(mContext, Preferences.KEY_IS_SOCKET)) {
-                    // Perform action if required
-                } else {
-                    startShowingETA()
-                }
+                // Always start polling as fallback — socket provides real-time updates
+                startShowingETA()
             }
 
             // ─── Sync state to ViewModel for Compose UI ──────────────
@@ -1869,12 +1850,9 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
 
                             val mRequestETAModel = RequestETAModel()
                             mRequestETAModel.engagementId = engagementID
-                            if (getBool(mContext, Preferences.KEY_IS_SOCKET)) {
-                                // Perform action if required
-                            } else {
-                                setCurrentLocation()
-                                this@ArrvingDriverActivityNew.arrivingETA
-                            }
+                            // Always update location and fetch ETA — polling as fallback for socket
+                            setCurrentLocation()
+                            this@ArrvingDriverActivityNew.arrivingETA
                         }
                     } catch (e: Exception) {
                         e.printStackTrace()

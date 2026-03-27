@@ -523,20 +523,26 @@ class ApiHelper(private val activity: HomeActivityNew) {
         Log.e("callApiOpenStreetPolyline", "callApiOpenStreetPolyline")
         if (MyApplication.getInstance().isOnline()) {
             try {
-                val apiInterface = ApiClient.openStreetPolylineClient
+                // Always use default OSRM URL for OpenStreet fallback
+                // Remote config ORS URL is handled separately by callSelfDirection()
+                val baseUrl = Constants.ensureTrailingSlash(Constants.OPEN_STREET_POLYLINE_URL)
+                val fullUrl = "${baseUrl}routed-car/route/v1/driving/" +
+                    "${activity.sourceLongitude},${activity.sourceLatitude}" +
+                    ";${activity.destinationLongitude},${activity.destinationLatitude}" +
+                    "?overview=false&geometries=polyline&steps=true"
+                Log.d("PolylineDebug", "OpenStreet OSRM fullUrl=$fullUrl")
+
+                val apiInterface = ApiClient.client
                     .create<ApiInterface>(ApiInterface::class.java)
                 LocaleHelper.getLanguage(MyApplication.getInstance())
                 Log.e("ForPolyLine", "Open street")
-                val resultCall = apiInterface.createPolyLine(
-                    activity.sourceLongitude.toString() + "", activity.sourceLatitude.toString() + "",
-                    activity.destinationLongitude.toString() + "", activity.destinationLatitude.toString() + "",
-                    "false", "polyline", "true"
-                )
+                val resultCall = apiInterface.getGoogleDirection(fullUrl)
                 resultCall.enqueue(object : Callback<JsonObject?> {
                     override fun onResponse(
                         call: Call<JsonObject?>,
                         response: Response<JsonObject?>
                     ) {
+                        Log.d("PolylineDebug", "OpenStreet onResponse: code=${response.code()}, url=${call.request().url}, isFromDriver=${activity.isFromDriver}, isToLong=${activity.isToLong}")
                         try {
                             if (activity.isFromDriver) {
                                 if (!activity.isToLong) {
@@ -553,10 +559,22 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                             Toast.makeText(activity.mContext, mObj.getString("message"), Toast.LENGTH_SHORT).show()
                                             activity.callPolylineAterFail(linePosition, modify)
                                         } else {
-                                            val mArray = mObj.getJSONArray("routes")
-                                            mArray.getJSONObject(0)
-
-                                            val mLatLongListForPolyline = Utils.getLatLngListFromOSM(response.body().toString())
+                                            // Try OSRM format first (routes array),
+                                            // fallback to GeoJSON/ORS format (features array)
+                                            val responseBody = response.body().toString()
+                                            val mLatLongListForPolyline: List<LatLng>
+                                            if (mObj.has("routes")) {
+                                                mObj.getJSONArray("routes").getJSONObject(0)
+                                                mLatLongListForPolyline = Utils.getLatLngListFromOSM(responseBody)
+                                                Log.d("PolylineDebug", "OpenStreet parsed as OSRM format, points=${mLatLongListForPolyline.size}")
+                                            } else if (mObj.has("features")) {
+                                                mLatLongListForPolyline = Utils.extractLatLngFromSelfServer(responseBody)
+                                                Log.d("PolylineDebug", "OpenStreet parsed as GeoJSON/ORS format, points=${mLatLongListForPolyline.size}")
+                                            } else {
+                                                Log.e("PolylineDebug", "OpenStreet unknown response format: ${responseBody.take(200)}")
+                                                activity.callPolylineAterFail(linePosition, modify)
+                                                return
+                                            }
                                             if (mLatLongListForPolyline.size > 0) {
                                                 activity.runOnUiThread(object : Runnable {
                                                     override fun run() {
@@ -608,6 +626,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
                     }
 
                     override fun onFailure(call: Call<JsonObject?>, t: Throwable) {
+                        Log.e("PolylineDebug", "OpenStreet onFailure: url=${call.request().url}, error=${t.message}")
                         activity.callPolylineAterFail(linePosition, modify)
                         if (t.message!!.lowercase(java.util.Locale.getDefault()).contains("failed to connect")) {
                             Toast.makeText(activity.mContext, activity.getString(R.string.some_error_occured), Toast.LENGTH_SHORT).show()

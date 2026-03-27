@@ -121,6 +121,11 @@ class RatingScreenActivityNew : AppCompatActivity() {
                     when (response.flag) {
                         143 -> {
                             Preferences.save(this, Preferences.LAST_RIDE_DATA, "")
+                            // Clear destination so next ride starts fresh
+                            Preferences.save(this, Preferences.KEY_DESTINATION_LAT, "")
+                            Preferences.save(this, Preferences.KEY_DESTINATION_LONG, "")
+                            Preferences.save(this, Preferences.KEY_DESTINATION_NAME, "")
+                            Preferences.save(this, Preferences.KEY_DESTINATION_NAME_SHORT, "")
                             handlePolyLineUpdate()
                             GCMIntentService.clearNotifications(this)
                             val intent = Intent(this, HomeActivityNew::class.java)

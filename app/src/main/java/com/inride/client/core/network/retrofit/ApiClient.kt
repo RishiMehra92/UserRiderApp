@@ -119,6 +119,11 @@ class ApiClient : Application() {
                     try {
                         val newBaseUrl: HttpUrl? = currentBaseUrl.toHttpUrlOrNull()
                         if (newBaseUrl != null) {
+                            // Skip rewriting for @Url requests targeting external hosts
+                            // (e.g. ORS polyline, Google Directions, SelfServer)
+                            if (original.url.host != newBaseUrl.host) {
+                                return@Interceptor chain.proceed(original)
+                            }
                             var basePath = newBaseUrl.encodedPath
                             if (basePath.endsWith("/")) {
                                 basePath = basePath.substring(0, basePath.length - 1)
@@ -337,16 +342,28 @@ class ApiClient : Application() {
                 return sRetrofitOpenStreet!!
             }
 
+        /**
+         * Polyline Retrofit client — uses dynamic [Constants.POLYLINE_URL] from remote config.
+         * Rebuilds if the URL has changed since the last build; otherwise returns the cached instance.
+         * Falls back to [Constants.OPEN_STREET_POLYLINE_URL] if POLYLINE_URL is blank.
+         */
+        private var sPolylineBaseUrl: String? = null
+
         val openStreetPolylineClient: Retrofit
             get() {
-                if (sRetrofitOpenStreetPolyline == null) {
+                val currentUrl = Constants.POLYLINE_URL.takeIf { it.isNotBlank() }
+                    ?: Constants.OPEN_STREET_POLYLINE_URL
+                val safeUrl = Constants.ensureTrailingSlash(currentUrl)
+
+                if (sRetrofitOpenStreetPolyline == null || sPolylineBaseUrl != safeUrl) {
                     synchronized(ApiClient::class.java) {
-                        if (sRetrofitOpenStreetPolyline == null) {
+                        if (sRetrofitOpenStreetPolyline == null || sPolylineBaseUrl != safeUrl) {
                             sRetrofitOpenStreetPolyline = Retrofit.Builder()
-                                .baseUrl(Constants.OPEN_STREET_POLYLINE_URL)
+                                .baseUrl(safeUrl)
                                 .addConverterFactory(GsonConverterFactory.create())
                                 .client(lightOkHttpClient)
                                 .build()
+                            sPolylineBaseUrl = safeUrl
                         }
                     }
                 }

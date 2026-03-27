@@ -1,7 +1,8 @@
 package com.inride.client.presentation.changelocation
 
 import android.content.Intent
-import android.location.Geocoder
+import com.inride.client.core.network.retrofit.ApiClient
+import com.inride.client.core.network.retrofit.ApiInterface
 import android.os.Bundle
 import android.util.Log
 import android.widget.Toast
@@ -31,7 +32,6 @@ import com.inride.client.presentation.arriving.ArrvingDriverActivityNew
 
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
-import java.io.IOException
 import java.util.Locale
 import com.inride.client.presentation.changelocation.ui.EditLocationSearchPickupScreen
 import com.inride.client.presentation.changelocation.ui.EditLocationSearchUiState
@@ -148,23 +148,41 @@ class EditLocationSearchPickupPlaceActivityNew : ComponentActivity() {
 
     private fun setupInitialLocation() {
         try {
-            val geocoder = Geocoder(this, Locale.getDefault())
             val latitude = Preferences.get(this, Preferences.KEY_SOURCE_LAT).toDoubleOrNull() ?: 0.0
             val longitude = Preferences.get(this, Preferences.KEY_SOURCE_LONG).toDoubleOrNull() ?: 0.0
 
-            if (latitude != 0.0 && longitude != 0.0) {
-                @Suppress("DEPRECATION")
-                val addresses = geocoder.getFromLocation(latitude, longitude, 1)
-                if (!addresses.isNullOrEmpty()) {
-                    val address = addresses[0].getAddressLine(0)
-                    uiState = uiState.copy(sourceQuery = address ?: "")
-                    Preferences.save(this, Preferences.KEY_SOURCE_LAT, latitude.toString())
-                    Preferences.save(this, Preferences.KEY_SOURCE_LONG, longitude.toString())
-                    Preferences.save(this, Preferences.KEY_SOURCE_NAME, address ?: "")
+            if (latitude == 0.0 && longitude == 0.0) return
+
+            val local = Preferences.get(this, Preferences.KEY_LANGUAGE).ifEmpty { "en" }
+            val apiInterface = ApiClient.openStreetClient.create(ApiInterface::class.java)
+            val url = "${Constants.REVERSE_GEOCODE_URL}?lat=$latitude&lon=$longitude&zoom=18&format=jsonv2&accept-language=$local"
+
+            val resultCall = apiInterface.getGoogleDirection(url)
+            resultCall.enqueue(object : retrofit2.Callback<com.google.gson.JsonObject?> {
+                override fun onResponse(
+                    call: retrofit2.Call<com.google.gson.JsonObject?>,
+                    response: retrofit2.Response<com.google.gson.JsonObject?>
+                ) {
+                    try {
+                        val mObj = org.json.JSONObject(response.body().toString())
+                        if (!mObj.has("error")) {
+                            val address = mObj.getString("display_name")
+                            uiState = uiState.copy(sourceQuery = address)
+                            Preferences.save(this@EditLocationSearchPickupPlaceActivityNew, Preferences.KEY_SOURCE_LAT, latitude.toString())
+                            Preferences.save(this@EditLocationSearchPickupPlaceActivityNew, Preferences.KEY_SOURCE_LONG, longitude.toString())
+                            Preferences.save(this@EditLocationSearchPickupPlaceActivityNew, Preferences.KEY_SOURCE_NAME, address)
+                        }
+                    } catch (e: Exception) {
+                        Log.e(TAG, "ReverseGeocode parse error", e)
+                    }
                 }
-            }
-        } catch (e: IOException) {
-            Log.e(TAG, "Geocoder error", e)
+
+                override fun onFailure(call: retrofit2.Call<com.google.gson.JsonObject?>, t: Throwable) {
+                    Log.e(TAG, "ReverseGeocode failed", t)
+                }
+            })
+        } catch (e: Exception) {
+            Log.e(TAG, "ReverseGeocode error", e)
         }
     }
 

@@ -8,6 +8,7 @@ import com.inride.client.core.base.BaseResult
 import com.inride.client.data.remote.ApiServiceNew
 import com.inride.client.data.remote.OpenStreetApiService
 import com.inride.client.data.remote.PolylineApiService
+import com.inride.client.core.network.retrofit.Constants
 import javax.inject.Inject
 
 /**
@@ -44,8 +45,15 @@ class StartBidRepository @Inject constructor(
         destLng: String, destLat: String,
         overview: String, geometries: String,
         steps: String
-    ): BaseResult<JsonObject> =
-        execute { polylineApiService.createPolyLine(srcLng, srcLat, destLng, destLat, overview, geometries, steps) }
+    ): BaseResult<JsonObject> {
+        val baseUrl = Constants.ensureTrailingSlash(
+            Constants.POLYLINE_URL.takeIf { it.isNotBlank() }
+                ?: Constants.OPEN_STREET_POLYLINE_URL
+        )
+        val fullUrl = "${baseUrl}${srcLng},${srcLat};${destLng},${destLat}" +
+            "?overview=$overview&geometries=$geometries&steps=$steps"
+        return execute { polylineApiService.createPolyLineDynamic(fullUrl) }
+    }
 
     suspend fun getDirection(url: String): BaseResult<JsonObject> =
         execute { openStreetApiService.getGoogleDirection(url) }

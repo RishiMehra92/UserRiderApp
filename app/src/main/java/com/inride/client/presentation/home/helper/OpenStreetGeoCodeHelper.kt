@@ -2,11 +2,8 @@ package com.inride.client.presentation.home.helper
 
 import android.util.Log
 import android.view.View
-import com.google.gson.Gson
 import com.google.gson.JsonObject
-import com.google.gson.reflect.TypeToken
 import com.inride.client.core.util.LocaleHelper
-import com.inride.client.domain.models.verifyOTP.ReverseApiPriority
 import com.inride.client.R
 import com.inride.client.core.util.MyApplication
 import com.inride.client.core.common.Preferences
@@ -35,500 +32,206 @@ class OpenStreetGeoCodeHelper(private val activity: HomeActivityNew) {
             return
         }
 
-        val gson = Gson()
-        val geoCodeSequenceData = Preferences.get(activity.mContext, Preferences.KEY_Reverse_SEQUANCE)
-        if (!geoCodeSequenceData.equals("", ignoreCase = true)) {
-            val reversePriorityListType = object : TypeToken<ArrayList<ReverseApiPriority?>?>() {
-            }.type
-            val modify = gson.fromJson<ArrayList<ReverseApiPriority?>>(
-                geoCodeSequenceData,
-                reversePriorityListType
-            )
-
-            val linePosition = 0
-            if (modify.isNotEmpty()) {
-                val mapName = modify.get(0)!!.mapName
-                if (mapName.equals("OPENSTREET", ignoreCase = true)) {
-                    Log.e("GeoCodeAPI", "OPENSTREET")
-                    callApiOpenStreetGeoCode(linePosition, fromOnResume, modify, isFromSetOnMap)
-                } else if (mapName.equals("GOOGLE", ignoreCase = true)) {
-                    Log.e("GeoCodeAPI", "GoogleAPI-Home")
-                    callGoogleGeoCodeApi(linePosition, fromOnResume, modify, isFromSetOnMap)
-                } else if (mapName.equals("SELFSERVER", ignoreCase = true)) {
-                    callApiOpenStreetGeoCodeSelfServer(
-                        linePosition,
-                        fromOnResume,
-                        modify,
-                        isFromSetOnMap
-                    )
-                    Log.e("GeoCodeAPI", "SELFAPI")
-                }
-            } else if (isFromSetOnMap) {
-                // No geocode providers configured — stop shimmer
-                activity.placePickerState.isLoading = false
-            }
-        } else if (isFromSetOnMap) {
-            // No geocode sequence data — stop shimmer
-            activity.placePickerState.isLoading = false
-        }
+        // Always use REVERSE_GEOCODE_URL — no Google or OpenStreet fallback
+        callReverseGeoCode(fromOnResume, isFromSetOnMap)
     }
 
-    private fun callGoogleGeoCodeApi(
-        position: Int,
-        isFromResume: Boolean,
-        modify: ArrayList<ReverseApiPriority?>,
-        isFromSetOnMap: Boolean
-    ) {
-        if (MyApplication.getInstance().isOnline()) {
-            try {
-                var lat = ""
-                var longt = ""
-                if (isFromSetOnMap) {
-                    lat = activity.selectedLatSetOnMap.toString()
-                    longt = activity.selectedLongSetOnMap.toString()
-                } else {
-                    lat = Preferences.get(activity, Preferences.KEY_LATITUDE)
-                    longt = Preferences.get(activity, Preferences.KEY_LONGITUDE)
-                }
+    /**
+     * Single reverse geocode call using REVERSE_GEOCODE_URL (Nominatim-compatible).
+     * No fallback chain — this is the only provider.
+     */
+    private fun callReverseGeoCode(isFromResume: Boolean, isFromSetOnMap: Boolean) {
+        if (!MyApplication.getInstance().isOnline()) return
 
-                val googleMapKey = Preferences.get(activity, Preferences.KEY_GOOGLE_MAP_KEY)
-                val apiInterface =
-                    ApiClient.googleMapClient.create<ApiInterface>(ApiInterface::class.java)
+        try {
+            val lat: String
+            val longt: String
+            if (isFromSetOnMap) {
+                lat = activity.selectedLatSetOnMap.toString()
+                longt = activity.selectedLongSetOnMap.toString()
+            } else {
+                lat = Preferences.get(activity, Preferences.KEY_LATITUDE)
+                longt = Preferences.get(activity, Preferences.KEY_LONGITUDE)
+            }
+            val local = LocaleHelper.getLanguage(MyApplication.getInstance())
+            val apiInterface =
+                ApiClient.openStreetClient.create<ApiInterface>(ApiInterface::class.java)
 
-                val location = lat + "," + longt
-                LocaleHelper.getLanguage(MyApplication.getInstance())
+            val urlForSelf =
+                "${Constants.REVERSE_GEOCODE_URL}?lat=$lat&lon=$longt&zoom=18&format=jsonv2&accept-language=$local"
+            Log.d("GeoCodeAPI", "REVERSE_GEOCODE_URL: $urlForSelf")
 
-                val resultCall = apiInterface.GeoCodeApi(location, googleMapKey)
-                resultCall.enqueue(object : Callback<JsonObject?> {
-                    override fun onResponse(
-                        call: Call<JsonObject?>,
-                        response: Response<JsonObject?>
-                    ) {
-                        try {
-                            val mObj = JSONObject(response.body().toString())
-                            val jsonArrayResult = mObj.getJSONArray("results")
-                            if (jsonArrayResult.length() > 0) {
-                                val jsonObject = jsonArrayResult.getJSONObject(0)
+            val resultCall = apiInterface.getGoogleDirection(urlForSelf)
+            resultCall.enqueue(object : Callback<JsonObject?> {
+                override fun onResponse(
+                    call: Call<JsonObject?>,
+                    response: Response<JsonObject?>
+                ) {
+                    try {
+                        val mObj = JSONObject(response.body().toString())
+                        if (mObj.has("error")) {
+                            Log.e("GeoCodeAPI", "Server returned error: ${mObj.getString("error")}")
+                            if (isFromSetOnMap) {
+                                activity.placePickerState.isLoading = false
+                            }
+                            return
+                        }
 
-                                if (isFromResume) {
-                                    val splitName = jsonObject.getString("formatted_address")
-                                    Preferences.save(
-                                        activity.mContext,
-                                        Preferences.KEY_CURRENT_LOCATION,
-                                        splitName
-                                    )
+                        if (isFromResume) {
+                            val splitName = mObj.getString("display_name")
+                            Preferences.save(
+                                activity.mContext,
+                                Preferences.KEY_CURRENT_LOCATION,
+                                splitName
+                            )
+                            Preferences.save(
+                                activity.mContext,
+                                Preferences.KEY_SOURCE_NAME,
+                                mObj.getString("display_name")
+                            )
+                        } else {
+                            if (isFromSetOnMap) {
+                                val splitName = mObj.getString("display_name")
+
+                                activity.placePickerState.isLoading = false
+
+                                if (activity.currentEditFocus) {
+                                    activity.selectedPlaceSetOnMap = splitName
                                     Preferences.save(
                                         activity.mContext,
                                         Preferences.KEY_SOURCE_NAME,
-                                        jsonObject.getString("formatted_address")
+                                        splitName
                                     )
-                                } else {
-                                    if (isFromSetOnMap) {
-                                        val splitName = jsonObject.getString("formatted_address")
 
-                                        activity.placePickerState.isLoading = false
-                                        if (activity.currentEditFocus) {
-                                            activity.selectedPlaceSetOnMap = splitName
-                                            Preferences.save(
-                                                activity.mContext,
-                                                Preferences.KEY_SOURCE_NAME,
-                                                splitName
-                                            )
-                                        } else {
-                                            activity.selectedPlaceSetOnMap = splitName
-                                            Preferences.save(
-                                                activity.mContext,
-                                                Preferences.KEY_DESTINATION_NAME,
-                                                splitName
-                                            )
+                                    // Short Name
+                                    Preferences.save(
+                                        activity.mContext,
+                                        Preferences.KEY_SOURCE_NAME_SHORT,
+                                        ""
+                                    )
+                                    val nameOnly = mObj.optString("name", "")
+                                    var suburbOrNeighbour = ""
+                                    val addressObj = mObj.optJSONObject("address")
+                                    if (addressObj != null) {
+                                        var road = addressObj.optString("road", "")
+                                        val neighbourhood = addressObj.optString("neighbourhood", "")
+                                        val suburb = addressObj.optString("suburb", "")
+                                        val state = addressObj.optString("state", "")
+
+                                        if (road.isEmpty()) road = nameOnly
+
+                                        suburbOrNeighbour = when {
+                                            suburb.isEmpty() -> neighbourhood
+                                            neighbourhood.isEmpty() -> suburb
+                                            else -> suburb
                                         }
-                                        // Update Compose place picker with actual address
-                                        activity.updatePlacePickerComposeData(
-                                            placeName = splitName,
-                                            placeAddress = if (activity.currentEditFocus)
-                                                activity.mContext.getString(R.string.pick_uploc)
-                                            else activity.mContext.getString(R.string.destination)
-                                        )
-                                    } else {
-                                        val splitName = jsonObject.getString("formatted_address")
+
+                                        val shortName = if (suburbOrNeighbour.isEmpty()) {
+                                            splitName
+                                        } else {
+                                            "$road, $suburbOrNeighbour, $state"
+                                        }
                                         Preferences.save(
                                             activity.mContext,
-                                            Preferences.KEY_CURRENT_LOCATION,
+                                            Preferences.KEY_SOURCE_NAME_SHORT,
+                                            shortName
+                                        )
+                                    } else {
+                                        Preferences.save(
+                                            activity.mContext,
+                                            Preferences.KEY_SOURCE_NAME_SHORT,
                                             splitName
                                         )
-                                        activity.binding!!.includeHomeInitial.editTextSearchInitial!!.setText(activity.getString(R.string.current_location))
-                                        activity.binding!!.includeHomeInitial.editTextSearchDestInitial!!.requestFocus()
+                                    }
+                                } else {
+                                    activity.selectedPlaceSetOnMap = splitName
+                                    activity.binding?.includeFindDriver?.textViewDestSearchNew?.text = splitName
+                                    activity.destinationSearchText = splitName
+                                    Log.d("GeoCodeAPI", "Destination geocode complete: splitName='$splitName', selectedPlaceSetOnMap='${activity.selectedPlaceSetOnMap}', destinationSearchText='${activity.destinationSearchText}'")
+                                    Preferences.save(
+                                        activity.mContext,
+                                        Preferences.KEY_DESTINATION_NAME,
+                                        splitName
+                                    )
+
+                                    // Short Name
+                                    Preferences.save(
+                                        activity.mContext,
+                                        Preferences.KEY_DESTINATION_NAME_SHORT,
+                                        ""
+                                    )
+                                    val nameOnly = mObj.optString("name", "")
+                                    var suburbOrNeighbour = ""
+                                    val addressObj = mObj.optJSONObject("address")
+                                    if (addressObj != null) {
+                                        var road = addressObj.optString("road", "")
+                                        val neighbourhood = addressObj.optString("neighbourhood", "")
+                                        val suburb = addressObj.optString("suburb", "")
+                                        val state = addressObj.optString("state", "")
+
+                                        if (road.isEmpty()) road = nameOnly
+
+                                        suburbOrNeighbour = when {
+                                            suburb.isEmpty() -> neighbourhood
+                                            neighbourhood.isEmpty() -> suburb
+                                            else -> suburb
+                                        }
+
+                                        val shortName = if (suburbOrNeighbour.isEmpty()) {
+                                            splitName
+                                        } else {
+                                            "$road, $suburbOrNeighbour, $state"
+                                        }
+                                        Preferences.save(
+                                            activity.mContext,
+                                            Preferences.KEY_DESTINATION_NAME_SHORT,
+                                            shortName
+                                        )
+                                    } else {
+                                        Preferences.save(
+                                            activity.mContext,
+                                            Preferences.KEY_DESTINATION_NAME_SHORT,
+                                            splitName
+                                        )
                                     }
                                 }
-                            }
-                        } catch (e: Exception) {
-                            e.printStackTrace()
-                            callGeoCodeAterFail(position, isFromResume, modify, isFromSetOnMap)
-                        }
-                    }
-
-                    override fun onFailure(call: Call<JsonObject?>, t: Throwable) {
-                        callGeoCodeAterFail(position, isFromResume, modify, isFromSetOnMap)
-                    }
-                })
-            } catch (e: Exception) {
-                e.printStackTrace()
-                callGeoCodeAterFail(position, isFromResume, modify, isFromSetOnMap)
-            }
-        }
-    }
-
-    private fun callApiOpenStreetGeoCode(
-        position: Int,
-        isFromResume: Boolean,
-        modify: ArrayList<ReverseApiPriority?>,
-        isFromSetOnMap: Boolean
-    ) {
-        if (MyApplication.getInstance().isOnline()) {
-            try {
-                var lat = ""
-                var longt = ""
-                if (isFromSetOnMap) {
-                    lat = activity.selectedLatSetOnMap.toString()
-                    longt = activity.selectedLongSetOnMap.toString()
-                } else {
-                    lat = Preferences.get(activity, Preferences.KEY_LATITUDE)
-                    longt = Preferences.get(activity, Preferences.KEY_LONGITUDE)
-                }
-                val apiInterface =
-                    ApiClient.openStreetClient.create<ApiInterface>(ApiInterface::class.java)
-                val local = LocaleHelper.getLanguage(MyApplication.getInstance())
-
-                val resultCall = apiInterface.geoCodeNew("json", lat, longt, local)
-                resultCall.enqueue(object : Callback<JsonObject?> {
-                    override fun onResponse(
-                        call: Call<JsonObject?>,
-                        response: Response<JsonObject?>
-                    ) {
-                        try {
-                            val mObj = JSONObject(response.body().toString())
-
-                            Log.e("DISPLAYNAME===", mObj.getString("display_name"))
-
-                            if (isFromResume) {
+                                // Update Compose place picker if visible
+                                activity.updatePlacePickerComposeData(
+                                    placeName = splitName,
+                                    placeAddress = if (activity.currentEditFocus)
+                                        activity.mContext.getString(R.string.pick_uploc)
+                                    else activity.mContext.getString(R.string.destination)
+                                )
+                            } else {
                                 val splitName = mObj.getString("display_name")
                                 Preferences.save(
                                     activity.mContext,
                                     Preferences.KEY_CURRENT_LOCATION,
                                     splitName
                                 )
-                                Preferences.save(
-                                    activity.mContext,
-                                    Preferences.KEY_SOURCE_NAME,
-                                    mObj.getString("display_name")
-                                )
-                            } else {
-                                if (isFromSetOnMap) {
-                                    val splitName = mObj.getString("display_name")
-
-                                    activity.placePickerState.isLoading = false
-
-                                    if (activity.currentEditFocus) {
-                                        activity.selectedPlaceSetOnMap = splitName
-                                        Preferences.save(
-                                            activity.mContext,
-                                            Preferences.KEY_SOURCE_NAME,
-                                            splitName
-                                        )
-
-
-                                        Preferences.save(
-                                            activity.mContext,
-                                            Preferences.KEY_SOURCE_NAME_SHORT,
-                                            ""
-                                        )
-                                        // Short Name
-                                        val nameOnly = mObj.getString("name")
-                                        var suburbOrNeighbour = ""
-                                        val addressObj =
-                                            mObj.optJSONObject("address") // get nested address
-                                        if (addressObj != null) {
-                                            var road = addressObj.optString("road", "")
-                                            val neighbourhood =
-                                                addressObj.optString("neighbourhood", "")
-                                            val suburb = addressObj.optString("suburb", "")
-                                            val state = addressObj.optString("state", "")
-
-                                            if (road.equals("", ignoreCase = true)) {
-                                                road = nameOnly
-                                            }
-
-                                            if (suburb.equals("", ignoreCase = true)) {
-                                                suburbOrNeighbour = neighbourhood
-                                            } else if (neighbourhood.equals(
-                                                    "",
-                                                    ignoreCase = true
-                                                )
-                                            ) {
-                                                suburbOrNeighbour = suburb
-                                            }
-
-                                            if (suburbOrNeighbour.equals("", ignoreCase = true)) {
-                                                Preferences.save(
-                                                    activity.mContext,
-                                                    Preferences.KEY_SOURCE_NAME_SHORT,
-                                                    splitName
-                                                )
-                                            } else {
-                                                val locationSummary =
-                                                    "$road, $suburbOrNeighbour, $state"
-                                                Preferences.save(
-                                                    activity.mContext,
-                                                    Preferences.KEY_SOURCE_NAME_SHORT,
-                                                    locationSummary
-                                                )
-                                            }
-                                        } else {
-                                            Log.e("LOCATION", "No address object in response")
-                                            Preferences.save(
-                                                activity.mContext,
-                                                Preferences.KEY_SOURCE_NAME_SHORT,
-                                                splitName
-                                            )
-                                        }
-                                    } else {
-                                        activity.selectedPlaceSetOnMap = splitName
-                                        activity.binding!!.includeFindDriver.textViewDestSearchNew!!.text = splitName
-                                        activity.destinationSearchText = splitName
-                                        Preferences.save(
-                                            activity.mContext,
-                                            Preferences.KEY_DESTINATION_NAME,
-                                            splitName
-                                        )
-
-                                        Preferences.save(
-                                            activity.mContext,
-                                            Preferences.KEY_DESTINATION_NAME_SHORT,
-                                            ""
-                                        )
-                                        // Short Name
-                                        val nameOnly = mObj.getString("name")
-                                        var suburbOrNeighbour = ""
-                                        val addressObj =
-                                            mObj.optJSONObject("address") // get nested address
-                                        if (addressObj != null) {
-                                            var road = addressObj.optString("road", "")
-                                            val neighbourhood =
-                                                addressObj.optString("neighbourhood", "")
-                                            val suburb = addressObj.optString("suburb", "")
-                                            val state = addressObj.optString("state", "")
-
-                                            if (road.equals("", ignoreCase = true)) {
-                                                road = nameOnly
-                                            }
-
-                                            if (suburb.equals("", ignoreCase = true)) {
-                                                suburbOrNeighbour = neighbourhood
-                                            } else if (neighbourhood.equals(
-                                                    "",
-                                                    ignoreCase = true
-                                                )
-                                            ) {
-                                                suburbOrNeighbour = suburb
-                                            }
-
-                                            if (suburbOrNeighbour.equals("", ignoreCase = true)) {
-                                                Preferences.save(
-                                                    activity.mContext,
-                                                    Preferences.KEY_DESTINATION_NAME_SHORT,
-                                                    splitName
-                                                )
-                                            } else {
-                                                val locationSummary =
-                                                    road + ", " + suburbOrNeighbour + ", " + state
-                                                Preferences.save(
-                                                    activity.mContext,
-                                                    Preferences.KEY_DESTINATION_NAME_SHORT,
-                                                    locationSummary
-                                                )
-                                            }
-                                        } else {
-                                            Log.e("LOCATION", "No address object in response")
-                                            Preferences.save(
-                                                activity.mContext,
-                                                Preferences.KEY_DESTINATION_NAME_SHORT,
-                                                splitName
-                                            )
-                                        }
-                                    }
-                                    // Update Compose place picker if visible
-                                    activity.updatePlacePickerComposeData(
-                                        placeName = if (activity.currentEditFocus) splitName
-                                            else splitName,
-                                        placeAddress = if (activity.currentEditFocus)
-                                            activity.mContext.getString(R.string.pick_uploc)
-                                        else activity.mContext.getString(R.string.destination)
-                                    )
-                                } else {
-                                    val splitName = mObj.getString("display_name")
-                                    Preferences.save(
-                                        activity.mContext,
-                                        Preferences.KEY_CURRENT_LOCATION,
-                                        splitName
-                                    )
-                                    activity.binding!!.includeHomeInitial.editTextSearchInitial!!.setText(activity.getString(R.string.current_location))
-                                    activity.binding!!.includeHomeInitial.editTextSearchDestInitial!!.requestFocus()
-                                }
+                                activity.binding!!.includeHomeInitial.editTextSearchInitial!!.setText(activity.getString(R.string.current_location))
+                                activity.binding!!.includeHomeInitial.editTextSearchDestInitial!!.requestFocus()
                             }
-
-                            // callApiFindDriver();
-                        } catch (e: Exception) {
-                            e.printStackTrace()
-                            callGeoCodeAterFail(position, isFromResume, modify, isFromSetOnMap)
+                        }
+                    } catch (e: Exception) {
+                        Log.e("GeoCodeAPI", "Parse error", e)
+                        if (isFromSetOnMap) {
+                            activity.placePickerState.isLoading = false
                         }
                     }
+                }
 
-                    override fun onFailure(call: Call<JsonObject?>, t: Throwable) {
-                        t.printStackTrace()
-                        callGeoCodeAterFail(position, isFromResume, modify, isFromSetOnMap)
+                override fun onFailure(call: Call<JsonObject?>, t: Throwable) {
+                    Log.e("GeoCodeAPI", "Request failed", t)
+                    if (isFromSetOnMap) {
+                        activity.placePickerState.isLoading = false
                     }
-                })
-            } catch (e: Exception) {
-                callGeoCodeAterFail(position, isFromResume, modify, isFromSetOnMap)
-                e.printStackTrace()
-            }
-        }
-    }
-
-    private fun callGeoCodeAterFail(
-        linePosition: Int,
-        isFromResume: Boolean,
-        modify: ArrayList<ReverseApiPriority?>,
-        isFromSetOnMap: Boolean
-    ) {
-        val updatePosition = linePosition + 1
-        if (updatePosition >= modify.size) {
-            Log.w("GeoCodeAPI", "All geocode providers exhausted — stopping shimmer")
-            // All providers failed — stop the shimmer so user isn't stuck loading
+                }
+            })
+        } catch (e: Exception) {
+            Log.e("GeoCodeAPI", "Exception", e)
             if (isFromSetOnMap) {
                 activity.placePickerState.isLoading = false
-            }
-        } else {
-            val mapName = modify.get(updatePosition)!!.mapName
-            if (mapName.equals("OPENSTREET", ignoreCase = true)) {
-                Log.e("GeoCodeAPI", "OPENSTREET")
-                callApiOpenStreetGeoCode(updatePosition, isFromResume, modify, isFromSetOnMap)
-            } else if (mapName.equals("GOOGLE", ignoreCase = true)) {
-                Log.e("GeoCodeAPI", "GoogleAPI-Home2")
-                callGoogleGeoCodeApi(linePosition, isFromResume, modify, isFromSetOnMap)
-            } else if (mapName.equals("SELFSERVER", ignoreCase = true)) {
-                callApiOpenStreetGeoCodeSelfServer(
-                    updatePosition,
-                    isFromResume,
-                    modify,
-                    isFromSetOnMap
-                )
-                Log.e("GeoCodeAPI", "SELFAPI")
-            }
-        }
-    }
-
-    private fun callApiOpenStreetGeoCodeSelfServer(
-        position: Int,
-        isFromResume: Boolean,
-        modify: ArrayList<ReverseApiPriority?>,
-        isFromSetOnMap: Boolean
-    ) {
-        if (MyApplication.getInstance().isOnline()) {
-            try {
-                val lat: String
-                val longt: String
-                if (isFromSetOnMap) {
-                    lat = activity.selectedLatSetOnMap.toString()
-                    longt = activity.selectedLongSetOnMap.toString()
-                } else {
-                    lat = Preferences.get(activity, Preferences.KEY_LATITUDE)
-                    longt = Preferences.get(activity, Preferences.KEY_LONGITUDE)
-                }
-                val local = LocaleHelper.getLanguage(MyApplication.getInstance())
-                val apiInterface =
-                    ApiClient.openStreetClient.create<ApiInterface>(ApiInterface::class.java)
-
-                val urlForSelf =
-                    "${Constants.REVERSE_GEOCODE_URL}?lat=" + lat + "&lon=" + longt + "&zoom=18&format=jsonv2&accept-language=" + local
-                val resultCall = apiInterface.getGoogleDirection(urlForSelf)
-                resultCall.enqueue(object : Callback<JsonObject?> {
-                    override fun onResponse(
-                        call: Call<JsonObject?>,
-                        response: Response<JsonObject?>
-                    ) {
-                        try {
-                            val mObj = JSONObject(response.body().toString())
-                            if (mObj.has("error")) {
-                                callGeoCodeAterFail(position, isFromResume, modify, isFromSetOnMap)
-                            } else {
-                                if (isFromResume) {
-                                    val splitName = mObj.getString("display_name")
-                                    Preferences.save(
-                                        activity.mContext,
-                                        Preferences.KEY_CURRENT_LOCATION,
-                                        splitName
-                                    )
-                                    Preferences.save(
-                                        activity.mContext,
-                                        Preferences.KEY_SOURCE_NAME,
-                                        mObj.getString("display_name")
-                                    )
-                                } else {
-                                    if (isFromSetOnMap) {
-                                        val splitName = mObj.getString("display_name")
-
-                                        activity.placePickerState.isLoading = false
-                                        if (activity.currentEditFocus) {
-                                            activity.selectedPlaceSetOnMap = splitName
-                                            Preferences.save(
-                                                activity.mContext,
-                                                Preferences.KEY_SOURCE_NAME,
-                                                splitName
-                                            )
-                                        } else {
-                                            activity.selectedPlaceSetOnMap = splitName
-                                            Preferences.save(
-                                                activity.mContext,
-                                                Preferences.KEY_DESTINATION_NAME,
-                                                splitName
-                                            )
-                                            activity.binding!!.includeFindDriver.textViewDestSearchNew!!.text = splitName
-                                            activity.destinationSearchText = splitName
-                                        }
-                                        // Update Compose place picker if visible
-                                        activity.updatePlacePickerComposeData(
-                                            placeName = splitName,
-                                            placeAddress = if (activity.currentEditFocus)
-                                                activity.mContext.getString(R.string.pick_uploc)
-                                            else activity.mContext.getString(R.string.destination)
-                                        )
-                                    } else {
-                                        val splitName = mObj.getString("display_name")
-                                        Preferences.save(
-                                            activity.mContext,
-                                            Preferences.KEY_CURRENT_LOCATION,
-                                            splitName
-                                        )
-                                        activity.binding!!.includeHomeInitial.editTextSearchInitial!!.setText(activity.getString(R.string.current_location))
-                                        activity.binding!!.includeHomeInitial.editTextSearchDestInitial!!.requestFocus()
-                                    }
-                                }
-                            }
-                        } catch (e: Exception) {
-                            e.printStackTrace()
-                            callGeoCodeAterFail(position, isFromResume, modify, isFromSetOnMap)
-                        }
-                    }
-
-                    override fun onFailure(call: Call<JsonObject?>, t: Throwable) {
-                        t.printStackTrace()
-                        callGeoCodeAterFail(position, isFromResume, modify, isFromSetOnMap)
-                    }
-                })
-            } catch (e: Exception) {
-                callGeoCodeAterFail(position, isFromResume, modify, isFromSetOnMap)
-                e.printStackTrace()
             }
         }
     }

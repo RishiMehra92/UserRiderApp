@@ -51,6 +51,7 @@ import com.inride.client.core.util.MyApplication
 import com.inride.client.R
 import com.inride.client.core.network.retrofit.ApiClient
 import com.inride.client.core.network.retrofit.ApiInterface
+import com.inride.client.core.network.retrofit.Constants
 import com.inride.client.core.util.ASSL
 import com.inride.client.core.common.MapStateListener
 import com.inride.client.core.common.Preferences
@@ -176,31 +177,57 @@ class MapHelper(val activity: HomeActivityNew) {
             val linePosition = 0
 
             if (modify.isNotEmpty()) {
-                val mapName = mapPolylineList[0]!!.mapName
-                if (mapName.equals("GOOGLE", ignoreCase = true)) {
-                    val google_key = Preferences.get(activity.mContext, Preferences.KEY_GOOGLE_MAP_KEY)
-                    val urlTopass = com.inride.client.core.util.Utils.makeURL(
-                        google_key,
-                        activity.sourceLatitude,
-                        activity.sourceLongitude,
-                        activity.destinationLatitude,
-                        activity.destinationLongitude
-                    )
-                    callGoogleDirection(urlTopass, linePosition, modify)
-                    Log.e("GoogleAPIURL", "-" + urlTopass)
-                } else if (mapName.equals("OPENSTREET", ignoreCase = true)) {
-                    callApiOpenStreetPolyline(linePosition, modify)
-                } else if (mapName.equals("SELFSERVER", ignoreCase = true)) {
-                    val selfServerUrl = mapPolylineList[0]?.info?.url ?: ""
+                // If POLYLINE_URL is set from remote config (not the default),
+                // always try OpenStreet (remote config URL) first, regardless of MAP_SEQUENCE
+                val hasRemotePolylineUrl = Constants.POLYLINE_URL.isNotBlank() &&
+                    Constants.POLYLINE_URL != Constants.OPEN_STREET_POLYLINE_URL
+                Log.d("PolylineDebug", "filterPolylineData: hasRemotePolylineUrl=$hasRemotePolylineUrl, POLYLINE_URL=${Constants.POLYLINE_URL}")
+
+                if (hasRemotePolylineUrl) {
+                    // Remote config POLYLINE_URL (ORS) — try it first (works in Saudi)
+                    // On failure, fallback starts from MAP_SEQUENCE[0] (linePosition = -1)
+                    // so India uses the full GOOGLE → OPENSTREET → SELFSERVER chain
+                    Log.d("PolylineDebug", "filterPolylineData: using remote config POLYLINE_URL first")
+                    val cleanUrl = Constants.POLYLINE_URL.trimEnd('/')
                     val urlTopass = com.inride.client.core.util.Utils.makeURLForSelf(
-                        selfServerUrl,
+                        cleanUrl,
                         activity.sourceLatitude,
                         activity.sourceLongitude,
                         activity.destinationLatitude,
                         activity.destinationLongitude
                     )
-                    callSelfDirection(urlTopass, linePosition, modify)
-                    Log.e("SelfAPIURL", "-" + urlTopass)
+                    Log.d("PolylineDebug", "filterPolylineData: ORS fullUrl=$urlTopass")
+                    // linePosition = -1 so callPolylineAterFail increments to 0 → tries modify[0] first
+                    callSelfDirection(urlTopass, -1, modify)
+                } else {
+                    // No remote config override — follow MAP_SEQUENCE priority
+                    val mapName = modify[0]!!.mapName
+                    Log.d("PolylineDebug", "filterPolylineData: first priority mapName=$mapName")
+                    if (mapName.equals("GOOGLE", ignoreCase = true)) {
+                        val google_key = Preferences.get(activity.mContext, Preferences.KEY_GOOGLE_MAP_KEY)
+                        val urlTopass = com.inride.client.core.util.Utils.makeURL(
+                            google_key,
+                            activity.sourceLatitude,
+                            activity.sourceLongitude,
+                            activity.destinationLatitude,
+                            activity.destinationLongitude
+                        )
+                        callGoogleDirection(urlTopass, linePosition, modify)
+                        Log.e("GoogleAPIURL", "-" + urlTopass)
+                    } else if (mapName.equals("OPENSTREET", ignoreCase = true)) {
+                        callApiOpenStreetPolyline(linePosition, modify)
+                    } else if (mapName.equals("SELFSERVER", ignoreCase = true)) {
+                        val selfServerUrl = modify[0]?.info?.url ?: ""
+                        val urlTopass = com.inride.client.core.util.Utils.makeURLForSelf(
+                            selfServerUrl,
+                            activity.sourceLatitude,
+                            activity.sourceLongitude,
+                            activity.destinationLatitude,
+                            activity.destinationLongitude
+                        )
+                        callSelfDirection(urlTopass, linePosition, modify)
+                        Log.e("SelfAPIURL", "-" + urlTopass)
+                    }
                 }
             }
         }
@@ -209,9 +236,10 @@ class MapHelper(val activity: HomeActivityNew) {
     fun callPolylineAterFail(linePosition: Int, modify: ArrayList<MapPriority?>) {
         val updatePosition = linePosition + 1
         if (updatePosition >= modify.size) {
-            println("Position is greater than the list size.")
+            Log.e("PolylineDebug", "callPolylineAterFail: all providers exhausted (position=$updatePosition, size=${modify.size})")
         } else {
             val mapName = modify[updatePosition]!!.mapName
+            Log.d("PolylineDebug", "callPolylineAterFail: trying next provider at position=$updatePosition, mapName=$mapName")
             if (mapName.equals("GOOGLE", ignoreCase = true)) {
                 val google_key = Preferences.get(activity.mContext, Preferences.KEY_GOOGLE_MAP_KEY)
                 val urlTopass = com.inride.client.core.util.Utils.makeURL(
@@ -257,20 +285,18 @@ class MapHelper(val activity: HomeActivityNew) {
 
         val currentLocation = LatLng(activity.currentLatitude, activity.currentLongitude)
 
-        // Show saved address IMMEDIATELY (no shimmer) — refine when geocode returns
+        // Always show confirm labels immediately — geocode will refine later
         val isSource = activity.currentEditFocus
-        val savedName: String
-        val labelText: String
-        val subtitleText: String
-        if (isSource) {
-            savedName = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME) ?: ""
-            labelText = if (savedName.isNotEmpty()) activity.getString(R.string.conf_pickup_loc) else ""
-            subtitleText = if (savedName.isNotEmpty()) activity.getString(R.string.pick_uploc) else ""
+        val savedName: String = if (isSource) {
+            Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME) ?: ""
         } else {
-            savedName = Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_NAME) ?: ""
-            labelText = if (savedName.isNotEmpty()) activity.getString(R.string.cnf_drop) else ""
-            subtitleText = if (savedName.isNotEmpty()) activity.getString(R.string.destination) else ""
+            Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_NAME) ?: ""
         }
+        // Labels always set regardless of savedName
+        val labelText = if (isSource) activity.getString(R.string.conf_pickup_loc)
+            else activity.getString(R.string.cnf_drop)
+        val subtitleText = if (isSource) activity.getString(R.string.pick_uploc)
+            else activity.getString(R.string.destination)
 
         activity.placePickerState.isVisible = true
         activity.placePickerState.isSource = isSource
@@ -278,18 +304,11 @@ class MapHelper(val activity: HomeActivityNew) {
             activity.getString(R.string.confirm_location)
         else activity.getString(R.string.confirm_destination)
 
-        if (savedName.isNotEmpty()) {
-            // Address available — show it instantly, no shimmer
-            activity.placePickerState.isLoading = false
-            activity.placePickerState.placeName = labelText
-            activity.placePickerState.placeAddress = subtitleText
-            // Prevent the initial camera animation from re-showing shimmer
-            activity.placePickerState.skipInitialShimmer = true
-        } else {
-            // No saved address — show shimmer until geocode returns
-            activity.placePickerState.isLoading = true
-            activity.placePickerState.skipInitialShimmer = false
-        }
+        // Always set labels so the confirm text is visible from the start
+        activity.placePickerState.placeName = labelText
+        activity.placePickerState.placeAddress = subtitleText
+        activity.placePickerState.isLoading = savedName.isEmpty()
+        activity.placePickerState.skipInitialShimmer = savedName.isNotEmpty()
 
         activity.selectedLatSetOnMap = currentLocation.latitude
         activity.selectedLongSetOnMap = currentLocation.longitude
@@ -1066,6 +1085,7 @@ class MapHelper(val activity: HomeActivityNew) {
                         call: Call<JsonObject?>,
                         response: Response<JsonObject?>
                     ) {
+                        Log.d("PolylineDebug", "Google onResponse: code=${response.code()}, isFromDriver=${activity.isFromDriver}, isToLong=${activity.isToLong}")
                         try {
                             if (activity.isFromDriver) {
                                 if (!activity.isToLong) {
@@ -1174,10 +1194,12 @@ class MapHelper(val activity: HomeActivityNew) {
                     }
 
                     override fun onFailure(_call: Call<JsonObject?>, _t: Throwable) {
+                        Log.e("PolylineDebug", "Google onFailure: ${_t.message}")
                         callPolylineAterFail(linePosition, modify)
                     }
                 })
             } catch (e: Exception) {
+                Log.e("PolylineDebug", "Google exception: ${e.message}")
                 callPolylineAterFail(linePosition, modify)
             }
         }

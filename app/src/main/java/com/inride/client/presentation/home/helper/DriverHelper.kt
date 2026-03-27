@@ -75,34 +75,18 @@ class DriverHelper(private val activity: HomeActivityNew) {
             }
         }
         activity.mDriverList!!.clear()
-        if (activity.isRideCancelByUser != null && !activity.isRideCancelByUser.equals(
-                "",
-                ignoreCase = true
-            )
+        // Always clear map, polyline, and markers — including after ride cancel
+        activity.mMap!!.clear()
+        activity.markersCustomers.clear()
+        activity.pathToDropLocationPolyline = null
+        if (ActivityCompat.checkSelfPermission(
+                activity,
+                permission.ACCESS_FINE_LOCATION
+            ) == PackageManager.PERMISSION_GRANTED || ActivityCompat.checkSelfPermission(
+                activity,
+                permission.ACCESS_COARSE_LOCATION
+            ) == PackageManager.PERMISSION_GRANTED
         ) {
-        } else {
-            activity.mMap!!.clear()
-            // mMap.clear() removes markers from the map but doesn't clear the tracking lists.
-            // Clear markersCustomers so changeTimeInMarkerRegion doesn't hold stale references.
-            activity.markersCustomers.clear()
-            activity.pathToDropLocationPolyline = null
-            if (ActivityCompat.checkSelfPermission(
-                    activity,
-                    permission.ACCESS_FINE_LOCATION
-                ) != PackageManager.PERMISSION_GRANTED && ActivityCompat.checkSelfPermission(
-                    activity,
-                    permission.ACCESS_COARSE_LOCATION
-                ) != PackageManager.PERMISSION_GRANTED
-            ) {
-                // TODO: Consider calling
-                //    ActivityCompat#requestPermissions
-                // here to request the missing permissions, and then overriding
-                //   public void onRequestPermissionsResult(int requestCode, String[] permissions,
-                //                                          int[] grantResults)
-                // to handle the case where the user grants the permission. See the documentation
-                // for ActivityCompat#requestPermissions for more details.
-                return
-            }
             activity.mMap!!.isMyLocationEnabled = false
         }
 
@@ -151,26 +135,30 @@ class DriverHelper(private val activity: HomeActivityNew) {
 
         val destinationName = Preferences.get(activity, Preferences.KEY_DESTINATION_NAME)
         Preferences.get(activity, Preferences.KEY_SOURCE_NAME)
+        Log.d("DriverHelper", "openFindADriverScreen: isFrom='$isFrom', destinationName='$destinationName', current destinationSearchText='${activity.destinationSearchText}'")
         if (isFrom.equals("HOMEADAPTER", ignoreCase = true)) {
             val displayName = Preferences.get(activity, Preferences.KEY_DESTINATION_NAME_DISPLAY)
             activity.binding!!.includeFindDriver.textViewDestSearchNew!!.text = displayName
             activity.destinationSearchText = displayName ?: ""
         } else {
             activity.binding!!.includeFindDriver.textViewDestSearchNew!!.text = destinationName
-            activity.destinationSearchText = destinationName ?: ""
+            // Only overwrite destinationSearchText from prefs if it has a value;
+            // onPlacePickerConfirmClick already set it directly from selectedPlaceSetOnMap
+            if (!destinationName.isNullOrEmpty()) {
+                activity.destinationSearchText = destinationName
+            }
+            Log.d("DriverHelper", "openFindADriverScreen: final destinationSearchText='${activity.destinationSearchText}'")
         }
-
         if (activity.binding!!.includeFindDriver.relativeFindDriver!!.visibility == View.VISIBLE) {
             activity.callApiGetRegionFare()
         }
 
         activity.setupGoogleMap(800)
 
-        Handler().postDelayed({
-            if (activity.binding!!.includeFindDriver.relativeFindDriver!!.visibility == View.VISIBLE) {
-                activity.filterPolylineData()
-            }
-        }, 1500)
+        // filterPolylineData() is already called from the region fare API success callback
+        // (ApiHelper → callApiGetRegionFare → onResponse → filterPolylineData).
+        // Removed the duplicate delayed call here — it was causing a race condition
+        // that drew a straight line before the route polyline loaded.
 
         HomeActivityNew.behaviorInitial!!.setState(BottomSheetBehavior.STATE_COLLAPSED)
     }

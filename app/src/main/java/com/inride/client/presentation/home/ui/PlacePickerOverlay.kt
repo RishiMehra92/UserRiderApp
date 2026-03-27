@@ -98,7 +98,7 @@ fun PlacePickerOverlay(
             contentAlignment = Alignment.Center
         ) {
             Image(
-                painter = painterResource(id = R.drawable.baseline_arrow_back_24),
+                painter = painterResource(id = R.drawable.ic_back_black_new),
                 contentDescription = "Back",
                 modifier = Modifier.size(25.dp)
             )
@@ -111,8 +111,9 @@ fun PlacePickerOverlay(
         ) {
             Image(
                 painter = painterResource(
-                    id = if (state.isSource) R.drawable.ic_setmap_source
-                    else R.drawable.ic_setmap_destination
+                    R.drawable.drop_pick_marker
+//                    id = if (state.isSource) R.drawable.ic_setmap_source
+//                    else R.drawable.ic_setmap_destination
                 ),
                 contentDescription = "Marker",
                 modifier = Modifier.height(55.dp),

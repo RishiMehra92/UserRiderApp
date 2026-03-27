@@ -311,8 +311,8 @@ fun AccountScreen(
                     }
                 }
 
-                // Manage saved locations row
-                if (uiState.savedLocations.size > 2) {
+                // Manage saved locations row — show when at least 1 address exists
+                if (uiState.savedLocations.isNotEmpty()) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()

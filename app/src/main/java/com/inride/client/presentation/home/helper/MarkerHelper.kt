@@ -31,9 +31,9 @@ class MarkerHelper {
 
     companion object {
         /** Scale factor for source/destination/no-driver markers */
-        const val MARKER_SCALE = 0.55f
+        const val MARKER_SCALE = 0.60f
         /** Scale factor for arrived/schedule text markers (slightly larger for readability) */
-        const val MARKER_SCALE_ARRIVED = 0.8f
+        const val MARKER_SCALE_ARRIVED = 0.9f
     }
 
     fun createStoreMarker(time: String?, layoutInflater: LayoutInflater): Bitmap {
@@ -46,6 +46,11 @@ class MarkerHelper {
         // Increase text sizes for better readability after MARKER_SCALE is applied
         markerRating.textSize = 24f  // was 15dp in XML
         markerMin.textSize = 16f     // was 10dp in XML
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+            markerMin.typeface = android.graphics.Typeface.create(markerMin.typeface, 500, false)
+        } else {
+            markerMin.setTypeface(markerMin.typeface, android.graphics.Typeface.BOLD)
+        }
         markerLayout.measure(
             View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
             View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)

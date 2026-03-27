@@ -446,6 +446,7 @@
         android:id="@+id/slidingLayoutInital"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:elevation="@dimen/_8sdp"
         android:visibility="visible"
         app:behavior_peekHeight="@dimen/_302sdp"
         app:layout_behavior="@string/bottom_sheet_behavior">

@@ -21,15 +21,13 @@ object Constants {
     const val OPEN_STREET_URL: String = "https://nominatim.openstreetmap.org/"
     const val OPEN_STREET_POLYLINE_URL: String = "https://routing.openstreetmap.de/"
 
-    /** Dynamic reverse-geocode URL from remote config (e.g. "http://157.175.112.169/nominatim/reverse.php") */
-    @JvmField
+     @JvmField
     var REVERSE_GEOCODE_URL: String = "http://157.175.112.169/nominatim/reverse.php"
 
-    /** Dynamic polyline/routing URL from remote config (e.g. "https://routing.openstreetmap.de/") */
-    @JvmField
+     @JvmField
     var POLYLINE_URL: String = OPEN_STREET_POLYLINE_URL
     const val GOOGLE_MAP_URL: String = "https://maps.googleapis.com/"
-    const val LIVE_BASE_URL: String = "https://rides.bee-ride.com/"
+    const val LIVE_BASE_URL: String = "https://engagement.nextgrow.pro/"
     const val GENERAL_NOTIFICATION_ID: String = "general"
     const val GENERAL_NOTIFICATION_NAME: String = "General"
     const val CLIENT_SHARED_SECRET: String = "gJJi0mlw2iVU5Syu58ImglbNYm0tJKyB"
@@ -87,4 +85,12 @@ object Constants {
     const val twitter: String = "https://x.com/InRideksa"
     const val facebook_link: String =
         "https://www.facebook.com/share/MX6zr4ptuguPjCrH/?mibextid=LQQJ4d"
+
+    /**
+     * Ensures a URL ends with `/` — required by Retrofit's baseUrl().
+     * Returns the original URL if it already ends with `/`, otherwise appends one.
+     */
+    @JvmStatic
+    fun ensureTrailingSlash(url: String): String =
+        if (url.endsWith("/")) url else "$url/"
 }

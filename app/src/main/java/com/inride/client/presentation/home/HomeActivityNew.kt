@@ -1605,13 +1605,14 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         //Ride Cancel
         isRideCancelByUser = intent.getStringExtra("RideCancel")
         if (isRideCancelByUser != null && !isRideCancelByUser.equals("", ignoreCase = true)) {
-            openFindADriverScreen("isRideCancelByUser")
-            binding!!.includeFindDriver.relativeFindDriver.visibility = View.VISIBLE
-            binding!!.includeFindDriver.relativeFindDriver.postDelayed(object : Runnable {
-                override fun run() {
-                    binding!!.includeFindDriver.relativeFindDriver.visibility = View.GONE
-                }
-            }, 3000)
+            // Reset to home state after ride cancel — clear map, hide find driver, show where-to
+            isFromDriver = false
+            mMap?.clear()
+            markersCustomers.clear()
+            pathToDropLocationPolyline = null
+            binding!!.includeFindDriver.relativeFindDriver.visibility = View.GONE
+            binding!!.includeHomeInitial.whereToLayout.visibility = View.VISIBLE
+            showComposeWhereToSheet(true)
         }
 
         // Show whereToLayout after all view setup completes.
@@ -4116,9 +4117,14 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             selectedLongSetOnMap = cameraTarget.longitude
             Log.d("SetOnMap", "Confirm: using camera lat=${cameraTarget.latitude}, lng=${cameraTarget.longitude}")
         }
-        // Fallback: use place picker displayed address if geocode hasn't set selectedPlaceSetOnMap
-        if (selectedPlaceSetOnMap.isEmpty() && placePickerState.placeName.isNotEmpty()) {
-            selectedPlaceSetOnMap = placePickerState.placeName
+        // Fallback: if geocode hasn't set selectedPlaceSetOnMap, read from saved preferences
+        if (selectedPlaceSetOnMap.isEmpty()) {
+            val savedName = if (currentEditFocus)
+                Preferences.get(mContext, Preferences.KEY_SOURCE_NAME)
+            else Preferences.get(mContext, Preferences.KEY_DESTINATION_NAME)
+            if (!savedName.isNullOrEmpty()) {
+                selectedPlaceSetOnMap = savedName
+            }
         }
 
         placePickerState.placeName = ""
@@ -4174,6 +4180,10 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             )
             destinationLatitude = selectedLatSetOnMap
             destinationLongitude = selectedLongSetOnMap
+
+            // Set destination search text immediately so it's ready when vehicle listing shows
+            destinationSearchText = selectedPlaceSetOnMap
+            Log.d("SetOnMap", "OPEN_PLACE_DEST: destinationSearchText='$destinationSearchText', selectedPlaceSetOnMap='$selectedPlaceSetOnMap'")
 
             // Ensure source has valid coordinates before opening vehicle listing
             val srcLat = Preferences.get(mContext, Preferences.KEY_SOURCE_LAT) ?: "0.0"
@@ -4235,6 +4245,10 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             whereToState = whereToState.copy(destinationText = selectedPlaceSetOnMap)
             destinationLatitude = selectedLatSetOnMap
             destinationLongitude = selectedLongSetOnMap
+
+            // Set destination search text immediately so it's ready when vehicle listing shows
+            destinationSearchText = selectedPlaceSetOnMap
+            Log.d("SetOnMap", "OPEN_PLACE_DEST_MAPMARKER: destinationSearchText='$destinationSearchText'")
 
             openFindADriverScreen("OPEN_PLACE_DEST_MAPMARKER")
         }
@@ -4368,14 +4382,22 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
     /** Check if the Compose place picker overlay is visible */
     fun isComposePlacePickerVisible(): Boolean = placePickerState.isVisible
 
-    /** Update Compose place picker with geocode data (called from OpenStreetGeoCodeHelper) */
+    /** Update Compose place picker with geocode data (called from OpenStreetGeoCodeHelper).
+     *  Always shows "Confirm Pickup/Drop Location" label — not the geocoded address. */
     fun updatePlacePickerComposeData(placeName: String, placeAddress: String) {
         if (isComposePlacePickerVisible()) {
             placePickerState.isLoading = false
             placePickerState.isNoRegion = false
-            placePickerState.placeName = placeName
-            placePickerState.placeAddress = placeAddress
             placePickerState.isSource = currentEditFocus
+
+            // Always set the confirm label text
+            placePickerState.placeName = if (currentEditFocus)
+                getString(R.string.conf_pickup_loc)
+            else getString(R.string.cnf_drop)
+
+            placePickerState.placeAddress = if (currentEditFocus)
+                getString(R.string.pick_uploc)
+            else getString(R.string.destination)
         }
     }
 

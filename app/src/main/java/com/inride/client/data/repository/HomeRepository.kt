@@ -17,6 +17,7 @@ import com.inride.client.data.remote.ApiServiceNew
 import com.inride.client.data.remote.GoogleMapsApiService
 import com.inride.client.data.remote.OpenStreetApiService
 import com.inride.client.data.remote.PolylineApiService
+import com.inride.client.core.network.retrofit.Constants
 import javax.inject.Inject
 
 /**
@@ -117,10 +118,16 @@ class HomeRepository @Inject constructor(
     suspend fun createPolyLine(
         srcLng: String, srcLat: String, destLng: String, destLat: String,
         overview: String, geometries: String, steps: String
-    ): BaseResult<JsonObject> =
-        execute {
-            polylineApiService.createPolyLine(
-                srcLng, srcLat, destLng, destLat, overview, geometries, steps
-            )
+    ): BaseResult<JsonObject> {
+        // Build full URL from dynamic POLYLINE_URL so the path is correct
+        val baseUrl = Constants.ensureTrailingSlash(
+            Constants.POLYLINE_URL.takeIf { it.isNotBlank() }
+                ?: Constants.OPEN_STREET_POLYLINE_URL
+        )
+        val fullUrl = "${baseUrl}${srcLng},${srcLat};${destLng},${destLat}" +
+            "?overview=$overview&geometries=$geometries&steps=$steps"
+        return execute {
+            polylineApiService.createPolyLineDynamic(fullUrl)
         }
+    }
 }

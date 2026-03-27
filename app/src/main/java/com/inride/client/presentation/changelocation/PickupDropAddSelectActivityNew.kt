@@ -23,12 +23,10 @@ import com.google.android.gms.maps.model.Marker
 import com.google.android.libraries.places.api.model.Place
 import com.google.android.libraries.places.widget.AutocompleteSupportFragment
 import com.google.android.libraries.places.widget.listener.PlaceSelectionListener
-import com.google.gson.Gson
 import com.google.gson.GsonBuilder
 import com.google.gson.JsonObject
 import com.google.gson.reflect.TypeToken
 import com.inride.client.domain.models.LoginOtp.LastEngagementInfo
-import com.inride.client.domain.models.verifyOTP.ReverseApiPriority
 import com.inride.client.R
 import com.inride.client.core.util.MyApplication
 import com.inride.client.core.base.BaseActivity
@@ -46,7 +44,6 @@ import org.json.JSONObject
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
-import java.lang.reflect.Type
 import java.util.Arrays
 import kotlin.math.absoluteValue
 
@@ -109,10 +106,10 @@ import kotlin.math.absoluteValue
             finish()
         }
 
-        // Setup confirm button
+        // Setup confirm button — use selectedPlaceSetOnMap (geocoded address), not the label text
         binding.btnConfirmDestinationOnSetOnMap.setOnClickListener {
             val resultIntent = Intent().apply {
-                putExtra("loc", binding.tvPlaceAddressOnSetOnMap.text.toString())
+                putExtra("loc", selectedPlaceSetOnMap)
                 putExtra("drop_lat", selectedLatSetOnMap.toString())
                 putExtra("drop_long", selectedLongSetOnMap.toString())
             }
@@ -292,240 +289,20 @@ import kotlin.math.absoluteValue
             binding.ishimmer.visibility = View.VISIBLE
         }
 
-        val gson = Gson()
-        val geoCodeSequenceData = Preferences.get(this, Preferences.KEY_Reverse_SEQUANCE)
-
-        if (geoCodeSequenceData.isEmpty()) {
+        if (!MyApplication.getInstance().isOnline()) {
             hideShimmer()
             return
         }
 
-        val reversePriorityListType: Type = object : TypeToken<ArrayList<ReverseApiPriority>>() {}.type
-        val priorityList: ArrayList<ReverseApiPriority> = try {
-            gson.fromJson(geoCodeSequenceData, reversePriorityListType)
-        } catch (e: Exception) {
-            hideShimmer()
-            return
-        }
-
-        if (priorityList.isEmpty()) {
-            hideShimmer()
-            return
-        }
-
-        val mapName = priorityList[0].mapName ?: return
-        when {
-            mapName.equals("OPENSTREET", ignoreCase = true) -> {
-                Log.e("GeoCodeAPI", "OPENSTREET")
-                callApiOpenStreetGeoCode(0, fromOnResume, priorityList, isFromSetOnMap)
-            }
-            mapName.equals("GOOGLE", ignoreCase = true) -> {
-                Log.e("GeoCodeAPI", "GOOGLE")
-                callGoogleGeoCodeApi(0, fromOnResume, priorityList, isFromSetOnMap)
-            }
-            mapName.equals("SELFSERVER", ignoreCase = true) -> {
-                Log.e("GeoCodeAPI", "SELFSERVER")
-                callApiOpenStreetGeoCodeSelfServer(0, fromOnResume, priorityList, isFromSetOnMap)
-            }
-        }
+        // Always use REVERSE_GEOCODE_URL — no Google or OpenStreet fallback
+        callReverseGeoCode(fromOnResume, isFromSetOnMap)
     }
 
-    private fun callApiOpenStreetGeoCode(
-        position: Int,
-        isFromResume: Boolean,
-        modify: ArrayList<ReverseApiPriority>,
-        isFromSetOnMap: Boolean
-    ) {
-        if (!MyApplication.getInstance().isOnline()) {
-            callGeoCodeAterFail(position, isFromResume, modify, isFromSetOnMap)
-            return
-        }
-
-        try {
-            val lat = if (isFromSetOnMap) selectedLatSetOnMap.toString()
-            else Preferences.get(this, Preferences.KEY_LATITUDE)
-
-            val longt = if (isFromSetOnMap) selectedLongSetOnMap.toString()
-            else Preferences.get(this, Preferences.KEY_LONGITUDE)
-
-            val local = Preferences.get(this, Preferences.KEY_LANGUAGE)
-
-            val apiInterface = ApiClient.openStreetClient.create(ApiInterface::class.java)
-            val resultCall = apiInterface.geoCodeNew("json", lat, longt, local)
-
-            resultCall.enqueue(object : Callback<JsonObject> {
-                override fun onResponse(call: Call<JsonObject>, response: Response<JsonObject>) {
-                    try {
-                        val mObj = JSONObject(response.body().toString())
-
-                        if (mObj.has("error")) {
-                            callGeoCodeAterFail(position, isFromResume, modify, isFromSetOnMap)
-                        } else {
-                            val splitName = mObj.getString("display_name")
-
-                            when {
-                                isFromResume -> {
-                                    Preferences.save(
-                                        this@PickupDropAddSelectActivityNew,
-                                        Preferences.KEY_CURRENT_LOCATION,
-                                        splitName
-                                    )
-                                    Preferences.save(
-                                        this@PickupDropAddSelectActivityNew,
-                                        Preferences.KEY_SOURCE_NAME,
-                                        splitName
-                                    )
-                                }
-                                isFromSetOnMap -> {
-                                    binding.ishimmer.visibility = View.GONE
-                                    binding.llDataFounOnSetOnMap.visibility = View.VISIBLE
-                                    binding.llNoLocationOnSetOnMap.visibility = View.GONE
-                                    binding.markerImage.setImageDrawable(
-                                        getDrawable(R.drawable.ic_setmap_destination)
-                                    )
-                                    binding.tvPlaceAddressOnSetOnMap.text = splitName
-                                    selectedPlaceSetOnMap = splitName
-                                    Preferences.save(
-                                        this@PickupDropAddSelectActivityNew,
-                                        Preferences.KEY_DESTINATION_NAME,
-                                        splitName
-                                    )
-                                }
-                                else -> {
-                                    Preferences.save(
-                                        this@PickupDropAddSelectActivityNew,
-                                        Preferences.KEY_CURRENT_LOCATION,
-                                        splitName
-                                    )
-                                }
-                            }
-                        }
-                    } catch (e: Exception) {
-                        Log.e("OpenStreetGeoCode", "Parse error", e)
-                        callGeoCodeAterFail(position, isFromResume, modify, isFromSetOnMap)
-                    }
-                }
-
-                override fun onFailure(call: Call<JsonObject>, t: Throwable) {
-                    Log.e("OpenStreetGeoCode", "Request failed", t)
-                    callGeoCodeAterFail(position, isFromResume, modify, isFromSetOnMap)
-                    Toast.makeText(
-                        this@PickupDropAddSelectActivityNew,
-                        getString(R.string.we_are_unable_to_process_your_request),
-                        Toast.LENGTH_SHORT
-                    ).show()
-                }
-            })
-        } catch (e: Exception) {
-            Log.e("OpenStreetGeoCode", "Exception", e)
-            callGeoCodeAterFail(position, isFromResume, modify, isFromSetOnMap)
-        }
-    }
-
-    private fun callGoogleGeoCodeApi(
-        position: Int,
-        isFromResume: Boolean,
-        modify: ArrayList<ReverseApiPriority>,
-        isFromSetOnMap: Boolean
-    ) {
-        if (!MyApplication.getInstance().isOnline()) {
-            callGeoCodeAterFail(position, isFromResume, modify, isFromSetOnMap)
-            return
-        }
-
-        try {
-            val lat = if (isFromSetOnMap) selectedLatSetOnMap.toString()
-            else Preferences.get(this, Preferences.KEY_LATITUDE)
-
-            val longt = if (isFromSetOnMap) selectedLongSetOnMap.toString()
-            else Preferences.get(this, Preferences.KEY_LONGITUDE)
-
-            val googleMapKey = Preferences.get(this, Preferences.KEY_GOOGLE_MAP_KEY)
-            val apiInterface = ApiClient.googleMapClient.create(ApiInterface::class.java)
-            val location = "$lat,$longt"
-
-            val resultCall = apiInterface.GeoCodeApi(location, googleMapKey)
-
-            resultCall.enqueue(object : Callback<JsonObject> {
-                override fun onResponse(call: Call<JsonObject>, response: Response<JsonObject>) {
-                    try {
-                        val mObj = JSONObject(response.body().toString())
-                        val jsonArrayResult = mObj.getJSONArray("results")
-
-                        if (jsonArrayResult.length() > 0) {
-                            val jsonObject = jsonArrayResult.getJSONObject(0)
-                            val splitName = jsonObject.getString("formatted_address")
-
-                            when {
-                                isFromResume -> {
-                                    Preferences.save(
-                                        this@PickupDropAddSelectActivityNew,
-                                        Preferences.KEY_CURRENT_LOCATION,
-                                        splitName
-                                    )
-                                    Preferences.save(
-                                        this@PickupDropAddSelectActivityNew,
-                                        Preferences.KEY_SOURCE_NAME,
-                                        splitName
-                                    )
-                                }
-                                isFromSetOnMap -> {
-                                    binding.ishimmer.visibility = View.GONE
-                                    binding.llDataFounOnSetOnMap.visibility = View.VISIBLE
-                                    binding.llNoLocationOnSetOnMap.visibility = View.GONE
-                                    binding.markerImage.setImageDrawable(
-                                        getDrawable(R.drawable.ic_setmap_destination)
-                                    )
-                                    binding.tvPlaceAddressOnSetOnMap.text = splitName
-                                    selectedPlaceSetOnMap = splitName
-                                    Preferences.save(
-                                        this@PickupDropAddSelectActivityNew,
-                                        Preferences.KEY_DESTINATION_NAME,
-                                        splitName
-                                    )
-                                }
-                                else -> {
-                                    Preferences.save(
-                                        this@PickupDropAddSelectActivityNew,
-                                        Preferences.KEY_CURRENT_LOCATION,
-                                        splitName
-                                    )
-                                }
-                            }
-                        }
-                    } catch (e: Exception) {
-                        Log.e("GoogleGeoCode", "Parse error", e)
-                        callGeoCodeAterFail(position, isFromResume, modify, isFromSetOnMap)
-                    }
-                }
-
-                override fun onFailure(call: Call<JsonObject>, t: Throwable) {
-                    Log.e("GoogleGeoCode", "Request failed", t)
-                    callGeoCodeAterFail(position, isFromResume, modify, isFromSetOnMap)
-                    Toast.makeText(
-                        this@PickupDropAddSelectActivityNew,
-                        getString(R.string.we_are_unable_to_process_your_request),
-                        Toast.LENGTH_SHORT
-                    ).show()
-                }
-            })
-        } catch (e: Exception) {
-            Log.e("GoogleGeoCode", "Exception", e)
-            callGeoCodeAterFail(position, isFromResume, modify, isFromSetOnMap)
-        }
-    }
-
-    private fun callApiOpenStreetGeoCodeSelfServer(
-        position: Int,
-        isFromResume: Boolean,
-        modify: ArrayList<ReverseApiPriority>,
-        isFromSetOnMap: Boolean
-    ) {
-        if (!MyApplication.getInstance().isOnline()) {
-            callGeoCodeAterFail(position, isFromResume, modify, isFromSetOnMap)
-            return
-        }
-
+    /**
+     * Single reverse geocode call using REVERSE_GEOCODE_URL (Nominatim-compatible).
+     * No Google or OpenStreet fallback — REVERSE_GEOCODE_URL is the only provider.
+     */
+    private fun callReverseGeoCode(isFromResume: Boolean, isFromSetOnMap: Boolean) {
         try {
             val lat = if (isFromSetOnMap) selectedLatSetOnMap.toString()
             else Preferences.get(this, Preferences.KEY_LATITUDE)
@@ -538,6 +315,8 @@ import kotlin.math.absoluteValue
 
             val urlForSelf =
                 "${Constants.REVERSE_GEOCODE_URL}?lat=$lat&lon=$longt&zoom=18&format=jsonv2&accept-language=$local"
+            Log.d("GeoCodeAPI", "REVERSE_GEOCODE_URL: $urlForSelf")
+
             val resultCall = apiInterface.getGoogleDirection(urlForSelf)
 
             resultCall.enqueue(object : Callback<JsonObject> {
@@ -546,56 +325,61 @@ import kotlin.math.absoluteValue
                         val mObj = JSONObject(response.body().toString())
 
                         if (mObj.has("error")) {
-                            callGeoCodeAterFail(position, isFromResume, modify, isFromSetOnMap)
-                        } else {
-                            val splitName = mObj.getString("display_name")
+                            Log.e("GeoCodeAPI", "Server returned error: ${mObj.optString("error")}")
+                            hideShimmer()
+                            return
+                        }
 
-                            when {
-                                isFromResume -> {
-                                    Preferences.save(
-                                        this@PickupDropAddSelectActivityNew,
-                                        Preferences.KEY_CURRENT_LOCATION,
-                                        splitName
-                                    )
-                                    Preferences.save(
-                                        this@PickupDropAddSelectActivityNew,
-                                        Preferences.KEY_SOURCE_NAME,
-                                        splitName
-                                    )
-                                }
-                                isFromSetOnMap -> {
-                                    binding.ishimmer.visibility = View.GONE
-                                    binding.llDataFounOnSetOnMap.visibility = View.VISIBLE
-                                    binding.llNoLocationOnSetOnMap.visibility = View.GONE
-                                    binding.markerImage.setImageDrawable(
-                                        getDrawable(R.drawable.ic_setmap_destination)
-                                    )
-                                    binding.tvPlaceAddressOnSetOnMap.text = splitName
-                                    selectedPlaceSetOnMap = splitName
-                                    Preferences.save(
-                                        this@PickupDropAddSelectActivityNew,
-                                        Preferences.KEY_DESTINATION_NAME,
-                                        splitName
-                                    )
-                                }
-                                else -> {
-                                    Preferences.save(
-                                        this@PickupDropAddSelectActivityNew,
-                                        Preferences.KEY_CURRENT_LOCATION,
-                                        splitName
-                                    )
-                                }
+                        val splitName = mObj.getString("display_name")
+
+                        when {
+                            isFromResume -> {
+                                Preferences.save(
+                                    this@PickupDropAddSelectActivityNew,
+                                    Preferences.KEY_CURRENT_LOCATION,
+                                    splitName
+                                )
+                                Preferences.save(
+                                    this@PickupDropAddSelectActivityNew,
+                                    Preferences.KEY_SOURCE_NAME,
+                                    splitName
+                                )
+                            }
+                            isFromSetOnMap -> {
+                                binding.ishimmer.visibility = View.GONE
+                                binding.llDataFounOnSetOnMap.visibility = View.VISIBLE
+                                binding.llNoLocationOnSetOnMap.visibility = View.GONE
+                                binding.markerImage.setImageDrawable(
+                                    getDrawable(R.drawable.ic_setmap_destination)
+                                )
+                                // Show "Confirm Pickup/Drop-Off Location" label — not the address
+                                binding.tvPlaceAddressOnSetOnMap.text =
+                                    getString(R.string.cnf_drop)
+                                // Store actual address internally
+                                selectedPlaceSetOnMap = splitName
+                                Preferences.save(
+                                    this@PickupDropAddSelectActivityNew,
+                                    Preferences.KEY_DESTINATION_NAME,
+                                    splitName
+                                )
+                            }
+                            else -> {
+                                Preferences.save(
+                                    this@PickupDropAddSelectActivityNew,
+                                    Preferences.KEY_CURRENT_LOCATION,
+                                    splitName
+                                )
                             }
                         }
                     } catch (e: Exception) {
-                        Log.e("SelfServerGeoCode", "Parse error", e)
-                        callGeoCodeAterFail(position, isFromResume, modify, isFromSetOnMap)
+                        Log.e("GeoCodeAPI", "Parse error", e)
+                        hideShimmer()
                     }
                 }
 
                 override fun onFailure(call: Call<JsonObject>, t: Throwable) {
-                    Log.e("SelfServerGeoCode", "Request failed", t)
-                    callGeoCodeAterFail(position, isFromResume, modify, isFromSetOnMap)
+                    Log.e("GeoCodeAPI", "Request failed", t)
+                    hideShimmer()
                     Toast.makeText(
                         this@PickupDropAddSelectActivityNew,
                         getString(R.string.we_are_unable_to_process_your_request),
@@ -604,40 +388,8 @@ import kotlin.math.absoluteValue
                 }
             })
         } catch (e: Exception) {
-            Log.e("SelfServerGeoCode", "Exception", e)
-            callGeoCodeAterFail(position, isFromResume, modify, isFromSetOnMap)
-        }
-    }
-
-    private fun callGeoCodeAterFail(
-        linePosition: Int,
-        isFromResume: Boolean,
-        modify: ArrayList<ReverseApiPriority>,
-        isFromSetOnMap: Boolean
-    ) {
-        val updatePosition = linePosition + 1
-
-        if (updatePosition >= modify.size) {
-            Log.w("GeoCodeFallback", "Position ($updatePosition) exceeds list size")
+            Log.e("GeoCodeAPI", "Exception", e)
             hideShimmer()
-            return
-        }
-
-        val mapName = modify[updatePosition].mapName ?: return
-
-        when {
-            mapName.equals("OPENSTREET", ignoreCase = true) -> {
-                Log.e("GeoCodeAPI", "OPENSTREET (fallback)")
-                callApiOpenStreetGeoCode(updatePosition, isFromResume, modify, isFromSetOnMap)
-            }
-            mapName.equals("GOOGLE", ignoreCase = true) -> {
-                Log.e("GeoCodeAPI", "GOOGLE (fallback)")
-                callGoogleGeoCodeApi(updatePosition, isFromResume, modify, isFromSetOnMap)
-            }
-            mapName.equals("SELFSERVER", ignoreCase = true) -> {
-                Log.e("GeoCodeAPI", "SELFSERVER (fallback)")
-                callApiOpenStreetGeoCodeSelfServer(updatePosition, isFromResume, modify, isFromSetOnMap)
-            }
         }
     }
 

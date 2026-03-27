@@ -2,7 +2,9 @@ package com.inride.client.presentation.schedule
 
 import android.content.Intent
 import android.graphics.Typeface
-import android.location.Geocoder
+import com.inride.client.core.network.retrofit.ApiClient
+import com.inride.client.core.network.retrofit.ApiInterface
+import com.inride.client.core.network.retrofit.Constants
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
@@ -47,7 +49,6 @@ import com.inride.client.presentation.composables.ScheduleSearchPickupScreen
 import dagger.hilt.android.AndroidEntryPoint
 import org.json.JSONArray
 import org.json.JSONObject
-import java.util.Locale
 
 /**
  * NEW Kotlin version of ScheduleSearchPickupPlaceActivity (MVVM + Hilt).
@@ -171,18 +172,37 @@ class ScheduleSearchPickupPlaceActivityNew : BaseActivity() {
         try {
             val latitude = Preferences.get(this, Preferences.KEY_SOURCE_LAT).toDouble()
             val longitude = Preferences.get(this, Preferences.KEY_SOURCE_LONG).toDouble()
-            val geocoder = Geocoder(this, Locale.getDefault())
-            @Suppress("DEPRECATION")
-            val addresses = geocoder.getFromLocation(latitude, longitude, 1)
-            if (!addresses.isNullOrEmpty()) {
-                val add = addresses[0].getAddressLine(0)
-                sourceQuery = add
-                Preferences.save(this, Preferences.KEY_SOURCE_LAT, latitude.toString())
-                Preferences.save(this, Preferences.KEY_SOURCE_LONG, longitude.toString())
-                Preferences.save(this, Preferences.KEY_SOURCE_NAME, add)
-            }
+
+            val local = Preferences.get(this, Preferences.KEY_LANGUAGE).ifEmpty { "en" }
+            val apiInterface = ApiClient.openStreetClient.create(ApiInterface::class.java)
+            val url = "${Constants.REVERSE_GEOCODE_URL}?lat=$latitude&lon=$longitude&zoom=18&format=jsonv2&accept-language=$local"
+
+            val resultCall = apiInterface.getGoogleDirection(url)
+            resultCall.enqueue(object : retrofit2.Callback<com.google.gson.JsonObject?> {
+                override fun onResponse(
+                    call: retrofit2.Call<com.google.gson.JsonObject?>,
+                    response: retrofit2.Response<com.google.gson.JsonObject?>
+                ) {
+                    try {
+                        val mObj = org.json.JSONObject(response.body().toString())
+                        if (!mObj.has("error")) {
+                            val add = mObj.getString("display_name")
+                            sourceQuery = add
+                            Preferences.save(this@ScheduleSearchPickupPlaceActivityNew, Preferences.KEY_SOURCE_LAT, latitude.toString())
+                            Preferences.save(this@ScheduleSearchPickupPlaceActivityNew, Preferences.KEY_SOURCE_LONG, longitude.toString())
+                            Preferences.save(this@ScheduleSearchPickupPlaceActivityNew, Preferences.KEY_SOURCE_NAME, add)
+                        }
+                    } catch (e: Exception) {
+                        Log.e(TAG, "ReverseGeocode parse error: ${e.message}")
+                    }
+                }
+
+                override fun onFailure(call: retrofit2.Call<com.google.gson.JsonObject?>, t: Throwable) {
+                    Log.e(TAG, "ReverseGeocode failed: ${t.message}")
+                }
+            })
         } catch (e: Exception) {
-            Log.e(TAG, "Geocoder error: ${e.message}")
+            Log.e(TAG, "ReverseGeocode error: ${e.message}")
         }
     }
 
