@@ -307,7 +307,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
                         try {
                             if (response.body()!!.flag == 200) {
                                 val gson2 = Gson()
-                                if (Preferences.get(activity.mContext, Preferences.ENCRYPTION_URLS).contains("get_settings")) {
+                                if (Preferences.get(activity.mContext, Preferences.ENCRYPTION_URLS).orEmpty().contains("get_settings")) {
                                     val decryptedData = EncryptionUtils.decrypt(response.body()!!.encryptData ?: "")
                                     val settingResponse = gson2.fromJson<com.inride.client.domain.models.settingModel.Data?>(
                                         decryptedData,
@@ -315,6 +315,21 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                     )
                                     Log.e("EVIPP===", decryptedData + "")
                                     response.body()!!.data = settingResponse
+                                } else if (response.body()!!.data == null && !response.body()!!.encryptData.isNullOrEmpty()) {
+                                    // Fallback: server sent encrypted data but ENCRYPTION_URLS doesn't list get_settings
+                                    try {
+                                        val decryptedData = EncryptionUtils.decrypt(response.body()!!.encryptData ?: "")
+                                        if (!decryptedData.isNullOrEmpty()) {
+                                            val settingResponse = gson2.fromJson<com.inride.client.domain.models.settingModel.Data?>(
+                                                decryptedData,
+                                                com.inride.client.domain.models.settingModel.Data::class.java
+                                            )
+                                            response.body()!!.data = settingResponse
+                                            Log.d("ApiHelper", "get_settings: fallback decryption succeeded")
+                                        }
+                                    } catch (e: Exception) {
+                                        Log.e("ApiHelper", "get_settings: fallback decryption failed", e)
+                                    }
                                 }
 
                                 Preferences.save(
@@ -341,6 +356,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                 Preferences.save(activity.mContext, Preferences.LAST_MESSAGE, last_message ?: "")
 
                                 // Delegate menu list setup to SideDrawerHelper
+                                Log.d("ApiHelper", "get_settings: data=${response.body()!!.data != null}, encryptData=${response.body()!!.encryptData?.take(30)}, sideMenus=${response.body()!!.data?.sideMenus?.size}")
                                 val sideMenus = response.body()!!.data?.sideMenus
                                 if (sideMenus != null) {
                                     activity.sideDrawerHelper.setupMenuList(sideMenus, un_read_message_count)
@@ -2117,12 +2133,24 @@ class ApiHelper(private val activity: HomeActivityNew) {
                             }
                         } else if (ApiResponseFlags.ACTION_RIDE.getOrdinal() == (if (response.body() != null) response.body()!!.flag else null)) {
                             val gson = Gson()
-                            if (Preferences.get(activity.mContext, Preferences.ENCRYPTION_URLS).contains("get_current_user_status")) {
-                                val encryptData = response.body()?.encryptData ?: ""
+                            val encryptData = response.body()?.encryptData ?: ""
+                            if (Preferences.get(activity.mContext, Preferences.ENCRYPTION_URLS).orEmpty().contains("get_current_user_status")) {
                                 val decryptedData = EncryptionUtils.decrypt(encryptData)
                                 val mDataResponse = gson.fromJson<RideStatusResponse>(decryptedData, RideStatusResponse::class.java)
                                 Log.e("EVI===", decryptedData + "")
                                 activity.decryptedDataGetCurrentUserStatus(mDataResponse)
+                            } else if (encryptData.isNotEmpty()) {
+                                // Fallback: server sent encrypted data but ENCRYPTION_URLS doesn't list it
+                                try {
+                                    val decryptedData = EncryptionUtils.decrypt(encryptData)
+                                    if (!decryptedData.isNullOrEmpty()) {
+                                        val mDataResponse = gson.fromJson<RideStatusResponse>(decryptedData, RideStatusResponse::class.java)
+                                        activity.decryptedDataGetCurrentUserStatus(mDataResponse)
+                                        Log.d("ApiHelper", "get_current_user_status: fallback decryption succeeded")
+                                    }
+                                } catch (e: Exception) {
+                                    Log.e("ApiHelper", "get_current_user_status: fallback decryption failed", e)
+                                }
                             }
                         } else if (response.body() != null && response.body()!!.flag == 134) {
                             activity.cancelFindDriverETATime()

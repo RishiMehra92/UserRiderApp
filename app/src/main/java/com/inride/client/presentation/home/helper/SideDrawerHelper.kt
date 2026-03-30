@@ -4,6 +4,7 @@ import android.content.Intent
 import android.graphics.Color
 import android.net.Uri
 import android.text.TextUtils
+import android.util.Log
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
@@ -83,17 +84,20 @@ class SideDrawerHelper(private val activity: HomeActivityNew) {
         activity.mUserMenu = sideMenus as MutableList<SideMenu?>
         if (activity.mUserMenu != null && activity.mUserMenu!!.size > 0) {
             for (i in activity.mUserMenu!!.indices) {
-                val menuTag = activity.mUserMenu!![i]!!.tag
-                if (menuTag != "call_support") {
-                    activity.newMenu.add(activity.mUserMenu!![i])
-                }
-                activity.newMenu[i]!!.isNotificationShow = false
+                val item = activity.mUserMenu!![i] ?: continue
+                val menuTag = item.tag
+                // Skip call_support — not shown in drawer
+                if (menuTag == "call_support") continue
+
+                item.isNotificationShow = false
                 if (menuTag == "tickets") {
                     if (unReadMessageCount.isNotEmpty() && unReadMessageCount != "0") {
-                        activity.newMenu[i]!!.isNotificationShow = true
+                        item.isNotificationShow = true
                     }
                 }
+                activity.newMenu.add(item)
             }
+            Log.d("SideDrawerHelper", "setupMenuList: ${activity.newMenu.size} items loaded")
             // Set the adapter on Compose state — DrawerContent will render it
             activity.drawerMenuAdapter = MenuListAdapter(
                 activity.newMenu,

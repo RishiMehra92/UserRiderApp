@@ -240,6 +240,8 @@ class SplashScreenActivityNew : BaseComposeActivity() {
         if (!cachedUrl.isNullOrEmpty() && accessToken.isNotEmpty()) {
             fastPathUrl = cachedUrl  // remember which URL fast path used
             Constants.BASE_URL = cachedUrl
+            Log.d(TAG, "Fast-path login starting with URL: $cachedUrl")
+            Log.d(TAG, "ENCRYPTION_URLS at fast-path: ${Preferences.get(this, Preferences.ENCRYPTION_URLS)}")
             observeLoginState()
             val lat = Preferences.get(this, Preferences.KEY_LATITUDE).orEmpty()
             val lng = Preferences.get(this, Preferences.KEY_LONGITUDE).orEmpty()
@@ -339,7 +341,7 @@ class SplashScreenActivityNew : BaseComposeActivity() {
             }
     }
 
-    private fun applyConfig() {
+        private fun applyConfig() {
         try {
             //  val jsonString = mFirebaseRemoteConfig?.getString("url_config") ?: return
                  val jsonString = mFirebaseRemoteConfig?.getString("customer_config_url_live").orEmpty()
@@ -403,11 +405,6 @@ class SplashScreenActivityNew : BaseComposeActivity() {
                 Preferences.save(this, Preferences.WEBSOCKET_URL, wssPUD)
             }
 
-            // encryptURLCustomer may be empty or absent in config — safe-get
-            val encryptArray = if (jsonConfig.has("encryptURLCustomer")) {
-                jsonConfig.optJSONArray("encryptURLCustomer")
-            } else null
-            Preferences.save(this, Preferences.ENCRYPTION_URLS, encryptArray?.toString() ?: "[]")
 
 
             // Socket URLs — use optString so missing keys don't crash
@@ -454,8 +451,12 @@ class SplashScreenActivityNew : BaseComposeActivity() {
             // hasn't succeeded yet, re-trigger login with the correct URL.
             if (isLoginObserverAttached) {
                 val newUrl = baseUrls.firstOrNull()
-                if (!isLoginSuccess && fastPathUrl != null && newUrl != null && fastPathUrl != newUrl) {
-                    Log.d(TAG, "URL changed: fast=$fastPathUrl → new=$newUrl — re-triggering login")
+                if (!isLoginSuccess && newUrl != null) {
+                    // Fast-path login may have failed before remote config arrived.
+                    // Always retry if login hasn't succeeded yet — dismiss any dialog.
+                    Log.d(TAG, "Remote config ready, login not done — retrying with URL: $newUrl")
+                    dialogState = SplashDialogState.None
+                    resetRetryState()
                     Constants.BASE_URL = newUrl
                     val accessToken = Preferences.get(this, Preferences.ACCESS_TOKEN).orEmpty()
                     val lat = Preferences.get(this, Preferences.KEY_LATITUDE).orEmpty()
@@ -463,9 +464,18 @@ class SplashScreenActivityNew : BaseComposeActivity() {
                     val deviceToken = Preferences.get(this, Preferences.KEY_DEVICE_TOKEN).orEmpty()
                     viewModel.loginWithAccessToken(accessToken, lat, lng, deviceToken)
                 }
+                // If isLoginSuccess is already true, remote config just updates URLs silently
             } else {
                 proceedAfterConfig()
             }
+            // encryptURLCustomer may be empty or absent in config — safe-get
+//            val encryptArray = if (jsonConfig.has("encryptURLCustomer")) {
+//                jsonConfig.optJSONArray("encryptURLCustomer")
+//            } else null
+//            if(encryptArray.toString().isNotEmpty()){
+//                Preferences.save(this, Preferences.ENCRYPTION_URLS, encryptArray?.toString() ?: "[]")
+//            }
+
         } catch (e: Exception) {
             Log.e(TAG, "applyConfig failed: ${e.message}", e)
             // Try cached URL before showing error
@@ -754,16 +764,17 @@ class SplashScreenActivityNew : BaseComposeActivity() {
 
     private fun handleLoginSuccess(response: VerifyOTPResponse) {
         val flag = response.flag ?: run {
-            //Log.w(TAG, "Login response flag is null, trying next URL")
+            Log.w(TAG, "Login response flag is null, trying next URL")
             fetchCurrentUrl()
             return
         }
+        Log.d(TAG, "handleLoginSuccess: flag=$flag, data=${response.data != null}, encryptData=${response.encryptedData?.take(20)}")
 
         when {
             flag == 401 -> logoutUser()
             flag == ApiResponseFlags.SUCCESS_FLAG.getOrdinal() -> processSuccessResponse(response)
             flag == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal() -> {
-                //   Log.w(TAG, "Auth login failure, trying next URL")
+                Log.w(TAG, "Auth login failure, trying next URL")
                 fetchCurrentUrl()
             }
 
@@ -774,15 +785,40 @@ class SplashScreenActivityNew : BaseComposeActivity() {
     private fun processSuccessResponse(response: VerifyOTPResponse) {
         val gson = Gson()
 
-        if (Preferences.get(this, Preferences.ENCRYPTION_URLS)
-                ?.contains("login_using_access_token") == true
-        ) {
-            val decryptedData = EncryptionUtils.decrypt(response.encryptedData ?: "")
-            val datum = gson.fromJson(decryptedData, Datum::class.java)
-            response.data = datum
+        val encryptionUrls = Preferences.get(this, Preferences.ENCRYPTION_URLS).orEmpty()
+        if (encryptionUrls.contains("login_using_access_token")) {
+            try {
+                val decryptedData = EncryptionUtils.decrypt(response.encryptedData ?: "")
+                if (!decryptedData.isNullOrEmpty()) {
+                    val datum = gson.fromJson(decryptedData, Datum::class.java)
+                    response.data = datum
+                }
+            } catch (e: Exception) {
+                Log.e(TAG, "processSuccessResponse: decryption failed", e)
+            }
         }
 
-        val data = response.data ?: return
+        // If data is still null, try decrypting encryptedData as fallback
+        // (handles case where ENCRYPTION_URLS wasn't saved yet during fast-path login)
+        if (response.data == null && !response.encryptedData.isNullOrEmpty()) {
+            try {
+                val decryptedData = EncryptionUtils.decrypt(response.encryptedData ?: "")
+                if (!decryptedData.isNullOrEmpty()) {
+                    val datum = gson.fromJson(decryptedData, Datum::class.java)
+                    response.data = datum
+                    Log.d(TAG, "processSuccessResponse: fallback decryption succeeded")
+                }
+            } catch (e: Exception) {
+                Log.e(TAG, "processSuccessResponse: fallback decryption failed", e)
+            }
+        }
+
+        val data = response.data
+        if (data == null) {
+            Log.e(TAG, "processSuccessResponse: response.data is null — showing retry dialog")
+            tryAgainDialog()
+            return
+        }
 
         // Batch all pre-navigation prefs into single write
         val preBatch = HashMap<String, Any>()

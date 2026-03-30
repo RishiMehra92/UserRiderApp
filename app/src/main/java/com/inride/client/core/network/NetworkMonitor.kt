@@ -47,16 +47,38 @@ object NetworkMonitor {
     private var wasDisconnected = false
     private var backOnlineJob: Job? = null
 
+    /**
+     * Grace period on cold start — ignore brief DISCONNECTED flicker
+     * that happens before the system network callback fires.
+     */
+    private var coldStartGrace = true
+
     fun init(context: Context) {
         if (initialized) return
         initialized = true
 
         val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
 
-        val connected = isCurrentlyConnected(cm)
-        _isConnected.value = connected
-        _networkState.value = if (connected) NetworkState.CONNECTED else NetworkState.DISCONNECTED
-        wasDisconnected = !connected
+        // Always start as CONNECTED — don't show banner on cold start.
+        // The network callback will correct the state within milliseconds
+        // if the device is truly offline.
+        _isConnected.value = true
+        _networkState.value = NetworkState.CONNECTED
+        wasDisconnected = false
+        coldStartGrace = true
+
+        // End cold-start grace after 3 seconds — after that, trust the callback
+        scope.launch {
+            delay(3000)
+            coldStartGrace = false
+            // If network is actually disconnected by now, show the banner
+            val connected = isCurrentlyConnected(cm)
+            if (!connected) {
+                _isConnected.value = false
+                _networkState.value = NetworkState.DISCONNECTED
+                wasDisconnected = true
+            }
+        }
 
         val request = NetworkRequest.Builder()
             .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
@@ -83,11 +105,20 @@ object NetworkMonitor {
 
     private fun onConnectivityChanged(connected: Boolean) {
         if (!connected) {
+            // During cold-start grace, don't show disconnect banner
+            // (system might not have reported network yet)
+            if (coldStartGrace) return
+
             backOnlineJob?.cancel()
             wasDisconnected = true
             _networkState.value = NetworkState.DISCONNECTED
         } else if (wasDisconnected) {
             wasDisconnected = false
+            // During cold-start grace, go straight to CONNECTED (no green banner)
+            if (coldStartGrace) {
+                _networkState.value = NetworkState.CONNECTED
+                return
+            }
             _networkState.value = NetworkState.BACK_ONLINE
             backOnlineJob?.cancel()
             backOnlineJob = scope.launch {

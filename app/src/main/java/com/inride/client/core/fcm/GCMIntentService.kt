@@ -592,7 +592,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                                 }, 1000)
                             }
                         } else if (ApiResponseFlags.ACTION_RIDE.getOrdinal() == body.flag) {
-                            if (Preferences.get(mContext, Preferences.ENCRYPTION_URLS).contains("get_current_user_status")) {
+                            if (Preferences.get(mContext, Preferences.ENCRYPTION_URLS).orEmpty().contains("get_current_user_status")) {
                                 body.encryptData?.let { encryptData ->
                                     val decryptedData = EncryptionUtils.decrypt(encryptData)
                                     val mDataResponse = Gson().fromJson(decryptedData, RideStatusResponse::class.java)

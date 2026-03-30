@@ -5684,7 +5684,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                                     if (get(
                                             mContext,
                                             Preferences.ENCRYPTION_URLS
-                                        ).contains("login_using_access_token")
+                                        ).orEmpty().contains("login_using_access_token")
                                     ) {
                                         val decryptedData = decrypt(response.body()!!.encryptedData)
                                         val mDataResponse =
