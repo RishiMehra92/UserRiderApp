@@ -33,13 +33,14 @@ import com.inride.client.presentation.account.ui.AccountScreen
 import com.inride.client.presentation.account.ui.AccountUiState
 import com.inride.client.presentation.account.ui.SavedLocationItem
 import com.inride.client.presentation.savedplace.AddSavedPlaceActivityNew
+import com.inride.client.core.base.BaseComposeActivity
 
 /**
  * MVVM + Hilt + Compose replacement for AccountActivity.
  * Old AccountActivity remains UNTOUCHED.
  */
 @AndroidEntryPoint
-class AccountActivityNew : ComponentActivity() {
+class AccountActivityNew : BaseComposeActivity() {
 
     private val viewModel: AccountViewModel by viewModels()
 

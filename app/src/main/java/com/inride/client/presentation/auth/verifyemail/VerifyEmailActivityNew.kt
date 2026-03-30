@@ -24,6 +24,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import java.util.Locale
 import com.inride.client.presentation.auth.verifyemail.ui.VerifyEmailScreen
 import com.inride.client.presentation.auth.verifyemail.ui.VerifyEmailUiState
+import com.inride.client.core.base.BaseComposeActivity
 
 /**
  * NEW Compose version of VerifyEmailActivity (MVVM + Hilt + Compose).
@@ -33,7 +34,7 @@ import com.inride.client.presentation.auth.verifyemail.ui.VerifyEmailUiState
  * Flow: AccountActivity → VerifyEmailActivityNew
  */
 @AndroidEntryPoint
-class VerifyEmailActivityNew : ComponentActivity() {
+class VerifyEmailActivityNew : BaseComposeActivity() {
 
     private val viewModel: VerifyEmailViewModel by viewModels()
 

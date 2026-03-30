@@ -28,8 +28,9 @@ import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.InRideTheme
 import com.inride.client.presentation.theme.PoppinsText
+import com.inride.client.core.base.BaseComposeActivity
 
-class NotificationImageActivityNew : ComponentActivity() {
+class NotificationImageActivityNew : BaseComposeActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

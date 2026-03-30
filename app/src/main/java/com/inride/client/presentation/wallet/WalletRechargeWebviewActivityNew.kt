@@ -35,11 +35,12 @@ import com.inride.client.presentation.theme.InRideTheme
 import android.graphics.Bitmap
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
+import com.inride.client.core.base.BaseComposeActivity
 
 /**
  * Compose version of WebViewAddCArdActivity (WalletRechargeWebviewActivity)
  */
-class WalletRechargeWebviewActivityNew : ComponentActivity() {
+class WalletRechargeWebviewActivityNew : BaseComposeActivity() {
 
     private var webView: WebView? = null
     private val HYPERPAY_SUCCESS_URL = "/hyperpay/paymentUpdate"

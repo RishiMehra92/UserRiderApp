@@ -22,9 +22,10 @@ import com.inride.client.core.util.Utils
 import dagger.hilt.android.AndroidEntryPoint
 import org.json.JSONObject
 import java.util.Locale
+import com.inride.client.core.base.BaseComposeActivity
 
 @AndroidEntryPoint
-class RechargeWalletActivityNew : ComponentActivity() {
+class RechargeWalletActivityNew : BaseComposeActivity() {
 
     private val viewModel: WalletViewModel by viewModels()
     private var uiState by mutableStateOf(RechargeWalletUiState())

@@ -28,13 +28,14 @@ import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
 import java.util.Locale
+import com.inride.client.core.base.BaseComposeActivity
 
 /**
  * Compose screen for bank withdrawal.
  * Bank list is received from intent (already fetched in WalletBalanceActivityNew).
  */
 @AndroidEntryPoint
-class BankWithdrawalActivityNew : ComponentActivity() {
+class BankWithdrawalActivityNew : BaseComposeActivity() {
 
     private var uiState by mutableStateOf(BankWithdrawalUiState())
     private var mReceiver: BroadcastReceiver? = null

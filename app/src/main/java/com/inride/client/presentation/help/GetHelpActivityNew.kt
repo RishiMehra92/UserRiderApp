@@ -21,9 +21,10 @@ import com.inride.client.R
 import com.inride.client.presentation.rideissuesupport.RideSuccessIssueSupportActivityNew
 import com.inride.client.presentation.theme.InRideTheme
 import dagger.hilt.android.AndroidEntryPoint
+import com.inride.client.core.base.BaseComposeActivity
 
 @AndroidEntryPoint
-class GetHelpActivityNew : ComponentActivity() {
+class GetHelpActivityNew : BaseComposeActivity() {
 
     private var issueHeading = ""
     private var subHeading = ""

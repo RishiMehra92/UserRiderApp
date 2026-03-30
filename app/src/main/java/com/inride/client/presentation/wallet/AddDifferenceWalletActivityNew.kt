@@ -18,9 +18,10 @@ import com.inride.client.core.base.BaseResult
 import com.inride.client.presentation.theme.InRideTheme
 import dagger.hilt.android.AndroidEntryPoint
 import java.util.Locale
+import com.inride.client.core.base.BaseComposeActivity
 
 @AndroidEntryPoint
-class AddDifferenceWalletActivityNew : ComponentActivity() {
+class AddDifferenceWalletActivityNew : BaseComposeActivity() {
 
     private val viewModel: WalletViewModel by viewModels()
     private var uiState by mutableStateOf(AddDifferenceWalletUiState())

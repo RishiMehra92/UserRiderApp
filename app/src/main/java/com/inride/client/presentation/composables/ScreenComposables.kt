@@ -1562,7 +1562,8 @@ fun ScheduleSearchPickupScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 8.dp),
+                    .padding(horizontal = 8.dp)
+                    .clickable { onSourceFocus() },
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Box(
@@ -1572,30 +1573,40 @@ fun ScheduleSearchPickupScreen(
                         .background(Color(0xFF32BB78))
                 )
                 Spacer(modifier = Modifier.width(12.dp))
-                BasicTextField(
-                    value = sourceQuery,
-                    onValueChange = onSourceChange,
-                    modifier = Modifier
-                        .weight(1f)
-                        .clickable { onSourceFocus() },
-                    singleLine = true,
-                    textStyle = androidx.compose.ui.text.TextStyle(
+                if (isSourceFocused) {
+                    BasicTextField(
+                        value = sourceQuery,
+                        onValueChange = onSourceChange,
+                        modifier = Modifier.weight(1f),
+                        singleLine = true,
+                        textStyle = androidx.compose.ui.text.TextStyle(
+                            fontSize = 14.sp,
+                            fontFamily = poppinsRegular,
+                            color = Color.Black
+                        ),
+                        decorationBox = { innerTextField ->
+                            if (sourceQuery.isEmpty()) {
+                                Text(
+                                    stringResource(R.string.pickup_location),
+                                    fontSize = 14.sp,
+                                    fontFamily = poppinsRegular,
+                                    color = Color.Gray
+                                )
+                            }
+                            innerTextField()
+                        }
+                    )
+                } else {
+                    Text(
+                        text = sourceQuery.ifEmpty { stringResource(R.string.pickup_location) },
                         fontSize = 14.sp,
                         fontFamily = poppinsRegular,
-                        color = Color.Black
-                    ),
-                    decorationBox = { innerTextField ->
-                        if (sourceQuery.isEmpty()) {
-                            Text(
-                                stringResource(R.string.pickup_location),
-                                fontSize = 14.sp,
-                                fontFamily = poppinsRegular,
-                                color = Color.Gray
-                            )
-                        }
-                        innerTextField()
-                    }
-                )
+                        color = if (sourceQuery.isEmpty()) Color.Gray else Color.Black,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
             }
 
             Divider(
@@ -1607,7 +1618,8 @@ fun ScheduleSearchPickupScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 8.dp),
+                    .padding(horizontal = 8.dp)
+                    .clickable { onDestFocus() },
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
@@ -1617,30 +1629,40 @@ fun ScheduleSearchPickupScreen(
                     tint = Color.Unspecified
                 )
                 Spacer(modifier = Modifier.width(12.dp))
-                BasicTextField(
-                    value = destQuery,
-                    onValueChange = onDestChange,
-                    modifier = Modifier
-                        .weight(1f)
-                        .clickable { onDestFocus() },
-                    singleLine = true,
-                    textStyle = androidx.compose.ui.text.TextStyle(
+                if (!isSourceFocused) {
+                    BasicTextField(
+                        value = destQuery,
+                        onValueChange = onDestChange,
+                        modifier = Modifier.weight(1f),
+                        singleLine = true,
+                        textStyle = androidx.compose.ui.text.TextStyle(
+                            fontSize = 14.sp,
+                            fontFamily = poppinsRegular,
+                            color = Color.Black
+                        ),
+                        decorationBox = { innerTextField ->
+                            if (destQuery.isEmpty()) {
+                                Text(
+                                    stringResource(R.string.text_where_to_go),
+                                    fontSize = 14.sp,
+                                    fontFamily = poppinsRegular,
+                                    color = Color.Gray
+                                )
+                            }
+                            innerTextField()
+                        }
+                    )
+                } else {
+                    Text(
+                        text = destQuery.ifEmpty { stringResource(R.string.text_where_to_go) },
                         fontSize = 14.sp,
                         fontFamily = poppinsRegular,
-                        color = Color.Black
-                    ),
-                    decorationBox = { innerTextField ->
-                        if (destQuery.isEmpty()) {
-                            Text(
-                                stringResource(R.string.text_where_to_go),
-                                fontSize = 14.sp,
-                                fontFamily = poppinsRegular,
-                                color = Color.Gray
-                            )
-                        }
-                        innerTextField()
-                    }
-                )
+                        color = if (destQuery.isEmpty()) Color.Gray else Color.Black,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
             }
         }
 

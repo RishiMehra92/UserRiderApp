@@ -13,13 +13,14 @@ import com.inride.client.core.common.Preferences
 import com.inride.client.presentation.theme.InRideTheme
 import dagger.hilt.android.AndroidEntryPoint
 import java.util.Locale
+import com.inride.client.core.base.BaseComposeActivity
 
 /**
  * Compose version of AddNotesActivity.
  * Returns the note text via setResult with key "note".
  */
 @AndroidEntryPoint
-class AddNotesActivityNew : ComponentActivity() {
+class AddNotesActivityNew : BaseComposeActivity() {
 
     private var uiState by mutableStateOf(AddNotesUiState())
 

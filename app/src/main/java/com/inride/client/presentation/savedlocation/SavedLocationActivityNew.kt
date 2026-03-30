@@ -38,6 +38,7 @@ import java.util.Locale
 import com.inride.client.presentation.savedlocation.ui.SavedLocationScreen
 import com.inride.client.presentation.savedlocation.ui.SavedLocationUiState
 import com.inride.client.presentation.savedlocation.ui.SavedLocationListItem
+import com.inride.client.core.base.BaseComposeActivity
 
 /**
  * Compose version of SavedLocationActivity (MVVM + Hilt + Compose).
@@ -45,7 +46,7 @@ import com.inride.client.presentation.savedlocation.ui.SavedLocationListItem
  * Old SavedLocationListAdapter.java remains UNTOUCHED.
  */
 @AndroidEntryPoint
-class SavedLocationActivityNew : ComponentActivity() {
+class SavedLocationActivityNew : BaseComposeActivity() {
 
     private val viewModel: SavedLocationViewModel by viewModels()
     private var mReceiver: BroadcastReceiver? = null

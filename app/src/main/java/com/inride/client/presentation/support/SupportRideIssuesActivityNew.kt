@@ -27,13 +27,14 @@ import com.inride.client.presentation.supportchat.SupportChatActivityNew
 import com.inride.client.presentation.theme.InRideTheme
 import com.inride.client.core.network.retrofit.ApiResponseFlags
 import dagger.hilt.android.AndroidEntryPoint
+import com.inride.client.core.base.BaseComposeActivity
 
 /**
  * Compose version of SupportRideIssuesActivity (MVVM + Hilt).
  * Displays ride summary info and FAQ issue list for support.
  */
 @AndroidEntryPoint
-class SupportRideIssuesActivityNew : ComponentActivity() {
+class SupportRideIssuesActivityNew : BaseComposeActivity() {
 
     private val viewModel: RideIssueSupportViewModel by viewModels()
 

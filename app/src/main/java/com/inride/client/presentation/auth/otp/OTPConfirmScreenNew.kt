@@ -28,6 +28,7 @@ import com.inride.client.core.util.EncryptionUtils
 import com.inride.client.core.util.MyApplication
 import com.inride.client.core.util.UniqueIMEIID
 import com.inride.client.core.util.Utils
+import com.inride.client.core.base.BaseComposeActivity
  import com.inride.client.presentation.home.HomeActivityNew
  import com.inride.client.core.common.Preferences
 import com.inride.client.core.base.BaseResult
@@ -54,7 +55,7 @@ import com.inride.client.presentation.auth.otp.ui.OTPConfirmUiState
  * Flow: LoginMobileActivityNew → OTPConfirmScreenNew
  */
 @AndroidEntryPoint
-class OTPConfirmScreenNew : ComponentActivity() {
+class OTPConfirmScreenNew : BaseComposeActivity() {
 
     private val viewModel: OTPConfirmViewModel by viewModels()
 

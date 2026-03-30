@@ -15,9 +15,10 @@ import com.inride.client.core.common.Preferences
 import com.inride.client.presentation.theme.InRideTheme
 import dagger.hilt.android.AndroidEntryPoint
 import java.util.Locale
+import com.inride.client.core.base.BaseComposeActivity
 
 @AndroidEntryPoint
-class WebViewAddCardActivityNew : ComponentActivity() {
+class WebViewAddCardActivityNew : BaseComposeActivity() {
 
     private var uiState by mutableStateOf(WebViewAddCardUiState())
     private var webViewRef: WebView? = null

@@ -70,12 +70,13 @@ import retrofit2.Callback
 import retrofit2.Response
 import java.lang.reflect.Type
 import java.util.Locale
+import com.inride.client.core.base.BaseComposeActivity
 
 /**
  * Compose version of AddSavedPlaceActivity (SaveLocationActivity)
  */
 @AndroidEntryPoint
-class SaveLocationActivityNew : ComponentActivity() {
+class SaveLocationActivityNew : BaseComposeActivity() {
 
     private var uiState by mutableStateOf(SaveLocationUiState())
     private var mReceiver: BroadcastReceiver? = null

@@ -40,10 +40,11 @@ import com.inride.client.presentation.ridehistory.ui.RideTab
 import com.inride.client.presentation.ridehistory.ui.RecentRideGroupUi
 import com.inride.client.presentation.ridehistory.ui.RecentRideItemUi
 import com.inride.client.presentation.ridehistory.ui.ScheduleRideItemUi
+import com.inride.client.core.base.BaseComposeActivity
 
 
 @AndroidEntryPoint
-class RideTransactionsActivityNew : ComponentActivity() {
+class RideTransactionsActivityNew : BaseComposeActivity() {
 
     private var uiState by mutableStateOf(RideTransactionsUiState())
     private var mReceiver: BroadcastReceiver? = null

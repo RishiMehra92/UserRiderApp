@@ -19,10 +19,11 @@ import com.inride.client.core.receiver.MyReceiver
 import dagger.hilt.android.AndroidEntryPoint
 import com.inride.client.presentation.ticket.ui.TicketDetailsScreen
 import com.inride.client.presentation.ticket.ui.TicketDetailsUiState
+import com.inride.client.core.base.BaseComposeActivity
 
 
 @AndroidEntryPoint
-class TicketDetailsActivityNew : ComponentActivity() {
+class TicketDetailsActivityNew : BaseComposeActivity() {
 
     private var uiState by mutableStateOf(TicketDetailsUiState())
     private var mReceiver: BroadcastReceiver? = null

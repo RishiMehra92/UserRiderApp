@@ -23,8 +23,9 @@ import com.inride.client.presentation.auth.splash.SplashScreenActivityNew
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.InRideTheme
 import com.inride.client.presentation.theme.PoppinsText
+import com.inride.client.core.base.BaseComposeActivity
 
-class NoInternetActivityNew : ComponentActivity() {
+class NoInternetActivityNew : BaseComposeActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

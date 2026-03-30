@@ -16,6 +16,7 @@ import com.inride.client.core.util.HomeUtil
 import com.inride.client.domain.models.rideHistory.Datum
 import com.inride.client.domain.models.rideHistory.RideHistoryModel
 import com.inride.client.R
+import com.inride.client.core.base.BaseComposeActivity
  import com.inride.client.presentation.activity.SendEmailActivity
 import com.inride.client.core.util.MyApplication
 import com.inride.client.presentation.home.HomeActivityNew
@@ -44,7 +45,7 @@ import com.inride.client.presentation.ticket.ui.RideItemUi
  * Old TicketActivity.java remains UNTOUCHED.
  */
 @AndroidEntryPoint
-    class TicketActivityNew : ComponentActivity() {
+    class TicketActivityNew : BaseComposeActivity() {
 
     private var uiState by mutableStateOf(TicketUiState())
     private var mReceiver: BroadcastReceiver? = null

@@ -26,13 +26,14 @@ import com.inride.client.core.util.Utils
 import dagger.hilt.android.AndroidEntryPoint
 import java.util.Locale
 import com.inride.client.presentation.adapters.ui.DialogUserAccountDeleteBridge
+import com.inride.client.core.base.BaseComposeActivity
 
 /**
  * Compose version of RideSuccessIssueSupportActivity (MVVM + Hilt + Compose).
  * Old RideSuccessIssueSupportActivity.java is NOT modified or deleted.
  */
 @AndroidEntryPoint
-class RideSuccessIssueSupportActivityNew : ComponentActivity() {
+class RideSuccessIssueSupportActivityNew : BaseComposeActivity() {
 
     private val viewModel: RideIssueSupportViewModel by viewModels()
 

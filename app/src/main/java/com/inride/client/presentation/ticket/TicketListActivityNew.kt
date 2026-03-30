@@ -34,13 +34,14 @@ import java.util.Locale
 import com.inride.client.presentation.ticket.ui.TicketListScreen
 import com.inride.client.presentation.ticket.ui.TicketListUiState
 import com.inride.client.presentation.ticket.ui.TicketItemUi
+import com.inride.client.core.base.BaseComposeActivity
 
 /**
  * Compose version of TicketListActivity (Support Inbox screen).
  * Old TicketListActivity.java remains UNTOUCHED.
  */
 @AndroidEntryPoint
-class TicketListActivityNew : ComponentActivity() {
+class TicketListActivityNew : BaseComposeActivity() {
 
     private var uiState by mutableStateOf(TicketListUiState())
     private var mReceiver: BroadcastReceiver? = null

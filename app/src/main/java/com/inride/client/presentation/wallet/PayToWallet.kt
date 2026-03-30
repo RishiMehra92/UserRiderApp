@@ -11,8 +11,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import com.inride.client.presentation.theme.InRideTheme
+import com.inride.client.core.base.BaseComposeActivity
 
-class PayToWallet : ComponentActivity() {
+class PayToWallet : BaseComposeActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {

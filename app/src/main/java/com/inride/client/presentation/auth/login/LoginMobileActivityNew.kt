@@ -43,9 +43,10 @@ import dagger.hilt.android.AndroidEntryPoint
 import com.inride.client.presentation.auth.login.ui.LoginMobileScreen
 import com.inride.client.presentation.auth.login.ui.LoginMobileUiState
 import com.inride.client.presentation.auth.login.ui.CountryState
+import com.inride.client.core.base.BaseComposeActivity
 
 @AndroidEntryPoint
-class LoginMobileActivityNew : ComponentActivity() {
+class LoginMobileActivityNew : BaseComposeActivity() {
 
     private val viewModel: LoginMobileViewModel by viewModels()
     private lateinit var locationManager: LocationManager

@@ -36,8 +36,9 @@ import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsText
 import com.mukesh.countrypicker.Country
 import java.io.ByteArrayOutputStream
+import com.inride.client.core.base.BaseComposeActivity
 
-class SelectCountryActivityNew : ComponentActivity() {
+class SelectCountryActivityNew : BaseComposeActivity() {
 
     private var countries: List<Country> = ArrayList()
     private var searchQuery by mutableStateOf("")

@@ -17,6 +17,7 @@ import com.inride.client.presentation.theme.InRideTheme
 import dagger.hilt.android.AndroidEntryPoint
 import com.inride.client.presentation.auth.signup.ui.SignupNameScreen
 import com.inride.client.presentation.auth.signup.ui.SignupNameUiState
+import com.inride.client.core.base.BaseComposeActivity
 
 /**
  * Compose version of SignupNameActivity (Hilt + Compose).
@@ -29,7 +30,7 @@ import com.inride.client.presentation.auth.signup.ui.SignupNameUiState
  * Flow: OTPConfirmScreenNew → SignupNameActivityNew → SignupEmailActivityNew
  */
 @AndroidEntryPoint
-class SignupNameActivityNew : ComponentActivity() {
+class SignupNameActivityNew : BaseComposeActivity() {
 
     private lateinit var analytics: FirebaseAnalytics
 

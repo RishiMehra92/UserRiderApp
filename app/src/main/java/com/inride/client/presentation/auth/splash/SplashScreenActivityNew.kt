@@ -19,6 +19,7 @@ import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
+import com.inride.client.core.base.BaseComposeActivity
 // installSplashScreen removed — using custom Lottie splash directly
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -73,7 +74,7 @@ sealed class SplashDialogState {
 }
 
 @AndroidEntryPoint
-class SplashScreenActivityNew : ComponentActivity() {
+class SplashScreenActivityNew : BaseComposeActivity() {
 
     private val viewModel: SplashViewModel by viewModels()
 

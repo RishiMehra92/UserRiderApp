@@ -31,9 +31,10 @@ import org.json.JSONObject
 import java.util.Locale
 import com.inride.client.presentation.addplace.ui.AddPlaceScreen
 import com.inride.client.presentation.addplace.ui.AddPlaceUiState
+import com.inride.client.core.base.BaseComposeActivity
 
 @AndroidEntryPoint
-class AddPlaceActivityNew : ComponentActivity() {
+class AddPlaceActivityNew : BaseComposeActivity() {
 
     private val viewModel: AddPlaceViewModel by viewModels()
     private var mReceiver: BroadcastReceiver? = null

@@ -16,6 +16,7 @@ import com.google.gson.Gson
 import com.inride.client.core.util.HomeUtil
 import com.inride.client.presentation.promotion.Pmodel.Promotion
 import com.inride.client.presentation.promotion.Pmodel.PromotionModel
+import com.inride.client.core.base.BaseComposeActivity
   import com.inride.client.R
 import com.inride.client.core.util.MyApplication
 import com.inride.client.core.util.Utils
@@ -42,7 +43,7 @@ import com.inride.client.presentation.promotion.ui.PromotionItemUi
  * Old PromotionActivity.java remains UNTOUCHED.
  */
 @AndroidEntryPoint
-class PromotionActivityNew : ComponentActivity() {
+class PromotionActivityNew : BaseComposeActivity() {
 
     private var uiState by mutableStateOf(PromotionUiState())
     private var mReceiver: BroadcastReceiver? = null

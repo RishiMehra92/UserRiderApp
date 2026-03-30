@@ -21,6 +21,7 @@ import com.inride.client.presentation.theme.InRideTheme
 import androidx.activity.result.contract.ActivityResultContracts
 import dagger.hilt.android.AndroidEntryPoint
 import java.util.Locale
+import com.inride.client.core.base.BaseComposeActivity
 
 /**
  * Compose version of AccessContactActivity.
@@ -29,7 +30,7 @@ import java.util.Locale
 data class ContactModel(val name: String, val phoneNumber: String)
 
 @AndroidEntryPoint
-class AccessContactActivityNew : ComponentActivity() {
+class AccessContactActivityNew : BaseComposeActivity() {
 
     private var uiState by mutableStateOf(AccessContactUiState())
     private var allContacts = mutableListOf<ContactModel>()

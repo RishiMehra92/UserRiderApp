@@ -12,6 +12,8 @@ import android.view.Window
 import android.view.inputmethod.InputMethodManager
 import android.widget.Toast
 import androidx.activity.viewModels
+import androidx.lifecycle.setViewTreeLifecycleOwner
+import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -363,6 +365,14 @@ class ChangeDropLocationActivityNew : BaseActivity() {
             }
         }
         dialog.setContentView(composeView)
+
+        // Fix: A plain Dialog doesn't have ViewTreeLifecycleOwner set,
+        // which causes ComposeView to crash. Set the activity as the owner.
+        dialog.window?.decorView?.let { decorView ->
+            decorView.setViewTreeLifecycleOwner(this@ChangeDropLocationActivityNew)
+            decorView.setViewTreeSavedStateRegistryOwner(this@ChangeDropLocationActivityNew)
+        }
+
         dialog.show()
     }
 

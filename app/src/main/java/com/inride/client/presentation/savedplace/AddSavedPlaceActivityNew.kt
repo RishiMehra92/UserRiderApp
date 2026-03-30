@@ -31,9 +31,10 @@ import java.util.Locale
 import javax.inject.Inject
 import com.inride.client.presentation.savedplace.ui.AddSavedPlaceScreen
 import com.inride.client.presentation.savedplace.ui.AddSavedPlaceUiState
+import com.inride.client.core.base.BaseComposeActivity
 
 @AndroidEntryPoint
-class AddSavedPlaceActivityNew : ComponentActivity() {
+class AddSavedPlaceActivityNew : BaseComposeActivity() {
 
     private val viewModel: AddSavedPlaceViewModel by viewModels()
 

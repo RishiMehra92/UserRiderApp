@@ -14,9 +14,10 @@ import com.inride.client.presentation.home.HomeActivityNew
 import com.inride.client.presentation.theme.InRideTheme
 import dagger.hilt.android.AndroidEntryPoint
 import java.util.Locale
+import com.inride.client.core.base.BaseComposeActivity
 
 @AndroidEntryPoint
-class MoneyTransferSuccessActivityNew : ComponentActivity() {
+class MoneyTransferSuccessActivityNew : BaseComposeActivity() {
 
     private var uiState by mutableStateOf(MoneyTransferSuccessUiState())
     private var fromType: String = ""

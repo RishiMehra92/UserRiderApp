@@ -31,9 +31,10 @@ import java.text.ParseException
 import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.TimeZone
+import com.inride.client.core.base.BaseComposeActivity
 
 @AndroidEntryPoint
-class TransferHistoryActivityNew : ComponentActivity() {
+class TransferHistoryActivityNew : BaseComposeActivity() {
 
     private val viewModel: WalletViewModel by viewModels()
     private var uiState by mutableStateOf(TransferHistoryUiState())

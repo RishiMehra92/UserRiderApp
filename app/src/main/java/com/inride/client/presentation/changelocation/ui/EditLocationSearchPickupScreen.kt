@@ -412,44 +412,65 @@ private fun LocationTextField(
             Spacer(modifier = Modifier.width(10.dp))
 
             Box(
-                modifier = Modifier.weight(1f),
+                modifier = Modifier
+                    .weight(1f)
+                    .clickable { onFocused() },
                 contentAlignment = Alignment.CenterStart
             ) {
-                if (value.isEmpty()) {
+                if (isFocused) {
+                    // Editable field when focused
+                    if (value.isEmpty()) {
+                        PoppinsText(
+                            text = placeholder,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Normal,
+                            color = Color(0xFF9E9E9E)
+                        )
+                    }
+
+                    val modifier = if (focusRequester != null) {
+                        Modifier
+                            .fillMaxWidth()
+                            .focusRequester(focusRequester)
+                            .onFocusChanged { if (it.isFocused) onFocused() }
+                    } else {
+                        Modifier
+                            .fillMaxWidth()
+                            .onFocusChanged { if (it.isFocused) onFocused() }
+                    }
+
+                    BasicTextField(
+                        value = value,
+                        onValueChange = onValueChange,
+                        singleLine = true,
+                        textStyle = TextStyle(
+                            fontFamily = PoppinsFamily,
+                            fontWeight = FontWeight.Medium,
+                            fontSize = 14.sp,
+                            color = InRideColors.Black
+                        ),
+                        cursorBrush = SolidColor(InRideColors.Black),
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                        keyboardActions = KeyboardActions(onDone = { onDone() }),
+                        modifier = modifier
+                    )
+                } else {
+                    // Read-only truncated text when not focused (28 char limit)
+                    val displayText = if (value.isEmpty()) {
+                        placeholder
+                    } else if (value.length > 28) {
+                        value.take(28) + "..."
+                    } else {
+                        value
+                    }
                     PoppinsText(
-                        text = placeholder,
+                        text = displayText,
                         fontSize = 14.sp,
-                        fontWeight = FontWeight.Normal,
-                        color = Color(0xFF9E9E9E)
+                        fontWeight = if (value.isEmpty()) FontWeight.Normal else FontWeight.Medium,
+                        color = if (value.isEmpty()) Color(0xFF9E9E9E) else InRideColors.Black,
+                        maxLines = 1
                     )
                 }
-
-                val modifier = if (focusRequester != null) {
-                    Modifier
-                        .fillMaxWidth()
-                        .focusRequester(focusRequester)
-                        .onFocusChanged { if (it.isFocused) onFocused() }
-                } else {
-                    Modifier
-                        .fillMaxWidth()
-                        .onFocusChanged { if (it.isFocused) onFocused() }
-                }
-
-                BasicTextField(
-                    value = value,
-                    onValueChange = onValueChange,
-                    singleLine = true,
-                    textStyle = TextStyle(
-                        fontFamily = PoppinsFamily,
-                        fontWeight = FontWeight.Medium,
-                        fontSize = 14.sp,
-                        color = InRideColors.Black
-                    ),
-                    cursorBrush = SolidColor(InRideColors.Black),
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                    keyboardActions = KeyboardActions(onDone = { onDone() }),
-                    modifier = modifier
-                )
             }
         }
     }

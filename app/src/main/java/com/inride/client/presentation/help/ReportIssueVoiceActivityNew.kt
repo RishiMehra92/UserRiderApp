@@ -50,11 +50,12 @@ import retrofit2.Response
 import java.io.File
 import java.io.IOException
 import java.util.HashMap
+import com.inride.client.core.base.BaseComposeActivity
 
 private const val REQUEST_ID_PERMISSIONS = 1010
 
 @AndroidEntryPoint
-class ReportIssueVoiceActivityNew : ComponentActivity() {
+class ReportIssueVoiceActivityNew : BaseComposeActivity() {
 
     private var engagementID = ""
     private var supportID = ""

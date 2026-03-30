@@ -40,13 +40,14 @@ import retrofit2.Response
 import java.util.Locale
 import com.inride.client.presentation.promotion.ui.PromotionDetailScreen
 import com.inride.client.presentation.promotion.ui.PromotionDetailUiState
+import com.inride.client.core.base.BaseComposeActivity
 
 /**
  * Compose version of PromotionDetailActivity (Referral Rewards screen).
  * Old PromotionDetailActivity.java remains UNTOUCHED.
  */
 @AndroidEntryPoint
-class PromotionDetailActivityNew : ComponentActivity() {
+class PromotionDetailActivityNew : BaseComposeActivity() {
 
     private var uiState by mutableStateOf(PromotionDetailUiState())
     private var mReceiver: BroadcastReceiver? = null

@@ -21,6 +21,7 @@ import com.inride.client.presentation.schedule.ScheduleConfirmRequestActivityNew
 import com.inride.client.presentation.schedule.SchedulePlacePicker
 import com.inride.client.R
 import com.inride.client.core.util.Utils
+import com.inride.client.core.base.BaseComposeActivity
 
 import com.inride.client.core.common.Preferences
 import com.inride.client.presentation.placepicker.legacy.MapType
@@ -45,7 +46,7 @@ import com.inride.client.presentation.changelocation.ui.SavedPlaceItem
  * MVVM + Hilt + Compose with coroutine-based search.
  */
 @AndroidEntryPoint
-class EditLocationSearchPickupPlaceActivityNew : ComponentActivity() {
+class EditLocationSearchPickupPlaceActivityNew : BaseComposeActivity() {
 
     private val viewModel: EditLocationSearchPickupViewModel by viewModels()
 

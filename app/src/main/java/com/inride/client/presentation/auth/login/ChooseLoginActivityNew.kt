@@ -36,6 +36,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import com.inride.client.presentation.auth.login.ui.ChooseLoginScreen
 import com.inride.client.presentation.auth.login.ui.BannerState
 import com.inride.client.presentation.auth.login.ui.CountryState
+import com.inride.client.core.base.BaseComposeActivity
 
 /**
  * NEW Kotlin version of ChooseLoginActivity (MVVM + Hilt + Compose).
@@ -45,7 +46,7 @@ import com.inride.client.presentation.auth.login.ui.CountryState
  * Flow: LocationPermissionActivityNew -> SplashScreenActivityNew -> ChooseLoginActivityNew
  */
 @AndroidEntryPoint
-class ChooseLoginActivityNew : ComponentActivity() {
+class ChooseLoginActivityNew : BaseComposeActivity() {
 
     private val viewModel: ChooseLoginViewModel by viewModels()
 

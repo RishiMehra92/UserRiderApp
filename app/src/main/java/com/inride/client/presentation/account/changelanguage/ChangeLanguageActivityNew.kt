@@ -28,13 +28,14 @@ import java.util.Locale
 import com.inride.client.presentation.account.changelanguage.ui.ChangeLanguageScreen
 import com.inride.client.presentation.account.changelanguage.ui.ChangeLanguageUiState
 import com.inride.client.presentation.account.changelanguage.ui.LanguageItem
+import com.inride.client.core.base.BaseComposeActivity
 
 /**
  * Compose version of ChangeLanguageActivity (MVVM + Hilt + Compose).
  * Old ChangeLanguageActivity.java remains UNTOUCHED.
  */
 @AndroidEntryPoint
-class ChangeLanguageActivityNew : ComponentActivity() {
+class ChangeLanguageActivityNew : BaseComposeActivity() {
 
     private val viewModel: ChangeLanguageViewModel by viewModels()
 

@@ -36,6 +36,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import org.json.JSONObject
 import com.inride.client.presentation.auth.signup.ui.SignupEmailScreen
 import com.inride.client.presentation.auth.signup.ui.SignupEmailUiState
+import com.inride.client.core.base.BaseComposeActivity
 
 /**
  * Compose version of SignupEmailActivity (MVVM + Hilt + Compose).
@@ -44,7 +45,7 @@ import com.inride.client.presentation.auth.signup.ui.SignupEmailUiState
  * Flow: SignupNameActivityNew → SignupEmailActivityNew → HomeActivity
  */
 @AndroidEntryPoint
-class SignupEmailActivityNew : ComponentActivity() {
+class SignupEmailActivityNew : BaseComposeActivity() {
 
     private val viewModel: SignupEmailViewModel by viewModels()
     private lateinit var analytics: FirebaseAnalytics

@@ -55,13 +55,14 @@ import java.util.Objects
 import java.util.UUID
 import com.inride.client.presentation.account.editaccount.ui.EditAccountScreen
 import com.inride.client.presentation.account.editaccount.ui.EditAccountUiState
+import com.inride.client.core.base.BaseComposeActivity
 
 /**
  * MVVM + Hilt + Compose replacement for EditAccountActivity.
  * Old EditAccountActivity remains UNTOUCHED.
  */
 @AndroidEntryPoint
-class EditAccountActivityNew : ComponentActivity() {
+class EditAccountActivityNew : BaseComposeActivity() {
 
     private val viewModel: EditAccountViewModel by viewModels()
 

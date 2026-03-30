@@ -32,8 +32,9 @@ import com.inride.client.presentation.auth.login.LoginMobileActivityNew
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.InRideTheme
 import com.inride.client.presentation.theme.PoppinsText
+import com.inride.client.core.base.BaseComposeActivity
 
-class SessionExpiredActivityNew : ComponentActivity() {
+class SessionExpiredActivityNew : BaseComposeActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

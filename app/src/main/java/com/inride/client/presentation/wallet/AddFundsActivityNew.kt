@@ -20,9 +20,10 @@ import com.inride.client.presentation.theme.InRideTheme
 import com.inride.client.core.network.retrofit.ApiResponseFlags
 import dagger.hilt.android.AndroidEntryPoint
 import java.util.Locale
+import com.inride.client.core.base.BaseComposeActivity
 
 @AndroidEntryPoint
-class AddFundsActivityNew : ComponentActivity() {
+class AddFundsActivityNew : BaseComposeActivity() {
 
     private val viewModel: WalletViewModel by viewModels()
     private var uiState by mutableStateOf(AddFundsUiState())

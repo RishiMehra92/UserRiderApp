@@ -96,11 +96,7 @@ fun AccountScreen(
 
     // ── Delete Account Dialog ────────────────────────────────
     if (uiState.showDeleteAccountDialog) {
-        ConfirmationDialog(
-            title = stringResource(R.string.delete_account_ask),
-            message = stringResource(R.string.you_ll_lose_your_data_and_ride_n_history_from_inride_app),
-            confirmText = stringResource(R.string.delete_account),
-            backText = stringResource(R.string.back),
+        DeleteAccountDialog(
             onConfirm = onDeleteAccountConfirm,
             onDismiss = onDeleteAccountDismiss
         )
@@ -432,7 +428,8 @@ fun AccountScreen(
 
                     PoppinsText(
                         text = stringResource(R.string.delete_account),
-                        fontSize = 14.sp
+                        fontSize = 14.sp,
+                        color = InRideColors.RedNew
                     )
                 }
             }
@@ -475,14 +472,14 @@ private fun ConfirmationDialog(
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(22.dp))
                 .background(Color.White)
-                .padding(27.dp),
+                .padding(22.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             // Title
             PoppinsText(
                 text = title,
-                fontWeight = FontWeight.Bold,
-                fontSize = 17.sp,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 16.sp,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -516,7 +513,8 @@ private fun ConfirmationDialog(
                     backgroundColor = Color(0xFFF4F4F6),
                     textColor = InRideColors.Black,
                     cornerRadius = 50.dp,
-                    modifier = Modifier.weight(1f)
+
+                    modifier = Modifier.weight(1f).padding(horizontal = 10.dp)
                 )
 
                 // Confirm button (DarkBlue capsule)
@@ -525,6 +523,79 @@ private fun ConfirmationDialog(
                     onClick = { onConfirm() },
                     height = 35.dp,
                     fontSize = 14.sp,
+                    modifier = Modifier.weight(1f).padding(horizontal = 10.dp)
+                )
+            }
+        }
+    }
+}
+
+// ─── Delete Account Dialog ──────────────────────────────────
+@Composable
+private fun DeleteAccountDialog(
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(22.dp))
+                .background(Color.White)
+                .padding(22.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            // Title
+            PoppinsText(
+                text = stringResource(R.string.delete_account_ask),
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 16.sp,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            Spacer(modifier = Modifier.height(15.dp))
+
+            // Message
+            PoppinsText(
+                text = stringResource(R.string.you_ll_lose_your_data_and_ride_n_history_from_inride_app),
+                fontWeight = FontWeight.Medium,
+                fontSize = 13.sp,
+                color = InRideColors.GreyIcon,
+                textAlign = TextAlign.Center
+            )
+
+            Spacer(modifier = Modifier.height(30.dp))
+
+            // Buttons in a single row
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                // Back button (grey capsule)
+                PoppinsButton(
+                    text = stringResource(R.string.back),
+                    onClick = { onDismiss() },
+                    height = 35.dp,
+                    fontSize = 13.sp,
+                    backgroundColor = InRideColors.GreyButton,
+                    textColor = InRideColors.Black,
+                    cornerRadius = 50.dp,
+                    modifier = Modifier.weight(1f)
+                )
+
+                // Delete button (red capsule)
+                PoppinsButton(
+                    text = stringResource(R.string.delete_account),
+                    onClick = { onConfirm() },
+                    height = 35.dp,
+                    fontSize = 13.sp,
+                    backgroundColor = InRideColors.RedNew,
+                    textColor = Color.White,
+                    cornerRadius = 50.dp,
                     modifier = Modifier.weight(1f)
                 )
             }

@@ -21,9 +21,10 @@ import com.inride.client.core.network.retrofit.ApiResponseFlags
 import com.inride.client.core.util.Utils
 import dagger.hilt.android.AndroidEntryPoint
 import java.util.Locale
+import com.inride.client.core.base.BaseComposeActivity
 
 @AndroidEntryPoint
-class SendCreditActivityNew : ComponentActivity() {
+class SendCreditActivityNew : BaseComposeActivity() {
 
     private val viewModel: WalletViewModel by viewModels()
     private var uiState by mutableStateOf(SendCreditUiState())

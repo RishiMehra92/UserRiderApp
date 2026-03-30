@@ -28,9 +28,10 @@ import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
 import java.util.Locale
+import com.inride.client.core.base.BaseComposeActivity
 
 @AndroidEntryPoint
-class WalletBalanceActivityNew : ComponentActivity() {
+class WalletBalanceActivityNew : BaseComposeActivity() {
 
     private var uiState by mutableStateOf(WalletBalanceUiState())
     private var mReceiver: BroadcastReceiver? = null

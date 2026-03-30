@@ -61,10 +61,11 @@ import java.util.Calendar
 import java.util.Locale
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicBoolean
+import com.inride.client.core.base.BaseComposeActivity
 
 
 @AndroidEntryPoint
-class SupportChatActivityNew : ComponentActivity(),
+class SupportChatActivityNew : BaseComposeActivity(),
     SocketRequestManager.EmitSuccessCallback_ReceiveSupportMessage {
 
     private val viewModel: SupportChatViewModel by viewModels()

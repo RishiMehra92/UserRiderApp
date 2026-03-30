@@ -36,13 +36,14 @@ import com.inride.client.presentation.notification.ui.NotificationCenterScreen
 import com.inride.client.presentation.notification.ui.NotificationCenterUiState
 import com.inride.client.presentation.notification.ui.NotificationSection
 import com.inride.client.presentation.notification.ui.NotificationItem
+import com.inride.client.core.base.BaseComposeActivity
 
 /**
  * Compose version of NotificationCenterActivity (Hilt + Compose).
  * Old NotificationCenterActivity.java remains UNTOUCHED.
  */
 @AndroidEntryPoint
-class NotificationCenterActivityNew : ComponentActivity() {
+class NotificationCenterActivityNew : BaseComposeActivity() {
 
     private var uiState by mutableStateOf(NotificationCenterUiState())
 

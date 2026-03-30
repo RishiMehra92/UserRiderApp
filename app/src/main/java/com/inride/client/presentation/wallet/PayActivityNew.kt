@@ -43,9 +43,10 @@ import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
 import java.util.Locale
+import com.inride.client.core.base.BaseComposeActivity
 
 @AndroidEntryPoint
-class PayActivityNew : ComponentActivity(), CallbackPaymentInterface {
+class PayActivityNew : BaseComposeActivity(), CallbackPaymentInterface {
 
     private val viewModel: WalletViewModel by viewModels()
     private var uiState by mutableStateOf(PayUiState())

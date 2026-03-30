@@ -19,13 +19,14 @@ import java.util.Locale
 import com.inride.client.presentation.promotion.ui.PromotionDescriptionScreen
 import com.inride.client.presentation.promotion.ui.PromotionDescriptionUiState
 import com.inride.client.presentation.promotion.ui.CashbackItemUi
+import com.inride.client.core.base.BaseComposeActivity
 
 /**
  * Compose version of PromotionDescriptionActivity (Hilt + Compose).
  * Old PromotionDescriptionActivity.java remains UNTOUCHED.
  */
 @AndroidEntryPoint
-class PromotionDescriptionActivityNew : ComponentActivity() {
+class PromotionDescriptionActivityNew : BaseComposeActivity() {
 
     private var uiState by mutableStateOf(PromotionDescriptionUiState())
 
