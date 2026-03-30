@@ -40,32 +40,28 @@
             app:layout_constraintTop_toTopOf="parent" />
 
 
+        <!-- Compose-based no-internet banner (replaces old XML relInternet) -->
+        <androidx.compose.ui.platform.ComposeView
+            android:id="@+id/composeNoInternetBanner"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:elevation="5555dp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <!-- Keep relInternet ID for backward compatibility with MyReceiver (hidden) -->
         <RelativeLayout
             android:id="@+id/relInternet"
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/_60sdp"
-            android:background="@color/red"
-            android:elevation="5555dp"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
             android:visibility="gone"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent">
-
             <TextView
                 android:id="@+id/tvInternetMessagr"
-                android:layout_width="match_parent"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_alignParentBottom="true"
-                android:layout_marginStart="@dimen/_20sdp"
-                android:layout_marginBottom="@dimen/_5sdp"
-                android:fontFamily="@font/poppins_bold"
-                android:layoutDirection="locale"
-                android:text="Back Online"
-                android:textColor="@color/white"
-                android:textSize="@dimen/_16sdp">
-
-            </TextView>
-
-
+                android:visibility="gone" />
         </RelativeLayout>
 
         <ImageView

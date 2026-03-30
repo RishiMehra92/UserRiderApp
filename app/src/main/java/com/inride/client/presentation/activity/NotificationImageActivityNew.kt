@@ -2,7 +2,6 @@ package com.inride.client.presentation.activity
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,7 +25,6 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
-import com.inride.client.presentation.theme.InRideTheme
 import com.inride.client.presentation.theme.PoppinsText
 import com.inride.client.core.base.BaseComposeActivity
 
@@ -39,8 +37,7 @@ class NotificationImageActivityNew : BaseComposeActivity() {
         val title = intent.getStringExtra("title") ?: ""
         val desc = intent.getStringExtra("desc") ?: ""
 
-        setContent {
-            InRideTheme {
+        setThemedContent {
                 NotificationImageScreen(
                     imageUrl = imageUrl,
                     title = title,
@@ -48,7 +45,6 @@ class NotificationImageActivityNew : BaseComposeActivity() {
                     onBackClick = { finish() }
                 )
             }
-        }
     }
 }
 

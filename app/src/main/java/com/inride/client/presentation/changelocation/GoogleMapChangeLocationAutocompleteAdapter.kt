@@ -82,15 +82,22 @@ class GoogleMapChangeLocationAutocompleteAdapter(
                     }
                 },
                 onDeleteClick = {
-                    val intent = Intent(context, AddPlaceActivityNew::class.java)
-                    intent.putExtra("latitude", prediction.lat)
-                    intent.putExtra("longitude", prediction.lng)
-                    intent.putExtra("fulladdress", description)
-                    context.startActivity(intent)
+                    val params = HashMap<String, String>().apply {
+                        put("google_place_id", prediction.placeId ?: "google_place_id")
+                        put("address", displayName)
+                        put("instructions", description)
+                        put("latitude", prediction.lat.toString())
+                        put("longitude", prediction.lng.toString())
+                        put("type", "SAVED")
+                        put("access_token", Preferences.get(context, Preferences.ACCESS_TOKEN) ?: "")
+                        com.inride.client.core.util.HomeUtil().putDefaultParams(this)
+                    }
+                    Utils.saveAddress(context, params)
                 }
             )
         }
     }
+
 
     override fun getItemCount(): Int = searchResults.size
 

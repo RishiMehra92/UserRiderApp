@@ -144,17 +144,26 @@ private fun RecentPlaceItem(
                     if (isFavorite.value) {
                         deletePlace(place, context, onPlaceUpdated)
                     } else {
-                        context.startActivity(Intent(context, AddPlaceActivityNew::class.java).apply {
-                            putExtra("latitude", place.lat)
-                            putExtra("longitude", place.lng)
-                            putExtra("fulladdress", place.addr)
-                        })
+                        // Not saved — save immediately instead of opening AddPlaceActivityNew
+                        val params = HashMap<String, String>().apply {
+                            put("google_place_id", "google_place_id")
+                            put("address", place.addr ?: "")
+                            put("instructions", place.instr ?: "")
+                            put("latitude", place.lat.toString())
+                            put("longitude", place.lng.toString())
+                            put("type", "SAVED")
+                            put("access_token", com.inride.client.core.common.Preferences.get(context, com.inride.client.core.common.Preferences.ACCESS_TOKEN) ?: "")
+                            com.inride.client.core.util.HomeUtil().putDefaultParams(this)
+                        }
+                        Utils.saveAddress(context, params) {
+                            onPlaceUpdated()
+                        }
                     }
                 },
                 modifier = Modifier.size(40.dp)
             ) {
                 Icon(
-                    painter = if (isFavorite.value) painterResource(R.drawable.ic_new_saved_selected_location) else painterResource(R.drawable.new_saved_location),
+                    painter = if (isFavorite.value) painterResource(R.drawable.new_saved_selected_location) else painterResource(R.drawable.new_saved_location),
                     contentDescription = "Save Location",
                     tint = InRideColors.DarkBlue,
                     modifier = Modifier.size(24.dp)
@@ -164,7 +173,9 @@ private fun RecentPlaceItem(
     }
 }
 
+
 private fun deletePlace(place: Recent, context: Context, onPlaceUpdated: () -> Unit) {
+
     try {
         @Suppress("DEPRECATION")
         AlertDialog.Builder(context, AlertDialog.THEME_DEVICE_DEFAULT_LIGHT)

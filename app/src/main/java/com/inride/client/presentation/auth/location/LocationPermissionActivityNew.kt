@@ -11,7 +11,6 @@ import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import com.google.android.gms.location.FusedLocationProviderClient
@@ -21,7 +20,6 @@ import com.inride.client.core.base.BaseComposeActivity
 import com.inride.client.core.util.AppKillService
 import com.inride.client.core.common.Preferences
 import com.inride.client.presentation.auth.splash.SplashScreenActivityNew
-import com.inride.client.presentation.theme.InRideTheme
 import dagger.hilt.android.AndroidEntryPoint
 import java.util.Locale
 import com.inride.client.presentation.auth.location.ui.LocationPermissionScreen
@@ -78,8 +76,7 @@ class LocationPermissionActivityNew : BaseComposeActivity() {
             return
         }
 
-        setContent {
-            InRideTheme {
+        setThemedContent {
                 LocationPermissionScreen(
                     onAllowClick = {
                         val permsToRequest = findUnGrantedPermissions()
@@ -92,7 +89,6 @@ class LocationPermissionActivityNew : BaseComposeActivity() {
                     }
                 )
             }
-        }
     }
 
     /**

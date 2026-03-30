@@ -1588,7 +1588,7 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
                     include(latLngs.last())
                 }
                 mMap?.apply {
-                    setPadding(150, 290, 150, 50)
+                    setPadding(150, 450, 150, 50)
                     animateCamera(CameraUpdateFactory.newLatLngBounds(builder!!.build(), 150), 300, null)
                     uiSettings.isScrollGesturesEnabled = false
                     uiSettings.isRotateGesturesEnabled = false

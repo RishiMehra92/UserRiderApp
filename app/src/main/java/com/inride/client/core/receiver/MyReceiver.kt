@@ -68,10 +68,8 @@ class MyReceiver : BroadcastReceiver {
         if (status) {
             // MAnage for ignoring display snackbar every time
             if (isInternetClose) {
-                relInternet!!.setBackgroundColor(context.getColor(R.color.green_bar))
-                if (relInternetWhereTo != null) {
-                    relInternetWhereTo!!.setBackgroundColor(context.getColor(R.color.green_bar))
-                }
+                relInternet?.setBackgroundColor(context.getColor(R.color.green_bar))
+                relInternetWhereTo?.setBackgroundColor(context.getColor(R.color.green_bar))
                 if (relMaster != null) {
                     relMaster!!.setBackgroundColor(context.getColor(R.color.green_bar))
                 }
@@ -84,22 +82,17 @@ class MyReceiver : BroadcastReceiver {
                 if (btnBack != null) {
                     btnBack!!.setVisibility(View.GONE)
                 }
-                relInternet!!.setVisibility(View.VISIBLE)
-                if (relInternetWhereTo != null) {
-                    relInternetWhereTo!!.setVisibility(View.VISIBLE)
-                }
-                if (tvInternetMessageWhereTo != null) {
-                    tvInternetMessageWhereTo!!.setText("Back Online")
-                }
-                tvInternetMessagr!!.setText("Back Online")
+                relInternet?.setVisibility(View.VISIBLE)
+                relInternetWhereTo?.setVisibility(View.VISIBLE)
+                tvInternetMessageWhereTo?.setText("Back Online")
+                tvInternetMessagr?.setText("Back Online")
+                isInternetClose = false // Reset so we don't trigger this again until next disconnect
 
                 val handler = Handler()
                 handler.postDelayed(object : Runnable {
                     override fun run() {
-                        relInternet!!.setVisibility(View.GONE)
-                        if (relInternetWhereTo != null) {
-                            relInternetWhereTo!!.setVisibility(View.GONE)
-                        }
+                        relInternet?.setVisibility(View.GONE)
+                        relInternetWhereTo?.setVisibility(View.GONE)
                         if (relativeFindDriver != null && relativeFindDriver!!.getVisibility() == View.VISIBLE) {
                             menuImgView!!.setVisibility(View.GONE)
                             menuImgViewForNoInternet!!.setVisibility(View.GONE)

@@ -17,7 +17,6 @@ import android.util.Log
 import android.view.View
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import com.inride.client.core.base.BaseComposeActivity
 // installSplashScreen removed — using custom Lottie splash directly
@@ -48,7 +47,6 @@ import com.inride.client.core.base.BaseResult
 import com.inride.client.presentation.auth.login.ChooseLoginActivityNew
 import com.inride.client.presentation.auth.signup.SignupNameActivityNew
 import com.inride.client.presentation.rating.RatingScreenActivityNew
-import com.inride.client.presentation.theme.InRideTheme
 import com.inride.client.core.network.retrofit.ApiResponseFlags
 import com.inride.client.core.network.retrofit.Constants
 import com.inride.client.core.network.socket.SocketConstant
@@ -131,8 +129,7 @@ class SplashScreenActivityNew : BaseComposeActivity() {
         setupStatusBar()
 
         // ── Compose UI ──────────────────────────────────────────
-        setContent {
-            InRideTheme {
+        setThemedContent {
                 SplashScreen(
                     onScreenClick = { showLocation() },
                     onAnimationComplete = { onLottieAnimationComplete() }
@@ -191,7 +188,7 @@ class SplashScreenActivityNew : BaseComposeActivity() {
 
                     SplashDialogState.None -> { /* No dialog */
                     }
-                }
+
             }
         }
 
@@ -1065,20 +1062,34 @@ class SplashScreenActivityNew : BaseComposeActivity() {
 
     @Suppress("DEPRECATION")
     private fun setupStatusBar() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            window.attributes.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            window.setDecorFitsSystemWindows(false)
+            window.insetsController?.let { controller ->
+                controller.hide(android.view.WindowInsets.Type.statusBars() or android.view.WindowInsets.Type.navigationBars())
+                controller.systemBarsBehavior = android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            }
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             window.clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS)
             window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
-            @Suppress("DEPRECATION")
             run {
                 window.decorView.systemUiVisibility =
-                    View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
-                            View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or
-                            View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+                    View.SYSTEM_UI_FLAG_FULLSCREEN or
+                            View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
+                            View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or
+                            View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
+                            View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION or
+                            View.SYSTEM_UI_FLAG_LAYOUT_STABLE
             }
             window.statusBarColor = Color.TRANSPARENT
-            window.navigationBarColor = Color.WHITE
+            window.navigationBarColor = Color.TRANSPARENT
         }
     }
+
+
 
     private fun fetchDeviceToken() {
         FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->

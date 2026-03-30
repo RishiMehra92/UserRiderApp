@@ -48,8 +48,14 @@ import com.inride.client.presentation.theme.noRippleClickable
             )
 
             // Destination text - truly centered
+            val displayAddress = if (destinationText.length > 28) {
+                destinationText.take(28) + "..."
+            } else {
+                destinationText
+            }
+
             PoppinsText(
-                text = destinationText,
+                text = displayAddress,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = InRideColors.Black,

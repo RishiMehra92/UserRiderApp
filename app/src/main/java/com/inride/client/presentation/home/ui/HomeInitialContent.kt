@@ -61,6 +61,10 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.input.TransformedText
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.input.OffsetMapping
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -284,7 +288,7 @@ fun WhereToCard(
                 val hasMinChars = focusedText.trim().length >= 4
                 val isFullyExpanded = state.slideOffset > 0.05f
 
-                if (isFullyExpanded && hasMinChars && state.isSearching && state.searchResults.isNotEmpty()) {
+                if (isFullyExpanded && hasMinChars && state.searchResults.isNotEmpty()) {
                     SearchResultSection(
                         searchResults = state.searchResults,
                         showCurrentLocation = state.showCurrentLocation,
@@ -549,6 +553,29 @@ private fun SearchInputCard(
     }
 }
 
+// ─── Visual Transformation for Truncation ────────────────────
+
+private class TruncateTransformation(private val maxLength: Int) : VisualTransformation {
+    override fun filter(text: AnnotatedString): TransformedText {
+        if (text.length <= maxLength) {
+            return TransformedText(text, OffsetMapping.Identity)
+        }
+        val truncatedText = text.text.take(maxLength) + "..."
+        val offsetMapping = object : OffsetMapping {
+            override fun originalToTransformed(offset: Int): Int {
+                if (offset <= maxLength) return offset
+                return maxLength + 3
+            }
+
+            override fun transformedToOriginal(offset: Int): Int {
+                if (offset <= maxLength) return offset
+                return text.length
+            }
+        }
+        return TransformedText(AnnotatedString(truncatedText), offsetMapping)
+    }
+}
+
 // ─── Search Input Row ────────────────────────────────────────
 
 @Composable
@@ -686,6 +713,7 @@ private fun SearchInputRow(
                             onKeyboardDone()
                         }
                     ),
+                    visualTransformation = if (!isFocused) TruncateTransformation(28) else VisualTransformation.None,
                     textStyle = TextStyle(
                         fontFamily = PoppinsFamily,
                         fontSize = 14.sp,

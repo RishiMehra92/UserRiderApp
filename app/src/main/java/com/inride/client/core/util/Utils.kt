@@ -13,6 +13,7 @@ import android.util.Log
 import android.view.View
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
+import android.widget.Toast
 import androidx.core.app.ActivityCompat
 import com.google.android.gms.maps.model.LatLng
 import com.google.gson.Gson
@@ -26,6 +27,7 @@ import com.inride.client.presentation.picker.CountryPicker
 import com.inride.client.presentation.auth.login.ChooseLoginActivityNew
 import com.inride.client.data.remote.response.RecentSearchModel
 import com.inride.client.data.remote.response.autocompleteResponse.Prediction
+import com.inride.client.presentation.home.HomeActivityNew
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.BufferedReader
@@ -618,4 +620,44 @@ object Utils {
         val c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
         return (earthRadius * c).toFloat()
     }
+
+    @JvmStatic
+
+    fun saveAddress(context: Context, params: HashMap<String, String>, onPlaceUpdated: (() -> Unit)? = null) {
+        if (!MyApplication.getInstance().isOnline()) return
+        try {
+            val apiInterface = com.inride.client.core.network.retrofit.ApiClient.client.create(com.inride.client.core.network.retrofit.ApiInterface::class.java)
+            val resultCall = apiInterface.addSavedLocation(params)
+            resultCall.enqueue(object : retrofit2.Callback<com.google.gson.JsonObject> {
+                override fun onResponse(call: retrofit2.Call<com.google.gson.JsonObject>, response: retrofit2.Response<com.google.gson.JsonObject>) {
+                    try {
+                        if (response.code() == 200) {
+                            // Update local home-tab cache
+                            val mList = com.inride.client.domain.models.hometab.List().apply {
+                                isFavorite = true
+                                latitude = params["latitude"]?.toDouble() ?: 0.0
+                                longitude = params["longitude"]?.toDouble() ?: 0.0
+                                addressName = params["address"]
+                                addressDes = params["instructions"]
+                                addressID = response.body()?.getAsJsonObject("data")?.get("insertedId")?.asInt ?: 0
+                            }
+                            setSavedAddressOnLocalHomeTab(context, mList, "Saved")
+                            
+                            (context as? HomeActivityNew)?.updateTabAddress()
+                            onPlaceUpdated?.invoke()
+                        }
+                    } catch (e: Exception) {
+                        e.printStackTrace()
+                    }
+                }
+                override fun onFailure(call: retrofit2.Call<com.google.gson.JsonObject>, t: Throwable) {
+                    t.printStackTrace()
+                    Toast.makeText(context, context.getString(com.inride.client.R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show()
+                }
+            })
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+    }
 }
+

@@ -6,13 +6,11 @@ import android.content.res.Configuration
 import android.os.Bundle
 import android.webkit.WebView
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.inride.client.R
 import com.inride.client.core.common.Preferences
-import com.inride.client.presentation.theme.InRideTheme
 import dagger.hilt.android.AndroidEntryPoint
 import java.util.Locale
 import com.inride.client.core.base.BaseComposeActivity
@@ -35,8 +33,7 @@ class WebViewAddCardActivityNew : BaseComposeActivity() {
             title = title
         )
 
-        setContent {
-            InRideTheme {
+        setThemedContent {
                 WebViewAddCardScreen(
                     uiState = uiState,
                     onBackClick = {
@@ -53,7 +50,6 @@ class WebViewAddCardActivityNew : BaseComposeActivity() {
                     }
                 )
             }
-        }
     }
 
     private fun onPaymentSuccess() {

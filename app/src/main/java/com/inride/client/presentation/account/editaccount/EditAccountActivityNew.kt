@@ -16,7 +16,6 @@ import android.os.Bundle
 import android.provider.MediaStore
 import android.widget.Toast
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
@@ -35,7 +34,6 @@ import com.inride.client.core.util.MyApplication
 import com.inride.client.core.util.Utils
 import com.inride.client.core.common.Preferences
 import com.inride.client.core.base.BaseResult
-import com.inride.client.presentation.theme.InRideTheme
 import com.inride.client.core.receiver.MyReceiver
 import com.inride.client.core.network.retrofit.ApiResponseFlags
 import com.inride.client.core.network.retrofit.Constants
@@ -96,8 +94,7 @@ class EditAccountActivityNew : BaseComposeActivity() {
         initState()
         observeViewModel()
 
-        setContent {
-            InRideTheme {
+        setThemedContent {
                 EditAccountScreen(
                     uiState = uiState,
                     onBackClick = {
@@ -129,7 +126,6 @@ class EditAccountActivityNew : BaseComposeActivity() {
                     }
                 )
             }
-        }
     }
 
     override fun onDestroy() {

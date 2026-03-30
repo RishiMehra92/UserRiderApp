@@ -347,6 +347,13 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
     private var busyStateSnapshot: MutableMap<Int?, Boolean> = mutableMapOf()
     private var etaStateSnapshot: MutableMap<Int?, Int?> = mutableMapOf()
     private var markerWatcherRunning = false
+
+    // State tracking for customer buble refresh (source/dest)
+    private var lastRefreshedRegionId: Int? = null
+    private var lastRefreshedBusy: Boolean? = null
+    private var lastRefreshedEta: Int? = null
+    private var lastRefreshedSource: LatLng? = null
+    private var lastRefreshedDest: LatLng? = null
     private val markerWatcherRunnable: Runnable = object : Runnable {
         override fun run() {
             if (!isFromDriver) {
@@ -532,6 +539,9 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         binding = ActivityHomeBinding.inflate(layoutInflater)
         setContentView(binding!!.getRoot())
         Log.d("HomeTime", "⏱ setContentView: ${System.currentTimeMillis() - homeStart}ms")
+
+        // Setup Compose-based no-internet banner
+        setupComposeNoInternetBanner()
 
         // Phase 1: Observe ViewModel coroutine results
         observeHomeViewModelStates()
@@ -1331,9 +1341,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                             Log.e("SearchView", "Visibile")
                             binding!!.includeHomeInitial.llSearchView.visibility = View.VISIBLE
                             binding!!.includeHomeInitial.linearRecentView.visibility = View.GONE
-                            if (s.toString().length % 2 == 0) {
-                                filterSearchAutocompleteApi(s.toString(), "destination")
-                            }
+                            filterSearchAutocompleteApi(s.toString(), "destination")
                         }
                     } else {
                         binding!!.includeHomeInitial.imgCloseDestination.visibility = View.GONE
@@ -1389,10 +1397,8 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                                 binding!!.includeHomeInitial.llSearchView.visibility = View.VISIBLE
                                 binding!!.includeHomeInitial.linearRecentView.visibility = View.GONE
 
-                                if (s.toString().length % 2 == 0) {
-                                    // callGoogleMapAutoCompleteApi(s.toString(), "source");
-                                    filterSearchAutocompleteApi(s.toString(), "source")
-                                }
+                                // callGoogleMapAutoCompleteApi(s.toString(), "source");
+                                filterSearchAutocompleteApi(s.toString(), "source")
                             }
                         }
 
@@ -1629,6 +1635,20 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         Log.d("HomeTime", "⏱ onCreate DONE: ${System.currentTimeMillis() - homeStart}ms")
     }
 
+
+    // ─── Compose No-Internet Banner ─────────────────────────────
+    private fun setupComposeNoInternetBanner() {
+        binding!!.composeNoInternetBanner.apply {
+            setViewCompositionStrategy(
+                androidx.compose.ui.platform.ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed
+            )
+            setContent {
+                com.inride.client.presentation.theme.InRideTheme {
+                    com.inride.client.presentation.compose.NoInternetBannerOnly()
+                }
+            }
+        }
+    }
 
     // ─── Compose Drawer Setup ────────────────────────────────────
 
@@ -2397,14 +2417,22 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             // Already saved — show delete confirmation dialog
             showDeleteSavedPlaceDialog(item)
         } else {
-            // Not saved — open AddPlaceActivityNew (Compose) to save the location
-            val intent = Intent(this, com.inride.client.presentation.addplace.AddPlaceActivityNew::class.java)
-            intent.putExtra("latitude", item.latitude)
-            intent.putExtra("longitude", item.longitude)
-            intent.putExtra("fulladdress", item.addressName)
-            startActivity(intent)
+            // Not saved — save immediately instead of opening AddPlaceActivityNew
+            val params = HashMap<String, String>().apply {
+                put("google_place_id", "google_place_id")
+                put("address", item.addressName ?: "")
+                put("instructions", item.addressDes ?: "")
+                put("latitude", item.latitude.toString())
+                put("longitude", item.longitude.toString())
+                put("type", "SAVED")
+                put("access_token", com.inride.client.core.common.Preferences.get(this@HomeActivityNew, com.inride.client.core.common.Preferences.ACCESS_TOKEN))
+                com.inride.client.core.util.HomeUtil().putDefaultParams(this)
+            }
+
+            Utils.saveAddress(this, params)
         }
     }
+
 
     private fun showDeleteSavedPlaceDialog(item: List) {
         val dialog = android.app.Dialog(this).apply {
@@ -3549,8 +3577,28 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             }
 
             if (selectedIndex >= 0) {
-                Log.d("MarkerDebug", "changeTimeInMarkerRegion - index: $selectedIndex, busy: ${regions[selectedIndex]?.busy}, eta: ${regions[selectedIndex]?.nearestDriverEta}")
-                changeTimeInMarkerRegion("1", regions, selectedIndex)
+                val region = regions[selectedIndex]
+                val currentSource = LatLng(sourceLatitude, sourceLongitude)
+                val currentDest = LatLng(destinationLatitude, destinationLongitude)
+                
+                val stateChanged = region?.regionId != lastRefreshedRegionId ||
+                        region?.busy != lastRefreshedBusy ||
+                        region?.nearestDriverEta != lastRefreshedEta ||
+                        currentSource != lastRefreshedSource ||
+                        currentDest != lastRefreshedDest
+
+                if (stateChanged) {
+                    Log.d("MarkerDebug", "changeTimeInMarkerRegion - index: $selectedIndex, busy: ${region?.busy}, eta: ${region?.nearestDriverEta}")
+                    changeTimeInMarkerRegion("1", regions, selectedIndex)
+                    
+                    lastRefreshedRegionId = region?.regionId
+                    lastRefreshedBusy = region?.busy
+                    lastRefreshedEta = region?.nearestDriverEta
+                    lastRefreshedSource = currentSource
+                    lastRefreshedDest = currentDest
+                } else {
+                    Log.d("MarkerDebug", "refreshDriverMarkers - skipping changeTimeInMarkerRegion (no state change)")
+                }
             }
         } catch (e: Exception) {
             Log.e("MarkerDebug", "refreshDriverMarkers error", e)
@@ -4396,7 +4444,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                 builder.include(sourceLocation).include(destinationLocation)
 
                 val bottom = (screenHeight / 100.0f).toInt() * 35
-                val top = (screenHeight / 100.0f).toInt() * 10
+                val top = (screenHeight / 100.0f).toInt() * 20
                 val padding = (screenHeight / 100.0f).toInt() * 12
 
                 mMap!!.setPadding(150, top, 150, bottom)
@@ -4431,7 +4479,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                 builder.include(sourceLocation).include(destinationLocation)
 
                 val bottom = (screenHeight / 100.0f).toInt() * 45
-                val top = (screenHeight / 100.0f).toInt() * 10
+                val top = (screenHeight / 100.0f).toInt() * 20
                 val padding = (screenHeight / 100.0f).toInt() * 12
 
                 mMap!!.setPadding(150, top, 150, bottom)

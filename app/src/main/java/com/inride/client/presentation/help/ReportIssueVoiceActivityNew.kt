@@ -12,7 +12,6 @@ import android.os.Looper
 import android.util.Log
 import android.widget.Toast
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -35,7 +34,6 @@ import com.inride.client.core.util.HomeUtil
 import com.inride.client.R
 import com.inride.client.core.common.Preferences
 import com.inride.client.presentation.home.HomeActivityNew
-import com.inride.client.presentation.theme.InRideTheme
 import com.inride.client.core.network.retrofit.ApiClient
 import com.inride.client.core.network.retrofit.ApiInterface
 import com.inride.client.core.network.retrofit.ApiResponseFlags
@@ -80,8 +78,7 @@ class ReportIssueVoiceActivityNew : BaseComposeActivity() {
             issueHeading = it.getStringExtra("Issue") ?: ""
         }
 
-        setContent {
-            InRideTheme {
+        setThemedContent {
                 val state by recordingState
                 val submitting by isSubmitting
 
@@ -94,7 +91,6 @@ class ReportIssueVoiceActivityNew : BaseComposeActivity() {
                     onSubmitClick = { handleSubmitClick() }
                 )
             }
-        }
     }
 
     private fun handleRecordClick() {

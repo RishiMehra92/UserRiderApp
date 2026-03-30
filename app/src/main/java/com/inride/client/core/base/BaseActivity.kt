@@ -1,6 +1,7 @@
 package com.inride.client.core.base
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.app.Dialog
 import android.content.Context
 import android.content.Intent
@@ -22,8 +23,13 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationServices
+import com.inride.client.core.network.NetworkMonitor
+import kotlinx.coroutines.launch
 import com.inride.client.R
 import com.inride.client.core.common.Preferences
 import com.inride.client.core.location.IBaseLocationListener
@@ -44,18 +50,22 @@ abstract class BaseActivity : AppCompatActivity(), IBaseLocationListener {
     
     private var isShow = false
 
+    @SuppressLint("InvalidWakeLockTag")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         ChangeLang()
         window.clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS)
         window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
-        
+
         // White status bar with dark (black) icons across the entire app
         @Suppress("DEPRECATION")
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
         window.statusBarColor = Color.WHITE
         window.navigationBarColor = Color.WHITE
-        
+
+        // Observe network state and update status bar color
+        observeNetworkForStatusBar()
+
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
         locationManager = getSystemService(Context.LOCATION_SERVICE) as LocationManager?
 
@@ -73,6 +83,38 @@ abstract class BaseActivity : AppCompatActivity(), IBaseLocationListener {
         // Restore BASE_URL early so subclass onCreate() can use ApiClient safely
         if (Constants.BASE_URL.isBlank()) {
             Constants.BASE_URL = Preferences.get(this, Preferences.REMOTE_BASE_URL)
+        }
+    }
+
+    private fun observeNetworkForStatusBar() {
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                NetworkMonitor.networkState.collect { state ->
+                    when (state) {
+                        com.inride.client.core.network.NetworkState.DISCONNECTED -> {
+                            window.statusBarColor = BANNER_RED
+                            @Suppress("DEPRECATION")
+                            window.decorView.systemUiVisibility =
+                                window.decorView.systemUiVisibility and
+                                View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR.inv()
+                        }
+                        com.inride.client.core.network.NetworkState.BACK_ONLINE -> {
+                            window.statusBarColor = BANNER_GREEN
+                            @Suppress("DEPRECATION")
+                            window.decorView.systemUiVisibility =
+                                window.decorView.systemUiVisibility and
+                                View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR.inv()
+                        }
+                        com.inride.client.core.network.NetworkState.CONNECTED -> {
+                            window.statusBarColor = Color.WHITE
+                            @Suppress("DEPRECATION")
+                            window.decorView.systemUiVisibility =
+                                View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or
+                                View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -187,4 +229,9 @@ abstract class BaseActivity : AppCompatActivity(), IBaseLocationListener {
     override fun onProviderEnabled() {}
     override fun onStatusChanged(provider: String, status: Int, extras: Bundle) {}
     override fun onGpsStatusChanged(event: Int) {}
+
+    companion object {
+        private const val BANNER_RED = 0xFFC91D2B.toInt()
+        private const val BANNER_GREEN = 0xFF32BB78.toInt()
+    }
 }

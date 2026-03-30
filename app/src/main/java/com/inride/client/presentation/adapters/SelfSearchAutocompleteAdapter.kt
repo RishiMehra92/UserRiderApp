@@ -2,6 +2,7 @@ package com.inride.client.presentation.adapters
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.util.Log
@@ -174,32 +175,45 @@ class SelfSearchAutocompleteAdapter(
     }
 
     private fun handleSaveClick(item: SelfServerSearchModel) {
-        val i = Intent(context, AddPlaceActivityNew::class.java)
-        i.putExtra("latitude", item.lat)
-        i.putExtra("longitude", item.lon)
-        i.putExtra("fulladdress", item.address_name)
-        i.putExtra("googlePlaceId", "")
-        context.startActivity(i)
+        val params = HashMap<String, String>().apply {
+            put("google_place_id", "")
+            put("address", if (item.address_name.contains(",")) item.address_name.split(",")[0] else item.address_name)
+            put("instructions", item.address_name)
+            put("latitude", item.lat.toString())
+            put("longitude", item.lon.toString())
+            put("type", "SAVED")
+            put("access_token", com.inride.client.core.common.Preferences.get(context, com.inride.client.core.common.Preferences.ACCESS_TOKEN) ?: "")
+            com.inride.client.core.util.HomeUtil().putDefaultParams(this)
+        }
+        Utils.saveAddress(context, params)
     }
+
 
     @RequiresPermission(allOf = [Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION])
     private fun callGoogleMapAutoCompleteApi(prediction: SelfServerSearchModel) {
         try {
             Utils.setRecentListFromSelfServer(context, prediction)
-
             when (sourceType) {
                 "savedLocation" -> {
-                    val i = Intent(context, AddPlaceActivityNew::class.java)
-                    i.putExtra("isSavedLocation", true)
-                    i.putExtra("latitude", prediction.lat)
-                    i.putExtra("longitude", prediction.lon)
-                    i.putExtra("fulladdress", prediction.address_name)
-                    i.putExtra("address_id", (context as SaveLocationActivityNew).addressID)
-                    i.putExtra("address_type", (context as SaveLocationActivityNew).addressType)
-                    @Suppress("DEPRECATION")
-                    (context as SaveLocationActivityNew).startActivityForResult(i, 102)
+                    val params = HashMap<String, String>().apply {
+                        put("google_place_id", "")
+                        val displayName = if (prediction.address_name.contains(",")) prediction.address_name.split(",")[0] else prediction.address_name
+                        put("address", displayName)
+                        put("instructions", prediction.address_name)
+                        put("latitude", prediction.lat.toString())
+                        put("longitude", prediction.lon.toString())
+                        put("type", "SAVED")
+                        put("address_id", (context as? SaveLocationActivityNew)?.addressID?.toString() ?: "")
+                        put("access_token", com.inride.client.core.common.Preferences.get(context, com.inride.client.core.common.Preferences.ACCESS_TOKEN) ?: "")
+                        com.inride.client.core.util.HomeUtil().putDefaultParams(this)
+                    }
+                    Utils.saveAddress(context, params) {
+                        (context as? SaveLocationActivityNew)?.setResult(Activity.RESULT_OK)
+                        (context as? SaveLocationActivityNew)?.finish()
+                    }
                 }
                 "source" -> {
+
                     Preferences.save(context, Preferences.KEY_SOURCE_LAT, "${prediction.lat}")
                     Preferences.save(context, Preferences.KEY_SOURCE_LONG, "${prediction.lon}")
                     Preferences.save(context, Preferences.KEY_SOURCE_NAME, prediction.address_name ?: "")
@@ -223,7 +237,7 @@ class SelfSearchAutocompleteAdapter(
                     HomeUtil().putDefaultParams(params)
                     @Suppress("UNCHECKED_CAST")
                     Log.i("callAddAddress-Prams", "" + JSONObject(params as Map<Any?, Any?>))
-                    callAddAddress(params)
+                    Utils.saveAddress(context, params)
                 }
             }
         } catch (e: Exception) {
@@ -231,42 +245,4 @@ class SelfSearchAutocompleteAdapter(
         }
     }
 
-    private fun callAddAddress(params: HashMap<String, String>) {
-        if (!MyApplication.getInstance().isOnline()) return
-
-        try {
-            val apiInterface = ApiClient.client.create(ApiInterface::class.java)
-            val resultCall = apiInterface.addSavedLocation(params)
-
-            resultCall.enqueue(object : Callback<JsonObject> {
-                override fun onResponse(call: Call<JsonObject>, response: Response<JsonObject>) {
-                    try {
-                        if (response.code() == 200) {
-                            val mList = HomeList().apply {
-                                isFavorite = false
-                                latitude = params["latitude"]?.toDouble() ?: 0.0
-                                longitude = params["longitude"]?.toDouble() ?: 0.0
-                                addressName = params["address"]
-                                addressDes = params["instructions"]
-                            }
-                            Utils.setSavedAddressOnLocalHomeTab(context, mList, "Recent")
-                        }
-                    } catch (e: Exception) {
-                        e.printStackTrace()
-                    }
-                }
-
-                override fun onFailure(call: Call<JsonObject>, t: Throwable) {
-                    t.printStackTrace()
-                    Toast.makeText(
-                        context,
-                        context.getString(R.string.we_are_unable_to_process_your_request),
-                        Toast.LENGTH_SHORT
-                    ).show()
-                }
-            })
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
-    }
 }

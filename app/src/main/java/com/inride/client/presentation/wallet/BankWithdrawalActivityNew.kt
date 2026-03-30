@@ -9,7 +9,6 @@ import android.os.Bundle
 import android.util.Log
 import android.widget.Toast
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -17,7 +16,6 @@ import com.google.gson.JsonObject
 import com.inride.client.core.util.HomeUtil
 import com.inride.client.R
 import com.inride.client.core.common.Preferences
-import com.inride.client.presentation.theme.InRideTheme
 import com.inride.client.core.receiver.MyReceiver
 import com.inride.client.core.network.retrofit.ApiClient
 import com.inride.client.core.network.retrofit.ApiInterface
@@ -76,8 +74,7 @@ class BankWithdrawalActivityNew : BaseComposeActivity() {
             bankList = banks
         )
 
-        setContent {
-            InRideTheme {
+        setThemedContent {
                 BankWithdrawalScreen(
                     uiState = uiState,
                     onBackClick = { performBackPressed() },
@@ -88,7 +85,6 @@ class BankWithdrawalActivityNew : BaseComposeActivity() {
                     onSubmitClick = { validateAndSubmit() }
                 )
             }
-        }
     }
 
     override fun onDestroy() {

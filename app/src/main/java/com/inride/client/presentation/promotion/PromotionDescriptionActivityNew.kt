@@ -3,7 +3,6 @@ package com.inride.client.presentation.promotion
 import android.os.Bundle
 import android.util.Log
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -13,7 +12,6 @@ import com.google.gson.reflect.TypeToken
 import com.inride.client.presentation.promotion.Pmodel.Cashbackey
 import com.inride.client.R
 import com.inride.client.core.common.Preferences
-import com.inride.client.presentation.theme.InRideTheme
 import dagger.hilt.android.AndroidEntryPoint
 import java.util.Locale
 import com.inride.client.presentation.promotion.ui.PromotionDescriptionScreen
@@ -67,15 +65,13 @@ class PromotionDescriptionActivityNew : BaseComposeActivity() {
             cashbackItems = cashbackItems
         )
 
-        setContent {
-            InRideTheme {
+        setThemedContent {
                 PromotionDescriptionScreen(
                     uiState = uiState,
                     onCloseClick = { finish() },
                     onOkClick = { finish() }
                 )
             }
-        }
     }
 
     /**

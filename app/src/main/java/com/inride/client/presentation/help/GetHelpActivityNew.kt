@@ -3,7 +3,6 @@ package com.inride.client.presentation.help
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -19,7 +18,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.inride.client.R
 import com.inride.client.presentation.rideissuesupport.RideSuccessIssueSupportActivityNew
-import com.inride.client.presentation.theme.InRideTheme
 import dagger.hilt.android.AndroidEntryPoint
 import com.inride.client.core.base.BaseComposeActivity
 
@@ -47,14 +45,12 @@ class GetHelpActivityNew : BaseComposeActivity() {
             date = it.getStringExtra("date") ?: ""
         }
 
-        setContent {
-            InRideTheme {
+        setThemedContent {
                 GetHelpScreen(
                     onBackClick = { finish() },
                     onNextClick = { type -> navigateNext(type) }
                 )
             }
-        }
     }
 
     private fun navigateNext(type: String) {

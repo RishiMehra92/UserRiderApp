@@ -11,7 +11,6 @@ import android.os.Bundle
 import android.util.Log
 import android.widget.Toast
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -23,7 +22,6 @@ import com.inride.client.R
 import com.inride.client.core.util.MyApplication
 import com.inride.client.core.util.Utils
 import com.inride.client.core.common.Preferences
-import com.inride.client.presentation.theme.InRideTheme
 import com.inride.client.core.receiver.MyReceiver
 import com.inride.client.core.network.retrofit.ApiClient
 import com.inride.client.core.network.retrofit.ApiInterface
@@ -76,8 +74,7 @@ class PromotionDetailActivityNew : BaseComposeActivity() {
 
         apiInterface = ApiClient.client.create(ApiInterface::class.java)
 
-        setContent {
-            InRideTheme {
+        setThemedContent {
                 PromotionDetailScreen(
                     uiState = uiState,
                     onBackClick = { performBackPressed() },
@@ -85,7 +82,6 @@ class PromotionDetailActivityNew : BaseComposeActivity() {
                     onInviteFriendsClick = { shareInvite() }
                 )
             }
-        }
 
         getCouponsAndPromotions()
     }

@@ -8,7 +8,6 @@ import android.net.Uri
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -25,7 +24,6 @@ import com.inride.client.presentation.activity.SessionExpiredActivityNew
 import com.inride.client.core.common.Preferences
 import com.inride.client.presentation.ridehistory.RideDetailActivityNew
 import com.inride.client.presentation.ridehistory.RideTransactionsActivityNew
-import com.inride.client.presentation.theme.InRideTheme
 import com.inride.client.core.receiver.MyReceiver
 import com.inride.client.core.network.retrofit.ApiClient
 import com.inride.client.core.network.retrofit.ApiInterface
@@ -76,8 +74,7 @@ import com.inride.client.presentation.ticket.ui.RideItemUi
             uiState = uiState.copy(newMessageLabel = getString(R.string.txt_new_message))
         }
 
-        setContent {
-            InRideTheme {
+        setThemedContent {
                 TicketScreen(
                     uiState = uiState,
                     onBackClick = { finish() },
@@ -98,7 +95,6 @@ import com.inride.client.presentation.ticket.ui.RideItemUi
                     onEmailSupportClick = { handleEmailSupport() }
                 )
             }
-        }
 
         getRecentRidesAPI()
     }

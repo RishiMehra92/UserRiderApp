@@ -8,7 +8,6 @@ import android.os.Bundle
 import android.provider.ContactsContract
 import android.widget.Toast
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -17,7 +16,6 @@ import androidx.core.content.ContextCompat
 import com.inride.client.R
 import com.inride.client.core.common.Preferences
 import com.inride.client.presentation.auth.login.LoginMobileActivityNew
-import com.inride.client.presentation.theme.InRideTheme
 import androidx.activity.result.contract.ActivityResultContracts
 import dagger.hilt.android.AndroidEntryPoint
 import java.util.Locale
@@ -66,8 +64,7 @@ class AccessContactActivityNew : BaseComposeActivity() {
         changeLang()
         checkAndLoadContacts()
 
-        setContent {
-            InRideTheme {
+        setThemedContent {
                 AccessContactScreen(
                     uiState = uiState,
                     onBackClick = { performBackPressed() },
@@ -76,7 +73,6 @@ class AccessContactActivityNew : BaseComposeActivity() {
                     onContactClick = { onContactSelected(it) }
                 )
             }
-        }
     }
 
     // ─────────────────────────────────────────────────────────

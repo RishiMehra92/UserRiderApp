@@ -7,7 +7,6 @@ import android.net.ConnectivityManager
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -19,7 +18,6 @@ import com.inride.client.presentation.wallet.Transaction.Tmodel.RequestTransacti
 import com.inride.client.presentation.activity.SessionExpiredActivityNew
 import com.inride.client.core.common.Preferences
 import com.inride.client.presentation.supportchat.SupportChatActivityNew
-import com.inride.client.presentation.theme.InRideTheme
 import com.inride.client.core.receiver.MyReceiver
 import com.inride.client.core.network.retrofit.ApiClient
 import com.inride.client.core.network.retrofit.ApiInterface
@@ -66,15 +64,13 @@ class TicketListActivityNew : BaseComposeActivity() {
 
         apiInterface = ApiClient.client.create(ApiInterface::class.java)
 
-        setContent {
-            InRideTheme {
+        setThemedContent {
                 TicketListScreen(
                     uiState = uiState,
                     onBackClick = { finish() },
                     onTicketClick = { ticket -> navigateToChat(ticket) }
                 )
             }
-        }
 
         fetchTickets()
     }

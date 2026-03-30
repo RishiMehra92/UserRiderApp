@@ -179,14 +179,19 @@ class GoogleMapAutocompleteAdapter(
     }
 
     private fun navigateToAddPlace(prediction: Prediction, description: String) {
-        val intent = Intent(context, AddPlaceActivityNew::class.java).apply {
-            putExtra("latitude", prediction.lat)
-            putExtra("longitude", prediction.lng)
-            putExtra("fulladdress", description)
-            putExtra("googlePlaceId", prediction.placeId)
+        val params = HashMap<String, String>().apply {
+            put("google_place_id", prediction.placeId ?: "google_place_id")
+            put("address", if (description.contains(",")) description.split(",")[0] else description)
+            put("instructions", description)
+            put("latitude", prediction.lat.toString())
+            put("longitude", prediction.lng.toString())
+            put("type", "SAVED")
+            put("access_token", com.inride.client.core.common.Preferences.get(context, com.inride.client.core.common.Preferences.ACCESS_TOKEN) ?: "")
+            com.inride.client.core.util.HomeUtil().putDefaultParams(this)
         }
-        context.startActivity(intent)
+        Utils.saveAddress(context, params)
     }
+
 
     @RequiresPermission(allOf = [Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION])
     private fun callGoogleMapAutoCompleteApi(placeApi: String, prediction: Prediction) {
@@ -213,16 +218,24 @@ class GoogleMapAutocompleteAdapter(
 
                             when (sourceType) {
                                 "savedLocation" -> {
-                                    val i = Intent(context, AddPlaceActivityNew::class.java).apply {
-                                        putExtra("isSavedLocation", true)
-                                        putExtra("latitude", location.lat)
-                                        putExtra("longitude", location.lng)
-                                        putExtra("fulladdress", prediction.description)
-                                        putExtra("address_id", (context as SaveLocationActivityNew).addressID)
-                                        putExtra("address_type", (context as SaveLocationActivityNew).addressType)
+                                    val params = HashMap<String, String>().apply {
+                                        put("google_place_id", prediction.placeId ?: "google_place_id")
+                                        val displayName = if (prediction.description?.contains(",") == true) {
+                                            prediction.description!!.split(",")[0]
+                                        } else prediction.description ?: ""
+                                        put("address", displayName)
+                                        put("instructions", prediction.description ?: "")
+                                        put("latitude", prediction.lat.toString())
+                                        put("longitude", prediction.lng.toString())
+                                        put("type", "SAVED")
+                                        put("address_id", (context as? SaveLocationActivityNew)?.addressID?.toString() ?: "")
+                                        put("access_token", com.inride.client.core.common.Preferences.get(context, com.inride.client.core.common.Preferences.ACCESS_TOKEN) ?: "")
+                                        com.inride.client.core.util.HomeUtil().putDefaultParams(this)
                                     }
-                                    @Suppress("DEPRECATION")
-                                    (context as SaveLocationActivityNew).startActivityForResult(i, 102)
+                                    Utils.saveAddress(context, params) {
+                                        (context as? SaveLocationActivityNew)?.setResult(Activity.RESULT_OK)
+                                        (context as? SaveLocationActivityNew)?.finish()
+                                    }
                                 }
                                 "source" -> {
                                     Preferences.save(context, Preferences.KEY_SOURCE_LAT, "${location.lat}")
@@ -250,7 +263,7 @@ class GoogleMapAutocompleteAdapter(
                                     HomeUtil().putDefaultParams(params)
                                     @Suppress("UNCHECKED_CAST")
                                     Log.i("callAddAddress-Prams", "" + JSONObject(params as Map<Any?, Any?>))
-                                    callAddAddress(params)
+                                    Utils.saveAddress(context, params)
                                 }
                             }
                         }
@@ -268,40 +281,4 @@ class GoogleMapAutocompleteAdapter(
         }
     }
 
-    private fun callAddAddress(params: HashMap<String, String>) {
-        if (!MyApplication.getInstance().isOnline()) return
-
-        try {
-            val apiInterface = ApiClient.client.create(ApiInterface::class.java)
-            val resultCall = apiInterface.addSavedLocation(params)
-
-            @Suppress("UNCHECKED_CAST")
-            Log.e("SaveAddressApi", "" + JSONObject(params as Map<Any?, Any?>))
-            resultCall.enqueue(object : Callback<JsonObject> {
-                override fun onResponse(call: Call<JsonObject>, response: Response<JsonObject>) {
-                    try {
-                        if (response.code() == 200) {
-                            val mList = HomeList().apply {
-                                isFavorite = false
-                                latitude = params["latitude"]?.toDouble() ?: 0.0
-                                longitude = params["longitude"]?.toDouble() ?: 0.0
-                                addressName = params["address"]
-                                addressDes = params["instructions"]
-                            }
-                            Utils.setSavedAddressOnLocalHomeTab(context, mList, "Recent")
-                        }
-                    } catch (e: Exception) {
-                        e.printStackTrace()
-                    }
-                }
-
-                override fun onFailure(call: Call<JsonObject>, t: Throwable) {
-                    t.printStackTrace()
-                    Toast.makeText(context, context.getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show()
-                }
-            })
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
-    }
 }

@@ -51,6 +51,9 @@ open class MyApplication : MultiDexApplication(), Application.ActivityLifecycleC
         super.onCreate()
         Foreground.init(this)
 
+        // Initialize network connectivity monitor
+        com.inride.client.core.network.NetworkMonitor.init(this)
+
         fbEvent()
         
         try {

@@ -59,16 +59,22 @@ class GoogleMapScheduleAutocompleteAdapterNew(
                     onItemSelected(prediction, displayName, sourceType)
                 },
                 onDeleteClick = {
-                    val intent = Intent(context, AddPlaceActivityNew::class.java).apply {
-                        putExtra("latitude", prediction.lat)
-                        putExtra("longitude", prediction.lng)
-                        putExtra("fulladdress", description)
+                    val params = HashMap<String, String>().apply {
+                        put("google_place_id", prediction.placeId ?: "google_place_id")
+                        put("address", displayName)
+                        put("instructions", description)
+                        put("latitude", prediction.lat.toString())
+                        put("longitude", prediction.lng.toString())
+                        put("type", "SAVED")
+                        put("access_token", com.inride.client.core.common.Preferences.get(context, com.inride.client.core.common.Preferences.ACCESS_TOKEN) ?: "")
+                        com.inride.client.core.util.HomeUtil().putDefaultParams(this)
                     }
-                    context.startActivity(intent)
+                    com.inride.client.core.util.Utils.saveAddress(context, params)
                 }
             )
         }
     }
+
 
     override fun getItemCount(): Int = searchResults.size
 

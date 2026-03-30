@@ -20,8 +20,25 @@ import javax.inject.Inject
  */
 @HiltViewModel
 class AddSavedPlaceViewModel @Inject constructor(
-    private val repository: SavedPlaceSearchRepository
+    private val repository: SavedPlaceSearchRepository,
+    private val addPlaceRepository: com.inride.client.data.repository.AddPlaceRepository
 ) : ViewModel() {
+
+    private val _saveState = kotlinx.coroutines.flow.MutableStateFlow<com.inride.client.core.base.BaseResult<com.google.gson.JsonObject>>(com.inride.client.core.base.BaseResult.Loading) // Default to loading or some Idle state? Actually let's use a dedicated state or just null.
+    // Let's use a nullable state for save result.
+    private val _saveResult = kotlinx.coroutines.flow.MutableStateFlow<com.inride.client.core.base.BaseResult<com.google.gson.JsonObject>?>(null)
+    val saveResult = _saveResult.asStateFlow()
+
+    fun saveAddress(params: Map<String, String>) {
+        _saveResult.value = com.inride.client.core.base.BaseResult.Loading
+        viewModelScope.launch {
+            _saveResult.value = addPlaceRepository.addSavedLocation(params)
+        }
+    }
+
+    fun resetSaveState() {
+        _saveResult.value = null
+    }
 
     companion object {
         private const val TAG = "AddSavedPlaceVM"

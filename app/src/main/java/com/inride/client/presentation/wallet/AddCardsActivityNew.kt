@@ -4,13 +4,11 @@ import com.inride.client.presentation.wallet.ui.*
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.inride.client.R
 import com.inride.client.core.common.Preferences
-import com.inride.client.presentation.theme.InRideTheme
 import dagger.hilt.android.AndroidEntryPoint
 import java.util.Calendar
 import java.util.Locale
@@ -26,8 +24,7 @@ class AddCardsActivityNew : BaseComposeActivity() {
 
         changeLang()
 
-        setContent {
-            InRideTheme {
+        setThemedContent {
                 AddCardsScreen(
                     uiState = uiState,
                     onBackClick = { performBackPressed() },
@@ -51,7 +48,6 @@ class AddCardsActivityNew : BaseComposeActivity() {
                     }
                 )
             }
-        }
     }
 
     private fun onCardHolderChanged(text: String) {

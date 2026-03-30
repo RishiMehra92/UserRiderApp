@@ -322,7 +322,7 @@ class OfferYourFareActivityNew : AppCompatActivity(), Internetchange {
     private fun callApiStartBid(region: Region, enteredAmount: Double) {
         if (!MyApplication.getInstance().isOnline()) {
             isLoading = false
-            Toast.makeText(this, "No Internet Connection", Toast.LENGTH_SHORT).show()
+          //  Toast.makeText(this, "No Internet Connection", Toast.LENGTH_SHORT).show()
             return
         }
 

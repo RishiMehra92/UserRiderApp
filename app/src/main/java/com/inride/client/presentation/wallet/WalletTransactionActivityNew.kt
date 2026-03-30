@@ -6,7 +6,6 @@ import android.content.res.Configuration
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -18,7 +17,6 @@ import com.inride.client.presentation.wallet.Transaction.Tmodel.Datum
 import com.inride.client.presentation.wallet.Transaction.Tmodel.RequestTransactionHistoryModel
 import com.inride.client.core.common.Preferences
 import com.inride.client.core.base.BaseResult
-import com.inride.client.presentation.theme.InRideTheme
 import com.inride.client.core.network.retrofit.ApiResponseFlags
 import dagger.hilt.android.AndroidEntryPoint
 import java.util.Locale
@@ -39,8 +37,7 @@ class WalletTransactionActivityNew : BaseComposeActivity() {
         changeLang()
         observeViewModel()
 
-        setContent {
-            InRideTheme {
+        setThemedContent {
                 WalletTransactionScreen(
                     uiState = uiState,
                     onBackClick = { finish() },
@@ -52,7 +49,6 @@ class WalletTransactionActivityNew : BaseComposeActivity() {
                     }
                 )
             }
-        }
 
         loadTransactionHistory()
     }

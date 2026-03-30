@@ -9,7 +9,6 @@ import android.provider.Settings
 import android.telephony.TelephonyManager
 import android.util.Log
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
@@ -28,7 +27,6 @@ import com.inride.client.core.util.MyApplication
 import com.inride.client.core.common.Preferences
 import com.inride.client.core.base.BaseResult
 import com.inride.client.presentation.auth.splash.SplashScreenActivityNew
-import com.inride.client.presentation.theme.InRideTheme
 import com.inride.client.core.network.retrofit.ApiResponseFlags
 import com.inride.client.core.network.retrofit.Constants
 import com.inride.client.presentation.webview.TermaConditionActivityNew
@@ -72,8 +70,7 @@ class ChooseLoginActivityNew : BaseComposeActivity() {
         setupCountryFlag()
 
         // ── Compose UI ──────────────────────────────────────────
-        setContent {
-            InRideTheme {
+        setThemedContent {
                 ChooseLoginScreen(
                     operatorLabel = operatorLabel,
                     operatorComment = operatorComment,
@@ -133,7 +130,7 @@ class ChooseLoginActivityNew : BaseComposeActivity() {
                     }
 
                     ChooseLoginDialogState.None -> { /* No dialog */ }
-                }
+
             }
         }
 

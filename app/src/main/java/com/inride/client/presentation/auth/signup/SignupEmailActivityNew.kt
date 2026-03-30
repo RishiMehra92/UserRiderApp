@@ -8,7 +8,6 @@ import android.util.Log
 import android.util.Patterns
 import android.widget.Toast
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -28,7 +27,6 @@ import com.inride.client.presentation.home.HomeActivityNew
 import com.inride.client.core.common.Preferences
 import com.inride.client.core.base.BaseResult
 import com.inride.client.presentation.auth.login.ChooseLoginActivityNew
-import com.inride.client.presentation.theme.InRideTheme
 import com.inride.client.core.network.retrofit.ApiResponseFlags
 import com.inride.client.core.network.retrofit.Constants
 import com.sip.app.EventManager
@@ -79,8 +77,7 @@ class SignupEmailActivityNew : BaseComposeActivity() {
         observeSignupState()
         observeLoginAccessTokenState()
 
-        setContent {
-            InRideTheme {
+        setThemedContent {
                 SignupEmailScreen(
                     uiState = uiState,
                     onBackClick = { onBackPressedDispatcher.onBackPressed() },
@@ -95,7 +92,6 @@ class SignupEmailActivityNew : BaseComposeActivity() {
                     onContinueClick = { onContinueClicked() }
                 )
             }
-        }
     }
 
     // ─────────────────────────────────────────────────────────

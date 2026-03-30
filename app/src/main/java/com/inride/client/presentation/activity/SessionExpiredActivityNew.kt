@@ -3,7 +3,6 @@ package com.inride.client.presentation.activity
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -30,7 +29,6 @@ import com.inride.client.core.common.Preferences
 import com.inride.client.core.network.retrofit.Constants
 import com.inride.client.presentation.auth.login.LoginMobileActivityNew
 import com.inride.client.presentation.theme.InRideColors
-import com.inride.client.presentation.theme.InRideTheme
 import com.inride.client.presentation.theme.PoppinsText
 import com.inride.client.core.base.BaseComposeActivity
 
@@ -42,13 +40,11 @@ class SessionExpiredActivityNew : BaseComposeActivity() {
         // Clear all notifications
         NotificationManagerCompat.from(this).cancelAll()
 
-        setContent {
-            InRideTheme {
+        setThemedContent {
                 SessionExpiredScreen(
                     onSignInAgain = { onSignInAgainClicked() }
                 )
             }
-        }
     }
 
     private fun onSignInAgainClicked() {

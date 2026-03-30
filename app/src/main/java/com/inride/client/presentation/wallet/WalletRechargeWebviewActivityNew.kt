@@ -6,7 +6,6 @@ import android.util.Log
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,7 +30,6 @@ import androidx.compose.ui.viewinterop.AndroidView
 import com.inride.client.R
 import com.inride.client.presentation.theme.PoppinsText
 import com.inride.client.presentation.theme.InRideColors
-import com.inride.client.presentation.theme.InRideTheme
 import android.graphics.Bitmap
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
@@ -55,8 +53,7 @@ class WalletRechargeWebviewActivityNew : BaseComposeActivity() {
         val url = intent.getStringExtra("URL") ?: ""
         val title = intent.getStringExtra("title") ?: "Payment"
 
-        setContent {
-            InRideTheme {
+        setThemedContent {
                 WalletRechargeWebviewScreen(
                     url = url,
                     title = title,
@@ -64,7 +61,6 @@ class WalletRechargeWebviewActivityNew : BaseComposeActivity() {
                     onWebViewCreated = { webView -> this.webView = webView }
                 )
             }
-        }
     }
 
     private fun performBackPressed() {

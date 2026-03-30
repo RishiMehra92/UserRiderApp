@@ -129,13 +129,19 @@ class ChangeDropLocationActivityNew : BaseActivity() {
         searchAdapter = ChangeLocationSearchAdapter(
             onItemClick = { item -> onSearchItemSelected(item) },
             onSaveClick = { item ->
-                val intent = Intent(this, com.inride.client.presentation.addplace.AddPlaceActivityNew::class.java).apply {
-                    putExtra("latitude", item.latitude)
-                    putExtra("longitude", item.longitude)
-                    putExtra("fulladdress", item.fullAddress)
+                val params = HashMap<String, String>().apply {
+                    put("google_place_id", item.placeId.ifEmpty { "google_place_id" })
+                    put("address", item.name)
+                    put("instructions", item.fullAddress)
+                    put("latitude", item.latitude.ifEmpty { "0.0" })
+                    put("longitude", item.longitude.ifEmpty { "0.0" })
+                    put("type", "SAVED")
+                    put("access_token", Preferences.get(this@ChangeDropLocationActivityNew, Preferences.ACCESS_TOKEN) ?: "")
+                    HomeUtil().putDefaultParams(this)
                 }
-                startActivity(intent)
+                Utils.saveAddress(this@ChangeDropLocationActivityNew, params)
             }
+
         )
 
         (getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager)

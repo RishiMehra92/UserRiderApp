@@ -81,8 +81,6 @@ class EditLocationSearchPickupViewModel @Inject constructor(
             return
         }
 
-        // Legacy even-length throttle
-        if (query.length % 2 != 0) return
 
         searchJob = viewModelScope.launch {
             delay(SEARCH_DEBOUNCE_MS)

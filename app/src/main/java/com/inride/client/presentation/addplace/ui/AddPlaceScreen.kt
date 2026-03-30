@@ -224,7 +224,7 @@ private fun AddressCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
-                    painter = painterResource(id = R.drawable.ic_new_saved_selected_location),
+                    painter = painterResource(id = R.drawable.new_saved_selected_location),
                     contentDescription = "Location",
                     tint = Color.Unspecified,
                     modifier = Modifier.size(15.dp)
@@ -264,7 +264,7 @@ private fun LabelInput(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 15.dp)
-            .height(55.dp)
+            .height(42.dp)
             .border(
                 width = 1.dp,
                 color = Color(0xFFD0D0D0),
@@ -282,6 +282,7 @@ private fun LabelInput(
                 color = Color(0xFF9E9E9E)
             )
         }
+
         BasicTextField(
             value = value,
             onValueChange = onValueChange,

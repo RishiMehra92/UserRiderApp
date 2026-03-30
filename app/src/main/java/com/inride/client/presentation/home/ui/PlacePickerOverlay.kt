@@ -263,7 +263,8 @@ private fun PlacePickerDataFound(
                 text = buttonText,
                 onClick = onConfirmClick,
                 modifier = Modifier.fillMaxWidth(),
-              //   isLoading = isLoading || isProgressVisible
+                isEnabled = !isLoading && !isProgressVisible,
+                isLoading = false
             )
         }
     }

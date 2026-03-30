@@ -4,13 +4,11 @@ import com.inride.client.presentation.wallet.ui.*
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.inride.client.R
 import com.inride.client.core.common.Preferences
-import com.inride.client.presentation.theme.InRideTheme
 import dagger.hilt.android.AndroidEntryPoint
 import java.util.Locale
 import com.inride.client.core.base.BaseComposeActivity
@@ -33,8 +31,7 @@ class AddNotesActivityNew : BaseComposeActivity() {
         val existingNote = intent.getStringExtra("getData") ?: ""
         uiState = uiState.copy(noteText = existingNote)
 
-        setContent {
-            InRideTheme {
+        setThemedContent {
                 AddNotesScreen(
                     uiState = uiState,
                     onBackClick = { performBackPressed() },
@@ -42,7 +39,6 @@ class AddNotesActivityNew : BaseComposeActivity() {
                     onDoneClick = { submitNote() }
                 )
             }
-        }
     }
 
     private fun submitNote() {

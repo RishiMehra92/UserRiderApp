@@ -22,7 +22,10 @@
     <!-- Splash-specific theme: matches splash Compose background so no blank flash -->
     <style name="Theme.Bee.Splash" parent="Theme.Bee">
         <item name="android:windowBackground">@color/dark_blue</item>
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowContentOverlay">@null</item>
     </style>
+
 
     <style name="Theme.test" parent="Theme.MaterialComponents.NoActionBar">
 

@@ -7,7 +7,6 @@ import android.os.Bundle
 import android.util.Log
 import android.widget.Toast
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -24,7 +23,6 @@ import com.inride.client.presentation.account.editaccount.EditAccountActivityNew
 import com.inride.client.presentation.auth.verifyemail.VerifyEmailActivityNew
 import com.inride.client.presentation.savedlocation.SavedLocationActivityNew
 import com.inride.client.presentation.auth.splash.SplashScreenActivityNew
-import com.inride.client.presentation.theme.InRideTheme
 import com.inride.client.core.network.retrofit.ApiResponseFlags
 import com.inride.client.core.network.retrofit.Constants
 import dagger.hilt.android.AndroidEntryPoint
@@ -60,8 +58,7 @@ class AccountActivityNew : BaseComposeActivity() {
         observeDeleteAccountState()
         observeProfileState()
 
-        setContent {
-            InRideTheme {
+        setThemedContent {
                 AccountScreen(
                     uiState = uiState,
                     onBackClick = { finish() },
@@ -111,7 +108,6 @@ class AccountActivityNew : BaseComposeActivity() {
                     }
                 )
             }
-        }
     }
 
     override fun onResume() {

@@ -9,7 +9,6 @@ import android.net.ConnectivityManager
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -19,7 +18,6 @@ import com.inride.client.R
 import com.inride.client.core.util.MyApplication
 import com.inride.client.core.common.Preferences
 import com.inride.client.core.base.BaseResult
-import com.inride.client.presentation.theme.InRideTheme
 import com.inride.client.core.receiver.MyReceiver
 import com.inride.client.core.network.retrofit.ApiResponseFlags
 import com.inride.client.core.network.retrofit.Constants
@@ -63,15 +61,13 @@ class ChangeLanguageActivityNew : BaseComposeActivity() {
 
         observeViewModel()
 
-        setContent {
-            InRideTheme {
+        setThemedContent {
                 ChangeLanguageScreen(
                     uiState = uiState,
                     onBackClick = { finish() },
                     onLanguageSelected = { locale -> callChangeLanguage(locale) }
                 )
             }
-        }
     }
 
     override fun onResume() {

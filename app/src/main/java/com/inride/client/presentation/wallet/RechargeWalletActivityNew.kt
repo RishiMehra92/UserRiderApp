@@ -6,7 +6,6 @@ import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -16,7 +15,6 @@ import com.inride.client.R
 import com.inride.client.core.util.MyApplication
 import com.inride.client.core.common.Preferences
 import com.inride.client.core.base.BaseResult
-import com.inride.client.presentation.theme.InRideTheme
 import com.inride.client.core.network.retrofit.ApiResponseFlags
 import com.inride.client.core.util.Utils
 import dagger.hilt.android.AndroidEntryPoint
@@ -56,8 +54,7 @@ class RechargeWalletActivityNew : BaseComposeActivity() {
 
         observeViewModel()
 
-        setContent {
-            InRideTheme {
+        setThemedContent {
                 RechargeWalletScreen(
                     uiState = uiState,
                     onBackClick = { performBackPressed() },
@@ -88,7 +85,6 @@ class RechargeWalletActivityNew : BaseComposeActivity() {
                     onPayClick = { validateAndPay() }
                 )
             }
-        }
     }
 
     private fun onAmountChanged(text: String) {

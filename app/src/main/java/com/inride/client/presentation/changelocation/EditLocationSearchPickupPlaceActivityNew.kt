@@ -7,7 +7,6 @@ import android.os.Bundle
 import android.util.Log
 import android.widget.Toast
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -25,7 +24,6 @@ import com.inride.client.core.base.BaseComposeActivity
 
 import com.inride.client.core.common.Preferences
 import com.inride.client.presentation.placepicker.legacy.MapType
-import com.inride.client.presentation.theme.InRideTheme
 import com.inride.client.data.remote.response.RecentSearchModel
 import com.inride.client.data.remote.response.autocompleteResponse.Prediction
 import com.inride.client.core.network.retrofit.Constants
@@ -74,8 +72,7 @@ class EditLocationSearchPickupPlaceActivityNew : BaseComposeActivity() {
         setupInitialLocation()
         observeViewModel()
 
-        setContent {
-            InRideTheme {
+        setThemedContent {
                 EditLocationSearchPickupScreen(
                     uiState = uiState,
                     onBackClick = {
@@ -127,7 +124,6 @@ class EditLocationSearchPickupPlaceActivityNew : BaseComposeActivity() {
                     }
                 )
             }
-        }
     }
 
     override fun onResume() {

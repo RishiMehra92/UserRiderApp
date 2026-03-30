@@ -94,7 +94,7 @@ class MapHelper(val activity: HomeActivityNew) {
         val sheetPeek = activity.behaviorConfirm?.peekHeight
             ?: ((activity.screenHeight * 0.45f).toInt())
         // Add extra gap so bottom marker isn't hidden behind the sheet
-        val bottom = sheetPeek + (60 * dp).toInt()
+        val bottom = sheetPeek + (20 * dp).toInt()
 
         // Top padding: DestinationSearchBar height + extra space for source marker
         val destView = activity.binding?.includeFindDriver?.relativeLayoutConfirmBottom
@@ -104,8 +104,8 @@ class MapHelper(val activity: HomeActivityNew) {
             0
         }
         // Minimum top padding = 14sdp margin + search bar (~48dp) + marker pin height + gap
-        val minTopPadding = (100 * dp).toInt()
-        val top = maxOf(measuredHeight + (40 * dp).toInt(), minTopPadding)
+        val minTopPadding = (120 * dp).toInt()
+        val top = maxOf(measuredHeight + (80 * dp).toInt(), minTopPadding)
         val horizontal = (40 * dp).toInt()
 
         // Build bounds from source, destination AND all polyline points
@@ -869,46 +869,42 @@ class MapHelper(val activity: HomeActivityNew) {
                 if (activity.binding!!.includeFindDriver.relativeFindDriver!!.visibility == View.VISIBLE && activity.vehiclesRegionAdapter != null && activity.vehiclesRegionAdapter!!.selectedRegion != null) {
                     for (i in activity.mDriverList!!.indices) {
                         val driver = activity.mDriverList!![i] ?: continue
-                        if (driver.marker != null) {
+                        if (activity.vehiclesRegionAdapter!!.selectedRegion!!.vehicleType == driver.vehicleType) {
+                            // If marker doesn't exist, create it. Otherwise just update icon/visibility.
+                            if (driver.marker == null) {
+                                driver.marker = MarkerHelper().addCarMarkerAndGet(
+                                    LatLng(driver.latitude ?: 0.0, driver.longitude ?: 0.0),
+                                    activity.mMap, activity.mContext
+                                )
+                            }
+                            
+                            driver.marker?.isVisible = true
+                            driver.marker?.alpha = 1f
+                            
+                            ZoomIcon.setIconAsPerZoomLevelCategory(
+                                "1",
+                                activity.mContext,
+                                zoomLevel,
+                                driver,
+                                activity.pastLatLngRide,
+                                activity.newLatLngRide
+                            )
+                        } else {
+                            // Hide non-matching vehicle types
                             driver.marker?.isVisible = false
                             driver.marker?.alpha = 0f
-                            
-                            // Prevent marker leakage on camera idle:
-                            driver.marker?.remove()
-                            
-                            driver.marker =
-                                MarkerHelper().addCarMarkerAndGet(
-                                    LatLng(
-                                        driver.latitude ?: 0.0,
-                                        driver.longitude ?: 0.0
-                                    ), activity.mMap, activity.mContext
-                                )
-                            if (activity.vehiclesRegionAdapter!!.selectedRegion!!
-                                    .vehicleType == driver.vehicleType
-                            ) {
-                                ZoomIcon.setIconAsPerZoomLevelCategory(
-                                    "1",
-                                    activity.mContext,
-                                    zoomLevel,
-                                    driver,
-                                    activity.pastLatLngRide,
-                                    activity.newLatLngRide
-                                )
-                            } else {
-                                driver.marker?.isVisible = false
-                                driver.marker?.alpha = 0f
-                            }
                         }
                     }
                 } else {
                     Log.e("mDriverList--", activity.mDriverList!!.size.toString() + "")
                     if (activity.mDriverList != null) {
                         for (i in activity.mDriverList!!.indices) {
-                            if (activity.mDriverList!![i]!!.marker != null) {
+                            val driver = activity.mDriverList!![i] ?: continue
+                            if (driver.marker != null) {
                                 ZoomIcon.setIconAsPerZoomLevel(
                                     activity.mContext,
                                     zoomLevel,
-                                    activity.mDriverList!![i]!!,
+                                    driver,
                                     activity.pastLatLngRide,
                                     activity.newLatLngRide
                                 )

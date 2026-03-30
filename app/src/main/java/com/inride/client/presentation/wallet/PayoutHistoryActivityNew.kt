@@ -5,7 +5,6 @@ import com.inride.client.presentation.wallet.ui.*
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -17,7 +16,6 @@ import com.inride.client.core.util.MyApplication
 import com.inride.client.presentation.wallet.payoutlist.PayloutListResponse
 import com.inride.client.core.common.Preferences
 import com.inride.client.core.base.BaseResult
-import com.inride.client.presentation.theme.InRideTheme
 import com.inride.client.core.network.retrofit.ApiResponseFlags
 import dagger.hilt.android.AndroidEntryPoint
 import java.util.Locale
@@ -43,8 +41,7 @@ class PayoutHistoryActivityNew : BaseComposeActivity() {
         observeViewModel()
         getPayoutList()
 
-        setContent {
-            InRideTheme {
+        setThemedContent {
                 PayoutHistoryScreen(
                     uiState = uiState,
                     onBackClick = { performBackPressed() },
@@ -54,7 +51,6 @@ class PayoutHistoryActivityNew : BaseComposeActivity() {
                     }
                 )
             }
-        }
     }
 
     private fun observeViewModel() {

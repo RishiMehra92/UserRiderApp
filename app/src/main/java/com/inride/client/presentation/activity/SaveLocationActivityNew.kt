@@ -10,7 +10,6 @@ import android.os.Looper
 import android.util.Log
 import android.widget.Toast
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -55,7 +54,6 @@ import com.inride.client.presentation.addplace.AddPlaceActivityNew
 import com.inride.client.presentation.theme.PoppinsText
 import com.inride.client.presentation.activity.TopBar
 import com.inride.client.presentation.theme.InRideColors
-import com.inride.client.presentation.theme.InRideTheme
 import com.inride.client.core.common.Preferences
 import com.inride.client.core.receiver.MyReceiver
 import com.inride.client.data.remote.response.autocompleteResponse.PlacesAutocompleteResponse
@@ -108,8 +106,7 @@ class SaveLocationActivityNew : BaseComposeActivity() {
             showClearButton = address.isNotEmpty()
         )
 
-        setContent {
-            InRideTheme {
+        setThemedContent {
                 SaveLocationScreen(
                     uiState = uiState,
                     onBackClick = { performBackPressed() },
@@ -119,7 +116,6 @@ class SaveLocationActivityNew : BaseComposeActivity() {
                     onMapClick = { openMapPicker() }
                 )
             }
-        }
 
         // Request focus and show keyboard
         Handler(Looper.getMainLooper()).postDelayed({

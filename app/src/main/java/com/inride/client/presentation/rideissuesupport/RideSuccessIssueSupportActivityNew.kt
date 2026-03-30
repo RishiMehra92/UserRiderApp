@@ -8,7 +8,6 @@ import android.view.Window
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -20,7 +19,6 @@ import com.inride.client.core.common.Preferences
 import com.inride.client.core.base.BaseResult
 import com.inride.client.presentation.rideissuesupport.ui.RideSuccessIssueSupportScreen
 import com.inride.client.presentation.rideissuesupport.ui.RideSuccessIssueUiState
-import com.inride.client.presentation.theme.InRideTheme
 import com.inride.client.core.network.retrofit.ApiResponseFlags
 import com.inride.client.core.util.Utils
 import dagger.hilt.android.AndroidEntryPoint
@@ -73,8 +71,7 @@ class RideSuccessIssueSupportActivityNew : BaseComposeActivity() {
             showCallDriver = phone.isNotEmpty()
         )
 
-        setContent {
-            InRideTheme {
+        setThemedContent {
                 RideSuccessIssueSupportScreen(
                     uiState = uiState,
                     onBackClick = { finish() },
@@ -96,7 +93,6 @@ class RideSuccessIssueSupportActivityNew : BaseComposeActivity() {
                     }
                 )
             }
-        }
 
         // Observe ViewModel
         observeSupportTicketState()

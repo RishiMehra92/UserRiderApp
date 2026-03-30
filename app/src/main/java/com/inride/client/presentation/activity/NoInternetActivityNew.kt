@@ -3,7 +3,6 @@ package com.inride.client.presentation.activity
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -21,7 +20,6 @@ import androidx.compose.ui.unit.sp
 import com.inride.client.core.util.MyApplication
 import com.inride.client.presentation.auth.splash.SplashScreenActivityNew
 import com.inride.client.presentation.theme.InRideColors
-import com.inride.client.presentation.theme.InRideTheme
 import com.inride.client.presentation.theme.PoppinsText
 import com.inride.client.core.base.BaseComposeActivity
 
@@ -29,13 +27,11 @@ class NoInternetActivityNew : BaseComposeActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent {
-            InRideTheme {
+        setThemedContent {
                 NoInternetScreen(
                     onTryAgain = { onTryAgainClicked() }
                 )
             }
-        }
     }
 
     private fun onTryAgainClicked() {

@@ -8,7 +8,6 @@ import android.os.Bundle
 import android.util.Log
 import android.widget.Toast
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -24,7 +23,6 @@ import com.inride.client.presentation.wallet.Transaction.Tmodel.RequestTransacti
 import com.inride.client.presentation.home.HomeActivityNew
 import com.inride.client.presentation.activity.SessionExpiredActivityNew
 import com.inride.client.core.common.Preferences
-import com.inride.client.presentation.theme.InRideTheme
 import com.inride.client.core.receiver.MyReceiver
 import com.inride.client.core.network.retrofit.ApiClient
 import com.inride.client.core.network.retrofit.ApiInterface
@@ -77,8 +75,7 @@ class RideTransactionsActivityNew : BaseComposeActivity() {
         val initialTab = if (type == "2") RideTab.SCHEDULE else RideTab.RECENT
         uiState = uiState.copy(selectedTab = initialTab)
 
-        setContent {
-            InRideTheme {
+        setThemedContent {
                 RideTransactionsScreen(
                     uiState = uiState,
                     onBackClick = { finish() },
@@ -92,7 +89,6 @@ class RideTransactionsActivityNew : BaseComposeActivity() {
                     onDeleteScheduleClick = { /* Delete not implemented in old code */ }
                 )
             }
-        }
 
         // Fetch initial data based on selected tab
         if (initialTab == RideTab.RECENT) {

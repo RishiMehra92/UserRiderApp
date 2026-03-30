@@ -18,7 +18,6 @@ import android.provider.Settings
 import android.util.Log
 import android.widget.Toast
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
@@ -40,7 +39,6 @@ import com.inride.client.core.common.Preferences
 import com.inride.client.core.base.BaseResult
 import com.inride.client.presentation.supportchat.ui.SupportChatScreen
 import com.inride.client.presentation.supportchat.ui.SupportChatUiState
-import com.inride.client.presentation.theme.InRideTheme
 import com.inride.client.core.network.socket.CustomerSupportArrivedSocket
 import com.inride.client.core.network.socket.SocketConstant
 import com.inride.client.core.network.socket.SocketRequestManager
@@ -127,8 +125,7 @@ class SupportChatActivityNew : BaseComposeActivity(),
             submitFeedback()
         }
 
-        setContent {
-            InRideTheme {
+        setThemedContent {
                 SupportChatScreen(
                     uiState = uiState,
                     onBackClick = {
@@ -146,7 +143,6 @@ class SupportChatActivityNew : BaseComposeActivity(),
                     onImageClick = { /* Could open full-screen image viewer */ }
                 )
             }
-        }
     }
 
     // ─────────────────── Language ───────────────────

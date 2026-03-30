@@ -8,7 +8,6 @@ import android.util.Log
 import android.util.Patterns
 import android.widget.Toast
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -19,7 +18,6 @@ import com.inride.client.core.util.MyApplication
 import com.inride.client.core.util.Utils
 import com.inride.client.core.common.Preferences
 import com.inride.client.core.base.BaseResult
-import com.inride.client.presentation.theme.InRideTheme
 import dagger.hilt.android.AndroidEntryPoint
 import java.util.Locale
 import com.inride.client.presentation.auth.verifyemail.ui.VerifyEmailScreen
@@ -56,8 +54,7 @@ class VerifyEmailActivityNew : BaseComposeActivity() {
         initState()
         observeVerifyEmailState()
 
-        setContent {
-            InRideTheme {
+        setThemedContent {
                 VerifyEmailScreen(
                     uiState = uiState,
                     onBackClick = {
@@ -73,7 +70,6 @@ class VerifyEmailActivityNew : BaseComposeActivity() {
                     onSendAgainClick = { onSendAgainClicked() }
                 )
             }
-        }
     }
 
     // ─────────────────────────────────────────────────────────────

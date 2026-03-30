@@ -206,27 +206,34 @@ class MarkerHelper {
             for (i in mDriverList.indices) {
                 val driver = mDriverList[i] ?: continue
                 if (selectedRegion.vehicleType == driver.vehicleType) {
-                    // Remove old marker if exists before creating new one
-                    driver.marker?.remove()
-                    driver.marker = MarkerHelper().addCarMarkerAndGet(
-                        LatLng(driver.latitude ?: 0.0, driver.longitude ?: 0.0), mMap, mContext
-                    )
+                    val lat = driver.latitude ?: 0.0
+                    val lng = driver.longitude ?: 0.0
+                    val pos = LatLng(lat, lng)
+
+                    // Reuse marker if exists, otherwise create
+                    if (driver.marker == null) {
+                        driver.marker = MarkerHelper().addCarMarkerAndGet(pos, mMap, mContext)
+                    } else {
+                        driver.marker?.position = pos
+                    }
 
                     ZoomIcon.setIconAsPerZoomLevelCategory(
                         "6", mContext, zoomLevel, driver, pastLatLngRide, newLatLngRide
                     )
-                    // Fade in marker
-                    ObjectAnimator.ofFloat(driver.marker, "alpha", 0f, 1f)
-                        .setDuration(500).start()
+                    // Fade in marker if it was hidden or just created
+                    if (driver.marker?.alpha ?: 0f < 1f) {
+                        ObjectAnimator.ofFloat(driver.marker, "alpha", driver.marker?.alpha ?: 0f, 1f)
+                            .setDuration(500).start()
+                    }
                 } else {
                     // Fade out non-matching marker
                     val markerToRemove = driver.marker
-                    if (markerToRemove != null) {
-                        driver.marker = null
-                        val animator = ObjectAnimator.ofFloat(markerToRemove, "alpha", 1f, 0f)
+                    if (markerToRemove != null && markerToRemove.alpha > 0f) {
+                        val animator = ObjectAnimator.ofFloat(markerToRemove, "alpha", markerToRemove.alpha, 0f)
                         animator.addListener(object : Animator.AnimatorListener {
                             override fun onAnimationEnd(animator: Animator) {
                                 markerToRemove.remove()
+                                driver.marker = null
                             }
                             override fun onAnimationStart(animator: Animator) {}
                             override fun onAnimationCancel(animator: Animator) {}
@@ -240,18 +247,19 @@ class MarkerHelper {
             // No selected region — show all drivers
             for (i in mDriverList.indices) {
                 val driver = mDriverList[i] ?: continue
-                
-                // Add removal to prevent orphaned duplicate car markers
-                driver.marker?.remove()
-                
-                driver.marker = MarkerHelper().addCarMarkerAndGet(
-                    LatLng(driver.latitude ?: 0.0, driver.longitude ?: 0.0), mMap, mContext
-                )
+                val lat = driver.latitude ?: 0.0
+                val lng = driver.longitude ?: 0.0
+                val pos = LatLng(lat, lng)
+
+                if (driver.marker == null) {
+                    driver.marker = MarkerHelper().addCarMarkerAndGet(pos, mMap, mContext)
+                } else {
+                    driver.marker?.position = pos
+                }
 
                 ZoomIcon.setIconAsPerZoomLevelCategory(
                     "7", mContext, zoomLevel, driver, null, null
                 )
-                val pastLatLng = LatLng(driver.latitude ?: 0.0, driver.longitude ?: 0.0)
 
                 for (j in mDriverList.indices) {
                     val otherDriver = mDriverList[j] ?: continue
@@ -260,7 +268,7 @@ class MarkerHelper {
                         val currentMarker = driver.marker
                         if (currentMarker != null) {
                             AnnimationHelper().updateBusLocation(
-                                "2", pastLatLng, newLatLng, currentMarker, tvLogs
+                                "2", pos, newLatLng, currentMarker, tvLogs
                             )
                         }
                     }

@@ -7,7 +7,6 @@ import android.os.Bundle
 import android.util.Log
 import android.widget.Toast
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -20,7 +19,6 @@ import com.inride.client.core.util.MyApplication
 import com.inride.client.presentation.startbid.StartBidActivityNew
 import com.inride.client.core.common.Preferences
 import com.inride.client.core.base.BaseResult
-import com.inride.client.presentation.theme.InRideTheme
 import com.inride.client.core.network.retrofit.ApiClient
 import com.inride.client.core.network.retrofit.ApiInterface
 import com.inride.client.core.network.retrofit.ApiResponseFlags
@@ -80,14 +78,12 @@ class PayActivityNew : BaseComposeActivity(), CallbackPaymentInterface {
         handleExtras()
         startPayment()
 
-        setContent {
-            InRideTheme {
+        setThemedContent {
                 PayScreen(
                     uiState = uiState,
                     onDoneClick = { finish() }
                 )
             }
-        }
     }
 
     private fun handleExtras() {

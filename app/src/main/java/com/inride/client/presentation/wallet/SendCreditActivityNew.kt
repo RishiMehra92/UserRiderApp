@@ -7,7 +7,6 @@ import android.content.res.Configuration
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
@@ -16,7 +15,6 @@ import androidx.compose.runtime.setValue
 import com.inride.client.core.util.HomeUtil
 import com.inride.client.core.common.Preferences
 import com.inride.client.core.base.BaseResult
-import com.inride.client.presentation.theme.InRideTheme
 import com.inride.client.core.network.retrofit.ApiResponseFlags
 import com.inride.client.core.util.Utils
 import dagger.hilt.android.AndroidEntryPoint
@@ -82,8 +80,7 @@ class SendCreditActivityNew : BaseComposeActivity() {
 
         observeViewModel()
 
-        setContent {
-            InRideTheme {
+        setThemedContent {
                 SendCreditScreen(
                     uiState = uiState,
                     onBackClick = {
@@ -148,7 +145,6 @@ class SendCreditActivityNew : BaseComposeActivity() {
                     }
                 )
             }
-        }
     }
 
     private fun updateButtonState() {

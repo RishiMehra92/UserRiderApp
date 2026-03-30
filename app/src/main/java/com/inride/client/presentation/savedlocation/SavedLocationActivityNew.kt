@@ -10,7 +10,6 @@ import android.os.Looper
 import android.util.Log
 import android.widget.Toast
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -24,7 +23,6 @@ import com.inride.client.core.util.Utils
 import com.inride.client.core.common.Preferences
 import com.inride.client.core.base.BaseResult
 import com.inride.client.domain.models.fetchaddress.SavedAddress
-import com.inride.client.presentation.theme.InRideTheme
 import com.inride.client.core.receiver.MyReceiver
 import com.inride.client.data.remote.request.RequestDeleteAddress
 import com.inride.client.core.network.retrofit.ApiClient
@@ -71,8 +69,7 @@ class SavedLocationActivityNew : BaseComposeActivity() {
 
         observeViewModel()
 
-        setContent {
-            InRideTheme {
+        setThemedContent {
                 SavedLocationScreen(
                     uiState = uiState,
                     onBackClick = { finish() },
@@ -94,7 +91,6 @@ class SavedLocationActivityNew : BaseComposeActivity() {
                     }
                 )
             }
-        }
     }
 
     override fun onResume() {

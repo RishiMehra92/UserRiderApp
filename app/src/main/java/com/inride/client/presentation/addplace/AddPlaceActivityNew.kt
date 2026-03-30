@@ -9,7 +9,6 @@ import android.os.Bundle
 import android.util.Log
 import android.widget.Toast
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -24,7 +23,6 @@ import com.inride.client.core.util.Utils
 import com.inride.client.core.common.Preferences
 import com.inride.client.core.base.BaseResult
 import com.inride.client.presentation.home.HomeActivityNew
-import com.inride.client.presentation.theme.InRideTheme
 import com.inride.client.core.receiver.MyReceiver
 import dagger.hilt.android.AndroidEntryPoint
 import org.json.JSONObject
@@ -57,8 +55,7 @@ class AddPlaceActivityNew : BaseComposeActivity() {
         parseIntentExtras()
         observeViewModel()
 
-        setContent {
-            InRideTheme {
+        setThemedContent {
                 AddPlaceScreen(
                     uiState = uiState,
                     onBackClick = {
@@ -73,7 +70,6 @@ class AddPlaceActivityNew : BaseComposeActivity() {
                     }
                 )
             }
-        }
     }
 
     @Deprecated("Deprecated in Java")

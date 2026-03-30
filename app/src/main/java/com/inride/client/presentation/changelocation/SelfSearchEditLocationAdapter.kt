@@ -89,16 +89,22 @@ class SelfSearchEditLocationAdapter(
                     }
                 },
                 onSaveClick = {
-                    val intent = Intent(context, AddPlaceActivityNew::class.java)
-                    intent.putExtra("latitude", searchModel.lat)
-                    intent.putExtra("longitude", searchModel.lat)
-                    intent.putExtra("fulladdress", addressName)
-                    intent.putExtra("googlePlaceId", "")
-                    context.startActivity(intent)
+                    val params = HashMap<String, String>().apply {
+                        put("google_place_id", "")
+                        put("address", if (addressName.contains(",")) addressName.split(",")[0] else addressName)
+                        put("instructions", addressName)
+                        put("latitude", searchModel.lat.toString())
+                        put("longitude", searchModel.lon.toString())
+                        put("type", "SAVED")
+                        put("access_token", Preferences.get(context, Preferences.ACCESS_TOKEN) ?: "")
+                        HomeUtil().putDefaultParams(this)
+                    }
+                    callAddAddress(params)
                 }
             )
         }
     }
+
 
     override fun getItemCount(): Int = searchResults.size
 
@@ -106,15 +112,23 @@ class SelfSearchEditLocationAdapter(
         try {
             when (sourceType) {
                 "savedLocation" -> {
-                    val intent = Intent(context, AddPlaceActivityNew::class.java)
-                    intent.putExtra("isSavedLocation", true)
-                    intent.putExtra("latitude", prediction.lat)
-                    intent.putExtra("longitude", prediction.lon)
-                    intent.putExtra("fulladdress", prediction.address_name)
-                    intent.putExtra("address_id", (context as? SaveLocationActivityNew)?.addressID)
-                    intent.putExtra("address_type", (context as? SaveLocationActivityNew)?.addressType)
-                    (context as? SaveLocationActivityNew)?.startActivityForResult(intent, 102)
+                    val params = HashMap<String, String>().apply {
+                        put("google_place_id", "")
+                        put("address", if (prediction.address_name.contains(",")) prediction.address_name.split(",")[0] else prediction.address_name)
+                        put("instructions", prediction.address_name)
+                        put("latitude", prediction.lat.toString())
+                        put("longitude", prediction.lon.toString())
+                        put("type", "SAVED")
+                        put("address_id", (context as? SaveLocationActivityNew)?.addressID?.toString() ?: "")
+                        put("access_token", Preferences.get(context, Preferences.ACCESS_TOKEN) ?: "")
+                        HomeUtil().putDefaultParams(this)
+                    }
+                    Utils.saveAddress(context, params) {
+                        (context as? SaveLocationActivityNew)?.setResult(Activity.RESULT_OK)
+                        (context as? SaveLocationActivityNew)?.finish()
+                    }
                 }
+
                 "source" -> {
                     Preferences.save(context, Preferences.KEY_SOURCE_LAT, prediction.lat.toString())
                     Preferences.save(context, Preferences.KEY_SOURCE_LONG, prediction.lon.toString())

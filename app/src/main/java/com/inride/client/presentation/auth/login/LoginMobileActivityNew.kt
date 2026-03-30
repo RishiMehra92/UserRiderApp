@@ -15,7 +15,6 @@ import android.util.Base64
 import android.util.Log
 import android.widget.Toast
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
@@ -36,7 +35,6 @@ import com.inride.client.core.base.BaseResult
 import com.inride.client.core.util.CountryPickerHelper
 import com.inride.client.core.location.SingleShotLocationProvider
 import com.inride.client.presentation.auth.otp.OTPConfirmScreenNew
-import com.inride.client.presentation.theme.InRideTheme
 import com.inride.client.core.network.retrofit.ApiResponseFlags
 import com.inride.client.core.network.retrofit.Constants
 import dagger.hilt.android.AndroidEntryPoint
@@ -120,8 +118,7 @@ class LoginMobileActivityNew : BaseComposeActivity() {
         requestLocationPermissions()
         fetchCurrentLatLong()
 
-        setContent {
-            InRideTheme {
+        setThemedContent {
                 LoginMobileScreen(
                     uiState = uiState,
                     onBackClick = { onBackPressedDispatcher.onBackPressed() },
@@ -136,7 +133,6 @@ class LoginMobileActivityNew : BaseComposeActivity() {
                     onContinueClick = { onLoginButtonClicked() }
                 )
             }
-        }
     }
 
     // ─────────────────────────────────────────────────────────

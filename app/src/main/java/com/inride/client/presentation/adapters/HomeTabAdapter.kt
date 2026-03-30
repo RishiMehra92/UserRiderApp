@@ -303,14 +303,22 @@ class HomeTabAdapter(
         if (item.isFavorite) {
             deletePlace(item)
         } else {
-            val intent = Intent(context, AddPlaceActivityNew::class.java).apply {
-                putExtra("latitude", item.latitude)
-                putExtra("longitude", item.longitude)
-                putExtra("fulladdress", item.addressName)
+            // Not saved — save immediately instead of opening AddPlaceActivityNew
+            val params = HashMap<String, String>().apply {
+                put("google_place_id", "google_place_id")
+                put("address", item.addressName ?: "")
+                put("instructions", item.addressDes ?: "")
+                put("latitude", item.latitude.toString())
+                put("longitude", item.longitude.toString())
+                put("type", "SAVED")
+                put("access_token", com.inride.client.core.common.Preferences.get(context, com.inride.client.core.common.Preferences.ACCESS_TOKEN) ?: "")
+                com.inride.client.core.util.HomeUtil().putDefaultParams(this)
             }
-            context.startActivity(intent)
+            Utils.saveAddress(context, params)
         }
     }
+
+
 
     private fun handleDeleteClick(item: HomeTabList) {
         deletePlace(item)

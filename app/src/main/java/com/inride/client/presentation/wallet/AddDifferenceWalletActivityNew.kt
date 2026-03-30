@@ -6,7 +6,6 @@ import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -15,7 +14,6 @@ import com.inride.client.R
 import com.inride.client.core.util.HomeUtil
 import com.inride.client.core.common.Preferences
 import com.inride.client.core.base.BaseResult
-import com.inride.client.presentation.theme.InRideTheme
 import dagger.hilt.android.AndroidEntryPoint
 import java.util.Locale
 import com.inride.client.core.base.BaseComposeActivity
@@ -41,8 +39,7 @@ class AddDifferenceWalletActivityNew : BaseComposeActivity() {
         handleExtras()
         observeViewModel()
 
-        setContent {
-            InRideTheme {
+        setThemedContent {
                 AddDifferenceWalletScreen(
                     uiState = uiState,
                     onBackClick = { performBackPressed() },
@@ -57,7 +54,6 @@ class AddDifferenceWalletActivityNew : BaseComposeActivity() {
                     onPayClick = { getTransactionID() }
                 )
             }
-        }
     }
 
     private fun handleExtras() {
