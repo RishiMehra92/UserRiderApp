@@ -1751,12 +1751,6 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
                             showMoreOffersDialog = false
                             resetMapToInitialZoom()
                             callApiStartBid()
-                        } else {
-                            android.widget.Toast.makeText(
-                                this@StartBidActivityNew,
-                                "No Internet Connection",
-                                android.widget.Toast.LENGTH_SHORT
-                            ).show()
                         }
                     },
                     onChangeFare = {
@@ -1765,24 +1759,12 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
                             showMoreOffersDialog = false
                             showFarePanel = true
                             resetMapToInitialZoom()
-                        } else {
-                            android.widget.Toast.makeText(
-                                this@StartBidActivityNew,
-                                "No Internet Connection",
-                                android.widget.Toast.LENGTH_SHORT
-                            ).show()
                         }
                     },
                     onCancelRequest = {
                         if (MyApplication.getInstance().isOnline()) {
                             cancelDriverETATime()
                             callCancelRequest()
-                        } else {
-                            android.widget.Toast.makeText(
-                                this@StartBidActivityNew,
-                                "No Internet Connection",
-                                android.widget.Toast.LENGTH_SHORT
-                            ).show()
                         }
                     }
                 ),

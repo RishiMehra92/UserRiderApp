@@ -4,21 +4,20 @@ import android.Manifest
 import android.content.BroadcastReceiver
 import android.content.Intent
 import android.content.IntentFilter
-import android.content.res.ColorStateList
 import android.graphics.Color
 import android.net.ConnectivityManager
 import android.os.Build
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
 import android.util.Log
 import android.view.View
 import android.view.WindowManager
-import android.view.animation.OvershootInterpolator
 import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.annotation.RequiresPermission
-import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.ComposeView
 import androidx.core.content.ContextCompat
 import com.google.android.gms.common.api.Status
 import com.google.android.gms.maps.CameraUpdateFactory
@@ -34,6 +33,7 @@ import com.google.android.libraries.places.widget.listener.PlaceSelectionListene
 import com.inride.client.core.util.LocaleHelper
 import com.inride.client.R
 import com.inride.client.core.util.MyApplication
+import com.inride.client.core.util.AddressUtil
 import com.inride.client.core.util.Utils
 import com.inride.client.core.base.BaseActivity
 import com.inride.client.presentation.placepicker.legacy.Constants
@@ -41,35 +41,38 @@ import com.inride.client.core.common.MapStateListener
 import com.inride.client.core.common.Preferences
 import com.inride.client.core.common.TouchableMapFragment
 import com.inride.client.core.base.BaseResult
-import com.inride.client.databinding.ActivityPlacePickerBinding
 import com.inride.client.presentation.placepicker.legacy.MapType
 import com.inride.client.core.receiver.MyReceiver
+import com.inride.client.presentation.addplace.AddPlaceActivityNew
+import com.inride.client.presentation.home.ui.PlacePickerOverlay
+import com.inride.client.presentation.home.ui.PlacePickerState
+import com.inride.client.presentation.placepicker.ui.PlacePickerOverlayScreen
+import com.inride.client.presentation.placepicker.ui.PlacePickerUiState
+import com.inride.client.presentation.theme.InRideTheme
 import dagger.hilt.android.AndroidEntryPoint
 import org.json.JSONObject
 import java.util.Arrays
 
 /**
- * MVVM + Hilt replacement for PlacePickerActivity.
- * Old PlacePickerActivity remains UNTOUCHED.
+ * MVVM + Hilt + Compose overlay replacement for PlacePickerActivity.
+ * Map remains as XML Fragment; all overlay UI is Compose.
  */
 @AndroidEntryPoint
 class PlacePickerActivityNew : BaseActivity(), OnMapReadyCallback {
 
     companion object {
         private const val TAG = "PlacePickerActivityNew"
+        private const val REQUEST_SAVE_LOCATION = 2023
     }
 
-    private lateinit var binding: ActivityPlacePickerBinding
     private val viewModel: PlacePickerViewModel by viewModels()
 
     private lateinit var map: GoogleMap
-    private var placeAutocomplete: AutocompleteSupportFragment? = null
-    private var googleApiKey: String? = null
-    private var searchBarEnable: Boolean = false
-
-    private var shimmerViewLayout: ConstraintLayout? = null
     private var mapTouchFragment: TouchableMapFragment? = null
     private var mReceiver: BroadcastReceiver? = null
+
+    private var googleApiKey: String? = null
+    private var searchBarEnable: Boolean = false
 
     private var latitude = Constants.DEFAULT_LATITUDE
     private var longitude = Constants.DEFAULT_LONGITUDE
@@ -100,43 +103,91 @@ class PlacePickerActivityNew : BaseActivity(), OnMapReadyCallback {
     private var disableMarkerAnimation: Boolean = false
     private var isSource: Int = 0
     private var isEditDestination: Boolean = false
+    private var isSavedLocation: Boolean = false
     private var newFullAddress: String = ""
     private var newShortAddress: String = ""
+
+    // ── Compose UI State ────────────────────────────────────
+    private var uiState by mutableStateOf(PlacePickerUiState())
 
     // ─────────────────────────────────────────────────────────────
     // LIFECYCLE
     // ─────────────────────────────────────────────────────────────
+    val placePickerState = PlacePickerState()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         setStatusBarColor()
         super.onCreate(savedInstanceState)
-        binding = ActivityPlacePickerBinding.inflate(layoutInflater)
-        setContentView(binding.root)
+        setContentView(R.layout.activity_place_picker_compose)
 
         getIntentData()
 
         mReceiver = MyReceiver(this)
+        @Suppress("DEPRECATION")
         registerReceiver(mReceiver, IntentFilter(ConnectivityManager.CONNECTIVITY_ACTION))
 
-        if (searchBarEnable) {
-            showSearchBar()
+        // Determine button text and panel title based on intent config
+        val btnText = when {
+            isEditDestination -> getString(R.string.cnf_drop)
+            isSource == 1 -> getString(R.string.confirm_location)
+            isSource == 2 -> getString(R.string.confirm_destination)
+            else -> getString(R.string.saved_location)
+        }
+        val panelTitle = if (isSavedLocation) {
+            getString(R.string.saved_location)
+        } else {
+            getString(R.string.confirm_location)
+        }
+        uiState = uiState.copy(buttonText = btnText, panelTitle = panelTitle)
+
+        // Setup Compose overlay
+        findViewById<ComposeView>(R.id.composeOverlay).setContent {
+//            placePickerState.isVisible = true
+//            placePickerState.isLoading=false
+//            InRideTheme {
+//                PlacePickerOverlay(
+//                    state = placePickerState,
+//                    onBackClick = { finish() },
+//                    onMyLocationClick = {moveToCurrentLocation() },
+//                    onConfirmClick = { onConfirmDestination()  },
+//                    onNoRegionConfirmClick = {  }
+//                )
+                PlacePickerOverlayScreen(
+                    uiState = uiState,
+                    onBackClick = { finish() },
+                    onMyLocationClick = { moveToCurrentLocation() },
+                    onConfirmClick = {
+                        onConfirmDestination()
+                    }
+                )
+          //  }
         }
 
-        // shimmer_view_dialog is root id of included bottom_dialog_shimmer layout
-        shimmerViewLayout = findViewById(R.id.shimmer_view_dialog)
-
+        // Map
         mapTouchFragment =
             supportFragmentManager.findFragmentById(R.id.map) as? TouchableMapFragment
-
-        bindViews()
-
         val mapFragment = supportFragmentManager
             .findFragmentById(R.id.map) as SupportMapFragment
         mapFragment.getMapAsync(this)
 
-        setupMyLocationButton()
-        setIntentCustomization()
         observeViewModel()
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == REQUEST_SAVE_LOCATION && resultCode == RESULT_OK) {
+            // AddPlaceActivityNew saved successfully → propagate result back
+            setResult(RESULT_OK)
+            finish()
+        }
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        try {
+            if (mReceiver != null) unregisterReceiver(mReceiver)
+        } catch (_: Exception) {}
     }
 
     // ─────────────────────────────────────────────────────────────
@@ -144,12 +195,10 @@ class PlacePickerActivityNew : BaseActivity(), OnMapReadyCallback {
     // ─────────────────────────────────────────────────────────────
 
     private fun setStatusBarColor() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
-            window.clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS)
-            window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
-            window.statusBarColor = ContextCompat.getColor(this, R.color.white)
-            window.navigationBarColor = Color.WHITE
-        }
+        window.clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS)
+        window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
+        window.statusBarColor = ContextCompat.getColor(this, R.color.white)
+        window.navigationBarColor = Color.WHITE
     }
 
     // ─────────────────────────────────────────────────────────────
@@ -180,80 +229,48 @@ class PlacePickerActivityNew : BaseActivity(), OnMapReadyCallback {
         disableMarkerAnimation = intent.getBooleanExtra(Constants.DISABLE_MARKER_ANIMATION, false)
         isSource = intent.getIntExtra(Constants.IS_SOURCE, 0)
         isEditDestination = intent.getBooleanExtra(Constants.IS_EditDestination, false)
+        isSavedLocation = intent.getBooleanExtra("isSavedLocation", false)
     }
 
     // ─────────────────────────────────────────────────────────────
-    // SEARCH BAR (Places Autocomplete)
+    // MY LOCATION
     // ─────────────────────────────────────────────────────────────
 
-    private fun showSearchBar() {
-        if (!Places.isInitialized()) {
-            Places.initialize(applicationContext, googleApiKey!!)
-        }
+    private fun moveToCurrentLocation() {
+        val currentLatitude = Preferences.get(this, Preferences.KEY_LATITUDE).toDoubleOrNull() ?: return
+        val currentLongitude = Preferences.get(this, Preferences.KEY_LONGITUDE).toDoubleOrNull() ?: return
 
-        binding.searchBarCardView.visibility = View.VISIBLE
-        placeAutocomplete = supportFragmentManager.findFragmentById(R.id.place_autocomplete)
-                as AutocompleteSupportFragment
-
-        placeAutocomplete?.setPlaceFields(
-            Arrays.asList(
-                Place.Field.ID,
-                Place.Field.NAME,
-                Place.Field.LAT_LNG,
-                Place.Field.ADDRESS,
-                Place.Field.ADDRESS_COMPONENTS
+        if (this::map.isInitialized) {
+            val targetZoom = if (isSource == 1) sourceZoom else zoom
+            map.animateCamera(
+                CameraUpdateFactory.newLatLngZoom(
+                    LatLng(currentLatitude, currentLongitude),
+                    targetZoom
+                ), 300, null
             )
-        )
-        placeAutocomplete?.setOnPlaceSelectedListener(object : PlaceSelectionListener {
-            override fun onPlaceSelected(place: Place) {
-                latitude = place.latLng!!.latitude
-                longitude = place.latLng!!.longitude
-                callGeoCode(latitude, longitude)
-
-                map.clear()
-                val targetZoom = if (isSource == 1) sourceZoom else zoom
-                map.animateCamera(CameraUpdateFactory.newLatLngZoom(LatLng(latitude, longitude), targetZoom))
-            }
-
-            override fun onError(error: Status) {
-                Log.d(TAG, error.toString())
-            }
-        })
-    }
-
-    // ─────────────────────────────────────────────────────────────
-    // BIND VIEWS
-    // ─────────────────────────────────────────────────────────────
-
-    private fun bindViews() {
-        when {
-            // Edit destination flow from arriving screen — show "Confirm DropOff Location"
-            isEditDestination -> {
-                binding.markerImageView.setImageResource(R.drawable.ic_destination_pin)
-                binding.btnConfirmDestination.text = getString(R.string.cnf_drop)
-            }
-            isSource == 1 -> {
-                binding.markerImageView.setImageResource(R.drawable.ic_source_pin)
-                binding.btnConfirmDestination.text = getString(R.string.confirm_location)
-            }
-            isSource == 2 -> {
-                binding.markerImageView.setImageResource(R.drawable.ic_destination_pin)
-                binding.btnConfirmDestination.text = getString(R.string.confirm_destination)
-            }
-            else -> {
-                binding.markerImageView.setImageResource(R.drawable.ic_destination_pin)
-                binding.btnConfirmDestination.text = getString(R.string.saved_location)
-            }
         }
-
-        binding.btnBack.setOnClickListener { finish() }
-        binding.btnBackWhenNoInternet.setOnClickListener { finish() }
-        binding.btnConfirmDestination.setOnClickListener { onConfirmDestination() }
     }
+
+    // ─────────────────────────────────────────────────────────────
+    // CONFIRM DESTINATION
+    // ─────────────────────────────────────────────────────────────
 
     private fun onConfirmDestination() {
+        Log.d(TAG, "onConfirmDestination: lat=$latitude, lng=$longitude, fullAddress='$fullAddress', isSavedLocation=$isSavedLocation")
         if (fullAddress.isNotEmpty()) {
-            // Edit destination flow — always return result to the calling activity
+            // ── Saved-location flow: open AddPlaceScreen directly ──
+            if (isSavedLocation) {
+                val saveIntent = Intent(this, AddPlaceActivityNew::class.java).apply {
+                    putExtra("latitude", latitude)
+                    putExtra("longitude", longitude)
+                    putExtra("fulladdress", fullAddress)
+                    putExtra("isSavedLocation", true)
+                }
+                @Suppress("DEPRECATION")
+                startActivityForResult(saveIntent, REQUEST_SAVE_LOCATION)
+                return
+            }
+
             if (isEditDestination) {
                 val returnIntent = Intent().apply {
                     putExtra("sourceLatitude", latitude)
@@ -278,7 +295,6 @@ class PlacePickerActivityNew : BaseActivity(), OnMapReadyCallback {
                     finish()
                 }
                 2 -> {
-                    // TODO: Replace with FindADriverActivityNew once migrated
                     try {
                         val findDriverClass = Class.forName("com.inride.client.presentation.activity.FindADriverActivity")
                         val navIntent = Intent(this, findDriverClass).apply {
@@ -289,16 +305,14 @@ class PlacePickerActivityNew : BaseActivity(), OnMapReadyCallback {
                             putExtra("fullAddress", fullAddress)
                             putExtra("shortAddress", Utils.shorAddres(fullAddress))
                         }
-
                         Preferences.save(this, Preferences.KEY_SOURCE_LAT, latitude.toString())
                         Preferences.save(this, Preferences.KEY_SOURCE_LONG, longitude.toString())
                         Preferences.save(this, Preferences.KEY_DESTINATION_LAT, destinationLatitude.toString())
                         Preferences.save(this, Preferences.KEY_DESTINATION_LONG, destinationLongitude.toString())
                         Preferences.save(this, Preferences.KEY_DESTINATION_NAME, fullAddress)
-
                         startActivity(navIntent)
                     } catch (e: ClassNotFoundException) {
-                        Log.e("PlacePickerActivityNew", "FindADriverActivity not available yet", e)
+                        Log.e(TAG, "FindADriverActivity not available yet", e)
                         Toast.makeText(this, "Feature coming soon", Toast.LENGTH_SHORT).show()
                     }
                 }
@@ -314,7 +328,7 @@ class PlacePickerActivityNew : BaseActivity(), OnMapReadyCallback {
                 }
             }
         } else {
-            Toast.makeText(this, R.string.no_address, Toast.LENGTH_LONG).show()
+           // Toast.makeText(this, R.string.no_address, Toast.LENGTH_LONG).show()
             val returnIntent = Intent().apply {
                 putExtra(Constants.ADDRESS_INTENT, "")
             }
@@ -324,107 +338,75 @@ class PlacePickerActivityNew : BaseActivity(), OnMapReadyCallback {
     }
 
     // ─────────────────────────────────────────────────────────────
-    // MY LOCATION BUTTON
-    // ─────────────────────────────────────────────────────────────
-
-    private fun setupMyLocationButton() {
-        binding.myLocationButton.setOnClickListener {
-            val currentLatitude = Preferences.get(this, Preferences.KEY_LATITUDE).toDouble()
-            val currentLongitude = Preferences.get(this, Preferences.KEY_LONGITUDE).toDouble()
-
-            if (this::map.isInitialized) {
-                val targetZoom = if (isSource == 1) sourceZoom else zoom
-                map.animateCamera(
-                    CameraUpdateFactory.newLatLngZoom(
-                        LatLng(currentLatitude, currentLongitude),
-                        targetZoom
-                    ), 300, null
-                )
-            }
-        }
-    }
-
-    // ─────────────────────────────────────────────────────────────
-    // CUSTOMIZATION
-    // ─────────────────────────────────────────────────────────────
-
-    private fun setIntentCustomization() {
-        binding.markerShadowImageView.visibility = if (hideMarkerShadow) View.GONE else View.VISIBLE
-        if (markerColorRes != -1) {
-            binding.markerImageView.setColorFilter(ContextCompat.getColor(this, markerColorRes))
-        }
-        if (markerDrawableRes != -1) {
-            binding.markerImageView.setImageDrawable(ContextCompat.getDrawable(this, markerDrawableRes))
-        }
-        if (fabColorRes != -1) {
-            binding.myLocationButton.backgroundTintList =
-                ColorStateList.valueOf(ContextCompat.getColor(this, fabColorRes))
-        }
-        if (primaryTextColorRes != -1) {
-            binding.textViewPlaceName.setTextColor(ContextCompat.getColor(this, primaryTextColorRes))
-        }
-        if (secondaryTextColorRes != -1) {
-            binding.textViewPlaceAddress.setTextColor(ContextCompat.getColor(this, secondaryTextColorRes))
-        }
-        binding.myLocationButton.visibility = if (hideLocationButton) View.INVISIBLE else View.VISIBLE
-    }
-
-    // ─────────────────────────────────────────────────────────────
     // MAP READY
     // ─────────────────────────────────────────────────────────────
 
     @RequiresPermission(allOf = [Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION])
     override fun onMapReady(googleMap: GoogleMap) {
         map = googleMap
+
+        // ── Match HomeActivityNew map UI settings ──────────────
         map.isMyLocationEnabled = false
         map.uiSettings.isMyLocationButtonEnabled = false
+        map.uiSettings.isMapToolbarEnabled = false
+        map.uiSettings.isCompassEnabled = false
+        map.uiSettings.isRotateGesturesEnabled = false
 
-        map.setOnCameraMoveStartedListener {
-            binding.markerShadowImageView.visibility = View.VISIBLE
-            if (binding.markerImageView.translationY == 0f && !disableMarkerAnimation) {
-                binding.markerImageView.animate()
-                    .translationY(-25f)
-                    .setInterpolator(OvershootInterpolator())
-                    .setDuration(250)
-                    .start()
-            }
+        // Bottom padding — same 42% of screen height as HomeActivityNew
+        val screenHeight = resources.displayMetrics.heightPixels
+        val padding = (screenHeight / 100.0f).toInt() * 42
+        map.setPadding(0, 0, 0, padding)
+
+        // ── Map style — same as HomeActivityNew (R.raw.map_style) ──
+        if (mapRawResourceStyleRes != -1) {
+            map.setMapStyle(MapStyleOptions.loadRawResourceStyle(this, mapRawResourceStyleRes))
+        } else {
+            // Fallback: always apply default map style like HomeActivityNew
+            map.setMapStyle(MapStyleOptions.loadRawResourceStyle(this, R.raw.map_style))
         }
 
-        val currentLatitude = Preferences.get(this, Preferences.KEY_LATITUDE).toDouble()
-        val currentLongitude = Preferences.get(this, Preferences.KEY_LONGITUDE).toDouble()
+        map.mapType = when (mapType) {
+            MapType.NORMAL -> GoogleMap.MAP_TYPE_NORMAL
+            MapType.SATELLITE -> GoogleMap.MAP_TYPE_SATELLITE
+            MapType.HYBRID -> GoogleMap.MAP_TYPE_HYBRID
+            MapType.TERRAIN -> GoogleMap.MAP_TYPE_TERRAIN
+            MapType.NONE -> GoogleMap.MAP_TYPE_NONE
+            else -> GoogleMap.MAP_TYPE_NORMAL
+        }
+
+        map.setOnCameraMoveStartedListener {
+            // Camera started moving
+        }
+
+        val currentLatitude = Preferences.get(this, Preferences.KEY_LATITUDE).toDoubleOrNull() ?: 0.0
+        val currentLongitude = Preferences.get(this, Preferences.KEY_LONGITUDE).toDoubleOrNull() ?: 0.0
 
         object : MapStateListener(map, mapTouchFragment!!, this@PlacePickerActivityNew) {
             override fun onMapTouched() {}
             override fun onMapReleased() {}
             override fun onMapUnsettled() {}
             override fun onMapSettled() {
-                val dis =  Utils.distanceFrom_in_Km(
-                    currentLatitude, currentLongitude,
-                    map.cameraPosition.target.latitude,
-                    map.cameraPosition.target.longitude
-                )
-                Log.e("cameramoveeee", "testset$dis")
-                binding.myLocationButton.visibility = View.VISIBLE
+                Log.d(TAG, "Map settled")
             }
         }
 
         map.setOnCameraIdleListener {
-            binding.markerShadowImageView.visibility = View.GONE
-            if (!disableMarkerAnimation) {
-                binding.markerImageView.animate()
-                    .translationY(0f)
-                    .setInterpolator(OvershootInterpolator())
-                    .setDuration(250)
-                    .start()
-            }
-
-            showLoadingBottomDetails()
             val latLng = map.cameraPosition.target
             latitude = latLng.latitude
             longitude = latLng.longitude
-            setPlaceDetails(latitude, longitude, shortAddress, fullAddress)
+
+            // Show loading while fetching address
+            uiState = uiState.copy(
+                isShimmerLoading = false,
+                isLoading = true,
+                placeName = "",
+                placeAddress = "",
+                isRegionUnavailable = false
+            )
+            callGetCurrentCity(latitude, longitude)
         }
 
+        // ── Initial camera — animate like HomeActivityNew ──────
         when (isSource) {
             1 -> {
                 map.moveCamera(CameraUpdateFactory.newLatLngZoom(LatLng(latitude, longitude), Constants.DEFAULT_SOURCE_ZOOM))
@@ -441,75 +423,23 @@ class PlacePickerActivityNew : BaseActivity(), OnMapReadyCallback {
                 )
             }
             else -> {
-                map.moveCamera(CameraUpdateFactory.newLatLngZoom(LatLng(latitude, longitude), sourceZoom))
+                // Saved location / default — animate smoothly like HomeActivityNew
+                map.animateCamera(
+                    CameraUpdateFactory.newLatLngZoom(LatLng(latitude, longitude), 16.0f),
+                    900, null
+                )
             }
         }
-
-        if (mapRawResourceStyleRes != -1) {
-            map.setMapStyle(MapStyleOptions.loadRawResourceStyle(this, mapRawResourceStyleRes))
-        }
-
-        map.mapType = when (mapType) {
-            MapType.NORMAL -> GoogleMap.MAP_TYPE_NORMAL
-            MapType.SATELLITE -> GoogleMap.MAP_TYPE_SATELLITE
-            MapType.HYBRID -> GoogleMap.MAP_TYPE_HYBRID
-            MapType.TERRAIN -> GoogleMap.MAP_TYPE_TERRAIN
-            MapType.NONE -> GoogleMap.MAP_TYPE_NONE
-            else -> GoogleMap.MAP_TYPE_NORMAL
-        }
     }
 
     // ─────────────────────────────────────────────────────────────
-    // UI HELPERS
-    // ─────────────────────────────────────────────────────────────
-
-    private fun showLoadingBottomDetails() {
-        binding.textViewPlaceName.text = ""
-        binding.textViewPlaceAddress.text = ""
-        binding.progressBarPlace.visibility = View.VISIBLE
-    }
-
-    private fun setPlaceDetails(lat: Double, lng: Double, short: String, full: String) {
-        shimmerViewLayout?.visibility = View.VISIBLE
-        binding.infoLayoutView.visibility = View.GONE
-
-        if (lat == -1.0 || lng == -1.0) {
-            binding.textViewPlaceName.text = ""
-            binding.textViewPlaceAddress.text = ""
-            binding.progressBarPlace.visibility = View.VISIBLE
-            return
-        }
-        binding.progressBarPlace.visibility = View.INVISIBLE
-
-        binding.textViewPlaceName.text = if (short.isEmpty()) "Dropped Pin" else Utils.shorAddres(short)
-        binding.textViewPlaceAddress.text = full
-        callGetCurrentCity(lat, lng)
-    }
-
-    private fun generateFinalAddress(address: String): String {
-        val s = address.split(",")
-        return when {
-            s.size >= 3 -> s[1] + "," + s[2]
-            s.size == 2 -> s[1]
-            else -> s[0]
-        }
-    }
-
-    // ─────────────────────────────────────────────────────────────
-    // API CALLS (via ViewModel)
+    // API CALLS
     // ─────────────────────────────────────────────────────────────
 
     private fun callGeoCode(lat: Double, lng: Double) {
-        binding.textViewPlaceName.text = ""
-        binding.textViewPlaceAddress.visibility = View.VISIBLE
-        binding.textViewPlaceAddress.text = ""
-        binding.textViewPlaceAddress.setHint(R.string.getting_address)
-
         if (MyApplication.getInstance().isOnline()) {
             val locale = LocaleHelper.getLanguage(MyApplication.getInstance()) ?: ""
             viewModel.geoCode(lat.toString(), lng.toString(), locale)
-        } else {
-            Toast.makeText(this, getString(R.string.connection_lost_please_try_again), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -518,8 +448,6 @@ class PlacePickerActivityNew : BaseActivity(), OnMapReadyCallback {
 
         destinationLatitude = 0.0
         destinationLongitude = 0.0
-
-        binding.progressBarPlace.visibility = View.VISIBLE
 
         val params = HashMap<String, String>().apply {
             put("access_token", Preferences.get(this@PlacePickerActivityNew, Preferences.ACCESS_TOKEN))
@@ -552,48 +480,40 @@ class PlacePickerActivityNew : BaseActivity(), OnMapReadyCallback {
     private fun observeViewModel() {
         viewModel.geoCodeState.observe(this) { result ->
             when (result) {
-                is BaseResult.Loading -> { /* loading handled inline */ }
+                is BaseResult.Loading -> {}
                 is BaseResult.Success -> {
                     try {
                         val mObj = JSONObject(result.data.toString())
                         fullAddress = mObj.getString("display_name")
                         shortAddress = generateFinalAddress(fullAddress).trim()
-                        setPlaceDetails(latitude, longitude, shortAddress, fullAddress)
+                        uiState = uiState.copy(
+                            placeName = Utils.shorAddres(shortAddress).ifEmpty { "Dropped Pin" },
+                            placeAddress = fullAddress,
+                            isLoading = false,
+                            isShimmerLoading = false
+                        )
                     } catch (e: Exception) {
                         e.printStackTrace()
                     }
                 }
                 is BaseResult.Error -> {
-                    Toast.makeText(
-                        this,
-                        getString(R.string.we_are_unable_to_process_your_request),
-                        Toast.LENGTH_SHORT
-                    ).show()
+                    uiState = uiState.copy(isLoading = false, isShimmerLoading = false)
                 }
             }
         }
 
         viewModel.cityState.observe(this) { result ->
             when (result) {
-                is BaseResult.Loading -> { /* loading handled inline */ }
+                is BaseResult.Loading -> {}
                 is BaseResult.Success -> handleCityResponse(result.data)
                 is BaseResult.Error -> {
-                    binding.progressBarPlace.visibility = View.GONE
-                    Toast.makeText(
-                        this,
-                        getString(R.string.we_are_unable_to_process_your_request),
-                        Toast.LENGTH_SHORT
-                    ).show()
+                    uiState = uiState.copy(isLoading = false, isShimmerLoading = false)
                 }
             }
         }
     }
 
     private fun handleCityResponse(data: com.inride.client.presentation.placepicker.legacy.CurrentModel.GetCurrenCityModel?) {
-        shimmerViewLayout?.visibility = View.GONE
-        binding.infoLayoutView.visibility = View.VISIBLE
-        binding.progressBarPlace.visibility = View.GONE
-
         try {
             if (data == null) return
 
@@ -602,79 +522,96 @@ class PlacePickerActivityNew : BaseActivity(), OnMapReadyCallback {
                     destinationLatitude = latitude
                     destinationLongitude = longitude
 
-                    binding.llShowLocationRegion.visibility = View.INVISIBLE
-                    binding.llSuccess.visibility = View.VISIBLE
-                    binding.textViewPlaceAddress.visibility = View.GONE
-
-                    if (isSource == 2) {
-                        val fromAddress = data.fromAddressName
-                        newFullAddress = fromAddress ?: ""
-                        newShortAddress = fromAddress ?: ""
-                        try {
-                            fullAddress = fromAddress ?: ""
-                            binding.textViewPlaceName.text = fromAddress
-                        } catch (e: Exception) {
-                            e.printStackTrace()
+                    val address = when {
+                        isSource == 2 -> {
+                            val fromAddress = data.fromAddressName ?: ""
+                            newFullAddress = fromAddress
+                            newShortAddress = fromAddress
+                            fullAddress = fromAddress
+                            fromAddress
+                        }
+                        else -> {
+                            val toAddress = data.toAddressName ?: ""
+                            fullAddress = toAddress
+                            toAddress
                         }
                     }
 
-                    if (isSource == 1) {
-                        try {
-                            val address = data.toAddressName
-                            binding.textViewPlaceName.text = address
-                            fullAddress = address ?: ""
-                        } catch (e: Exception) {
-                            e.printStackTrace()
+                    // If city API returned empty address, fallback to reverse geocode
+                    if (address.isEmpty()) {
+                        Log.d(TAG, "City API returned empty address, using AddressUtil fallback")
+                        AddressUtil.fetchAddress(latitude, longitude) { resolvedAddress ->
+                            fullAddress = resolvedAddress
+                            val short = generateFinalAddress(resolvedAddress).trim()
+                            shortAddress = short
+                            uiState = uiState.copy(
+                                placeName = Utils.shorAddres(short).ifEmpty { "Dropped Pin" },
+                                placeAddress = resolvedAddress,
+                                isLoading = false,
+                                isShimmerLoading = false,
+                                isRegionUnavailable = false
+                            )
                         }
-                    } else {
-                        try {
-                            val address = data.toAddressName
-                            binding.textViewPlaceName.text = address
-                            fullAddress = address ?: ""
-                        } catch (e: Exception) {
-                            e.printStackTrace()
-                        }
+                        return
                     }
+
+                    uiState = uiState.copy(
+                        placeName = Utils.shorAddres(address).ifEmpty { "Dropped Pin" },
+                        placeAddress = fullAddress,
+                        isLoading = false,
+                        isShimmerLoading = false,
+                        isRegionUnavailable = false
+                    )
                 }
 
                 151 -> {
-                    binding.llSuccess.visibility = View.INVISIBLE
-                    binding.llShowLocationRegion.visibility = View.VISIBLE
-                    binding.textMessage.text = getString(R.string.bee_not_available)
-                    binding.txtSubtext.text = getString(R.string.bee_select_another_resion)
-                    binding.btnConfirmRegiondestination.text = when (isSource) {
-                        1 -> getString(R.string.confirm_location)
-                        2 -> getString(R.string.confirm_destination)
-                        else -> "Saved Location"
-                    }
-                }
-
-                else -> {
-                    // Fallback — show region unavailable
-                    binding.llShowLocationRegion.visibility = View.VISIBLE
-                    binding.llSuccess.visibility = View.INVISIBLE
-                    binding.progressBarPlace.visibility = View.GONE
-                    binding.textMessage.text = getString(R.string.bee_not_available)
-                    binding.txtSubtext.text = getString(R.string.bee_select_another_resion)
-                    binding.btnConfirmRegiondestination.text = when (isSource) {
+                    val regionBtnText = when (isSource) {
                         1 -> getString(R.string.confirm_location)
                         2 -> getString(R.string.confirm_destination)
                         else -> getString(R.string.saved_location)
                     }
+                    uiState = uiState.copy(
+                        isLoading = false,
+                        isShimmerLoading = false,
+                        isRegionUnavailable = true,
+                        regionMessage = getString(R.string.bee_not_available),
+                        regionSubtext = getString(R.string.bee_select_another_resion),
+                        regionButtonText = regionBtnText
+                    )
+                }
+
+                else -> {
+                    val regionBtnText = when (isSource) {
+                        1 -> getString(R.string.confirm_location)
+                        2 -> getString(R.string.confirm_destination)
+                        else -> getString(R.string.saved_location)
+                    }
+                    uiState = uiState.copy(
+                        isLoading = false,
+                        isShimmerLoading = false,
+                        isRegionUnavailable = true,
+                        regionMessage = getString(R.string.bee_not_available),
+                        regionSubtext = getString(R.string.bee_select_another_resion),
+                        regionButtonText = regionBtnText
+                    )
                 }
             }
         } catch (e: Exception) {
             e.printStackTrace()
-            binding.llShowLocationRegion.visibility = View.VISIBLE
-            binding.llSuccess.visibility = View.INVISIBLE
-            binding.progressBarPlace.visibility = View.GONE
-            binding.textMessage.text = getString(R.string.bee_not_available)
-            binding.txtSubtext.text = getString(R.string.bee_select_another_resion)
-            binding.btnConfirmRegiondestination.text = when (isSource) {
-                1 -> getString(R.string.confirm_location)
-                2 -> getString(R.string.confirm_destination)
-                else -> getString(R.string.saved_location)
-            }
+            uiState = uiState.copy(isLoading = false, isShimmerLoading = false)
+        }
+    }
+
+    // ─────────────────────────────────────────────────────────────
+    // HELPERS
+    // ─────────────────────────────────────────────────────────────
+
+    private fun generateFinalAddress(address: String): String {
+        val s = address.split(",")
+        return when {
+            s.size >= 3 -> s[1] + "," + s[2]
+            s.size == 2 -> s[1]
+            else -> s[0]
         }
     }
 }

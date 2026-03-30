@@ -111,7 +111,7 @@ fun AddPlaceScreen(
 
         // ── Save Button ──────────────────────────────────────
         PoppinsButton(
-            text = stringResource(R.string.save),
+            text = stringResource(R.string.saved_location),
             onClick = onSaveClick,
             isEnabled = !uiState.isSaving,
             isLoading = uiState.isSaving,
@@ -150,7 +150,7 @@ private fun AddPlaceToolbar(onBackClick: () -> Unit) {
             )
         }
         PoppinsText(
-            text = stringResource(R.string.saved_places),
+            text = stringResource(R.string.saved_location),
             fontWeight = FontWeight.Bold,
             fontSize = 18.sp,
             color = InRideColors.DarkBlue
@@ -277,7 +277,7 @@ private fun LabelInput(
     ) {
         if (value.isEmpty()) {
             PoppinsText(
-                text = stringResource(R.string.label_sample),
+                text = stringResource(R.string.enter_title),
                 fontSize = 14.sp,
                 color = Color(0xFF9E9E9E)
             )

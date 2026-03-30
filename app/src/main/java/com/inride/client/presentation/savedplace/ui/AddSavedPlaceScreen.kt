@@ -63,6 +63,7 @@ fun AddSavedPlaceScreen(
     onBackClick: () -> Unit,
     onSearchQueryChanged: (String) -> Unit,
     onClearSearch: () -> Unit,
+    onLocationIconClick: () -> Unit = {},
     onGoogleResultClick: (com.inride.client.data.remote.response.autocompleteResponse.Prediction) -> Unit,
     onSelfServerResultClick: (com.inride.client.domain.models.searchSelf.SelfServerSearchModel) -> Unit
 ) {
@@ -83,6 +84,7 @@ fun AddSavedPlaceScreen(
             query = uiState.searchQuery,
             onQueryChanged = onSearchQueryChanged,
             onClear = onClearSearch,
+            onLocationIconClick = onLocationIconClick,
             onDone = { /* keyboard dismiss handled by focusManager */ }
         )
 
@@ -180,6 +182,7 @@ private fun SearchInputField(
     query: String,
     onQueryChanged: (String) -> Unit,
     onClear: () -> Unit,
+    onLocationIconClick: () -> Unit = {},
     onDone: () -> Unit
 ) {
     val focusRequester = remember { FocusRequester() }
@@ -216,7 +219,7 @@ private fun SearchInputField(
                 painter = painterResource(R.drawable.search),
                 contentDescription = null,
                 tint = Color.Unspecified,
-                modifier = Modifier.size(14.dp)
+                modifier = Modifier.size(22.dp)
             )
 
             Spacer(modifier = Modifier.width(10.dp))
@@ -258,7 +261,7 @@ private fun SearchInputField(
                 )
             }
 
-            // Clear button
+            // Clear button (when text is entered)
             if (query.isNotEmpty()) {
                 Spacer(modifier = Modifier.width(8.dp))
                 Icon(
@@ -270,6 +273,18 @@ private fun SearchInputField(
                         .clickable { onClear() }
                 )
             }
+
+            Spacer(modifier = Modifier.width(8.dp))
+
+            // Location icon — opens map-based place picker
+            Icon(
+                painter = painterResource(R.drawable.ic_set_on_map),
+                contentDescription = "Pick on map",
+                 tint = InRideColors.BlueLight,
+                modifier = Modifier
+                    .size(22.dp)
+                    .noRippleClickable( { onLocationIconClick() })
+            )
         }
     }
 }
@@ -280,32 +295,14 @@ private fun GoogleResultItem(
     prediction: com.inride.client.data.remote.response.autocompleteResponse.Prediction,
     onClick: () -> Unit
 ) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onClick() }
-            .padding(horizontal = 15.dp, vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(
-            painter = painterResource(R.drawable.search),
-            contentDescription = null,
-            tint = Color.Unspecified,
-            modifier = Modifier.size(14.dp)
-        )
+    val fullText = prediction.description ?: ""
+    val (name, subAddress) = splitAddress(fullText)
 
-        Spacer(modifier = Modifier.width(12.dp))
-
-        PoppinsText(
-            text = prediction.description ?: "",
-            fontSize = 14.sp,
-            fontWeight = FontWeight.Medium,
-            color = InRideColors.Black,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f)
-        )
-    }
+    SearchResultRow(
+        name = name,
+        subAddress = subAddress,
+        onClick = onClick
+    )
 }
 
 // ─── Self Server Result Item ─────────────────────────────────────
@@ -314,30 +311,75 @@ private fun SelfServerResultItem(
     model: com.inride.client.domain.models.searchSelf.SelfServerSearchModel,
     onClick: () -> Unit
 ) {
+    val fullText = model.address_name ?: ""
+    val (name, subAddress) = splitAddress(fullText)
+
+    SearchResultRow(
+        name = name,
+        subAddress = subAddress,
+        onClick = onClick
+    )
+}
+
+/** Splits "Place Name, Sub Address" into a Pair(name, subAddress). */
+private fun splitAddress(full: String): Pair<String, String> {
+    val commaIndex = full.indexOf(',')
+    return if (commaIndex > 0) {
+        Pair(full.substring(0, commaIndex).trim(), full.substring(commaIndex + 1).trim())
+    } else {
+        Pair(full, "")
+    }
+}
+
+@Composable
+private fun SearchResultRow(
+    name: String,
+    subAddress: String,
+    onClick: () -> Unit
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onClick() }
-            .padding(horizontal = 15.dp, vertical = 14.dp),
+            .padding(horizontal = 15.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
-            painter = painterResource(R.drawable.search),
+            painter = painterResource(R.drawable.ic_search_place),
             contentDescription = null,
             tint = Color.Unspecified,
-            modifier = Modifier.size(14.dp)
+            modifier = Modifier.size(17.dp, 22.dp)
         )
 
         Spacer(modifier = Modifier.width(12.dp))
 
-        PoppinsText(
-            text = model.address_name ?: "",
-            fontSize = 14.sp,
-            fontWeight = FontWeight.Medium,
-            color = InRideColors.Black,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f)
+        Column(modifier = Modifier.weight(1f)) {
+            PoppinsText(
+                text = name,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Medium,
+                color = InRideColors.Black,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            if (subAddress.isNotEmpty()) {
+                PoppinsText(
+                    text = subAddress,
+                    fontSize = 11.sp,
+                    color = Color(0xFF6B6B6B),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.width(8.dp))
+
+        Icon(
+            painter = painterResource(R.drawable.baseline_keyboard_arrow_right_24),
+            contentDescription = null,
+            tint = Color(0xFF9E9E9E),
+            modifier = Modifier.size(20.dp)
         )
     }
 }

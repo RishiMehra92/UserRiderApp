@@ -342,8 +342,9 @@ class SplashScreenActivityNew : BaseComposeActivity() {
     private fun applyConfig() {
         try {
             //  val jsonString = mFirebaseRemoteConfig?.getString("url_config") ?: return
-             val jsonString = mFirebaseRemoteConfig?.getString("customer_config_url_live").orEmpty()
+                 val jsonString = mFirebaseRemoteConfig?.getString("customer_config_url_live").orEmpty()
 //           val jsonString = mFirebaseRemoteConfig?.getString("url_config_test") ?: return
+            Log.d("customer_config_url_live",jsonString)
 
             // If config key is empty/missing, fall back to cached URL and proceed
             if (jsonString.isEmpty()) {
@@ -403,7 +404,9 @@ class SplashScreenActivityNew : BaseComposeActivity() {
             }
 
             // encryptURLCustomer may be empty or absent in config — safe-get
-            val encryptArray = jsonConfig.optJSONArray("encryptURLCustomer")
+            val encryptArray = if (jsonConfig.has("encryptURLCustomer")) {
+                jsonConfig.optJSONArray("encryptURLCustomer")
+            } else null
             Preferences.save(this, Preferences.ENCRYPTION_URLS, encryptArray?.toString() ?: "[]")
 
 

@@ -48,6 +48,7 @@ class PlacePickerNew {
         private var confirmPrice: String = ""
         private var sourcePlace: String = ""
         private var disableMarkerAnimation: Boolean = false
+        private var isSavedLocation: Boolean = false
 
         fun showLatLong(showLatLong: Boolean) = apply { this.showLatLong = showLatLong }
 
@@ -91,6 +92,7 @@ class PlacePickerNew {
         fun setRegionFare(regionFare: String) = apply { this.regionFare = regionFare }
         fun setSourcePlace(sourcePlace: String) = apply { this.sourcePlace = sourcePlace }
         fun disableMarkerAnimation(disableMarkerAnimation: Boolean) = apply { this.disableMarkerAnimation = disableMarkerAnimation }
+        fun setIsSavedLocation(isSavedLocation: Boolean) = apply { this.isSavedLocation = isSavedLocation }
 
         /**
          * Builds an intent targeting PlacePickerActivityNew.
@@ -121,6 +123,7 @@ class PlacePickerNew {
                 putExtra(Constants.IS_SCHEDULE_SOURCE, isScheduleSource)
                 putExtra(Constants.IS_EditDestination, isEditDestination)
                 putExtra(Constants.SOURCE_PLACE, sourcePlace)
+                putExtra("isSavedLocation", isSavedLocation)
             }
         }
 

@@ -53,10 +53,13 @@ data class AccountUiState(
     val savedLocations: List<SavedLocationItem> = emptyList(),
     val isLoading: Boolean = false,
     val showLogoutDialog: Boolean = false,
-    val showDeleteAccountDialog: Boolean = false
+    val showDeleteAccountDialog: Boolean = false,
+    val showDeleteSavedDialog: Boolean = false,
+    val deleteSavedTargetIndex: Int = -1
 )
 
 data class SavedLocationItem(
+    val addressId: Int = 0,
     val addressName: String = "",
     val addressDescription: String = ""
 )
@@ -80,8 +83,19 @@ fun AccountScreen(
     onLogoutConfirm: () -> Unit = {},
     onLogoutDismiss: () -> Unit = {},
     onDeleteAccountConfirm: () -> Unit = {},
-    onDeleteAccountDismiss: () -> Unit = {}
+    onDeleteAccountDismiss: () -> Unit = {},
+    onDeleteSavedLocation: (Int) -> Unit = {},
+    onDeleteSavedConfirm: () -> Unit = {},
+    onDeleteSavedDismiss: () -> Unit = {}
 ) {
+    // ── Delete Saved Address Dialog ──────────────────────────
+    if (uiState.showDeleteSavedDialog) {
+        DeleteSavedAddressDialog(
+            onConfirm = onDeleteSavedConfirm,
+            onDismiss = onDeleteSavedDismiss
+        )
+    }
+
     // ── Logout Dialog ────────────────────────────────────────
     if (uiState.showLogoutDialog) {
         ConfirmationDialog(
@@ -102,7 +116,9 @@ fun AccountScreen(
         )
     }
 
-    Box(modifier = Modifier.fillMaxSize().background(InRideColors.White)) {
+    Box(modifier = Modifier
+        .fillMaxSize()
+        .background(InRideColors.White)) {
         Column(
             modifier = Modifier.fillMaxSize()
         ) {
@@ -274,38 +290,45 @@ fun AccountScreen(
                     fontSize = 14.sp,
                     modifier = Modifier.padding(start = 17.dp, top = 22.dp, end = 15.dp)
                 )
-
-                if (uiState.savedLocations.isEmpty()//||uiState.savedLocations.size<=2
-                    ) {
-                    // Add favourite location row
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { onAddFavLocationClick() }
-                            .padding(start = 17.dp, top = 20.dp, bottom = 20.dp, end = 17.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.saved_address),
-                            contentDescription = "Add",
-                            tint = Color.Unspecified,
-                            modifier = Modifier.size(22.dp)
-                        )
-
-                        Spacer(modifier = Modifier.width(10.dp))
-
-                        PoppinsText(
-                            text = stringResource(R.string.add_favourite_location),
-                            fontSize = 14.sp
+                if (uiState.savedLocations.isNotEmpty()) {
+                    uiState.savedLocations.take(3).forEachIndexed { index, location ->
+                        SavedLocationRow(
+                            location = location,
+                            onDeleteClick = { onDeleteSavedLocation(index) }
                         )
                     }
                 }
-                else {
-                    // Show saved locations (max 2)
-                    uiState.savedLocations.take(2).forEach { location ->
-                        SavedLocationRow(location)
-                    }
+
+
+//                if (uiState.savedLocations.isEmpty()//||uiState.savedLocations.size<=2
+//                    ) {
+                // Add favourite location row
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { onAddFavLocationClick() }
+                        .padding(start = 17.dp, top = 10.dp, bottom = 10.dp, end = 17.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.saved_address),
+                        contentDescription = "Add",
+                        tint = Color.Unspecified,
+                        modifier = Modifier.size(22.dp)
+                    )
+
+                    Spacer(modifier = Modifier.width(10.dp))
+
+                    PoppinsText(
+                        text = stringResource(if (uiState.savedLocations.isEmpty()) R.string.add_favourite_location else R.string.add_place),
+                        fontSize = 14.sp
+                    )
                 }
+//                }
+//                else {
+//                    // Show saved locations (max 2)
+//
+//                }
 
                 // Manage saved locations row — show when at least 1 address exists
                 if (uiState.savedLocations.isNotEmpty()) {
@@ -514,7 +537,9 @@ private fun ConfirmationDialog(
                     textColor = InRideColors.Black,
                     cornerRadius = 50.dp,
 
-                    modifier = Modifier.weight(1f).padding(horizontal = 10.dp)
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(horizontal = 10.dp)
                 )
 
                 // Confirm button (DarkBlue capsule)
@@ -523,7 +548,9 @@ private fun ConfirmationDialog(
                     onClick = { onConfirm() },
                     height = 35.dp,
                     fontSize = 14.sp,
-                    modifier = Modifier.weight(1f).padding(horizontal = 10.dp)
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(horizontal = 10.dp)
                 )
             }
         }
@@ -605,18 +632,21 @@ private fun DeleteAccountDialog(
 
 // ─── Saved Location Row ──────────────────────────────────────
 @Composable
-private fun SavedLocationRow(location: SavedLocationItem) {
+private fun SavedLocationRow(
+    location: SavedLocationItem,
+    onDeleteClick: () -> Unit
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 17.dp, top = 12.dp, bottom = 12.dp, end = 17.dp),
+            .padding(start = 17.dp, top = 12.dp, bottom = 12.dp, end = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
-            painter = painterResource(R.drawable.search),
+            painter = painterResource(R.drawable.ic_search_place),
             contentDescription = "Location",
             tint = Color.Unspecified,
-            modifier = Modifier.size(22.dp)
+            modifier = Modifier.size(17.dp, 22.dp)
         )
 
         Spacer(modifier = Modifier.width(10.dp))
@@ -631,10 +661,91 @@ private fun SavedLocationRow(location: SavedLocationItem) {
             if (location.addressDescription.isNotEmpty()) {
                 PoppinsText(
                     text = location.addressDescription,
-                    fontSize = 12.sp,
+                    fontSize = 11.sp,
                     color = IconTint,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+
+        // Delete icon
+        Box(
+            modifier = Modifier
+                .size(width = 50.dp, height = 40.dp)
+                .noRippleClickable { onDeleteClick() },
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.delet_save_address),
+                contentDescription = "Delete",
+                tint = Color.Unspecified,
+                modifier = Modifier.size(18.dp)
+            )
+        }
+    }
+}
+
+// ─── Delete Saved Address Dialog ────────────────────────────
+@Composable
+private fun DeleteSavedAddressDialog(
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(22.dp))
+                .background(Color.White)
+                .padding(27.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            PoppinsText(
+                text = stringResource(R.string.delete_address),
+                fontWeight = FontWeight.Bold,
+                fontSize = 15.sp,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            Spacer(modifier = Modifier.height(15.dp))
+
+            PoppinsText(
+                text = stringResource(R.string.address_delete_confirm_message),
+                fontWeight = FontWeight.Medium,
+                fontSize = 14.sp,
+                textAlign = TextAlign.Center
+            )
+
+            Spacer(modifier = Modifier.height(30.dp))
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 5.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                PoppinsButton(
+                    text = stringResource(R.string.no),
+                    onClick = { onDismiss() },
+                    height = 35.dp,
+                    fontSize = 14.sp,
+                    backgroundColor = Color(0xFFF4F4F6),
+                    textColor = InRideColors.Black,
+                    cornerRadius = 50.dp,
+                    modifier = Modifier.weight(1f)
+                )
+
+                PoppinsButton(
+                    text = stringResource(R.string.yes),
+                    onClick = { onConfirm() },
+                    height = 35.dp,
+                    fontSize = 14.sp,
+                    modifier = Modifier.weight(1f)
                 )
             }
         }

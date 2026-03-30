@@ -82,7 +82,6 @@ class LookingForDriverViewModel @Inject constructor(
      */
     fun cancelRide(sessionId: String) {
         if (!MyApplication.getInstance().isOnline()) {
-            emitEvent(LookingForDriverEvent.ShowToast("No internet connection"))
             return
         }
         _uiState.update { it.copy(isCancelLoading = true, showCancelDialog = false) }

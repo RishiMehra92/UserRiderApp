@@ -108,7 +108,7 @@ fun SavedLocationScreen(
                 )
             }
             PoppinsText(
-                text = stringResource(R.string.add_location),
+                text = stringResource(R.string.saved_locations),
                 fontWeight = FontWeight.Bold,
                 fontSize = 18.sp,
                 color = InRideColors.DarkBlue

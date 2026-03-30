@@ -195,8 +195,10 @@ import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import kotlinx.coroutines.launch
 import com.inride.client.core.base.BaseResult
+import com.inride.client.core.util.AddressUtil
 import com.inride.client.core.util.Utils
 import com.inride.client.data.cache.ApiCacheManager
+import com.inride.client.presentation.addplace.AddPlaceActivityNew
 
 @AndroidEntryPoint
 class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLocationListener,
@@ -537,7 +539,10 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
 
 
         binding = ActivityHomeBinding.inflate(layoutInflater)
-        setContentView(binding!!.getRoot())
+        val root = binding!!.root
+        root.setViewTreeLifecycleOwner(this)
+        root.setViewTreeSavedStateRegistryOwner(this)
+        setContentView(root)
         Log.d("HomeTime", "⏱ setContentView: ${System.currentTimeMillis() - homeStart}ms")
 
         // Setup Compose-based no-internet banner
@@ -1639,6 +1644,8 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
     // ─── Compose No-Internet Banner ─────────────────────────────
     private fun setupComposeNoInternetBanner() {
         binding!!.composeNoInternetBanner.apply {
+            setViewTreeLifecycleOwner(this@HomeActivityNew)
+            setViewTreeSavedStateRegistryOwner(this@HomeActivityNew)
             setViewCompositionStrategy(
                 androidx.compose.ui.platform.ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed
             )
@@ -1654,6 +1661,8 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
 
     private fun setupComposeDrawer() {
         val composeDrawer = binding!!.composeDrawerContent
+        composeDrawer.setViewTreeLifecycleOwner(this)
+        composeDrawer.setViewTreeSavedStateRegistryOwner(this)
         composeDrawer.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
         composeDrawer.setContent {
             com.inride.client.presentation.theme.InRideTheme {
@@ -1684,6 +1693,8 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         // Create ComposeView and embed it INSIDE the bottom sheet container (slidingLayoutInital)
         // This way the existing BottomSheetBehavior handles the 3-step sliding natively.
         composeHomeInitial = ComposeView(this).apply {
+            setViewTreeLifecycleOwner(this@HomeActivityNew)
+            setViewTreeSavedStateRegistryOwner(this@HomeActivityNew)
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
             id = View.generateViewId()
             visibility = View.VISIBLE  // Show immediately with shimmer, content loads when API responds
@@ -1870,6 +1881,8 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         removeInAppBanner()
 
         composeInAppBanner = ComposeView(this).apply {
+            setViewTreeLifecycleOwner(this@HomeActivityNew)
+            setViewTreeSavedStateRegistryOwner(this@HomeActivityNew)
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
             id = View.generateViewId()
         }
@@ -1932,6 +1945,8 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         removeInAppStory()
 
         composeInAppStory = ComposeView(this).apply {
+            setViewTreeLifecycleOwner(this@HomeActivityNew)
+            setViewTreeSavedStateRegistryOwner(this@HomeActivityNew)
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
             id = View.generateViewId()
         }
@@ -2306,6 +2321,9 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             onSearchResultClick = { searchResult ->
                 handleSearchResultClick(searchResult)
             },
+            onSearchResultSaveClick = { searchResult ->
+                handleSearchResultSaveClick(searchResult)
+            },
             onDestinationFocusConsumed = {
                 whereToState = whereToState.copy(requestDestinationFocus = false)
                 Log.e("WhereToCompose", "onDestinationFocusConsumed -> forcefully setting currentEditFocus=true")
@@ -2417,19 +2435,23 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             // Already saved — show delete confirmation dialog
             showDeleteSavedPlaceDialog(item)
         } else {
-            // Not saved — save immediately instead of opening AddPlaceActivityNew
-            val params = HashMap<String, String>().apply {
-                put("google_place_id", "google_place_id")
-                put("address", item.addressName ?: "")
-                put("instructions", item.addressDes ?: "")
-                put("latitude", item.latitude.toString())
-                put("longitude", item.longitude.toString())
-                put("type", "SAVED")
-                put("access_token", com.inride.client.core.common.Preferences.get(this@HomeActivityNew, com.inride.client.core.common.Preferences.ACCESS_TOKEN))
-                com.inride.client.core.util.HomeUtil().putDefaultParams(this)
+            val address = item.addressName ?: ""
+            val description = item.addressDes ?: ""
+            val fullAddress = if (description.isNotEmpty()) {
+                "$address, $description"
+            } else {
+                address
             }
 
-            Utils.saveAddress(this, params)
+            val lat = item.latitude ?: 0.0
+            val lng = item.longitude ?: 0.0
+
+            if (lat != 0.0 && lng != 0.0) {
+                openAddPlaceActivityNew(lat, lng, fullAddress)
+            } else {
+                Toast.makeText(mContext, "Coordinates missing for this location", Toast.LENGTH_SHORT).show()
+            }
+
         }
     }
 
@@ -2441,6 +2463,8 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
         }
         val composeView = androidx.compose.ui.platform.ComposeView(this).apply {
+            setViewTreeLifecycleOwner(this@HomeActivityNew)
+            setViewTreeSavedStateRegistryOwner(this@HomeActivityNew)
             setViewCompositionStrategy(androidx.compose.ui.platform.ViewCompositionStrategy.DisposeOnDetachedFromWindow)
             setContent {
                 com.inride.client.presentation.composables.DeleteAddressDialogContent(
@@ -2634,6 +2658,45 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         android.os.Handler(android.os.Looper.getMainLooper()).post { skipNextSearchTrigger = false }
     }
 
+
+    private fun handleSearchResultSaveClick(result: SearchResultItem) {
+        Log.d("sdjfhjsdhfgjh ", result.toString())
+        val fullAddress = if (result.secondaryText.isNotEmpty()) {
+            "${result.primaryText}, ${result.secondaryText}"
+        } else {
+            result.primaryText
+        }
+
+        // Provide feedback that we're processing the save request
+        Toast.makeText(mContext, "Resolving location to save...", Toast.LENGTH_SHORT).show()
+
+        if (result.placeId.isEmpty()) {
+            // Self-server result — lat/lng already resolved
+            openAddPlaceActivityNew(result.lat, result.lng, fullAddress)
+        } else {
+            // Google result — resolve lat/lng first via Place Details API
+            apiHelper.callGooglePlaceDetailForSave(result.placeId, fullAddress) { lat: Double, lng: Double ->
+                openAddPlaceActivityNew(lat, lng, fullAddress)
+            }
+        }
+    }
+
+    /**
+     * Launches AddPlaceActivityNew with the given coords + address.
+     */
+    private fun openAddPlaceActivityNew(lat: Double, lng: Double, fullAddress: String) {
+        Utils.hideKeyboard(this@HomeActivityNew)
+        val intent = Intent(this, AddPlaceActivityNew::class.java).apply {
+            putExtra("latitude", lat)
+            putExtra("longitude", lng)
+            putExtra("fulladdress", fullAddress)
+            putExtra("address_id", 0)
+            putExtra("address_type", "")
+            putExtra("isSavedLocation", false)
+        }
+        startActivity(intent)
+    }
+
     /**
      * Called from ApiHelper when Google autocomplete returns predictions.
      * Converts predictions to SearchResultItem list for inline Compose display.
@@ -2670,7 +2733,9 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                 placeId = "",
                 primaryText = parts.getOrElse(0) { desc }.trim(),
                 secondaryText = parts.getOrElse(1) { "" }.trim(),
-                sourceType = sourceType
+                sourceType = sourceType,
+                lat = model.lat?.toDoubleOrNull() ?: 0.0,
+                lng = model.lon?.toDoubleOrNull() ?: 0.0
             )
         } ?: emptyList()
         Log.d("WhereToCompose", "updateComposeSearchResultsFromSelf: ${results.size} results, sourceType=$sourceType")
@@ -2681,6 +2746,29 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
      * Sync homeTabListModel data to Compose WhereToUiState.
      * Call this whenever tab data changes (after API response, saved/recent address update).
      */
+    /**
+     * Re-reads homeTabListModel from SharedPreferences cache.
+     * Call this in onResume so that any external changes (add/delete address
+     * in another activity) are picked up before refreshWhereToTabs().
+     */
+    private fun reloadHomeTabListFromCache() {
+        val cachedJson = Preferences.get(mContext, Preferences.KEY_HOME_TAB_LIST)
+        if (cachedJson.isNotEmpty()) {
+            try {
+                val gson = com.google.gson.GsonBuilder().create()
+                val restored = gson.fromJson<MutableList<Datum?>?>(
+                    cachedJson,
+                    object : com.google.common.reflect.TypeToken<MutableList<Datum?>?>() {}.type
+                )
+                if (!restored.isNullOrEmpty()) {
+                    homeTabListModel = restored
+                }
+            } catch (e: Exception) {
+                Log.e("WhereToCompose", "reloadHomeTabListFromCache: failed", e)
+            }
+        }
+    }
+
     fun refreshWhereToTabs() {
         // If homeTabListModel is empty, try restoring from Preferences cache
         // (same pattern as TabHelper.updateTabAddress())
@@ -2909,6 +2997,11 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         filterReverseGeoCodeData(true, false)
         this.walletBalance
         setProfileData()
+
+        // Force-reload homeTabListModel from Preferences cache so any changes
+        // (address saved/deleted in another activity) are reflected immediately
+        reloadHomeTabListFromCache()
+        refreshWhereToTabs()
 
         // Re-read payment preference in case it was changed in WalletBalanceActivityNew
         val savedPayment = Preferences.get(mContext, Preferences.KEY_PAYMENT_PREFERENCE)
@@ -3812,6 +3905,9 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
     }
 
     fun setupDestSearchBarCompose() {
+        composeDestSearchBar?.setViewTreeLifecycleOwner(this)
+        composeDestSearchBar?.setViewTreeSavedStateRegistryOwner(this)
+        composeDestSearchBar?.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
         composeDestSearchBar?.setContent {
             InRideTheme {
                 DestinationSearchBar(
@@ -3830,6 +3926,9 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
     }
 
     fun setupRideOptionsCompose() {
+        composeRideOptions?.setViewTreeLifecycleOwner(this)
+        composeRideOptions?.setViewTreeSavedStateRegistryOwner(this)
+        composeRideOptions?.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
         composeRideOptions?.setContent {
             InRideTheme {
                 ActionRow(
@@ -3848,6 +3947,9 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
     }
 
     fun setupPromoBannerCompose() {
+        composePromoBanner?.setViewTreeLifecycleOwner(this)
+        composePromoBanner?.setViewTreeSavedStateRegistryOwner(this)
+        composePromoBanner?.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
         composePromoBanner?.setContent {
             InRideTheme {
                 val state = promoBannerState
@@ -3932,6 +4034,14 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
     }
 
     fun setupVehicleComposeLists() {
+        composeVehicleList?.setViewTreeLifecycleOwner(this)
+        composeVehicleList?.setViewTreeSavedStateRegistryOwner(this)
+        composeVehicleList?.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+        
+        composeVehicleListSecond?.setViewTreeLifecycleOwner(this)
+        composeVehicleListSecond?.setViewTreeSavedStateRegistryOwner(this)
+        composeVehicleListSecond?.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+
         composeVehicleList?.setContent {
             InRideTheme {
                 val version = vehicleListVersion // observe recomposition trigger
@@ -3995,6 +4105,9 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
     }
 
     fun setupPaymentComposeSection() {
+        composePaymentSection?.setViewTreeLifecycleOwner(this)
+        composePaymentSection?.setViewTreeSavedStateRegistryOwner(this)
+        composePaymentSection?.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
         composePaymentSection?.setContent {
             InRideTheme {
                 val payment = paymentUiState
@@ -4106,6 +4219,10 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         val contentLayout = (binding!!.drawerLayout as android.view.ViewGroup).getChildAt(0) as? android.view.ViewGroup
         contentLayout?.addView(promoCodeOverlay)
 
+        promoCodeOverlay.setViewTreeLifecycleOwner(this)
+        promoCodeOverlay.setViewTreeSavedStateRegistryOwner(this)
+        promoCodeOverlay.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+
         promoCodeOverlay.setContent {
             InRideTheme {
                 val sheetState = promoCodeSheetState
@@ -4124,6 +4241,9 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
 
     fun setupPlacePickerCompose() {
         composePlacePicker = binding!!.composePlacePicker
+        composePlacePicker?.setViewTreeLifecycleOwner(this)
+        composePlacePicker?.setViewTreeSavedStateRegistryOwner(this)
+        composePlacePicker?.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
         composePlacePicker?.visibility = View.GONE
 
         composePlacePicker?.setContent {
@@ -4173,7 +4293,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         // from a previous set-on-map session.
         if (selectedPlaceSetOnMap.isEmpty() && selectedLatSetOnMap != 0.0 && selectedLongSetOnMap != 0.0) {
             Log.d("SetOnMap", "Confirm: address empty, doing sync geocode for lat=$selectedLatSetOnMap, lng=$selectedLongSetOnMap")
-            val syncAddress = fetchAddressSync(selectedLatSetOnMap, selectedLongSetOnMap)
+            val syncAddress = AddressUtil.fetchAddressSync(selectedLatSetOnMap, selectedLongSetOnMap)
             if (syncAddress.isNotEmpty()) {
                 selectedPlaceSetOnMap = syncAddress
                 // Also save to preferences so downstream code can read it
@@ -4314,59 +4434,6 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         android.os.Handler(android.os.Looper.getMainLooper()).post { skipNextSearchTrigger = false }
     }
 
-    /**
-     * Synchronous reverse geocode: tries REVERSE_GEOCODE_URL first, then public Nominatim.
-     * Runs on a background thread with a 5-second timeout.
-     * Returns display_name or empty string on failure.
-     */
-    private fun fetchAddressSync(lat: Double, lng: Double): String {
-        val local = com.inride.client.core.util.LocaleHelper.getLanguage(
-            com.inride.client.core.util.MyApplication.getInstance()
-        ) ?: "en"
-
-        val urls = listOf(
-            "${Constants.REVERSE_GEOCODE_URL}?lat=$lat&lon=$lng&zoom=18&format=json&accept-language=$local",
-            "https://nominatim.openstreetmap.org/reverse?lat=$lat&lon=$lng&zoom=18&format=json&accept-language=$local"
-        )
-
-        val latch = java.util.concurrent.CountDownLatch(1)
-        var result = ""
-
-        Thread {
-            for (url in urls) {
-                try {
-                    Log.d("SetOnMap", "fetchAddressSync trying: $url")
-                    val connection = java.net.URL(url).openConnection() as java.net.HttpURLConnection
-                    connection.connectTimeout = 4000
-                    connection.readTimeout = 4000
-                    connection.setRequestProperty("User-Agent", "InRide-Android-App")
-                    connection.connect()
-
-                    if (connection.responseCode == 200) {
-                        val responseText = connection.inputStream.bufferedReader().readText()
-                        val json = org.json.JSONObject(responseText)
-                        val displayName = json.optString("display_name", "")
-                        if (displayName.isNotEmpty()) {
-                            result = displayName
-                            Log.d("SetOnMap", "fetchAddressSync success from: $url")
-                            break
-                        }
-                    }
-                    connection.disconnect()
-                } catch (e: Exception) {
-                    Log.e("SetOnMap", "fetchAddressSync failed for $url", e)
-                }
-            }
-            latch.countDown()
-        }.start()
-
-        try {
-            latch.await(5, java.util.concurrent.TimeUnit.SECONDS)
-        } catch (_: InterruptedException) {
-            Log.e("SetOnMap", "fetchAddressSync timed out")
-        }
-        return result
-    }
 
     private fun onPlacePickerNoRegionConfirmClick() {
         // Same as confirm click for no-region case

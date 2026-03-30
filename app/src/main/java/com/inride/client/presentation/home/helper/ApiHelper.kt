@@ -2376,6 +2376,43 @@ class ApiHelper(private val activity: HomeActivityNew) {
         }
     }
 
+    /**
+     * Called when the user taps save on a Google search result.
+     * Fetches lat/lng for the placeId and then calls back to launch AddPlaceActivityNew.
+     */
+    fun callGooglePlaceDetailForSave(placeId: String, address: String, onResult: (lat: Double, lng: Double) -> Unit) {
+        if (MyApplication.getInstance().isOnline()) {
+            try {
+                val googleMapKey = Preferences.get(activity.mContext, Preferences.KEY_GOOGLE_MAP_KEY)
+                val apiInterface = ApiClient.googleMapClient.create<ApiInterface>(ApiInterface::class.java)
+                val resultCall = apiInterface.getGooglePlaceApi(placeId, googleMapKey)
+                resultCall.enqueue(object : Callback<JsonObject?> {
+                    override fun onResponse(call: Call<JsonObject?>, response: Response<JsonObject?>) {
+                        try {
+                            val mObj = JSONObject(response.body().toString())
+                            val placeDetailsResponse = GsonBuilder().create().fromJson(
+                                mObj.toString(),
+                                com.inride.client.data.remote.response.placeDetail.PlaceDetailsResponse::class.java
+                            )
+                            if (placeDetailsResponse.status == "OK" && placeDetailsResponse.result != null) {
+                                val lat = placeDetailsResponse.result.geometry.location.lat
+                                val lng = placeDetailsResponse.result.geometry.location.lng
+                                onResult(lat, lng)
+                            }
+                        } catch (e: Exception) {
+                            e.printStackTrace()
+                        }
+                    }
+                    override fun onFailure(call: Call<JsonObject?>, t: Throwable) {
+                        t.printStackTrace()
+                    }
+                })
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+    }
+
     fun callGoogleMapAutoComplete(
         linePosition: Int,
         modify: ArrayList<ReverseApiPriority?>,

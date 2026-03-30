@@ -716,6 +716,7 @@
     <string name="select_forur_a_country">Select your country</string>
     <string name="plus_add_new_address">+ Add New Address</string>
     <string name="label_sample">Name Your Location: Home / Office etc</string>
+    <string name="enter_title">Enter Title</string>
     <string name="some_error_occured_try_again">Some error occured\nTry again</string>
     <string name="enter_location">Enter location</string>
     <string name="do_you_have_a_referral_code">Do you have a Promocode?</string>
@@ -1695,5 +1696,6 @@
     <string name="enter_iban_number">Enter IBAN Number</string>
     <string name="please_enter_account_name">Please enter account name</string>
     <string name="please_enter_iban_number">Please enter IBAN number</string>
+    <string name="add_place">Add place</string>
 
 </resources>

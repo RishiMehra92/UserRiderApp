@@ -57,6 +57,7 @@ import androidx.compose.ui.platform.rememberNestedScrollInteropConnection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
+import com.inride.client.presentation.theme.noRippleClickable
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
@@ -116,7 +117,9 @@ data class SearchResultItem(
     val placeId: String = "",
     val primaryText: String = "",
     val secondaryText: String = "",
-    val sourceType: String = ""
+    val sourceType: String = "",
+    val lat: Double = 0.0,
+    val lng: Double = 0.0
 )
 
 /**
@@ -140,6 +143,8 @@ data class HomeInitialCallbacks(
     val onSetOnMapClick: () -> Unit = {},
     val onCurrentLocationClick: () -> Unit = {},
     val onSearchResultClick: (SearchResultItem) -> Unit = {},
+    /** Called when user taps the save icon on a search result to add it to saved places. */
+    val onSearchResultSaveClick: (SearchResultItem) -> Unit = {},
     /** Called after destination focus request has been consumed to reset the flag. */
     val onDestinationFocusConsumed: () -> Unit = {},
     /** Called after selectAll on destination has been consumed to reset the flag. */
@@ -297,7 +302,8 @@ fun WhereToCard(
                         isDestinationFocused = state.isDestinationFocused,
                         onSetOnMapClick = callbacks.onSetOnMapClick,
                         onCurrentLocationClick = callbacks.onCurrentLocationClick,
-                        onSearchResultClick = callbacks.onSearchResultClick
+                        onSearchResultClick = callbacks.onSearchResultClick,
+                        onSearchResultSaveClick = callbacks.onSearchResultSaveClick
                         // INTENTIONALLY REMOVED modifier = Modifier.alpha(expandedProgress)
                         // so it won't fade out to white unexpectedly when collapsing.
                     )
@@ -811,6 +817,7 @@ private fun SearchResultSection(
     onSetOnMapClick: () -> Unit,
     onCurrentLocationClick: () -> Unit = {},
     onSearchResultClick: (SearchResultItem) -> Unit,
+    onSearchResultSaveClick: (SearchResultItem) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val searchListState = rememberLazyListState()
@@ -981,12 +988,19 @@ private fun SearchResultSection(
                         )
                     }
                 }
-                // Favorite icon placeholder
-                Image(
-                    painter = painterResource(R.drawable.new_saved_location),
-                    contentDescription = "Save",
-                    modifier = Modifier.size(20.dp),
-                 )
+                // Save / bookmark icon — tap to open AddPlaceActivityNew
+                Box(
+                    modifier = Modifier
+                        .size(36.dp)
+                        .noRippleClickable { onSearchResultSaveClick(result) },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Image(
+                        painter = painterResource(R.drawable.new_saved_location),
+                        contentDescription = "Save",
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
             }
             Divider(
                 color = Color(0xFFF0F0F0),
@@ -1402,7 +1416,7 @@ private fun HomeTabListItem(
                 contentDescription = if (item.isFavorite) "Saved" else "Save",
                 modifier = Modifier
                     .size(20.dp)
-                    .clickable { onFavoriteClick() },
+                    .noRippleClickable( { onFavoriteClick() }),
               //  colorFilter = if (!item.isFavorite) ColorFilter.tint(InRideColors.DarkBlue) else null
             )
         }

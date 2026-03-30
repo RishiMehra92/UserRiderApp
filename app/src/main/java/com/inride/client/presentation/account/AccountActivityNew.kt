@@ -105,6 +105,22 @@ class AccountActivityNew : BaseComposeActivity() {
                     },
                     onDeleteAccountDismiss = {
                         uiState = uiState.copy(showDeleteAccountDialog = false)
+                    },
+                    onDeleteSavedLocation = { index ->
+                        uiState = uiState.copy(
+                            showDeleteSavedDialog = true,
+                            deleteSavedTargetIndex = index
+                        )
+                    },
+                    onDeleteSavedConfirm = {
+                        val idx = uiState.deleteSavedTargetIndex
+                        uiState = uiState.copy(showDeleteSavedDialog = false, deleteSavedTargetIndex = -1)
+                        if (idx in uiState.savedLocations.indices) {
+                            callDeleteSavedAddress(uiState.savedLocations[idx])
+                        }
+                    },
+                    onDeleteSavedDismiss = {
+                        uiState = uiState.copy(showDeleteSavedDialog = false, deleteSavedTargetIndex = -1)
                     }
                 )
             }
@@ -143,6 +159,7 @@ class AccountActivityNew : BaseComposeActivity() {
         val savedLocalList = Utils.getSavedAddres(this) ?: emptyList()
         val savedItems = savedLocalList.map { item ->
             SavedLocationItem(
+                addressId = item.addressID,
                 addressName = item.addressName ?: "",
                 addressDescription = item.addressDes ?: ""
             )
@@ -377,6 +394,63 @@ class AccountActivityNew : BaseComposeActivity() {
                 @Suppress("DEPRECATION")
                 overridePendingTransition(R.anim.left_in, R.anim.left_out)
             }
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+    }
+
+    // ─────────────────────────────────────────────────────────────
+    // DELETE SAVED ADDRESS
+    // ─────────────────────────────────────────────────────────────
+
+    private fun callDeleteSavedAddress(item: SavedLocationItem) {
+        if (!MyApplication.getInstance().isOnline()) return
+
+        try {
+            val apiInterface = com.inride.client.core.network.retrofit.ApiClient.client?.create(
+                com.inride.client.core.network.retrofit.ApiInterface::class.java
+            )
+            val local = com.inride.client.core.util.LocaleHelper.getLanguage(MyApplication.getInstance())
+
+            val request = com.inride.client.data.remote.request.RequestDeleteAddress().apply {
+                access_token = Preferences.get(this@AccountActivityNew, Preferences.ACCESS_TOKEN)
+                address_id = item.addressId.toString()
+                operator_token = getString(R.string.operator_token)
+                client_id = "EEBUOvQq7RRJBxJm"
+                locale = local
+                app_version = MyApplication.getInstance().appVersion().toString()
+                login_type = "0"
+                device_type = "0"
+                latitude = Preferences.get(this@AccountActivityNew, Preferences.KEY_LATITUDE)
+                longitude = Preferences.get(this@AccountActivityNew, Preferences.KEY_LONGITUDE)
+            }
+
+            apiInterface?.deleteAddress(request)?.enqueue(object : retrofit2.Callback<com.google.gson.JsonObject> {
+                override fun onResponse(
+                    call: retrofit2.Call<com.google.gson.JsonObject>,
+                    response: retrofit2.Response<com.google.gson.JsonObject>
+                ) {
+                    try {
+                        if (response.code() == 200) {
+                            Utils.deleteSavedAddres(this@AccountActivityNew, item.addressId, "Saved")
+                            refreshUiState()
+                        } else if (response.code() == 401 || response.code() == 101) {
+                            logoutUser()
+                        }
+                    } catch (e: Exception) {
+                        e.printStackTrace()
+                    }
+                }
+
+                override fun onFailure(call: retrofit2.Call<com.google.gson.JsonObject>, t: Throwable) {
+                    t.printStackTrace()
+                    Toast.makeText(
+                        this@AccountActivityNew,
+                        getString(R.string.we_are_unable_to_process_your_request),
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            })
         } catch (e: Exception) {
             e.printStackTrace()
         }
