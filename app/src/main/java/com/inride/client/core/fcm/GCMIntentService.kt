@@ -108,7 +108,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
 
             val builder = NotificationCompat.Builder(context, NOTIF_CHANNEL_DEFAULT)
             builder.setAutoCancel(true)
-            builder.setContentTitle(getString(R.string.app_name))
+           // builder.setContentTitle(getString(R.string.app_name))
 
             try {
                 val jObj = JSONObject(message)
@@ -167,7 +167,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
 
             val builder = NotificationCompat.Builder(context, NOTIF_CHANNEL_DEFAULT)
             builder.setAutoCancel(true)
-            builder.setContentTitle(getString(R.string.app_name))
+           // builder.setContentTitle(getString(R.string.app_name))
 
             try {
                 val jObj = JSONObject(message)
@@ -232,7 +232,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
 
             val builder = NotificationCompat.Builder(context, NOTIF_CHANNEL_DEFAULT)
             builder.setAutoCancel(true)
-            builder.setContentTitle(title)
+            if (title.isNotEmpty()) builder.setContentTitle(title)
             builder.setStyle(NotificationCompat.BigTextStyle().bigText(message))
             builder.setContentText(message)
             builder.setTicker(message)
@@ -280,7 +280,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
 
             val builder = NotificationCompat.Builder(context, NOTIF_CHANNEL_DEFAULT)
             builder.setAutoCancel(true)
-            builder.setContentTitle(title)
+            if (title.isNotEmpty()) builder.setContentTitle(title)
             builder.setStyle(NotificationCompat.BigTextStyle().bigText(message))
             builder.setContentText(message)
             builder.setTicker(message)
@@ -339,7 +339,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
 
             val builder = NotificationCompat.Builder(context, NOTIF_CHANNEL_DEFAULT)
             builder.setAutoCancel(true)
-            builder.setContentTitle(title)
+            if (title.isNotEmpty()) builder.setContentTitle(title)
             builder.setStyle(NotificationCompat.BigTextStyle().bigText(message))
             builder.setContentText(message)
             builder.setTicker(message)
@@ -399,7 +399,8 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                 try {
                     val jObj = JSONObject(messageStr)
                     val flag = jObj.getInt(KEY_FLAG)
-                    val title = jObj.optString(KEY_TITLE, "")//fallback== resources.getString(R.string.app_name)
+                    val rawTitle = jObj.optString(KEY_TITLE, "")
+                    val title = if (rawTitle.equals("InRide", ignoreCase = true)) "" else rawTitle
                     val _deepindex = jObj.optInt(KEY_DEEPINDEX, -1)
                     val message1 = jObj.optString(KEY_MESSAGE, "")
                     val _tabIndex = jObj.optInt(KEY_TAB_INDEX, 0)
@@ -780,7 +781,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             )
             val builder = NotificationCompat.Builder(context, NOTIF_CHANNEL_DEFAULT)
             builder.setAutoCancel(true)
-            builder.setContentTitle(title)
+            if (title.isNotEmpty()) builder.setContentTitle(title)
             builder.setStyle(NotificationCompat.BigTextStyle().bigText(message))
             builder.setContentText(message)
             builder.setTicker(message)
@@ -848,7 +849,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
 
             val builder = NotificationCompat.Builder(context, NOTIF_CHANNEL_DEFAULT)
             builder.setAutoCancel(true)
-            builder.setContentTitle(title)
+            if (title.isNotEmpty()) builder.setContentTitle(title)
             builder.setChannelId(NOTIF_CHANNEL_DEFAULT)
 
             if (bitmap == null) {
@@ -941,8 +942,9 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                 val notificationManager = getNotificationManager(context, NOTIF_CHANNEL_DEFAULT)
 
                 val jObj = JSONObject(message)
-                val title = jObj.optString(KEY_TITLE, "InRide")
-                val titleMessage = jObj.optString(KEY_MESSAGE, "InRide")
+                val rawTitle = jObj.optString(KEY_TITLE, "")
+                val title = if (rawTitle.equals("InRide", ignoreCase = true)) "" else rawTitle
+                val titleMessage = jObj.optString(KEY_MESSAGE, "")
 
                 val notificationIntent = Intent(context, com.inride.client.presentation.auth.splash.SplashScreenActivityNew::class.java)
                 notificationIntent.putExtra("messageJson", message)
@@ -954,7 +956,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
 
                 val builder = NotificationCompat.Builder(context, NOTIF_CHANNEL_DEFAULT)
                 builder.setAutoCancel(true)
-                builder.setContentTitle(title)
+                if (title.isNotEmpty()) builder.setContentTitle(title)
                 builder.setStyle(NotificationCompat.BigTextStyle().bigText(titleMessage))
                 builder.setContentText(titleMessage)
                 builder.priority = NotificationCompat.PRIORITY_LOW
@@ -1002,7 +1004,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                 val notificationManager = getNotificationManager(context, NOTIF_CHANNEL_DEFAULT)
                 val builder = NotificationCompat.Builder(context, NOTIF_CHANNEL_DEFAULT)
                 builder.setAutoCancel(true)
-                builder.setContentTitle(title)
+                if (!title.isNullOrEmpty() && !title.equals("InRide", ignoreCase = true)) builder.setContentTitle(title)
 
                 try {
                     builder.setStyle(NotificationCompat.BigTextStyle().bigText(message))
