@@ -1,10 +1,9 @@
-package com.inride.client.presentation.account
+package com.inride.client.presentation.auth.account
 
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.inride.client.presentation.account.ProfileModel
 import com.inride.client.domain.models.LogouResponse
 import com.inride.client.core.base.BaseResult
 import com.inride.client.data.repository.AccountRepository

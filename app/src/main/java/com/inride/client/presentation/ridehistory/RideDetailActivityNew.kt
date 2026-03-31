@@ -84,9 +84,6 @@ class RideDetailActivityNew : BaseActivity(), OnMapReadyCallback {
         }
     }
 
-    // ─────────────────────────────────────────────────────────────
-    // LIFECYCLE
-    // ─────────────────────────────────────────────────────────────
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -230,9 +227,7 @@ class RideDetailActivityNew : BaseActivity(), OnMapReadyCallback {
         }
     }
 
-    // ─────────────────────────────────────────────────────────────
-    // HANDLE RIDE SUMMARY RESPONSE
-    // ─────────────────────────────────────────────────────────────
+
 
     private fun handleRideSummaryResponse(response: RideHistoryDetails) {
         try {
@@ -315,9 +310,6 @@ class RideDetailActivityNew : BaseActivity(), OnMapReadyCallback {
         }
     }
 
-    // ─────────────────────────────────────────────────────────────
-    // MAP
-    // ─────────────────────────────────────────────────────────────
 
     private fun setupMapMarkers(
         pickupLat: Double,
@@ -354,9 +346,6 @@ class RideDetailActivityNew : BaseActivity(), OnMapReadyCallback {
         map.moveCamera(cu)
     }
 
-    // ─────────────────────────────────────────────────────────────
-    // NAVIGATION
-    // ─────────────────────────────────────────────────────────────
 
     private fun handleNeedHelp() {
         if (ticketStatus != -1 && ticketStatus != 1) {

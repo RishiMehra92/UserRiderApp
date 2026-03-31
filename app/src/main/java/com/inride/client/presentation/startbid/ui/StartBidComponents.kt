@@ -23,6 +23,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Alignment
@@ -137,7 +138,7 @@ fun LookingForDriversTopBar(
                 CircularProgressIndicator(
                     progress = progress.coerceIn(0f, 1f),
                     modifier = Modifier.size(32.dp),
-                    color = InRideColors.DarkBlue,
+                    color = InRideColors.BlueLight,
                     strokeWidth = 2.5.dp
                 )
                 PoppinsText(
@@ -173,7 +174,10 @@ val DUMMY_DRIVER_AVATARS = listOf(
     ViewingDriverAvatar("https://randomuser.me/api/portraits/men/22.jpg", "Driver 4"),
     ViewingDriverAvatar("https://randomuser.me/api/portraits/men/85.jpg", "Driver 5"),
     ViewingDriverAvatar("https://randomuser.me/api/portraits/men/11.jpg", "Driver 6"),
-    ViewingDriverAvatar("https://randomuser.me/api/portraits/men/56.jpg", "Driver 7")
+    ViewingDriverAvatar("https://randomuser.me/api/portraits/men/56.jpg", "Driver 7"),
+    ViewingDriverAvatar("https://randomuser.me/api/portraits/men/41.jpg", "Driver 8"),
+    ViewingDriverAvatar("https://randomuser.me/api/portraits/men/73.jpg", "Driver 9"),
+    ViewingDriverAvatar("https://randomuser.me/api/portraits/men/19.jpg", "Driver 10")
 )
 
 @Composable
@@ -209,19 +213,19 @@ fun DriverViewingStrip(
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Medium,
                 color = InRideColors.DarkBlue,
+                maxLines = 1,
                 modifier = Modifier.weight(1f)
             )
 
             // Only show avatars when we have a count
             if (!isMatchingNearby && viewingCount > 0) {
-                // Show up to viewingCount avatars (capped at maxVisible), plus "+N" badge
+                // Show up to viewingCount avatars (capped at maxVisible), plus "N+" badge
                 val showCount = viewingCount.coerceAtMost(maxVisible)
                 val visibleAvatars = avatars.take(showCount)
-                // Show "+N" badge only when count exceeds maxVisible (i.e. 7 > 5)
-                val extraCount = viewingCount - maxVisible
-                val showPlusBadge = extraCount > 0
-                val avatarSize = 36.dp
-                val overlapPx = 10.dp
+                // Show "7+" badge only when count reaches max (7)
+                val showPlusBadge = viewingCount >= 10
+                val avatarSize = 32.dp
+                val overlapPx = 6.dp
 
                 // Calculate total width for proper overlap layout
                 val totalItems = visibleAvatars.size + if (showPlusBadge) 1 else 0
@@ -263,7 +267,7 @@ fun DriverViewingStrip(
                             contentAlignment = Alignment.Center
                         ) {
                             PoppinsText(
-                                text = "+7",
+                                text = "${viewingCount}+",
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 color = InRideColors.DarkBlue
@@ -305,16 +309,16 @@ fun MoreOffersBottomSheet(
             contentAlignment = Alignment.BottomCenter
         ) {
             // Bottom sheet card (no dim overlay — map stays fully visible)
-            Card(
+            Surface(
                 modifier = modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
-                elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
-                colors = CardDefaults.cardColors(containerColor = InRideColors.White)
+                shadowElevation = 8.dp,
+                color = Color.White
             ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 24.dp)
+                        .padding(horizontal = 0.dp)
                         .padding(top = 12.dp, bottom = 24.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
@@ -332,9 +336,10 @@ fun MoreOffersBottomSheet(
                     // ── Title ──
                     PoppinsText(
                         text = state.title.ifEmpty { stringResource(R.string.didnt_find) },
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.SemiBold,
                         textAlign = TextAlign.Center,
                         color = InRideColors.Black,
+                        fontSize = 16.sp,
                         modifier = Modifier.fillMaxWidth()
                     )
 
@@ -359,7 +364,7 @@ fun MoreOffersBottomSheet(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(8.dp))
                                 .background(Color(0xFFF0F0F8))
-                                .padding(horizontal = 24.dp, vertical = 10.dp),
+                                .padding(horizontal = 20.dp, vertical = 10.dp),
                             contentAlignment = Alignment.Center
                         ) {
                             PoppinsText(
@@ -374,18 +379,19 @@ fun MoreOffersBottomSheet(
 
                         // ── Min / Max labels ──
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth()
+                                .padding(horizontal = 10.dp),
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             PoppinsText(
                                 text = "Min",
-                                fontSize = 13.sp,
+                                fontSize = 14.sp,
                                 fontWeight = FontWeight.Medium,
                                 color = InRideColors.Black
                             )
                             PoppinsText(
                                 text = "Max",
-                                fontSize = 13.sp,
+                                fontSize = 14.sp,
                                 fontWeight = FontWeight.Medium,
                                 color = InRideColors.Black
                             )
@@ -400,7 +406,8 @@ fun MoreOffersBottomSheet(
                                 onFareChanged(newValue.toDouble())
                             },
                             valueRange = range,
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth()
+                                .padding(horizontal = 10.dp),
                             colors = SliderDefaults.colors(
                                 thumbColor = InRideColors.BlueLight,
                                 activeTrackColor = InRideColors.BlueLight,
@@ -413,7 +420,8 @@ fun MoreOffersBottomSheet(
 
                     // ── Side-by-side buttons: Try again | Cancel request ──
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth()
+                            .padding(horizontal = 10.dp),
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         // Try again button (dark blue)
@@ -423,6 +431,7 @@ fun MoreOffersBottomSheet(
                             },
                             onClick = callbacks.onGetMoreOffers,
                             modifier = Modifier.weight(1f),
+                            fontWeight = FontWeight.SemiBold,
                             backgroundColor = InRideColors.DarkBlue,
                             cornerRadius = 28.dp
                         )
@@ -436,6 +445,7 @@ fun MoreOffersBottomSheet(
                             isLoading = state.isCancelLoading,
                             isEnabled = !state.isCancelLoading,
                             modifier = Modifier.weight(1f),
+                            fontWeight = FontWeight.SemiBold,
                             backgroundColor = InRideColors.Red,
                             cornerRadius = 28.dp
                         )
@@ -446,17 +456,7 @@ fun MoreOffersBottomSheet(
     }
 }
 
-// ═══════════════════════════════════════════════════════════════
-// Fare Adjustment Bottom Sheet (new design - replaces old Card)
-// ═══════════════════════════════════════════════════════════════
 
-/**
- * Bottom-anchored fare adjustment panel with slider.
- *
- * New design: bottom sheet with drag handle, fare display + slider,
- * and side-by-side "Try again" / "Cancel request" buttons.
- * Replaces the old design with Decrease/Increase circle buttons.
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FareAdjustmentBottomSheet(

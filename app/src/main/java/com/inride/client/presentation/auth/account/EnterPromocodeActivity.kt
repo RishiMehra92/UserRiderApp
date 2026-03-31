@@ -1,4 +1,4 @@
-package com.inride.client.presentation.account
+package com.inride.client.presentation.auth.account
 
 import android.content.BroadcastReceiver
 import android.content.Context

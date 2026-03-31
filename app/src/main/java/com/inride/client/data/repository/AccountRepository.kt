@@ -1,6 +1,6 @@
 package com.inride.client.data.repository
 
-import com.inride.client.presentation.account.ProfileModel
+import com.inride.client.presentation.auth.account.ProfileModel
 import com.inride.client.domain.models.LogouResponse
 import com.inride.client.core.base.BaseRepository
 import com.inride.client.core.base.BaseResult

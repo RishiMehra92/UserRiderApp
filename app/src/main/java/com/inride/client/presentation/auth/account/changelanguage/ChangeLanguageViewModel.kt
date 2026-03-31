@@ -1,4 +1,4 @@
-package com.inride.client.presentation.account.changelanguage
+package com.inride.client.presentation.auth.account.changelanguage
 
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData

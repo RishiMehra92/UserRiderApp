@@ -701,7 +701,7 @@ class OfferYourFareActivityNew : AppCompatActivity(), Internetchange {
                             .align(Alignment.TopStart)
                     ) {
                         Icon(
-                            painter = painterResource(R.drawable.close_new_grey),
+                            painter = painterResource(R.drawable.ic_cross_internal_blue),
                             contentDescription = "Back",
                             tint = Color.Unspecified,
                             modifier = Modifier.size(24.dp)
@@ -729,7 +729,7 @@ class OfferYourFareActivityNew : AppCompatActivity(), Internetchange {
                     onFareTextChanged = { onFareTextChanged(it) }
                 )
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(42.dp))
 
                 // ── Validation messages ──
                 FareMessageSection(
@@ -738,7 +738,7 @@ class OfferYourFareActivityNew : AppCompatActivity(), Internetchange {
                     isError = isError
                 )
 
-                Spacer(modifier = Modifier.height(32.dp))
+                Spacer(modifier = Modifier.height(42.dp))
 
                 // ── Slider ──
                 FareSlider(
@@ -766,7 +766,6 @@ class OfferYourFareActivityNew : AppCompatActivity(), Internetchange {
                     isLoading = isLoading,
                     isEnabled = !isLoading,
                     backgroundColor = InRideColors.DarkBlue,
-                    height = 55.dp,
                     cornerRadius = 28.dp
                 )
             }

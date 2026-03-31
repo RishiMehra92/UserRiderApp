@@ -1,4 +1,4 @@
-package com.inride.client.presentation.account.editaccount.ui
+package com.inride.client.presentation.auth.account.editaccount.ui
 
 import android.graphics.Bitmap
 import androidx.compose.foundation.Image

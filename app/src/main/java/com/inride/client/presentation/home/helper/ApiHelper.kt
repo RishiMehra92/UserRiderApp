@@ -1445,14 +1445,20 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                     com.inride.client.core.util.Utils.logoutUser(activity.mContext, activity)
                                     activity.cancelFindDriverETATime()
                                 } else if (response.body()!!.flag == 204 || response.body()!!.flag == 205 || response.body()!!.flag == 206) {
-                                    activity.isToLong = true
-                                    activity.binding!!.includeMapIcon.imgCurrentLocation.visibility = View.GONE
-                                    activity.noRegionDriverHelper.show(
-                                        title = response.body()!!.message ?: "InRide does not operate in this area"
-                                    )
-                                    val sydney1 = LatLng(activity.sourceLatitude, activity.sourceLongitude)
-                                    val sydney2 = LatLng(activity.destinationLatitude, activity.destinationLongitude)
-                                    activity.showCurvedPolyline(sydney1, sydney2, 5.0)
+                                    // Only show the dialog if it isn't already visible — prevents
+                                    // duplicate dialogs from rapid or overlapping API calls
+                                    if (!activity.noRegionDriverHelper.isVisible) {
+                                        activity.isToLong = true
+                                        activity.binding!!.includeMapIcon.imgCurrentLocation.visibility = View.GONE
+                                        activity.noRegionDriverHelper.show(
+                                            title = response.body()!!.message ?: "InRide does not operate in this area"
+                                        )
+                                        val sydney1 = LatLng(activity.sourceLatitude, activity.sourceLongitude)
+                                        val sydney2 = LatLng(activity.destinationLatitude, activity.destinationLongitude)
+                                        activity.showCurvedPolyline(sydney1, sydney2, 5.0)
+                                    } else {
+                                        Log.d("RegionFareAPI", "NoRegionDriver dialog already visible — skipping duplicate show")
+                                    }
                                 } else if (response.body()!!.flag == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()) {
                                     if (!activity.isDialodShow()) {
                                         activity.somethingWentWrongDialog()

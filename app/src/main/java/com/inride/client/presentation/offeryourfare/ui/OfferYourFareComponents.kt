@@ -1,10 +1,9 @@
 package com.inride.client.presentation.offeryourfare.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -12,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
@@ -34,36 +34,7 @@ import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsFamily
 import com.inride.client.presentation.theme.PoppinsText
 
-// ═══════════════════════════════════════════════════════════════
-// Data classes
-// ═══════════════════════════════════════════════════════════════
 
-data class OfferFareUiState(
-    val title: String = "Offer your fare",
-    val currentFare: Int = 0,
-    val minFare: Int = 0,
-    val maxFare: Int = 1,
-    val currency: String = "",
-    val isSarCurrency: Boolean = false,
-    val recommendedTitle: String = "",
-    val recommendedDesc: String = "",
-    val errorTitle: String = "",
-    val errorDesc: String = "",
-    val isError: Boolean = false,
-    val isLoading: Boolean = false,
-    val bannerImageUrl: String = ""
-)
-
-data class OfferFareCallbacks(
-    val onFareChanged: (Int) -> Unit = {},
-    val onFareTextChanged: (String) -> Unit = {},
-    val onConfirmClick: () -> Unit = {},
-    val onBackClick: () -> Unit = {}
-)
-
-// ═══════════════════════════════════════════════════════════════
-// Fare Input Field (currency + editable fare)
-// ═══════════════════════════════════════════════════════════════
 
 @Composable
 fun FareInputField(
@@ -74,19 +45,20 @@ fun FareInputField(
 ) {
     Box(
         modifier = modifier
+            .width(IntrinsicSize.Min)
             .clip(RoundedCornerShape(12.dp))
-            .border(2.dp, InRideColors.DarkBlue, RoundedCornerShape(12.dp))
-            .padding(horizontal = 20.dp, vertical = 10.dp),
+            .background(Color(0xFFE8EAF0), RoundedCornerShape(12.dp))
+            .padding(horizontal = 24.dp, vertical = 6.dp),
         contentAlignment = Alignment.Center
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             PoppinsText(
                 text = currency,
-                fontSize = 24.sp,
+                fontSize = 28.sp,
                 fontWeight = FontWeight.Bold,
-                color = InRideColors.Black
+                color = InRideColors.DarkBlue
             )
-            Spacer(modifier = Modifier.width(4.dp))
+            Spacer(modifier = Modifier.width(6.dp))
             BasicTextField(
                 value = fareText,
                 onValueChange = { newValue ->
@@ -97,21 +69,19 @@ fun FareInputField(
                 textStyle = TextStyle(
                     fontFamily = PoppinsFamily,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 24.sp,
-                    color = InRideColors.Black
+                    fontSize = 28.sp,
+                    color = InRideColors.DarkBlue,
+                    textAlign = TextAlign.Start
                 ),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 singleLine = true,
-                cursorBrush = SolidColor(InRideColors.Black),
-                modifier = Modifier.width(80.dp)
+                cursorBrush = SolidColor(InRideColors.DarkBlue),
+                modifier = Modifier.widthIn(min = 24.dp)
             )
         }
     }
 }
 
-// ═══════════════════════════════════════════════════════════════
-// Fare Slider with +/- buttons
-// ═══════════════════════════════════════════════════════════════
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -198,9 +168,6 @@ fun FareSlider(
     }
 }
 
-// ═══════════════════════════════════════════════════════════════
-// Fare validation messages
-// ═══════════════════════════════════════════════════════════════
 
 @Composable
 fun FareMessageSection(

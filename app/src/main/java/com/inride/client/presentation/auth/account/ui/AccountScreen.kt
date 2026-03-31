@@ -1,4 +1,4 @@
-package com.inride.client.presentation.account.ui
+package com.inride.client.presentation.auth.account.ui
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background

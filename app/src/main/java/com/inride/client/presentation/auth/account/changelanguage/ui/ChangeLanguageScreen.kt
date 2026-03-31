@@ -1,4 +1,4 @@
-package com.inride.client.presentation.account.changelanguage.ui
+package com.inride.client.presentation.auth.account.changelanguage.ui
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -28,6 +28,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.inride.client.R
+import com.inride.client.presentation.components.InRideRadioButton
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsText
 import com.inride.client.presentation.theme.noRippleClickable
@@ -156,14 +157,11 @@ private fun LanguageRow(
                 modifier = Modifier.weight(1f)
             )
 
-            // Tick icon (visible only for selected language)
-            if (isSelected) {
-                Image(
-                    painter = painterResource(id = R.drawable.tick),
-                    contentDescription = "Selected",
-                    modifier = Modifier.size(17.dp)
-                )
-            }
+            // Radio button (selected / unselected)
+            InRideRadioButton(
+                isSelected = isSelected,
+                size = 20.dp
+            )
         }
 
         // Bottom divider

@@ -1,4 +1,4 @@
-package com.inride.client.presentation.account.changelanguage
+package com.inride.client.presentation.auth.account.changelanguage
 
 import android.app.AlertDialog
 import android.content.BroadcastReceiver
@@ -8,7 +8,6 @@ import android.content.res.Configuration
 import android.net.ConnectivityManager
 import android.os.Bundle
 import android.widget.Toast
-import androidx.activity.ComponentActivity
 import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -23,10 +22,14 @@ import com.inride.client.core.network.retrofit.ApiResponseFlags
 import com.inride.client.core.network.retrofit.Constants
 import dagger.hilt.android.AndroidEntryPoint
 import java.util.Locale
-import com.inride.client.presentation.account.changelanguage.ui.ChangeLanguageScreen
-import com.inride.client.presentation.account.changelanguage.ui.ChangeLanguageUiState
-import com.inride.client.presentation.account.changelanguage.ui.LanguageItem
+import com.inride.client.presentation.auth.account.changelanguage.ui.ChangeLanguageScreen
+import com.inride.client.presentation.auth.account.changelanguage.ui.ChangeLanguageUiState
+import com.inride.client.presentation.auth.account.changelanguage.ui.LanguageItem
 import com.inride.client.core.base.BaseComposeActivity
+import com.inride.client.core.util.Utils
+import com.inride.client.data.remote.response.changelangugage.ChangeLanguageModel
+import com.inride.client.domain.models.verifyOTP.VerifyOTPResponse
+import com.inride.client.presentation.auth.splash.SplashScreenActivityNew
 
 /**
  * Compose version of ChangeLanguageActivity (MVVM + Hilt + Compose).
@@ -145,7 +148,7 @@ class ChangeLanguageActivityNew : BaseComposeActivity() {
         viewModel.fetchActiveLanguages(params)
     }
 
-    private fun handleFetchLanguagesResponse(data: com.inride.client.data.remote.response.changelangugage.ChangeLanguageModel?) {
+    private fun handleFetchLanguagesResponse(data: ChangeLanguageModel?) {
         try {
             if (data == null) return
 
@@ -166,7 +169,7 @@ class ChangeLanguageActivityNew : BaseComposeActivity() {
                 }
                 data.flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                 data.flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal() -> {
-                    com.inride.client.core.util.Utils.logoutUser(this, this)
+                    Utils.logoutUser(this, this)
                 }
             }
         } catch (e: Exception) {
@@ -195,21 +198,21 @@ class ChangeLanguageActivityNew : BaseComposeActivity() {
         viewModel.changeLanguage(params)
     }
 
-    private fun handleChangeLanguageResponse(data: com.inride.client.domain.models.verifyOTP.VerifyOTPResponse?) {
+    private fun handleChangeLanguageResponse(data: VerifyOTPResponse?) {
         if (data == null) return
 
         when {
             data.flag == 200 -> {
                 Preferences.save(this, Preferences.KEY_LANGUAGE, selectedLanguage)
                 changeLang()
-                val intent = Intent(this, com.inride.client.presentation.auth.splash.SplashScreenActivityNew::class.java).apply {
+                val intent = Intent(this, SplashScreenActivityNew::class.java).apply {
                     addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
                 }
                 startActivity(intent)
             }
             data.flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
             data.flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal() -> {
-                com.inride.client.core.util.Utils.logoutUser(this, this)
+                Utils.logoutUser(this, this)
             }
             data.flag == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal() -> {
                 somethingWentWrongDialog()

@@ -2,6 +2,7 @@ package com.inride.client.data.remote
 
 import com.google.gson.JsonObject
 import com.inride.client.domain.models.verifyOTP.VerifyOTPResponse
+import com.inride.client.presentation.auth.account.ProfileModel
 import okhttp3.MultipartBody
 import okhttp3.RequestBody
 import retrofit2.Response
@@ -76,7 +77,7 @@ interface ApiServiceNew {
     @POST("/reload_my_profile")
     suspend fun reloadMyProfile(
         @FieldMap params: Map<String, String>
-    ): Response<com.inride.client.presentation.account.ProfileModel>
+    ): Response<ProfileModel>
 
     @FormUrlEncoded
     @POST("/fetch_active_locales")

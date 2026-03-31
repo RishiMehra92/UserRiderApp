@@ -14,10 +14,13 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -34,19 +37,6 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-/**
- * Reusable Poppins-family TextField composable used across the entire app.
- * Provides consistent border (1.5 dp), font, colors, and placeholder styling.
- *
- * Usage:
- * ```
- * PoppinsTextField(
- *     value = text,
- *     onValueChange = { text = it },
- *     placeholder = "Enter promo code"
- * )
- * ```
- */
 @Composable
 fun PoppinsTextField(
     value: String,
@@ -80,9 +70,23 @@ fun PoppinsTextField(
     var isFocused by remember { mutableStateOf(false) }
     val currentBorderColor = if (isFocused) focusedBorderColor else borderColor
 
+    // Use TextFieldValue internally so cursor is placed at the end of pre-filled text
+    var textFieldValue by remember {
+        mutableStateOf(TextFieldValue(text = value, selection = TextRange(value.length)))
+    }
+    // Sync external value changes (e.g. clear button) into TextFieldValue
+    LaunchedEffect(value) {
+        if (textFieldValue.text != value) {
+            textFieldValue = TextFieldValue(text = value, selection = TextRange(value.length))
+        }
+    }
+
     BasicTextField(
-        value = value,
-        onValueChange = onValueChange,
+        value = textFieldValue,
+        onValueChange = { newTfv ->
+            textFieldValue = newTfv
+            onValueChange(newTfv.text)
+        },
         enabled = enabled,
         readOnly = readOnly,
         textStyle = TextStyle(

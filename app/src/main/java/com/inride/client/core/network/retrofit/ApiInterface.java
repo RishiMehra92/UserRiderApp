@@ -8,7 +8,7 @@ import com.google.gson.JsonObject;
 import java.util.HashMap;
 import java.util.Map;
 
-import com.inride.client.presentation.account.ProfileModel;
+import com.inride.client.presentation.auth.account.ProfileModel;
 import com.inride.client.presentation.changelocation.EstimateFairModel;
 import com.inride.client.presentation.changelocation.LocChangeModel;
 import com.inride.client.domain.models.FeedCommonResponse;
@@ -22,7 +22,6 @@ import com.inride.client.domain.models.RequestRideModel;
 import com.inride.client.domain.models.RideResponse.RideStatusResponse;
 import com.inride.client.domain.models.SettleUserDebt;
 import com.inride.client.domain.models.TicketResponse;
-import com.inride.client.domain.models.driveNearby.NearDriverModel;
 import com.inride.client.domain.models.fetchaddress.FetchAddress;
 import com.inride.client.domain.models.hometab.HomeTabListModel;
 import com.inride.client.domain.models.isInRide.IsInRideModel;
@@ -58,8 +57,6 @@ import com.inride.client.data.remote.response.finddriver.FindADriverResponse;
 import com.inride.client.data.remote.response.notification.NotificationModel;
 import com.inride.client.data.remote.response.reasonModel.ReasonListModel;
 import com.inride.client.data.remote.response.rideissue.RideIssueListModel;
-
-import org.json.JSONArray;
 
 import okhttp3.MultipartBody;
 import okhttp3.RequestBody;

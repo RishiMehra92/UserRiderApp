@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.animation.ValueAnimator
+import android.view.animation.AccelerateInterpolator
 import android.media.MediaPlayer
 import android.net.ConnectivityManager
 import android.os.Bundle
@@ -92,6 +93,7 @@ import com.inride.client.core.base.BaseResult
 
 import com.inride.client.presentation.auth.login.ChooseLoginActivityNew
 import com.inride.client.presentation.home.HomeActivityNew
+import com.inride.client.presentation.home.helper.ArriveHelper
 import com.inride.client.presentation.rating.RatingScreenActivityNew
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.InRideTheme
@@ -737,7 +739,7 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
             .title("Pickup location")
             .position(latLng)
             .zIndex(2.0f)
-            .icon(BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_ROSE))
+            .icon(ArriveHelper().bitmapDescriptorFromVector(this, R.drawable.ic_bid_marker))
         return mMap?.addMarker(options)
     }
 
@@ -833,9 +835,26 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
             val message = data[KEY_MESSAGE]?.toString() ?: return
             val jObj = JSONObject(message)
             if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 301) {
-                GCMIntentService.startRing(this, 1)
-                val driver = parseDriverFromJson(jObj)
-                driverList.add(driver)
+                val driverId = jObj.optInt("driver_id", -1)
+                val alreadyExists = driverList.any { it.driverID == driverId.toLong() }
+                if (!alreadyExists) {
+                    GCMIntentService.startRing(this, 1)
+                    val driver = parseDriverFromJson(jObj)
+                    driverList.add(driver)
+
+                    // Update viewing avatars from real driver data
+                    val driverImg = jObj.optString("driver_image", "")
+                    val driverName = jObj.optString("driver_name", "Driver")
+                    if (!viewingAvatars.any { it.name == driverName && it.imageUrl == driverImg }) {
+                        viewingAvatars.add(ViewingDriverAvatar(driverImg, driverName))
+                    }
+                    viewingDriverCount = viewingAvatars.size
+
+                    // Reveal new driver after a short delay
+                    Handler(Looper.getMainLooper()).postDelayed({
+                        visibleDriverCount = driverList.size
+                    }, 1500)
+                }
             }
         } catch (e: Exception) {
             Log.e("StartBidNew", "onEvent map", e)
@@ -849,14 +868,22 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
     private var viewingRevealTimer: Timer? = null
 
     private fun initDummyViewingAvatars() {
-        // Pre-load 7 avatars (max we'll show)
+        // Pre-load 10 avatars (max we'll show)
         viewingAvatars.clear()
-        viewingAvatars.addAll(DUMMY_DRIVER_AVATARS.take(7))
+        viewingAvatars.addAll(DUMMY_DRIVER_AVATARS.take(10))
         viewingDriverCount = 0
         isMatchingNearby = true // Show "Matching nearby drivers..." first
 
-        // Progressive reveal: "matching..." → 1 → 3 → 5 → 7
-        val steps = listOf(1, 3, 5, 7)
+        // Build random increasing steps: always start at 1, end at 10,
+        // pick random intermediate values from 2..9
+        val intermediate = (2..9).toMutableList().apply { shuffle() }
+        // Pick 2-5 random intermediates to create variety
+        val pickCount = (2..5).random()
+        val steps = mutableListOf(1).apply {
+            addAll(intermediate.take(pickCount).sorted())
+            add(10)
+        }
+
         cancelViewingRevealTimer()
         viewingRevealTimer = Timer()
         var stepIndex = 0
@@ -975,11 +1002,7 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
 
     // ── Ripple animation (native Circle-based — no black shadow) ──
 
-    /**
-     * Calculates the ideal ripple radius based on the current camera zoom level.
-     * The ripple covers ~35% of the visible map width so it looks proportional
-     * at every zoom level (close-up zoom 24 → city-wide zoom 12).
-     */
+
     private fun rippleRadiusForCurrentZoom(): Double {
         val zoom = mMap?.cameraPosition?.zoom ?: effectiveZoomStart
         val lat = Math.toRadians(sourceLatitude)
@@ -1055,14 +1078,8 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
     /** Guard against overlapping zoom cycles. */
     private var isZoomingOut = false
 
-    /**
-     * Continuously zooms from [ZOOM_START] → [ZOOM_END], then snaps back
-     * to [ZOOM_START] and repeats.
-     *
-     * Safe to call multiple times — cancels any running cycle first.
-     */
-    /** Actual start zoom — clamped to the map's max available zoom so tiles always load. */
     private var effectiveZoomStart = ZOOM_START
+    private var zoomAnimator: ValueAnimator? = null
 
     private fun startLoopingZoomOut() {
         val map = mMap ?: run {
@@ -1097,26 +1114,41 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
 
         Log.d("StartBidNew", "startOneZoomCycle: animating $effectiveZoomStart → $ZOOM_END over ${ZOOM_OUT_DURATION}ms")
 
-        // Smooth camera animation: zoom from close-up → zoomed-out over 30 seconds
-        map.animateCamera(
-            CameraUpdateFactory.newLatLngZoom(location, ZOOM_END),
-            ZOOM_OUT_DURATION.toInt(),
-            object : GoogleMap.CancelableCallback {
-                override fun onFinish() {
+        // Use ValueAnimator with AccelerateInterpolator so the zoom starts slow
+        // and gradually speeds up — avoids the jarring fast zoom at the beginning
+        // (map zoom is exponential, so linear animation looks too fast initially)
+        zoomAnimator?.cancel()
+        zoomAnimator = ValueAnimator.ofFloat(effectiveZoomStart, ZOOM_END).apply {
+            duration = ZOOM_OUT_DURATION
+            interpolator = AccelerateInterpolator(1.5f)
+            addUpdateListener { animation ->
+                if (!isZoomingOut) {
+                    cancel()
+                    return@addUpdateListener
+                }
+                val zoom = animation.animatedValue as Float
+                try {
+                    map.moveCamera(CameraUpdateFactory.newLatLngZoom(location, zoom))
+                } catch (_: Exception) {}
+            }
+            addListener(object : android.animation.AnimatorListenerAdapter() {
+                override fun onAnimationEnd(animation: android.animation.Animator) {
                     if (!isZoomingOut) return
                     val currentMap = mMap ?: return
                     // Snap back to close-up and repeat
                     currentMap.moveCamera(CameraUpdateFactory.newLatLngZoom(location, effectiveZoomStart))
                     zoomOutHandler.postDelayed({ startOneZoomCycle(location) }, 500)
                 }
-                override fun onCancel() { /* cancelled externally — do nothing */ }
-            }
-        )
+            })
+            start()
+        }
     }
 
     private fun cancelZoomOut() {
         isZoomingOut = false
         zoomOutHandler.removeCallbacksAndMessages(null)
+        zoomAnimator?.cancel()
+        zoomAnimator = null
         // Stop any running camera animation so onFinish won't fire
         try { mMap?.stopAnimation() } catch (_: Exception) {}
     }
@@ -1768,7 +1800,11 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
                     isCancelLoading = isCancelLoading,
                     callbacks = FareAdjustCallbacks(
                         onFareChanged = { newFare -> enteredAmount = newFare },
-                        onTryAgain = { callApiStartBid() },
+                        onTryAgain = {
+                            // Restart zoom from 24→12 immediately
+                            startLoopingZoomOut()
+                            callApiStartBid()
+                        },
                         onCancelRequest = { callCancelRequest() }
                     ),
                     modifier = Modifier.align(Alignment.BottomCenter)
@@ -1811,18 +1847,19 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
                 callbacks = MoreOffersCallbacks(
                     onGetMoreOffers = {
                         if (MyApplication.getInstance().isOnline()) {
-                            cancelDriverETATime()
+                            cancelDriverETATimeOnly()
                             showMoreOffersDialog = false
-                            resetMapToInitialZoom()
+                            // Immediately restart zoom from 24→12 so user sees
+                            // the animation reset when they tap "Try again"
+                            startLoopingZoomOut()
                             callApiStartBid()
                         }
                     },
                     onChangeFare = {
                         if (MyApplication.getInstance().isOnline()) {
-                            cancelDriverETATime()
+                            cancelDriverETATimeOnly()
                             showMoreOffersDialog = false
                             showFarePanel = true
-                            resetMapToInitialZoom()
                         }
                     },
                     onCancelRequest = {
@@ -1890,7 +1927,7 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
                             text = "${driver.driverName} (${driver.total_ride_taken} ${getString(R.string.rides)})",
                             fontSize = 14.sp,
                             color = InRideColors.Black,
-                            maxLines = 1,
+                            maxLines = 2,
                             overflow = TextOverflow.Ellipsis
                         )
                         Spacer(modifier = Modifier.height(2.dp))
@@ -1904,7 +1941,7 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             PoppinsText(
-                                text = "${driver.rating}",
+                                text = "%.1f".format(driver.rating),
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.Medium,
                                 color = InRideColors.Black
@@ -1950,11 +1987,11 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
                 Spacer(modifier = Modifier.height(12.dp))
 
                 // Accept / Decline buttons
-                if (!driver.isAcceptclick) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    if (!driver.isAcceptclick) {
                         PoppinsButton(
                             text = stringResource(R.string.declined),
                             onClick = {
@@ -1984,15 +2021,27 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
                             },
                             modifier = Modifier.weight(1f)
                         )
+                    } else {
+                        // Disabled decline button
+                        PoppinsButton(
+                            text = stringResource(R.string.declined),
+                            onClick = {},
+                            isEnabled = false,
+                            modifier = Modifier.weight(1f),
+                            cornerRadius = 24.dp,
+                            height = 44.dp
+                        )
+                        // Accept button with loading spinner (same half-width)
+                        PoppinsButton(
+                            text = "",
+                            onClick = {},
+                            isLoading = true,
+                            modifier = Modifier.weight(1f),
+                            backgroundColor = InRideColors.DarkBlue,
+                            cornerRadius = 24.dp,
+                            height = 44.dp
+                        )
                     }
-                } else {
-                    PoppinsButton(
-                        text = "",
-                        onClick = {},
-                        isLoading = true,
-                        cornerRadius = 24.dp,
-                        height = 44.dp
-                    )
                 }
             }
         }

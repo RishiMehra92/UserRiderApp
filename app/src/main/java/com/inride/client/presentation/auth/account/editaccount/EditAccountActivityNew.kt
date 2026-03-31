@@ -1,10 +1,11 @@
-package com.inride.client.presentation.account.editaccount
+package com.inride.client.presentation.auth.account.editaccount
 
 import android.Manifest
-import android.app.Activity
 import android.app.AlertDialog
 import android.content.BroadcastReceiver
+import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -15,7 +16,6 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.MediaStore
 import android.widget.Toast
-import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
@@ -51,9 +51,11 @@ import java.util.Calendar
 import java.util.Locale
 import java.util.Objects
 import java.util.UUID
-import com.inride.client.presentation.account.editaccount.ui.EditAccountScreen
-import com.inride.client.presentation.account.editaccount.ui.EditAccountUiState
+import com.inride.client.presentation.auth.account.editaccount.ui.EditAccountScreen
+import com.inride.client.presentation.auth.account.editaccount.ui.EditAccountUiState
 import com.inride.client.core.base.BaseComposeActivity
+import com.inride.client.domain.models.LogouResponse
+import com.inride.client.domain.models.verifyOTP.VerifyOTPResponse
 
 /**
  * MVVM + Hilt + Compose replacement for EditAccountActivity.
@@ -270,7 +272,7 @@ class EditAccountActivityNew : BaseComposeActivity() {
         }
     }
 
-    private fun handleUpdateInfoResponse(data: com.inride.client.domain.models.verifyOTP.VerifyOTPResponse?) {
+    private fun handleUpdateInfoResponse(data: VerifyOTPResponse?) {
         try {
             if (data == null) return
 
@@ -324,7 +326,7 @@ class EditAccountActivityNew : BaseComposeActivity() {
         }
     }
 
-    private fun handleUploadImageResponse(data: com.inride.client.domain.models.LogouResponse?) {
+    private fun handleUploadImageResponse(data: LogouResponse?) {
         if (data == null) {
             showSomethingWentWrongDialog()
             return
@@ -379,8 +381,8 @@ class EditAccountActivityNew : BaseComposeActivity() {
                 when (which) {
                     0 -> takePhoto()
                     1 -> {
-                        val intent = android.content.Intent(
-                            android.content.Intent.ACTION_PICK,
+                        val intent = Intent(
+                            Intent.ACTION_PICK,
                             MediaStore.Images.Media.EXTERNAL_CONTENT_URI
                         )
                         startForResultFromGallery.launch(intent)
@@ -423,7 +425,7 @@ class EditAccountActivityNew : BaseComposeActivity() {
     private val startForResultFromGallery = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
-        if (result.resultCode == Activity.RESULT_OK) {
+        if (result.resultCode == RESULT_OK) {
             try {
                 result.data?.data?.let { uri -> cropImageIntent(uri) }
             } catch (e: Exception) {
@@ -497,7 +499,7 @@ class EditAccountActivityNew : BaseComposeActivity() {
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == 1010) {
-            if (grantResults.isNotEmpty() && grantResults.all { it == android.content.pm.PackageManager.PERMISSION_GRANTED }) {
+            if (grantResults.isNotEmpty() && grantResults.all { it == PackageManager.PERMISSION_GRANTED }) {
                 callCropCamera()
             }
         }

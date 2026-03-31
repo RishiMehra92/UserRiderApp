@@ -1,4 +1,4 @@
-package com.inride.client.presentation.account.editaccount
+package com.inride.client.presentation.auth.account.editaccount
 
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData

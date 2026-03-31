@@ -30,9 +30,7 @@ import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.ImageView
-import android.widget.LinearLayout
 import android.widget.RelativeLayout
-import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.annotation.RequiresPermission
@@ -40,7 +38,6 @@ import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.app.ActivityCompat
 import androidx.drawerlayout.widget.DrawerLayout
 import androidx.drawerlayout.widget.DrawerLayout.DrawerListener
-import androidx.fragment.app.FragmentStatePagerAdapter
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.ViewPager2
@@ -48,7 +45,6 @@ import com.airbnb.lottie.LottieAnimationView
 import com.facebook.shimmer.Shimmer.AlphaHighlightBuilder
 import com.facebook.shimmer.ShimmerFrameLayout
 import com.google.android.gms.common.api.Status
-import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationCallback
 import com.google.android.gms.location.LocationRequest
 import com.google.android.gms.location.LocationResult
@@ -72,8 +68,6 @@ import com.google.android.material.tabs.TabLayout
 import com.google.android.material.tabs.TabLayout.OnTabSelectedListener
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
-import com.google.gson.reflect.TypeToken
-import com.inride.client.domain.models.EngagementStatus
 import com.inride.client.domain.models.RideResponse.RideStatusResponse
 import com.inride.client.domain.models.fetchaddress.Recent
 import com.inride.client.domain.models.fetchaddress.SavedAddress
@@ -86,7 +80,6 @@ import com.inride.client.domain.models.settingModel.CityHourlyRate
 import com.inride.client.domain.models.settingModel.RegionImage
 import com.inride.client.domain.models.settingModel.SideMenu
 import com.inride.client.domain.models.verifyOTP.MapPriority
-import com.inride.client.domain.models.verifyOTP.ReverseApiPriority
 import com.inride.client.presentation.schedule.ScheduleNewModel
 import com.inride.client.R
 import com.inride.client.core.util.AppKillService
@@ -103,7 +96,6 @@ import com.inride.client.presentation.wallet.AddDifferenceWalletActivityNew
 import com.inride.client.presentation.wallet.WalletBalanceActivityNew
 import com.inride.client.core.receiver.MyReceiver
 import com.inride.client.core.network.retrofit.ApiResponseFlags
-import com.inride.client.core.network.retrofit.Constants
 import com.inride.client.core.network.socket.CustomerRequestSocket
 import com.makeramen.roundedimageview.RoundedImageView
 import org.greenrobot.eventbus.EventBus
@@ -129,8 +121,6 @@ import com.inride.client.core.base.BaseActivity
 import dagger.hilt.android.AndroidEntryPoint
 import com.inride.client.presentation.startbid.StartBidActivityNew
 import com.inride.client.presentation.offeryourfare.OfferYourFareActivityNew
-import com.inride.client.presentation.activity.SessionExpiredActivityNew
-import com.inride.client.presentation.rating.RatingScreenActivityNew
 import com.inride.client.presentation.home.helper.ApiHelper
 import com.inride.client.presentation.home.helper.MapHelper
 import com.inride.client.presentation.home.helper.BottomSheetHelper
@@ -166,7 +156,6 @@ import com.inride.client.presentation.home.ui.RegionDetailBottomSheet
 import com.inride.client.presentation.home.ui.PlacePickerOverlay
 import com.inride.client.presentation.home.ui.PlacePickerState
 import android.view.Gravity
-import androidx.coordinatorlayout.widget.CoordinatorLayout
 import com.inride.client.presentation.theme.InRideTheme
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
@@ -176,7 +165,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import com.inride.client.core.util.HomeUtil
 import com.inride.client.presentation.home.helper.RefrralHelper
 import com.inride.client.presentation.home.helper.VehicleSelectionHelper
 import com.inride.client.presentation.home.helper.RideStatusHelper
@@ -187,9 +175,6 @@ import com.inride.client.presentation.home.helper.PermissionHelper
 import com.inride.client.presentation.home.helper.LocationDataHelper
 import com.inride.client.presentation.home.helper.UserDataHelper
 import androidx.activity.viewModels
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
@@ -199,6 +184,7 @@ import com.inride.client.core.util.AddressUtil
 import com.inride.client.core.util.Utils
 import com.inride.client.data.cache.ApiCacheManager
 import com.inride.client.presentation.addplace.AddPlaceActivityNew
+import com.inride.client.presentation.auth.account.AccountActivityNew
 
 @AndroidEntryPoint
 class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLocationListener,
@@ -450,6 +436,9 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
     // ─── No Region Driver Helper (self-contained state + overlay) ──
     val noRegionDriverHelper by lazy {
         NoRegionDriverHelper(this) {
+            // Reset route state so next destination search starts clean
+            isToLong = false
+            isFromDriver = false
             rideTime = ""
             rideDistance = ""
             appliedPromo = 0
@@ -458,7 +447,10 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             for (r in Secondregions) r?.promo_applied = 0
             checkPromoAppliedStrip()
             binding!!.includeFindDriver.tvEnterCode.text = mContext.getString(R.string.enter_code)
-            
+
+            // Hide the find-driver screen so it doesn't re-trigger regionFare calls
+            binding!!.includeFindDriver.relativeFindDriver.visibility = View.GONE
+
             WhereToHelper().whereToInitialScreen(
                 fromDriver,
                 appliedPromo,
@@ -843,6 +835,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
 
         behaviorConfirm!!.peekHeight = paymentPeek + oneItemPx
         behaviorConfirmButton!!.maxHeight = 300 * 3
+        behaviorConfirmButton!!.isDraggable = false
         // Set initial container style (no promo at startup)
         updateVehicleListContainerStyle(false)
 
@@ -1614,17 +1607,17 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         sideDrawerHelper.setupSocialLinks()
 
         llRideCancelledStatus = binding!!.includeFindDriver.relativeFindDriver
-        //Ride Cancel
+        //Ride Cancel — go straight to vehicle listing so user can rebook quickly
         isRideCancelByUser = intent.getStringExtra("RideCancel")
         if (isRideCancelByUser != null && !isRideCancelByUser.equals("", ignoreCase = true)) {
-            // Reset to home state after ride cancel — clear map, hide find driver, show where-to
             isFromDriver = false
             mMap?.clear()
             markersCustomers.clear()
             pathToDropLocationPolyline = null
-            binding!!.includeFindDriver.relativeFindDriver.visibility = View.GONE
-            binding!!.includeHomeInitial.whereToLayout.visibility = View.VISIBLE
-            showComposeWhereToSheet(true)
+            // Small delay so map and views are fully initialized before opening vehicle listing
+            android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                openFindADriverScreen("RIDE_CANCEL")
+            }, 500)
         }
 
         // Show whereToLayout after all view setup completes.
@@ -1672,7 +1665,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                     profileImageUrl = drawerProfileImageUrl,
                     onProfileClick = {
                         drawerLayout?.closeDrawers()
-                        startActivity(android.content.Intent(this@HomeActivityNew, com.inride.client.presentation.account.AccountActivityNew::class.java))
+                        startActivity(android.content.Intent(this@HomeActivityNew, AccountActivityNew::class.java))
                     },
                     menuContent = {
                         drawerMenuAdapter?.ComposeAdapter()
@@ -2057,39 +2050,35 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                 }, 200)
             },
             onSourceFocused = {
-                // Only process focus when sheet is reasonably expanded — prevents
-                // accidental state changes during slide gestures
-                if (whereToState.slideOffset > 0.5f) {
-                    Log.e("WhereToCompose", "onSourceFocused called -> currentEditFocus = false")
-                    currentEditFocus = false  // Source focused
+                Log.e("WhereToCompose", "onSourceFocused called -> currentEditFocus = false, slideOffset=${whereToState.slideOffset}")
+                currentEditFocus = false  // Source focused
 
-                    // If user typed in destination but never picked an address (no valid lat/lng),
-                    // clear the destination — it's just unresolved typed text
-                    val destLat = Preferences.get(mContext, Preferences.KEY_DESTINATION_LAT) ?: "0.0"
-                    val destLng = Preferences.get(mContext, Preferences.KEY_DESTINATION_LONG) ?: "0.0"
-                    val destNotPicked = (destLat == "0.0" || destLat.isEmpty()) &&
-                            (destLng == "0.0" || destLng.isEmpty())
-                    val destText = if (destNotPicked) "" else whereToState.destinationText
+                // If user typed in destination but never picked an address (no valid lat/lng),
+                // clear the destination — it's just unresolved typed text
+                val destLat = Preferences.get(mContext, Preferences.KEY_DESTINATION_LAT) ?: "0.0"
+                val destLng = Preferences.get(mContext, Preferences.KEY_DESTINATION_LONG) ?: "0.0"
+                val destNotPicked = (destLat == "0.0" || destLat.isEmpty()) &&
+                        (destLng == "0.0" || destLng.isEmpty())
+                val destText = if (destNotPicked) "" else whereToState.destinationText
 
-                    if (destNotPicked && whereToState.destinationText.isNotEmpty()) {
-                        // Clear destination since user never selected from list
-                        binding?.includeHomeInitial?.editTextSearchDestInitial?.setText("")
-                        Preferences.save(mContext, Preferences.KEY_DESTINATION_NAME, "")
-                        destinationLatitude = 0.0
-                        destinationLongitude = 0.0
-                    }
-
-                    // Keep source text — select-all on tap lets user type to replace.
-                    // Only update focus flags and show Current Location option.
-                    whereToState = whereToState.copy(
-                        destinationText = destText,
-                        isSearching = false,
-                        searchResults = emptyList(),
-                        showCurrentLocation = true,
-                        isSourceFocused = true,
-                        isDestinationFocused = false
-                    )
+                if (destNotPicked && whereToState.destinationText.isNotEmpty()) {
+                    // Clear destination since user never selected from list
+                    binding?.includeHomeInitial?.editTextSearchDestInitial?.setText("")
+                    Preferences.save(mContext, Preferences.KEY_DESTINATION_NAME, "")
+                    destinationLatitude = 0.0
+                    destinationLongitude = 0.0
                 }
+
+                // Keep source text — select-all on tap lets user type to replace.
+                // Always show Current Location option when source field is focused.
+                whereToState = whereToState.copy(
+                    destinationText = destText,
+                    isSearching = false,
+                    searchResults = emptyList(),
+                    showCurrentLocation = true,
+                    isSourceFocused = true,
+                    isDestinationFocused = false
+                )
             },
             onDestinationFocused = {
                 // Only process focus when sheet is reasonably expanded — prevents
@@ -2138,6 +2127,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                 Log.d("WhereToCompose", "onSourceTextChanged: '$text' len=${text.length}")
                 whereToState = whereToState.copy(
                     sourceText = text,
+                    showCurrentLocation = true,
                     isSourceFocused = true,
                     isDestinationFocused = false
                 )

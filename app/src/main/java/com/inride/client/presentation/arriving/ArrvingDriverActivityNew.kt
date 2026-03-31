@@ -330,118 +330,99 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
         Log.e("BEEANIIIII", "dsdsds")
 
         FirebaseMessaging.getInstance().getToken()
-            .addOnCompleteListener(object : OnCompleteListener<String?> {
-                override fun onComplete(task: Task<String?>) {
-                    if (task.isSuccessful) {
-                        if (task.isComplete) {
-                            Log.e(
-                                "DeviceToken===",
-                                "onComplete: new Token got: " + task.getResult()
-                            )
-                            Preferences.save(
-                                mContext,
-                                Preferences.KEY_DEVICE_TOKEN,
-                                task.getResult()!!
-                            )
-                        }
+            .addOnCompleteListener { task ->
+                if (task.isSuccessful) {
+                    if (task.isComplete) {
+                        Log.e(
+                            "DeviceToken===",
+                            "onComplete: new Token got: " + task.getResult()
+                        )
+                        Preferences.save(
+                            mContext,
+                            Preferences.KEY_DEVICE_TOKEN,
+                            task.getResult()!!
+                        )
                     }
                 }
-            })
-        // Views removed — UI is now rendered via Compose (see setupComposeBottomSheet)
+            }
+        // Setup Compose bottom sheet immediately so it renders while the map loads
+        setupComposeBottomSheet()
 
         if (get(mContext, Preferences.LAST_SESSION_DATA) != "") {
             callApiLoginAccessToken(mContext, "")
         }
 
         bottomSheetBehavior?.setState(BottomSheetBehavior.STATE_EXPANDED)
-        nestedscroll?.setOnScrollChangeListener(object : NestedScrollView.OnScrollChangeListener {
-            override fun onScrollChange(
-                v: NestedScrollView,
-                scrollX: Int,
-                scrollY: Int,
-                oldScrollX: Int,
-                oldScrollY: Int
-            ) {
-                if (v.getChildAt(0).bottom <= (nestedscroll?.height ?: 0) + scrollY) {
-                    pdLoadingAnimation?.visibility = View.GONE
-                }
+        nestedscroll?.setOnScrollChangeListener(NestedScrollView.OnScrollChangeListener { v, scrollX, scrollY, oldScrollX, oldScrollY ->
+            if (v.getChildAt(0).bottom <= (nestedscroll?.height ?: 0) + scrollY) {
+                pdLoadingAnimation?.visibility = View.GONE
             }
         })
 
 
-        rrUpdateFare?.setOnClickListener(object : View.OnClickListener {
-            override fun onClick(view: View?) {
-                bottomSheetBehavior?.setState(BottomSheetBehavior.STATE_COLLAPSED)
-                nestedscroll?.scrollTo(0, 0)
-                openUpdateFareDialog()
-            }
-        })
+        rrUpdateFare?.setOnClickListener {
+            bottomSheetBehavior?.setState(BottomSheetBehavior.STATE_COLLAPSED)
+            nestedscroll?.scrollTo(0, 0)
+            openUpdateFareDialog()
+        }
 
-        btnCurrentPolyline?.setOnClickListener(object : View.OnClickListener {
-            override fun onClick(view: View?) {
-                if (driverLatitude != 0.0) {
-                    val currentLocation = LatLng(driverLatitude, driverLongitude)
+        btnCurrentPolyline?.setOnClickListener {
+            if (driverLatitude != 0.0) {
+                val currentLocation = LatLng(driverLatitude, driverLongitude)
 
-                    Handler(Looper.getMainLooper()).postDelayed(object : Runnable {
-                        override fun run() {
-                            mMap?.animateCamera(
-                                CameraUpdateFactory.newLatLngZoom(
-                                    currentLocation,
-                                    17.0f
-                                ), 1000, null
-                            )
-                        }
-                    }, 500)
-                } else {
-                    val currentLocation = LatLng(
-                        get(mContext, Preferences.KEY_LATITUDE).toDouble(),
-                        get(mContext, Preferences.KEY_LONGITUDE).toDouble()
+                Handler(Looper.getMainLooper()).postDelayed({
+                    mMap?.animateCamera(
+                        CameraUpdateFactory.newLatLngZoom(
+                            currentLocation,
+                            17.0f
+                        ), 1000, null
                     )
+                }, 500)
+            } else {
+                val currentLocation = LatLng(
+                    get(mContext, Preferences.KEY_LATITUDE).toDouble(),
+                    get(mContext, Preferences.KEY_LONGITUDE).toDouble()
+                )
 
-                    Handler(Looper.getMainLooper()).postDelayed(object : Runnable {
-                        override fun run() {
-                            mMap?.animateCamera(
-                                CameraUpdateFactory.newLatLngZoom(
-                                    currentLocation,
-                                    17.0f
-                                ), 1000, null
-                            )
-                        }
-                    }, 500)
+                Handler(Looper.getMainLooper()).postDelayed({
+                    mMap?.animateCamera(
+                        CameraUpdateFactory.newLatLngZoom(
+                            currentLocation,
+                            17.0f
+                        ), 1000, null
+                    )
+                }, 500)
 
-                    //mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(currentLocation,17));
-                }
+                //mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(currentLocation,17));
             }
-        })
+        }
 
         imgChat?.setBackgroundResource(R.drawable.ic_chat_icon)
 
-        buttonCallDriver?.setOnClickListener(object : View.OnClickListener {
-            override fun onClick(view: View?) {
-                Utils.openCallIntent(this@ArrvingDriverActivityNew, driverNumber ?: "")
-            }
-        })
-        btnPhoneEmergency?.setOnClickListener(object : View.OnClickListener {
-            override fun onClick(view: View?) {
-                Utils.openCallIntent(this@ArrvingDriverActivityNew, driverNumber ?: "")
-            }
-        })
+        buttonCallDriver?.setOnClickListener {
+            Utils.openCallIntent(
+                this@ArrvingDriverActivityNew,
+                driverNumber ?: ""
+            )
+        }
+        btnPhoneEmergency?.setOnClickListener {
+            Utils.openCallIntent(
+                this@ArrvingDriverActivityNew,
+                driverNumber ?: ""
+            )
+        }
 
-        llCancelRide?.setOnClickListener(object : View.OnClickListener {
-            override fun onClick(view: View?) {
-                if (sessionid == "") {
-                    val cancelTime = get(mContext, Preferences.CANCELATION_TIME)
+        llCancelRide?.setOnClickListener {
+            if (sessionid == "") {
+                val cancelTime = get(mContext, Preferences.CANCELATION_TIME)
 
-                    if (!cancelTime.isEmpty() && (cancelTime != "null") && (cancelTime != "") && (cancelTime != "0")) {
-                        val timeDifference =
-                            getCurretDateAndTimeForRide(lastEngagementInfo?.ride_accept_time ?: "")
-                        val time = cancelTime.toInt()
-                        if (difference_In_Days <= 0) {
-                            if (timeDifference > time) {
-                                dialogCancelRide(true)
-                            } else {
-                                dialogCancelRide(false)
-                            }
+                if (!cancelTime.isEmpty() && (cancelTime != "null") && (cancelTime != "") && (cancelTime != "0")) {
+                    val timeDifference =
+                        getCurretDateAndTimeForRide(lastEngagementInfo?.ride_accept_time ?: "")
+                    val time = cancelTime.toInt()
+                    if (difference_In_Days <= 0) {
+                        if (timeDifference > time) {
+                            dialogCancelRide(true)
                         } else {
                             dialogCancelRide(false)
                         }
@@ -449,140 +430,114 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                         dialogCancelRide(false)
                     }
                 } else {
-                    // Cancel Request
-                    callCancelRequest("BUTTON_CLICK")
+                    dialogCancelRide(false)
                 }
-
-
-                //  RideCancellationActivity
+            } else {
+                // Cancel Request
+                callCancelRequest("BUTTON_CLICK")
             }
-        })
-
-        Handler(Looper.getMainLooper()).postDelayed(object : Runnable {
-            override fun run() {
-                vvBaseLine2?.viewTreeObserver
-                    ?.addOnGlobalLayoutListener(object : ViewTreeObserver.OnGlobalLayoutListener {
-                        override fun onGlobalLayout() {
-                            val locationInScreen = IntArray(2) // view's position in scrren
-                            val _parentLocationInScreen =
-                                IntArray(2) // parent view's position in screen
-
-                            llPaymentMethod?.getLocationOnScreen(locationInScreen)
-                            llPaymentMethod?.viewTreeObserver
-                                ?.removeOnGlobalLayoutListener(this)
-                            llPaymentMethod?.height
 
 
-                            Log.d("HomeBehaviour testest", llPaymentLayoutHgt.toString())
-                        }
-                    })
-            }
+            //  RideCancellationActivity
+        }
+
+        Handler(Looper.getMainLooper()).postDelayed({
+            vvBaseLine2?.viewTreeObserver
+                ?.addOnGlobalLayoutListener(object : ViewTreeObserver.OnGlobalLayoutListener {
+                    override fun onGlobalLayout() {
+                        val locationInScreen = IntArray(2) // view's position in scrren
+                        val _parentLocationInScreen =
+                            IntArray(2) // parent view's position in screen
+
+                        llPaymentMethod?.getLocationOnScreen(locationInScreen)
+                        llPaymentMethod?.viewTreeObserver
+                            ?.removeOnGlobalLayoutListener(this)
+                        llPaymentMethod?.height
+
+
+                        Log.d("HomeBehaviour testest", llPaymentLayoutHgt.toString())
+                    }
+                })
         }, 400)
 
-        llDropLocationFinal?.setOnClickListener(object : View.OnClickListener {
-            override fun onClick(view: View?) {
-                islocationUpdate = false
-                // Intent i = new Intentactivi(mContext, EditLocationSearchPickupPlaceActivity.class);
-                val i = Intent(mContext, ChangeDropLocationActivityNew::class.java)
-                i.putExtra("screen", "arrving")
-                i.putExtra("engagement_id", engagementID)
-                startActivityForResult(i, 101)
-                // overridePendingTransition(R.anim.slide_in_bottom, R.anim.slide_out_bottom);
-            }
-        })
+        llDropLocationFinal?.setOnClickListener {
+            islocationUpdate = false
+            // Intent i = new Intentactivi(mContext, EditLocationSearchPickupPlaceActivity.class);
+            val i = Intent(mContext, ChangeDropLocationActivityNew::class.java)
+            i.putExtra("screen", "arrving")
+            i.putExtra("engagement_id", engagementID)
+            startActivityForResult(i, 101)
+            // overridePendingTransition(R.anim.slide_in_bottom, R.anim.slide_out_bottom);
+        }
 
         bottomSheetBehaviorCallEmergency?.isDraggable = false
         bottomSheetBehaviorCallEmergency?.isHideable = true
         bottomSheetBehaviorCallEmergency?.setState(BottomSheetBehavior.STATE_HIDDEN)
-        slidingLayoutSafty?.setOnClickListener(object : View.OnClickListener {
-            override fun onClick(view: View?) {
+        slidingLayoutSafty?.setOnClickListener { }
+
+        buttonSafty?.setOnClickListener {
+            slidingLayoutAssigning?.visibility = View.GONE
+            slidingLayoutSafty?.visibility = View.VISIBLE
+        }
+        cancel_button?.setOnClickListener {
+            EmergencyAlertDisableAPI()
+            slidingLayoutAssigning?.visibility = View.VISIBLE
+            bottomSheetBehavior?.isDraggable = true
+            slidingLayoutSafty?.visibility = View.GONE
+            backgroundTransparent_second?.visibility = View.GONE
+        }
+
+        rr_emergencyAssist?.setOnClickListener {
+            openCallIntent(this@ArrvingDriverActivityNew, "911")
+
+
+            /* double lat = Double.parseDouble(Preferences.get(mContext, Preferences.KEY_LATITUDE));
+                    double longt = Double.parseDouble(Preferences.get(mContext, Preferences.KEY_LONGITUDE));
+                    Geocoder geocoder;
+                    geocoder = new Geocoder(mContext, Locale.getDefault());
+                    try {
+                        List<Address> addresses;
+                        addresses = geocoder.getFromLocation(lat, longt, 1); // Here 1 represent max location result to returned, by documents it recommended 1 to 5
+                        String address = addresses.get(0).getAddressLine(0);
+                        txt_rideAddress.setText(address);
+
+                    } catch (IOException e) {
+                        throw new RuntimeException(e);
+                    }
+
+                    car_details_txt.setText(lastEngagementInfo.getDriverCarNo()+"."+lastEngagementInfo.getVehicleName());
+                    slidingLayoutEmegrency.setVisibility(View.VISIBLE);
+                    bottomSheetBehaviorCallEmergency.setState(BottomSheetBehavior.STATE_EXPANDED);
+                    cancel_button_emergency.setVisibility(View.VISIBLE);*/
+        }
+        slidingLayoutEmegrency?.setOnClickListener { }
+        rr_shareDetailsRide?.setOnClickListener {
+            try {
+                val url = get(mContext, Preferences.SharingUrl)
+                val shareIntent = Intent(Intent.ACTION_SEND)
+                shareIntent.type = "text/plain"
+                shareIntent.putExtra(Intent.EXTRA_SUBJECT, "InRide")
+                shareIntent.putExtra(Intent.EXTRA_TEXT, url + shareEncyryptedId)
+                startActivity(Intent.createChooser(shareIntent, "choose one"))
+            } catch (e: Exception) {
+                //e.toString();
             }
-        })
+        }
 
-        buttonSafty?.setOnClickListener(object : View.OnClickListener {
-            override fun onClick(view: View?) {
-                slidingLayoutAssigning?.visibility = View.GONE
-                slidingLayoutSafty?.visibility = View.VISIBLE
-            }
-        })
-        cancel_button?.setOnClickListener(object : View.OnClickListener {
-            override fun onClick(view: View?) {
-                EmergencyAlertDisableAPI()
-                slidingLayoutAssigning?.visibility = View.VISIBLE
-                bottomSheetBehavior?.isDraggable = true
-                slidingLayoutSafty?.visibility = View.GONE
-                backgroundTransparent_second?.visibility = View.GONE
-            }
-        })
+        tvCallSafety?.setOnClickListener { EmergencyAlertAPI() }
 
-        rr_emergencyAssist?.setOnClickListener(object : View.OnClickListener {
-            override fun onClick(view: View?) {
-                openCallIntent(this@ArrvingDriverActivityNew, "911")
+        tvDisableSafety?.setOnClickListener { EmergencyAlertDisableAPI() }
 
 
-                /* double lat = Double.parseDouble(Preferences.get(mContext, Preferences.KEY_LATITUDE));
-                double longt = Double.parseDouble(Preferences.get(mContext, Preferences.KEY_LONGITUDE));
-                Geocoder geocoder;
-                geocoder = new Geocoder(mContext, Locale.getDefault());
-                try {
-                    List<Address> addresses;
-                    addresses = geocoder.getFromLocation(lat, longt, 1); // Here 1 represent max location result to returned, by documents it recommended 1 to 5
-                    String address = addresses.get(0).getAddressLine(0);
-                    txt_rideAddress.setText(address);
-
-                } catch (IOException e) {
-                    throw new RuntimeException(e);
-                }
-
-                car_details_txt.setText(lastEngagementInfo.getDriverCarNo()+"."+lastEngagementInfo.getVehicleName());
-                slidingLayoutEmegrency.setVisibility(View.VISIBLE);
-                bottomSheetBehaviorCallEmergency.setState(BottomSheetBehavior.STATE_EXPANDED);
-                cancel_button_emergency.setVisibility(View.VISIBLE);*/
-            }
-        })
-        slidingLayoutEmegrency?.setOnClickListener(object : View.OnClickListener {
-            override fun onClick(view: View?) {
-            }
-        })
-        rr_shareDetailsRide?.setOnClickListener(object : View.OnClickListener {
-            override fun onClick(view: View?) {
-                try {
-                    val url = get(mContext, Preferences.SharingUrl)
-                    val shareIntent = Intent(Intent.ACTION_SEND)
-                    shareIntent.type = "text/plain"
-                    shareIntent.putExtra(Intent.EXTRA_SUBJECT, "InRide")
-                    shareIntent.putExtra(Intent.EXTRA_TEXT, url + shareEncyryptedId)
-                    startActivity(Intent.createChooser(shareIntent, "choose one"))
-                } catch (e: Exception) {
-                    //e.toString();
-                }
-            }
-        })
-
-        tvCallSafety?.setOnClickListener(object : View.OnClickListener {
-            override fun onClick(view: View?) {
-                EmergencyAlertAPI()
-            }
-        })
-
-        tvDisableSafety?.setOnClickListener(object : View.OnClickListener {
-            override fun onClick(view: View?) {
+        cancel_button_emergency?.setOnClickListener {
+            val KEY_EMERGENCY = get(mContext, Preferences.KEY_EMERGENCY)
+            if (KEY_EMERGENCY == "0") {
+                bottomSheetBehaviorCallEmergency?.setState(BottomSheetBehavior.STATE_HIDDEN)
+                // slidingLayoutEmegrency.setVisibility(View.GONE);
+            } else {
                 EmergencyAlertDisableAPI()
             }
-        })
-
-
-        cancel_button_emergency?.setOnClickListener(object : View.OnClickListener {
-            override fun onClick(view: View?) {
-                val KEY_EMERGENCY = get(mContext, Preferences.KEY_EMERGENCY)
-                if (KEY_EMERGENCY == "0") {
-                    bottomSheetBehaviorCallEmergency?.setState(BottomSheetBehavior.STATE_HIDDEN)
-                    // slidingLayoutEmegrency.setVisibility(View.GONE);
-                } else {
-                    EmergencyAlertDisableAPI()
-                }
-            }
-        })
+        }
 
         if (intent.getBooleanExtra("updateFare", false)) {
             try {
@@ -645,26 +600,22 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
         }
 
 
-        slidingLayoutAssigning?.setOnClickListener(object : View.OnClickListener {
-            override fun onClick(view: View?) {
-            }
-        })
+        slidingLayoutAssigning?.setOnClickListener { }
 
-        ll_Chat?.setOnClickListener(object : View.OnClickListener {
-            override fun onClick(view: View?) {
-                val `in` = Intent(this@ArrvingDriverActivityNew, ChatActivity::class.java)
-                `in`.putExtra("engagementId", engagementID + "")
-                `in`.putExtra("customerID", lastEngagementInfo?.userId.toString() ?: "")
-                `in`.putExtra("DriverID", lastEngagementInfo?.driverId.toString() ?: "")
-                `in`.putExtra("customerName", lastEngagementInfo?.userName ?: "")
-                `in`.putExtra(
-                    "vehicle_detail",
-                    (lastEngagementInfo?.vehicleName ?: "") + "." + (lastEngagementInfo?.driverCarNo ?: "")
-                )
-                `in`.putExtra("userImage", userimage)
-                startActivity(`in`)
-            }
-        })
+        ll_Chat?.setOnClickListener {
+            val `in` = Intent(this@ArrvingDriverActivityNew, ChatActivity::class.java)
+            `in`.putExtra("engagementId", engagementID + "")
+            `in`.putExtra("customerID", lastEngagementInfo?.userId.toString() ?: "")
+            `in`.putExtra("DriverID", lastEngagementInfo?.driverId.toString() ?: "")
+            `in`.putExtra("customerName", lastEngagementInfo?.userName ?: "")
+            `in`.putExtra(
+                "vehicle_detail",
+                (lastEngagementInfo?.vehicleName ?: "") + "." + (lastEngagementInfo?.driverCarNo
+                    ?: "")
+            )
+            `in`.putExtra("userImage", userimage)
+            startActivity(`in`)
+        }
 
 
         if (bottomSheetBehavior?.getState() == BottomSheetBehavior.STATE_EXPANDED) {
@@ -698,29 +649,27 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
             }
         })
 
-        buttonInrideAudio?.setOnClickListener(object : View.OnClickListener {
-            override fun onClick(view: View?) {
-                if (ContextCompat.checkSelfPermission(
-                        this@ArrvingDriverActivityNew,
+        buttonInrideAudio?.setOnClickListener {
+            if (ContextCompat.checkSelfPermission(
+                    this@ArrvingDriverActivityNew,
+                    Manifest.permission.RECORD_AUDIO
+                ) != PackageManager.PERMISSION_GRANTED
+            ) {
+                ActivityCompat.requestPermissions(
+                    this@ArrvingDriverActivityNew, arrayOf<String>(
                         Manifest.permission.RECORD_AUDIO
-                    ) != PackageManager.PERMISSION_GRANTED
-                ) {
-                    ActivityCompat.requestPermissions(
-                        this@ArrvingDriverActivityNew, arrayOf<String>(
-                            Manifest.permission.RECORD_AUDIO
-                        ), 2
-                    )
-                } else {
-                    val i = Intent(mContext, CallActivity::class.java)
-                    driverName = lastEngagementInfo?.userName ?: ""
-                    val driverImage = lastEngagementInfo?.userImage ?: ""
-                    i.putExtra("callerName", driverName)
-                    i.putExtra("callerImage", driverImage)
-                    i.putExtra("callerID", driverID)
-                    startActivity(i)
-                }
+                    ), 2
+                )
+            } else {
+                val i = Intent(mContext, CallActivity::class.java)
+                driverName = lastEngagementInfo?.userName ?: ""
+                val driverImage = lastEngagementInfo?.userImage ?: ""
+                i.putExtra("callerName", driverName)
+                i.putExtra("callerImage", driverImage)
+                i.putExtra("callerID", driverID)
+                startActivity(i)
             }
-        })
+        }
     }
 
     fun getCurretDateAndTimeForRide(scheduleDate: String): Long {
@@ -797,39 +746,37 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
         Log.e("markerCreate", "2")
         if (!TextUtils.isEmpty(markerUrl)) {
             Log.e("markerCreate", "3")
-            Handler(Looper.getMainLooper()).postDelayed(object : Runnable {
-                override fun run() {
-                    try {
-                        Glide.with(mContext)
-                            .asBitmap()
-                            .load(markerUrl)
-                            .into(object : CustomTarget<Bitmap?>(60, 114) {
-                                override fun onResourceReady(
-                                    resource11: Bitmap,
-                                    transition: Transition<in Bitmap?>?
-                                ) {
-                                    Log.e("markerCreate", "310")
-                                    carImageIcon = resource11
-                                    Log.e("onResourceReady", "fsdfdsfds")
-                                }
+            Handler(Looper.getMainLooper()).postDelayed({
+                try {
+                    Glide.with(mContext)
+                        .asBitmap()
+                        .load(markerUrl)
+                        .into(object : CustomTarget<Bitmap?>(60, 114) {
+                            override fun onResourceReady(
+                                resource11: Bitmap,
+                                transition: Transition<in Bitmap?>?
+                            ) {
+                                Log.e("markerCreate", "310")
+                                carImageIcon = resource11
+                                Log.e("onResourceReady", "fsdfdsfds")
+                            }
 
-                                override fun onLoadCleared(placeholder: Drawable?) {
-                                    Log.e("sdfdsfds", "fsdfdsfds")
-                                    Log.e("markerCreate", "410")
-                                }
+                            override fun onLoadCleared(placeholder: Drawable?) {
+                                Log.e("sdfdsfds", "fsdfdsfds")
+                                Log.e("markerCreate", "410")
+                            }
 
-                                override fun onLoadFailed(errorDrawable: Drawable?) {
-                                    Log.e("sdfdsfds", "fsdfdsfds")
-                                    Log.e("markerCreate", "EEEE")
-                                    super.onLoadFailed(errorDrawable)
-                                }
-                            })
-                    } catch (e: Exception) {
-                        Log.e("markerCreate", "30")
-                        Log.e("markerCreate", "6")
-                        Log.v("asfwqeds", e.message!!)
-                        e.printStackTrace()
-                    }
+                            override fun onLoadFailed(errorDrawable: Drawable?) {
+                                Log.e("sdfdsfds", "fsdfdsfds")
+                                Log.e("markerCreate", "EEEE")
+                                super.onLoadFailed(errorDrawable)
+                            }
+                        })
+                } catch (e: Exception) {
+                    Log.e("markerCreate", "30")
+                    Log.e("markerCreate", "6")
+                    Log.v("asfwqeds", e.message!!)
+                    e.printStackTrace()
                 }
             }, 100)
         }
@@ -906,21 +853,16 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
             mMap!!.setPadding(10, 80, 10, bottomPad)
             mMap!!.uiSettings.isRotateGesturesEnabled = false
 
-            mMap!!.setOnCameraIdleListener(object : OnCameraIdleListener {
-                override fun onCameraIdle() {
-                    mMap!!.uiSettings.isScrollGesturesEnabled = true
-                    mMap!!.uiSettings.isScrollGesturesEnabledDuringRotateOrZoom = true
-                }
-            })
+            mMap!!.setOnCameraIdleListener {
+                mMap!!.uiSettings.isScrollGesturesEnabled = true
+                mMap!!.uiSettings.isScrollGesturesEnabledDuringRotateOrZoom = true
+            }
 
             // ─── ViewModel: Observe UI events for navigation/dialogs ────────
             observeViewModelEvents()
 
             // ─── ViewModel: Load initial ride state ─────────────────────────
             viewModel.loadRideState()
-
-            // ─── Compose: Setup bottom sheet UI (incremental migration) ─────
-            setupComposeBottomSheet()
 
             isMapInitialized = true
         }
@@ -1457,15 +1399,13 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
 
             generateImageToBitmap(lastEngagementInfo?.markerIcon)
 
-            Handler(Looper.getMainLooper()).postDelayed(object : Runnable {
-                override fun run() {
-                    if (isMapInitialized && mMap != null) {
-                        // Map already initialized — just refresh markers & polyline
-                        refreshMarkersAndPolyline(isInitialZoom = false)
-                    } else {
-                        // First time — trigger full map setup
-                        mapFragment!!.getMapAsync(this@ArrvingDriverActivityNew)
-                    }
+            Handler(Looper.getMainLooper()).postDelayed({
+                if (isMapInitialized && mMap != null) {
+                    // Map already initialized — just refresh markers & polyline
+                    refreshMarkersAndPolyline(isInitialZoom = false)
+                } else {
+                    // First time — trigger full map setup
+                    mapFragment!!.getMapAsync(this@ArrvingDriverActivityNew)
                 }
             }, 900)
 
@@ -1632,12 +1572,10 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
 
     fun initiateCancelTimer(lastEngagementInfo: LastEngagementInfo) {
         handlerCancelRefresh = Handler(Looper.getMainLooper())
-        runnableCancelRefresh = object : Runnable {
-            override fun run() {
-                if (handlerCancelRefresh != null) {
-                    handlerCancelRefresh!!.postDelayed(runnableCancelRefresh!!, 1000)
-                    checkCancelRequestTimer(lastEngagementInfo)
-                }
+        runnableCancelRefresh = Runnable {
+            if (handlerCancelRefresh != null) {
+                handlerCancelRefresh!!.postDelayed(runnableCancelRefresh!!, 1000)
+                checkCancelRequestTimer(lastEngagementInfo)
             }
         }
 
@@ -1666,20 +1604,18 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
         if (finalRemainingTime > 0) {
             // For displaying paid time
             elapsedTime = finalRemainingTime
-            runOnUiThread(object : Runnable {
-                override fun run() {
-                    elapsedTime += 1000 // Increase by 1 second
-                    var seconds = elapsedTime / 1000
-                    val minutes = seconds / 60
-                    seconds = seconds % 60
-                    tvPaidWaitingTime?.text = String.format("%02d:%02d", minutes, seconds)
+            runOnUiThread {
+                elapsedTime += 1000 // Increase by 1 second
+                var seconds = elapsedTime / 1000
+                val minutes = seconds / 60
+                seconds = seconds % 60
+                tvPaidWaitingTime?.text = String.format("%02d:%02d", minutes, seconds)
 
-                    relWaitingTime?.visibility = View.GONE
-                    vvFreeTimer?.visibility = View.GONE
-                    vvPaidTimer?.visibility = View.VISIBLE
-                    relPaidWaitingTime?.visibility = View.VISIBLE
-                }
-            })
+                relWaitingTime?.visibility = View.GONE
+                vvFreeTimer?.visibility = View.GONE
+                vvPaidTimer?.visibility = View.VISIBLE
+                relPaidWaitingTime?.visibility = View.VISIBLE
+            }
         } else {
             // For displaying free time
             relWaitingTime?.visibility = View.VISIBLE
@@ -1725,12 +1661,10 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
 
     fun initiateHourlyTimer() {
         handlerHourly = Handler(Looper.getMainLooper())
-        runnableHourly = object : Runnable {
-            override fun run() {
-                if (handlerHourly != null) {
-                    handlerHourly!!.postDelayed(runnableHourly!!, 1000)
-                    checkHourlyTimer()
-                }
+        runnableHourly = Runnable {
+            if (handlerHourly != null) {
+                handlerHourly!!.postDelayed(runnableHourly!!, 1000)
+                checkHourlyTimer()
             }
         }
 
@@ -1760,20 +1694,18 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
         if (finalRemainingTime > 0) {
             // For displaying paid time
             elapsedTimeHourly = finalRemainingTime
-            runOnUiThread(object : Runnable {
-                override fun run() {
-                    elapsedTimeHourly += 1000 // Increase by 1 second
-                    var seconds = elapsedTimeHourly / 1000
-                    val minutes = seconds / 60
-                    seconds = seconds % 60
-                    tvPaidWaitingTime?.text = String.format("%02d:%02d", minutes, seconds)
+            runOnUiThread {
+                elapsedTimeHourly += 1000 // Increase by 1 second
+                var seconds = elapsedTimeHourly / 1000
+                val minutes = seconds / 60
+                seconds = seconds % 60
+                tvPaidWaitingTime?.text = String.format("%02d:%02d", minutes, seconds)
 
-                    relWaitingTime?.visibility = View.GONE
-                    vvFreeTimer?.visibility = View.GONE
-                    vvPaidTimer?.visibility = View.VISIBLE
-                    relPaidWaitingTime?.visibility = View.VISIBLE
-                }
-            })
+                relWaitingTime?.visibility = View.GONE
+                vvFreeTimer?.visibility = View.GONE
+                vvPaidTimer?.visibility = View.VISIBLE
+                relPaidWaitingTime?.visibility = View.VISIBLE
+            }
         } else {
             // For displaying free time
             relWaitingTime?.visibility = View.VISIBLE
@@ -1823,43 +1755,41 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
         try {
             clearPreference(mContext)
 
-            runOnUiThread(object : Runnable {
-                override fun run() {
-                    val intent = Intent(mContext, SessionExpiredActivityNew::class.java)
-                    intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-                    mContext.startActivity(intent)
-                    finish()
-                    overridePendingTransition(
-                        R.anim.left_in,
-                        R.anim.left_out
-                    )
+            runOnUiThread {
+                val intent = Intent(mContext, SessionExpiredActivityNew::class.java)
+                intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                mContext.startActivity(intent)
+                finish()
+                overridePendingTransition(
+                    R.anim.left_in,
+                    R.anim.left_out
+                )
 
-                    /* AlertDialog.Builder builder = new AlertDialog.Builder(mContext,AlertDialog.THEME_DEVICE_DEFAULT_LIGHT);
-                    builder.setMessage(mContext.getResources().getString(R.string.your_login_session_expired)).setTitle(mContext.getResources().getString(R.string.alert));
-                    builder.setCancelable(false);
-                    builder.setPositiveButton(getResources().getString(R.string.ok), new DialogInterface.OnClickListener() {
-                        @Override
-                        public void onClick(DialogInterface dialog, int which) {
-                            try {
-                                dialog.dismiss();
-                                Intent intent = new Intent(mContext, SplashScreenActivity.class);
-                                intent.putExtra("no_anim", "yes");
-                                mContext.startActivity(intent);
-                                finish();
-                                overridePendingTransition(
-                                        R.anim.left_in,
-                                        R.anim.left_out);
-                            } catch (Exception e) {
-                                Log.i("excption logout",
-                                        e.toString());
-                            }
-                        }
-                    });
+                /* AlertDialog.Builder builder = new AlertDialog.Builder(mContext,AlertDialog.THEME_DEVICE_DEFAULT_LIGHT);
+                            builder.setMessage(mContext.getResources().getString(R.string.your_login_session_expired)).setTitle(mContext.getResources().getString(R.string.alert));
+                            builder.setCancelable(false);
+                            builder.setPositiveButton(getResources().getString(R.string.ok), new DialogInterface.OnClickListener() {
+                                @Override
+                                public void onClick(DialogInterface dialog, int which) {
+                                    try {
+                                        dialog.dismiss();
+                                        Intent intent = new Intent(mContext, SplashScreenActivity.class);
+                                        intent.putExtra("no_anim", "yes");
+                                        mContext.startActivity(intent);
+                                        finish();
+                                        overridePendingTransition(
+                                                R.anim.left_in,
+                                                R.anim.left_out);
+                                    } catch (Exception e) {
+                                        Log.i("excption logout",
+                                                e.toString());
+                                    }
+                                }
+                            });
 
-                    AlertDialog alertDialog = builder.create();
-                    alertDialog.show();*/
-                }
-            })
+                            AlertDialog alertDialog = builder.create();
+                            alertDialog.show();*/
+            }
 
             //TODO commented branch.io
 //            Branch.getInstance(cont).logout();
@@ -1889,11 +1819,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                         } else if (sessionid != "") {
                             cancelETATime()
                         } else {
-                            runOnUiThread(object : Runnable {
-                                override fun run() {
-                                    tvTest?.text = "Calling Api.." + numberOfAttempts
-                                }
-                            })
+                            runOnUiThread { tvTest?.text = "Calling Api.." + numberOfAttempts }
 
                             val mRequestETAModel = RequestETAModel()
                             mRequestETAModel.engagementId = engagementID
@@ -2000,17 +1926,15 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                                     tvMesageSafety?.visibility = View.VISIBLE
                                     tvMesageSafety?.text = mContext.getString(R.string.operation_team_call)
                                     save(mContext, Preferences.KEY_EMERGENCY, "1")
-                                    Handler(Looper.getMainLooper()).postDelayed(object : Runnable {
-                                        override fun run() {
-                                            tvMesageSafety?.text = mContext.getString(R.string.everything_is_ok_i_don_t_need_help)
-                                            tvCallSafety?.visibility = View.GONE
-                                            tvDisableSafety?.visibility = View.VISIBLE
+                                    Handler(Looper.getMainLooper()).postDelayed({
+                                        tvMesageSafety?.text = mContext.getString(R.string.everything_is_ok_i_don_t_need_help)
+                                        tvCallSafety?.visibility = View.GONE
+                                        tvDisableSafety?.visibility = View.VISIBLE
 
-                                            slidingLayoutAssigning?.visibility = View.VISIBLE
-                                            bottomSheetBehavior?.isDraggable = true
-                                            slidingLayoutSafty?.visibility = View.GONE
-                                            backgroundTransparent_second?.visibility = View.GONE
-                                        }
+                                        slidingLayoutAssigning?.visibility = View.VISIBLE
+                                        bottomSheetBehavior?.isDraggable = true
+                                        slidingLayoutSafty?.visibility = View.GONE
+                                        backgroundTransparent_second?.visibility = View.GONE
                                     }, 2000)
                                 } else if (flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                                     flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()
@@ -2227,59 +2151,59 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                                             numberOfAttempts = 0
                                         }
 
-                                        runOnUiThread(object : Runnable {
-                                            override fun run() {
-                                                val marker = driverLocationMarker
-                                                val past = pastLatLong
-                                                val current = currentLatLong
-                                                if (marker != null && past != null && current != null) {
-                                                    AnimationCarUtils.updateBusLocation(past, current, marker)
-                                                }
-                                                Handler(Looper.getMainLooper())
-                                                    .postDelayed(object : Runnable {
-                                                        override fun run() {
-                                                            moveCarCurrentSource = updateLatLng
-
-                                                            if (currentStatus == EngagementStatus.ACCEPTED.getOrdinal()) {
-                                                                AnimatefilterPolylineData(
-                                                                    "4",
-                                                                    pastLatLong,
-                                                                    currentLatLong,
-                                                                    moveCarCurrentSource!!,
-                                                                    moveCarInitialSource!!,
-                                                                    moveCarDestination!!,
-                                                                    true
-                                                                )
-                                                                //callOpenStreetAnimatePolyline("4",pastLatLong, currentLatLong,moveCarCurrentSource,moveCarInitialSource,moveCarDestination,true);
-                                                            } else if (currentStatus == EngagementStatus.RIDE_ON_RIDE.getOrdinal()) {
-                                                                AnimatefilterPolylineData(
-                                                                    "4",
-                                                                    pastLatLong,
-                                                                    currentLatLong,
-                                                                    moveCarCurrentSource!!,
-                                                                    moveCarInitialSource!!,
-                                                                    moveCarDestination!!,
-                                                                    true
-                                                                )
-                                                            } else if (currentStatus == EngagementStatus.ARRIVED.getOrdinal()) {
-                                                                // Markers managed by refreshMarkersAndPolyline();
-                                                                // driver position already animated by AnimationCarUtils above.
-                                                            } else {
-                                                                AnimatefilterPolylineData(
-                                                                    "4",
-                                                                    pastLatLong,
-                                                                    currentLatLong,
-                                                                    moveCarCurrentSource!!,
-                                                                    moveCarInitialSource!!,
-                                                                    moveCarDestination!!,
-                                                                    true
-                                                                )
-                                                                // callOpenStreetAnimatePolyline("6",pastLatLong, currentLatLong,moveCarCurrentSource,moveCarInitialSource,moveCarDestination,true);
-                                                            }
-                                                        }
-                                                    }, 5000)
+                                        runOnUiThread {
+                                            val marker = driverLocationMarker
+                                            val past = pastLatLong
+                                            val current = currentLatLong
+                                            if (marker != null && past != null && current != null) {
+                                                AnimationCarUtils.updateBusLocation(
+                                                    past,
+                                                    current,
+                                                    marker
+                                                )
                                             }
-                                        })
+                                            Handler(Looper.getMainLooper())
+                                                .postDelayed({
+                                                    moveCarCurrentSource = updateLatLng
+
+                                                    if (currentStatus == EngagementStatus.ACCEPTED.getOrdinal()) {
+                                                        AnimatefilterPolylineData(
+                                                            "4",
+                                                            pastLatLong,
+                                                            currentLatLong,
+                                                            moveCarCurrentSource!!,
+                                                            moveCarInitialSource!!,
+                                                            moveCarDestination!!,
+                                                            true
+                                                        )
+                                                        //callOpenStreetAnimatePolyline("4",pastLatLong, currentLatLong,moveCarCurrentSource,moveCarInitialSource,moveCarDestination,true);
+                                                    } else if (currentStatus == EngagementStatus.RIDE_ON_RIDE.getOrdinal()) {
+                                                        AnimatefilterPolylineData(
+                                                            "4",
+                                                            pastLatLong,
+                                                            currentLatLong,
+                                                            moveCarCurrentSource!!,
+                                                            moveCarInitialSource!!,
+                                                            moveCarDestination!!,
+                                                            true
+                                                        )
+                                                    } else if (currentStatus == EngagementStatus.ARRIVED.getOrdinal()) {
+                                                        // Markers managed by refreshMarkersAndPolyline();
+                                                        // driver position already animated by AnimationCarUtils above.
+                                                    } else {
+                                                        AnimatefilterPolylineData(
+                                                            "4",
+                                                            pastLatLong,
+                                                            currentLatLong,
+                                                            moveCarCurrentSource!!,
+                                                            moveCarInitialSource!!,
+                                                            moveCarDestination!!,
+                                                            true
+                                                        )
+                                                        // callOpenStreetAnimatePolyline("6",pastLatLong, currentLatLong,moveCarCurrentSource,moveCarInitialSource,moveCarDestination,true);
+                                                    }
+                                                }, 5000)
+                                        }
                                     } catch (e: Exception) {
                                         e.printStackTrace()
                                     }
@@ -2475,11 +2399,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                         "" + jObj.getString(NotificationConstant.Companion.KEY_MESSAGE)
                     )
 
-                    Handler(Looper.getMainLooper()).postDelayed(object : Runnable {
-                        override fun run() {
-                            callApiLoginAccessToken(mContext, "7")
-                        }
-                    }, 500)
+                    Handler(Looper.getMainLooper()).postDelayed({ callApiLoginAccessToken(mContext, "7") }, 500)
                 }
                 if (jObj.has(NotificationConstant.Companion.KEY_FLAG) && jObj.getInt(
                         NotificationConstant.Companion.KEY_FLAG
@@ -2564,50 +2484,46 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                             numberOfAttempts = 0
                         }
 
-                        runOnUiThread(object : Runnable {
-                            override fun run() {
-                                val marker = driverLocationMarker
-                                val past = pastLatLong
-                                val current = currentLatLong
-                                if (marker != null && past != null && current != null) {
-                                    AnimationCarUtils.updateBusLocation(past, current, marker)
-                                }
-                                Handler(Looper.getMainLooper()).postDelayed(object : Runnable {
-                                    override fun run() {
-                                        moveCarCurrentSource = updateLatLng
-
-                                        if (currentStatus == EngagementStatus.ACCEPTED.getOrdinal()) {
-                                            AnimatefilterPolylineData(
-                                                "4",
-                                                pastLatLong,
-                                                currentLatLong,
-                                                moveCarCurrentSource!!,
-                                                moveCarInitialSource!!,
-                                                moveCarDestination!!,
-                                                true
-                                            )
-
-                                            //  callOpenStreetAnimatePolyline("4",pastLatLong, currentLatLong,moveCarCurrentSource,moveCarInitialSource,moveCarDestination,true);
-                                        } else if (currentStatus == EngagementStatus.ARRIVED.getOrdinal()) {
-                                            // Markers managed by refreshMarkersAndPolyline();
-                                            // driver position already animated by AnimationCarUtils above.
-                                        } else {
-                                            AnimatefilterPolylineData(
-                                                "4",
-                                                pastLatLong,
-                                                currentLatLong,
-                                                moveCarCurrentSource!!,
-                                                moveCarInitialSource!!,
-                                                moveCarDestination!!,
-                                                true
-                                            )
-
-                                            // callOpenStreetAnimatePolyline("6",pastLatLong, currentLatLong,moveCarCurrentSource,moveCarInitialSource,moveCarDestination,true);
-                                        }
-                                    }
-                                }, 5000)
+                        runOnUiThread {
+                            val marker = driverLocationMarker
+                            val past = pastLatLong
+                            val current = currentLatLong
+                            if (marker != null && past != null && current != null) {
+                                AnimationCarUtils.updateBusLocation(past, current, marker)
                             }
-                        })
+                            Handler(Looper.getMainLooper()).postDelayed({
+                                moveCarCurrentSource = updateLatLng
+
+                                if (currentStatus == EngagementStatus.ACCEPTED.getOrdinal()) {
+                                    AnimatefilterPolylineData(
+                                        "4",
+                                        pastLatLong,
+                                        currentLatLong,
+                                        moveCarCurrentSource!!,
+                                        moveCarInitialSource!!,
+                                        moveCarDestination!!,
+                                        true
+                                    )
+
+                                    //  callOpenStreetAnimatePolyline("4",pastLatLong, currentLatLong,moveCarCurrentSource,moveCarInitialSource,moveCarDestination,true);
+                                } else if (currentStatus == EngagementStatus.ARRIVED.getOrdinal()) {
+                                    // Markers managed by refreshMarkersAndPolyline();
+                                    // driver position already animated by AnimationCarUtils above.
+                                } else {
+                                    AnimatefilterPolylineData(
+                                        "4",
+                                        pastLatLong,
+                                        currentLatLong,
+                                        moveCarCurrentSource!!,
+                                        moveCarInitialSource!!,
+                                        moveCarDestination!!,
+                                        true
+                                    )
+
+                                    // callOpenStreetAnimatePolyline("6",pastLatLong, currentLatLong,moveCarCurrentSource,moveCarInitialSource,moveCarDestination,true);
+                                }
+                            }, 5000)
+                        }
                     } catch (e: Exception) {
                         e.printStackTrace()
                     }
@@ -2729,17 +2645,8 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
         dialogOffer = showFareRequestDialogReturning(
             mContext,
             msg,
-            object : Runnable {
-                override fun run() {
-                    callDeclinedUpdatedFareRide(ride_id.toLong(), fare, dialogOffer)
-                }
-            },
-            object : Runnable {
-                override fun run() {
-                    callAcceptUpdatedFareRide(ride_id.toLong(), fare, dialogOffer)
-                }
-            }
-        )
+            { callDeclinedUpdatedFareRide(ride_id.toLong(), fare, dialogOffer) }
+        ) { callAcceptUpdatedFareRide(ride_id.toLong(), fare, dialogOffer) }
     }
 
     fun callAcceptUpdatedFareRide(ride_id: Long, fare: String?, mDialog: Dialog?) {
@@ -2939,11 +2846,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                                 messagge?.text = "" + jObj.getString("message")
                                 if (llNoRegionFound?.visibility != View.VISIBLE) {
                                     llNoRegionFound?.visibility = View.VISIBLE
-                                    llNoRegionFound?.postDelayed(object : Runnable {
-                                        override fun run() {
-                                            llNoRegionFound?.visibility = View.GONE
-                                        }
-                                    }, 3000)
+                                    llNoRegionFound?.postDelayed({ llNoRegionFound?.visibility = View.GONE }, 3000)
                                 }
                                 if (bottomSheetDialog != null) {
                                     bottomSheetDialog!!.dismiss()
@@ -3244,26 +3147,20 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
 
     fun addTextToTextView(strTemp: String?) {
         if (tvLogs != null) {
-            runOnUiThread(object : Runnable {
-                override fun run() {
-                    val sdf = SimpleDateFormat("HH:mm:ss", Locale.getDefault())
-                    val currentDateandTime = sdf.format(Date())
+            runOnUiThread {
+                val sdf = SimpleDateFormat("HH:mm:ss", Locale.getDefault())
+                val currentDateandTime = sdf.format(Date())
 
-                    //append the new text to the bottom of the TextView
-                    tvLogs?.append(currentDateandTime + " ~ " + strTemp + "\n**********************\n")
+                //append the new text to the bottom of the TextView
+                tvLogs?.append(currentDateandTime + " ~ " + strTemp + "\n**********************\n")
 
-                    //scroll chat all the way to the bottom of the text
-                    //HOWEVER, this won't scroll all the way down !!!
-                    //chat_ScrollView.fullScroll(View.FOCUS_DOWN);
+                //scroll chat all the way to the bottom of the text
+                //HOWEVER, this won't scroll all the way down !!!
+                //chat_ScrollView.fullScroll(View.FOCUS_DOWN);
 
-                    //INSTEAD, scroll all the way down with:
-                    scView?.post(object : Runnable {
-                        override fun run() {
-                            scView?.fullScroll(View.FOCUS_DOWN)
-                        }
-                    })
-                }
-            })
+                //INSTEAD, scroll all the way down with:
+                scView?.post { scView?.fullScroll(View.FOCUS_DOWN) }
+            }
         }
     }
 
@@ -3507,94 +3404,92 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
 
                                 //  if(currentStatus != EngagementStatus.ARRIVED.getOrdinal()){
                                 if (mLatLongListForPolyline.size > 0) {
-                                    runOnUiThread(object : Runnable {
-                                        override fun run() {
-                                            try {
-                                                if (pathToDropLocationPolyline != null) {
-                                                    pathToDropLocationPolyline!!.remove()
-                                                }
-                                                pathToDropLocationPolylineOptions =
-                                                    PolylineOptions()
+                                    runOnUiThread {
+                                        try {
+                                            if (pathToDropLocationPolyline != null) {
+                                                pathToDropLocationPolyline!!.remove()
+                                            }
+                                            pathToDropLocationPolylineOptions =
+                                                PolylineOptions()
 
-                                                if (currentStatus == 2) {
-                                                    pathToDropLocationPolylineOptions!!.color(
-                                                        ContextCompat.getColor(
-                                                            mContext,
-                                                            R.color.dark_blue
-                                                        )
+                                            if (currentStatus == 2) {
+                                                pathToDropLocationPolylineOptions!!.color(
+                                                    ContextCompat.getColor(
+                                                        mContext,
+                                                        R.color.dark_blue
                                                     )
-                                                        .geodesic(true).zIndex(0f)
-                                                } else {
-                                                    pathToDropLocationPolylineOptions!!.color(
-                                                        ContextCompat.getColor(
-                                                            mContext,
-                                                            R.color.blue_new
-                                                        )
-                                                    )
-                                                        .geodesic(true).zIndex(0f)
-                                                }
-
-                                                pathToDropLocationPolylineOptions!!.width(10f)
-
-
-                                                for (z in mLatLongListForPolyline.indices) {
-                                                    pathToDropLocationPolylineOptions!!.add(
-                                                        mLatLongListForPolyline[z]
-                                                    )
-                                                }
-
-                                                if (pathToDropLocationPolyline != null) {
-                                                    pathToDropLocationPolyline!!.remove()
-                                                }
-
-                                                pathToDropLocationPolyline = mMap!!.addPolyline(
-                                                    pathToDropLocationPolylineOptions!!
                                                 )
-
-
-                                                if (isZoomPerform) {
-                                                    val builder = LatLngBounds.Builder()
-                                                    builder.include(mLatLongListForPolyline[0]!!)
-                                                        .include(
-                                                            mLatLongListForPolyline[mLatLongListForPolyline.size - 1]!!
-                                                        )
-
-                                                    val _bottom = (screenHeight / 100.0f).toInt() * 8
-                                                    val _top = (screenHeight / 100.0f).toInt() * 25
-                                                    val padding =
-                                                        (screenHeight / 100.0f).toInt() * 15
-
-                                                    //   mMap.setPadding(10, 0, 0, 400);
-                                                    Log.e("Google-Animater", "12")
-                                                    mMap!!.animateCamera(
-                                                        CameraUpdateFactory.newLatLngBounds(
-                                                            builder.build(),
-                                                            padding
-                                                        ), 1000, null
+                                                    .geodesic(true).zIndex(0f)
+                                            } else {
+                                                pathToDropLocationPolylineOptions!!.color(
+                                                    ContextCompat.getColor(
+                                                        mContext,
+                                                        R.color.blue_new
                                                     )
+                                                )
+                                                    .geodesic(true).zIndex(0f)
+                                            }
 
-                                                    //                                                        LatLngBounds.Builder builder = new LatLngBounds.Builder();
-//                                                        //builder.include(mLatLongListForPolyline.get(0)).include(mLatLongListForPolyline.get(mLatLongListForPolyline.size() - 1));
-//                                                        Log.i("polyLineAman", "" + mLatLongListForPolyline.get(0));
-//                                                        int bottom = 650;
-//                                                        mMap.setPadding(150, 150, 150, bottom);
-//                                                        Log.e("Google-Animater", "11");
-//                                                        mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), 80), 300, null);
-                                                }
-                                            } catch (e: Exception) {
-                                                e.printStackTrace()
-                                                callPolylineAterFail(
-                                                    linePosition,
-                                                    modify,
-                                                    type,
-                                                    driverLatLng,
-                                                    source,
-                                                    destination,
-                                                    isZoomPerform
+                                            pathToDropLocationPolylineOptions!!.width(10f)
+
+
+                                            for (z in mLatLongListForPolyline.indices) {
+                                                pathToDropLocationPolylineOptions!!.add(
+                                                    mLatLongListForPolyline[z]
                                                 )
                                             }
+
+                                            if (pathToDropLocationPolyline != null) {
+                                                pathToDropLocationPolyline!!.remove()
+                                            }
+
+                                            pathToDropLocationPolyline = mMap!!.addPolyline(
+                                                pathToDropLocationPolylineOptions!!
+                                            )
+
+
+                                            if (isZoomPerform) {
+                                                val builder = LatLngBounds.Builder()
+                                                builder.include(mLatLongListForPolyline[0]!!)
+                                                    .include(
+                                                        mLatLongListForPolyline[mLatLongListForPolyline.size - 1]!!
+                                                    )
+
+                                                val _bottom = (screenHeight / 100.0f).toInt() * 8
+                                                val _top = (screenHeight / 100.0f).toInt() * 25
+                                                val padding =
+                                                    (screenHeight / 100.0f).toInt() * 15
+
+                                                //   mMap.setPadding(10, 0, 0, 400);
+                                                Log.e("Google-Animater", "12")
+                                                mMap!!.animateCamera(
+                                                    CameraUpdateFactory.newLatLngBounds(
+                                                        builder.build(),
+                                                        padding
+                                                    ), 1000, null
+                                                )
+
+                                                //                                                        LatLngBounds.Builder builder = new LatLngBounds.Builder();
+                                                //                                                        //builder.include(mLatLongListForPolyline.get(0)).include(mLatLongListForPolyline.get(mLatLongListForPolyline.size() - 1));
+                                                //                                                        Log.i("polyLineAman", "" + mLatLongListForPolyline.get(0));
+                                                //                                                        int bottom = 650;
+                                                //                                                        mMap.setPadding(150, 150, 150, bottom);
+                                                //                                                        Log.e("Google-Animater", "11");
+                                                //                                                        mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), 80), 300, null);
+                                            }
+                                        } catch (e: Exception) {
+                                            e.printStackTrace()
+                                            callPolylineAterFail(
+                                                linePosition,
+                                                modify,
+                                                type,
+                                                driverLatLng,
+                                                source,
+                                                destination,
+                                                isZoomPerform
+                                            )
                                         }
-                                    })
+                                    }
                                 } else {
                                     callPolylineAterFail(
                                         linePosition,
@@ -3748,100 +3643,98 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                                         val mLatLongListForPolyline: List<LatLng> =
                                             decodePoly(encodedString)
                                         if (mLatLongListForPolyline.size > 0) {
-                                            runOnUiThread(object : Runnable {
-                                                override fun run() {
-                                                    try {
-                                                        if (pathToDropLocationPolyline != null) {
-                                                            pathToDropLocationPolyline!!.remove()
-                                                        }
-                                                        pathToDropLocationPolylineOptions =
-                                                            PolylineOptions()
+                                            runOnUiThread {
+                                                try {
+                                                    if (pathToDropLocationPolyline != null) {
+                                                        pathToDropLocationPolyline!!.remove()
+                                                    }
+                                                    pathToDropLocationPolylineOptions =
+                                                        PolylineOptions()
 
-                                                        if (currentStatus == 2) {
-                                                            pathToDropLocationPolylineOptions!!.color(
-                                                                ContextCompat.getColor(
-                                                                    mContext,
-                                                                    R.color.dark_blue
-                                                                )
+                                                    if (currentStatus == 2) {
+                                                        pathToDropLocationPolylineOptions!!.color(
+                                                            ContextCompat.getColor(
+                                                                mContext,
+                                                                R.color.dark_blue
                                                             )
-                                                                .geodesic(true).zIndex(0f)
-                                                        } else {
-                                                            pathToDropLocationPolylineOptions!!.color(
-                                                                ContextCompat.getColor(
-                                                                    mContext,
-                                                                    R.color.blue_new
-                                                                )
-                                                            )
-                                                                .geodesic(true).zIndex(0f)
-                                                        }
-
-                                                        pathToDropLocationPolylineOptions!!.width(
-                                                            10f
                                                         )
-
-
-                                                        for (z in mLatLongListForPolyline.indices) {
-                                                            pathToDropLocationPolylineOptions!!.add(
-                                                                mLatLongListForPolyline[z]
+                                                            .geodesic(true).zIndex(0f)
+                                                    } else {
+                                                        pathToDropLocationPolylineOptions!!.color(
+                                                            ContextCompat.getColor(
+                                                                mContext,
+                                                                R.color.blue_new
                                                             )
-                                                        }
+                                                        )
+                                                            .geodesic(true).zIndex(0f)
+                                                    }
 
-                                                        if (pathToDropLocationPolyline != null) {
-                                                            pathToDropLocationPolyline!!.remove()
-                                                        }
-
-                                                        pathToDropLocationPolyline =
-                                                            mMap!!.addPolyline(
-                                                                pathToDropLocationPolylineOptions!!
-                                                            )
+                                                    pathToDropLocationPolylineOptions!!.width(
+                                                        10f
+                                                    )
 
 
-                                                        if (isZoomPerform) {
-                                                            val builder = LatLngBounds.Builder()
-                                                            builder.include(
-                                                                mLatLongListForPolyline[0]!!
-                                                            ).include(
-                                                                mLatLongListForPolyline[mLatLongListForPolyline.size - 1]!!
-                                                            )
-
-                                                            val bottom =
-                                                                (screenHeight / 100.0f).toInt() * 8
-                                                            val top =
-                                                                (screenHeight / 100.0f).toInt() * 25
-                                                            val padding =
-                                                                (screenHeight / 100.0f).toInt() * 15
-
-                                                            //   mMap.setPadding(10, 0, 0, 400);
-                                                            Log.e("Google-Animater", "12")
-                                                            mMap!!.animateCamera(
-                                                                CameraUpdateFactory.newLatLngBounds(
-                                                                    builder.build(),
-                                                                    padding
-                                                                ), 1000, null
-                                                            )
-
-                                                            //                                                        LatLngBounds.Builder builder = new LatLngBounds.Builder();
-//                                                        //builder.include(mLatLongListForPolyline.get(0)).include(mLatLongListForPolyline.get(mLatLongListForPolyline.size() - 1));
-//                                                        Log.i("polyLineAman", "" + mLatLongListForPolyline.get(0));
-//                                                        int bottom = 650;
-//                                                        mMap.setPadding(150, 150, 150, bottom);
-//                                                        Log.e("Google-Animater", "11");
-//                                                        mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), 80), 300, null);
-                                                        }
-                                                    } catch (e: Exception) {
-                                                        e.printStackTrace()
-                                                        callPolylineAterFail(
-                                                            linePosition,
-                                                            modify,
-                                                            type,
-                                                            driverLatLng,
-                                                            source,
-                                                            destination,
-                                                            isZoomPerform
+                                                    for (z in mLatLongListForPolyline.indices) {
+                                                        pathToDropLocationPolylineOptions!!.add(
+                                                            mLatLongListForPolyline[z]
                                                         )
                                                     }
+
+                                                    if (pathToDropLocationPolyline != null) {
+                                                        pathToDropLocationPolyline!!.remove()
+                                                    }
+
+                                                    pathToDropLocationPolyline =
+                                                        mMap!!.addPolyline(
+                                                            pathToDropLocationPolylineOptions!!
+                                                        )
+
+
+                                                    if (isZoomPerform) {
+                                                        val builder = LatLngBounds.Builder()
+                                                        builder.include(
+                                                            mLatLongListForPolyline[0]!!
+                                                        ).include(
+                                                            mLatLongListForPolyline[mLatLongListForPolyline.size - 1]!!
+                                                        )
+
+                                                        val bottom =
+                                                            (screenHeight / 100.0f).toInt() * 8
+                                                        val top =
+                                                            (screenHeight / 100.0f).toInt() * 25
+                                                        val padding =
+                                                            (screenHeight / 100.0f).toInt() * 15
+
+                                                        //   mMap.setPadding(10, 0, 0, 400);
+                                                        Log.e("Google-Animater", "12")
+                                                        mMap!!.animateCamera(
+                                                            CameraUpdateFactory.newLatLngBounds(
+                                                                builder.build(),
+                                                                padding
+                                                            ), 1000, null
+                                                        )
+
+                                                        //                                                        LatLngBounds.Builder builder = new LatLngBounds.Builder();
+                                                        //                                                        //builder.include(mLatLongListForPolyline.get(0)).include(mLatLongListForPolyline.get(mLatLongListForPolyline.size() - 1));
+                                                        //                                                        Log.i("polyLineAman", "" + mLatLongListForPolyline.get(0));
+                                                        //                                                        int bottom = 650;
+                                                        //                                                        mMap.setPadding(150, 150, 150, bottom);
+                                                        //                                                        Log.e("Google-Animater", "11");
+                                                        //                                                        mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), 80), 300, null);
+                                                    }
+                                                } catch (e: Exception) {
+                                                    e.printStackTrace()
+                                                    callPolylineAterFail(
+                                                        linePosition,
+                                                        modify,
+                                                        type,
+                                                        driverLatLng,
+                                                        source,
+                                                        destination,
+                                                        isZoomPerform
+                                                    )
                                                 }
-                                            })
+                                            }
                                         } else {
                                             callPolylineAterFail(
                                                 linePosition,
@@ -4006,102 +3899,100 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                                                     response.body().toString()
                                                 )
                                             if (mLatLongListForPolyline.size > 0) {
-                                                runOnUiThread(object : Runnable {
-                                                    override fun run() {
-                                                        try {
-                                                            if (pathToDropLocationPolyline != null) {
-                                                                pathToDropLocationPolyline!!.remove()
-                                                            }
-                                                            pathToDropLocationPolylineOptions =
-                                                                PolylineOptions()
+                                                runOnUiThread {
+                                                    try {
+                                                        if (pathToDropLocationPolyline != null) {
+                                                            pathToDropLocationPolyline!!.remove()
+                                                        }
+                                                        pathToDropLocationPolylineOptions =
+                                                            PolylineOptions()
 
-                                                            if (currentStatus == 2) {
-                                                                pathToDropLocationPolylineOptions!!.color(
-                                                                    ContextCompat.getColor(
-                                                                        mContext,
-                                                                        R.color.dark_blue
-                                                                    )
+                                                        if (currentStatus == 2) {
+                                                            pathToDropLocationPolylineOptions!!.color(
+                                                                ContextCompat.getColor(
+                                                                    mContext,
+                                                                    R.color.dark_blue
                                                                 )
-                                                                    .geodesic(true).zIndex(0f)
-                                                            } else {
-                                                                pathToDropLocationPolylineOptions!!.color(
-                                                                    ContextCompat.getColor(
-                                                                        mContext,
-                                                                        R.color.blue_new
-                                                                    )
-                                                                )
-                                                                    .geodesic(true).zIndex(0f)
-                                                            }
-
-                                                            pathToDropLocationPolylineOptions!!.width(
-                                                                10f
                                                             )
-
-
-                                                            for (z in mLatLongListForPolyline.indices) {
-                                                                pathToDropLocationPolylineOptions!!.add(
-                                                                    mLatLongListForPolyline[z]
+                                                                .geodesic(true).zIndex(0f)
+                                                        } else {
+                                                            pathToDropLocationPolylineOptions!!.color(
+                                                                ContextCompat.getColor(
+                                                                    mContext,
+                                                                    R.color.blue_new
                                                                 )
-                                                            }
+                                                            )
+                                                                .geodesic(true).zIndex(0f)
+                                                        }
 
-                                                            if (pathToDropLocationPolyline != null) {
-                                                                pathToDropLocationPolyline!!.remove()
-                                                            }
-
-                                                            pathToDropLocationPolyline =
-                                                                mMap!!.addPolyline(
-                                                                    pathToDropLocationPolylineOptions!!
-                                                                )
+                                                        pathToDropLocationPolylineOptions!!.width(
+                                                            10f
+                                                        )
 
 
-                                                            if (isZoomPerform) {
-                                                                val builder = LatLngBounds.Builder()
-                                                                builder.include(
-                                                                    mLatLongListForPolyline[0]!!
-                                                                ).include(
-                                                                    mLatLongListForPolyline[mLatLongListForPolyline.size - 1]!!
-                                                                )
-
-                                                                val bottom =
-                                                                    (screenHeight / 100.0f).toInt() * 8
-                                                                val top =
-                                                                    (screenHeight / 100.0f).toInt() * 25
-                                                                val padding =
-                                                                    (screenHeight / 100.0f).toInt() * 15
-
-                                                                //   mMap.setPadding(10, 0, 0, 400);
-                                                                Log.e("Google-Animater", "12")
-                                                                mMap!!.animateCamera(
-                                                                    CameraUpdateFactory.newLatLngBounds(
-                                                                        builder.build(),
-                                                                        padding
-                                                                    ),
-                                                                    1000,
-                                                                    null
-                                                                )
-
-                                                                //                                                        LatLngBounds.Builder builder = new LatLngBounds.Builder();
-//                                                        //builder.include(mLatLongListForPolyline.get(0)).include(mLatLongListForPolyline.get(mLatLongListForPolyline.size() - 1));
-//                                                        Log.i("polyLineAman", "" + mLatLongListForPolyline.get(0));
-//                                                        int bottom = 650;
-//                                                        mMap.setPadding(150, 150, 150, bottom);
-//                                                        Log.e("Google-Animater", "11");
-//                                                        mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), 80), 300, null);
-                                                            }
-                                                        } catch (e: Exception) {
-                                                            e.printStackTrace()
-                                                            callPolylineAterFail(
-                                                                linePosition,
-                                                                modify,
-                                                                type,
-                                                                driverLatLng,
-                                                                source,
-                                                                destination,
-                                                                isZoomPerform
+                                                        for (z in mLatLongListForPolyline.indices) {
+                                                            pathToDropLocationPolylineOptions!!.add(
+                                                                mLatLongListForPolyline[z]
                                                             )
                                                         }
+
+                                                        if (pathToDropLocationPolyline != null) {
+                                                            pathToDropLocationPolyline!!.remove()
+                                                        }
+
+                                                        pathToDropLocationPolyline =
+                                                            mMap!!.addPolyline(
+                                                                pathToDropLocationPolylineOptions!!
+                                                            )
+
+
+                                                        if (isZoomPerform) {
+                                                            val builder = LatLngBounds.Builder()
+                                                            builder.include(
+                                                                mLatLongListForPolyline[0]!!
+                                                            ).include(
+                                                                mLatLongListForPolyline[mLatLongListForPolyline.size - 1]!!
+                                                            )
+
+                                                            val bottom =
+                                                                (screenHeight / 100.0f).toInt() * 8
+                                                            val top =
+                                                                (screenHeight / 100.0f).toInt() * 25
+                                                            val padding =
+                                                                (screenHeight / 100.0f).toInt() * 15
+
+                                                            //   mMap.setPadding(10, 0, 0, 400);
+                                                            Log.e("Google-Animater", "12")
+                                                            mMap!!.animateCamera(
+                                                                CameraUpdateFactory.newLatLngBounds(
+                                                                    builder.build(),
+                                                                    padding
+                                                                ),
+                                                                1000,
+                                                                null
+                                                            )
+
+                                                            //                                                        LatLngBounds.Builder builder = new LatLngBounds.Builder();
+                                                            //                                                        //builder.include(mLatLongListForPolyline.get(0)).include(mLatLongListForPolyline.get(mLatLongListForPolyline.size() - 1));
+                                                            //                                                        Log.i("polyLineAman", "" + mLatLongListForPolyline.get(0));
+                                                            //                                                        int bottom = 650;
+                                                            //                                                        mMap.setPadding(150, 150, 150, bottom);
+                                                            //                                                        Log.e("Google-Animater", "11");
+                                                            //                                                        mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), 80), 300, null);
+                                                        }
+                                                    } catch (e: Exception) {
+                                                        e.printStackTrace()
+                                                        callPolylineAterFail(
+                                                            linePosition,
+                                                            modify,
+                                                            type,
+                                                            driverLatLng,
+                                                            source,
+                                                            destination,
+                                                            isZoomPerform
+                                                        )
                                                     }
-                                                })
+                                                }
                                             } else {
                                                 callPolylineAterFail(
                                                     linePosition,
@@ -4428,96 +4319,94 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
 
                                 //  if(currentStatus != EngagementStatus.ARRIVED.getOrdinal()){
                                 if (mLatLongListForPolyline.size > 0) {
-                                    runOnUiThread(object : Runnable {
-                                        override fun run() {
-                                            try {
-                                                if (pathToDropLocationPolyline != null) {
-                                                    pathToDropLocationPolyline!!.remove()
-                                                }
-                                                pathToDropLocationPolylineOptions =
-                                                    PolylineOptions()
+                                    runOnUiThread {
+                                        try {
+                                            if (pathToDropLocationPolyline != null) {
+                                                pathToDropLocationPolyline!!.remove()
+                                            }
+                                            pathToDropLocationPolylineOptions =
+                                                PolylineOptions()
 
-                                                if (currentStatus == 2) {
-                                                    pathToDropLocationPolylineOptions!!.color(
-                                                        ContextCompat.getColor(
-                                                            mContext,
-                                                            R.color.dark_blue
-                                                        )
+                                            if (currentStatus == 2) {
+                                                pathToDropLocationPolylineOptions!!.color(
+                                                    ContextCompat.getColor(
+                                                        mContext,
+                                                        R.color.dark_blue
                                                     )
-                                                        .geodesic(true).zIndex(0f)
-                                                } else {
-                                                    pathToDropLocationPolylineOptions!!.color(
-                                                        ContextCompat.getColor(
-                                                            mContext,
-                                                            R.color.blue_new
-                                                        )
-                                                    )
-                                                        .geodesic(true).zIndex(0f)
-                                                }
-
-                                                pathToDropLocationPolylineOptions!!.width(10f)
-
-
-                                                for (z in mLatLongListForPolyline.indices) {
-                                                    pathToDropLocationPolylineOptions!!.add(
-                                                        mLatLongListForPolyline[z]
-                                                    )
-                                                }
-
-                                                if (pathToDropLocationPolyline != null) {
-                                                    pathToDropLocationPolyline!!.remove()
-                                                }
-
-                                                pathToDropLocationPolyline = mMap!!.addPolyline(
-                                                    pathToDropLocationPolylineOptions!!
                                                 )
-
-
-                                                if (isZoomPerform) {
-                                                    val builder = LatLngBounds.Builder()
-                                                    builder.include(mLatLongListForPolyline[0]!!)
-                                                        .include(
-                                                            mLatLongListForPolyline[mLatLongListForPolyline.size - 1]!!
-                                                        )
-
-                                                    val _bottom = (screenHeight / 100.0f).toInt() * 8
-                                                    val _top = (screenHeight / 100.0f).toInt() * 25
-                                                    val padding =
-                                                        (screenHeight / 100.0f).toInt() * 15
-
-                                                    //  mMap.setPadding(10, 0, 0, 400);
-                                                    Log.e("Google-Animater", "15")
-                                                    mMap!!.animateCamera(
-                                                        CameraUpdateFactory.newLatLngBounds(
-                                                            builder.build(),
-                                                            padding
-                                                        ), 800, null
+                                                    .geodesic(true).zIndex(0f)
+                                            } else {
+                                                pathToDropLocationPolylineOptions!!.color(
+                                                    ContextCompat.getColor(
+                                                        mContext,
+                                                        R.color.blue_new
                                                     )
+                                                )
+                                                    .geodesic(true).zIndex(0f)
+                                            }
 
-                                                    //                                                        LatLngBounds.Builder builder = new LatLngBounds.Builder();
-//                                                        //builder.include(mLatLongListForPolyline.get(0)).include(mLatLongListForPolyline.get(mLatLongListForPolyline.size() - 1));
-//                                                        Log.i("polyLineAman", "" + mLatLongListForPolyline.get(0));
-//                                                        int bottom = 650;
-//                                                        mMap.setPadding(150, 150, 150, bottom);
-//                                                        Log.e("Google-Animater", "11");
-//                                                        mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), 80), 300, null);
-                                                }
-                                            } catch (e: Exception) {
-                                                e.printStackTrace()
-                                                callAnimatePolylineAterFail(
-                                                    linePosition,
-                                                    modify,
-                                                    "6",
-                                                    pastLatLong,
-                                                    currentLatLong,
-                                                    driverLatLng,
-                                                    source,
-                                                    destination,
-                                                    isZoomPerform
+                                            pathToDropLocationPolylineOptions!!.width(10f)
+
+
+                                            for (z in mLatLongListForPolyline.indices) {
+                                                pathToDropLocationPolylineOptions!!.add(
+                                                    mLatLongListForPolyline[z]
                                                 )
                                             }
+
+                                            if (pathToDropLocationPolyline != null) {
+                                                pathToDropLocationPolyline!!.remove()
+                                            }
+
+                                            pathToDropLocationPolyline = mMap!!.addPolyline(
+                                                pathToDropLocationPolylineOptions!!
+                                            )
+
+
+                                            if (isZoomPerform) {
+                                                val builder = LatLngBounds.Builder()
+                                                builder.include(mLatLongListForPolyline[0]!!)
+                                                    .include(
+                                                        mLatLongListForPolyline[mLatLongListForPolyline.size - 1]!!
+                                                    )
+
+                                                val _bottom = (screenHeight / 100.0f).toInt() * 8
+                                                val _top = (screenHeight / 100.0f).toInt() * 25
+                                                val padding =
+                                                    (screenHeight / 100.0f).toInt() * 15
+
+                                                //  mMap.setPadding(10, 0, 0, 400);
+                                                Log.e("Google-Animater", "15")
+                                                mMap!!.animateCamera(
+                                                    CameraUpdateFactory.newLatLngBounds(
+                                                        builder.build(),
+                                                        padding
+                                                    ), 800, null
+                                                )
+
+                                                //                                                        LatLngBounds.Builder builder = new LatLngBounds.Builder();
+                                                //                                                        //builder.include(mLatLongListForPolyline.get(0)).include(mLatLongListForPolyline.get(mLatLongListForPolyline.size() - 1));
+                                                //                                                        Log.i("polyLineAman", "" + mLatLongListForPolyline.get(0));
+                                                //                                                        int bottom = 650;
+                                                //                                                        mMap.setPadding(150, 150, 150, bottom);
+                                                //                                                        Log.e("Google-Animater", "11");
+                                                //                                                        mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), 80), 300, null);
+                                            }
+                                        } catch (e: Exception) {
+                                            e.printStackTrace()
+                                            callAnimatePolylineAterFail(
+                                                linePosition,
+                                                modify,
+                                                "6",
+                                                pastLatLong,
+                                                currentLatLong,
+                                                driverLatLng,
+                                                source,
+                                                destination,
+                                                isZoomPerform
+                                            )
                                         }
-                                    })
+                                    }
                                 } else {
                                     callAnimatePolylineAterFail(
                                         linePosition,
@@ -4681,91 +4570,89 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                                         val mLatLongListForPolyline: List<LatLng> =
                                             decodePoly(encodedString)
                                         if (mLatLongListForPolyline.size > 0) {
-                                            runOnUiThread(object : Runnable {
-                                                override fun run() {
-                                                    try {
-                                                        if (pathToDropLocationPolyline != null) {
-                                                            pathToDropLocationPolyline!!.remove()
-                                                        }
-                                                        pathToDropLocationPolylineOptions =
-                                                            PolylineOptions()
+                                            runOnUiThread {
+                                                try {
+                                                    if (pathToDropLocationPolyline != null) {
+                                                        pathToDropLocationPolyline!!.remove()
+                                                    }
+                                                    pathToDropLocationPolylineOptions =
+                                                        PolylineOptions()
 
-                                                        if (currentStatus == 2) {
-                                                            pathToDropLocationPolylineOptions!!.color(
-                                                                ContextCompat.getColor(
-                                                                    mContext,
-                                                                    R.color.dark_blue
-                                                                )
+                                                    if (currentStatus == 2) {
+                                                        pathToDropLocationPolylineOptions!!.color(
+                                                            ContextCompat.getColor(
+                                                                mContext,
+                                                                R.color.dark_blue
                                                             )
-                                                                .geodesic(true).zIndex(0f)
-                                                        } else {
-                                                            pathToDropLocationPolylineOptions!!.color(
-                                                                ContextCompat.getColor(
-                                                                    mContext,
-                                                                    R.color.blue_new
-                                                                )
+                                                        )
+                                                            .geodesic(true).zIndex(0f)
+                                                    } else {
+                                                        pathToDropLocationPolylineOptions!!.color(
+                                                            ContextCompat.getColor(
+                                                                mContext,
+                                                                R.color.blue_new
                                                             )
-                                                                .geodesic(true).zIndex(0f)
-                                                        }
+                                                        )
+                                                            .geodesic(true).zIndex(0f)
+                                                    }
 
-                                                        pathToDropLocationPolylineOptions!!.width(
-                                                            10f
+                                                    pathToDropLocationPolylineOptions!!.width(
+                                                        10f
+                                                    )
+
+
+                                                    for (z in mLatLongListForPolyline.indices) {
+                                                        pathToDropLocationPolylineOptions!!.add(
+                                                            mLatLongListForPolyline[z]
+                                                        )
+                                                    }
+
+                                                    if (pathToDropLocationPolyline != null) {
+                                                        pathToDropLocationPolyline!!.remove()
+                                                    }
+
+                                                    pathToDropLocationPolyline =
+                                                        mMap!!.addPolyline(
+                                                            pathToDropLocationPolylineOptions!!
                                                         )
 
 
-                                                        for (z in mLatLongListForPolyline.indices) {
-                                                            pathToDropLocationPolylineOptions!!.add(
-                                                                mLatLongListForPolyline[z]
-                                                            )
-                                                        }
+                                                    if (isZoomPerform) {
+                                                        val builder = LatLngBounds.Builder()
+                                                        builder.include(
+                                                            mLatLongListForPolyline[0]!!
+                                                        ).include(
+                                                            mLatLongListForPolyline[mLatLongListForPolyline.size - 1]!!
+                                                        )
 
-                                                        if (pathToDropLocationPolyline != null) {
-                                                            pathToDropLocationPolyline!!.remove()
-                                                        }
+                                                        val bottom =
+                                                            (screenHeight / 100.0f).toInt() * 8
+                                                        val top =
+                                                            (screenHeight / 100.0f).toInt() * 25
+                                                        val padding =
+                                                            (screenHeight / 100.0f).toInt() * 15
 
-                                                        pathToDropLocationPolyline =
-                                                            mMap!!.addPolyline(
-                                                                pathToDropLocationPolylineOptions!!
-                                                            )
+                                                        //  mMap.setPadding(10, 0, 0, 400);
+                                                        Log.e("Google-Animater", "15")
+                                                        mMap!!.animateCamera(
+                                                            CameraUpdateFactory.newLatLngBounds(
+                                                                builder.build(),
+                                                                padding
+                                                            ), 800, null
+                                                        )
 
-
-                                                        if (isZoomPerform) {
-                                                            val builder = LatLngBounds.Builder()
-                                                            builder.include(
-                                                                mLatLongListForPolyline[0]!!
-                                                            ).include(
-                                                                mLatLongListForPolyline[mLatLongListForPolyline.size - 1]!!
-                                                            )
-
-                                                            val bottom =
-                                                                (screenHeight / 100.0f).toInt() * 8
-                                                            val top =
-                                                                (screenHeight / 100.0f).toInt() * 25
-                                                            val padding =
-                                                                (screenHeight / 100.0f).toInt() * 15
-
-                                                            //  mMap.setPadding(10, 0, 0, 400);
-                                                            Log.e("Google-Animater", "15")
-                                                            mMap!!.animateCamera(
-                                                                CameraUpdateFactory.newLatLngBounds(
-                                                                    builder.build(),
-                                                                    padding
-                                                                ), 800, null
-                                                            )
-
-                                                            //                                                        LatLngBounds.Builder builder = new LatLngBounds.Builder();
-//                                                        //builder.include(mLatLongListForPolyline.get(0)).include(mLatLongListForPolyline.get(mLatLongListForPolyline.size() - 1));
-//                                                        Log.i("polyLineAman", "" + mLatLongListForPolyline.get(0));
-//                                                        int bottom = 650;
-//                                                        mMap.setPadding(150, 150, 150, bottom);
-//                                                        Log.e("Google-Animater", "11");
-//                                                        mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), 80), 300, null);
-                                                        }
-                                                    } catch (e: Exception) {
-                                                        e.printStackTrace()
+                                                        //                                                        LatLngBounds.Builder builder = new LatLngBounds.Builder();
+                                                        //                                                        //builder.include(mLatLongListForPolyline.get(0)).include(mLatLongListForPolyline.get(mLatLongListForPolyline.size() - 1));
+                                                        //                                                        Log.i("polyLineAman", "" + mLatLongListForPolyline.get(0));
+                                                        //                                                        int bottom = 650;
+                                                        //                                                        mMap.setPadding(150, 150, 150, bottom);
+                                                        //                                                        Log.e("Google-Animater", "11");
+                                                        //                                                        mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), 80), 300, null);
                                                     }
+                                                } catch (e: Exception) {
+                                                    e.printStackTrace()
                                                 }
-                                            })
+                                            }
                                         } else {
                                             //for polyline
                                             callAnimatePolylineAterFail(
@@ -4936,93 +4823,91 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                                                     response.body().toString()
                                                 )
                                             if (mLatLongListForPolyline.size > 0) {
-                                                runOnUiThread(object : Runnable {
-                                                    override fun run() {
-                                                        try {
-                                                            if (pathToDropLocationPolyline != null) {
-                                                                pathToDropLocationPolyline!!.remove()
-                                                            }
-                                                            pathToDropLocationPolylineOptions =
-                                                                PolylineOptions()
+                                                runOnUiThread {
+                                                    try {
+                                                        if (pathToDropLocationPolyline != null) {
+                                                            pathToDropLocationPolyline!!.remove()
+                                                        }
+                                                        pathToDropLocationPolylineOptions =
+                                                            PolylineOptions()
 
-                                                            if (currentStatus == 2) {
-                                                                pathToDropLocationPolylineOptions!!.color(
-                                                                    ContextCompat.getColor(
-                                                                        mContext,
-                                                                        R.color.dark_blue
-                                                                    )
+                                                        if (currentStatus == 2) {
+                                                            pathToDropLocationPolylineOptions!!.color(
+                                                                ContextCompat.getColor(
+                                                                    mContext,
+                                                                    R.color.dark_blue
                                                                 )
-                                                                    .geodesic(true).zIndex(0f)
-                                                            } else {
-                                                                pathToDropLocationPolylineOptions!!.color(
-                                                                    ContextCompat.getColor(
-                                                                        mContext,
-                                                                        R.color.blue_new
-                                                                    )
+                                                            )
+                                                                .geodesic(true).zIndex(0f)
+                                                        } else {
+                                                            pathToDropLocationPolylineOptions!!.color(
+                                                                ContextCompat.getColor(
+                                                                    mContext,
+                                                                    R.color.blue_new
                                                                 )
-                                                                    .geodesic(true).zIndex(0f)
-                                                            }
+                                                            )
+                                                                .geodesic(true).zIndex(0f)
+                                                        }
 
-                                                            pathToDropLocationPolylineOptions!!.width(
-                                                                10f
+                                                        pathToDropLocationPolylineOptions!!.width(
+                                                            10f
+                                                        )
+
+
+                                                        for (z in mLatLongListForPolyline.indices) {
+                                                            pathToDropLocationPolylineOptions!!.add(
+                                                                mLatLongListForPolyline[z]
+                                                            )
+                                                        }
+
+                                                        if (pathToDropLocationPolyline != null) {
+                                                            pathToDropLocationPolyline!!.remove()
+                                                        }
+
+                                                        pathToDropLocationPolyline =
+                                                            mMap!!.addPolyline(
+                                                                pathToDropLocationPolylineOptions!!
                                                             )
 
 
-                                                            for (z in mLatLongListForPolyline.indices) {
-                                                                pathToDropLocationPolylineOptions!!.add(
-                                                                    mLatLongListForPolyline[z]
-                                                                )
-                                                            }
+                                                        if (isZoomPerform) {
+                                                            val builder = LatLngBounds.Builder()
+                                                            builder.include(
+                                                                mLatLongListForPolyline[0]!!
+                                                            ).include(
+                                                                mLatLongListForPolyline[mLatLongListForPolyline.size - 1]!!
+                                                            )
 
-                                                            if (pathToDropLocationPolyline != null) {
-                                                                pathToDropLocationPolyline!!.remove()
-                                                            }
+                                                            val bottom =
+                                                                (screenHeight / 100.0f).toInt() * 8
+                                                            val top =
+                                                                (screenHeight / 100.0f).toInt() * 25
+                                                            val padding =
+                                                                (screenHeight / 100.0f).toInt() * 15
 
-                                                            pathToDropLocationPolyline =
-                                                                mMap!!.addPolyline(
-                                                                    pathToDropLocationPolylineOptions!!
-                                                                )
+                                                            //  mMap.setPadding(10, 0, 0, 400);
+                                                            Log.e("Google-Animater", "15")
+                                                            mMap!!.animateCamera(
+                                                                CameraUpdateFactory.newLatLngBounds(
+                                                                    builder.build(),
+                                                                    padding
+                                                                ),
+                                                                800,
+                                                                null
+                                                            )
 
-
-                                                            if (isZoomPerform) {
-                                                                val builder = LatLngBounds.Builder()
-                                                                builder.include(
-                                                                    mLatLongListForPolyline[0]!!
-                                                                ).include(
-                                                                    mLatLongListForPolyline[mLatLongListForPolyline.size - 1]!!
-                                                                )
-
-                                                                val bottom =
-                                                                    (screenHeight / 100.0f).toInt() * 8
-                                                                val top =
-                                                                    (screenHeight / 100.0f).toInt() * 25
-                                                                val padding =
-                                                                    (screenHeight / 100.0f).toInt() * 15
-
-                                                                //  mMap.setPadding(10, 0, 0, 400);
-                                                                Log.e("Google-Animater", "15")
-                                                                mMap!!.animateCamera(
-                                                                    CameraUpdateFactory.newLatLngBounds(
-                                                                        builder.build(),
-                                                                        padding
-                                                                    ),
-                                                                    800,
-                                                                    null
-                                                                )
-
-                                                                //                                                        LatLngBounds.Builder builder = new LatLngBounds.Builder();
-//                                                        //builder.include(mLatLongListForPolyline.get(0)).include(mLatLongListForPolyline.get(mLatLongListForPolyline.size() - 1));
-//                                                        Log.i("polyLineAman", "" + mLatLongListForPolyline.get(0));
-//                                                        int bottom = 650;
-//                                                        mMap.setPadding(150, 150, 150, bottom);
-//                                                        Log.e("Google-Animater", "11");
-//                                                        mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), 80), 300, null);
-                                                            }
-                                                        } catch (e: Exception) {
-                                                            e.printStackTrace()
+                                                            //                                                        LatLngBounds.Builder builder = new LatLngBounds.Builder();
+                                                            //                                                        //builder.include(mLatLongListForPolyline.get(0)).include(mLatLongListForPolyline.get(mLatLongListForPolyline.size() - 1));
+                                                            //                                                        Log.i("polyLineAman", "" + mLatLongListForPolyline.get(0));
+                                                            //                                                        int bottom = 650;
+                                                            //                                                        mMap.setPadding(150, 150, 150, bottom);
+                                                            //                                                        Log.e("Google-Animater", "11");
+                                                            //                                                        mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), 80), 300, null);
                                                         }
+                                                    } catch (e: Exception) {
+                                                        e.printStackTrace()
                                                     }
-                                                })
+                                                }
                                             } else {
                                                 //for polyline
                                                 callAnimatePolylineAterFail(
@@ -5316,153 +5201,149 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                                 val mLatLongListForPolyline: List<LatLng> =
                                     getLatLngListFromOSM(response.body().toString())
                                 if (mLatLongListForPolyline.size > 0) {
-                                    runOnUiThread(object : Runnable {
-                                        override fun run() {
-                                            try {
-                                                if (pathToDropLocationPolyline != null) {
-                                                    pathToDropLocationPolyline!!.remove()
-                                                }
-                                                val pathToDropLocationPolylineOptions =
-                                                    PolylineOptions()
-                                                pathToDropLocationPolylineOptions.color(
-                                                    ContextCompat.getColor(
-                                                        mContext,
-                                                        R.color.dark_blue
-                                                    )
+                                    runOnUiThread {
+                                        try {
+                                            if (pathToDropLocationPolyline != null) {
+                                                pathToDropLocationPolyline!!.remove()
+                                            }
+                                            val pathToDropLocationPolylineOptions =
+                                                PolylineOptions()
+                                            pathToDropLocationPolylineOptions.color(
+                                                ContextCompat.getColor(
+                                                    mContext,
+                                                    R.color.dark_blue
                                                 )
-                                                pathToDropLocationPolylineOptions.width(10f)
+                                            )
+                                            pathToDropLocationPolylineOptions.width(10f)
 
 
-                                                for (z in mLatLongListForPolyline.indices) {
-                                                    pathToDropLocationPolylineOptions.add(
-                                                        mLatLongListForPolyline[z]
-                                                    )
-                                                }
-
-                                                mMap!!.addPolyline(pathToDropLocationPolylineOptions)
-
-                                                Log.i(
-                                                    "MULTICOLOR===2",
-                                                    "" + destination.latitude + "," + destination.longitude
-                                                )
-                                                Log.i(
-                                                    "MULTICOLOR===2",
-                                                    "" + sourceLongitude + "," + sourceLatitude
-                                                )
-
-
-                                                val resultCall2 = apiInterface.createPolyLine(
-                                                    destination.longitude.toString() + "",
-                                                    destination.latitude.toString() + "",
-                                                    sourceLongitude.toString() + "",
-                                                    sourceLatitude.toString() + "",
-                                                    "false",
-                                                    "polyline",
-                                                    "true"
-                                                )
-
-                                                /*Call<JsonObject> resultCall2 = apiInterface.createPolyLine( "76.0534",
-                                                        "22.9676",
-                                                        "75.7885","23.1765",
-                                                        "false", "polyline", "true" );*/
-                                                resultCall2.enqueue(object : Callback<JsonObject?> {
-                                                    override fun onResponse(
-                                                        call: Call<JsonObject?>,
-                                                        response: Response<JsonObject?>
-                                                    ) {
-                                                        try {
-                                                            val _mObj = JSONObject(
-                                                                response.body().toString()
-                                                            )
-                                                            val _mArray = _mObj.getJSONArray("routes")
-                                                            val mLatLongListForPolyline2: List<LatLng> =
-                                                                getLatLngListFromOSM(
-                                                                    response.body().toString()
-                                                                )
-                                                            if (mLatLongListForPolyline2.size > 0) {
-                                                                runOnUiThread(object : Runnable {
-                                                                    override fun run() {
-                                                                        try {
-                                                                            val pathToDropLocationPolylineOptions2 =
-                                                                                PolylineOptions()
-                                                                            pathToDropLocationPolylineOptions2.color(
-                                                                                ContextCompat.getColor(
-                                                                                    mContext,
-                                                                                    R.color.blue_bg
-                                                                                )
-                                                                            )
-                                                                            pathToDropLocationPolylineOptions2.width(
-                                                                                10f
-                                                                            )
-                                                                            for (l in mLatLongListForPolyline2.indices) {
-                                                                                pathToDropLocationPolylineOptions2.add(
-                                                                                    mLatLongListForPolyline2[l]
-                                                                                )
-                                                                            }
-                                                                            mMap!!.addPolyline(
-                                                                                pathToDropLocationPolylineOptions2
-                                                                            )
-                                                                        } catch (e: Exception) {
-                                                                            e.printStackTrace()
-                                                                        }
-                                                                    }
-                                                                })
-                                                            }
-                                                        } catch (e: Exception) {
-                                                            e.printStackTrace()
-                                                        }
-                                                    }
-
-                                                    override fun onFailure(
-                                                        call: Call<JsonObject?>,
-                                                        t: Throwable
-                                                    ) {
-                                                        addTextToTextView("API Failure Polyline: " + t.message)
-                                                        callPolylineAterFail(
-                                                            linePosition,
-                                                            modify,
-                                                            type,
-                                                            driverLatLng,
-                                                            source,
-                                                            destination,
-                                                            isZoomPerform
-                                                        )
-                                                    }
-                                                })
-
-
-
-                                                if (isZoomPerform) {
-                                                    val builder = LatLngBounds.Builder()
-                                                    builder.include(mLatLongListForPolyline[0]!!)
-                                                        .include(
-                                                            mLatLongListForPolyline[mLatLongListForPolyline.size - 1]!!
-                                                        )
-
-                                                    val padding =
-                                                        (screenHeight / 100.0f).toInt() * 15
-                                                    Log.e("Google-Animater", "12")
-                                                    mMap!!.animateCamera(
-                                                        CameraUpdateFactory.newLatLngBounds(
-                                                            builder.build(),
-                                                            padding
-                                                        ), 1000, null
-                                                    )
-                                                }
-                                            } catch (e: Exception) {
-                                                e.printStackTrace()
-                                                callPolylineAterFail(
-                                                    linePosition,
-                                                    modify,
-                                                    type,
-                                                    driverLatLng,
-                                                    source,
-                                                    destination,
-                                                    isZoomPerform
+                                            for (z in mLatLongListForPolyline.indices) {
+                                                pathToDropLocationPolylineOptions.add(
+                                                    mLatLongListForPolyline[z]
                                                 )
                                             }
+
+                                            mMap!!.addPolyline(pathToDropLocationPolylineOptions)
+
+                                            Log.i(
+                                                "MULTICOLOR===2",
+                                                "" + destination.latitude + "," + destination.longitude
+                                            )
+                                            Log.i(
+                                                "MULTICOLOR===2",
+                                                "" + sourceLongitude + "," + sourceLatitude
+                                            )
+
+
+                                            val resultCall2 = apiInterface.createPolyLine(
+                                                destination.longitude.toString() + "",
+                                                destination.latitude.toString() + "",
+                                                sourceLongitude.toString() + "",
+                                                sourceLatitude.toString() + "",
+                                                "false",
+                                                "polyline",
+                                                "true"
+                                            )
+
+                                            /*Call<JsonObject> resultCall2 = apiInterface.createPolyLine( "76.0534",
+                                                                                        "22.9676",
+                                                                                        "75.7885","23.1765",
+                                                                                        "false", "polyline", "true" );*/
+                                            resultCall2.enqueue(object : Callback<JsonObject?> {
+                                                override fun onResponse(
+                                                    call: Call<JsonObject?>,
+                                                    response: Response<JsonObject?>
+                                                ) {
+                                                    try {
+                                                        val _mObj = JSONObject(
+                                                            response.body().toString()
+                                                        )
+                                                        val _mArray = _mObj.getJSONArray("routes")
+                                                        val mLatLongListForPolyline2: List<LatLng> =
+                                                            getLatLngListFromOSM(
+                                                                response.body().toString()
+                                                            )
+                                                        if (mLatLongListForPolyline2.size > 0) {
+                                                            runOnUiThread {
+                                                                try {
+                                                                    val pathToDropLocationPolylineOptions2 =
+                                                                        PolylineOptions()
+                                                                    pathToDropLocationPolylineOptions2.color(
+                                                                        ContextCompat.getColor(
+                                                                            mContext,
+                                                                            R.color.blue_bg
+                                                                        )
+                                                                    )
+                                                                    pathToDropLocationPolylineOptions2.width(
+                                                                        10f
+                                                                    )
+                                                                    for (l in mLatLongListForPolyline2.indices) {
+                                                                        pathToDropLocationPolylineOptions2.add(
+                                                                            mLatLongListForPolyline2[l]
+                                                                        )
+                                                                    }
+                                                                    mMap!!.addPolyline(
+                                                                        pathToDropLocationPolylineOptions2
+                                                                    )
+                                                                } catch (e: Exception) {
+                                                                    e.printStackTrace()
+                                                                }
+                                                            }
+                                                        }
+                                                    } catch (e: Exception) {
+                                                        e.printStackTrace()
+                                                    }
+                                                }
+
+                                                override fun onFailure(
+                                                    call: Call<JsonObject?>,
+                                                    t: Throwable
+                                                ) {
+                                                    addTextToTextView("API Failure Polyline: " + t.message)
+                                                    callPolylineAterFail(
+                                                        linePosition,
+                                                        modify,
+                                                        type,
+                                                        driverLatLng,
+                                                        source,
+                                                        destination,
+                                                        isZoomPerform
+                                                    )
+                                                }
+                                            })
+
+
+
+                                            if (isZoomPerform) {
+                                                val builder = LatLngBounds.Builder()
+                                                builder.include(mLatLongListForPolyline[0]!!)
+                                                    .include(
+                                                        mLatLongListForPolyline[mLatLongListForPolyline.size - 1]!!
+                                                    )
+
+                                                val padding =
+                                                    (screenHeight / 100.0f).toInt() * 15
+                                                Log.e("Google-Animater", "12")
+                                                mMap!!.animateCamera(
+                                                    CameraUpdateFactory.newLatLngBounds(
+                                                        builder.build(),
+                                                        padding
+                                                    ), 1000, null
+                                                )
+                                            }
+                                        } catch (e: Exception) {
+                                            e.printStackTrace()
+                                            callPolylineAterFail(
+                                                linePosition,
+                                                modify,
+                                                type,
+                                                driverLatLng,
+                                                source,
+                                                destination,
+                                                isZoomPerform
+                                            )
                                         }
-                                    })
+                                    }
                                 } else {
                                     callPolylineAterFail(
                                         linePosition,
@@ -5525,11 +5406,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                 if (finalProgress < 0) {
                     callCancelRequest("TIMER_END")
                     cancelDriverTimer()
-                    runOnUiThread(object : Runnable {
-                        override fun run() {
-                            if (!isFinishing) dialogLookingDriverTimeout()
-                        }
-                    })
+                    runOnUiThread { if (!isFinishing) dialogLookingDriverTimeout() }
                 }
             }
         }
@@ -5550,19 +5427,15 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
     }
 
     private fun dialogLookingDriverTimeout() {
-        showTimeoutDialog(this, object : Runnable {
-            override fun run() {
-                Handler(Looper.getMainLooper()).postDelayed(object : Runnable {
-                    override fun run() {
-                        val intent = Intent(mContext, HomeActivityNew::class.java)
-                        intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
-                        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                        startActivity(intent)
-                        finish()
-                    }
-                }, 2500)
-            }
-        })
+        showTimeoutDialog(this) {
+            Handler(Looper.getMainLooper()).postDelayed({
+                val intent = Intent(mContext, HomeActivityNew::class.java)
+                intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                startActivity(intent)
+                finish()
+            }, 2500)
+        }
     }
 
     fun callCancelRequest(mType: String) {

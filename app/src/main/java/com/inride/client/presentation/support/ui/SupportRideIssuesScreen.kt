@@ -101,19 +101,19 @@ fun SupportRideIssuesScreen(
             modifier = Modifier.fillMaxSize()
         ) {
             // ── Ride Short Info ──
-            uiState.rideDetail?.let { rideDetail ->
-                item {
-                    RideShortInfo(rideDetail = rideDetail)
-                    
-                    // Divider below ride info
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(8.dp)
-                            .background(Color(0xFFF5F5F5))
-                    )
-                }
-            }
+//            uiState.rideDetail?.let { rideDetail ->
+//                item {
+//                    RideShortInfo(rideDetail = rideDetail)
+//
+//                    // Divider below ride info
+//                    Box(
+//                        modifier = Modifier
+//                            .fillMaxWidth()
+//                            .height(8.dp)
+//                            .background(Color(0xFFF5F5F5))
+//                    )
+//                }
+//            }
 
             // ── "Ride Issue" heading ──
             item {

@@ -19,7 +19,6 @@ import androidx.compose.ui.unit.dp
 import com.inride.client.presentation.arriving.model.ArrivingUiState
 import com.inride.client.presentation.arriving.model.RidePhase
 import com.inride.client.presentation.arriving.viewmodel.ArrivingDriverViewModel
-import com.inride.client.presentation.home.ui.DestinationSearchBar
 
 /**
  * Root Compose screen for ArrvingDriverActivityNew.
@@ -89,19 +88,6 @@ fun ArrivingDriverScreenContent(
     modifier: Modifier = Modifier
 ) {
     Box(modifier = modifier.fillMaxSize()) {
-        // Destination search bar at the top — behind/above the bottom sheet
-        if (state.dropAddress.isNotBlank()) {
-            DestinationSearchBar(
-                destinationText = state.dropAddress,
-                onBackClick = onBackClick,
-                onEditClick = onEditDestination,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .align(Alignment.TopCenter)
-                    .padding(top = 10.dp)
-            )
-        }
-
         // Main bottom card — sits at the bottom of the screen
         Column(
             modifier = Modifier

@@ -21,7 +21,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.graphics.Color
-import com.inride.client.presentation.account.changelanguage.ChangeLanguageActivityNew
+import com.inride.client.presentation.auth.account.changelanguage.ChangeLanguageActivityNew
 import com.inride.client.R
 import com.inride.client.core.common.Preferences
 import com.inride.client.data.remote.response.changelangugage.LocaleSet

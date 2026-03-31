@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -27,10 +26,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -40,6 +37,7 @@ import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsText
 import com.inride.client.presentation.theme.PoppinsButton
 import com.inride.client.presentation.theme.PoppinsFamily
+import com.inride.client.presentation.theme.PoppinsTextField
 import com.inride.client.presentation.theme.noRippleClickable
 import com.inride.client.presentation.theme.rememberAutoFocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -72,7 +70,6 @@ fun VerifyEmailScreen(
     onSendAgainClick: () -> Unit
 ) {
     val focusRequester = rememberAutoFocusRequester()
-    val borderColor = if (uiState.isError) InRideColors.Red else Color(0xFFE0E0E0)
     val editprofileColor = Color(0xFF8C8C8C)
     val greenNew = Color(0xFF32BB78)
 
@@ -118,60 +115,37 @@ fun VerifyEmailScreen(
             ) {
 
                 // Email input field
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(55.dp)
-                        .border(1.5.dp, borderColor, RoundedCornerShape(8.dp))
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(Color.White)
-                        .padding(horizontal = 15.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Box(modifier = Modifier.weight(1f)) {
-                        if (uiState.email.isEmpty()) {
-                            PoppinsText(
-                                text = stringResource(R.string.enter_your_email),
-                                color = InRideColors.GreyIcon
+                PoppinsTextField(
+                    value = uiState.email,
+                    onValueChange = onEmailChanged,
+                    placeholder = stringResource(R.string.enter_your_email),
+                    placeholderColor = InRideColors.GreyIcon,
+                    borderColor = if (uiState.isError) InRideColors.Red else Color(0xFFE0E0E0),
+                    focusedBorderColor = if (uiState.isError) InRideColors.Red else InRideColors.DarkBlue,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                    focusRequester = focusRequester,
+                    contentPadding = 10.dp,
+                    minHeight = 42.dp,
+                    trailingIcon = if (uiState.email.isNotEmpty()) {
+                        {
+                            Icon(
+                                painter = painterResource(id = R.drawable.ic_cross_internal),
+                                contentDescription = "Clear",
+                                tint = Color.Unspecified,
+                                modifier = Modifier
+                                    .size(18.dp)
+                                    .clickable { onClearEmail() }
                             )
                         }
-                        BasicTextField(
-                            value = uiState.email,
-                            onValueChange = onEmailChanged,
-                            singleLine = true,
-                            textStyle = TextStyle(
-                                fontFamily = PoppinsFamily,
-                                fontWeight = FontWeight.Normal,
-                                fontSize = 14.sp,
-                                color = InRideColors.Black
-                            ),
-                            cursorBrush = SolidColor(InRideColors.Black),
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .focusRequester(focusRequester)
-                        )
-                    }
-
-                    if (uiState.email.isNotEmpty()) {
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Icon(
-                            painter = painterResource(id = R.drawable.ic_cross_internal),
-                            contentDescription = "Clear",
-                            tint = Color.Unspecified,
-                            modifier = Modifier
-                                .size(18.dp)
-                                .clickable { onClearEmail() }
-                        )
-                    }
-                }
+                    } else null
+                )
 
                 // Verified badge row
                 if (uiState.showVerifiedBadge) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(50.dp),
+                            .height(42.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(

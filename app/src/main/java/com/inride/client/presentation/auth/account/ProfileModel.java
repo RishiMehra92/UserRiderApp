@@ -1,5 +1,5 @@
 
-package com.inride.client.presentation.account;
+package com.inride.client.presentation.auth.account;
 
 import com.google.gson.annotations.Expose;
 import com.google.gson.annotations.SerializedName;

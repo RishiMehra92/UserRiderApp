@@ -1,4 +1,4 @@
-package com.inride.client.presentation.account
+package com.inride.client.presentation.auth.account
 
 import android.app.AlertDialog
 import android.content.Intent
@@ -6,11 +6,11 @@ import android.content.res.Configuration
 import android.os.Bundle
 import android.util.Log
 import android.widget.Toast
-import androidx.activity.ComponentActivity
 import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.google.gson.JsonObject
 import com.inride.client.core.util.HomeUtil
 import com.inride.client.R
 import com.inride.client.core.util.MyApplication
@@ -18,8 +18,8 @@ import com.inride.client.core.util.Utils
 import com.inride.client.presentation.activity.SessionExpiredActivityNew
 import com.inride.client.core.common.Preferences
 import com.inride.client.core.base.BaseResult
-import com.inride.client.presentation.account.changelanguage.ChangeLanguageActivityNew
-import com.inride.client.presentation.account.editaccount.EditAccountActivityNew
+import com.inride.client.presentation.auth.account.changelanguage.ChangeLanguageActivityNew
+import com.inride.client.presentation.auth.account.editaccount.EditAccountActivityNew
 import com.inride.client.presentation.auth.verifyemail.VerifyEmailActivityNew
 import com.inride.client.presentation.savedlocation.SavedLocationActivityNew
 import com.inride.client.presentation.auth.splash.SplashScreenActivityNew
@@ -27,11 +27,18 @@ import com.inride.client.core.network.retrofit.ApiResponseFlags
 import com.inride.client.core.network.retrofit.Constants
 import dagger.hilt.android.AndroidEntryPoint
 import java.util.Locale
-import com.inride.client.presentation.account.ui.AccountScreen
-import com.inride.client.presentation.account.ui.AccountUiState
-import com.inride.client.presentation.account.ui.SavedLocationItem
+import com.inride.client.presentation.auth.account.ui.AccountScreen
+import com.inride.client.presentation.auth.account.ui.AccountUiState
+import com.inride.client.presentation.auth.account.ui.SavedLocationItem
 import com.inride.client.presentation.savedplace.AddSavedPlaceActivityNew
 import com.inride.client.core.base.BaseComposeActivity
+import com.inride.client.core.network.retrofit.ApiClient
+import com.inride.client.core.network.retrofit.ApiInterface
+import com.inride.client.core.util.LocaleHelper
+import com.inride.client.data.remote.request.RequestDeleteAddress
+import retrofit2.Call
+import retrofit2.Callback
+import retrofit2.Response
 
 /**
  * MVVM + Hilt + Compose replacement for AccountActivity.
@@ -343,7 +350,7 @@ class AccountActivityNew : BaseComposeActivity() {
         }
     }
 
-    private fun handleProfileResponse(profile: com.inride.client.presentation.account.ProfileModel) {
+    private fun handleProfileResponse(profile: ProfileModel) {
         try {
             when {
                 profile.flag == ApiResponseFlags.PROFILE_INFORMATION.getOrdinal() -> {
@@ -407,12 +414,12 @@ class AccountActivityNew : BaseComposeActivity() {
         if (!MyApplication.getInstance().isOnline()) return
 
         try {
-            val apiInterface = com.inride.client.core.network.retrofit.ApiClient.client?.create(
-                com.inride.client.core.network.retrofit.ApiInterface::class.java
+            val apiInterface = ApiClient.client?.create(
+                ApiInterface::class.java
             )
-            val local = com.inride.client.core.util.LocaleHelper.getLanguage(MyApplication.getInstance())
+            val local = LocaleHelper.getLanguage(MyApplication.getInstance())
 
-            val request = com.inride.client.data.remote.request.RequestDeleteAddress().apply {
+            val request = RequestDeleteAddress().apply {
                 access_token = Preferences.get(this@AccountActivityNew, Preferences.ACCESS_TOKEN)
                 address_id = item.addressId.toString()
                 operator_token = getString(R.string.operator_token)
@@ -425,10 +432,10 @@ class AccountActivityNew : BaseComposeActivity() {
                 longitude = Preferences.get(this@AccountActivityNew, Preferences.KEY_LONGITUDE)
             }
 
-            apiInterface?.deleteAddress(request)?.enqueue(object : retrofit2.Callback<com.google.gson.JsonObject> {
+            apiInterface?.deleteAddress(request)?.enqueue(object : Callback<JsonObject> {
                 override fun onResponse(
-                    call: retrofit2.Call<com.google.gson.JsonObject>,
-                    response: retrofit2.Response<com.google.gson.JsonObject>
+                    call: Call<JsonObject>,
+                    response: Response<JsonObject>
                 ) {
                     try {
                         if (response.code() == 200) {
@@ -442,7 +449,7 @@ class AccountActivityNew : BaseComposeActivity() {
                     }
                 }
 
-                override fun onFailure(call: retrofit2.Call<com.google.gson.JsonObject>, t: Throwable) {
+                override fun onFailure(call: Call<JsonObject>, t: Throwable) {
                     t.printStackTrace()
                     Toast.makeText(
                         this@AccountActivityNew,

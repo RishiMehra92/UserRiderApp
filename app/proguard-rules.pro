@@ -65,7 +65,7 @@
 -keep class com.inride.client.data.** { *; }
 
 # Presentation layer — models scattered across feature packages
--keep class com.inride.client.presentation.account.ProfileModel { *; }
+-keep class com.inride.client.presentation.auth.account.ProfileModel { *; }
 -keep class com.inride.client.presentation.changelocation.** { *; }
 -keep class com.inride.client.presentation.schedule.ScheduleNewModel { *; }
 -keep class com.inride.client.presentation.ridehistory.** { *; }
