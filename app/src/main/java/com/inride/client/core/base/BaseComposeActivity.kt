@@ -1,5 +1,6 @@
 package com.inride.client.core.base
 
+import android.content.res.Configuration
 import android.graphics.Color
 import android.os.Bundle
 import android.view.View
@@ -9,11 +10,13 @@ import androidx.compose.runtime.Composable
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.inride.client.core.common.Preferences
 import com.inride.client.core.network.NetworkMonitor
 import com.inride.client.core.network.NetworkState
 import com.inride.client.presentation.compose.NetworkAwareContent
 import com.inride.client.presentation.theme.InRideTheme
 import kotlinx.coroutines.launch
+import java.util.Locale
 
 /**
  * Base class for all Compose-based activities.
@@ -25,6 +28,9 @@ abstract class BaseComposeActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        // Apply saved locale so all Compose activities use the correct language
+        applyLocale()
+
         // White status bar & navigation bar with dark icons
         @Suppress("DEPRECATION")
         window.decorView.systemUiVisibility =
@@ -35,6 +41,17 @@ abstract class BaseComposeActivity : ComponentActivity() {
 
         // Observe network state and update status bar color
         observeNetworkForStatusBar()
+    }
+
+    @Suppress("DEPRECATION")
+    private fun applyLocale() {
+        val lang = Preferences.get(this, Preferences.KEY_LANGUAGE)
+        if (lang.isNullOrEmpty()) return
+        val locale = Locale(lang)
+        Locale.setDefault(locale)
+        val config = Configuration(resources.configuration)
+        config.setLocale(locale)
+        resources.updateConfiguration(config, resources.displayMetrics)
     }
 
     private fun observeNetworkForStatusBar() {

@@ -151,7 +151,7 @@ private fun SavedPlaceToolbar(onBackClick: () -> Unit) {
                 painter = painterResource(R.drawable.ic_back_black_new),
                 contentDescription = "Back",
                 tint = Color.Unspecified,
-                modifier = Modifier.size(22.dp)
+                modifier = Modifier.size(24.dp)
             )
         }
 

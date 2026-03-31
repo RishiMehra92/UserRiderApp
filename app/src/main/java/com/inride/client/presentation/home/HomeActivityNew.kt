@@ -4505,6 +4505,12 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             if (pathToDropLocationPolyline != null) {
                 pathToDropLocationPolyline!!.isVisible = true
             }
+            // Restore nearby driver markers
+            if (mDriverList != null && mDriverList!!.isNotEmpty()) {
+                for (driver in mDriverList!!) {
+                    driver?.marker?.isVisible = true
+                }
+            }
 
             Handler(Looper.getMainLooper()).postDelayed({
                 val sourceLat = Preferences.get(mContext, Preferences.KEY_SOURCE_LAT).toDouble()
@@ -4539,6 +4545,12 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             }
             if (pathToDropLocationPolyline != null) {
                 pathToDropLocationPolyline!!.isVisible = true
+            }
+            // Restore nearby driver markers
+            if (mDriverList != null && mDriverList!!.isNotEmpty()) {
+                for (driver in mDriverList!!) {
+                    driver?.marker?.isVisible = true
+                }
             }
 
             Handler(Looper.getMainLooper()).postDelayed({

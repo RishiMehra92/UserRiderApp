@@ -6,7 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.animation.ValueAnimator
-import android.view.animation.AccelerateInterpolator
+import android.view.animation.DecelerateInterpolator
 import android.media.MediaPlayer
 import android.net.ConnectivityManager
 import android.os.Bundle
@@ -297,7 +297,10 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
         markersCustomers.clear()
         showDriverListDialog = false
         showMoreOffersDialog = false
-        try { unregisterReceiver(mReceiver) } catch (_: Exception) {}
+        try {
+            unregisterReceiver(mReceiver)
+        } catch (_: Exception) {
+        }
     }
 
     @Deprecated("Deprecated in Java")
@@ -309,9 +312,7 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
         // Optionally react to internet changes
     }
 
-    // ════════════════════════════════════════════════════════════════
-    // Parse intent extras or restore session
-    // ════════════════════════════════════════════════════════════════
+
     private fun parseIntentOrSession() {
         // Check isFromFindDriver FIRST — fresh ride from OfferYourFare takes priority
         // over any stale LAST_SESSION_DATA from a previous session
@@ -368,7 +369,8 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
 
             if (lastSessionData.isNotEmpty()) {
                 val gson = GsonBuilder().create()
-                userCurrentStatus = gson.fromJson(lastSessionData, object : TypeToken<UserCurrentStatus>() {}.type)
+                userCurrentStatus =
+                    gson.fromJson(lastSessionData, object : TypeToken<UserCurrentStatus>() {}.type)
 
                 userCurrentStatus?.let { ucs ->
                     sourceLatitude = ucs.latitude ?: 0.0
@@ -456,7 +458,11 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
     }
 
     private fun parseActiveBidsFromIntent() {
-        if (intent.getBooleanExtra("fromStartBid", false) && intent.getStringExtra("messageJson") != null) {
+        if (intent.getBooleanExtra(
+                "fromStartBid",
+                false
+            ) && intent.getStringExtra("messageJson") != null
+        ) {
             try {
                 val jObj = JSONObject(intent.getStringExtra("messageJson")!!)
                 if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 301) {
@@ -503,9 +509,7 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
         return driver
     }
 
-    // ════════════════════════════════════════════════════════════════
-    // Observe ViewModel states imperatively (matching project pattern)
-    // ════════════════════════════════════════════════════════════════
+
     private fun observeViewModelStates() {
         // ── Start Bid ──
         viewModel.startBidState.observe(this) { result ->
@@ -525,7 +529,8 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
                                 }
 
                                 // Re-read initialTimer from preferences (may have been updated)
-                                val timerStr = Preferences.get(this, Preferences.SESSION_TIMER) ?: "0"
+                                val timerStr =
+                                    Preferences.get(this, Preferences.SESSION_TIMER) ?: "0"
                                 initialTimer = timerStr.toIntOrNull() ?: 0
                                 if (initialTimer <= 0) initialTimer = 60 // Safety fallback
 
@@ -542,25 +547,38 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
                                 // Restart looping zoom-out + ripple (may have been stopped by cancelDriverETATime)
                                 startLoopingZoomOut()
                             }
+
                             flag == 426 -> {
-                                Toast.makeText(this, jObj.getString("message"), Toast.LENGTH_SHORT).show()
+                                Toast.makeText(this, jObj.getString("message"), Toast.LENGTH_SHORT)
+                                    .show()
                             }
+
                             flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                                     flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal() -> {
                                 Utils.logoutUser(this, this)
                             }
+
                             flag == 603 -> logoutUser()
                             flag == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal() -> {
-                                Toast.makeText(this, getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show()
+                                Toast.makeText(
+                                    this,
+                                    getString(R.string.we_are_unable_to_process_your_request),
+                                    Toast.LENGTH_SHORT
+                                ).show()
                             }
                         }
                     } catch (e: Exception) {
                         Log.e("StartBidNew", "startBid parse", e)
                     }
                 }
+
                 is BaseResult.Error -> {
                     isRaiseFareLoading = false
-                    Toast.makeText(this, getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show()
+                    Toast.makeText(
+                        this,
+                        getString(R.string.we_are_unable_to_process_your_request),
+                        Toast.LENGTH_SHORT
+                    ).show()
                 }
             }
         }
@@ -585,17 +603,28 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
                                     flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal() -> {
                                 Utils.logoutUser(this, this)
                             }
+
                             flag == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal() -> {
-                                Toast.makeText(this, getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show()
+                                Toast.makeText(
+                                    this,
+                                    getString(R.string.we_are_unable_to_process_your_request),
+                                    Toast.LENGTH_SHORT
+                                ).show()
                             }
                         }
-                    } catch (_: Exception) {}
+                    } catch (_: Exception) {
+                    }
                     finish()
                 }
+
                 is BaseResult.Error -> {
                     isCancelLoading = false
                     isCancelConfirmLoading = false
-                    Toast.makeText(this, getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show()
+                    Toast.makeText(
+                        this,
+                        getString(R.string.we_are_unable_to_process_your_request),
+                        Toast.LENGTH_SHORT
+                    ).show()
                 }
             }
         }
@@ -613,17 +642,28 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
                                     flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal() -> {
                                 Utils.logoutUser(this, this)
                             }
+
                             flag == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal() -> {
-                                Toast.makeText(this, getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show()
+                                Toast.makeText(
+                                    this,
+                                    getString(R.string.we_are_unable_to_process_your_request),
+                                    Toast.LENGTH_SHORT
+                                ).show()
                             }
                         }
                     } catch (e: Exception) {
                         Log.e("StartBidNew", "acceptDriver parse", e)
                     }
                 }
+
                 is BaseResult.Error -> {
-                    Toast.makeText(this, getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show()
+                    Toast.makeText(
+                        this,
+                        getString(R.string.we_are_unable_to_process_your_request),
+                        Toast.LENGTH_SHORT
+                    ).show()
                 }
+
                 else -> {}
             }
         }
@@ -640,15 +680,27 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
                                     flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal() -> {
                                 Utils.logoutUser(this, this)
                             }
+
                             flag == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal() -> {
-                                Toast.makeText(this, getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show()
+                                Toast.makeText(
+                                    this,
+                                    getString(R.string.we_are_unable_to_process_your_request),
+                                    Toast.LENGTH_SHORT
+                                ).show()
                             }
                         }
-                    } catch (_: Exception) {}
+                    } catch (_: Exception) {
+                    }
                 }
+
                 is BaseResult.Error -> {
-                    Toast.makeText(this, getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show()
+                    Toast.makeText(
+                        this,
+                        getString(R.string.we_are_unable_to_process_your_request),
+                        Toast.LENGTH_SHORT
+                    ).show()
                 }
+
                 else -> {}
             }
         }
@@ -671,6 +723,7 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
                                 callApiLoginAccessToken()
                             }
                         }
+
                         response.flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                                 response.flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal() -> {
                             Utils.logoutUser(this, this)
@@ -684,11 +737,12 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
         }
     }
 
-    // ════════════════════════════════════════════════════════════════
-    // Google Map callback
-    // ════════════════════════════════════════════════════════════════
+
     override fun onMapReady(googleMap: GoogleMap) {
-        Log.d("StartBidNew", "onMapReady called! googleMap=$googleMap, srcLat=$sourceLatitude, srcLng=$sourceLongitude")
+        Log.d(
+            "StartBidNew",
+            "onMapReady called! googleMap=$googleMap, srcLat=$sourceLatitude, srcLng=$sourceLongitude"
+        )
         mMap = googleMap
         mMap?.setMapStyle(MapStyleOptions.loadRawResourceStyle(this, R.raw.map_style))
 
@@ -701,8 +755,7 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
             isZoomGesturesEnabled = false
         }
 
-        // Focus on current location — first load tiles at max available zoom,
-        // then the looping animation will handle the ZOOM_START → ZOOM_END transition.
+
         val pickupLocation = LatLng(sourceLatitude, sourceLongitude)
         mMap?.moveCamera(CameraUpdateFactory.newLatLngZoom(pickupLocation, ZOOM_START))
 
@@ -712,10 +765,7 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
         }
     }
 
-    /**
-     * Called after the map has navigated to the pickup location.
-     * Adds the pickup marker and starts ripple + looping zoom-out if searching for drivers.
-     */
+
     private fun onPickupLocationReady(pickupLocation: LatLng) {
         addCustomerMarker(addCustomerPointA(pickupLocation, ""))
 
@@ -724,15 +774,6 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
             startLoopingZoomOut()
         }
     }
-
-//    private fun addCustomerPointB(latLng: LatLng, time: String): Marker? {
-//        val options = MarkerOptions()
-//            .title("End")
-//            .position(latLng)
-//            .zIndex(2.0f)
-//            .icon(BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_VIOLET))
-//        return mMap?.addMarker(options)
-//    }
 
     private fun addCustomerPointA(latLng: LatLng, time: String): Marker? {
         val options = MarkerOptions()
@@ -747,26 +788,7 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
         marker?.let { markersCustomers.add(it) }
     }
 
-//    private fun setMapRipple() {
-//        mapRipple?.stopRippleMapAnimation()
-//        val currentLocation = LatLng(sourceLatitude, sourceLongitude)
-//        mMap?.let { map ->
-//            mapRipple = MapRipple(map, currentLocation, this).apply {
-//                withNumberOfRipples(4)
-//                withFillColor(ColorUtils.setAlphaComponent(getColor(R.color.light_blue),80))
-//                withStrokeColor(ColorUtils.setAlphaComponent(getColor(R.color.light_blue),80))
-//                withStrokewidth(1)
-//                withDistance(9000.0)
-//                withRippleDuration(8000)
-//                withTransparency(0.5f)
-//                startRippleMapAnimation()
-//            }
-//        }
-//    }
 
-    // ════════════════════════════════════════════════════════════════
-    // EventBus socket handlers
-    // ════════════════════════════════════════════════════════════════
     @Subscribe(threadMode = ThreadMode.MAIN)
     fun onEvent(data: CustomerRequestSocket) {
         Log.d("StartBidNew-Socket", data.message ?: "")
@@ -775,7 +797,10 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
 
             // Flag 301 — new driver bid
             if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 301) {
-                try { MediaPlayer.create(this, R.raw.clientnotification)?.start() } catch (_: Exception) {}
+                try {
+                    MediaPlayer.create(this, R.raw.clientnotification)?.start()
+                } catch (_: Exception) {
+                }
                 val driverId = jObj.optInt("driver_id", -1)
                 val alreadyExists = driverList.any { it.driverID == driverId.toLong() }
                 if (!alreadyExists) {
@@ -788,7 +813,7 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
                     if (!viewingAvatars.any { it.name == driverName && it.imageUrl == driverImg }) {
                         viewingAvatars.add(ViewingDriverAvatar(driverImg, driverName))
                     }
-                    viewingDriverCount = viewingAvatars.size
+                    viewingDriverCount = viewingAvatars.size.coerceAtMost(10)
 
                     // Progressive reveal: show this new driver after a short delay
                     Handler(Looper.getMainLooper()).postDelayed({
@@ -800,15 +825,19 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
             // Flag 5 — ride accepted, or Flag 72 — driver arrived
             if (jObj.has(KEY_FLAG) && (jObj.getInt(KEY_FLAG) == 5 || jObj.getInt(KEY_FLAG) == 72)) {
                 if (jObj.getInt(KEY_FLAG) == 5) {
-                    GCMIntentService.notificationForAcceptedRide(this, jObj.optString("title"), jObj.optString("message"))
+                    GCMIntentService.notificationForAcceptedRide(
+                        this,
+                        jObj.optString("title"),
+                        jObj.optString("message")
+                    )
                 }
                 val gson = Gson()
                 val lastEngagementInfo = gson.fromJson(data.message, LastEngagementInfo::class.java)
                 if (lastEngagementInfo != null && (
-                    EngagementStatus.ACCEPTED.getOrdinal() == lastEngagementInfo.status ||
-                    EngagementStatus.STARTED.getOrdinal() == lastEngagementInfo.status ||
-                    EngagementStatus.RIDE_ON_RIDE.getOrdinal() == lastEngagementInfo.status ||
-                    EngagementStatus.ARRIVED.getOrdinal() == lastEngagementInfo.status)
+                            EngagementStatus.ACCEPTED.getOrdinal() == lastEngagementInfo.status ||
+                                    EngagementStatus.STARTED.getOrdinal() == lastEngagementInfo.status ||
+                                    EngagementStatus.RIDE_ON_RIDE.getOrdinal() == lastEngagementInfo.status ||
+                                    EngagementStatus.ARRIVED.getOrdinal() == lastEngagementInfo.status)
                 ) {
                     cancelDriverETATime()
                     Preferences.save(this, Preferences.LAST_ENGAGEMENT_DATA, data.message ?: "")
@@ -848,7 +877,7 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
                     if (!viewingAvatars.any { it.name == driverName && it.imageUrl == driverImg }) {
                         viewingAvatars.add(ViewingDriverAvatar(driverImg, driverName))
                     }
-                    viewingDriverCount = viewingAvatars.size
+                    viewingDriverCount = viewingAvatars.size.coerceAtMost(10)
 
                     // Reveal new driver after a short delay
                     Handler(Looper.getMainLooper()).postDelayed({
@@ -861,10 +890,6 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
         }
     }
 
-    /**
-     * Initialize dummy driver avatars for the "X drivers viewing your request" strip.
-     * Starts at 0 then progressively increases: 0 → 1 → 3 → 5 → 7
-     */
     private var viewingRevealTimer: Timer? = null
 
     private fun initDummyViewingAvatars() {
@@ -874,32 +899,53 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
         viewingDriverCount = 0
         isMatchingNearby = true // Show "Matching nearby drivers..." first
 
-        // Build random increasing steps: always start at 1, end at 10,
-        // pick random intermediate values from 2..9
-        val intermediate = (2..9).toMutableList().apply { shuffle() }
-        // Pick 2-5 random intermediates to create variety
-        val pickCount = (2..5).random()
-        val steps = mutableListOf(1).apply {
-            addAll(intermediate.take(pickCount).sorted())
-            add(10)
+        // Build steps: start at 1, then random increments (1..3), max 10
+        val steps = mutableListOf(1)
+        var current = 1
+        while (current < 10) {
+            val jump = (1..3).random()
+            current = (current + jump).coerceAtMost(10)
+            steps.add(current)
         }
+        // Pick a random stop point from 7..10 — trim steps that exceed it
+        val target = (7..10).random()
+        val finalSteps = steps.takeWhile { it <= target }.toMutableList()
+        if (finalSteps.last() != target) finalSteps.add(target)
 
         cancelViewingRevealTimer()
         viewingRevealTimer = Timer()
         var stepIndex = 0
-        viewingRevealTimer?.scheduleAtFixedRate(object : TimerTask() {
+
+        // Show "Matching nearby drivers..." for 3s, then start revealing
+        viewingRevealTimer?.schedule(object : TimerTask() {
             override fun run() {
                 runOnUiThread {
-                    if (stepIndex < steps.size) {
-                        isMatchingNearby = false // Switch from "matching" to count
-                        viewingDriverCount = steps[stepIndex]
-                        stepIndex++
-                    } else {
-                        cancelViewingRevealTimer()
+                    isMatchingNearby = false
+                    viewingDriverCount = finalSteps[stepIndex]
+                    stepIndex++
+                    if (stepIndex < finalSteps.size) {
+                        scheduleNextStep(finalSteps, stepIndex)
                     }
                 }
             }
-        }, 3000, 3000) // First count after 3s, then every 3s
+        }, 3000)
+    }
+
+    private fun scheduleNextStep(steps: List<Int>, index: Int) {
+        if (index >= steps.size) return
+        // Random delay between 2s and 4.5s
+        val delay = (2000L..4500L).random()
+        viewingRevealTimer = Timer()
+        viewingRevealTimer?.schedule(object : TimerTask() {
+            override fun run() {
+                runOnUiThread {
+                    viewingDriverCount = steps[index]
+                    if (index + 1 < steps.size) {
+                        scheduleNextStep(steps, index + 1)
+                    }
+                }
+            }
+        }, delay)
     }
 
     private fun cancelViewingRevealTimer() {
@@ -907,21 +953,14 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
             viewingRevealTimer?.cancel()
             viewingRevealTimer?.purge()
             viewingRevealTimer = null
-        } catch (_: Exception) {}
+        } catch (_: Exception) {
+        }
     }
 
-    // ════════════════════════════════════════════════════════════════
-    // Timer for driver countdown
-    // ════════════════════════════════════════════════════════════════
     private fun startDriverCountdownTimer() {
-        // Note: startMapRippleAnimation() is called from onMapReady() instead,
-        // because mMap may not be initialized yet at this point
-        // Use cancelDriverETATimeOnly() so ripple & zoom-out keep running
         cancelDriverETATimeOnly()
-        // Initialize viewing strip AFTER cancel so the timer isn't immediately killed
-        initDummyViewingAvatars()
-        // Reset progressive reveal for real driver cards
-        visibleDriverCount = 0
+         initDummyViewingAvatars()
+         visibleDriverCount = 0
         startProgressiveDriverReveal()
         timerDriver = Timer()
         driverTimerTaskETA = object : TimerTask() {
@@ -976,7 +1015,8 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
             timerDriver?.cancel()
             timerDriver?.purge()
             timerDriver = null
-        } catch (_: Exception) {}
+        } catch (_: Exception) {
+        }
         cancelDriverRevealTimer()
         cancelViewingRevealTimer()
     }
@@ -984,18 +1024,25 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
     companion object {
         /** Initial camera zoom — close-up on current location. */
         private const val ZOOM_START = 24f
+
         /** Target camera zoom — zoomed out over 30 seconds. */
         private const val ZOOM_END = 12f
+
         /** Duration (ms) for one zoom-out cycle. */
         private const val ZOOM_OUT_DURATION = 30_000L
+
         /** Number of native ripple circles. */
         private const val RIPPLE_COUNT = 3
+
         /** Ripple animation cycle duration (ms) — each circle expands over this time. */
         private const val RIPPLE_DURATION = 4_000L
+
         /** Max ripple radius in metres. */
         private const val RIPPLE_MAX_RADIUS = 5000.0
+
         /** Ripple fill color (light blue with transparency). */
         private const val RIPPLE_FILL_ALPHA = 40
+
         /** Ripple stroke color alpha. */
         private const val RIPPLE_STROKE_ALPHA = 60
     }
@@ -1050,7 +1097,8 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
                         circle.radius = maxRadius * fraction
                         // Fade out as it expands
                         val alpha = ((1f - fraction) * RIPPLE_FILL_ALPHA).toInt().coerceIn(0, 255)
-                        val strokeAlpha = ((1f - fraction) * RIPPLE_STROKE_ALPHA).toInt().coerceIn(0, 255)
+                        val strokeAlpha =
+                            ((1f - fraction) * RIPPLE_STROKE_ALPHA).toInt().coerceIn(0, 255)
                         circle.fillColor = ColorUtils.setAlphaComponent(baseColor, alpha)
                         circle.strokeColor = ColorUtils.setAlphaComponent(baseColor, strokeAlpha)
                     }
@@ -1069,12 +1117,14 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
             rippleAnimators.clear()
             rippleCircles.forEach { it.remove() }
             rippleCircles.clear()
-        } catch (_: Exception) {}
+        } catch (_: Exception) {
+        }
     }
 
     // ── Looping zoom-out animation ──
 
     private val zoomOutHandler = Handler(Looper.getMainLooper())
+
     /** Guard against overlapping zoom cycles. */
     private var isZoomingOut = false
 
@@ -1096,7 +1146,10 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
         // Clamp ZOOM_START to max zoom available at this location (avoids grey tiles)
         val maxZoom = map.maxZoomLevel
         effectiveZoomStart = ZOOM_START.coerceAtMost(maxZoom)
-        Log.d("StartBidNew", "startLoopingZoomOut: maxZoom=$maxZoom, effectiveStart=$effectiveZoomStart, end=$ZOOM_END at $location")
+        Log.d(
+            "StartBidNew",
+            "startLoopingZoomOut: maxZoom=$maxZoom, effectiveStart=$effectiveZoomStart, end=$ZOOM_END at $location"
+        )
 
         // Focus camera on current location at max close-up zoom
         map.moveCamera(CameraUpdateFactory.newLatLngZoom(location, effectiveZoomStart))
@@ -1112,15 +1165,10 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
         if (!isZoomingOut) return
         val map = mMap ?: return
 
-        Log.d("StartBidNew", "startOneZoomCycle: animating $effectiveZoomStart → $ZOOM_END over ${ZOOM_OUT_DURATION}ms")
-
-        // Use ValueAnimator with AccelerateInterpolator so the zoom starts slow
-        // and gradually speeds up — avoids the jarring fast zoom at the beginning
-        // (map zoom is exponential, so linear animation looks too fast initially)
         zoomAnimator?.cancel()
         zoomAnimator = ValueAnimator.ofFloat(effectiveZoomStart, ZOOM_END).apply {
             duration = ZOOM_OUT_DURATION
-            interpolator = AccelerateInterpolator(1.5f)
+            interpolator = DecelerateInterpolator(2.0f)
             addUpdateListener { animation ->
                 if (!isZoomingOut) {
                     cancel()
@@ -1129,14 +1177,20 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
                 val zoom = animation.animatedValue as Float
                 try {
                     map.moveCamera(CameraUpdateFactory.newLatLngZoom(location, zoom))
-                } catch (_: Exception) {}
+                } catch (_: Exception) {
+                }
             }
             addListener(object : android.animation.AnimatorListenerAdapter() {
                 override fun onAnimationEnd(animation: android.animation.Animator) {
                     if (!isZoomingOut) return
                     val currentMap = mMap ?: return
                     // Snap back to close-up and repeat
-                    currentMap.moveCamera(CameraUpdateFactory.newLatLngZoom(location, effectiveZoomStart))
+                    currentMap.moveCamera(
+                        CameraUpdateFactory.newLatLngZoom(
+                            location,
+                            effectiveZoomStart
+                        )
+                    )
                     zoomOutHandler.postDelayed({ startOneZoomCycle(location) }, 500)
                 }
             })
@@ -1150,7 +1204,10 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
         zoomAnimator?.cancel()
         zoomAnimator = null
         // Stop any running camera animation so onFinish won't fire
-        try { mMap?.stopAnimation() } catch (_: Exception) {}
+        try {
+            mMap?.stopAnimation()
+        } catch (_: Exception) {
+        }
     }
 
     private fun startProgressiveDriverReveal() {
@@ -1172,7 +1229,8 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
             driverRevealTimer?.cancel()
             driverRevealTimer?.purge()
             driverRevealTimer = null
-        } catch (_: Exception) {}
+        } catch (_: Exception) {
+        }
     }
 
     // ════════════════════════════════════════════════════════════════
@@ -1185,11 +1243,20 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
             checkDriveStatusTimer = Timer()
             checkDriveStatusTimerTask = object : TimerTask() {
                 override fun run() {
-                    try { callCheckStatus() } catch (e: Exception) { Log.e("StartBidNew", "checkStatus", e) }
+                    try {
+                        callCheckStatus()
+                    } catch (e: Exception) {
+                        Log.e("StartBidNew", "checkStatus", e)
+                    }
                 }
             }
-            checkDriveStatusTimer?.scheduleAtFixedRate(checkDriveStatusTimerTask, interval, interval)
-        } catch (_: Exception) {}
+            checkDriveStatusTimer?.scheduleAtFixedRate(
+                checkDriveStatusTimerTask,
+                interval,
+                interval
+            )
+        } catch (_: Exception) {
+        }
     }
 
     private fun cancelDriveStatusTimer() {
@@ -1199,15 +1266,14 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
             checkDriveStatusTimer?.cancel()
             checkDriveStatusTimer?.purge()
             checkDriveStatusTimer = null
-        } catch (_: Exception) {}
+        } catch (_: Exception) {
+        }
     }
 
-    // ════════════════════════════════════════════════════════════════
-    // API Calls — delegate to ViewModel
-    // ════════════════════════════════════════════════════════════════
     private fun callApiStartBid() {
         if (!MyApplication.getInstance().isOnline()) {
-            Toast.makeText(this, getString(R.string.no_internet_connection), Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.no_internet_connection), Toast.LENGTH_SHORT)
+                .show()
             return
         }
         val params = HashMap<String, String>()
@@ -1235,13 +1301,16 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
         params["customer_base_fare"] = mainFare
         params["current_latitude"] = Preferences.get(this, Preferences.KEY_LATITUDE) ?: ""
         params["current_longitude"] = Preferences.get(this, Preferences.KEY_LONGITUDE) ?: ""
-        params["payment_preference"] = Preferences.get(this, Preferences.KEY_PAYMENT_PREFERENCE) ?: ""
+        params["payment_preference"] =
+            Preferences.get(this, Preferences.KEY_PAYMENT_PREFERENCE) ?: ""
         if (biddingStructure.isNotEmpty()) params["bidding_structure"] = biddingStructure
 
         val shortPickup = Preferences.get(this, Preferences.KEY_SOURCE_NAME_SHORT) ?: ""
-        params["short_picup_address"] = shortPickup.ifEmpty { Preferences.get(this, Preferences.KEY_SOURCE_NAME) ?: "" }
+        params["short_picup_address"] =
+            shortPickup.ifEmpty { Preferences.get(this, Preferences.KEY_SOURCE_NAME) ?: "" }
         val shortDrop = Preferences.get(this, Preferences.KEY_DESTINATION_NAME_SHORT) ?: ""
-        params["short_drop_address"] = shortDrop.ifEmpty { Preferences.get(this, Preferences.KEY_DESTINATION_NAME) ?: "" }
+        params["short_drop_address"] =
+            shortDrop.ifEmpty { Preferences.get(this, Preferences.KEY_DESTINATION_NAME) ?: "" }
 
         HomeUtil().putDefaultParams(params)
         viewModel.startBid(params)
@@ -1389,7 +1458,10 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
             if (response.lastEngagementInfo != null) {
                 val lastEngagement = response.lastEngagementInfo?.getOrNull(0) ?: run {
                     // Empty list — still in bidding, stay on screen
-                    Log.d("StartBidNew", "Flag 105: empty lastEngagementInfo, staying on bidding screen")
+                    Log.d(
+                        "StartBidNew",
+                        "Flag 105: empty lastEngagementInfo, staying on bidding screen"
+                    )
                     return
                 }
                 if (EngagementStatus.ACCEPTED.getOrdinal() == lastEngagement.status ||
@@ -1409,7 +1481,10 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
                     return
                 } else {
                     // Engagement exists but not yet accepted — still bidding, stay on screen
-                    Log.d("StartBidNew", "Flag 105: engagement status=${lastEngagement.status}, staying on bidding screen")
+                    Log.d(
+                        "StartBidNew",
+                        "Flag 105: engagement status=${lastEngagement.status}, staying on bidding screen"
+                    )
                     return
                 }
             }
@@ -1563,15 +1638,29 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
             when {
                 mapName.equals("GOOGLE", ignoreCase = true) -> {
                     val googleKey = Preferences.get(this, Preferences.KEY_GOOGLE_MAP_KEY) ?: ""
-                    val url = Utils.makeURL(googleKey, sourceLatitude, sourceLongitude, destinationLatitude, destinationLongitude)
+                    val url = Utils.makeURL(
+                        googleKey,
+                        sourceLatitude,
+                        sourceLongitude,
+                        destinationLatitude,
+                        destinationLongitude
+                    )
                     callDirectionApi(url, 0, modify)
                 }
+
                 mapName.equals("OPENSTREET", ignoreCase = true) -> {
                     callOpenStreetPolyline(0, modify)
                 }
+
                 mapName.equals("SELFSERVER", ignoreCase = true) -> {
                     val selfUrl = mapPolylineList[0].info?.url ?: ""
-                    val url = Utils.makeURLForSelf(selfUrl, sourceLatitude, sourceLongitude, destinationLatitude, destinationLongitude)
+                    val url = Utils.makeURLForSelf(
+                        selfUrl,
+                        sourceLatitude,
+                        sourceLongitude,
+                        destinationLatitude,
+                        destinationLongitude
+                    )
                     callDirectionApi(url, 0, modify)
                 }
             }
@@ -1601,6 +1690,7 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
                         callPolylineAfterFail(position, modify)
                     }
                 }
+
                 is BaseResult.Error -> callPolylineAfterFail(position, modify)
                 else -> {}
             }
@@ -1621,7 +1711,8 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
                             if (routeArray.length() > 0) {
                                 val routes = routeArray.getJSONObject(0)
                                 if (routes.has("overview_polyline")) {
-                                    val encoded = routes.getJSONObject("overview_polyline").getString("points")
+                                    val encoded = routes.getJSONObject("overview_polyline")
+                                        .getString("points")
                                     val latLngs = Utils.decodePoly(encoded)
                                     if (latLngs.isNotEmpty()) drawPolyline(latLngs)
                                     else callPolylineAfterFail(position, modify)
@@ -1642,6 +1733,7 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
                         callPolylineAfterFail(position, modify)
                     }
                 }
+
                 is BaseResult.Error -> callPolylineAfterFail(position, modify)
                 else -> {}
             }
@@ -1655,13 +1747,26 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
         when {
             mapName.equals("GOOGLE", ignoreCase = true) -> {
                 val key = Preferences.get(this, Preferences.KEY_GOOGLE_MAP_KEY) ?: ""
-                val url = Utils.makeURL(key, sourceLatitude, sourceLongitude, destinationLatitude, destinationLongitude)
+                val url = Utils.makeURL(
+                    key,
+                    sourceLatitude,
+                    sourceLongitude,
+                    destinationLatitude,
+                    destinationLongitude
+                )
                 callDirectionApi(url, next, modify)
             }
+
             mapName.equals("OPENSTREET", ignoreCase = true) -> callOpenStreetPolyline(next, modify)
             mapName.equals("SELFSERVER", ignoreCase = true) -> {
                 val selfUrl = modify[next].info?.url ?: ""
-                val url = Utils.makeURLForSelf(selfUrl, sourceLatitude, sourceLongitude, destinationLatitude, destinationLongitude)
+                val url = Utils.makeURLForSelf(
+                    selfUrl,
+                    sourceLatitude,
+                    sourceLongitude,
+                    destinationLatitude,
+                    destinationLongitude
+                )
                 callDirectionApi(url, next, modify)
             }
         }
@@ -1685,7 +1790,11 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
                 }
                 mMap?.apply {
                     setPadding(150, 450, 150, 50)
-                    animateCamera(CameraUpdateFactory.newLatLngBounds(builder!!.build(), 150), 300, null)
+                    animateCamera(
+                        CameraUpdateFactory.newLatLngBounds(builder!!.build(), 150),
+                        300,
+                        null
+                    )
                     uiSettings.isScrollGesturesEnabled = false
                     uiSettings.isRotateGesturesEnabled = false
                     uiSettings.isTiltGesturesEnabled = false
@@ -1831,10 +1940,14 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
             MoreOffersBottomSheet(
                 state = MoreOffersUiState(
                     title = moreOfferTexts?.DINNOT ?: getString(R.string.didnt_find),
-                    description = moreOfferTexts?.WE_RECOMMENT ?: getString(R.string.recemmend_try_again),
-                    getMoreOffersText = moreOfferTexts?.GETMORE_OFFER ?: getString(R.string.try_again),
-                    changeFareText = moreOfferTexts?.CHANGE_FARE ?: getString(R.string.changes_fare),
-                    cancelRequestText = moreOfferTexts?.CANCEL_REQUEST ?: getString(R.string.cancel_request),
+                    description = moreOfferTexts?.WE_RECOMMENT
+                        ?: getString(R.string.recemmend_try_again),
+                    getMoreOffersText = moreOfferTexts?.GETMORE_OFFER
+                        ?: getString(R.string.try_again),
+                    changeFareText = moreOfferTexts?.CHANGE_FARE
+                        ?: getString(R.string.changes_fare),
+                    cancelRequestText = moreOfferTexts?.CANCEL_REQUEST
+                        ?: getString(R.string.cancel_request),
                     showChangeFare = slotHour.isNullOrEmpty(),
                     isCancelLoading = isCancelLoading
                 ),

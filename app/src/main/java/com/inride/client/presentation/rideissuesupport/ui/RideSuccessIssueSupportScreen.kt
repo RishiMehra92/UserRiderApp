@@ -92,7 +92,7 @@ fun RideSuccessIssueSupportScreen(
                     Image(
                         painter = painterResource(id = R.drawable.ic_back_black_new),
                         contentDescription = "Back",
-                        modifier = Modifier.size(22.dp)
+                        modifier = Modifier.size(24.dp)
                     )
                 }
                 PoppinsText(

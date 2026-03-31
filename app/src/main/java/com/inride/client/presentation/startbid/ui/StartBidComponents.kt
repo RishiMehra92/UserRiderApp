@@ -318,7 +318,7 @@ fun MoreOffersBottomSheet(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 0.dp)
+                        .padding(horizontal = 16.dp)
                         .padding(top = 12.dp, bottom = 24.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
@@ -339,7 +339,7 @@ fun MoreOffersBottomSheet(
                         fontWeight = FontWeight.SemiBold,
                         textAlign = TextAlign.Center,
                         color = InRideColors.Black,
-                        fontSize = 16.sp,
+                        fontSize = 20.sp,
                         modifier = Modifier.fillMaxWidth()
                     )
 
@@ -350,9 +350,10 @@ fun MoreOffersBottomSheet(
                         text = state.description.ifEmpty {
                             stringResource(R.string.recemmend_try_again)
                         },
+                        fontSize = 16.sp,
                         color = InRideColors.BlueLight,
                         textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp)
                     )
 
                     Spacer(modifier = Modifier.height(24.dp))

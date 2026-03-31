@@ -1364,6 +1364,7 @@
     <string name="add_promocode">Add Promocode</string>
     <string name="busy">Busy</string>
     <string name="destination">Destination</string>
+    <string name="confirm_your_destination">Confirm Your Destination</string>
 
     <string name="confirm_destination">Confirm Destination</string>
     <string name="long_distance">Distance is too long</string>
@@ -1458,8 +1459,11 @@
     <string name="your_promotion">Your promotions</string>
     <string name="ride_issue">Ride issues</string>
     <string name="conf_pickup_loc">Confirm Pickup Location</string>
+    <string name="set_pickup_loc">Set Pick-up</string>
+    <string name="confirm_pickup_loc">Confirm Your Pick-up Location</string>
     <string name="pick_uploc">Pick up location</string>
     <string name="cnf_drop">Confirm DropOff Location</string>
+    <string name="set_destination">Set Destination</string>
 
 
     <!--//hyper-->

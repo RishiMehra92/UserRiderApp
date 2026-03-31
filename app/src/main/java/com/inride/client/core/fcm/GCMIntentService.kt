@@ -399,7 +399,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                 try {
                     val jObj = JSONObject(messageStr)
                     val flag = jObj.getInt(KEY_FLAG)
-                    val title = jObj.optString(KEY_TITLE, resources.getString(R.string.app_name))
+                    val title = jObj.optString(KEY_TITLE, "")//fallback== resources.getString(R.string.app_name)
                     val _deepindex = jObj.optInt(KEY_DEEPINDEX, -1)
                     val message1 = jObj.optString(KEY_MESSAGE, "")
                     val _tabIndex = jObj.optInt(KEY_TAB_INDEX, 0)

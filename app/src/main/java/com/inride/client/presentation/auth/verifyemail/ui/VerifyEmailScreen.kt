@@ -95,7 +95,7 @@ fun VerifyEmailScreen(
                         painter = painterResource(id = R.drawable.ic_back_black_new),
                         contentDescription = "Back",
                         tint = InRideColors.Black,
-                        modifier = Modifier.size(22.dp)
+                        modifier = Modifier.size(24.dp)
                     )
                 }
                 PoppinsText(

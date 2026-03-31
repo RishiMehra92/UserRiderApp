@@ -182,7 +182,7 @@ private fun ChatTopBar(
             painter = painterResource(R.drawable.ic_back_black_new),
             contentDescription = "Back",
             modifier = Modifier
-                .size(28.dp)
+                .size(24.dp)
         )
 
         Spacer(modifier = Modifier.width(12.dp))

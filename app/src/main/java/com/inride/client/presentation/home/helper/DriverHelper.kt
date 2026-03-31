@@ -99,6 +99,7 @@ class DriverHelper(private val activity: HomeActivityNew) {
         activity.menuImgView!!.visibility = View.GONE
         activity.binding!!.txtMainHeading!!.visibility = View.GONE
         activity.menuImgViewForNoInternet!!.visibility = View.GONE
+        activity.binding!!.rrBlurToolbar.visibility = View.GONE
         activity.binding!!.includeFindDriver.relativeFindDriver!!.visibility = View.VISIBLE
 
         // Show shimmer while waiting for region fare API response

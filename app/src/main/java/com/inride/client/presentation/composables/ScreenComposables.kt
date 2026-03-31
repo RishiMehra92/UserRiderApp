@@ -284,11 +284,12 @@ fun SelectCountryScreen(
                         modifier = Modifier
                             .size(20.dp)
                             .clickable { onClearClick() },
-                        //   tint = InRideColors.GreyIcon
+                        tint = Color.Unspecified
                     )
                 }
             } else null,
-            modifier = Modifier.padding(horizontal = 20.dp, vertical = 5.dp)
+            minHeight = 42.dp,
+            modifier = Modifier.padding(horizontal = 20.dp, vertical = 0.dp)
         )
 
         // Country list

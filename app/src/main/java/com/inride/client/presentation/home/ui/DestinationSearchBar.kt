@@ -42,7 +42,7 @@ import com.inride.client.presentation.theme.noRippleClickable
                 painter = painterResource(R.drawable.ic_back_black_new),
                 contentDescription = "Back",
                 modifier = Modifier
-                    .size(20.dp)
+                    .size(24.dp)
                     .align(Alignment.CenterStart)
                 // .clickable { onBackClick() }
             )

@@ -45,7 +45,7 @@ fun TopBar(
                 painter = painterResource(id = R.drawable.ic_back_black_new),
                 contentDescription = "Back",
                 tint = InRideColors.Black,
-                modifier = Modifier.size(20.dp)
+                modifier = Modifier.size(24.dp)
             )
         }
 

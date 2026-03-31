@@ -74,7 +74,7 @@ class PlacePickerState {
 // ─── Main Overlay ──────────────────────────────────────────────
 
 @Composable
-fun PlacePickerOverlay(
+    fun PlacePickerOverlay(
     state: PlacePickerState,
     onBackClick: () -> Unit,
     onMyLocationClick: () -> Unit,
@@ -100,7 +100,7 @@ fun PlacePickerOverlay(
             Image(
                 painter = painterResource(id = R.drawable.ic_back_black_new),
                 contentDescription = "Back",
-                modifier = Modifier.size(25.dp)
+                modifier = Modifier.size(24.dp)
             )
         }
 
@@ -180,7 +180,7 @@ fun PlacePickerOverlay(
                         RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)
                     )
             ) {
-                if (state.isLoading && state.placeName.isEmpty()) {
+                if (state.isLoading && state.placeName.isEmpty() && state.placeAddress.isEmpty()) {
                     // Shimmer loading state (initial load only)
                     PlacePickerShimmer()
                 } else if (state.isNoRegion) {
@@ -218,6 +218,25 @@ private fun PlacePickerDataFound(
     isProgressVisible: Boolean,
     onConfirmClick: () -> Unit
 ) {
+    val showShimmer = isLoading || isProgressVisible
+
+    // Shimmer brush for overlay
+    val transition = rememberInfiniteTransition(label = "dataFoundShimmer")
+    val shimmerX by transition.animateFloat(
+        initialValue = -300f,
+        targetValue = 900f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1200, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "shimmerX"
+    )
+    val shimmerBrush = Brush.linearGradient(
+        colors = listOf(Color(0xFFE0E0E0), Color(0xFFF5F5F5), Color(0xFFE0E0E0)),
+        start = Offset(shimmerX, 0f),
+        end = Offset(shimmerX + 300f, 0f)
+    )
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -225,47 +244,56 @@ private fun PlacePickerDataFound(
         verticalArrangement = Arrangement.SpaceBetween
     ) {
         Column {
-            // Place address (subtitle)
-            if (placeAddress.isNotEmpty()) {
-                PoppinsText(
-                    text = placeAddress,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Normal,
-                    color = Color(0xFF595968), // icon_tint
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.alpha(if (isLoading) 0.6f else 1.0f)
-                )
-            }
-
-            // Place name (title)
+            // Place name (title) — always visible
             if (placeName.isNotEmpty()) {
                 PoppinsText(
                     text = placeName,
-                    fontSize = 14.sp,
+                    fontSize = 16.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = Color(0xFF2F313E), // blackupdated
+                    color = Color(0xFF595968),
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+
+            // Place address (subtitle) — always visible
+            if (placeAddress.isNotEmpty()) {
+                PoppinsText(
+                    text = placeAddress,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = Color(0xFF2F313E),
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(top = 5.dp).alpha(if (isLoading) 0.6f else 1.0f)
+                    modifier = Modifier.padding(top = 5.dp)
                 )
             }
         }
 
-        // Confirm button (shows progress spinner inside when loading)
+        // Confirm button — shimmer placeholder when loading, real button otherwise
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(bottom = 10.dp),
             contentAlignment = Alignment.Center
         ) {
-            PoppinsButton(
-                text = buttonText,
-                onClick = onConfirmClick,
-                modifier = Modifier.fillMaxWidth(),
-                isEnabled = !isLoading && !isProgressVisible,
-                isLoading = false
-            )
+            if (showShimmer) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(42.dp)
+                        .clip(RoundedCornerShape(28.dp))
+                        .background(shimmerBrush)
+                )
+            } else {
+                PoppinsButton(
+                    text = buttonText,
+                    onClick = onConfirmClick,
+                    modifier = Modifier.fillMaxWidth(),
+                    isEnabled = true,
+                    isLoading = false
+                )
+            }
         }
     }
 }
@@ -365,7 +393,7 @@ private fun PlacePickerShimmer() {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(55.dp)
+                .height(42.dp)
                 .padding(horizontal = 20.dp)
                 .clip(RoundedCornerShape(28.dp))
                 .background(shimmerBrush)

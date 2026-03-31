@@ -206,9 +206,10 @@ class ChangeLanguageActivityNew : BaseComposeActivity() {
                 Preferences.save(this, Preferences.KEY_LANGUAGE, selectedLanguage)
                 changeLang()
                 val intent = Intent(this, SplashScreenActivityNew::class.java).apply {
-                    addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
                 }
                 startActivity(intent)
+                finishAffinity()
             }
             data.flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
             data.flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal() -> {

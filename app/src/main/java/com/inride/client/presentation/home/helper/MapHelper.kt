@@ -289,6 +289,24 @@ class MapHelper(val activity: HomeActivityNew) {
         activity.showComposeWhereToSheet(false)
         activity.menuImgView!!.visibility = View.GONE
         activity.binding!!.txtMainHeading.visibility = View.GONE
+        activity.binding!!.includeFindDriver.relativeFindDriver.visibility = View.GONE
+
+        // Hide customer markers & polyline so they don't show behind the picker
+        if (activity.markersCustomers != null && activity.markersCustomers.isNotEmpty()) {
+            for (marker in activity.markersCustomers) {
+                marker.isVisible = false
+            }
+        }
+        if (activity.pathToDropLocationPolyline != null) {
+            activity.pathToDropLocationPolyline!!.isVisible = false
+        }
+        // Hide nearby driver markers from vehicle listing
+        if (activity.mDriverList != null && activity.mDriverList!!.isNotEmpty()) {
+            for (driver in activity.mDriverList!!) {
+                driver?.marker?.isVisible = false
+            }
+        }
+
         activity.placePickerState.isNoRegion = false
         activity.binding!!.composePlacePicker.visibility = View.VISIBLE
 
@@ -307,10 +325,10 @@ class MapHelper(val activity: HomeActivityNew) {
             Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_NAME) ?: ""
         }
         // Labels always set regardless of savedName
-        val labelText = if (isSource) activity.getString(R.string.conf_pickup_loc)
-            else activity.getString(R.string.cnf_drop)
-        val subtitleText = if (isSource) activity.getString(R.string.pick_uploc)
-            else activity.getString(R.string.destination)
+        val labelText = if (isSource) activity.getString(R.string.set_pickup_loc)
+            else activity.getString(R.string.set_destination)
+        val subtitleText = if (isSource) activity.getString(R.string.confirm_pickup_loc)
+            else activity.getString(R.string.confirm_your_destination)
 
         activity.placePickerState.isVisible = true
         activity.placePickerState.isSource = isSource

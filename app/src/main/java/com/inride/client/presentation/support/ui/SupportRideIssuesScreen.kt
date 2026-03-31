@@ -185,7 +185,7 @@ private fun TopBar(
             Image(
                 painter = painterResource(R.drawable.ic_back_black_new),
                 contentDescription = "Back",
-                modifier = Modifier.size(20.dp)
+                modifier = Modifier.size(24.dp)
             )
         }
 
