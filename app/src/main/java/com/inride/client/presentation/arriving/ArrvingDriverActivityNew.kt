@@ -5692,12 +5692,30 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                                         response.body()!!.data = mDataResponse
                                     }
 
+                                    // Fallback decryption: server sent encrypted data but ENCRYPTION_URLS doesn't list it
+                                    if (response.body()!!.data == null && !response.body()!!.encryptedData.isNullOrEmpty()) {
+                                        try {
+                                            val decryptedData = decrypt(response.body()!!.encryptedData)
+                                            if (!decryptedData.isNullOrEmpty()) {
+                                                response.body()!!.data = gson.fromJson(decryptedData, Datum::class.java)
+                                                Log.d("ArrvingDriverNew", "callApiLoginAccessToken: fallback decryption succeeded")
+                                            }
+                                        } catch (e: Exception) {
+                                            Log.e("ArrvingDriverNew", "callApiLoginAccessToken: fallback decryption failed", e)
+                                        }
+                                    }
 
-                                    if (response.body()!!.data!!.locale != null && response.body()!!.data!!.locale != "") {
+                                    val data = response.body()?.data
+                                    if (data == null) {
+                                        Log.e("ArrvingDriverNew", "callApiLoginAccessToken: data is null after decryption")
+                                        return
+                                    }
+
+                                    if (data.locale != null && data.locale != "") {
                                         Preferences.save(
                                             mContext,
                                             Preferences.KEY_LANGUAGE,
-                                            response.body()!!.data!!.locale!!
+                                            data.locale!!
                                         )
                                     } else {
                                         var current_deviceLanguage = ""
@@ -5718,11 +5736,11 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
 
                                     ChangeLang()
 
-                                    if (response.body()!!.data!!.mapPriority != null) {
+                                    if (data.mapPriority != null) {
                                         var mapPriorities: ArrayList<MapPriority?>? =
                                             ArrayList<MapPriority?>()
                                         mapPriorities =
-                                            response.body()!!.data!!.mapPriority as ArrayList<MapPriority?>?
+                                            data.mapPriority as ArrayList<MapPriority?>?
                                         val gsonMap = Gson()
                                         val mapPrioritiesJson = gsonMap.toJson(mapPriorities)
                                         Log.i("mapPrioritiesJson-", mapPrioritiesJson)
@@ -5736,19 +5754,19 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                                     }
 
 
-                                    if (response.body()!!.data!!.session_timer != null) {
-                                        sessionTimer = response.body()!!.data!!.session_timer!!
+                                    if (data.session_timer != null) {
+                                        sessionTimer = data.session_timer!!
                                     }
 
                                     save(mContext, Preferences.LAST_RIDE_DATA, "")
                                     save(mContext, Preferences.LAST_SESSION_DATA, "")
                                     save(mContext, Preferences.LAST_ENGAGEMENT_DATA, "")
 
-                                    if (response.body()!!.data!!.userCurrentStatus != null &&
-                                        response.body()!!.data!!.userCurrentStatus!!.flag == 132
+                                    if (data.userCurrentStatus != null &&
+                                        data.userCurrentStatus!!.flag == 132
                                     ) {
                                         val lastEngagementInfo =
-                                            response.body()!!.data!!.userCurrentStatus!!.lastEngagementInfo!![0]
+                                            data.userCurrentStatus!!.lastEngagementInfo!![0]
                                         val mLastEngagmentData = gson.toJson(lastEngagementInfo)
 
                                         if (EngagementStatus.ACCEPTED.getOrdinal() == lastEngagementInfo.status || EngagementStatus.STARTED.getOrdinal() == lastEngagementInfo.status || EngagementStatus.RIDE_ON_RIDE.getOrdinal() == lastEngagementInfo.status || EngagementStatus.ARRIVED.getOrdinal() == lastEngagementInfo.status) {
@@ -5761,9 +5779,9 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                                         } else {
                                             save(mContext, Preferences.LAST_ENGAGEMENT_DATA, "")
                                             Handler(Looper.getMainLooper()).postDelayed(Runnable {
-                                                if (response.body()!!.data!!.forceUpdate != null) {
-                                                    if (response.body()!!.data!!.forceUpdate!!.cur_version != null) {
-                                                        if (response.body()!!.data!!.forceUpdate!!.cur_version == getInstance().appVersion()) {
+                                                if (data.forceUpdate != null) {
+                                                    if (data.forceUpdate!!.cur_version != null) {
+                                                        if (data.forceUpdate!!.cur_version == getInstance().appVersion()) {
                                                             RedirectToHome("1")
                                                         }
                                                     } else {
@@ -5774,12 +5792,12 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                                                 }
                                             }, 1000)
                                         }
-                                    } else if (response.body()!!.data!!.userCurrentStatus != null &&
-                                        (response.body()!!.data!!.userCurrentStatus!!.flag == 402 ||
-                                                response.body()!!.data!!.userCurrentStatus!!.flag == 105)
+                                    } else if (data.userCurrentStatus != null &&
+                                        (data.userCurrentStatus!!.flag == 402 ||
+                                                data.userCurrentStatus!!.flag == 105)
                                     ) {
                                         val userCurrentStatus =
-                                            response.body()!!.data!!.userCurrentStatus
+                                            data.userCurrentStatus
                                         sessionid = userCurrentStatus!!.sessionId.toString() + ""
                                         tvCancelRide?.text = mContext.resources
                                             .getString(R.string.cancel_request)
@@ -5805,12 +5823,12 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                                         } else {
                                             callCancelRequest("BUTTON_CLICK")
                                         }
-                                    } else if (response.body()!!.data!!.userCurrentStatus != null &&
-                                        response.body()!!.data!!.userCurrentStatus!!.flag == 134
+                                    } else if (data.userCurrentStatus != null &&
+                                        data.userCurrentStatus!!.flag == 134
                                     ) {
                                         save(mContext, Preferences.LAST_ENGAGEMENT_DATA, "")
                                         val lastRide =
-                                            response.body()!!.data!!.userCurrentStatus!!.lastRide
+                                            data.userCurrentStatus!!.lastRide
                                         val mLastRideData = gson.toJson(lastRide)
                                         save(mContext, Preferences.LAST_RIDE_DATA, mLastRideData)
                                         cancelETATime()
@@ -5821,9 +5839,9 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                                     } else {
                                         save(mContext, Preferences.LAST_ENGAGEMENT_DATA, "")
                                         Handler(Looper.getMainLooper()).postDelayed(Runnable {
-                                            if (response.body()!!.data!!.forceUpdate != null) {
-                                                if (response.body()!!.data!!.forceUpdate!!.cur_version != null) {
-                                                    if (response.body()!!.data!!.forceUpdate!!.cur_version == getInstance().appVersion()) {
+                                            if (data.forceUpdate != null) {
+                                                if (data.forceUpdate!!.cur_version != null) {
+                                                    if (data.forceUpdate!!.cur_version == getInstance().appVersion()) {
                                                         RedirectToHome("1")
                                                     }
                                                 } else {
@@ -5847,9 +5865,9 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                                 } else if (response.body()!!.flag == 401) {
                                     logoutUser()
                                 } else {
-                                    if (response.body()!!.data!!.forceUpdate != null) {
-                                        if (response.body()!!.data!!.forceUpdate!!.cur_version != null) {
-                                            if (response.body()!!.data!!.forceUpdate!!.cur_version == getInstance().appVersion()) {
+                                    if (response.body()?.data?.forceUpdate != null) {
+                                        if (response.body()?.data?.forceUpdate?.cur_version != null) {
+                                            if (response.body()?.data?.forceUpdate?.cur_version == getInstance().appVersion()) {
                                                 RedirectToHome("2")
                                             }
                                         } else {

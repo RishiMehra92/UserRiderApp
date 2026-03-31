@@ -5,6 +5,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.animation.ValueAnimator
 import android.media.MediaPlayer
 import android.net.ConnectivityManager
 import android.os.Bundle
@@ -67,12 +68,13 @@ import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import androidx.fragment.app.FragmentContainerView
 import coil.compose.AsyncImage
-import com.arsy.maps_library.MapRipple
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
 import com.google.android.gms.maps.OnMapReadyCallback
 import com.google.android.gms.maps.SupportMapFragment
 import com.google.android.gms.maps.model.BitmapDescriptorFactory
+import com.google.android.gms.maps.model.Circle
+import com.google.android.gms.maps.model.CircleOptions
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.LatLngBounds
 import com.google.android.gms.maps.model.MapStyleOptions
@@ -150,7 +152,8 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
 
     // ── Google Map state (kept imperative — Compose does not own the map) ──
     private var mMap: GoogleMap? = null
-    private var mapRipple: MapRipple? = null
+    private val rippleCircles = mutableListOf<Circle>()
+    private val rippleAnimators = mutableListOf<ValueAnimator>()
     private var pathToDropLocationPolyline: Polyline? = null
     private var builder: LatLngBounds.Builder? = null
     private val markersCustomers = mutableListOf<Marker>()
@@ -289,7 +292,6 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
         stopMapRippleAnimation()
         mMap?.clear()
         mMap = null
-        mapRipple = null
         markersCustomers.clear()
         showDriverListDialog = false
         showMoreOffersDialog = false
@@ -697,10 +699,15 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
             isZoomGesturesEnabled = false
         }
 
-        // Navigate to current (pickup) location at initial zoom
+        // Focus on current location — first load tiles at max available zoom,
+        // then the looping animation will handle the ZOOM_START → ZOOM_END transition.
         val pickupLocation = LatLng(sourceLatitude, sourceLongitude)
         mMap?.moveCamera(CameraUpdateFactory.newLatLngZoom(pickupLocation, ZOOM_START))
-        onPickupLocationReady(pickupLocation)
+
+        // Query the actual max zoom at this location so we can clamp ZOOM_START
+        mMap?.setOnMapLoadedCallback {
+            onPickupLocationReady(pickupLocation)
+        }
     }
 
     /**
@@ -897,7 +904,8 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
                         countdownSeconds -= 1
                         if (countdownSeconds <= 0) {
                             clearAllNotifications()
-                            cancelDriverETATime()
+                            // Only cancel the countdown timer — keep zoom + ripple running behind the dialog
+                            cancelDriverETATimeOnly()
                             showDriverListDialog = false
                             showMoreOffersDialogWithType("3")
                         }
@@ -947,40 +955,85 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
     }
 
     companion object {
-        /** Initial camera zoom (very close-up on pickup). */
+        /** Initial camera zoom — close-up on current location. */
         private const val ZOOM_START = 24f
-        /** Target camera zoom (zoomed-out). */
+        /** Target camera zoom — zoomed out over 30 seconds. */
         private const val ZOOM_END = 12f
         /** Duration (ms) for one zoom-out cycle. */
-        private const val ZOOM_OUT_DURATION = 10_000L
-        /** Ripple animation cycle duration — each layer expands over this time. */
-        private const val RIPPLE_DURATION = 3_000L
+        private const val ZOOM_OUT_DURATION = 30_000L
+        /** Number of native ripple circles. */
+        private const val RIPPLE_COUNT = 3
+        /** Ripple animation cycle duration (ms) — each circle expands over this time. */
+        private const val RIPPLE_DURATION = 4_000L
+        /** Max ripple radius in metres. */
+        private const val RIPPLE_MAX_RADIUS = 5000.0
+        /** Ripple fill color (light blue with transparency). */
+        private const val RIPPLE_FILL_ALPHA = 40
+        /** Ripple stroke color alpha. */
+        private const val RIPPLE_STROKE_ALPHA = 60
     }
 
-    // ── Ripple animation ──
+    // ── Ripple animation (native Circle-based — no black shadow) ──
 
     /**
-     * Creates a fresh 3-layer MapRipple at the given [distance] (metres).
-     * Must be called on the main thread.
+     * Calculates the ideal ripple radius based on the current camera zoom level.
+     * The ripple covers ~35% of the visible map width so it looks proportional
+     * at every zoom level (close-up zoom 24 → city-wide zoom 12).
+     */
+    private fun rippleRadiusForCurrentZoom(): Double {
+        val zoom = mMap?.cameraPosition?.zoom ?: effectiveZoomStart
+        val lat = Math.toRadians(sourceLatitude)
+        // metres-per-pixel at this zoom & latitude
+        val metersPerPx = 156543.03392 * kotlin.math.cos(lat) / Math.pow(2.0, zoom.toDouble())
+        val screenWidth = resources.displayMetrics.widthPixels
+        return metersPerPx * screenWidth * 0.35   // 35 % of visible width
+    }
+
+    /**
+     * Creates expanding ripple circles using native Google Maps Circle API.
+     * Radius scales dynamically with the camera zoom so the ripple always
+     * looks proportional — never covers the entire screen at high zoom.
      */
     private fun createRipple(distance: Double) {
         try {
-            mapRipple?.stopRippleMapAnimation()
-            mapRipple = null
+            stopMapRippleAnimation()
 
             val currentLocation = LatLng(sourceLatitude, sourceLongitude)
-            Log.d("StartBidNew", "createRipple: mMap=${mMap != null}, loc=$currentLocation, distance=$distance")
-            mMap?.let { map ->
-                mapRipple = MapRipple(map, currentLocation, this).apply {
-                    withNumberOfRipples(3)
-                    withFillColor(ColorUtils.setAlphaComponent(getColor(R.color.light_blue), 80))
-                    withStrokeColor(ColorUtils.setAlphaComponent(getColor(R.color.light_blue), 80))
-                    withStrokewidth(0)
-                    withDistance(distance)
-                    withRippleDuration(RIPPLE_DURATION)
-                    withTransparency(0.4f)
-                    startRippleMapAnimation()
+            val map = mMap ?: return
+            Log.d("StartBidNew", "createRipple: loc=$currentLocation")
+
+            val baseColor = ContextCompat.getColor(this, R.color.light_blue)
+
+            for (i in 0 until RIPPLE_COUNT) {
+                val circle = map.addCircle(
+                    CircleOptions()
+                        .center(currentLocation)
+                        .radius(0.0)
+                        .fillColor(ColorUtils.setAlphaComponent(baseColor, RIPPLE_FILL_ALPHA))
+                        .strokeColor(ColorUtils.setAlphaComponent(baseColor, RIPPLE_STROKE_ALPHA))
+                        .strokeWidth(2f)
+                )
+                rippleCircles.add(circle)
+
+                val animator = ValueAnimator.ofFloat(0f, 1f).apply {
+                    duration = RIPPLE_DURATION
+                    startDelay = (i * RIPPLE_DURATION / RIPPLE_COUNT)
+                    repeatCount = ValueAnimator.INFINITE
+                    repeatMode = ValueAnimator.RESTART
+                    addUpdateListener { anim ->
+                        val fraction = anim.animatedFraction
+                        // Dynamic radius — proportional to visible map area at current zoom
+                        val maxRadius = rippleRadiusForCurrentZoom()
+                        circle.radius = maxRadius * fraction
+                        // Fade out as it expands
+                        val alpha = ((1f - fraction) * RIPPLE_FILL_ALPHA).toInt().coerceIn(0, 255)
+                        val strokeAlpha = ((1f - fraction) * RIPPLE_STROKE_ALPHA).toInt().coerceIn(0, 255)
+                        circle.fillColor = ColorUtils.setAlphaComponent(baseColor, alpha)
+                        circle.strokeColor = ColorUtils.setAlphaComponent(baseColor, strokeAlpha)
+                    }
+                    start()
                 }
+                rippleAnimators.add(animator)
             }
         } catch (e: Exception) {
             Log.e("StartBidNew", "createRipple", e)
@@ -989,10 +1042,10 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
 
     private fun stopMapRippleAnimation() {
         try {
-            mapRipple?.stopRippleMapAnimation()
-            mapRipple = null
-            // Note: do NOT call mMap?.clear() here — it removes markers and polylines too.
-            // The ripple library handles its own overlay cleanup via stopRippleMapAnimation().
+            rippleAnimators.forEach { it.cancel() }
+            rippleAnimators.clear()
+            rippleCircles.forEach { it.remove() }
+            rippleCircles.clear()
         } catch (_: Exception) {}
     }
 
@@ -1008,6 +1061,9 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
      *
      * Safe to call multiple times — cancels any running cycle first.
      */
+    /** Actual start zoom — clamped to the map's max available zoom so tiles always load. */
+    private var effectiveZoomStart = ZOOM_START
+
     private fun startLoopingZoomOut() {
         val map = mMap ?: run {
             Log.w("StartBidNew", "startLoopingZoomOut: mMap is null, skipping")
@@ -1020,10 +1076,18 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
         isZoomingOut = true
         val location = LatLng(sourceLatitude, sourceLongitude)
 
-        // Ensure camera starts at ZOOM_START
-        map.moveCamera(CameraUpdateFactory.newLatLngZoom(location, ZOOM_START))
+        // Clamp ZOOM_START to max zoom available at this location (avoids grey tiles)
+        val maxZoom = map.maxZoomLevel
+        effectiveZoomStart = ZOOM_START.coerceAtMost(maxZoom)
+        Log.d("StartBidNew", "startLoopingZoomOut: maxZoom=$maxZoom, effectiveStart=$effectiveZoomStart, end=$ZOOM_END at $location")
 
-        // Kick off the first cycle
+        // Focus camera on current location at max close-up zoom
+        map.moveCamera(CameraUpdateFactory.newLatLngZoom(location, effectiveZoomStart))
+
+        // Start ripple once — it loops infinitely via ValueAnimator.INFINITE
+        createRipple(RIPPLE_MAX_RADIUS)
+
+        // Kick off the first zoom cycle
         startOneZoomCycle(location)
     }
 
@@ -1031,10 +1095,9 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
         if (!isZoomingOut) return
         val map = mMap ?: return
 
-        // ── Ripple for the entire cycle ──
-        createRipple(4000.0)
+        Log.d("StartBidNew", "startOneZoomCycle: animating $effectiveZoomStart → $ZOOM_END over ${ZOOM_OUT_DURATION}ms")
 
-        // Smooth camera animation: zoom ZOOM_START → ZOOM_END
+        // Smooth camera animation: zoom from close-up → zoomed-out over 30 seconds
         map.animateCamera(
             CameraUpdateFactory.newLatLngZoom(location, ZOOM_END),
             ZOOM_OUT_DURATION.toInt(),
@@ -1042,8 +1105,8 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
                 override fun onFinish() {
                     if (!isZoomingOut) return
                     val currentMap = mMap ?: return
-                    // Snap back to ZOOM_START and repeat
-                    currentMap.moveCamera(CameraUpdateFactory.newLatLngZoom(location, ZOOM_START))
+                    // Snap back to close-up and repeat
+                    currentMap.moveCamera(CameraUpdateFactory.newLatLngZoom(location, effectiveZoomStart))
                     zoomOutHandler.postDelayed({ startOneZoomCycle(location) }, 500)
                 }
                 override fun onCancel() { /* cancelled externally — do nothing */ }
@@ -1279,7 +1342,8 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
         if (response.flag == 402) {
             Log.d("StartBidNew", "Flag 402: showing more offers dialog")
             if (!showMoreOffersDialog) {
-                cancelDriverETATime()
+                // Only cancel countdown timer — keep zoom + ripple running behind dialog
+                cancelDriverETATimeOnly()
                 showDriverListDialog = false
                 showFarePanel = false
                 showMoreOffersDialogWithType("1")

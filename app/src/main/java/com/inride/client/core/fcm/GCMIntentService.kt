@@ -132,7 +132,13 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             }
             Log.i("NTS_NEW", "GCMIntentService : notificationManager :3")
             val notification = builder.build()
-            notificationManager.notify(NOTIFICATION_ID, notification)
+
+            // Only show notification when app is in background
+            if (MyApplication.appMinimized) {
+                notificationManager.notify(NOTIFICATION_ID, notification)
+            } else {
+                Log.d("GCMIntentService", "notificationForUpdateFare: skipped — app is in foreground (${MyApplication.appActivity})")
+            }
         } catch (e: Exception) {
             e.printStackTrace()
         }
@@ -189,7 +195,8 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             if (MyApplication.appMinimized) {
                 notificationManager.notify(2090, notification)
             } else {
-                if (MyApplication.appActivity != "com.inride.client.presentation.activity.StartBidActivity") {
+                // Don't show notification when user is already on the bid screen (foreground)
+                if (MyApplication.appActivity != "com.inride.client.presentation.startbid.StartBidActivityNew") {
                     notificationManager.notify(NOTIFICATION_ID, notification)
                 }
             }
@@ -243,7 +250,10 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             if (MyApplication.appMinimized) {
                 notificationManager.notify(2090, notification)
             } else {
-                if (MyApplication.appActivity != "com.inride.client.presentation.arriving.ArrvingDriverActivityNew") {
+                val currentActivity = MyApplication.appActivity
+                // Don't show notification when user is already on the relevant screen
+                if (currentActivity != "com.inride.client.presentation.arriving.ArrvingDriverActivityNew" &&
+                    currentActivity != "com.inride.client.presentation.startbid.StartBidActivityNew") {
                     notificationManager.notify(NOTIFICATION_ID, notification)
                 }
             }
@@ -288,7 +298,10 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             if (MyApplication.appMinimized) {
                 notificationManager.notify(2090, notification)
             } else {
-                if (MyApplication.appActivity != "com.inride.client.presentation.arriving.ArrvingDriverActivityNew") {
+                val currentActivity = MyApplication.appActivity
+                // Don't show notification when user is already on the relevant screen
+                if (currentActivity != "com.inride.client.presentation.arriving.ArrvingDriverActivityNew" &&
+                    currentActivity != "com.inride.client.presentation.startbid.StartBidActivityNew") {
                     notificationManager.notify(NOTIFICATION_ID, notification)
                 }
             }
@@ -344,7 +357,10 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             if (MyApplication.appMinimized) {
                 notificationManager.notify(2090, notification)
             } else {
-                if (MyApplication.appActivity != "com.inride.client.presentation.arriving.ArrvingDriverActivityNew") {
+                val currentActivity = MyApplication.appActivity
+                // Don't show notification when user is already on the relevant screen
+                if (currentActivity != "com.inride.client.presentation.arriving.ArrvingDriverActivityNew" &&
+                    currentActivity != "com.inride.client.presentation.startbid.StartBidActivityNew") {
                     notificationManager.notify(NOTIFICATION_ID, notification)
                 }
             }
@@ -783,7 +799,10 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             if (MyApplication.appMinimized) {
                 notificationManager.notify(2090, notification)
             } else {
-                if (MyApplication.appActivity != "com.inride.client.presentation.arriving.ArrvingDriverActivityNew") {
+                val currentActivity = MyApplication.appActivity
+                // Don't show notification when user is already on the relevant screen
+                if (currentActivity != "com.inride.client.presentation.arriving.ArrvingDriverActivityNew" &&
+                    currentActivity != "com.inride.client.presentation.startbid.StartBidActivityNew") {
                     notificationManager.notify(NOTIFICATION_ID, notification)
                 }
             }
@@ -1013,7 +1032,14 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                 builder.setContentIntent(intent)
                 Log.i("NTS_NEW", "GCMIntentService : notificationManager :3")
                 val notification = builder.build()
-                notificationManager.notify(202, notification)
+
+                // Only show notification when app is in background.
+                // In foreground, the EventBus/socket handler shows the in-app dialog.
+                if (MyApplication.appMinimized) {
+                    notificationManager.notify(202, notification)
+                } else {
+                    Log.d("GCMIntentService", "notificationForAcceptedRide: skipped — app is in foreground (${MyApplication.appActivity})")
+                }
 
             } catch (e: Exception) {
                 Log.e("cachyyy", "fdsf")

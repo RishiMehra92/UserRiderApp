@@ -3272,14 +3272,32 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         try {
             if (body.flag == 200) {
                 val gson2 = Gson()
-                if (Preferences.get(mContext, Preferences.ENCRYPTION_URLS).contains("get_settings")) {
+                val encryptionUrls = Preferences.get(mContext, Preferences.ENCRYPTION_URLS).orEmpty()
+                if (encryptionUrls.contains("get_settings")) {
                     val decryptedData = com.inride.client.core.util.EncryptionUtils.decrypt(body.encryptData ?: "")
-                    val settingData = gson2.fromJson(
-                        decryptedData,
-                        com.inride.client.domain.models.settingModel.Data::class.java
-                    )
-                    body.data = settingData
+                    if (!decryptedData.isNullOrEmpty()) {
+                        val settingData = gson2.fromJson(
+                            decryptedData,
+                            com.inride.client.domain.models.settingModel.Data::class.java
+                        )
+                        body.data = settingData
+                    }
+                } else if (body.data == null && !body.encryptData.isNullOrEmpty()) {
+                    // Fallback: server sent encrypted data but ENCRYPTION_URLS doesn't list get_settings
+                    try {
+                        val decryptedData = com.inride.client.core.util.EncryptionUtils.decrypt(body.encryptData ?: "")
+                        if (!decryptedData.isNullOrEmpty()) {
+                            body.data = gson2.fromJson(
+                                decryptedData,
+                                com.inride.client.domain.models.settingModel.Data::class.java
+                            )
+                            Log.d("HomeActivityNew", "processSettingsResponse: fallback decryption succeeded")
+                        }
+                    } catch (e: Exception) {
+                        Log.e("HomeActivityNew", "processSettingsResponse: fallback decryption failed", e)
+                    }
                 }
+                Log.d("HomeActivityNew", "processSettingsResponse: data=${body.data != null}, sideMenus=${body.data?.sideMenus?.size}")
 
                 Preferences.save(mContext, Preferences.KEY_GOOGLE_MAP_KEY, body.data?.mapKey ?: "")
                 regionImages = body.data?.regionImages?.toMutableList() ?: mutableListOf()
