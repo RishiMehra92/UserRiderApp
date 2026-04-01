@@ -24,8 +24,11 @@ import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
 import com.google.android.gms.maps.OnMapReadyCallback
 import com.google.android.gms.maps.SupportMapFragment
+import com.google.android.gms.maps.model.Circle
+import com.google.android.gms.maps.model.CircleOptions
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.MapStyleOptions
+import android.location.Location
 import com.google.android.libraries.places.api.Places
 import com.google.android.libraries.places.api.model.Place
 import com.google.android.libraries.places.widget.AutocompleteSupportFragment
@@ -53,10 +56,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import org.json.JSONObject
 import java.util.Arrays
 
-/**
- * MVVM + Hilt + Compose overlay replacement for PlacePickerActivity.
- * Map remains as XML Fragment; all overlay UI is Compose.
- */
+
 @AndroidEntryPoint
 class PlacePickerActivityNew : BaseActivity(), OnMapReadyCallback {
 
@@ -107,6 +107,12 @@ class PlacePickerActivityNew : BaseActivity(), OnMapReadyCallback {
     private var newFullAddress: String = ""
     private var newShortAddress: String = ""
     private var customTitle: String? = null
+    private var addressId: Int = 0
+    private var addressType: String = ""
+    private var initLat: Double = 0.0
+    private var initLng: Double = 0.0
+    private var radiusCircle: Circle? = null
+    private val RADIUS_LIMIT = 120.0
 
     // ── Compose UI State ────────────────────────────────────
     private var uiState by mutableStateOf(PlacePickerUiState())
@@ -129,10 +135,12 @@ class PlacePickerActivityNew : BaseActivity(), OnMapReadyCallback {
 
         // Determine button text and panel title based on intent config
         val btnText = when {
+            !customTitle.isNullOrBlank() -> customTitle!!
             isEditDestination -> getString(R.string.cnf_drop)
             isSource == 1 -> getString(R.string.confirm_location)
             isSource == 2 -> getString(R.string.confirm_destination)
-            else -> getString(R.string.saved_location)
+            isSavedLocation -> getString(R.string.saved_location)
+            else -> getString(R.string.confirm_location)
         }
         val panelTitle = when {
             !customTitle.isNullOrBlank() -> customTitle!!
@@ -231,7 +239,11 @@ class PlacePickerActivityNew : BaseActivity(), OnMapReadyCallback {
         isSource = intent.getIntExtra(Constants.IS_SOURCE, 0)
         isEditDestination = intent.getBooleanExtra(Constants.IS_EditDestination, false)
         isSavedLocation = intent.getBooleanExtra("isSavedLocation", false)
+        addressId = intent.getIntExtra("address_id", 0)
+        addressType = intent.getStringExtra("address_type") ?: ""
         customTitle = intent.getStringExtra("title")
+        initLat = latitude
+        initLng = longitude
     }
 
     // ─────────────────────────────────────────────────────────────
@@ -259,6 +271,12 @@ class PlacePickerActivityNew : BaseActivity(), OnMapReadyCallback {
 
     private fun onConfirmDestination() {
         Log.d(TAG, "onConfirmDestination: lat=$latitude, lng=$longitude, fullAddress='$fullAddress', isSavedLocation=$isSavedLocation")
+        
+        if (isSource == 1 && uiState.isOutOfRange) {
+            Toast.makeText(this, uiState.outOfRangeMessage, Toast.LENGTH_SHORT).show()
+            return
+        }
+
         if (fullAddress.isNotEmpty()) {
             // ── Saved-location flow: open AddPlaceScreen directly ──
             if (isSavedLocation) {
@@ -266,6 +284,8 @@ class PlacePickerActivityNew : BaseActivity(), OnMapReadyCallback {
                     putExtra("latitude", latitude)
                     putExtra("longitude", longitude)
                     putExtra("fulladdress", fullAddress)
+                    putExtra("address_id", addressId)
+                    putExtra("address_type", addressType)
                     putExtra("isSavedLocation", true)
                 }
                 @Suppress("DEPRECATION")
@@ -376,6 +396,17 @@ class PlacePickerActivityNew : BaseActivity(), OnMapReadyCallback {
             else -> GoogleMap.MAP_TYPE_NORMAL
         }
 
+        if (isSource == 1) {
+            radiusCircle = map.addCircle(
+                CircleOptions()
+                    .center(LatLng(initLat, initLng))
+                    .radius(RADIUS_LIMIT)
+                    .strokeWidth(2f)
+                    .strokeColor(ContextCompat.getColor(this, R.color.blue_light_new))
+                    .fillColor(0x223297F2) // Transparent blue
+            )
+        }
+
         map.setOnCameraMoveStartedListener {
             // Camera started moving
         }
@@ -398,12 +429,21 @@ class PlacePickerActivityNew : BaseActivity(), OnMapReadyCallback {
             longitude = latLng.longitude
 
             // Show loading while fetching address
+            val isOutOfRange = if (isSource == 1) {
+                val results = FloatArray(1)
+                Location.distanceBetween(initLat, initLng, latitude, longitude, results)
+                results[0] > RADIUS_LIMIT
+            } else {
+                false
+            }
+
             uiState = uiState.copy(
                 isShimmerLoading = false,
                 isLoading = true,
                 placeName = "",
                 placeAddress = "",
-                isRegionUnavailable = false
+                isRegionUnavailable = false,
+                isOutOfRange = isOutOfRange
             )
             callGetCurrentCity(latitude, longitude)
         }

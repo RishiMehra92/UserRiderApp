@@ -23,6 +23,10 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
+import android.view.ViewGroup
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
+import com.inride.client.presentation.compose.NoInternetBannerOnly
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -84,6 +88,33 @@ abstract class BaseActivity : AppCompatActivity(), IBaseLocationListener {
         if (Constants.BASE_URL.isBlank()) {
             Constants.BASE_URL = Preferences.get(this, Preferences.REMOTE_BASE_URL)
         }
+    }
+
+    override fun onPostCreate(savedInstanceState: Bundle?) {
+        super.onPostCreate(savedInstanceState)
+        addNoInternetBanner()
+    }
+
+    private fun addNoInternetBanner() {
+        val root = findViewById<ViewGroup>(android.R.id.content) ?: return
+        
+        // Remove existing one if any (prevents duplicates on configuration change if not handled by system)
+        val existing = root.findViewWithTag<View>("NO_INTERNET_BANNER")
+        if (existing != null) root.removeView(existing)
+
+        val composeView = ComposeView(this).apply {
+            tag = "NO_INTERNET_BANNER"
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
+            setContent {
+                NoInternetBannerOnly()
+            }
+        }
+        
+        // Add to the root FrameLayout. It will be on top.
+        root.addView(composeView, ViewGroup.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        ))
     }
 
     private fun observeNetworkForStatusBar() {

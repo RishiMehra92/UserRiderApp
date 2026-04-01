@@ -46,12 +46,7 @@ object NetworkMonitor {
     private var initialized = false
     private var wasDisconnected = false
     private var backOnlineJob: Job? = null
-
-    /**
-     * Grace period on cold start — ignore brief DISCONNECTED flicker
-     * that happens before the system network callback fires.
-     */
-    private var coldStartGrace = true
+    private var networkCallback: ConnectivityManager.NetworkCallback? = null
 
     fun init(context: Context) {
         if (initialized) return
@@ -59,69 +54,54 @@ object NetworkMonitor {
 
         val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
 
-        // Always start as CONNECTED — don't show banner on cold start.
-        // The network callback will correct the state within milliseconds
-        // if the device is truly offline.
-        _isConnected.value = true
-        _networkState.value = NetworkState.CONNECTED
-        wasDisconnected = false
-        coldStartGrace = true
-
-        // End cold-start grace after 3 seconds — after that, trust the callback
-        scope.launch {
-            delay(3000)
-            coldStartGrace = false
-            // If network is actually disconnected by now, show the banner
-            val connected = isCurrentlyConnected(cm)
-            if (!connected) {
-                _isConnected.value = false
-                _networkState.value = NetworkState.DISCONNECTED
-                wasDisconnected = true
-            }
-        }
+        // Perform initial check immediately rather than starting with a generic state.
+        val initiallyConnected = isCurrentlyConnected(cm)
+        _isConnected.value = initiallyConnected
+        _networkState.value = if (initiallyConnected) NetworkState.CONNECTED else NetworkState.DISCONNECTED
+        wasDisconnected = !initiallyConnected
 
         val request = NetworkRequest.Builder()
             .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
             .build()
-
-        cm.registerNetworkCallback(request, object : ConnectivityManager.NetworkCallback() {
+        
+        networkCallback = object : ConnectivityManager.NetworkCallback() {
             override fun onAvailable(network: Network) {
-                _isConnected.value = true
-                onConnectivityChanged(true)
+                // Ensure UI is notified immediately on the main thread
+                scope.launch(Dispatchers.Main.immediate) {
+                    _isConnected.value = true
+                    onConnectivityChanged(true)
+                }
             }
 
             override fun onLost(network: Network) {
-                val still = isCurrentlyConnected(cm)
-                _isConnected.value = still
-                onConnectivityChanged(still)
+                scope.launch(Dispatchers.Main.immediate) {
+                    val still = isCurrentlyConnected(cm)
+                    _isConnected.value = still
+                    onConnectivityChanged(still)
+                }
             }
 
             override fun onUnavailable() {
-                _isConnected.value = false
-                onConnectivityChanged(false)
+                scope.launch(Dispatchers.Main.immediate) {
+                    _isConnected.value = false
+                    onConnectivityChanged(false)
+                }
             }
-        })
+        }
+
+        networkCallback?.let { cm.registerNetworkCallback(request, it) }
     }
 
     private fun onConnectivityChanged(connected: Boolean) {
         if (!connected) {
-            // During cold-start grace, don't show disconnect banner
-            // (system might not have reported network yet)
-            if (coldStartGrace) return
-
             backOnlineJob?.cancel()
             wasDisconnected = true
             _networkState.value = NetworkState.DISCONNECTED
         } else if (wasDisconnected) {
             wasDisconnected = false
-            // During cold-start grace, go straight to CONNECTED (no green banner)
-            if (coldStartGrace) {
-                _networkState.value = NetworkState.CONNECTED
-                return
-            }
             _networkState.value = NetworkState.BACK_ONLINE
             backOnlineJob?.cancel()
-            backOnlineJob = scope.launch {
+            backOnlineJob = scope.launch(Dispatchers.Main.immediate) {
                 delay(3000)
                 _networkState.value = NetworkState.CONNECTED
             }

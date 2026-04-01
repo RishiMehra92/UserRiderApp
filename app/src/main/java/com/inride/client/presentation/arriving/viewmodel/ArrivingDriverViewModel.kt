@@ -411,7 +411,19 @@ class ArrivingDriverViewModel @Inject constructor(
                 .onSuccess { json ->
                     val flag = json.get("flag")?.asInt ?: 0
                     if (flag == 200) {
-                        // Success -> Refresh the entire ride state to reflect changes
+                        // Persist new location locally so it survives app restarts and session refreshes
+                        repository.savePreference(Preferences.KEY_SOURCE_NAME, address)
+                        repository.savePreference(Preferences.KEY_LATITUDE, lat.toString())
+                        repository.savePreference(Preferences.KEY_LONGITUDE, lng.toString())
+
+                        // Update local StateFlow immediately for responsive UI
+                        _uiState.update { it.copy(
+                            pickupAddress = address,
+                            pickupLocation = LatLng(lat, lng),
+                            fareAmount = newFare
+                        )}
+
+                        // Success -> Refresh the entire ride state to reflect changes from server
                         refreshSession()
                         _uiEvents.emit(ArrivingUiEvent.ShowToast("Pickup location updated"))
                     } else {

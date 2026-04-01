@@ -1417,8 +1417,8 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         })
 
 
-        binding!!.includeHomeInitial.editTextSearchDestInitial.onFocusChangeListener = object : OnFocusChangeListener {
-            override fun onFocusChange(view: View?, b: Boolean) {
+        binding!!.includeHomeInitial.editTextSearchDestInitial.onFocusChangeListener =
+            OnFocusChangeListener { view, b ->
                 if (b) {
                     if (isScheduleON) {
                         binding!!.includeHomeInitial.textScheduleTimeDate.text = scheduleDateTime
@@ -1460,26 +1460,23 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                         ) {
                             binding!!.includeHomeInitial.editTextSearchInitial.setText(getString(R.string.current_location))
                         } else {
-                            Handler(Looper.getMainLooper()).postDelayed(object : Runnable {
-                                override fun run() {
-                                    if (Preferences.get(
-                                            mContext,
-                                            Preferences.SELECTED_PLACE
-                                        ) == "SEARCHING"
-                                    ) {
-                                        binding!!.includeHomeInitial.editTextSearchInitial.setText(getString(R.string.current_location))
-                                    }
+                            Handler(Looper.getMainLooper()).postDelayed({
+                                if (Preferences.get(
+                                        mContext,
+                                        Preferences.SELECTED_PLACE
+                                    ) == "SEARCHING"
+                                ) {
+                                    binding!!.includeHomeInitial.editTextSearchInitial.setText(getString(R.string.current_location))
                                 }
                             }, 500)
                         }
                     }
                 }
             }
-        }
 
         //AmanFocus
-        binding!!.includeHomeInitial.editTextSearchInitial.onFocusChangeListener = object : OnFocusChangeListener {
-            override fun onFocusChange(view: View?, b: Boolean) {
+        binding!!.includeHomeInitial.editTextSearchInitial.onFocusChangeListener =
+            OnFocusChangeListener { view, b ->
                 if (b) {
                     if (isScheduleON) {
                         binding!!.includeHomeInitial.textScheduleTimeDate.text = scheduleDateTime
@@ -1517,7 +1514,6 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                     }
                 }
             }
-        }
 
         binding!!.includeHomeInitial.imgCloseSource.setOnClickListener { binding!!.includeHomeInitial.editTextSearchInitial.setText("") }
 
@@ -2891,15 +2887,14 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
 
 
     private fun callHandler() {
-        Handler(Looper.getMainLooper()).postDelayed(object : Runnable {
-            override fun run() {
-                showLocation(false)
-                callHandler()
-            }
+        Handler(Looper.getMainLooper()).postDelayed({
+            showLocation(false)
+            callHandler()
         }, 5000)
     }
 
     fun backFromSearchToInitial() {
+        isFromDriver = false
         backButtonHelper.backFromSearchToInitial()
     }
 
@@ -2923,6 +2918,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
     // Open Find a Driver Layout
     @RequiresPermission(allOf = [permission.ACCESS_FINE_LOCATION, permission.ACCESS_COARSE_LOCATION])
     fun openFindADriverScreen(isFrom: String) {
+        isFromDriver = true
         driverHelper.openFindADriverScreen(isFrom)
     }
 
@@ -3518,11 +3514,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         } else if (resultCode != 0 && requestCode == 1001) {
             binding!!.includeFindDriver.tvNoRegionTitle.text = data!!.getStringExtra("msg")
             binding!!.includeFindDriver.llNoRegionFound.visibility = View.VISIBLE
-            binding!!.includeFindDriver.llNoRegionFound.postDelayed(object : Runnable {
-                override fun run() {
-                    binding!!.includeFindDriver.llNoRegionFound.visibility = View.GONE
-                }
-            }, 3000)
+            binding!!.includeFindDriver.llNoRegionFound.postDelayed({ binding!!.includeFindDriver.llNoRegionFound.visibility = View.GONE }, 3000)
         } else if (resultCode != 0 && requestCode == 1011) {
             paymentPrereference = data!!.getStringExtra("paymentPreference")
             Preferences.save(mContext, Preferences.KEY_PAYMENT_PREFERENCE, paymentPrereference ?: "")

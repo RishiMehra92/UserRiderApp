@@ -12,6 +12,8 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
+import android.view.Window
 import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.drawable.Drawable
@@ -724,16 +726,15 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                 callApiLoginAccessToken(this, "")
             }
         } else if (requestCode == 102) {
-            // Update pickup location result
+            // Update pickup location result from PlacePickerActivityNew
             if (data != null) {
-                islocationUpdate = true
-                val newPickup = data.getStringExtra("loc") ?: ""
-                val pickupLat = (data.getStringExtra("drop_lat") ?: "0").toDouble()
-                val pickupLong = (data.getStringExtra("drop_long") ?: "0").toDouble()
-                tvPickup2?.text = newPickup
-                // Update Compose UI state
-                viewModel.updatePickupAddress(newPickup)
-                callApiLoginAccessToken(this, "")
+                val newPickup = data.getStringExtra("fullAddress") ?: ""
+                val pickupLat = data.getDoubleExtra("sourceLatitude", 0.0)
+                val pickupLong = data.getDoubleExtra("sourceLongitude", 0.0)
+
+                if (pickupLat != 0.0 && pickupLong != 0.0) {
+                    viewModel.checkFareForPickupUpdate(pickupLat, pickupLong, newPickup)
+                }
             }
         }
     }
@@ -1068,7 +1069,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                         startActivityForResult(i, 101)
                     },
                     onUpdateCurrentLocation = {
-                        showPlacePickerOverlay()
+                        openPlacePicker()
                     },
                     onBackClick = {
                         onBackPressed()
@@ -1110,17 +1111,34 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                         }
                     },
                     onPlacePickerBack = {
-                        hidePlacePickerOverlay()
+                        // Place picker is now a separate activity
                     },
                     onPlacePickerMyLocation = {
-                        moveMapToCurrentLocation()
+                        // Place picker is now a separate activity
                     },
                     onPlacePickerConfirm = {
-                        confirmPickupFromPlacePicker()
+                        // Place picker is now a separate activity
                     }
                 )
             }
         }
+    }
+
+    private fun openPlacePicker() {
+        val lat = sourceLatitude
+        val lng = sourceLongitude
+
+        val intent = com.inride.client.presentation.placepicker.PlacePickerNew.IntentBuilder()
+            .setLatLong(lat, lng)
+            .setTitle("Current Location")
+            .setMapZoom(17f)
+            .setMapRawResourceStyle(R.raw.map_style)
+            .setMapType(com.inride.client.presentation.placepicker.legacy.MapType.NORMAL)
+            .setIsSource(1)
+            .build(this)
+
+        @Suppress("DEPRECATION")
+        startActivityForResult(intent, 102)
     }
 
     /**
@@ -1201,6 +1219,15 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                             }
                             startActivity(Intent.createChooser(shareIntent, "Share ride"))
                         }
+                        is ArrivingUiEvent.ShowPickupFareUpdateDialog -> {
+                            showPickupFareUpdateDialog(
+                                event.lat,
+                                event.lng,
+                                event.address,
+                                event.newFare,
+                                event.oldFare
+                            )
+                        }
                         is ArrivingUiEvent.ShowCancellationDialog -> {
                             cancelRideHelper?.show()
                         }
@@ -1217,6 +1244,42 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                 }
             }
         }
+    }
+
+    private fun showPickupFareUpdateDialog(
+        lat: Double,
+        lng: Double,
+        address: String,
+        newFare: String,
+        oldFare: String
+    ) {
+        val currency = lastEngagementInfo?.currency ?: ""
+        val dialog = Dialog(this).apply {
+            requestWindowFeature(Window.FEATURE_NO_TITLE)
+            setCancelable(false)
+            window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        }
+
+        val composeView = androidx.compose.ui.platform.ComposeView(this).apply {
+            setViewCompositionStrategy(androidx.compose.ui.platform.ViewCompositionStrategy.DisposeOnDetachedFromWindow)
+            setContent {
+                com.inride.client.presentation.composables.ChangeLocationDialogContent(
+                    pickupAddress = address,
+                    dropAddress = lastEngagementInfo?.dropLocationAddress ?: "",
+                    oldFare = "$currency$oldFare",
+                    newFare = "$currency$newFare",
+                    onCancelClick = {
+                        dialog.dismiss()
+                    },
+                    onConfirmClick = {
+                        dialog.dismiss()
+                        viewModel.confirmPickupUpdate(lat, lng, address, newFare)
+                    }
+                )
+            }
+        }
+        dialog.setContentView(composeView)
+        dialog.show()
     }
 
     private fun isMyServiceRunning(serviceClass: Class<*>): Boolean {

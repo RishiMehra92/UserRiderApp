@@ -51,17 +51,12 @@ fun ArrivingDriverCard(
     modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier) {
-
-        // ── Customer warning banner (sits above the white card like screenshot) ──
-        if (state.showCustomerWarning && state.customerWarning.isNotBlank()) {
-            WarningBanner(message = state.customerWarning)
-        }
-
-        // ── Main white card ──
+        // Main white card container
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(Color.White, RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp))
+                .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
+                .background(Color.White)
         ) {
             Column(
                 modifier = Modifier
@@ -231,13 +226,15 @@ private fun LicensePlateBox(plate: String) {
     val plateShape = RoundedCornerShape(4.dp)
     val borderColor = Color(0xFFBDBDBD)
     // Basic attempt to split plate for displaying the alphanumeric layout nicely.
-    val (part1, part2) = if (plate.contains(" ")) {
-        val parts = plate.split(" ", limit = 2)
+    // Cleanup: Remove hyphens and force upper case as requested.
+    val cleanedPlate = plate.replace("-", "").uppercase()
+    val (part1, part2) = if (cleanedPlate.contains(" ")) {
+        val parts = cleanedPlate.split(" ", limit = 2)
         parts[0] to parts[1]
-    } else if (plate.length > 4) {
-        plate.substring(0, 4) to plate.substring(4)
+    } else if (cleanedPlate.length > 4) {
+        cleanedPlate.substring(0, 4) to cleanedPlate.substring(4)
     } else {
-        plate to ""
+        cleanedPlate to ""
     }
 
     Row(
@@ -280,9 +277,9 @@ private fun LicensePlateBox(plate: String) {
         ) {
             Box(modifier = Modifier.size(4.dp).background(borderColor, CircleShape))
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy((-3).dp)) {
-                PoppinsText("K", fontSize = 5.sp)
-                PoppinsText("S", fontSize = 5.sp)
-                PoppinsText("A", fontSize = 5.sp)
+                PoppinsText("K", fontSize = 6.sp)
+                PoppinsText("S", fontSize = 6.sp)
+                PoppinsText("A", fontSize = 6.sp)
             }
             Box(modifier = Modifier.size(4.dp).background(Color.Black, CircleShape))
         }
@@ -319,11 +316,10 @@ private fun PromoBanner(promoName: String) {
 }
 
 @Composable
-private fun WarningBanner(message: String) {
+fun WarningBanner(message: String) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp))
             .background(Color(0xFF706FC8))
             .padding(horizontal = 10.dp, vertical = 5.dp),
         contentAlignment = Alignment.Center
@@ -886,7 +882,7 @@ fun DriverFinishingBanner(modifier: Modifier = Modifier) {
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .background(Color.White, RoundedCornerShape(8.dp))
+            .background(Color(0xFF706FC8))
             .padding(9.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {

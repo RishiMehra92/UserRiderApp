@@ -59,7 +59,9 @@ data class PlacePickerUiState(
     val isRegionUnavailable: Boolean = false,
     val regionMessage: String = "",
     val regionSubtext: String = "",
-    val regionButtonText: String = ""
+    val regionButtonText: String = "",
+    val isOutOfRange: Boolean = false,
+    val outOfRangeMessage: String = "Location must be within 120m"
 )
 
 // ─── Main Overlay ────────────────────────────────────────────────
@@ -164,6 +166,8 @@ fun PlacePickerOverlayScreen(
                     placeAddress = uiState.placeAddress,
                     isLoading = uiState.isLoading,
                     buttonText = uiState.buttonText,
+                    isOutOfRange = uiState.isOutOfRange,
+                    outOfRangeMessage = uiState.outOfRangeMessage,
                     onConfirmClick = onConfirmClick
                 )
             }
@@ -179,6 +183,8 @@ private fun PlaceDetailsContent(
     placeAddress: String,
     isLoading: Boolean,
     buttonText: String,
+    isOutOfRange: Boolean,
+    outOfRangeMessage: String,
     onConfirmClick: () -> Unit
 ) {
     PoppinsText(
@@ -187,6 +193,16 @@ private fun PlaceDetailsContent(
         fontSize = 17.sp,
         color = InRideColors.Black
     )
+
+    if (isOutOfRange) {
+        Spacer(modifier = Modifier.height(8.dp))
+        PoppinsText(
+            text = outOfRangeMessage,
+            fontSize = 13.sp,
+            color = Color.Red,
+            fontWeight = FontWeight.Medium
+        )
+    }
 
     Spacer(modifier = Modifier.height(16.dp))
 
@@ -233,7 +249,7 @@ private fun PlaceDetailsContent(
         height = 42.dp,
         onClick = onConfirmClick,
         modifier = Modifier.fillMaxWidth(),
-        isEnabled = !isLoading,
+        isEnabled = !isLoading && !isOutOfRange,
     )
 }
 

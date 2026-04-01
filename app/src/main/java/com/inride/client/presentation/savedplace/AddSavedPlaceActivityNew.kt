@@ -232,6 +232,9 @@ class AddSavedPlaceActivityNew : BaseComposeActivity() {
             .setMapRawResourceStyle(R.raw.map_style)
             .setMapType(com.inride.client.presentation.placepicker.legacy.MapType.NORMAL)
             .setIsSavedLocation(true)
+            .setAddressId(addressId)
+            .setAddressType(addressType)
+            .setIsSource(0)
             .build(this)
 
         @Suppress("DEPRECATION")

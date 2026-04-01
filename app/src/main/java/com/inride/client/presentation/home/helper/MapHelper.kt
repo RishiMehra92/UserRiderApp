@@ -176,6 +176,24 @@ class MapHelper(val activity: HomeActivityNew) {
         // Reset the "too long" flag so polyline can be drawn for the new route
         activity.isToLong = false
 
+        // Fallback to Preferences if activity coordinates are not yet set (0.0)
+        if (activity.sourceLatitude == 0.0 || activity.sourceLongitude == 0.0) {
+            val savedLat = Preferences.get(activity.mContext, Preferences.KEY_LATITUDE).toDoubleOrNull() ?: 0.0
+            val savedLong = Preferences.get(activity.mContext, Preferences.KEY_LONGITUDE).toDoubleOrNull() ?: 0.0
+            if (savedLat != 0.0) {
+                activity.sourceLatitude = savedLat
+                activity.sourceLongitude = savedLong
+            }
+        }
+        if (activity.destinationLatitude == 0.0 || activity.destinationLongitude == 0.0) {
+            val savedLat = Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_LAT).toDoubleOrNull() ?: 0.0
+            val savedLong = Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_LONG).toDoubleOrNull() ?: 0.0
+            if (savedLat != 0.0) {
+                activity.destinationLatitude = savedLat
+                activity.destinationLongitude = savedLong
+            }
+        }
+
         // Validate coordinates before making polyline API calls
         if (activity.sourceLatitude == 0.0 && activity.sourceLongitude == 0.0) {
             Log.e("PolylineDebug", "filterPolylineData: source coordinates are 0,0 — skipping polyline")
@@ -1146,9 +1164,8 @@ class MapHelper(val activity: HomeActivityNew) {
                     ) {
                         Log.d("PolylineDebug", "Google onResponse: code=${response.code()}, isFromDriver=${activity.isFromDriver}, isToLong=${activity.isToLong}")
                         try {
-                            if (activity.isFromDriver) {
-                                if (!activity.isToLong) {
-                                    if (response.code() == 400) {
+                            if (!activity.isToLong) {
+                                if (response.code() == 400) {
                                         val mObj = JSONObject(response.errorBody()!!.string())
                                         if (mObj.getString("code") == "NoRoute") {
                                         } else {
@@ -1245,7 +1262,6 @@ class MapHelper(val activity: HomeActivityNew) {
                                         }
                                     }
                                 }
-                            }
                         } catch (e: Exception) {
                             e.printStackTrace()
                             callPolylineAterFail(linePosition, modify)
@@ -1285,9 +1301,8 @@ class MapHelper(val activity: HomeActivityNew) {
                             val gsons = Gson()
                             val successResponses = gsons.toJson(response.body())
                             Log.e("SelfServer", successResponses)
-                            if (activity.isFromDriver) {
-                                if (!activity.isToLong) {
-                                    if (response.code() == 400) {
+                            if (!activity.isToLong) {
+                                if (response.code() == 400) {
                                         callPolylineAterFail(linePosition, modify)
                                     } else if (response.code() == 200) {
                                         try {
@@ -1376,7 +1391,6 @@ class MapHelper(val activity: HomeActivityNew) {
                                     } else {
                                         callPolylineAterFail(linePosition, modify)
                                     }
-                                }
                             }
                         } catch (e: Exception) {
                             e.printStackTrace()

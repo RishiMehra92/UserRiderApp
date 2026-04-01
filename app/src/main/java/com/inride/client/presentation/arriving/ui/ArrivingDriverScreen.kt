@@ -8,6 +8,7 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.BottomSheetScaffold
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -21,6 +22,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.inride.client.presentation.arriving.model.ArrivingUiState
@@ -131,28 +134,42 @@ fun ArrivingDriverScreenContent(
         BottomSheetScaffold(
             scaffoldState = scaffoldState,
             sheetPeekHeight = peekHeight, // 75% of screen height
-            containerColor = Color.Transparent, // Makes the map visible underneath
-            sheetContainerColor = Color.Transparent, // We draw our own card backgrounds
+            sheetContainerColor = Color.Transparent, // We draw our own backgrounds
             sheetShadowElevation = 0.dp, // Removes default Material 3 shadow
             sheetTonalElevation = 0.dp, // Removes default Material 3 tonal overlay
-            sheetShape = androidx.compose.ui.graphics.RectangleShape, // Prevents default 28dp clipping!
+            sheetShape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp), // Fixes the grey corner bleed!
             sheetDragHandle = null, // We have our own drag handle inside ArrivingDriverCard
             sheetContent = {
+                // Global Clipping Column ensures only the TOP-MOST visible item 
+                // gets the 20dp rounded corners against the map.
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(max = maxHeight)
+                        .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
                 ) {
-                    // ROR banner above the bottom sheet
+
+
+                    // ROR banner at the very top (above white card/warning/promo)
                     AnimatedVisibility(
                         visible = state.showDriverFinishingBanner,
                         enter = fadeIn() + slideInVertically { it },
                         exit = fadeOut() + slideOutVertically { it }
                     ) {
-                        DriverFinishingBanner(modifier = Modifier.padding(horizontal = 10.dp))
+                        DriverFinishingBanner(modifier = Modifier.fillMaxWidth())
                     }
 
-                    Spacer(modifier = Modifier.height(4.dp))
+                    // Warning banner (moved from inside card to top-level stack)
+                    AnimatedVisibility(
+                        visible = state.showCustomerWarning && state.customerWarning.isNotBlank(),
+                        enter = fadeIn() + slideInVertically { it },
+                        exit = fadeOut() + slideOutVertically { it }
+                    ) {
+                        WarningBanner(message = state.customerWarning)
+                    }
+
+
+                    // No spacers needed between banners if we want a seamless stack!
 
                     // Main bottom sheet content
                     when (state.ridePhase) {

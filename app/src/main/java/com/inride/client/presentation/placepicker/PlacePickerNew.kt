@@ -49,6 +49,8 @@ class PlacePickerNew {
         private var sourcePlace: String = ""
         private var disableMarkerAnimation: Boolean = false
         private var isSavedLocation: Boolean = false
+        private var addressId: Int = 0
+        private var addressType: String = ""
         private var title: String? = null
 
         fun showLatLong(showLatLong: Boolean) = apply { this.showLatLong = showLatLong }
@@ -81,8 +83,8 @@ class PlacePickerNew {
         fun setMapType(mapType: MapType) = apply { this.mapType = mapType }
         fun onlyCoordinates(onlyCoordinates: Boolean) = apply { this.onlyCoordinates = onlyCoordinates }
         fun hideLocationButton(hideLocation: Boolean) = apply { this.hideLocation = hideLocation }
-        fun setIsSoruce(isSource: Int) = apply { this.isSource = isSource }
-        fun setIsScheduleSoruce(isScheduleSource: Boolean) = apply { this.isScheduleSource = isScheduleSource }
+        fun setIsSource(isSource: Int) = apply { this.isSource = isSource }
+        fun setIsScheduleSource(isScheduleSource: Boolean) = apply { this.isScheduleSource = isScheduleSource }
         fun setIsEditDestination(isEditDestination: Boolean) = apply { this.isEditDestination = isEditDestination }
         fun setETA(confirmETA: String) = apply { this.confirmETA = confirmETA }
         fun setPrice(confirmPrice: String) = apply { this.confirmPrice = confirmPrice }
@@ -94,6 +96,8 @@ class PlacePickerNew {
         fun setSourcePlace(sourcePlace: String) = apply { this.sourcePlace = sourcePlace }
         fun disableMarkerAnimation(disableMarkerAnimation: Boolean) = apply { this.disableMarkerAnimation = disableMarkerAnimation }
         fun setIsSavedLocation(isSavedLocation: Boolean) = apply { this.isSavedLocation = isSavedLocation }
+        fun setAddressId(addressId: Int) = apply { this.addressId = addressId }
+        fun setAddressType(addressType: String) = apply { this.addressType = addressType }
         fun setTitle(title: String) = apply { this.title = title }
 
         /**
@@ -126,6 +130,8 @@ class PlacePickerNew {
                 putExtra(Constants.IS_EditDestination, isEditDestination)
                 putExtra(Constants.SOURCE_PLACE, sourcePlace)
                 putExtra("isSavedLocation", isSavedLocation)
+                putExtra("address_id", addressId)
+                putExtra("address_type", addressType)
                 putExtra("title", title)
             }
         }
