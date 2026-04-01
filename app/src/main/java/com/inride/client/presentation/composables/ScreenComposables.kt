@@ -40,6 +40,9 @@ import androidx.compose.ui.text.font.FontFamily
 import com.inride.client.presentation.theme.PoppinsText
 import com.inride.client.presentation.theme.PoppinsTextField
 import com.inride.client.presentation.theme.noRippleClickable
+import androidx.compose.ui.focus.FocusRequester
+import com.inride.client.presentation.theme.PoppinsFamily
+import androidx.compose.foundation.border
 
 private val poppinsRegular = FontFamily(Font(R.font.poppins_regular))
 private val poppinsMedium = FontFamily(Font(R.font.poppins_medium))
@@ -1135,390 +1138,172 @@ fun ChangeDropLocationScreen(
     onBackClick: () -> Unit,
     searchResultContent: @Composable () -> Unit
 ) {
-    Column(
+    // Full-screen transparent overlay — tapping the dim area dismisses
+    Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.White)
+            .background(Color(0x66000000))
+            .noRippleClickable { onBackClick() }
     ) {
-        TopBarComposable(
-            title = stringResource(R.string.change_drop_location),
-            onBackClick = onBackClick
-        )
-
-        // Pickup location display (read-only)
-        Row(
+        // Bottom sheet card
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 15.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically
+                .fillMaxHeight(0.80f)
+                .align(Alignment.BottomCenter)
+                .background(
+                    Color.White,
+                    RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)
+                )
+                .noRippleClickable { /* consume clicks so they don't dismiss */ }
         ) {
+            // ── Drag handle ──
+            Spacer(modifier = Modifier.height(10.dp))
             Box(
                 modifier = Modifier
-                    .size(10.dp)
-                    .clip(CircleShape)
-                    .background(Color(0xFF32BB78))
+                    .width(40.dp)
+                    .height(4.dp)
+                    .clip(RoundedCornerShape(2.dp))
+                    .background(Color(0xFFD0D0D0))
+                    .align(Alignment.CenterHorizontally)
             )
-            Spacer(modifier = Modifier.width(12.dp))
-            Text(
-                text = pickupAddress,
-                fontSize = 14.sp,
-                fontFamily = poppinsRegular,
-                color = Color.Gray,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f)
-            )
-        }
+            Spacer(modifier = Modifier.height(10.dp))
 
-        Divider(color = Color.LightGray)
-
-        // Destination search field
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 15.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.destination_circle_ic),
-                contentDescription = null,
-                modifier = Modifier.size(10.dp),
-                tint = Color.Unspecified
-            )
-            Spacer(modifier = Modifier.width(12.dp))
-            BasicTextField(
-                value = destinationQuery,
-                onValueChange = onDestinationChange,
-                modifier = Modifier.weight(1f),
-                singleLine = true,
-                textStyle = androidx.compose.ui.text.TextStyle(
-                    fontSize = 14.sp,
-                    fontFamily = poppinsRegular,
-                    color = Color.Black
-                ),
-                decorationBox = { innerTextField ->
-                    if (destinationQuery.isEmpty()) {
-                        Text(
-                            text = stringResource(R.string.text_where_to_go),
-                            fontSize = 14.sp,
-                            fontFamily = poppinsRegular,
-                            color = Color.Gray
-                        )
-                    }
-                    innerTextField()
-                }
-            )
-        }
-
-        Divider(color = Color.LightGray)
-
-        if (noRegionFound) {
-            Text(
-                text = stringResource(R.string.no_results_found),
-                fontSize = 14.sp,
-                fontFamily = poppinsRegular,
-                color = Color.Red,
-                modifier = Modifier.padding(16.dp)
-            )
-        }
-
-        Box(modifier = Modifier.fillMaxSize()) {
-            searchResultContent()
-            if (isSearching) {
-                CircularProgressIndicator(
-                    color = InRideColors.DarkBlue,
-                    modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .padding(top = 10.dp)
-                )
-            }
-        }
-    }
-}
-
-// ─── Country Picker Screen (for dialog/bottom sheet) ─────────────
-
-@Composable
-fun CountryPickerScreen(
-    searchQuery: String,
-    onSearchChange: (String) -> Unit,
-    showNoData: Boolean,
-    onBackClick: (() -> Unit)? = null,
-    listContent: @Composable () -> Unit
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(Color.White)
-    ) {
-        if (onBackClick != null) {
+            // ── Title row with back button ──
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 10.dp, vertical = 8.dp),
+                    .padding(horizontal = 16.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
-                    painter = painterResource(R.drawable.back_image_new_new),
+                    painter = painterResource(R.drawable.ic_back_black_new),
                     contentDescription = "Back",
+                    tint = Color.Unspecified,
                     modifier = Modifier
-                        .size(30.dp)
-                        .clickable { onBackClick() },
-                    tint = Color.Unspecified
+                        .size(24.dp)
+                        .noRippleClickable { onBackClick() }
                 )
-                Spacer(modifier = Modifier.width(12.dp))
-                Text(
-                    text = stringResource(R.string.select_forur_a_country),
+                PoppinsText(
+                    text = stringResource(R.string.edit_destination),
                     fontSize = 18.sp,
-                    fontFamily = poppinsBold,
-                    color = Color.Black
+                    fontWeight = FontWeight.Bold,
+                    color = Color.Black,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.weight(1f)
                 )
+                // Invisible spacer to keep title centered
+                Spacer(modifier = Modifier.size(24.dp))
             }
-        }
 
-        // Search field
-        OutlinedTextField(
-            value = searchQuery,
-            onValueChange = onSearchChange,
-            placeholder = {
-                Text(
-                    stringResource(R.string.search_for_a_country),
-                    fontFamily = poppinsRegular,
-                    color = Color.Gray
-                )
-            },
-            leadingIcon = {
-                Icon(
-                    painter = painterResource(R.drawable.search),
-                    contentDescription = null,
-                    modifier = Modifier.size(24.dp)
-                )
-            },
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 6.dp),
-            singleLine = true
-        )
+            Spacer(modifier = Modifier.height(14.dp))
 
-        if (showNoData) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(40.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
+                    .padding(horizontal = 15.dp)
             ) {
-                Icon(
-                    painter = painterResource(R.drawable.ridehistory_ic),
-                    contentDescription = null,
-                    tint = Color.Unspecified,
-                    modifier = Modifier.size(80.dp)
+                // ── Pickup location (Read-only) ──
+                PoppinsTextField(
+                    value = pickupAddress,
+                    onValueChange = {},
+                    readOnly = true,
+                    enabled = false,
+                    placeholder = "Pickup location",
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Medium,
+                    textColor = InRideColors.Black,
+                    backgroundColor = Color(0xFFF6F6F6),
+                    borderColor = Color(0xFFF6F6F6),
+                    focusedBorderColor = Color(0xFFF6F6F6),
+                    minHeight = 46.dp,
+                    contentPadding = 12.dp,
+                    leadingIcon = {
+                        Icon(
+                            painter = painterResource(R.drawable.gray_search),
+                            contentDescription = null,
+                            tint = Color.Unspecified,
+                            modifier = Modifier.size(22.dp)
+                        )
+                    }
                 )
+
                 Spacer(modifier = Modifier.height(10.dp))
-                Text(
-                    text = "No result found",
+
+                // ── Destination location (Editable with clear + map icon) ──
+                PoppinsTextField(
+                    value = destinationQuery,
+                    onValueChange = onDestinationChange,
+                    placeholder = stringResource(R.string.text_where_to_go),
                     fontSize = 14.sp,
-                    fontFamily = poppinsMedium,
-                    color = Color.Gray
+                    fontWeight = FontWeight.Medium,
+                    textColor = InRideColors.Black,
+                    borderColor = InRideColors.DarkBlue,
+                    focusedBorderColor = InRideColors.DarkBlue,
+                    backgroundColor = InRideColors.White,
+                    minHeight = 46.dp,
+                    contentPadding = 12.dp,
+                    leadingIcon = {
+                        Icon(
+                            painter = painterResource(R.drawable.search),
+                            contentDescription = null,
+                            tint = Color.Unspecified,
+                            modifier = Modifier.size(22.dp)
+                        )
+                    },
+                    trailingIcon = {
+                        if (destinationQuery.isNotEmpty()) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_cross_internal),
+                                contentDescription = "Clear",
+                                tint = Color.Unspecified,
+                                modifier = Modifier
+                                    .size(14.dp)
+                                    .noRippleClickable { onDestinationChange("") }
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                        }
+                        Icon(
+                            painter = painterResource(R.drawable.ic_search_place),
+                            contentDescription = "Set on Map",
+                            tint = Color.Unspecified,
+                            modifier = Modifier.size(24.dp)
+                        )
+                    }
                 )
             }
-        } else {
-            listContent()
-        }
-    }
-}
 
-// ─── Navigation Drawer Header ────────────────────────────────────
+            Spacer(modifier = Modifier.height(12.dp))
 
-@Composable
-fun NavigationHeaderContent(
-    userName: String,
-    ratingText: String,
-    profileImageUrl: String?,
-    onEditProfileClick: () -> Unit
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(Color.White)
-            .padding(horizontal = 16.dp, vertical = 12.dp)
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            PicassoImage(
-                imageUrl = profileImageUrl,
-                placeholderRes = R.drawable.placeholder,
-                modifier = Modifier
-                    .size(45.dp)
-                    .clip(CircleShape)
-            )
-            Spacer(modifier = Modifier.width(12.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = userName,
-                    fontSize = 16.sp,
-                    fontFamily = poppinsMedium,
-                    color = InRideColors.DarkBlue,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(
-                    text = stringResource(R.string.edit_profile),
-                    fontSize = 12.sp,
-                    fontFamily = poppinsRegular,
-                    color = Color.Gray,
-                    modifier = Modifier.clickable { onEditProfileClick() }
-                )
-            }
-            // Rating
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    painter = painterResource(R.drawable.star_ic),
-                    contentDescription = null,
-                    modifier = Modifier.size(16.dp),
-                    tint = Color.Unspecified
-                )
-                Spacer(modifier = Modifier.width(4.dp))
-                Text(
-                    text = ratingText,
+            if (noRegionFound) {
+                PoppinsText(
+                    text = stringResource(R.string.no_results_found),
                     fontSize = 14.sp,
-                    fontFamily = poppinsMedium,
-                    color = InRideColors.DarkBlue
+                    color = Color.Red,
+                    modifier = Modifier.padding(horizontal = 16.dp)
                 )
             }
-        }
-        Spacer(modifier = Modifier.height(10.dp))
-        Divider(color = Color(0xFFE0E0E0))
-    }
-}
 
-// ─── Offer Fare View ─────────────────────────────────────────────
-
-@Composable
-fun OfferFareViewContent(
-    currencySymbol: String,
-    fareAmount: String,
-    onFareChange: (String) -> Unit,
-    recommendedText: String,
-    offerReasonText: String,
-    isLoading: Boolean,
-    onRequestNow: () -> Unit,
-    onBackClick: () -> Unit,
-    onCollapseClick: () -> Unit
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(Color.White, RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp))
-            .padding(16.dp)
-    ) {
-        // Collapse handle
-        Box(
-            modifier = Modifier
-                .align(Alignment.CenterHorizontally)
-                .width(40.dp)
-                .height(4.dp)
-                .clip(RoundedCornerShape(2.dp))
-                .background(Color.LightGray)
-                .clickable { onCollapseClick() }
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-
-        Text(
-            text = stringResource(R.string.offer_your_fare),
-            fontSize = 18.sp,
-            fontFamily = poppinsBold,
-            color = InRideColors.DarkBlue
-        )
-        Spacer(modifier = Modifier.height(12.dp))
-
-        // Fare input row
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = currencySymbol,
-                fontSize = 22.sp,
-                fontFamily = poppinsBold,
-                color = InRideColors.DarkBlue
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-            BasicTextField(
-                value = fareAmount,
-                onValueChange = onFareChange,
-                modifier = Modifier.weight(1f),
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                textStyle = androidx.compose.ui.text.TextStyle(
-                    fontSize = 22.sp,
-                    fontFamily = poppinsBold,
-                    color = InRideColors.DarkBlue
-                )
-            )
-        }
-        Divider(
-            modifier = Modifier.padding(vertical = 8.dp),
-            color = InRideColors.DarkBlue,
-            thickness = 1.dp
-        )
-
-        if (recommendedText.isNotEmpty()) {
-            Text(
-                text = recommendedText,
-                fontSize = 12.sp,
-                fontFamily = poppinsRegular,
-                color = Color.Gray
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-        }
-
-        if (offerReasonText.isNotEmpty()) {
-            Text(
-                text = offerReasonText,
-                fontSize = 12.sp,
-                fontFamily = poppinsRegular,
-                color = Color.Gray
-            )
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        if (isLoading) {
-            CircularProgressIndicator(
-                color = InRideColors.DarkBlue,
-                modifier = Modifier.align(Alignment.CenterHorizontally)
-            )
-        } else {
-            // Request Now button
-            Text(
-                text = stringResource(R.string.request_now),
-                color = Color.White,
-                fontSize = 16.sp,
-                fontFamily = poppinsBold,
-                textAlign = TextAlign.Center,
+            Box(
                 modifier = Modifier
+                    .weight(1f)
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(31.dp))
-                    .background(InRideColors.DarkBlue)
-                    .clickable { onRequestNow() }
-                    .padding(vertical = 14.dp)
-            )
-            Spacer(modifier = Modifier.height(10.dp))
-            Text(
-                text = stringResource(R.string.back),
-                fontSize = 14.sp,
-                fontFamily = poppinsMedium,
-                color = InRideColors.DarkBlue,
-                textAlign = TextAlign.Center,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { onBackClick() }
-                    .padding(vertical = 8.dp)
-            )
+                    .clip(androidx.compose.ui.graphics.RectangleShape)
+            ) {
+                searchResultContent()
+                if (isSearching) {
+                    CircularProgressIndicator(
+                        color = InRideColors.DarkBlue,
+                        modifier = Modifier
+                            .align(Alignment.TopCenter)
+                            .padding(top = 10.dp)
+                    )
+                }
+            }
         }
     }
 }
 
-// ─── Schedule Search Pickup Screen ───────────────────────────────
 
 @Composable
 fun ScheduleSearchPickupScreen(
@@ -1624,7 +1409,7 @@ fun ScheduleSearchPickupScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
-                    painter = painterResource(R.drawable.destination_circle_ic),
+                    painter = painterResource(R.drawable.ic_destination_front),
                     contentDescription = null,
                     modifier = Modifier.size(10.dp),
                     tint = Color.Unspecified
@@ -1749,80 +1534,6 @@ fun HomeToolbar(
     }
 }
 
-// ─── Map Icon Overlay (Current Location + Google Logo) ───────────
-
-@Composable
-fun MapIconOverlay(
-    isVisible: Boolean,
-    bottomPaddingDp: Int,
-    onCurrentLocationClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    if (!isVisible) return
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(bottom = bottomPaddingDp.dp)
-    ) {
-        // Google logo - bottom start
-        Icon(
-            painter = painterResource(R.drawable.map_logo_ic),
-            contentDescription = "Google",
-            modifier = Modifier
-                .align(Alignment.BottomStart)
-                .padding(start = 18.dp)
-                .width(80.dp)
-                .height(30.dp),
-            tint = Color.Unspecified
-        )
-        // Current location button - bottom end
-        Box(
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(end = 10.dp)
-                .size(50.dp)
-                .clip(CircleShape)
-                .background(Color.White)
-                .clickable { onCurrentLocationClick() },
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_my_location),
-                contentDescription = "Current location",
-                modifier = Modifier.size(30.dp),
-                tint = Color.Unspecified
-            )
-        }
-    }
-}
-
-// ─── Internet Banner (offline/online) ────────────────────────────
-
-@Composable
-fun InternetBanner(
-    isOffline: Boolean,
-    message: String,
-    modifier: Modifier = Modifier
-) {
-    if (!isOffline) return
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(60.dp)
-            .background(Color.Red),
-        contentAlignment = Alignment.BottomStart
-    ) {
-        Text(
-            text = message,
-            fontSize = 16.sp,
-            fontFamily = poppinsBold,
-            color = Color.White,
-            modifier = Modifier.padding(start = 20.dp, bottom = 5.dp)
-        )
-    }
-}
-
-// ─── Navigation Drawer Content ───────────────────────────────────
 
 @Composable
 fun DrawerContent(
@@ -1887,7 +1598,7 @@ fun DrawerContent(
                 Spacer(modifier = Modifier.width(3.dp))
                 PoppinsText(
                     text = ratingText,
-                   // fontSize = 11.sp,
+                    // fontSize = 11.sp,
                     //fontFamily = poppinsMedium,
                     color = InRideColors.TextColor
                 )
@@ -1976,20 +1687,7 @@ fun DrawerContent(
                     fontSize = 13.sp,
                     color = InRideColors.BlueLight
                 )
-//                Text(
-//                    text = stringResource(R.string.become_a_driver),
-//                    fontSize = 12.sp,
-//                    fontFamily = poppinsBold,
-//                    color = Color(0xFF7074C2),
-//                    maxLines = 1
-//                )
-//                Text(
-//                    text = stringResource(R.string.earn_money_on_your_schedule),
-//                    fontSize = 10.sp,
-//                    fontFamily = poppinsMedium,
-//                    color = Color(0xFF7074C2),
-//                    maxLines = 1
-//                )
+
             }
         }
     }
@@ -2022,12 +1720,6 @@ private fun SocialRow(
             fontWeight = FontWeight.Normal,
             color = InRideColors.TextColor
         )
-//        Text(
-//            text = label,
-//            fontSize = 18.sp,
-//            fontWeight = poppinsMedium,
-//            fontFamily = if (isBold) poppinsBold else poppinsRegular,
-//            color = InRideColors.TextColor
-//        )
+
     }
 }

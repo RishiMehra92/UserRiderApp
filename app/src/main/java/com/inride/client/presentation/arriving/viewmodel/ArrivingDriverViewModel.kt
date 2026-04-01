@@ -132,8 +132,14 @@ class ArrivingDriverViewModel @Inject constructor(
                 fareAmount = engagement.final_settled_fare ?: "",
                 currency = engagement.currency ?: "",
                 paymentDescription = engagement.payment_description ?: "",
-                pickupAddress = engagement.pickupLocationAddress ?: "",
-                dropAddress = engagement.dropLocationAddress ?: "",
+                pickupAddress = resolveAddress(
+                    engagement.pickupLocationAddress,
+                    Preferences.KEY_SOURCE_NAME
+                ),
+                dropAddress = resolveAddress(
+                    engagement.dropLocationAddress,
+                    null
+                ),
                 shareEncryptedId = engagement.encrypted ?: "",
 
                 canCancel = status == 1 || status == 20,
@@ -163,9 +169,64 @@ class ArrivingDriverViewModel @Inject constructor(
             )
         }
 
+        // If pickup or drop address is still empty, reverse geocode from coordinates
+        val currentState = _uiState.value
+        if (currentState.pickupAddress.isBlank() && currentState.pickupLocation != null) {
+            reverseGeocodeAndUpdate(
+                currentState.pickupLocation,
+                isPickup = true
+            )
+        }
+        if (currentState.dropAddress.isBlank() && currentState.dropLocation != null) {
+            reverseGeocodeAndUpdate(
+                currentState.dropLocation,
+                isPickup = false
+            )
+        }
+
         // Start ETA polling when driver is en route
         if (phase == RidePhase.ACCEPTED || phase == RidePhase.STARTED || phase == RidePhase.RIDE_ON_RIDE) {
             startEtaPolling()
+        }
+    }
+
+    /**
+     * Resolves an address from API data, falling back to SharedPreferences.
+     * Filters out server placeholder strings like "No_PICKUP_ADDRESS".
+     */
+    private fun resolveAddress(apiAddress: String?, prefsKey: String?): String {
+        // 1. Use API address if valid
+        val fromApi = apiAddress?.takeIf { it.isNotBlank() && !it.isPlaceholderAddress() }
+        if (fromApi != null) return fromApi
+
+        // 2. Fallback to SharedPreferences
+        if (prefsKey != null) {
+            val fromPrefs = repository.getPreference(prefsKey)
+            if (fromPrefs.isNotBlank() && !fromPrefs.isPlaceholderAddress()) return fromPrefs
+        }
+
+        // 3. Return empty — caller will trigger reverse geocode if coordinates exist
+        return ""
+    }
+
+    /**
+     * Reverse geocodes a LatLng and updates the pickup or drop address in UI state.
+     */
+    private fun reverseGeocodeAndUpdate(location: LatLng, isPickup: Boolean) {
+        viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            try {
+                val address = com.inride.client.core.util.AddressUtil.fetchAddressSync(
+                    location.latitude, location.longitude
+                )
+                if (address.isNotBlank()) {
+                    _uiState.update { state ->
+                        if (isPickup) state.copy(pickupAddress = address)
+                        else state.copy(dropAddress = address)
+                    }
+                }
+            } catch (e: Exception) {
+                Log.e(TAG, "reverseGeocodeAndUpdate failed", e)
+            }
         }
     }
 
@@ -277,6 +338,91 @@ class ArrivingDriverViewModel @Inject constructor(
                 }
                 .onFailure { e ->
                     _uiEvents.emit(ArrivingUiEvent.ShowError("Failed to submit fare: ${e.message}"))
+                }
+        }
+    }
+
+    // ─── Pickup Location Update ────────────────────────────────────────
+
+    /**
+     * Checks if moving the pickup location results in a fare change.
+     * Calls UpdateLocationAPI with is_confirm = false.
+     */
+    fun checkFareForPickupUpdate(lat: Double, lng: Double, address: String) {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true) }
+
+            val params = HashMap<String, String>().apply {
+                put("access_token", repository.getPreference(Preferences.ACCESS_TOKEN))
+                put("latitude", repository.getPreference(Preferences.KEY_LATITUDE))
+                put("longitude", repository.getPreference(Preferences.KEY_LONGITUDE))
+                put("new_location_latitude", lat.toString())
+                put("new_location_longitude", lng.toString())
+                put("update_location_name", address)
+                put("engagement_id", _uiState.value.engagementId)
+            }
+
+            repository.updateLocationAPI(params)
+                .onSuccess { json ->
+                    _uiState.update { it.copy(isLoading = false) }
+                    val flag = json.get("flag")?.asInt ?: 0
+                    if (flag == 200) {
+                        val data = json.getAsJsonObject("data")
+                        val newFare = data?.get("newFare")?.asString ?: ""
+                        val oldFare = data?.get("old_fare")?.asString ?: ""
+                        
+                        // Signal Activity to show the fare update dialog
+                        _uiEvents.emit(ArrivingUiEvent.ShowPickupFareUpdateDialog(
+                            lat, lng, address, newFare, oldFare
+                        ))
+                    } else {
+                        val msg = json.get("message")?.asString ?: "Update failed"
+                        _uiEvents.emit(ArrivingUiEvent.ShowError(msg))
+                    }
+                }
+                .onFailure { e ->
+                    _uiState.update { it.copy(isLoading = false) }
+                    _uiEvents.emit(ArrivingUiEvent.ShowError("Update failed: ${e.message}"))
+                }
+        }
+    }
+
+    /**
+     * Confirms the pickup location update after user approval.
+     * Calls UpdateLocationAPI with is_confirm = true.
+     */
+    fun confirmPickupUpdate(lat: Double, lng: Double, address: String, newFare: String) {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true) }
+
+            val params = HashMap<String, String>().apply {
+                put("access_token", repository.getPreference(Preferences.ACCESS_TOKEN))
+                put("latitude", repository.getPreference(Preferences.KEY_LATITUDE))
+                put("longitude", repository.getPreference(Preferences.KEY_LONGITUDE))
+                put("new_location_latitude", lat.toString())
+                put("new_location_longitude", lng.toString())
+                put("update_location_name", address)
+                put("engagement_id", _uiState.value.engagementId)
+                put("is_confirm", "true")
+                put("new_fare", newFare)
+            }
+
+            repository.updateLocationAPI(params)
+                .onSuccess { json ->
+                    val flag = json.get("flag")?.asInt ?: 0
+                    if (flag == 200) {
+                        // Success -> Refresh the entire ride state to reflect changes
+                        refreshSession()
+                        _uiEvents.emit(ArrivingUiEvent.ShowToast("Pickup location updated"))
+                    } else {
+                        _uiState.update { it.copy(isLoading = false) }
+                        val msg = json.get("message")?.asString ?: "Confirmation failed"
+                        _uiEvents.emit(ArrivingUiEvent.ShowError(msg))
+                    }
+                }
+                .onFailure { e ->
+                    _uiState.update { it.copy(isLoading = false) }
+                    _uiEvents.emit(ArrivingUiEvent.ShowError("Confirmation failed: ${e.message}"))
                 }
         }
     }
@@ -543,6 +689,16 @@ class ArrivingDriverViewModel @Inject constructor(
         _uiState.update { ArrivingUiState() }
     }
 
+    // ─── Address updates from Activity results ──────────────────────────
+
+    fun updatePickupAddress(address: String) {
+        _uiState.update { it.copy(pickupAddress = address) }
+    }
+
+    fun updateDropAddress(address: String) {
+        _uiState.update { it.copy(dropAddress = address) }
+    }
+
     private fun buildShareText(state: ArrivingUiState): String {
         return buildString {
             append("I'm on a ride with InRide\n")
@@ -562,4 +718,20 @@ class ArrivingDriverViewModel @Inject constructor(
         super.onCleared()
         stopEtaPolling()
     }
+}
+
+// ─── Extension ─────────────────────────────────────────────────────
+
+/**
+ * Returns true if this string looks like a server placeholder
+ * rather than a real address (e.g. "No_PICKUP_ADDRESS", "NO_DROP_ADDRESS").
+ */
+private fun String.isPlaceholderAddress(): Boolean {
+    val normalized = this.trim().lowercase()
+    return normalized.startsWith("no_") ||
+            normalized.startsWith("no ") ||
+            normalized == "null" ||
+            normalized == "n/a" ||
+            normalized.contains("_address") ||
+            normalized.contains("not_available")
 }

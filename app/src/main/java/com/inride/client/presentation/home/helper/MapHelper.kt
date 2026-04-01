@@ -175,9 +175,25 @@ class MapHelper(val activity: HomeActivityNew) {
     fun filterPolylineData() {
         // Reset the "too long" flag so polyline can be drawn for the new route
         activity.isToLong = false
+
+        // Validate coordinates before making polyline API calls
+        if (activity.sourceLatitude == 0.0 && activity.sourceLongitude == 0.0) {
+            Log.e("PolylineDebug", "filterPolylineData: source coordinates are 0,0 — skipping polyline")
+            return
+        }
+        if (activity.destinationLatitude == 0.0 && activity.destinationLongitude == 0.0) {
+            Log.e("PolylineDebug", "filterPolylineData: destination coordinates are 0,0 — skipping polyline")
+            return
+        }
+        Log.d("PolylineDebug", "filterPolylineData: src=(${activity.sourceLatitude},${activity.sourceLongitude}), dst=(${activity.destinationLatitude},${activity.destinationLongitude})")
+
         val gson = Gson()
         val mapSequenceData = Preferences.get(activity.mContext, Preferences.KEY_MAP_SEQUANCE)
-        if (!mapSequenceData.equals("", ignoreCase = true)) {
+        if (mapSequenceData.isBlank()) {
+            Log.e("PolylineDebug", "filterPolylineData: MAP_SEQUANCE is empty — cannot draw polyline")
+            return
+        }
+        if (mapSequenceData.isNotBlank()) {
             val mapPriorityListType = object : TypeToken<ArrayList<MapPriority?>?>() {
             }.type
             val mapPolylineList =

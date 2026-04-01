@@ -49,10 +49,7 @@ import com.inride.client.presentation.theme.PoppinsText
 
 // ─── State ─────────────────────────────────────────────────────
 
-/**
- * Mutable state holder — helpers and activities update fields directly;
- * Compose recomposes automatically via snapshot state.
- */
+
 class PlacePickerState {
     var isVisible by mutableStateOf(false)
     var isSource by mutableStateOf(true)
@@ -66,8 +63,6 @@ class PlacePickerState {
     var isProgressVisible by mutableStateOf(false)
     var isShadowVisible by mutableStateOf(true)
 
-    /** When true, the initial camera animation won't re-trigger shimmer.
-     *  Cleared automatically on first camera idle. */
     var skipInitialShimmer = false
 }
 
@@ -85,7 +80,7 @@ class PlacePickerState {
 
     Box(modifier = Modifier.fillMaxSize()) {
 
-        // ── Back button (top-left) ──
+
         Box(
             modifier = Modifier
                 .padding(start = 10.dp, top = 30.dp)

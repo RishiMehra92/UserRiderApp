@@ -160,4 +160,11 @@ sealed class ArrivingUiEvent {
     object ShowCancellationDialog : ArrivingUiEvent()
     object RefreshLoginSession : ArrivingUiEvent()
     data class ShowError(val message: String) : ArrivingUiEvent()
+    data class ShowPickupFareUpdateDialog(
+        val lat: Double,
+        val lng: Double,
+        val address: String,
+        val newFare: String,
+        val oldFare: String
+    ) : ArrivingUiEvent()
 }

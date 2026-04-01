@@ -46,6 +46,8 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
+import com.inride.client.presentation.theme.PoppinsButton
+import com.inride.client.presentation.theme.PoppinsText
 import com.squareup.picasso.Picasso
 
 private val poppinsRegular = FontFamily(Font(R.font.poppins_regular))
@@ -258,68 +260,72 @@ fun ChangeLocationDialogContent(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(16.dp))
             .background(Color.White)
-            .padding(27.dp)
+            .padding(horizontal = 24.dp, vertical = 28.dp)
     ) {
-        Text(
+        // ── Title ──
+        PoppinsText(
             text = stringResource(R.string.new_destination_fare),
+            fontSize = 18.sp,
+            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
             color = Color.Black,
-            fontSize = 15.sp,
-            fontFamily = poppinsBold,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth()
         )
-        Spacer(Modifier.height(20.dp))
 
-        // Pickup and Drop with route icons
+        Spacer(Modifier.height(24.dp))
+
+        // ── Pickup and Drop with route line ──
         Row(modifier = Modifier.fillMaxWidth()) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.width(25.dp)
+                modifier = Modifier.width(28.dp)
             ) {
                 Image(
-                    painter = painterResource(R.drawable.ic_source_front),
+                    painter = painterResource(R.drawable.ic_current_location),
                     contentDescription = null,
-                    modifier = Modifier.size(25.dp)
+                    modifier = Modifier.size(24.dp)
                 )
                 Box(
                     modifier = Modifier
-                        .width(3.dp)
-                        .height(30.dp)
-                        .background(colorResource(R.color.grey_light_new))
+                        .width(2.dp)
+                        .height(36.dp)
+                        .background(InRideColors.BlueLight)
                 )
                 Image(
-                    painter = painterResource(R.drawable.ic_destination_front),
+                    painter = painterResource(R.drawable.ic_search_place),
                     contentDescription = null,
-                    modifier = Modifier.size(25.dp)
+                    modifier = Modifier.size(24.dp)
                 )
             }
-            Spacer(Modifier.width(10.dp))
+            Spacer(Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(
+                PoppinsText(
                     text = pickupAddress,
-                    color = colorResource(R.color.text_color),
                     fontSize = 14.sp,
-                    fontFamily = poppinsRegular,
-                    maxLines = 1
+                    fontWeight = androidx.compose.ui.text.font.FontWeight.Normal,
+                    color = Color(0xFF333333),
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                 )
-                Spacer(Modifier.height(30.dp))
-                Text(
+                Spacer(Modifier.height(36.dp))
+                PoppinsText(
                     text = dropAddress,
-                    color = colorResource(R.color.text_color),
                     fontSize = 14.sp,
-                    fontFamily = poppinsMedium,
-                    maxLines = 1
+                    fontWeight = androidx.compose.ui.text.font.FontWeight.Medium,
+                    color = Color(0xFF333333),
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                 )
             }
         }
 
-        Spacer(Modifier.height(15.dp))
-        Divider(color = colorResource(R.color.grey_light_new), thickness = 1.dp)
+        Spacer(Modifier.height(16.dp))
+        Divider(color = Color(0xFFEEEEEE), thickness = 1.dp)
 
-        // Previous fare
-        Spacer(Modifier.height(10.dp))
+        // ── Previous fare ──
+        Spacer(Modifier.height(14.dp))
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
@@ -327,29 +333,26 @@ fun ChangeLocationDialogContent(
             Image(
                 painter = painterResource(R.drawable.icon_cash),
                 contentDescription = null,
-                modifier = Modifier.size(23.dp, 19.dp)
+                modifier = Modifier.size(24.dp, 20.dp)
             )
             Spacer(Modifier.width(10.dp))
-            Text(
+            PoppinsText(
                 text = stringResource(R.string.previous_fare),
-                color = Color.Black,
                 fontSize = 14.sp,
-                fontFamily = poppinsSemiBold,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                color = Color.Black,
                 modifier = Modifier.weight(1f)
             )
-            Text(
+            PoppinsText(
                 text = oldFare,
-                color = Color.Black,
                 fontSize = 15.sp,
-                fontFamily = poppinsSemiBold
+                fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                color = Color.Black
             )
         }
 
-        Spacer(Modifier.height(15.dp))
-        Divider(color = colorResource(R.color.grey_light_new), thickness = 1.dp)
-
-        // New fare
-        Spacer(Modifier.height(10.dp))
+        // ── New fare ──
+        Spacer(Modifier.height(14.dp))
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
@@ -357,84 +360,74 @@ fun ChangeLocationDialogContent(
             Image(
                 painter = painterResource(R.drawable.icon_cash),
                 contentDescription = null,
-                modifier = Modifier.size(23.dp, 19.dp)
+                modifier = Modifier.size(24.dp, 20.dp)
             )
             Spacer(Modifier.width(10.dp))
-            Text(
+            PoppinsText(
                 text = stringResource(R.string.new_fare),
-                color = Color.Black,
                 fontSize = 14.sp,
-                fontFamily = poppinsSemiBold,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                color = Color.Black,
                 modifier = Modifier.weight(1f)
             )
-            Text(
+            PoppinsText(
                 text = newFare,
-                color = Color.Black,
                 fontSize = 15.sp,
-                fontFamily = poppinsSemiBold
+                fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                color = Color.Black
             )
         }
 
-        Spacer(Modifier.height(15.dp))
-        Divider(color = colorResource(R.color.grey_light_new), thickness = 1.dp)
+        Spacer(Modifier.height(14.dp))
+        Divider(color = Color(0xFFEEEEEE), thickness = 1.dp)
 
-        // Confirm text
-        Spacer(Modifier.height(20.dp))
-        Text(
+        // ── Confirm message ──
+        Spacer(Modifier.height(16.dp))
+        PoppinsText(
             text = stringResource(R.string.please_confirm_the_fare_update),
-            color = colorResource(R.color.grey_dark),
-            fontSize = 14.sp,
+            fontSize = 13.sp,
+            fontWeight = androidx.compose.ui.text.font.FontWeight.Normal,
+            color = Color(0xFF999999),
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth()
         )
 
-        // Buttons
-        Spacer(Modifier.height(25.dp))
+        // ── Action Buttons ──
+        Spacer(Modifier.height(24.dp))
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
+            // Cancel — outlined button
+            PoppinsButton(
                 text = stringResource(R.string.cancel),
-                color = Color.Black,
-                fontSize = 18.sp,
-                fontFamily = poppinsSemiBold,
-                textAlign = TextAlign.Center,
-                modifier = Modifier
-                    .weight(1f)
-                    .height(40.dp)
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(Color.White)
-                    .clickable(onClick = onCancelClick)
-                    .wrapContentHeight(Alignment.CenterVertically)
+                onClick = onCancelClick,
+                backgroundColor = Color.White,
+                textColor = Color.Black,
+                borderColor = Color(0xFF333333),
+                borderWidth = 1.dp,
+                fontSize = 16.sp,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                height = 48.dp,
+                cornerRadius = 24.dp,
+                modifier = Modifier.weight(1f)
             )
-            Spacer(Modifier.weight(0.5f))
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .height(40.dp)
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(InRideColors.DarkBlue)
-                    .clickable(enabled = !isLoading, onClick = onConfirmClick),
-                contentAlignment = Alignment.Center
-            ) {
-                if (isLoading) {
-                    CircularProgressIndicator(
-                        color = Color.White,
-                        modifier = Modifier.size(24.dp),
-                        strokeWidth = 2.dp
-                    )
-                } else {
-                    Text(
-                        text = stringResource(R.string.confirm),
-                        color = Color.White,
-                        fontSize = 18.sp,
-                        fontFamily = poppinsSemiBold,
-                        textAlign = TextAlign.Center
-                    )
-                }
-            }
+
+            // Confirm — filled button
+            PoppinsButton(
+                text = stringResource(R.string.confirm),
+                onClick = onConfirmClick,
+                backgroundColor = InRideColors.DarkBlue,
+                textColor = Color.White,
+                fontSize = 16.sp,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                height = 48.dp,
+                cornerRadius = 24.dp,
+                isLoading = isLoading,
+                isEnabled = !isLoading,
+                modifier = Modifier.weight(1f)
+            )
         }
     }
 }

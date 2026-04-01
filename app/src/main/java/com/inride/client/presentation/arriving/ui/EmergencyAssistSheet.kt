@@ -17,18 +17,12 @@ import androidx.compose.ui.unit.sp
 import com.inride.client.R
 import com.inride.client.presentation.arriving.model.ArrivingUiState
 import com.inride.client.presentation.arriving.model.EmergencyState
+import com.inride.client.presentation.theme.InRideColors.GreyLight2
+import com.inride.client.presentation.theme.InRideColors.GreyLight3
+import com.inride.client.presentation.theme.InRideColors.RedNew
 import com.inride.client.presentation.theme.PoppinsText
 
-/**
- * Emergency Assist bottom sheet overlay.
- * Replaces slidingLayoutEmegrency from the XML layout.
- *
- * Contains:
- * - Title + description
- * - Ride address
- * - Car details
- * - Emergency call button
- */
+
 @Composable
 fun EmergencyAssistSheet(
     state: ArrivingUiState,
@@ -74,7 +68,7 @@ fun EmergencyAssistSheet(
                     CircularProgressIndicator(
                         modifier = Modifier.size(30.dp),
                         strokeWidth = 2.dp,
-                        color = RedStatus
+                        color = RedNew
                     )
                 }
                 Spacer(modifier = Modifier.width(8.dp))
@@ -95,7 +89,7 @@ fun EmergencyAssistSheet(
         // Description
         PoppinsText(
             text = "Give operator all information. We don't share it automatically.",
-            color = GreyDark
+            color = GreyLight3
         )
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -106,7 +100,7 @@ fun EmergencyAssistSheet(
             text = state.pickupAddress.ifBlank { "Current ride location" }
         )
 
-        Divider(color = LightGrey, modifier = Modifier.padding(vertical = 8.dp))
+        Divider(color = GreyLight2, modifier = Modifier.padding(vertical = 8.dp))
 
         // ── Car details ──
         val carDetails = buildString {
@@ -132,7 +126,7 @@ fun EmergencyAssistSheet(
                 .height(60.dp)
                 .padding(horizontal = 10.dp),
             shape = RoundedCornerShape(30.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = RedStatus),
+            colors = ButtonDefaults.buttonColors(containerColor = RedNew),
             enabled = state.emergencyState != EmergencyState.CALLING
         ) {
             if (state.emergencyState == EmergencyState.CALLING) {

@@ -27,10 +27,7 @@ import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsText
 
-/**
- * Composable for Change Location Dialog (ChangeDropLocationActivityNew.kt)
- * Shows fare update information with source and destination locations
- */
+
 @Composable
 fun ChangeLocationDialog(
     pickupLocation: String = "",
@@ -53,8 +50,8 @@ fun ChangeLocationDialog(
         // Title
         PoppinsText(
             text = "New Destination Fare",
-            fontSize = 15.sp,
-            fontWeight = FontWeight.Bold,
+            fontSize = 18.sp,
+            fontWeight = FontWeight.SemiBold,
             color = InRideColors.Black,
             textAlign = TextAlign.Center
         )
@@ -71,10 +68,10 @@ fun ChangeLocationDialog(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Icon(
-                    painter = painterResource(id = R.drawable.ic_source_front),
+                    painter = painterResource(id = R.drawable.ic_current_location),
                     contentDescription = "Source",
                     tint = InRideColors.GreyIcon,
-                    modifier = Modifier.size(25.dp)
+                    modifier = Modifier.size(24.dp)
                 )
 
                 Box(
@@ -85,10 +82,10 @@ fun ChangeLocationDialog(
                 )
 
                 Icon(
-                    painter = painterResource(id = R.drawable.ic_destination_front),
+                    painter = painterResource(id = R.drawable.ic_search_place),
                     contentDescription = "Destination",
                     tint = InRideColors.GreyIcon,
-                    modifier = Modifier.size(25.dp)
+                    modifier = Modifier.size(24.dp)
                 )
             }
 
@@ -147,7 +144,7 @@ fun ChangeLocationDialog(
                 PoppinsText(
                     text = "Previous Fare",
                     fontSize = 14.sp,
-                    fontWeight = FontWeight.SemiBold,
+                    fontWeight = FontWeight.Medium,
                     color = InRideColors.Black,
                     modifier = Modifier.padding(start = 10.dp)
                 )
@@ -156,7 +153,7 @@ fun ChangeLocationDialog(
             PoppinsText(
                 text = oldFare,
                 fontSize = 15.sp,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = FontWeight.Medium,
                 color = InRideColors.Black
             )
         }
@@ -189,7 +186,7 @@ fun ChangeLocationDialog(
                 PoppinsText(
                     text = "New Fare",
                     fontSize = 14.sp,
-                    fontWeight = FontWeight.SemiBold,
+                    fontWeight = FontWeight.Medium,
                     color = InRideColors.Black,
                     modifier = Modifier.padding(start = 10.dp)
                 )
@@ -198,7 +195,7 @@ fun ChangeLocationDialog(
             PoppinsText(
                 text = newFare,
                 fontSize = 15.sp,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = FontWeight.Medium,
                 color = InRideColors.Black
             )
         }

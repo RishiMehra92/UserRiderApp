@@ -324,48 +324,28 @@ private fun SearchFieldsSection(
             onValueChange = onSourceQueryChanged,
             placeholder = stringResource(R.string.set_pickup_location),
             isFocused = isSourceFocused,
-            iconRes = R.drawable.ic_source_front,
+            iconRes = R.drawable.gray_search,
             onFocused = onSourceFocused,
-            onDone = { focusManager.clearFocus() }
+            onDone = { focusManager.clearFocus() },
+            isDestinationMode = false
         )
 
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(10.dp))
 
-        // Destination field with map button
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(modifier = Modifier.weight(1f)) {
-                LocationTextField(
-                    value = destinationQuery,
-                    onValueChange = onDestinationQueryChanged,
-                    placeholder = stringResource(R.string.assigning_state_edit_text_hint),
-                    isFocused = isDestinationFocused,
-                    iconRes = R.drawable.ic_destination_front,
-                    focusRequester = destFocusRequester,
-                    onFocused = onDestinationFocused,
-                    onDone = { focusManager.clearFocus() }
-                )
-            }
-
-            Spacer(modifier = Modifier.width(8.dp))
-
-            // Set on map icon
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .noRippleClickable { onSetOnMapDestination() },
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_destination_front),
-                    contentDescription = "Set on map",
-                    tint = Color.Unspecified,
-                    modifier = Modifier.size(24.dp)
-                )
-            }
-        }
+        // Destination field with map button inside
+        LocationTextField(
+            value = destinationQuery,
+            onValueChange = onDestinationQueryChanged,
+            placeholder = stringResource(R.string.assigning_state_edit_text_hint),
+            isFocused = isDestinationFocused,
+            iconRes = if (isDestinationFocused) R.drawable.search else R.drawable.gray_search,
+            focusRequester = destFocusRequester,
+            onFocused = onDestinationFocused,
+            onDone = { focusManager.clearFocus() },
+            isDestinationMode = true,
+            onClearClick = { onDestinationQueryChanged("") },
+            onMapClick = onSetOnMapDestination
+        )
     }
 }
 
@@ -379,21 +359,24 @@ private fun LocationTextField(
     iconRes: Int,
     focusRequester: FocusRequester? = null,
     onFocused: () -> Unit,
-    onDone: () -> Unit
+    onDone: () -> Unit,
+    isDestinationMode: Boolean = false,
+    onClearClick: (() -> Unit)? = null,
+    onMapClick: (() -> Unit)? = null
 ) {
-    val borderColor = if (isFocused) InRideColors.DarkBlue else Color(0xFFD0D0D0)
+    val borderColor = if (isFocused) InRideColors.DarkBlue else Color.Transparent
 
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .height(50.dp)
             .border(
-                width = if (isFocused) 1.5.dp else 1.dp,
+                width = if (isFocused) 1.5.dp else 0.dp,
                 color = borderColor,
                 shape = RoundedCornerShape(8.dp)
             )
             .clip(RoundedCornerShape(8.dp))
-            .background(if (isFocused) InRideColors.White else Color(0xFFF7F7F7)),
+            .background(if (isFocused) InRideColors.White else Color(0xFFF6F6F6)),
         contentAlignment = Alignment.CenterStart
     ) {
         Row(
@@ -414,7 +397,7 @@ private fun LocationTextField(
             Box(
                 modifier = Modifier
                     .weight(1f)
-                    .clickable { onFocused() },
+                    .noRippleClickable { onFocused() },
                 contentAlignment = Alignment.CenterStart
             ) {
                 if (isFocused) {
@@ -469,6 +452,41 @@ private fun LocationTextField(
                         fontWeight = if (value.isEmpty()) FontWeight.Normal else FontWeight.Medium,
                         color = if (value.isEmpty()) Color(0xFF9E9E9E) else InRideColors.Black,
                         maxLines = 1
+                    )
+                }
+            }
+            
+            // Trailing icons for destination mode
+            if (isDestinationMode) {
+                if (value.isNotEmpty() && isFocused) {
+                    Box(
+                        modifier = Modifier
+                            .size(24.dp)
+                            .clip(androidx.compose.foundation.shape.CircleShape)
+                            .noRippleClickable { onClearClick?.invoke() },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.small_cross),
+                            contentDescription = "Clear",
+                            tint = Color.Unspecified,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(6.dp))
+                }
+
+                Box(
+                    modifier = Modifier
+                        .size(36.dp)
+                        .noRippleClickable { onMapClick?.invoke() },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_destination_front),
+                        contentDescription = "Set on Map",
+                        tint = Color.Unspecified,
+                        modifier = Modifier.size(24.dp)
                     )
                 }
             }

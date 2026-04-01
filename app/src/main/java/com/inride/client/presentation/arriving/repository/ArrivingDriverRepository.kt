@@ -152,6 +152,11 @@ class ArrivingDriverRepository @Inject constructor(
         }
     }
 
+    // ─── Location Updates ──────────────────────────────────────────────
+    suspend fun updateLocationAPI(params: Map<String, String>): Result<JsonObject> = safeApiCall {
+        getApiService().UpdateLocationAPI(params)
+    }
+
     // ─── Session / Login ────────────────────────────────────────────────
 
     suspend fun loginWithAccessToken(): Result<VerifyOTPResponse> = withContext(Dispatchers.IO) {

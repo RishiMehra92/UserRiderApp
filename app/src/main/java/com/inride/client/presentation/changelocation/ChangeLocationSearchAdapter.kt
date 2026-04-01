@@ -6,15 +6,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.inride.client.R
 import com.inride.client.presentation.composables.SavedPlaceItem
 
-/**
- * Generic search results adapter for ChangeLocation screens.
- * Replaces old adapters (GoogleMapEditLocationAutocompleteAdapter,
- * GoogleMapChangeLocationAutocompleteAdapter, SelfSearchEditLocationAdapter)
- * that cast context to specific old activities.
- *
- * Uses ComposeView with SavedPlaceItem composable and callback lambdas.
- * Old adapters remain UNTOUCHED.
- */
+
 class ChangeLocationSearchAdapter(
     private var items: List<SearchResultItem> = emptyList(),
     private val onItemClick: (SearchResultItem) -> Unit,
@@ -67,7 +59,7 @@ class ChangeLocationSearchAdapter(
             SavedPlaceItem(
                 placeName = displayName,
                 placeAddress = item.fullAddress,
-                iconRes = R.drawable.ic_my_location,
+                iconRes = R.drawable.ic_search_place,
                 showDeleteButton = showSaveButton && onSaveClick != null,
                 onItemClick = { onItemClick(item) },
                 onDeleteClick = if (showSaveButton && onSaveClick != null) {

@@ -106,6 +106,7 @@ class PlacePickerActivityNew : BaseActivity(), OnMapReadyCallback {
     private var isSavedLocation: Boolean = false
     private var newFullAddress: String = ""
     private var newShortAddress: String = ""
+    private var customTitle: String? = null
 
     // ── Compose UI State ────────────────────────────────────
     private var uiState by mutableStateOf(PlacePickerUiState())
@@ -133,10 +134,10 @@ class PlacePickerActivityNew : BaseActivity(), OnMapReadyCallback {
             isSource == 2 -> getString(R.string.confirm_destination)
             else -> getString(R.string.saved_location)
         }
-        val panelTitle = if (isSavedLocation) {
-            getString(R.string.saved_location)
-        } else {
-            getString(R.string.confirm_location)
+        val panelTitle = when {
+            !customTitle.isNullOrBlank() -> customTitle!!
+            isSavedLocation -> getString(R.string.saved_location)
+            else -> getString(R.string.confirm_location)
         }
         uiState = uiState.copy(buttonText = btnText, panelTitle = panelTitle)
 
@@ -230,6 +231,7 @@ class PlacePickerActivityNew : BaseActivity(), OnMapReadyCallback {
         isSource = intent.getIntExtra(Constants.IS_SOURCE, 0)
         isEditDestination = intent.getBooleanExtra(Constants.IS_EditDestination, false)
         isSavedLocation = intent.getBooleanExtra("isSavedLocation", false)
+        customTitle = intent.getStringExtra("title")
     }
 
     // ─────────────────────────────────────────────────────────────

@@ -52,12 +52,7 @@ import retrofit2.Response
 import java.lang.reflect.Type
 import kotlin.jvm.java
 
-/**
- * MVVM + Hilt conversion of ChangeDropLocationActivity.
- * Allows the rider to change their drop-off location during an active ride.
- * Uses ViewModel for updateLocation API; old Retrofit callbacks for search.
- * Old ChangeDropLocationActivity.java remains UNTOUCHED.
- */
+ 
 @AndroidEntryPoint
 class ChangeDropLocationActivityNew : BaseActivity() {
 
@@ -73,12 +68,15 @@ class ChangeDropLocationActivityNew : BaseActivity() {
     private var isSearching by mutableStateOf(false)
     private var noRegionFound by mutableStateOf(false)
     private var pickupAddress by mutableStateOf("")
+    private var dropAddress by mutableStateOf("")
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
-        window.statusBarColor = Color.WHITE
+        // Transparent status bar for bottom sheet overlay
+        window.decorView.systemUiVisibility =
+            View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+        window.statusBarColor = Color.TRANSPARENT
 
         initViews()
         setupListeners()
@@ -153,7 +151,20 @@ class ChangeDropLocationActivityNew : BaseActivity() {
         if (data.isNotEmpty()) {
             lastEngagementInfo = GsonBuilder().create()
                 .fromJson(data, LastEngagementInfo::class.java)
-            pickupAddress = lastEngagementInfo?.pickupLocationAddress ?: ""
+        }
+
+        // Pickup address: prefer intent extra, then engagement data, then Preferences
+        val intentPickup = intent.getStringExtra("pickup_address") ?: ""
+        pickupAddress = intentPickup.takeIf { it.isNotBlank() }
+            ?: lastEngagementInfo?.pickupLocationAddress?.takeIf { it.isNotBlank() }
+            ?: Preferences.get(this, Preferences.KEY_SOURCE_NAME) ?: ""
+
+        // Drop address: prefer intent extra, then engagement data
+        val intentDrop = intent.getStringExtra("drop_address") ?: ""
+        val currentDrop = intentDrop.takeIf { it.isNotBlank() }
+            ?: lastEngagementInfo?.dropLocationAddress ?: ""
+        if (currentDrop.isNotBlank() && destinationQuery.isBlank()) {
+            destinationQuery = currentDrop
         }
     }
 
@@ -213,11 +224,8 @@ class ChangeDropLocationActivityNew : BaseActivity() {
                         val dropLong = lastUpdateParams?.get("new_location_longitude") ?: ""
                         val description = lastUpdateParams?.get("update_location_name") ?: ""
 
-                        if (lastEngagementInfo?.slot_matched != null && lastEngagementInfo?.slot_matched != 0) {
-                            updateLocAPI(dropLat, dropLong, description, true, newFare)
-                        } else {
-                            fareUpdatedDialog(dropLat, dropLong, description, newFare, oldFare)
-                        }
+                        // Always show the confirmation dialog, as requested
+                        fareUpdatedDialog(dropLat, dropLong, description, newFare, oldFare)
                     }
                 }
                 flag == 408 -> {
@@ -355,7 +363,7 @@ class ChangeDropLocationActivityNew : BaseActivity() {
             setViewCompositionStrategy(androidx.compose.ui.platform.ViewCompositionStrategy.DisposeOnDetachedFromWindow)
             setContent {
                 com.inride.client.presentation.composables.ChangeLocationDialogContent(
-                    pickupAddress = lastEngagementInfo?.dropLocationAddress ?: "",
+                    pickupAddress = pickupAddress.ifBlank { lastEngagementInfo?.pickupLocationAddress ?: "" },
                     dropAddress = description,
                     oldFare = "${lastEngagementInfo?.currency}$oldFare",
                     newFare = "${lastEngagementInfo?.currency}$newFare",
@@ -543,6 +551,12 @@ class ChangeDropLocationActivityNew : BaseActivity() {
             mapName.equals("GOOGLE", true) -> callGoogleMapAutoComplete(next, priorities, url, sourceType)
             mapName.equals("SELFSERVER", true) -> callSearchSelfServer(next, priorities, url, sourceType)
         }
+    }
+
+    override fun finish() {
+        super.finish()
+        @Suppress("DEPRECATION")
+        overridePendingTransition(android.R.anim.fade_in, R.anim.slide_down)
     }
 
     @Suppress("DEPRECATION")

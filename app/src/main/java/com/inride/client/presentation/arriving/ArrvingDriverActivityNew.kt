@@ -164,8 +164,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.inride.client.presentation.arriving.model.*
-import com.inride.client.presentation.arriving.ui.ArrivingDriverCard
-import com.inride.client.presentation.arriving.viewmodel.ArrivingDriverViewModel
+ import com.inride.client.presentation.arriving.viewmodel.ArrivingDriverViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -178,6 +177,13 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
 
     // ─── MVVM ViewModel ─────────────────────────────────────────────────
     private val viewModel: ArrivingDriverViewModel by viewModels()
+
+    // ─── Place Picker (Set on Map) for updating pickup location ─────────
+    val placePickerState = com.inride.client.presentation.home.ui.PlacePickerState()
+    private var selectedPickupLat: Double = 0.0
+    private var selectedPickupLng: Double = 0.0
+    private var selectedPickupAddress: String = ""
+    private var originalCameraIdleListener: GoogleMap.OnCameraIdleListener? = null
     var sourceLatitude: Double = 0.0
     var destinationLatitude: Double = 0.0
     var sourceLongitude: Double = 0.0
@@ -437,8 +443,6 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                 callCancelRequest("BUTTON_CLICK")
             }
 
-
-            //  RideCancellationActivity
         }
 
         Handler(Looper.getMainLooper()).postDelayed({
@@ -715,6 +719,20 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                 destinationLatitude = (data.getStringExtra("drop_lat") ?: "0").toDouble()
                 destinationLongitude = (data.getStringExtra("drop_long") ?: "0").toDouble()
                 tvDropLoc?.text = sds
+                // Update Compose UI state
+                viewModel.updateDropAddress(sds ?: "")
+                callApiLoginAccessToken(this, "")
+            }
+        } else if (requestCode == 102) {
+            // Update pickup location result
+            if (data != null) {
+                islocationUpdate = true
+                val newPickup = data.getStringExtra("loc") ?: ""
+                val pickupLat = (data.getStringExtra("drop_lat") ?: "0").toDouble()
+                val pickupLong = (data.getStringExtra("drop_long") ?: "0").toDouble()
+                tvPickup2?.text = newPickup
+                // Update Compose UI state
+                viewModel.updatePickupAddress(newPickup)
                 callApiLoginAccessToken(this, "")
             }
         }
@@ -995,6 +1013,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
             androidx.compose.material3.MaterialTheme {
                 com.inride.client.presentation.arriving.ui.ArrivingDriverScreen(
                     viewModel = viewModel,
+                    placePickerState = placePickerState,
                     onCallDriver = {
                         Utils.openCallIntent(this@ArrvingDriverActivityNew, driverNumber ?: "")
                     },
@@ -1026,6 +1045,9 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                         chatIntent.putExtra("userImage", userimage)
                         startActivity(chatIntent)
                     },
+                    onWhatsApp = {
+                        openWhatsApp(driverNumber ?: "")
+                    },
                     onShareRide = {
                         viewModel.onShareRideClicked()
                     },
@@ -1037,10 +1059,16 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                     },
                     onEditDestination = {
                         islocationUpdate = false
+                        val uiState = viewModel.uiState.value
                         val i = Intent(mContext, ChangeDropLocationActivityNew::class.java)
                         i.putExtra("screen", "arrving")
                         i.putExtra("engagement_id", engagementID)
+                        i.putExtra("pickup_address", uiState.pickupAddress)
+                        i.putExtra("drop_address", uiState.dropAddress)
                         startActivityForResult(i, 101)
+                    },
+                    onUpdateCurrentLocation = {
+                        showPlacePickerOverlay()
                     },
                     onBackClick = {
                         onBackPressed()
@@ -1080,6 +1108,15 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                         } else {
                             EmergencyAlertDisableAPI()
                         }
+                    },
+                    onPlacePickerBack = {
+                        hidePlacePickerOverlay()
+                    },
+                    onPlacePickerMyLocation = {
+                        moveMapToCurrentLocation()
+                    },
+                    onPlacePickerConfirm = {
+                        confirmPickupFromPlacePicker()
                     }
                 )
             }
@@ -1736,6 +1773,244 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
     }
 
 
+    // ─────────────────── WhatsApp ───────────────────
+
+    private fun openWhatsApp(phoneNumber: String) {
+        if (phoneNumber.isBlank()) {
+            Toast.makeText(this, "Driver phone number not available", Toast.LENGTH_SHORT).show()
+            return
+        }
+        try {
+            // Check if WhatsApp is installed
+            val pm = packageManager
+            val isWhatsAppInstalled = try {
+                pm.getPackageInfo("com.whatsapp", 0)
+                true
+            } catch (e: Exception) {
+                false
+            }
+            val isWhatsAppBusinessInstalled = try {
+                pm.getPackageInfo("com.whatsapp.w4b", 0)
+                true
+            } catch (e: Exception) {
+                false
+            }
+
+            if (isWhatsAppInstalled || isWhatsAppBusinessInstalled) {
+                val cleanNumber = phoneNumber.replace("+", "").replace(" ", "").replace("-", "")
+                val url = "https://api.whatsapp.com/send?phone=$cleanNumber"
+                val intent = Intent(Intent.ACTION_VIEW).apply {
+                    data = android.net.Uri.parse(url)
+                }
+                startActivity(intent)
+            } else {
+                Toast.makeText(this, "WhatsApp is not installed on your device", Toast.LENGTH_SHORT).show()
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+            Toast.makeText(this, "Unable to open WhatsApp", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    // ─── Place Picker Overlay (Set on Map) ────────────────────────────────
+
+    /**
+     * Shows the PlacePickerOverlay for updating pickup location.
+     * Enables camera idle listener for reverse geocoding.
+     */
+    private fun showPlacePickerOverlay() {
+        islocationUpdate = true
+        val map = mMap ?: return
+
+        // Set initial state
+        placePickerState.isSource = true
+        placePickerState.buttonText = getString(R.string.confirm_location)
+        placePickerState.placeName = getString(R.string.set_pickup_loc)
+        placePickerState.placeAddress = getString(R.string.confirm_pickup_loc)
+        placePickerState.isLoading = true
+        placePickerState.isNoRegion = false
+        placePickerState.isVisible = true
+
+        // Move map to current pickup location
+        val pickupLat = sourceLatitude
+        val pickupLng = sourceLongitude
+        if (pickupLat != 0.0 && pickupLng != 0.0) {
+            map.animateCamera(CameraUpdateFactory.newLatLngZoom(LatLng(pickupLat, pickupLng), 17f))
+        }
+
+        // Remove bottom padding so the map pin is centered properly
+        map.setPadding(10, 80, 10, 0)
+
+        // Set up camera idle listener for geocoding
+        map.setOnCameraIdleListener {
+            if (placePickerState.isVisible) {
+                val center = map.cameraPosition.target
+                selectedPickupLat = center.latitude
+                selectedPickupLng = center.longitude
+                reverseGeocodeForPlacePicker(center.latitude, center.longitude)
+            } else {
+                // Restore normal behavior
+                map.uiSettings.isScrollGesturesEnabled = true
+                map.uiSettings.isScrollGesturesEnabledDuringRotateOrZoom = true
+            }
+        }
+    }
+
+    /**
+     * Hides the PlacePickerOverlay and restores normal map behavior.
+     */
+    private fun hidePlacePickerOverlay() {
+        placePickerState.isVisible = false
+
+        val map = mMap ?: return
+        // Restore bottom padding for the bottom sheet
+        val bottomPad = (screenHeight * 0.55f).toInt()
+        map.setPadding(10, 80, 10, bottomPad)
+
+        // Restore the original camera idle listener
+        map.setOnCameraIdleListener {
+            map.uiSettings.isScrollGesturesEnabled = true
+            map.uiSettings.isScrollGesturesEnabledDuringRotateOrZoom = true
+        }
+    }
+
+    /**
+     * Moves the map camera to the user's current location.
+     */
+    private fun moveMapToCurrentLocation() {
+        val map = mMap ?: return
+        val lat = Preferences.get(mContext, Preferences.KEY_LATITUDE)?.toDoubleOrNull() ?: 0.0
+        val lng = Preferences.get(mContext, Preferences.KEY_LONGITUDE)?.toDoubleOrNull() ?: 0.0
+        if (lat != 0.0 && lng != 0.0) {
+            map.animateCamera(CameraUpdateFactory.newLatLngZoom(LatLng(lat, lng), 17f))
+        }
+    }
+
+    /**
+     * Confirms pickup from PlacePicker, updates address and calls API.
+     */
+    private fun confirmPickupFromPlacePicker() {
+        if (selectedPickupAddress.isBlank()) {
+            Toast.makeText(this, "Please wait for address to load", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        // Update ViewModel and UI
+        viewModel.updatePickupAddress(selectedPickupAddress)
+
+        // Update legacy fields
+        sourceLatitude = selectedPickupLat
+        sourceLongitude = selectedPickupLng
+
+        // Save to preferences
+        save(mContext, Preferences.KEY_SOURCE_NAME, selectedPickupAddress)
+        save(mContext, Preferences.KEY_LATITUDE, selectedPickupLat.toString())
+        save(mContext, Preferences.KEY_LONGITUDE, selectedPickupLng.toString())
+
+        // Hide the overlay
+        hidePlacePickerOverlay()
+
+        // Refresh engagement via login API to apply new pickup
+        callApiLoginAccessToken(this, "")
+    }
+
+    /**
+     * Reverse geocodes a lat/lng and updates the PlacePickerState.
+     */
+    private fun reverseGeocodeForPlacePicker(lat: Double, lng: Double) {
+        placePickerState.isLoading = true
+
+        if (!MyApplication.getInstance().isOnline()) {
+            placePickerState.isLoading = false
+            return
+        }
+
+        val local = LocaleHelper.getLanguage(MyApplication.getInstance()) ?: "en"
+        val finalUrl = "${Constants.REVERSE_GEOCODE_URL}?lat=$lat&lon=$lng&zoom=18&format=json&accept-language=$local"
+
+        val apiInterface = ApiClient.openStreetClient.create(ApiInterface::class.java)
+        val resultCall = apiInterface.getGoogleDirection(finalUrl)
+        resultCall.enqueue(object : Callback<JsonObject?> {
+            override fun onResponse(call: Call<JsonObject?>, response: Response<JsonObject?>) {
+                try {
+                    val body = response.body()
+                    if (!response.isSuccessful || body == null) {
+                        // Try Nominatim fallback
+                        reverseGeocodeNominatim(lat, lng, local)
+                        return
+                    }
+                    val mObj = JSONObject(body.toString())
+                    if (mObj.has("error")) {
+                        reverseGeocodeNominatim(lat, lng, local)
+                        return
+                    }
+                    handlePlacePickerGeocodeResult(mObj)
+                } catch (e: Exception) {
+                    Log.e("PlacePicker", "Geocode parse error", e)
+                    reverseGeocodeNominatim(lat, lng, local)
+                }
+            }
+
+            override fun onFailure(call: Call<JsonObject?>, t: Throwable) {
+                Log.e("PlacePicker", "Geocode network failure", t)
+                reverseGeocodeNominatim(lat, lng, local)
+            }
+        })
+    }
+
+    /**
+     * Fallback geocoding using public Nominatim.
+     */
+    private fun reverseGeocodeNominatim(lat: Double, lng: Double, local: String) {
+        val finalUrl = "https://nominatim.openstreetmap.org/reverse?lat=$lat&lon=$lng&zoom=18&format=json&accept-language=$local"
+
+        val apiInterface = ApiClient.openStreetClient.create(ApiInterface::class.java)
+        val resultCall = apiInterface.getGoogleDirection(finalUrl)
+        resultCall.enqueue(object : Callback<JsonObject?> {
+            override fun onResponse(call: Call<JsonObject?>, response: Response<JsonObject?>) {
+                try {
+                    val body = response.body()
+                    if (!response.isSuccessful || body == null) {
+                        placePickerState.isLoading = false
+                        return
+                    }
+                    val mObj = JSONObject(body.toString())
+                    if (mObj.has("error")) {
+                        placePickerState.isLoading = false
+                        return
+                    }
+                    handlePlacePickerGeocodeResult(mObj)
+                } catch (e: Exception) {
+                    Log.e("PlacePicker", "Nominatim parse error", e)
+                    placePickerState.isLoading = false
+                }
+            }
+
+            override fun onFailure(call: Call<JsonObject?>, t: Throwable) {
+                Log.e("PlacePicker", "Nominatim network failure", t)
+                placePickerState.isLoading = false
+            }
+        })
+    }
+
+    /**
+     * Handles geocode result and updates PlacePickerState.
+     */
+    private fun handlePlacePickerGeocodeResult(mObj: JSONObject) {
+        val displayName = mObj.optString("display_name", "")
+        if (displayName.isEmpty()) {
+            placePickerState.isLoading = false
+            return
+        }
+
+        selectedPickupAddress = displayName
+
+        placePickerState.isLoading = false
+        placePickerState.isNoRegion = false
+        placePickerState.placeName = displayName
+        placePickerState.placeAddress = getString(R.string.pick_uploc)
+    }
+
     private fun dialogCancelRide(hasCharge: Boolean) {
         cancelETATime()
         val chargeMessage: String?
@@ -1743,7 +2018,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
             val cancelAmount = get(mContext, Preferences.CANCELATION_AMOUNT)
             val cancelTime = get(mContext, Preferences.CANCELATION_TIME)
             chargeMessage =
-                "Cancellation charge of " + cancelAmount + " SAR will be applied, if you cancel after " + cancelTime + " minutes."
+                "Cancellation charge of $cancelAmount SAR will be applied, if you cancel after $cancelTime minutes."
         } else {
             chargeMessage = getString(R.string.you_might_have_to_wait_longer_if_you_cancel)
         }

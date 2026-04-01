@@ -1614,9 +1614,16 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             mMap?.clear()
             markersCustomers.clear()
             pathToDropLocationPolyline = null
-            // Small delay so map and views are fully initialized before opening vehicle listing
+            // Delay until map is ready before opening vehicle listing
             android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
-                openFindADriverScreen("RIDE_CANCEL")
+                if (mMap != null) {
+                    openFindADriverScreen("RIDE_CANCEL")
+                } else {
+                    // Map not ready yet — wait a bit longer
+                    android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                        if (mMap != null) openFindADriverScreen("RIDE_CANCEL")
+                    }, 1000)
+                }
             }, 500)
         }
 

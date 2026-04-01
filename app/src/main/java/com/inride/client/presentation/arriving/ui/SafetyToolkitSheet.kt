@@ -17,6 +17,9 @@ import androidx.compose.ui.unit.sp
 import com.inride.client.R
 import com.inride.client.presentation.arriving.model.ArrivingUiState
 import com.inride.client.presentation.arriving.model.EmergencyState
+import com.inride.client.presentation.theme.InRideColors
+import com.inride.client.presentation.theme.InRideColors.GreyLight2
+import com.inride.client.presentation.theme.InRideColors.RedNew
 import com.inride.client.presentation.theme.PoppinsText
 
 /**
@@ -68,15 +71,15 @@ fun SafetyToolkitSheet(
             ) {
                 PoppinsText(
                     text = "Safety toolkit",
-                    fontSize = 14.sp,
+                    fontSize = 22.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = Color.Black
                 )
                 IconButton(onClick = onDismiss) {
                     Icon(
-                        painter = painterResource(R.drawable.ic_cross_internal),
+                        painter = painterResource(R.drawable.ic_cross_internal_blue),
                         contentDescription = "Close",
-                        modifier = Modifier.size(30.dp),
+                        modifier = Modifier.size(22.dp),
                         tint = Color.Unspecified
                     )
                 }
@@ -84,9 +87,9 @@ fun SafetyToolkitSheet(
 
             // Subtitle
             PoppinsText(
-                text = "These features help you stay safe",
-                fontWeight = FontWeight.SemiBold,
-                color = Color.Black
+                text = "Features to help you feel safe and secure while you ride",
+                fontWeight = FontWeight.Medium,
+                color = InRideColors.GreyLight3
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -95,23 +98,23 @@ fun SafetyToolkitSheet(
             SafetyActionItem(
                 iconRes = R.drawable.help_icon_ic_new,
                 title = "Emergency assist",
-                subtitle = "Alert to local authority",
-                titleColor = RedStatus,
+                subtitle = "Call to local authority",
+                titleColor = RedNew,
                 onClick = onEmergencyAssist
             )
 
-            Divider(color = LightGrey)
+            Divider(color = GreyLight2)
 
             // ── Share Trip Details ──
             SafetyActionItem(
                 iconRes = R.drawable.share_new_ic_icon,
-                title = "Share trip details",
+                title = "Share ride details",
                 subtitle = "Let your friends track your trip",
                 titleColor = Color.Black,
                 onClick = onShareTrip
             )
 
-            Divider(color = LightGrey)
+            Divider(color = GreyLight2)
 
             // ── In-Ride Support ──
             Row(
@@ -123,14 +126,14 @@ fun SafetyToolkitSheet(
             ) {
                 Icon(
                     painter = painterResource(R.drawable.call_icon_ic),
-                    contentDescription = "In-ride support",
+                    contentDescription = "InRide Support",
                     modifier = Modifier.size(35.dp),
                     tint = Color.Unspecified
                 )
                 Spacer(modifier = Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     PoppinsText(
-                        text = "In-ride support",
+                        text = "InRide Support",
                         fontWeight = FontWeight.Medium,
                         color = Color.Black
                     )
@@ -157,7 +160,7 @@ fun SafetyToolkitSheet(
                             fontWeight = FontWeight.SemiBold,
                             color = Color.White,
                             modifier = Modifier
-                                .background(BlueNew, RoundedCornerShape(20.dp))
+                                .background(InRideColors.DarkBlue, RoundedCornerShape(20.dp))
                                 .padding(horizontal = 12.dp, vertical = 3.dp)
                         )
                     }
@@ -168,7 +171,7 @@ fun SafetyToolkitSheet(
                             fontWeight = FontWeight.SemiBold,
                             color = Color.White,
                             modifier = Modifier
-                                .background(BlueNew, RoundedCornerShape(20.dp))
+                                .background(InRideColors.DarkBlue, RoundedCornerShape(20.dp))
                                 .padding(horizontal = 12.dp, vertical = 3.dp)
                         )
                     }
@@ -211,7 +214,8 @@ private fun SafetyActionItem(
             PoppinsText(
                 text = subtitle,
                 fontSize = 12.sp,
-                color = Color.Black
+                fontWeight = FontWeight.Medium,
+                color = InRideColors.GreyLight3
             )
         }
     }

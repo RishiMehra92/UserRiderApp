@@ -21,6 +21,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Divider
@@ -32,13 +33,18 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -46,10 +52,10 @@ import androidx.compose.ui.unit.sp
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsButton
+import com.inride.client.presentation.theme.PoppinsFamily
 import com.inride.client.presentation.theme.PoppinsText
 
 // ─── State ──────────────────────────────────────────────────────
-
 
 data class CancelRideSheetState(
     val isVisible: Boolean = false,
@@ -64,9 +70,10 @@ data class CancelRideSheetState(
 
 /**
  * Compose ModalBottomSheet for cancelling a ride.
- * Two-step flow:
+ * Three-step flow:
  *  1. Confirmation — "Do you really want to cancel?"
- *  2. Reason selection — pick a reason, then confirm cancellation.
+ *  2. Reason selection — pick a reason or tap "Others" for custom input.
+ *  3. Custom reason input — type a custom cancellation reason.
  *
  * Replaces dialog_cancel_ride.xml + RideCancellationActivity.
  */
@@ -81,9 +88,10 @@ fun CancelRideBottomSheet(
 
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
-    // Step 0 = confirmation, Step 1 = reason selection
+    // Step 0 = confirmation, Step 1 = reason selection, Step 2 = custom reason input
     var step by remember { mutableIntStateOf(0) }
     var selectedReasonIndex by remember { mutableIntStateOf(-1) }
+    var customReason by remember { mutableStateOf("") }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -112,12 +120,29 @@ fun CancelRideBottomSheet(
                     isLoading = state.isLoading,
                     errorMessage = state.errorMessage,
                     onReasonSelected = { selectedReasonIndex = it },
-                    onCancelRide = {
+                    onOthersClick = {
+                        selectedReasonIndex = -1
+                        customReason = ""
+                        step = 2
+                    },
+                    onDone = {
                         if (selectedReasonIndex >= 0 && selectedReasonIndex < state.reasons.size) {
                             onConfirmCancel(state.reasons[selectedReasonIndex])
                         }
                     },
                     onBack = { step = 0 }
+                )
+                2 -> CustomReasonStep(
+                    customReason = customReason,
+                    isLoading = state.isLoading,
+                    errorMessage = state.errorMessage,
+                    onReasonChanged = { customReason = it },
+                    onDone = {
+                        if (customReason.isNotBlank()) {
+                            onConfirmCancel(customReason.trim())
+                        }
+                    },
+                    onBack = { step = 1 }
                 )
             }
         }
@@ -151,7 +176,7 @@ private fun ConfirmationStep(
 
         PoppinsText(
             text = stringResource(R.string.do_you_really_want_to_cancel_the_ride),
-            fontSize = 17.sp,
+            fontSize = 16.sp,
             fontWeight = FontWeight.SemiBold,
             color = InRideColors.Black,
             textAlign = TextAlign.Center,
@@ -166,7 +191,7 @@ private fun ConfirmationStep(
         }
         PoppinsText(
             text = subtitle,
-            fontSize = 14.sp,
+            fontSize = 13.sp,
             color = Color(0xFF6B6B6B),
             textAlign = TextAlign.Center,
             modifier = Modifier
@@ -214,7 +239,8 @@ private fun ReasonSelectionStep(
     isLoading: Boolean,
     errorMessage: String,
     onReasonSelected: (Int) -> Unit,
-    onCancelRide: () -> Unit,
+    onOthersClick: () -> Unit,
+    onDone: () -> Unit,
     onBack: () -> Unit
 ) {
     Column(
@@ -254,19 +280,23 @@ private fun ReasonSelectionStep(
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp)
         ) {
+            // Regular reasons with radio buttons
             itemsIndexed(reasons) { index, reason ->
                 CancelReasonItem(
                     reason = reason,
                     isSelected = index == selectedIndex,
                     onClick = { onReasonSelected(index) }
                 )
-                if (index < reasons.lastIndex) {
-                    Divider(
-                        color = Color(0xFFF0F0F0),
-                        thickness = 1.dp,
-                        modifier = Modifier.padding(horizontal = 4.dp)
-                    )
-                }
+                Divider(
+                    color = Color(0xFFF0F0F0),
+                    thickness = 1.dp,
+                    modifier = Modifier.padding(horizontal = 4.dp)
+                )
+            }
+
+            // "Others" item with arrow instead of radio
+            item {
+                OthersItem(onClick = onOthersClick)
             }
         }
 
@@ -283,19 +313,131 @@ private fun ReasonSelectionStep(
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        // Cancel Ride button
+        // Done button
         PoppinsButton(
-            text = stringResource(R.string.cancel_ride),
-            onClick = onCancelRide,
+            text = stringResource(R.string.done),
+            onClick = onDone,
             isEnabled = selectedIndex >= 0 && !isLoading,
             isLoading = isLoading,
-            backgroundColor = Color(0xFFE53935),
+            backgroundColor = InRideColors.DarkBlue,
             textColor = Color.White,
             cornerRadius = 28.dp,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 20.dp)
         )
+    }
+}
+
+// ─── Step 3: Custom Reason Input ────────────────────────────────
+
+@Composable
+private fun CustomReasonStep(
+    customReason: String,
+    isLoading: Boolean,
+    errorMessage: String,
+    onReasonChanged: (String) -> Unit,
+    onDone: () -> Unit,
+    onBack: () -> Unit
+) {
+    val focusRequester = remember { FocusRequester() }
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 20.dp, bottom = 32.dp)
+    ) {
+        // Header with back arrow
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_back_black_new),
+                contentDescription = "Back",
+                tint = InRideColors.Black,
+                modifier = Modifier
+                    .size(24.dp)
+                    .clickable { onBack() }
+            )
+            Spacer(modifier = Modifier.width(12.dp))
+            PoppinsText(
+                text = "Cancellation reason",
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Bold,
+                color = InRideColors.Black
+            )
+        }
+
+        Spacer(modifier = Modifier.height(20.dp))
+
+        // Text input field
+        BasicTextField(
+            value = customReason,
+            onValueChange = onReasonChanged,
+            textStyle = TextStyle(
+                fontFamily = PoppinsFamily,
+                fontSize = 15.sp,
+                color = InRideColors.Black
+            ),
+            cursorBrush = SolidColor(InRideColors.DarkBlue),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(200.dp)
+                .padding(horizontal = 24.dp)
+                .focusRequester(focusRequester),
+            decorationBox = { innerTextField ->
+                if (customReason.isEmpty()) {
+                    PoppinsText(
+                        text = "Type your reason here...",
+                        fontSize = 15.sp,
+                        color = Color(0xFFBDBDBD)
+                    )
+                }
+                innerTextField()
+            }
+        )
+
+        // Divider under text field
+        Divider(
+            color = InRideColors.DarkBlue,
+            thickness = 1.5.dp,
+            modifier = Modifier.padding(horizontal = 24.dp)
+        )
+
+        // Error message
+        if (errorMessage.isNotEmpty()) {
+            Spacer(modifier = Modifier.height(8.dp))
+            PoppinsText(
+                text = errorMessage,
+                fontSize = 12.sp,
+                color = Color(0xFFE53935),
+                modifier = Modifier.padding(horizontal = 24.dp)
+            )
+        }
+
+        Spacer(modifier = Modifier.height(32.dp))
+
+        // Done button
+        PoppinsButton(
+            text = stringResource(R.string.done),
+            onClick = onDone,
+            isEnabled = customReason.isNotBlank() && !isLoading,
+            isLoading = isLoading,
+            backgroundColor = InRideColors.DarkBlue,
+            textColor = Color.White,
+            cornerRadius = 28.dp,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp)
+        )
+    }
+
+    // Request focus on the text field when this step appears
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        focusRequester.requestFocus()
     }
 }
 
@@ -352,6 +494,43 @@ private fun CancelReasonItem(
                     ) {}
                 }
             }
+        }
+    }
+}
+
+// ─── Others Item ────────────────────────────────────────────────
+
+@Composable
+private fun OthersItem(onClick: () -> Unit) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onClick() },
+        shape = RoundedCornerShape(8.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            PoppinsText(
+                text = "Others",
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Normal,
+                color = InRideColors.Black,
+                modifier = Modifier.weight(1f)
+            )
+            Spacer(modifier = Modifier.width(12.dp))
+            // Arrow icon instead of radio
+            Icon(
+                painter = painterResource(R.drawable.ic_right_arrow),
+                contentDescription = "Others",
+                tint = InRideColors.Black,
+                modifier = Modifier.size(22.dp)
+            )
         }
     }
 }

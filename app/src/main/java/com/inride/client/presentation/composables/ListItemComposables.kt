@@ -20,7 +20,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Divider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,8 +28,6 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.Font
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
@@ -40,11 +37,9 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
+import com.inride.client.presentation.theme.PoppinsButton
+import com.inride.client.presentation.theme.PoppinsText
 import com.squareup.picasso.Picasso
-
-private val poppinsRegular = FontFamily(Font(R.font.poppins_regular))
-private val poppinsMedium = FontFamily(Font(R.font.poppins_medium))
-private val poppinsBold = FontFamily(Font(R.font.poppins_bold))
 
 // ─── Picasso Image (bridge for URL-based image loading in Compose) ──
 
@@ -97,11 +92,11 @@ fun CancelOptionItem(
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
+            PoppinsText(
                 text = optionText,
                 color = Color.Black,
                 fontSize = 18.sp,
-                fontFamily = poppinsRegular,
+                fontWeight = FontWeight.Normal,
                 modifier = Modifier.weight(1f)
             )
             Image(
@@ -155,55 +150,52 @@ fun RideTransactionItem(
             )
             Spacer(Modifier.width(8.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(
+                PoppinsText(
                     text = detailsText,
                     color = colorResource(R.color.editprofile),
                     fontSize = 11.sp,
-                    fontFamily = poppinsRegular,
+                    fontWeight = FontWeight.Normal,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
                 Spacer(Modifier.height(5.dp))
-                Text(
+                PoppinsText(
                     text = fromText,
                     color = Color.Black,
                     fontSize = 13.sp,
-                    fontFamily = poppinsRegular,
+                    fontWeight = FontWeight.Normal,
                     maxLines = 3,
                     overflow = TextOverflow.Ellipsis
                 )
                 Spacer(Modifier.height(5.dp))
-                Text(
+                PoppinsText(
                     text = statusText,
                     color = colorResource(R.color.editprofile),
                     fontSize = 11.sp,
-                    fontFamily = poppinsRegular,
+                    fontWeight = FontWeight.Normal,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
             }
             Spacer(Modifier.width(12.dp))
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(
+                PoppinsText(
                     text = amountText,
                     color = Color.Black,
                     fontSize = 13.sp,
-                    fontFamily = poppinsBold,
+                    fontWeight = FontWeight.Bold,
                     maxLines = 1
                 )
                 Spacer(Modifier.height(6.dp))
-                Text(
+                PoppinsButton(
                     text = bookAgainText,
-                    color = Color.White,
+                    onClick = onBookAgainClick,
+                    backgroundColor = InRideColors.DarkBlue,
+                    textColor = Color.White,
                     fontSize = 11.sp,
-                    fontFamily = poppinsRegular,
-                    modifier = Modifier
-                        .background(
-                            color = InRideColors.DarkBlue,
-                            shape = RoundedCornerShape(4.dp)
-                        )
-                        .padding(horizontal = 3.dp, vertical = 5.dp),
-                    textAlign = TextAlign.Center
+                    fontWeight = FontWeight.Normal,
+                    height = 28.dp,
+                    cornerRadius = 4.dp
                 )
             }
         }
@@ -216,7 +208,6 @@ fun RideTransactionItem(
 }
 
 // ─── Support Ride Transaction Item (list_item_supportride_transaction) ──
-// Same as RideTransactionItem but without amount, shows "Book Again" differently
 
 @Composable
 fun SupportRideTransactionItem(
@@ -249,47 +240,43 @@ fun SupportRideTransactionItem(
             )
             Spacer(Modifier.width(8.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(
+                PoppinsText(
                     text = detailsText,
                     color = colorResource(R.color.editprofile),
                     fontSize = 11.sp,
-                    fontFamily = poppinsRegular,
+                    fontWeight = FontWeight.Normal,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
                 Spacer(Modifier.height(5.dp))
-                Text(
+                PoppinsText(
                     text = fromText,
                     color = Color.Black,
                     fontSize = 13.sp,
-                    fontFamily = poppinsRegular,
+                    fontWeight = FontWeight.Normal,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
                 Spacer(Modifier.height(5.dp))
-                Text(
+                PoppinsText(
                     text = statusText,
                     color = colorResource(R.color.editprofile),
                     fontSize = 11.sp,
-                    fontFamily = poppinsRegular,
+                    fontWeight = FontWeight.Normal,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
             }
             Spacer(Modifier.width(12.dp))
-            Text(
+            PoppinsButton(
                 text = bookAgainText,
-                color = Color.White,
+                onClick = onBookAgainClick,
+                backgroundColor = InRideColors.DarkBlue,
+                textColor = Color.White,
                 fontSize = 11.sp,
-                fontFamily = poppinsRegular,
-                modifier = Modifier
-                    .background(
-                        color = InRideColors.DarkBlue,
-                        shape = RoundedCornerShape(4.dp)
-                    )
-                    .clickable(onClick = onBookAgainClick)
-                    .padding(horizontal = 3.dp, vertical = 5.dp),
-                textAlign = TextAlign.Center
+                fontWeight = FontWeight.Normal,
+                height = 28.dp,
+                cornerRadius = 4.dp
             )
         }
         Divider(
@@ -317,11 +304,11 @@ fun ShowMoreItem(
         horizontalArrangement = Arrangement.End,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(
+        PoppinsText(
             text = text,
             color = colorResource(R.color.grey_black_light),
             fontSize = 13.sp,
-            fontFamily = poppinsMedium,
+            fontWeight = FontWeight.Medium,
             modifier = Modifier.padding(end = 10.dp)
         )
         repeat(3) { i ->
@@ -349,11 +336,11 @@ fun DateTitleItem(
             .fillMaxWidth()
             .background(Color.White)
     ) {
-        Text(
+        PoppinsText(
             text = monthText,
             color = colorResource(R.color.text_color),
             fontSize = 14.sp,
-            fontFamily = poppinsBold,
+            fontWeight = FontWeight.Bold,
             modifier = Modifier
                 .padding(start = 20.dp, top = 10.dp)
         )
@@ -393,39 +380,39 @@ fun UpcomingRideItem(
             )
             Spacer(Modifier.width(10.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(
+                PoppinsText(
                     text = fromText,
                     color = colorResource(R.color.text_color),
                     fontSize = 14.sp,
-                    fontFamily = poppinsRegular,
+                    fontWeight = FontWeight.Normal,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
                 Spacer(Modifier.height(4.dp))
-                Text(
+                PoppinsText(
                     text = detailsText,
                     color = colorResource(R.color.editprofile),
                     fontSize = 11.sp,
-                    fontFamily = poppinsRegular,
+                    fontWeight = FontWeight.Normal,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
                 Spacer(Modifier.height(4.dp))
-                Text(
+                PoppinsText(
                     text = statusText,
                     color = colorResource(R.color.editprofile),
                     fontSize = 12.sp,
-                    fontFamily = poppinsRegular,
+                    fontWeight = FontWeight.Normal,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
             }
             Spacer(Modifier.width(8.dp))
-            Text(
+            PoppinsText(
                 text = amountText,
                 color = colorResource(R.color.text_color),
                 fontSize = 14.sp,
-                fontFamily = poppinsBold,
+                fontWeight = FontWeight.Bold,
                 maxLines = 1,
                 textAlign = TextAlign.End
             )
@@ -466,11 +453,11 @@ fun SupportFaqItem(
                 .padding(horizontal = 10.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
+            PoppinsText(
                 text = faqName,
                 color = Color.Black,
                 fontSize = 15.sp,
-                fontFamily = poppinsRegular,
+                fontWeight = FontWeight.Normal,
                 maxLines = 2,
                 modifier = Modifier
                     .weight(1f)
@@ -529,11 +516,11 @@ fun VehicleRegionItem(
                 Spacer(Modifier.width(10.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
+                        PoppinsText(
                             text = vehicleName,
                             color = textColor,
                             fontSize = 14.sp,
-                            fontFamily = poppinsBold,
+                            fontWeight = FontWeight.Bold,
                             maxLines = 1
                         )
                         Spacer(Modifier.width(3.dp))
@@ -551,11 +538,11 @@ fun VehicleRegionItem(
                             modifier = Modifier.size(10.dp)
                         )
                         Spacer(Modifier.width(5.dp))
-                        Text(
+                        PoppinsText(
                             text = etaText,
                             color = etaColor,
                             fontSize = 11.sp,
-                            fontFamily = poppinsRegular
+                            fontWeight = FontWeight.Normal
                         )
                     }
                     if (isSelected) {
@@ -566,11 +553,11 @@ fun VehicleRegionItem(
                                 modifier = Modifier.size(10.dp)
                             )
                             Spacer(Modifier.width(5.dp))
-                            Text(
+                            PoppinsText(
                                 text = seatsText,
                                 color = textColor,
                                 fontSize = 11.sp,
-                                fontFamily = poppinsRegular
+                                fontWeight = FontWeight.Normal
                             )
                         }
                     }
@@ -579,25 +566,25 @@ fun VehicleRegionItem(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier.padding(end = 17.dp)
                 ) {
-                    Text(
+                    PoppinsText(
                         text = fareText,
                         color = textColor,
                         fontSize = 15.sp,
-                        fontFamily = poppinsBold,
+                        fontWeight = FontWeight.Bold,
                         maxLines = 1
                     )
                     if (strikeFareText.isNotEmpty()) {
-                        Text(
+                        PoppinsText(
                             text = strikeFareText,
                             color = colorResource(R.color.text_color_light),
                             fontSize = 15.sp,
-                            fontFamily = FontFamily(Font(R.font.poppins_semibold)),
+                            fontWeight = FontWeight.SemiBold,
                             textDecoration = TextDecoration.LineThrough
                         )
                     }
                 }
                 if (offerTagText.isNotEmpty()) {
-                    Text(
+                    PoppinsText(
                         text = offerTagText,
                         color = Color.White,
                         fontSize = 7.sp,
@@ -640,16 +627,16 @@ fun CashbackItem(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(
+        PoppinsText(
             text = label,
             fontSize = 14.sp,
-            fontFamily = poppinsRegular,
+            fontWeight = FontWeight.Normal,
             color = fontColor
         )
-        Text(
+        PoppinsText(
             text = value,
             fontSize = 14.sp,
-            fontFamily = poppinsMedium,
+            fontWeight = FontWeight.Medium,
             color = fontColor
         )
     }
@@ -678,17 +665,17 @@ fun CountryItem(
             modifier = Modifier.size(30.dp)
         )
         Spacer(modifier = Modifier.width(12.dp))
-        Text(
+        PoppinsText(
             text = countryName,
             fontSize = 14.sp,
-            fontFamily = poppinsMedium,
+            fontWeight = FontWeight.Medium,
             color = Color.Black,
             modifier = Modifier.weight(1f)
         )
-        Text(
+        PoppinsText(
             text = countryCode,
             fontSize = 14.sp,
-            fontFamily = poppinsRegular,
+            fontWeight = FontWeight.Normal,
             color = Color.Gray
         )
     }
@@ -718,36 +705,42 @@ fun GoogleSearchPlaceItem(
                 painter = painterResource(iconRes),
                 contentDescription = null,
                 modifier = Modifier.size(20.dp),
-                colorFilter = ColorFilter.tint(Color.Gray)
+
             )
             Spacer(modifier = Modifier.width(14.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(
+                PoppinsText(
                     text = placeName,
                     fontSize = 14.sp,
-                    fontFamily = poppinsMedium,
+                    fontWeight = FontWeight.Medium,
                     color = Color.Black,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-                Text(
+                PoppinsText(
                     text = placeAddress,
                     fontSize = 12.sp,
-                    fontFamily = poppinsRegular,
+                    fontWeight = FontWeight.Normal,
                     color = Color.Gray,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
             }
             if (showSaveButton && onSaveClick != null) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_save_location_place),
-                    contentDescription = "Save",
-                    modifier = Modifier
-                        .size(24.dp)
-                        .clickable { onSaveClick() },
-                    tint = Color.Gray
-                )
+                Image(
+                    painter = painterResource(R.drawable.new_saved_location),
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp),
+
+                    )
+//                Icon(
+//                    painter = painterResource(R.drawable.new_saved_location),
+//                    contentDescription = "Save",
+//                    modifier = Modifier
+//                        .size(24.dp)
+//                        .clickable { onSaveClick() },
+//                    tint = Color.Unspecified
+//                )
             }
         }
         Divider(
@@ -782,23 +775,23 @@ fun SavedPlaceItem(
                 painter = painterResource(iconRes),
                 contentDescription = null,
                 modifier = Modifier.size(20.dp),
-                colorFilter = ColorFilter.tint(Color.Gray)
+               // colorFilter = ColorFilter.tint(Color.Gray)
             )
             Spacer(modifier = Modifier.width(14.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(
+                PoppinsText(
                     text = placeName,
                     fontSize = 14.sp,
-                    fontFamily = poppinsMedium,
+                    fontWeight = FontWeight.Medium,
                     color = Color.Black,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
                 if (placeAddress.isNotEmpty()) {
-                    Text(
+                    PoppinsText(
                         text = placeAddress,
                         fontSize = 12.sp,
-                        fontFamily = poppinsRegular,
+                        fontWeight = FontWeight.Normal,
                         color = Color.Gray,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -807,19 +800,19 @@ fun SavedPlaceItem(
             }
             if (showDeleteButton && onDeleteClick != null) {
                 Icon(
-                    painter = painterResource(R.drawable.ic_cross_internal),
+                    painter = painterResource(R.drawable.new_saved_location),
                     contentDescription = "Delete",
                     modifier = Modifier
-                        .size(20.dp)
-                        .clickable { onDeleteClick() },
-                    tint = Color.Gray
+                        .size(20.dp),
+                      //  .clickable { onDeleteClick() },
+                   tint = Color.Unspecified
                 )
             }
             if (showDistanceText != null) {
-                Text(
+                PoppinsText(
                     text = showDistanceText,
                     fontSize = 12.sp,
-                    fontFamily = poppinsRegular,
+                    fontWeight = FontWeight.Normal,
                     color = Color.Gray
                 )
             }
