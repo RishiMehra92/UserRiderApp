@@ -99,6 +99,23 @@ class ArrivingDriverViewModel @Inject constructor(
         val status = engagement.status ?: 0
         val phase = mapStatusToPhase(status)
 
+        // Build initial ETA label from engagement data (same as old Java code)
+        val initialEta = engagement.eta?.let { kotlin.math.ceil(it).toInt() } ?: 0
+        val initialEtaLabel = if (initialEta > 0) {
+            when (phase) {
+                RidePhase.ACCEPTED -> "Arriving in $initialEta min"
+                RidePhase.STARTED -> "Reaching in $initialEta min"
+                RidePhase.RIDE_ON_RIDE -> "Arriving in $initialEta min"
+                RidePhase.ARRIVED -> "Arrived at pickup"
+                else -> ""
+            }
+        } else {
+            when (phase) {
+                RidePhase.ARRIVED -> "Arrived at pickup"
+                else -> ""
+            }
+        }
+
         _uiState.update { state ->
             state.copy(
                 ridePhase = phase,
@@ -106,6 +123,10 @@ class ArrivingDriverViewModel @Inject constructor(
                 engagementId = engagement.engagementId?.toString() ?: "",
                 isRideOnRide = status == 20,
                 lastEngagementInfo = engagement,
+
+                // Set initial ETA from engagement data
+                etaMinutes = if (initialEta > 0) initialEta.toString() else "",
+                etaLabel = initialEtaLabel,
 
                 driverInfo = DriverUiInfo(
                     driverId = engagement.driverId?.toString() ?: "",
@@ -142,7 +163,7 @@ class ArrivingDriverViewModel @Inject constructor(
                 ),
                 shareEncryptedId = engagement.encrypted ?: "",
 
-                canCancel = status == 1 || status == 20,
+                canCancel = status == 1 || status == 14 || status == 20,
                 isLoading = false,
 
                 companyInfo = if (engagement.driverFleet != null &&
@@ -192,21 +213,38 @@ class ArrivingDriverViewModel @Inject constructor(
 
     /**
      * Resolves an address from API data, falling back to SharedPreferences.
-     * Filters out server placeholder strings like "No_PICKUP_ADDRESS".
+     * Filters out exact server placeholder strings like "No_PICKUP_ADDRESS".
      */
     private fun resolveAddress(apiAddress: String?, prefsKey: String?): String {
-        // 1. Use API address if valid
-        val fromApi = apiAddress?.takeIf { it.isNotBlank() && !it.isPlaceholderAddress() }
-        if (fromApi != null) return fromApi
+        // 1. Use API address if non-blank and not a server placeholder
+        if (!apiAddress.isNullOrBlank() && apiAddress != "null" && !isServerPlaceholder(apiAddress)) {
+            return apiAddress
+        }
 
         // 2. Fallback to SharedPreferences
         if (prefsKey != null) {
             val fromPrefs = repository.getPreference(prefsKey)
-            if (fromPrefs.isNotBlank() && !fromPrefs.isPlaceholderAddress()) return fromPrefs
+            if (fromPrefs.isNotBlank() && fromPrefs != "null" && !isServerPlaceholder(fromPrefs)) {
+                return fromPrefs
+            }
         }
 
         // 3. Return empty — caller will trigger reverse geocode if coordinates exist
         return ""
+    }
+
+    /**
+     * Checks for exact server placeholder strings only.
+     * These are specific patterns the backend sends when no address is set.
+     * Intentionally narrow to avoid rejecting real addresses.
+     */
+    private fun isServerPlaceholder(address: String): Boolean {
+        val upper = address.trim().uppercase()
+        return upper == "NO_PICKUP_ADDRESS" ||
+                upper == "NO_DROP_ADDRESS" ||
+                upper == "NO_DESTINATION_ADDRESS" ||
+                upper == "NOT_AVAILABLE" ||
+                upper == "N/A"
     }
 
     /**
@@ -266,24 +304,35 @@ class ArrivingDriverViewModel @Inject constructor(
 
     private fun parseEtaResponse(json: JsonObject) {
         try {
-            val rideTime = json.get("ride_time")?.asString ?: ""
             val driverLat = json.get("start_latitude")?.asDouble
             val driverLng = json.get("start_longitude")?.asDouble
             val status = json.get("status")?.asInt
+
+            // Parse ride_time as Double and ceil, same as old Java code
+            val rideTimeRaw = json.get("ride_time")?.asDouble ?: 0.0
+            val rideTimeMinutes = kotlin.math.ceil(rideTimeRaw).toInt()
 
             val newDriverLocation = if (driverLat != null && driverLng != null) {
                 LatLng(driverLat, driverLng)
             } else null
 
             _uiState.update { state ->
+                // Only update ETA label if we got a valid time (> 0)
+                val updatedEtaMinutes = if (rideTimeMinutes > 0) rideTimeMinutes.toString() else state.etaMinutes
+                val updatedEtaLabel = if (rideTimeMinutes > 0) {
+                    when (state.ridePhase) {
+                        RidePhase.ACCEPTED -> "Arriving in $rideTimeMinutes min"
+                        RidePhase.STARTED -> "Reaching in $rideTimeMinutes min"
+                        RidePhase.RIDE_ON_RIDE -> "Arriving in $rideTimeMinutes min"
+                        else -> rideTimeMinutes.toString()
+                    }
+                } else {
+                    state.etaLabel // Keep existing label
+                }
+
                 state.copy(
-                    etaMinutes = rideTime,
-                    etaLabel = when (state.ridePhase) {
-                        RidePhase.ACCEPTED -> "Arriving in $rideTime min"
-                        RidePhase.STARTED -> "Reaching in $rideTime min"
-                        RidePhase.RIDE_ON_RIDE -> "Arriving in $rideTime min"
-                        else -> rideTime
-                    },
+                    etaMinutes = updatedEtaMinutes,
+                    etaLabel = updatedEtaLabel,
                     previousDriverLocation = state.driverLocation,
                     driverLocation = newDriverLocation ?: state.driverLocation
                 )
@@ -672,9 +721,10 @@ class ArrivingDriverViewModel @Inject constructor(
     // ─── Internal Helpers ───────────────────────────────────────────────
 
     private fun mapStatusToPhase(status: Int): RidePhase = when (status) {
-        1 -> RidePhase.ACCEPTED
-        2 -> RidePhase.STARTED
-        20 -> RidePhase.RIDE_ON_RIDE
+        1 -> RidePhase.ACCEPTED      // Driver accepted, heading to pickup
+        14 -> RidePhase.ARRIVED      // Driver at pickup, waiting for customer
+        2 -> RidePhase.STARTED       // Ride in progress
+        20 -> RidePhase.RIDE_ON_RIDE // Current ride done, next pickup queued
         else -> RidePhase.UNKNOWN
     }
 
@@ -732,18 +782,3 @@ class ArrivingDriverViewModel @Inject constructor(
     }
 }
 
-// ─── Extension ─────────────────────────────────────────────────────
-
-/**
- * Returns true if this string looks like a server placeholder
- * rather than a real address (e.g. "No_PICKUP_ADDRESS", "NO_DROP_ADDRESS").
- */
-private fun String.isPlaceholderAddress(): Boolean {
-    val normalized = this.trim().lowercase()
-    return normalized.startsWith("no_") ||
-            normalized.startsWith("no ") ||
-            normalized == "null" ||
-            normalized == "n/a" ||
-            normalized.contains("_address") ||
-            normalized.contains("not_available")
-}

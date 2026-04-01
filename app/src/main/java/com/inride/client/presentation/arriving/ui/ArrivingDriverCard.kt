@@ -63,7 +63,7 @@ fun ArrivingDriverCard(
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
             ) {
-                // ── Drag handle (same as vehicle listing) ──
+                // ── Drag handle ──
                 Spacer(modifier = Modifier.height(8.dp))
                 Box(
                     modifier = Modifier
@@ -74,6 +74,8 @@ fun ArrivingDriverCard(
                         .align(Alignment.CenterHorizontally)
                 )
                 Spacer(modifier = Modifier.height(8.dp))
+
+                Spacer(modifier = Modifier.height(12.dp))
 
                 // ── Promo banner ──
                 if (state.hasPromo) {
@@ -245,7 +247,7 @@ private fun LicensePlateBox(plate: String) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         // Left main section
-        Column(modifier = Modifier.width(76.dp).fillMaxHeight()) {
+        Column(modifier = Modifier.width(100.dp).fillMaxHeight()) {
             // Top section (empty)
             Row(modifier = Modifier.fillMaxWidth().weight(1f)) {
                 Box(modifier = Modifier.weight(1f).fillMaxHeight())

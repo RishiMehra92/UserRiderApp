@@ -2366,12 +2366,14 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             if (srcLat == "0.0" || srcLat.isEmpty() || srcName.isEmpty()) {
                 if ((srcName == getString(R.string.current_location) || srcName.isEmpty()) && currentLatitude != 0.0) {
                     // "Current Location" or empty — use GPS coords as source
+                    val resolvedSrc = Preferences.get(mContext, Preferences.KEY_CURRENT_LOCATION) ?: ""
+                    val srcDisplayText = if (resolvedSrc.isNotEmpty()) resolvedSrc else getString(R.string.current_location)
                     Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, currentLatitude.toString())
                     Preferences.save(mContext, Preferences.KEY_SOURCE_LONG, currentLongitude.toString())
-                    Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, getString(R.string.current_location))
+                    Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, resolvedSrc)
                     sourceLatitude = currentLatitude
                     sourceLongitude = currentLongitude
-                    whereToState = whereToState.copy(sourceText = getString(R.string.current_location))
+                    whereToState = whereToState.copy(sourceText = srcDisplayText)
                     android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
                         openFindADriverScreen("COMPOSE_WHERE_TO")
                     }, 300)
@@ -2535,13 +2537,19 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             currentLatitude = Preferences.get(mContext, Preferences.KEY_LATITUDE).toDouble()
             currentLongitude = Preferences.get(mContext, Preferences.KEY_LONGITUDE).toDouble()
         }
+
+        // Resolve actual geocoded address — never save literal "Current Location" to storage
+        val actualAddress = Preferences.get(mContext, Preferences.KEY_CURRENT_LOCATION) ?: ""
+        val displayText = if (actualAddress.isNotEmpty()) actualAddress else getString(R.string.current_location)
+        val storageText = actualAddress // Save real address; empty triggers reverse geocode later
+
         if (currentEditFocus) {
             // Destination focus — set current location as destination
             Preferences.save(mContext, Preferences.KEY_DESTINATION_LAT, currentLatitude.toString())
             Preferences.save(mContext, Preferences.KEY_DESTINATION_LONG, currentLongitude.toString())
-            Preferences.save(mContext, Preferences.KEY_DESTINATION_NAME, getString(R.string.current_location))
-            whereToState = whereToState.copy(destinationText = getString(R.string.current_location))
-            binding?.includeHomeInitial?.editTextSearchDestInitial?.setText(getString(R.string.current_location))
+            Preferences.save(mContext, Preferences.KEY_DESTINATION_NAME, storageText)
+            whereToState = whereToState.copy(destinationText = displayText)
+            binding?.includeHomeInitial?.editTextSearchDestInitial?.setText(displayText)
 
             // Validate source address before proceeding
             val srcLat = Preferences.get(mContext, Preferences.KEY_SOURCE_LAT) ?: "0.0"
@@ -2559,12 +2567,12 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             // Source focus — set current location as source
             Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, currentLatitude.toString())
             Preferences.save(mContext, Preferences.KEY_SOURCE_LONG, currentLongitude.toString())
-            Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, getString(R.string.current_location))
+            Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, storageText)
             Preferences.save(mContext, Preferences.KEY_SOURCE_IS_CUSTOM, "false")
             sourceLatitude = currentLatitude
             sourceLongitude = currentLongitude
-            whereToState = whereToState.copy(sourceText = getString(R.string.current_location))
-            binding?.includeHomeInitial?.editTextSearchInitial?.setText(getString(R.string.current_location))
+            whereToState = whereToState.copy(sourceText = displayText)
+            binding?.includeHomeInitial?.editTextSearchInitial?.setText(displayText)
 
             // Move focus to destination
             currentEditFocus = true
@@ -4375,9 +4383,10 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             val srcLat = Preferences.get(mContext, Preferences.KEY_SOURCE_LAT) ?: "0.0"
             if (srcLat == "0.0" || srcLat.isEmpty()) {
                 if (currentLatitude != 0.0) {
+                    val resolvedAddr = Preferences.get(mContext, Preferences.KEY_CURRENT_LOCATION) ?: ""
                     Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, currentLatitude.toString())
                     Preferences.save(mContext, Preferences.KEY_SOURCE_LONG, currentLongitude.toString())
-                    Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, getString(R.string.current_location))
+                    Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, resolvedAddr)
                     sourceLatitude = currentLatitude
                     sourceLongitude = currentLongitude
                 }

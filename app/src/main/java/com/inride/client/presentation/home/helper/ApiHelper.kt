@@ -83,13 +83,14 @@ class ApiHelper(private val activity: HomeActivityNew) {
      * Returns the actual pickup address for API calls.
      * If KEY_SOURCE_NAME contains "Current Location" label text (for display),
      * returns the real geocoded address from KEY_CURRENT_LOCATION instead.
+     * Never returns the literal "Current Location" label to the API.
      */
     private fun safePickupAddress(): String {
         val sourceName = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME) ?: ""
         val currentLocLabel = activity.getString(R.string.current_location)
         return if (sourceName.isEmpty() || sourceName == currentLocLabel) {
-            val actualAddress = Preferences.get(activity.mContext, Preferences.KEY_CURRENT_LOCATION) ?: ""
-            if (actualAddress.isNotEmpty()) actualAddress else sourceName
+            // Source is "Current Location" label or empty — use actual geocoded address
+            Preferences.get(activity.mContext, Preferences.KEY_CURRENT_LOCATION) ?: ""
         } else {
             sourceName
         }

@@ -126,7 +126,7 @@ fun ArrivingDriverScreenContent(
     )
 
     val configuration = LocalConfiguration.current
-    val peekHeight = (configuration.screenHeightDp * 0.75f).dp
+    val peekHeight = (configuration.screenHeightDp * 0.58f).dp
     val maxHeight = (configuration.screenHeightDp * 0.85f).dp
 
     Box(modifier = modifier.fillMaxSize()) {
@@ -137,17 +137,25 @@ fun ArrivingDriverScreenContent(
             sheetShadowElevation = 0.dp,
             sheetTonalElevation = 0.dp,
             sheetShape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
+            sheetDragHandle = null,
             sheetContent = {
+
+                // Warning banner background color peeks behind the white card's
+                // rounded corners — same pattern as promo banner in vehicle listing
+                val showWarning = state.showCustomerWarning && state.customerWarning.isNotBlank()
 
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(max = maxHeight)
                         .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
+                        .background(
+                            if (showWarning) Color(0xFF706FC8)
+                            else Color.Transparent
+                        )
                 ) {
 
-
-                    // ROR banner at the very top (above white card/warning/promo)
+                    // ROR banner at the very top
                     AnimatedVisibility(
                         visible = state.showDriverFinishingBanner,
                         enter = fadeIn() + slideInVertically { it },
@@ -156,17 +164,16 @@ fun ArrivingDriverScreenContent(
                         DriverFinishingBanner(modifier = Modifier.fillMaxWidth())
                     }
 
-                    // Warning banner (moved from inside card to top-level stack)
+                    // Warning banner text — sits above the white card.
+                    // The purple background on the parent Column peeks
+                    // behind the card's rounded top corners.
                     AnimatedVisibility(
-                        visible = state.showCustomerWarning && state.customerWarning.isNotBlank(),
+                        visible = showWarning,
                         enter = fadeIn() + slideInVertically { it },
                         exit = fadeOut() + slideOutVertically { it }
                     ) {
                         WarningBanner(message = state.customerWarning)
                     }
-
-
-                    // No spacers needed between banners if we want a seamless stack!
 
                     // Main bottom sheet content
                     when (state.ridePhase) {
