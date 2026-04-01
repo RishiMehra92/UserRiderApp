@@ -25,6 +25,8 @@ class BackButtonHelper(private val activity: HomeActivityNew) {
             }
 
             activity.isFromDriver = false
+            // Stop driver polling & marker watcher so they don't redraw polyline
+            activity.cancelFindDriverETATime()
             activity.appliedPromo = 0 // Reset applied promo code
             activity.binding!!.includeFindDriver.tvEnterCode.text = activity.mContext.getString(com.inride.client.R.string.enter_code)
             
@@ -62,6 +64,7 @@ class BackButtonHelper(private val activity: HomeActivityNew) {
                 activity.currentLatitude,
                 activity.currentLongitude
             )
+            activity.pathToDropLocationPolyline = null
 
             // Keep the selected destination — don't clear it.
             // When user later expands the sheet, STATE_EXPANDED will see the flag

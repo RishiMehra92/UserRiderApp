@@ -978,6 +978,8 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
 
         binding!!.includeFindDriver.imgDestinationBack.setOnClickListener {
             isFromDriver = false
+            // Stop driver polling & marker watcher so they don't redraw polyline
+            cancelFindDriverETATime()
             MarkerHelper().clearCustomerMarkers(markersCustomers)
             rideTime = ""
             rideDistance = ""
@@ -1065,6 +1067,8 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         // btnChangeRegion click is now handled by noRegionDriverHelper's onChangeDestination callback
 
         binding!!.includeFindDriver.imgDestinationRight.setOnClickListener {
+            // Stop driver polling & marker watcher so they don't redraw polyline
+            cancelFindDriverETATime()
             rideTime = ""
             rideDistance = ""
             noRegionDriverHelper.dismiss()

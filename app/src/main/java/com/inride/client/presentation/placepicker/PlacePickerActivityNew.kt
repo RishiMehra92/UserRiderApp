@@ -244,6 +244,7 @@ class PlacePickerActivityNew : BaseActivity(), OnMapReadyCallback {
         customTitle = intent.getStringExtra("title")
         initLat = latitude
         initLng = longitude
+        Log.d(TAG, "getIntentData: isSavedLocation=$isSavedLocation, isSource=$isSource, addressId=$addressId, addressType=$addressType, customTitle=$customTitle")
     }
 
     // ─────────────────────────────────────────────────────────────
@@ -270,16 +271,25 @@ class PlacePickerActivityNew : BaseActivity(), OnMapReadyCallback {
     // ─────────────────────────────────────────────────────────────
 
     private fun onConfirmDestination() {
-        Log.d(TAG, "onConfirmDestination: lat=$latitude, lng=$longitude, fullAddress='$fullAddress', isSavedLocation=$isSavedLocation")
-        
+        Log.d(TAG, "onConfirmDestination: lat=$latitude, lng=$longitude, fullAddress='$fullAddress', isSavedLocation=$isSavedLocation, isSource=$isSource")
+        // TODO: Remove debug toast after fixing flow
+        Toast.makeText(this, "DEBUG: saved=$isSavedLocation src=$isSource addr=${fullAddress.take(20)}", Toast.LENGTH_LONG).show()
+
         if (isSource == 1 && uiState.isOutOfRange) {
             Toast.makeText(this, uiState.outOfRangeMessage, Toast.LENGTH_SHORT).show()
             return
         }
 
+        // Fallback: if fullAddress is still empty but UI has an address, use that
+        if (fullAddress.isEmpty() && uiState.placeAddress.isNotEmpty()) {
+            Log.d(TAG, "onConfirmDestination: fullAddress was empty, using uiState.placeAddress='${uiState.placeAddress}'")
+            fullAddress = uiState.placeAddress
+        }
+
         if (fullAddress.isNotEmpty()) {
             // ── Saved-location flow: open AddPlaceScreen directly ──
             if (isSavedLocation) {
+                Log.d(TAG, "onConfirmDestination: isSavedLocation=true → opening AddPlaceActivityNew")
                 val saveIntent = Intent(this, AddPlaceActivityNew::class.java).apply {
                     putExtra("latitude", latitude)
                     putExtra("longitude", longitude)
@@ -350,7 +360,7 @@ class PlacePickerActivityNew : BaseActivity(), OnMapReadyCallback {
                 }
             }
         } else {
-           // Toast.makeText(this, R.string.no_address, Toast.LENGTH_LONG).show()
+            Log.w(TAG, "onConfirmDestination: fullAddress is EMPTY, isSavedLocation=$isSavedLocation — returning CANCELED")
             val returnIntent = Intent().apply {
                 putExtra(Constants.ADDRESS_INTENT, "")
             }
