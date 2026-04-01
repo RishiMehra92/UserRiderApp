@@ -130,18 +130,15 @@ fun ArrivingDriverScreenContent(
     val maxHeight = (configuration.screenHeightDp * 0.85f).dp
 
     Box(modifier = modifier.fillMaxSize()) {
-        // BottomSheetScaffold for native expand/collapse drag over map
-        BottomSheetScaffold(
+         BottomSheetScaffold(
             scaffoldState = scaffoldState,
-            sheetPeekHeight = peekHeight, // 75% of screen height
-            sheetContainerColor = Color.Transparent, // We draw our own backgrounds
-            sheetShadowElevation = 0.dp, // Removes default Material 3 shadow
-            sheetTonalElevation = 0.dp, // Removes default Material 3 tonal overlay
-            sheetShape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp), // Fixes the grey corner bleed!
-            sheetDragHandle = null, // We have our own drag handle inside ArrivingDriverCard
+            sheetPeekHeight = peekHeight,
+            sheetContainerColor = Color.Transparent,
+            sheetShadowElevation = 0.dp,
+            sheetTonalElevation = 0.dp,
+            sheetShape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
             sheetContent = {
-                // Global Clipping Column ensures only the TOP-MOST visible item 
-                // gets the 20dp rounded corners against the map.
+
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
