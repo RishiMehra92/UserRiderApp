@@ -79,6 +79,8 @@ class DriverHelper(private val activity: HomeActivityNew) {
         activity.mMap!!.clear()
         activity.markersCustomers.clear()
         activity.pathToDropLocationPolyline = null
+        // Reset marker tracking so refreshDriverMarkers() re-adds customer markers
+        activity.resetLastRefreshedMarkerState()
         if (ActivityCompat.checkSelfPermission(
                 activity,
                 permission.ACCESS_FINE_LOCATION

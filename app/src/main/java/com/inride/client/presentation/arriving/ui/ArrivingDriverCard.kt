@@ -85,16 +85,20 @@ fun ArrivingDriverCard(
                 // ── Waiting time banners ──
                 if (state.waitingTimeInfo.showFreeWaiting) {
                     WaitingTimeBanner(
-                        label = "Free time",
+                        label = "Free waiting",
                         time = state.waitingTimeInfo.freeWaitingTime,
-                        backgroundColor = InRideColors.BlueLight
+                        labelColor = InRideColors.Black,
+                        timeColor = InRideColors.Green,
+                        backgroundColor = InRideColors.GreyLight2
                     )
                 }
                 if (state.waitingTimeInfo.showPaidWaiting) {
                     WaitingTimeBanner(
-                        label = "Paid time",
+                        label = "Paid waiting",
                         time = state.waitingTimeInfo.paidWaitingTime,
-                        backgroundColor = Color.Red
+                        labelColor =InRideColors.Black,
+                        timeColor = InRideColors.Red,
+                        backgroundColor = InRideColors.GreyLight2
                     )
                 }
 
@@ -163,32 +167,32 @@ private fun ArrivingInfoCard(state: ArrivingUiState) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 10.dp)
+            .padding(start = 16.dp, end = 16.dp, bottom = 10.dp)
     ) {
+        // ETA status — full width
+        val statusText = when {
+            state.etaLabel.isNotBlank() -> state.etaLabel
+            state.ridePhase == RidePhase.ARRIVED -> "Arrived for pickup"
+            state.ridePhase == RidePhase.STARTED -> "Driving to destination"
+            else -> "Arriving"
+        }
+        PoppinsText(
+            text = statusText,
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Bold,
+            color = Color.Black
+        )
+
+        Spacer(modifier = Modifier.height(4.dp))
+
+        // Vehicle details (left) + License plate (right)
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.Top
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            // Left side: ETA + vehicle + color
+            // Left side: vehicle brand/model + color
             Column(modifier = Modifier.weight(1f)) {
-                // ETA status
-                val statusText = when {
-                    state.etaLabel.isNotBlank() -> state.etaLabel
-                    state.ridePhase == RidePhase.ARRIVED -> "Arrived at pickup"
-                    state.ridePhase == RidePhase.STARTED -> "Ride in progress"
-                    else -> "Arriving"
-                }
-                PoppinsText(
-                    text = statusText,
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.Black
-                )
-
-                Spacer(modifier = Modifier.height(4.dp))
-
-                // Vehicle info
                 if (state.driverInfo.vehicleBrand.isNotBlank() || state.driverInfo.vehicleModel.isNotBlank()) {
                     PoppinsText(
                         text = buildString {
@@ -213,7 +217,7 @@ private fun ArrivingInfoCard(state: ArrivingUiState) {
                 }
             }
 
-            // Right side: License plate styled box
+            // Right side: License plate box
             if (state.driverInfo.vehiclePlate.isNotBlank()) {
                 LicensePlateBox(plate = state.driverInfo.vehiclePlate)
             }
@@ -241,13 +245,13 @@ private fun LicensePlateBox(plate: String) {
 
     Row(
         modifier = Modifier
-            .height(44.dp)
+            .height(48.dp)
             .background(Color.White, plateShape)
             .border(1.dp, borderColor, plateShape),
         verticalAlignment = Alignment.CenterVertically
     ) {
         // Left main section
-        Column(modifier = Modifier.width(100.dp).fillMaxHeight()) {
+        Column(modifier = Modifier.width(120.dp).fillMaxHeight()) {
             // Top section (empty)
             Row(modifier = Modifier.fillMaxWidth().weight(1f)) {
                 Box(modifier = Modifier.weight(1f).fillMaxHeight())
@@ -264,7 +268,7 @@ private fun LicensePlateBox(plate: String) {
                 }
                 Box(modifier = Modifier.width(1.dp).fillMaxHeight().background(borderColor))
                 Box(modifier = Modifier.weight(1f).fillMaxHeight()
-                    .padding(horizontal = 5.dp), contentAlignment = Alignment.Center) {
+                    .padding(horizontal = 0.dp), contentAlignment = Alignment.Center) {
                     PoppinsText(text = part2, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                 }
             }
@@ -277,13 +281,19 @@ private fun LicensePlateBox(plate: String) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.SpaceBetween
         ) {
-            Box(modifier = Modifier.size(4.dp).background(borderColor, CircleShape))
-            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy((-3).dp)) {
-                PoppinsText("K", fontSize = 6.sp)
-                PoppinsText("S", fontSize = 6.sp)
-                PoppinsText("A", fontSize = 6.sp)
-            }
-            Box(modifier = Modifier.size(4.dp).background(Color.Black, CircleShape))
+            Icon(
+                painter = painterResource(R.drawable.palm),
+                contentDescription = null,
+              //  modifier = Modifier.size(12.dp),
+                tint = Color.Unspecified
+            )
+           // Box(modifier = Modifier.size(4.dp).background(borderColor, CircleShape))
+//            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy((-3).dp)) {
+//                PoppinsText("K", fontSize = 6.sp, fontWeight = FontWeight.Medium)
+//                PoppinsText("S", fontSize = 6.sp,fontWeight = FontWeight.Medium)
+//                PoppinsText("A", fontSize = 6.sp,fontWeight = FontWeight.Medium)
+//            }
+//            Box(modifier = Modifier.size(4.dp).background(InRideColors.GreyLight3, CircleShape))
         }
     }
 }
@@ -323,7 +333,7 @@ fun WarningBanner(message: String) {
         modifier = Modifier
             .fillMaxWidth()
             .background(Color(0xFF706FC8))
-            .padding(horizontal = 10.dp, vertical = 5.dp),
+            .padding(horizontal = 10.dp, vertical = 3.dp),
         contentAlignment = Alignment.Center
     ) {
         PoppinsText(
@@ -338,26 +348,32 @@ fun WarningBanner(message: String) {
 }
 
 @Composable
-private fun WaitingTimeBanner(label: String, time: String, backgroundColor: Color) {
+private fun WaitingTimeBanner(
+    label: String,
+    time: String,
+    labelColor: Color,
+    timeColor: Color,
+    backgroundColor: Color
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .background(backgroundColor)
-            .padding(horizontal = 8.dp, vertical = 7.dp),
+            .padding(horizontal = 16.dp, vertical = 10.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
         PoppinsText(
             text = label,
-            fontSize = 12.sp,
-            fontWeight = FontWeight.Medium,
-            color = Color.White
+            fontSize = 16.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = labelColor
         )
         PoppinsText(
             text = time,
-            fontSize = 12.sp,
-            fontWeight = FontWeight.Medium,
-            color = Color.White
+            fontSize = 16.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = timeColor
         )
     }
 }
@@ -436,7 +452,6 @@ private fun DriverActionRow(
             onClick = onWhatsApp,
             label = "Whatsapp"
         ) {
-
                 Icon(
                     painter = painterResource(R.drawable.whatsapp),
                     contentDescription = "Whatsapp",
@@ -451,7 +466,6 @@ private fun DriverActionRow(
             onClick = onSafety,
             label = "Safety"
         ) {
-
                 Icon(
                     painter = painterResource(R.drawable.ic_securty),
                     contentDescription = "Safety",
@@ -574,82 +588,85 @@ private fun RideDetailsCard(
             .border(1.dp, Color(0xFFEBEBEB), RoundedCornerShape(12.dp))
             .padding(horizontal = 16.dp, vertical = 14.dp)
     ) {
-        Row(verticalAlignment = Alignment.Top) {
-            // Location icons column with dotted line
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.padding(end = 12.dp, top = 4.dp)
-            ) {
-                // Source icon
-                Icon(
-                    painter = painterResource(R.drawable.ic_search_place),
-                    contentDescription = null,
-                    modifier = Modifier.size(20.dp),
-                    tint = Color.Unspecified
-                )
-                // Dotted connector line
-                Box(
-                    modifier = Modifier
-                        .width(2.dp)
-                        .height(50.dp)
-                        .drawBehind {
-                            drawLine(
-                                color = Color(0xFFBDBDBD),
-                                start = Offset(size.width / 2, 0f),
-                                end = Offset(size.width / 2, size.height),
-                                strokeWidth = 2f,
-                                pathEffect = PathEffect.dashPathEffect(
-                                    floatArrayOf(8f, 6f), 0f
-                                )
+        // ── Pickup row: icon + address in same Row ──
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                painter = painterResource(R.drawable.ic_current_location),
+                contentDescription = null,
+                modifier = Modifier.size(20.dp),
+                tint = Color.Unspecified
+            )
+            Spacer(modifier = Modifier.width(12.dp))
+            PoppinsText(
+                text = state.pickupAddress.ifBlank { "Pickup location" },
+                fontSize = 13.sp,
+                color = InRideColors.Black,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+
+        // ── Middle section: dotted line runs continuously on the left ──
+        Row(modifier = Modifier.height(IntrinsicSize.Min)) {
+            // Dotted line centered under pickup icon (20dp icon → center at 10dp)
+            Box(
+                modifier = Modifier
+                    .padding(start = 9.dp)
+                    .width(2.dp)
+                    .fillMaxHeight()
+                    .drawBehind {
+                        drawLine(
+                            color = InRideColors.BlueLight,
+                            start = Offset(size.width / 2, 0f),
+                            end = Offset(size.width / 2, size.height),
+                            strokeWidth = 2f,
+                            pathEffect = PathEffect.dashPathEffect(
+                                floatArrayOf(8f, 6f), 0f
                             )
-                        }
-                )
-                // Destination icon
-                Icon(
-                    painter = painterResource(R.drawable.ic_current_location),
-                    contentDescription = null,
-                    modifier = Modifier.size(20.dp),
-                    tint = Color.Unspecified
-                )
-            }
+                        )
+                    }
+            )
 
-            // Address text column
-            Column(modifier = Modifier.weight(1f)) {
-                PoppinsText(
-                    text = state.pickupAddress.ifBlank { "Pickup location" },
-                    fontSize = 13.sp,
-                    color = InRideColors.Black,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-
-                // Update current location link
+            // Right side content
+            Column(
+                modifier = Modifier
+                    .padding(start = 21.dp)
+                    .heightIn(min = 50.dp),
+                verticalArrangement = Arrangement.Top // Moved to top to remove space from pickup address
+            ) {
                 if (state.ridePhase != RidePhase.STARTED) {
                     PoppinsText(
                         text = "Update current location",
                         fontSize = 12.sp,
-                        fontWeight = FontWeight.Medium,
+                        fontWeight = FontWeight.SemiBold,
                         color = InRideColors.BlueLight,
                         modifier = Modifier
-                            .padding(top = 4.dp, bottom = 4.dp)
                             .clickable(onClick = onUpdateCurrentLocation)
                     )
                 }
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                PoppinsText(
-                    text = state.dropAddress.ifBlank { "Drop location" },
-                    fontSize = 13.sp,
-                    color = InRideColors.Black,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
             }
         }
 
-        // Edit destination
-        if (state.canEditDestination && state.ridePhase != RidePhase.STARTED) {
+        // ── Drop row: icon + address in same Row ──
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                painter = painterResource(R.drawable.ic_search_place),
+                contentDescription = null,
+                modifier = Modifier.size(20.dp),
+                tint = Color.Unspecified
+            )
+            Spacer(modifier = Modifier.width(12.dp))
+            PoppinsText(
+                text = state.dropAddress.ifBlank { "Drop location" },
+                fontSize = 13.sp,
+                color = InRideColors.Black,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+
+        // Edit destination — visible throughout the ride until it ends
+        if (state.canEditDestination) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -666,8 +683,8 @@ private fun RideDetailsCard(
                 Spacer(modifier = Modifier.width(8.dp))
                 PoppinsText(
                     text = "Edit Destination",
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Medium,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.SemiBold,
                     color = InRideColors.BlueLight
                 )
             }

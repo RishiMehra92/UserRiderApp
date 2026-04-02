@@ -5,6 +5,7 @@ import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
 import android.net.NetworkRequest
+import android.util.Log
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -33,7 +34,8 @@ enum class NetworkState {
  */
 object NetworkMonitor {
 
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    private val TAG = "NetworkMonitor"
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     private val _isConnected = MutableStateFlow(true)
     /** Raw connectivity boolean. */
@@ -46,73 +48,92 @@ object NetworkMonitor {
     private var initialized = false
     private var wasDisconnected = false
     private var backOnlineJob: Job? = null
-    private var networkCallback: ConnectivityManager.NetworkCallback? = null
+    
+    // Set of networks that currently have internet capability.
+    private val validNetworks = mutableSetOf<Network>()
 
     fun init(context: Context) {
         if (initialized) return
         initialized = true
 
-        val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+        val applicationContext = context.applicationContext
+        val cm = applicationContext.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
 
-        // Perform initial check immediately rather than starting with a generic state.
-        val initiallyConnected = isCurrentlyConnected(cm)
-        _isConnected.value = initiallyConnected
-        _networkState.value = if (initiallyConnected) NetworkState.CONNECTED else NetworkState.DISCONNECTED
-        wasDisconnected = !initiallyConnected
-
+        // Initial setup for existing networks
         val request = NetworkRequest.Builder()
             .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
             .build()
         
-        networkCallback = object : ConnectivityManager.NetworkCallback() {
+        val callback = object : ConnectivityManager.NetworkCallback() {
             override fun onAvailable(network: Network) {
-                // Ensure UI is notified immediately on the main thread
-                scope.launch(Dispatchers.Main.immediate) {
-                    _isConnected.value = true
-                    onConnectivityChanged(true)
+                Log.d(TAG, "onAvailable: $network")
+                // Note: We don't add to validNetworks yet; we wait for capabilities to confirm internet.
+            }
+
+            override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) {
+                val hasInternet = capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                val isValidated = capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+                
+                Log.d(TAG, "onCapabilitiesChanged: $network, hasInternet=$hasInternet, isValidated=$isValidated")
+                
+                if (hasInternet && isValidated) {
+                    validNetworks.add(network)
+                } else {
+                    validNetworks.remove(network)
                 }
+                updateConnectivityState()
             }
 
             override fun onLost(network: Network) {
-                scope.launch(Dispatchers.Main.immediate) {
-                    val still = isCurrentlyConnected(cm)
-                    _isConnected.value = still
-                    onConnectivityChanged(still)
-                }
-            }
-
-            override fun onUnavailable() {
-                scope.launch(Dispatchers.Main.immediate) {
-                    _isConnected.value = false
-                    onConnectivityChanged(false)
-                }
+                Log.d(TAG, "onLost: $network")
+                validNetworks.remove(network)
+                updateConnectivityState()
             }
         }
 
-        networkCallback?.let { cm.registerNetworkCallback(request, it) }
+        cm.registerNetworkCallback(request, callback)
+        
+        // Immediate check of current active network to minimize initial flicker
+        val activeNetwork = cm.activeNetwork
+        val caps = cm.getNetworkCapabilities(activeNetwork)
+        if (caps != null && 
+            caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) && 
+            caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)) {
+            activeNetwork?.let { validNetworks.add(it) }
+        }
+        updateConnectivityState()
     }
 
-    private fun onConnectivityChanged(connected: Boolean) {
+    private fun updateConnectivityState() {
+        val isNowConnected = validNetworks.isNotEmpty()
+        
+        // Dispatch to main thread immediately
+        scope.launch {
+            if (_isConnected.value != isNowConnected) {
+                _isConnected.value = isNowConnected
+                handleNetworkStateTransition(isNowConnected)
+            }
+        }
+    }
+
+    private fun handleNetworkStateTransition(connected: Boolean) {
         if (!connected) {
             backOnlineJob?.cancel()
             wasDisconnected = true
             _networkState.value = NetworkState.DISCONNECTED
+            Log.d(TAG, "State -> DISCONNECTED")
         } else if (wasDisconnected) {
             wasDisconnected = false
             _networkState.value = NetworkState.BACK_ONLINE
+            Log.d(TAG, "State -> BACK_ONLINE")
             backOnlineJob?.cancel()
-            backOnlineJob = scope.launch(Dispatchers.Main.immediate) {
+            backOnlineJob = scope.launch {
                 delay(3000)
                 _networkState.value = NetworkState.CONNECTED
+                Log.d(TAG, "State -> CONNECTED (after sync)")
             }
         } else {
             _networkState.value = NetworkState.CONNECTED
         }
-    }
-
-    private fun isCurrentlyConnected(cm: ConnectivityManager): Boolean {
-        val network = cm.activeNetwork ?: return false
-        val caps = cm.getNetworkCapabilities(network) ?: return false
-        return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
     }
 }

@@ -48,7 +48,7 @@ class SessionExpiredActivityNew : BaseComposeActivity() {
     }
 
     private fun onSignInAgainClicked() {
-        Constants.BASE_URL = Preferences.get(this, Preferences.REMOTE_BASE_URL)
+        Constants.updateBaseUrl(this, Preferences.get(this, Preferences.REMOTE_BASE_URL))
         val intent = Intent(this, LoginMobileActivityNew::class.java)
         intent.putExtra("no_anim", "yes")
         intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK

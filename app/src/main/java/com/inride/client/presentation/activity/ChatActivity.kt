@@ -71,7 +71,7 @@ class ChatActivity : BaseActivity() {
                     onMessageTextChanged = { uiState = uiState.copy(messageText = it) },
                     onSendClick = { sendMessage() },
                     onQuickMessageClick = { msg ->
-                        uiState = uiState.copy(messageText = msg)
+                        sendDirectMessage(msg)
                     }
                 )
             }

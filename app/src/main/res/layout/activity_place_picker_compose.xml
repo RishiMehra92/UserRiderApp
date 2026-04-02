@@ -12,6 +12,15 @@
         android:layout_height="match_parent"
         tools:context=".presentation.placepicker.PlacePickerActivityNew" />
 
+    <!-- Map placeholder shown while Google Map loads, auto zoom-out animation -->
+    <ImageView
+        android:id="@+id/mapPlaceholder"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="centerCrop"
+        android:src="@drawable/map"
+        android:visibility="gone" />
+
     <!-- Full-screen Compose overlay for all UI (buttons, marker, bottom panel) -->
     <androidx.compose.ui.platform.ComposeView
         android:id="@+id/composeOverlay"

@@ -377,9 +377,22 @@ private fun RecentRideRow(
                     color = Color(0xFF999999)
                 )
 
-                // Drop address
+                // Address (Primary: Drop, Fallback: Pickup)
+                val displayAddress = remember(ride.dropAddress, ride.pickupAddress) {
+                    val drop = ride.dropAddress.trim()
+                    val pickup = ride.pickupAddress.trim()
+                    
+                    val isInvalidDrop = drop.isBlank() || drop.uppercase().startsWith("NO_") || drop.uppercase().contains("NOT_AVAILABLE")
+                    val isInvalidPickup = pickup.isBlank() || pickup.uppercase().startsWith("NO_") || pickup.uppercase().contains("NOT_AVAILABLE")
+                    
+                    when {
+                        !isInvalidDrop -> drop
+                        !isInvalidPickup -> pickup
+                        else -> "Ride"
+                    }
+                }
                 PoppinsText(
-                    text = ride.pickupAddress,
+                    text = displayAddress,
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 14.sp,
                     maxLines = 1,
@@ -525,9 +538,22 @@ private fun ScheduleRideRow(
                         )
                     }
 
-                    // Pickup address
+                    // Address (Primary: Pickup, Fallback: Destination)
+                    val displayAddress = remember(ride.pickupAddress, ride.destinationAddress) {
+                        val pickup = ride.pickupAddress.trim()
+                        val drop = ride.destinationAddress.trim()
+                        
+                        val isInvalidPickup = pickup.isBlank() || pickup.uppercase().startsWith("NO_") || pickup.uppercase().contains("NOT_AVAILABLE")
+                        val isInvalidDrop = drop.isBlank() || drop.uppercase().startsWith("NO_") || drop.uppercase().contains("NOT_AVAILABLE")
+                        
+                        when {
+                            !isInvalidPickup -> pickup
+                            !isInvalidDrop -> drop
+                            else -> "Scheduled Ride"
+                        }
+                    }
                     PoppinsText(
-                        text = ride.pickupAddress,
+                        text = displayAddress,
                         fontWeight = FontWeight.Medium,
                         fontSize = 13.sp,
                         maxLines = 1,

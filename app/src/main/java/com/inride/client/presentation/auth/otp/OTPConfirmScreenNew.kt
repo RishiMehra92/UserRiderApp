@@ -45,13 +45,7 @@ import kotlinx.coroutines.withContext
 import com.inride.client.presentation.auth.otp.ui.OTPConfirmScreen
 import com.inride.client.presentation.auth.otp.ui.OTPConfirmUiState
 
-/**
- * Compose version of OTPConfirmScreen (MVVM + Hilt + Compose).
- * Replaces the old OTPConfirmScreen for migrated flow.
- * Old OTPConfirmScreen.java is NOT modified or deleted.
- *
- * Flow: LoginMobileActivityNew → OTPConfirmScreenNew
- */
+
 @AndroidEntryPoint
 class OTPConfirmScreenNew : BaseComposeActivity() {
 
@@ -254,7 +248,7 @@ class OTPConfirmScreenNew : BaseComposeActivity() {
     }
 
     private fun callVerifyOtp(otp: String) {
-        if (!MyApplication.getInstance().isOnline()) return
+        if (!MyApplication.getInstance().isOnline() || uiState.isLoading) return
 
         uiState = uiState.copy(isLoading = true)
 
@@ -480,8 +474,9 @@ class OTPConfirmScreenNew : BaseComposeActivity() {
                 }
                 editor.putString(Preferences.LAST_RIDE_DATA, "")
 
-                // Single commit for all writes
-                editor.apply()
+                // Single commit for all writes — MUST be synchronous (commit()) 
+                // so HomeActivityNew reads the fresh token immediately.
+                editor.commit()
 
                 // Cache values needed on Main thread
                 val userid = data.userId
@@ -568,15 +563,23 @@ class OTPConfirmScreenNew : BaseComposeActivity() {
     }
 
     private fun handleEncryption(response: VerifyOTPResponse, gson: Gson) {
-        val encryptionUrls = Preferences.get(this, Preferences.ENCRYPTION_URLS) ?: ""
-        if (encryptionUrls.contains("verify_otp")) {
-            val decryptedData = EncryptionUtils.decrypt(response.encryptedData ?: "")
-            val mDataResponse = gson.fromJson(decryptedData, Datum::class.java)
-            response.data = mDataResponse
-        } else if (response.data == null) {
-            val decryptedData = EncryptionUtils.decrypt(response.encryptedData ?: "")
-            val mDataResponse = gson.fromJson(decryptedData, Datum::class.java)
-            response.data = mDataResponse
+        val encryptedData = response.encryptedData
+        if (encryptedData.isNullOrEmpty()) return
+
+        try {
+            val encryptionUrls = Preferences.get(this, Preferences.ENCRYPTION_URLS) ?: ""
+            // Only attempt decryption if the URL is flagged for encryption OR if data is missing but encryptedData exists
+            if (encryptionUrls.contains("verify_otp") || response.data == null) {
+                val decryptedData = EncryptionUtils.decrypt(encryptedData)
+                if (!decryptedData.isNullOrEmpty()) {
+                    val mDataResponse = gson.fromJson(decryptedData, Datum::class.java)
+                    if (mDataResponse != null) {
+                        response.data = mDataResponse
+                    }
+                }
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "handleEncryption failed", e)
         }
     }
 

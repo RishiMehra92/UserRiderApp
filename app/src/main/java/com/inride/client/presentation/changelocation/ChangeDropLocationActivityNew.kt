@@ -99,6 +99,9 @@ class ChangeDropLocationActivityNew : BaseActivity() {
                         Utils.hideKeyboard(this@ChangeDropLocationActivityNew)
                         finish()
                     },
+                    onSetOnMapClick = {
+                        openDropPlacePicker()
+                    },
                     searchResultContent = {
                         AndroidView(
                             modifier = Modifier.fillMaxSize(),
@@ -164,7 +167,8 @@ class ChangeDropLocationActivityNew : BaseActivity() {
         val currentDrop = intentDrop.takeIf { it.isNotBlank() }
             ?: lastEngagementInfo?.dropLocationAddress ?: ""
         if (currentDrop.isNotBlank() && destinationQuery.isBlank()) {
-            destinationQuery = currentDrop
+            destinationQuery = if (currentDrop.length > 28)
+                currentDrop.take(28) + "…" else currentDrop
         }
     }
 
@@ -272,17 +276,42 @@ class ChangeDropLocationActivityNew : BaseActivity() {
         viewModel.updateLocation(params)
     }
 
+    // ─────────────────── Set on Map ───────────────────
+
+    private fun openDropPlacePicker() {
+        Utils.hideKeyboard(this)
+        val dropLat = lastEngagementInfo?.opDropLatitude ?: 0.0
+        val dropLng = lastEngagementInfo?.opDropLongitude ?: 0.0
+
+        val intent = com.inride.client.presentation.placepicker.PlacePickerNew.IntentBuilder()
+            .setLatLong(dropLat, dropLng)
+            .setTitle("Drop Location")
+            .setMapZoom(17f)
+            .setMapRawResourceStyle(R.raw.map_style)
+            .setMapType(com.inride.client.presentation.placepicker.legacy.MapType.NORMAL)
+            .setIsSource(0)
+            .build(this)
+
+        @Suppress("DEPRECATION")
+        startActivityForResult(intent, 106)
+    }
+
     // ─────────────────── Activity Result ───────────────────
 
     @Deprecated("Use ActivityResultLauncher")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode == 106 && data != null) {
-            val newLocation = data.getStringExtra("loc") ?: ""
-            val dropLat = data.getStringExtra("drop_lat") ?: "0.0"
-            val dropLong = data.getStringExtra("drop_long") ?: "0.0"
-            destinationQuery = newLocation
-            updateLocAPI(dropLat, dropLong, newLocation, false, "")
+        if (requestCode == 106 && resultCode == RESULT_OK && data != null) {
+            val fullAddress = data.getStringExtra("fullAddress") ?: ""
+            val dropLat = data.getDoubleExtra("sourceLatitude", 0.0)
+            val dropLng = data.getDoubleExtra("sourceLongitude", 0.0)
+
+            if (fullAddress.isNotEmpty() && dropLat != 0.0 && dropLng != 0.0) {
+                val shortName = fullAddress.split(",").firstOrNull() ?: fullAddress
+                destinationQuery = if (shortName.length > 28)
+                    shortName.take(28) + "…" else shortName
+                updateLocAPI(dropLat.toString(), dropLng.toString(), fullAddress, false, "")
+            }
         }
     }
 
@@ -388,6 +417,8 @@ class ChangeDropLocationActivityNew : BaseActivity() {
         }
 
         dialog.show()
+        // Match scrim to Compose overlays (50% black)
+        dialog.window?.setDimAmount(0.5f)
     }
 
     // ─────────────────── Search Autocomplete ───────────────────

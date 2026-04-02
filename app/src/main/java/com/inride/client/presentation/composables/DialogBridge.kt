@@ -41,6 +41,7 @@ object DialogBridge {
         }
         dialog.setContentView(composeView)
         dialog.show()
+        dialog.window?.setDimAmount(0.5f)
     }
 
     // ─── Fare Request Dialog (replaces dialog_fare_request.xml) ──────
@@ -81,6 +82,7 @@ object DialogBridge {
         }
         dialog.setContentView(composeView)
         dialog.show()
+        dialog.window?.setDimAmount(0.5f)
     }
 
     /**
@@ -118,6 +120,8 @@ object DialogBridge {
         }
         dialog.setContentView(composeView)
         dialog.show()
+        // Match scrim to Compose overlays (50% black)
+        dialog.window?.setDimAmount(0.5f)
         return dialog
     }
 
@@ -161,6 +165,8 @@ object DialogBridge {
         bottomSheet.show()
         bottomSheet.behavior.isDraggable = false
         bottomSheet.behavior.maxHeight = 600 * 3
+        // Match scrim to Compose overlays (50% black)
+        bottomSheet.window?.setDimAmount(0.5f)
         return bottomSheet
     }
 
@@ -182,6 +188,7 @@ object DialogBridge {
         }
         bottomSheet.setContentView(composeView)
         bottomSheet.show()
+        bottomSheet.window?.setDimAmount(0.5f)
     }
 
     // ─── Card CVV Dialog (replaces card_cvv_dialog.xml) ──────────────
@@ -202,5 +209,6 @@ object DialogBridge {
         }
         bottomSheet.setContentView(composeView)
         bottomSheet.show()
+        bottomSheet.window?.setDimAmount(0.5f)
     }
 }

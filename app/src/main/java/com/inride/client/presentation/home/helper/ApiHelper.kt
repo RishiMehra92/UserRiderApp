@@ -8,6 +8,8 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.lifecycle.setViewTreeLifecycleOwner
+import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import android.widget.ProgressBar
 import android.widget.TextView
@@ -2930,6 +2932,8 @@ class ApiHelper(private val activity: HomeActivityNew) {
 
             val composeView = ComposeView(activity.mContext).apply {
                 setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+                setViewTreeLifecycleOwner(activity)
+                setViewTreeSavedStateRegistryOwner(activity)
                 setContent {
                     adapter.ComposeAdapter()
                 }
@@ -2957,6 +2961,8 @@ class ApiHelper(private val activity: HomeActivityNew) {
 
             val composeView = ComposeView(activity.mContext).apply {
                 setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+                setViewTreeLifecycleOwner(activity)
+                setViewTreeSavedStateRegistryOwner(activity)
                 setContent {
                     adapter.SearchAutocompleteListScreen(searchResults)
                 }

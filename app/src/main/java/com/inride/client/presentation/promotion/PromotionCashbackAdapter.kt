@@ -5,6 +5,10 @@ import android.graphics.Color
 import android.view.ViewGroup
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.graphics.Color as ComposeColor
+import androidx.lifecycle.findViewTreeLifecycleOwner
+import androidx.lifecycle.setViewTreeLifecycleOwner
+import androidx.savedstate.findViewTreeSavedStateRegistryOwner
+import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import androidx.recyclerview.widget.RecyclerView
 import com.inride.client.presentation.promotion.Pmodel.Cashbackey
 import com.inride.client.presentation.composables.CashbackItem
@@ -21,6 +25,9 @@ class PromotionCashbackAdapter(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
             )
+            // Inherit lifecycle owner from parent (RecyclerView)
+            parent.findViewTreeLifecycleOwner()?.let { setViewTreeLifecycleOwner(it) }
+            parent.findViewTreeSavedStateRegistryOwner()?.let { setViewTreeSavedStateRegistryOwner(it) }
         }
         return ViewHolder(composeView)
     }

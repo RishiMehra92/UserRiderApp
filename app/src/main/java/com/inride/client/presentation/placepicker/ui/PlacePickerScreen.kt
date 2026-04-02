@@ -77,18 +77,16 @@ fun PlacePickerOverlayScreen(
         Box(
             modifier = Modifier
                 .padding(start = 10.dp, top = 30.dp)
-                .size(40.dp)
-                .shadow(2.dp, CircleShape)
-                .clip(CircleShape)
-                .background(Color.White)
-                .clickable { onBackClick() }
+                .noRippleClickable() { onBackClick() }
                 .align(Alignment.TopStart),
             contentAlignment = Alignment.Center
         ) {
             Image(
-                painter = painterResource(id = R.drawable.ic_back_black_new),
+                painter = painterResource(id = R.drawable.ic_circle_back),
                 contentDescription = "Back",
-                modifier = Modifier.size(24.dp)
+
+                modifier = Modifier.size(40.dp)
+
             )
         }
 
@@ -164,7 +162,7 @@ fun PlacePickerOverlayScreen(
                     panelTitle = uiState.panelTitle,
                     placeName = uiState.placeName,
                     placeAddress = uiState.placeAddress,
-                    isLoading = uiState.isLoading,
+                    isLoading = uiState.isLoading || uiState.isShimmerLoading,
                     buttonText = uiState.buttonText,
                     isOutOfRange = uiState.isOutOfRange,
                     outOfRangeMessage = uiState.outOfRangeMessage,
@@ -206,50 +204,87 @@ private fun PlaceDetailsContent(
 
     Spacer(modifier = Modifier.height(16.dp))
 
-//    if (isLoading) {
-//        Box(
-//            modifier = Modifier
-//                .fillMaxWidth()
-//                .height(40.dp),
-//            contentAlignment = Alignment.Center
-//        ) {
-//            CircularProgressIndicator(
-//                color = InRideColors.DarkBlue,
-//                strokeWidth = 2.dp,
-//                modifier = Modifier.size(24.dp)
-//            )
-//        }
-//    } else {
-//        if (placeName.isNotEmpty()) {
-//            PoppinsText(
-//                text = placeName,
-//                fontWeight = FontWeight.SemiBold,
-//                fontSize = 15.sp,
-//                color = InRideColors.Black,
-//                maxLines = 2,
-//                overflow = TextOverflow.Ellipsis
-//            )
-//        }
-//        if (placeAddress.isNotEmpty()) {
-//            Spacer(modifier = Modifier.height(4.dp))
-//            PoppinsText(
-//                text = placeAddress,
-//                fontSize = 13.sp,
-//                color = Color(0xFF6B6B6B),
-//                maxLines = 2,
-//                overflow = TextOverflow.Ellipsis
-//            )
-//        }
-//    }
-//
-//    Spacer(modifier = Modifier.height(20.dp))
+    if (isLoading && placeName.isEmpty()) {
+        // Show loading state for text when nothing is known
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(40.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            CircularProgressIndicator(
+                color = InRideColors.DarkBlue,
+                strokeWidth = 2.dp,
+                modifier = Modifier.size(24.dp)
+            )
+        }
+    } else {
+        if (placeName.isNotEmpty()) {
+            PoppinsText(
+                text = placeName,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 15.sp,
+                color = InRideColors.Black,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+        if (placeAddress.isNotEmpty()) {
+            Spacer(modifier = Modifier.height(4.dp))
+            PoppinsText(
+                text = placeAddress,
+                fontSize = 13.sp,
+                color = Color(0xFF6B6B6B),
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
 
-    PoppinsButton(
-        text = buttonText,
-        height = 42.dp,
-        onClick = onConfirmClick,
-        modifier = Modifier.fillMaxWidth(),
-        isEnabled = !isLoading && !isOutOfRange,
+    Spacer(modifier = Modifier.height(20.dp))
+
+    if (isLoading || isOutOfRange) {
+        // Show shimmer instead of disabled button as requested
+        ButtonShimmer()
+    } else {
+        PoppinsButton(
+            text = buttonText,
+            height = 42.dp,
+            onClick = onConfirmClick,
+            modifier = Modifier.fillMaxWidth(),
+            isEnabled = true
+        )
+    }
+}
+
+@Composable
+private fun ButtonShimmer() {
+    val shimmerColors = listOf(
+        Color(0xFFE0E0E0),
+        Color(0xFFF5F5F5),
+        Color(0xFFE0E0E0)
+    )
+    val transition = rememberInfiniteTransition(label = "btnShimmer")
+    val translateAnim by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1000f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1500, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "btnShimmer"
+    )
+    val brush = Brush.linearGradient(
+        colors = shimmerColors,
+        start = Offset(translateAnim - 500f, 0f),
+        end = Offset(translateAnim, 0f)
+    )
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(42.dp)
+            .clip(RoundedCornerShape(24.dp))
+            .background(brush)
     )
 }
 

@@ -135,6 +135,25 @@ object Preferences {
         sp!!.edit().putInt(key, value).apply()
     }
 
+    /**
+     * Synchronous version of save() using commit() instead of apply().
+     * Use for critical data that must be written before immediate navigation (e.g. login tokens).
+     */
+    @JvmStatic
+    fun saveSync(context: Context, key: String, value: String) {
+        sp = context.getSharedPreferences(APP_PREF, 0)
+        sp!!.edit().putString(key, value).commit()
+    }
+
+    /**
+     * Synchronous version of saveInt() using commit() instead of apply().
+     */
+    @JvmStatic
+    fun saveIntSync(context: Context, key: String, value: Int) {
+        sp = context.getSharedPreferences(APP_PREF, 0)
+        sp!!.edit().putInt(key, value).commit()
+    }
+
     @JvmStatic
     fun getInt(context: Context, key: String): Int {
         sp = context.getSharedPreferences(APP_PREF, 0)

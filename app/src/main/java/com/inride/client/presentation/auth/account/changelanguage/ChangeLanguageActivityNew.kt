@@ -26,15 +26,13 @@ import com.inride.client.presentation.auth.account.changelanguage.ui.ChangeLangu
 import com.inride.client.presentation.auth.account.changelanguage.ui.ChangeLanguageUiState
 import com.inride.client.presentation.auth.account.changelanguage.ui.LanguageItem
 import com.inride.client.core.base.BaseComposeActivity
+import com.inride.client.core.util.LocaleHelper
 import com.inride.client.core.util.Utils
 import com.inride.client.data.remote.response.changelangugage.ChangeLanguageModel
 import com.inride.client.domain.models.verifyOTP.VerifyOTPResponse
 import com.inride.client.presentation.auth.splash.SplashScreenActivityNew
 
-/**
- * Compose version of ChangeLanguageActivity (MVVM + Hilt + Compose).
- * Old ChangeLanguageActivity.java remains UNTOUCHED.
- */
+
 @AndroidEntryPoint
 class ChangeLanguageActivityNew : BaseComposeActivity() {
 
@@ -52,25 +50,13 @@ class ChangeLanguageActivityNew : BaseComposeActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        ChangeLang()
-
-        mReceiver = MyReceiver(this)
-        @Suppress("DEPRECATION")
-        registerReceiver(mReceiver, IntentFilter(ConnectivityManager.CONNECTIVITY_ACTION))
-
-        // Read current language
-        val currentLang = Preferences.get(this, Preferences.KEY_LANGUAGE) ?: "en"
-        uiState = uiState.copy(selectedLocale = currentLang)
-
-        observeViewModel()
-
         setThemedContent {
-                ChangeLanguageScreen(
-                    uiState = uiState,
-                    onBackClick = { finish() },
-                    onLanguageSelected = { locale -> callChangeLanguage(locale) }
-                )
-            }
+            ChangeLanguageScreen(
+                uiState = uiState,
+                onBackClick = { finish() },
+                onLanguageSelected = { locale -> callChangeLanguage(locale) }
+            )
+        }
     }
 
     override fun onResume() {
@@ -203,8 +189,7 @@ class ChangeLanguageActivityNew : BaseComposeActivity() {
 
         when {
             data.flag == 200 -> {
-                Preferences.save(this, Preferences.KEY_LANGUAGE, selectedLanguage)
-                changeLang()
+                LocaleHelper.setLocale(this, selectedLanguage)
                 val intent = Intent(this, SplashScreenActivityNew::class.java).apply {
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
                 }
@@ -221,9 +206,6 @@ class ChangeLanguageActivityNew : BaseComposeActivity() {
         }
     }
 
-    // ─────────────────────────────────────────────────────────────
-    // DIALOGS
-    // ─────────────────────────────────────────────────────────────
 
     private fun somethingWentWrongDialog() {
         AlertDialog.Builder(this)
@@ -232,29 +214,5 @@ class ChangeLanguageActivityNew : BaseComposeActivity() {
             .setPositiveButton(getString(R.string.ok)) { dialog, _ -> dialog.dismiss() }
             .setCancelable(false)
             .show()
-    }
-
-    // ─────────────────────────────────────────────────────────────
-    // LOCALE HELPERS
-    // ─────────────────────────────────────────────────────────────
-
-    @Suppress("DEPRECATION")
-    private fun changeLang() {
-        val languageToLoad = Preferences.get(this, Preferences.KEY_LANGUAGE)
-        val locale = Locale(languageToLoad)
-        Locale.setDefault(locale)
-        val config = Configuration()
-        config.locale = locale
-        baseContext.resources.updateConfiguration(config, baseContext.resources.displayMetrics)
-    }
-
-    @Suppress("DEPRECATION")
-    private fun ChangeLang() {
-        val lang = Preferences.get(this, Preferences.KEY_LANGUAGE) ?: "en"
-        val locale = Locale(lang)
-        Locale.setDefault(locale)
-        val config = resources.configuration
-        config.setLocale(locale)
-        resources.updateConfiguration(config, resources.displayMetrics)
     }
 }

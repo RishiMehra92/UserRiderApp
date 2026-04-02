@@ -24,6 +24,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -38,6 +39,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
@@ -51,6 +53,7 @@ import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.inride.client.R
@@ -245,7 +248,7 @@ private fun PhoneInputSection(
             ) {
                 if (phoneNumber.isEmpty()) {
                     PoppinsText(
-                        text = "(512) 346-789",
+                        text = "(598) 120-099",
                         fontSize = 16.sp,
                         color = Color(0xFF595968)
                     )
@@ -262,32 +265,39 @@ private fun PhoneInputSection(
                     )
                 }
 
-                BasicTextField(
-                    value = textFieldValue,
-                    onValueChange = { newValue ->
-                        textFieldValue = newValue
-                        onPhoneChange(newValue.text)
-                    },
-                    singleLine = true,
-                    textStyle = TextStyle(
-                        fontFamily = PoppinsFamily,
-                        fontWeight = FontWeight.Normal,
-                        fontSize = 16.sp,
-                        color = InRideColors.Black
-                    ),
-                    cursorBrush = SolidColor(InRideColors.Black),
-                    keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Phone,
-                        imeAction = ImeAction.Done
-                    ),
-                    keyboardActions = KeyboardActions(
-                        onDone = { onDone() }
-                    ),
-                    visualTransformation = PhoneVisualTransformation(),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .focusRequester(focusRequester)
-                )
+                CompositionLocalProvider(
+                    LocalLayoutDirection provides LayoutDirection.Ltr
+                ) {
+                    BasicTextField(
+                        value = textFieldValue,
+                        onValueChange = { newValue ->
+                            // Strip everything except digits, enforce max 10
+                            val digitsOnly = newValue.text.replace("[^\\d]".toRegex(), "").take(10)
+                            if (digitsOnly != phoneNumber) {
+                                onPhoneChange(digitsOnly)
+                            }
+                        },
+                        singleLine = true,
+                        textStyle = TextStyle(
+                            fontFamily = PoppinsFamily,
+                            fontWeight = FontWeight.Normal,
+                            fontSize = 16.sp,
+                            color = InRideColors.Black
+                        ),
+                        cursorBrush = SolidColor(InRideColors.Black),
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Number,
+                            imeAction = ImeAction.Done
+                        ),
+                        keyboardActions = KeyboardActions(
+                            onDone = { onDone() }
+                        ),
+                        visualTransformation = PhoneVisualTransformation(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .focusRequester(focusRequester)
+                    )
+                }
             }
 
             // Clear button
@@ -341,8 +351,8 @@ private fun ContinueButton(
 }
 
 // ─── Phone Number Visual Transformation ─────────────────────
-// Formats raw digits "987654321" → "(987) 654-321"
-// Pattern: (XXX) XXX-XXX
+// Formats raw digits "598120099" → "(598) 120-099"
+// Pattern: (XXX) XXX-XXX(X)  — supports 9 or 10 digits
 class PhoneVisualTransformation : VisualTransformation {
 
     override fun filter(text: AnnotatedString): TransformedText {
@@ -363,19 +373,19 @@ class PhoneVisualTransformation : VisualTransformation {
         val offsetMapping = object : OffsetMapping {
             override fun originalToTransformed(offset: Int): Int {
                 if (offset <= 0) return 0
-                if (offset <= 3) return offset + 1       // inside (XXX
-                if (offset <= 6) return offset + 3        // after ") "
-                return offset + 4                          // after "-"
+                if (offset <= 3) return offset + 1        // inside (123
+                if (offset <= 6) return offset + 3        // inside ) 456
+                return offset + 4                         // after -7890
             }
 
             override fun transformedToOriginal(offset: Int): Int {
                 if (offset <= 0) return 0
                 if (offset <= 1) return 0                  // '('
-                if (offset <= 4) return offset - 1         // inside (XXX)
+                if (offset <= 4) return offset - 1         // inside (123
                 if (offset <= 6) return 3                  // ')' or ' '
-                if (offset <= 9) return offset - 3         // after ") "
+                if (offset <= 9) return offset - 3         // inside 456
                 if (offset <= 10) return 6                 // '-'
-                return offset - 4                          // after "-"
+                return offset - 4                          // after -
             }
         }
 

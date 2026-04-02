@@ -46,6 +46,7 @@ import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsButton
 import com.inride.client.presentation.theme.PoppinsText
+import com.inride.client.presentation.theme.noRippleClickable
 
 // ─── State ─────────────────────────────────────────────────────
 
@@ -84,18 +85,14 @@ class PlacePickerState {
         Box(
             modifier = Modifier
                 .padding(start = 10.dp, top = 30.dp)
-                .size(40.dp)
-                .shadow(2.dp, CircleShape)
-                .clip(CircleShape)
-                .background(Color.White)
-                .clickable { onBackClick() }
+                .noRippleClickable() { onBackClick() }
                 .align(Alignment.TopStart),
             contentAlignment = Alignment.Center
         ) {
             Image(
-                painter = painterResource(id = R.drawable.ic_back_black_new),
+                painter = painterResource(id = R.drawable.ic_circle_back),
                 contentDescription = "Back",
-                modifier = Modifier.size(24.dp)
+                modifier = Modifier.size(40.dp)
             )
         }
 

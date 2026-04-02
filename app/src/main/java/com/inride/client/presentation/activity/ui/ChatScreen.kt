@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -28,10 +29,13 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -82,11 +86,19 @@ fun ChatScreen(
     modifier: Modifier = Modifier
 ) {
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val focusRequester = remember { FocusRequester() }
+
+    // Auto-open keyboard
+    LaunchedEffect(Unit) {
+        kotlinx.coroutines.delay(300)
+        focusRequester.requestFocus()
+    }
 
     Column(
         modifier = modifier
             .fillMaxSize()
             .background(Color.White)
+            .imePadding()
     ) {
         // ── Toolbar ──
         ChatToolbar(
@@ -113,42 +125,38 @@ fun ChatScreen(
             }
         }
 
-        Column(
+        LazyColumn(
+            state = listState,
             modifier = Modifier
                 .weight(1f)
-                .background(Color(0xFFF5F5F5))
+                .background(Color(0xFFF5F5F5)),
+            reverseLayout = true,
+            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            LazyColumn(
-                state = listState,
-                modifier = Modifier.weight(1f),
-                reverseLayout = true,
-                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                items(state.messages, key = { it.id }) { msg ->
-                    val isSentByMe = msg.senderId == state.currentUserId
-                    ChatBubble(message = msg.message, isSentByMe = isSentByMe)
-                }
+            items(state.messages, key = { it.id }) { msg ->
+                val isSentByMe = msg.senderId == state.currentUserId
+                ChatBubble(message = msg.message, isSentByMe = isSentByMe)
             }
+        }
 
-            // ── Quick messages + instruction ──
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(Color.White)
-                    .padding(10.dp)
-            ) {
-                Text(
-                    text = stringResource(R.string.start_ur_convo) + state.userName,
-                    fontSize = 14.sp,
-                    fontFamily = poppinsRegular,
-                    color = Color(0xFF9E9E9E)
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(state.quickMessages) { msg ->
-                        QuickMessageChip(text = msg, onClick = { onQuickMessageClick(msg) })
-                    }
+        // ── Quick messages + instruction ──
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(Color.White)
+                .padding(10.dp)
+        ) {
+            Text(
+                text = stringResource(R.string.start_ur_convo) + state.userName,
+                fontSize = 14.sp,
+                fontFamily = poppinsRegular,
+                color = Color(0xFF9E9E9E)
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(state.quickMessages) { msg ->
+                    QuickMessageChip(text = msg, onClick = { onQuickMessageClick(msg) })
                 }
             }
         }
@@ -158,7 +166,8 @@ fun ChatScreen(
             text = state.messageText,
             onTextChanged = onMessageTextChanged,
             onSendClick = onSendClick,
-            isRtl = isRtl
+            isRtl = isRtl,
+            focusRequester = focusRequester
         )
     }
 }
@@ -278,7 +287,8 @@ private fun MessageInputBar(
     text: String,
     onTextChanged: (String) -> Unit,
     onSendClick: () -> Unit,
-    isRtl: Boolean
+    isRtl: Boolean,
+    focusRequester: FocusRequester
 ) {
     Row(
         modifier = Modifier
@@ -292,7 +302,8 @@ private fun MessageInputBar(
             onValueChange = onTextChanged,
             modifier = Modifier
                 .weight(1f)
-                .padding(start = 15.dp, end = 8.dp),
+                .padding(start = 15.dp, end = 8.dp)
+                .focusRequester(focusRequester),
             textStyle = TextStyle(
                 fontSize = 18.sp,
                 fontFamily = poppinsRegular,

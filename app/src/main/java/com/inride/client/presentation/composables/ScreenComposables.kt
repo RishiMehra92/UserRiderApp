@@ -1136,13 +1136,14 @@ fun ChangeDropLocationScreen(
     isSearching: Boolean,
     noRegionFound: Boolean,
     onBackClick: () -> Unit,
+    onSetOnMapClick: () -> Unit,
     searchResultContent: @Composable () -> Unit
 ) {
     // Full-screen transparent overlay — tapping the dim area dismisses
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0x66000000))
+            .background(Color(0x4D000000))
             .noRippleClickable { onBackClick() }
     ) {
         // Bottom sheet card
@@ -1204,19 +1205,20 @@ fun ChangeDropLocationScreen(
                     .padding(horizontal = 15.dp)
             ) {
                 // ── Pickup location (Read-only) ──
+                val displayPickup = if (pickupAddress.length > 32)
+                    pickupAddress.take(45) + "…" else pickupAddress
                 PoppinsTextField(
-                    value = pickupAddress,
+                    value = displayPickup,
                     onValueChange = {},
                     readOnly = true,
                     enabled = false,
                     placeholder = "Pickup location",
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Medium,
-                    textColor = InRideColors.Black,
+                    textColor = InRideColors.GreyLight2,
                     backgroundColor = Color(0xFFF6F6F6),
                     borderColor = Color(0xFFF6F6F6),
                     focusedBorderColor = Color(0xFFF6F6F6),
-                    minHeight = 46.dp,
                     contentPadding = 12.dp,
                     leadingIcon = {
                         Icon(
@@ -1241,7 +1243,6 @@ fun ChangeDropLocationScreen(
                     borderColor = InRideColors.DarkBlue,
                     focusedBorderColor = InRideColors.DarkBlue,
                     backgroundColor = InRideColors.White,
-                    minHeight = 46.dp,
                     contentPadding = 12.dp,
                     leadingIcon = {
                         Icon(
@@ -1264,10 +1265,12 @@ fun ChangeDropLocationScreen(
                             Spacer(modifier = Modifier.width(6.dp))
                         }
                         Icon(
-                            painter = painterResource(R.drawable.ic_search_place),
+                            painter = painterResource(R.drawable.ic_set_on_map),
                             contentDescription = "Set on Map",
                             tint = Color.Unspecified,
-                            modifier = Modifier.size(24.dp)
+                            modifier = Modifier
+                                .size(24.dp)
+                                .noRippleClickable { onSetOnMapClick() }
                         )
                     }
                 )

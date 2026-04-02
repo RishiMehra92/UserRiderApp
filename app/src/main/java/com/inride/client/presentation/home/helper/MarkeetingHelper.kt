@@ -2,6 +2,8 @@ package com.inride.client.presentation.home.helper
 
 import android.app.Dialog
 import android.content.Context
+import androidx.lifecycle.setViewTreeLifecycleOwner
+import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import android.content.Intent
 import android.net.Uri
 import android.os.Handler
@@ -129,6 +131,15 @@ class MarkeetingHelper {
             dialog.setContentView(composeView)
             Log.e("POPUP_URL", Preferences.get(mContext, Preferences.POPUP_URL))
             dialog.show()
+            // Set lifecycle owner on dialog's window so ComposeView can find it
+            dialog.window?.decorView?.let { decorView ->
+                if (mContext is androidx.lifecycle.LifecycleOwner) {
+                    decorView.setViewTreeLifecycleOwner(mContext as androidx.lifecycle.LifecycleOwner)
+                }
+                if (mContext is androidx.savedstate.SavedStateRegistryOwner) {
+                    decorView.setViewTreeSavedStateRegistryOwner(mContext as androidx.savedstate.SavedStateRegistryOwner)
+                }
+            }
         }
     }
 

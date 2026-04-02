@@ -130,7 +130,10 @@ class ApiClient : Application() {
                             }
                             val originalPath = original.url.encodedPath
                             val finalPath: String?
-                            if (basePath.length > 0 && basePath != "/") {
+                            // Only prepend basePath if the original path doesn't already
+                            // start with it (Retrofit's baseUrl resolution may have
+                            // already included it, so avoid double-pathing).
+                            if (basePath.isNotEmpty() && basePath != "/" && !originalPath.startsWith(basePath)) {
                                 finalPath = basePath + originalPath
                             } else {
                                 finalPath = originalPath

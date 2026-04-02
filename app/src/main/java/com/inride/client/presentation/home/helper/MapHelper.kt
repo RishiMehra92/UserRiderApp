@@ -478,6 +478,7 @@ class MapHelper(val activity: HomeActivityNew) {
         }
         activity.mMap!!.clear()
         activity.pathToDropLocationPolyline = null
+        activity.resetLastRefreshedMarkerState()
         AddCustomerHelper().addCustomerPointNoneA(activity.mMap!!, p1, activity.mContext)
         AddCustomerHelper().addCustomerPointNoneB(activity.mMap!!, p2, activity.mContext)
         val builder = LatLngBounds.Builder()

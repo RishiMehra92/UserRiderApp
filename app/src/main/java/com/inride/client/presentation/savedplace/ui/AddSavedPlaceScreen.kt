@@ -187,7 +187,6 @@ private fun SearchInputField(
         borderColor = Color(0xFFD0D0D0),
         focusedBorderColor = InRideColors.DarkBlue,
         cursorColor = InRideColors.Black,
-        minHeight = 42.dp,
         contentPadding = 12.dp,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
         keyboardActions = KeyboardActions(

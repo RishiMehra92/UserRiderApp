@@ -49,6 +49,22 @@ open class MyApplication : MultiDexApplication(), Application.ActivityLifecycleC
 
     override fun onCreate() {
         super.onCreate()
+        mInstance = this
+
+        // Early initialization: Restore BASE_URL from Preferences so that Hilt injections
+        // in Activities and ViewModels always see the correct URL from the start.
+        val cachedUrl = Preferences.get(this, Preferences.REMOTE_BASE_URL)
+        if (cachedUrl.isNotEmpty()) {
+            com.inride.client.core.network.retrofit.Constants.updateBaseUrl(this, cachedUrl)
+            Log.d("MyApplication", "Early restored BASE_URL: ${com.inride.client.core.network.retrofit.Constants.BASE_URL}")
+        }
+
+        // Restore dynamic polyline and geocode URLs
+        Preferences.get(this, Preferences.REMOTE_POLYLINE_URL).takeIf { it.isNotEmpty() }
+            ?.let { com.inride.client.core.network.retrofit.Constants.POLYLINE_URL = com.inride.client.core.network.retrofit.Constants.ensureTrailingSlash(it) }
+        Preferences.get(this, Preferences.REMOTE_REVERSE_GEOCODE_URL).takeIf { it.isNotEmpty() }
+            ?.let { com.inride.client.core.network.retrofit.Constants.REVERSE_GEOCODE_URL = it }
+
         Foreground.init(this)
 
         // Initialize network connectivity monitor
@@ -139,7 +155,7 @@ open class MyApplication : MultiDexApplication(), Application.ActivityLifecycleC
     }
 
     override fun attachBaseContext(base: Context) {
-        super.attachBaseContext(base)
+        super.attachBaseContext(LocaleHelper.onAttach(base))
         MultiDex.install(this)
     }
 

@@ -22,23 +22,22 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import com.inride.client.R
 import com.inride.client.presentation.arriving.model.ArrivingUiState
 import com.inride.client.presentation.arriving.model.RidePhase
 import com.inride.client.presentation.arriving.viewmodel.ArrivingDriverViewModel
 import com.inride.client.presentation.home.ui.PlacePickerOverlay
 import com.inride.client.presentation.home.ui.PlacePickerState
 
-/**
- * Root Compose screen for ArrvingDriverActivityNew.
- * Replaces the XML bottom sheet (slidingLayoutAssigning) content.
- *
- * This composable is hosted in a ComposeView that overlays the Google Map.
- * It does NOT replace the map — only the bottom sheet and overlays.
- */
 @Composable
 fun ArrivingDriverScreen(
     viewModel: ArrivingDriverViewModel,
@@ -59,6 +58,7 @@ fun ArrivingDriverScreen(
     onEmergencyCall: () -> Unit,
     onDismissSafety: () -> Unit,
     onDismissEmergency: () -> Unit,
+    onMyLocationClick: () -> Unit,
     onPlacePickerBack: () -> Unit,
     onPlacePickerMyLocation: () -> Unit,
     onPlacePickerConfirm: () -> Unit,
@@ -85,6 +85,7 @@ fun ArrivingDriverScreen(
         onEmergencyCall = onEmergencyCall,
         onDismissSafety = onDismissSafety,
         onDismissEmergency = onDismissEmergency,
+        onMyLocationClick = onMyLocationClick,
         onPlacePickerBack = onPlacePickerBack,
         onPlacePickerMyLocation = onPlacePickerMyLocation,
         onPlacePickerConfirm = onPlacePickerConfirm,
@@ -113,6 +114,7 @@ fun ArrivingDriverScreenContent(
     onEmergencyCall: () -> Unit,
     onDismissSafety: () -> Unit,
     onDismissEmergency: () -> Unit,
+    onMyLocationClick: () -> Unit,
     onPlacePickerBack: () -> Unit,
     onPlacePickerMyLocation: () -> Unit,
     onPlacePickerConfirm: () -> Unit,
@@ -126,13 +128,15 @@ fun ArrivingDriverScreenContent(
     )
 
     val configuration = LocalConfiguration.current
-    val peekHeight = (configuration.screenHeightDp * 0.58f).dp
-    val maxHeight = (configuration.screenHeightDp * 0.85f).dp
+    val peekHeight = (configuration.screenHeightDp * 0.48f).dp
+    val maxHeight = (configuration.screenHeightDp * 0.75f).dp
 
     Box(modifier = modifier.fillMaxSize()) {
          BottomSheetScaffold(
             scaffoldState = scaffoldState,
             sheetPeekHeight = peekHeight,
+            containerColor = Color.Transparent,
+            contentColor = Color.Transparent,
             sheetContainerColor = Color.Transparent,
             sheetShadowElevation = 0.dp,
             sheetTonalElevation = 0.dp,
@@ -202,7 +206,25 @@ fun ArrivingDriverScreenContent(
                 }
             }
         ) {
-            // Standard screen content is empty, underlying map handles the visual background
+            // Empty — native map renders underneath this Compose layer
+        }
+
+        // ── My location button — floats above bottom sheet, bottom-end ──
+        IconButton(
+            onClick = onMyLocationClick,
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(end = 12.dp, bottom = peekHeight + 12.dp)
+                .size(44.dp)
+                .shadow(4.dp, CircleShape)
+                .background(Color.White, CircleShape)
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_current_location_black),
+                contentDescription = "My Location",
+                tint = Color.Unspecified,
+                modifier = Modifier.size(24.dp)
+            )
         }
 
         // Safety toolkit overlay
@@ -217,7 +239,7 @@ fun ArrivingDriverScreenContent(
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .background(Color(0xA1B8BAC6))
+                        .background(Color(0x80000000))
                         .clickable(
                             indication = null,
                             interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
@@ -247,7 +269,7 @@ fun ArrivingDriverScreenContent(
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .background(Color(0xA1B8BAC6))
+                        .background(Color(0x80000000))
                         .clickable(
                             indication = null,
                             interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }

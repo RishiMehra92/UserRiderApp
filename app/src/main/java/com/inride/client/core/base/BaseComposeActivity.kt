@@ -17,6 +17,8 @@ import com.inride.client.presentation.compose.NetworkAwareContent
 import com.inride.client.presentation.theme.InRideTheme
 import kotlinx.coroutines.launch
 import java.util.Locale
+import android.content.Context
+import com.inride.client.core.util.LocaleHelper
 
 /**
  * Base class for all Compose-based activities.
@@ -25,11 +27,14 @@ import java.util.Locale
  */
 abstract class BaseComposeActivity : ComponentActivity() {
 
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(LocaleHelper.onAttach(base))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         // Apply saved locale so all Compose activities use the correct language
-        applyLocale()
 
         // White status bar & navigation bar with dark icons
         @Suppress("DEPRECATION")
@@ -43,15 +48,8 @@ abstract class BaseComposeActivity : ComponentActivity() {
         observeNetworkForStatusBar()
     }
 
-    @Suppress("DEPRECATION")
     private fun applyLocale() {
-        val lang = Preferences.get(this, Preferences.KEY_LANGUAGE)
-        if (lang.isNullOrEmpty()) return
-        val locale = Locale(lang)
-        Locale.setDefault(locale)
-        val config = Configuration(resources.configuration)
-        config.setLocale(locale)
-        resources.updateConfiguration(config, resources.displayMetrics)
+        LocaleHelper.onAttach(this)
     }
 
     private fun observeNetworkForStatusBar() {

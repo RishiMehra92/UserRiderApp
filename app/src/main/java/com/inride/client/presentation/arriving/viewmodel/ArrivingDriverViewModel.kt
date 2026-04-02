@@ -52,6 +52,10 @@ class ArrivingDriverViewModel @Inject constructor(
     private var etaPollingJob: Job? = null
     private val ETA_POLL_INTERVAL = 10_000L // 10 seconds
 
+    // ─── Waiting Timer ─────────────────────────────────────────────────
+
+    private var waitingTimerJob: Job? = null
+
     // ─── Initialization ─────────────────────────────────────────────────
 
     /**
@@ -100,23 +104,25 @@ class ArrivingDriverViewModel @Inject constructor(
         val phase = mapStatusToPhase(status)
 
         // Build initial ETA label from engagement data (same as old Java code)
-        val initialEta = engagement.eta?.let { kotlin.math.ceil(it).toInt() } ?: 0
-        val initialEtaLabel = if (initialEta > 0) {
-            when (phase) {
-                RidePhase.ACCEPTED -> "Arriving in $initialEta min"
-                RidePhase.STARTED -> "Reaching in $initialEta min"
-                RidePhase.RIDE_ON_RIDE -> "Arriving in $initialEta min"
-                RidePhase.ARRIVED -> "Arrived at pickup"
-                else -> ""
-            }
-        } else {
-            when (phase) {
-                RidePhase.ARRIVED -> "Arrived at pickup"
-                else -> ""
-            }
+        val rawEta = engagement.eta?.let { kotlin.math.ceil(it).toInt() } ?: 0
+        // Minimum 1 min — never show 0
+        val initialEta = if (rawEta <= 0) 1 else rawEta
+        val initialEtaLabel = when (phase) {
+            RidePhase.ACCEPTED -> "Arriving in $initialEta min"
+            RidePhase.STARTED -> "Reaching in $initialEta min"
+            RidePhase.RIDE_ON_RIDE -> "Arriving in $initialEta min"
+            RidePhase.ARRIVED -> "Arrived for pickup"
+            else -> "Arriving in $initialEta min"
         }
 
         _uiState.update { state ->
+            // If polling/socket already set a fresh ETA and the engagement eta
+            // is stale (null/0), keep the existing ETA values instead of overwriting.
+            val hasExistingEta = state.etaMinutes.isNotBlank()
+                    && state.etaMinutes != "0" && state.etaMinutes != "1"
+            val engagementEtaIsStale = rawEta <= 0
+            val keepExistingEta = hasExistingEta && engagementEtaIsStale
+
             state.copy(
                 ridePhase = phase,
                 currentStatus = status,
@@ -124,9 +130,10 @@ class ArrivingDriverViewModel @Inject constructor(
                 isRideOnRide = status == 20,
                 lastEngagementInfo = engagement,
 
-                // Set initial ETA from engagement data
-                etaMinutes = if (initialEta > 0) initialEta.toString() else "",
-                etaLabel = initialEtaLabel,
+                // Only update ETA from engagement if it's a real value,
+                // otherwise keep the fresh ETA from polling/socket
+                etaMinutes = if (keepExistingEta) state.etaMinutes else initialEta.toString(),
+                etaLabel = if (keepExistingEta) state.etaLabel else initialEtaLabel,
 
                 driverInfo = DriverUiInfo(
                     driverId = engagement.driverId?.toString() ?: "",
@@ -156,11 +163,11 @@ class ArrivingDriverViewModel @Inject constructor(
                 pickupAddress = resolveAddress(
                     engagement.pickupLocationAddress,
                     Preferences.KEY_SOURCE_NAME
-                ),
+                ).ifBlank { _uiState.value.pickupAddress },
                 dropAddress = resolveAddress(
                     engagement.dropLocationAddress,
-                    null
-                ),
+                    Preferences.KEY_DESTINATION_NAME
+                ).ifBlank { _uiState.value.dropAddress },
                 shareEncryptedId = engagement.encrypted ?: "",
 
                 canCancel = status == 1 || status == 14 || status == 20,
@@ -184,7 +191,7 @@ class ArrivingDriverViewModel @Inject constructor(
                 showCustomerWarning = !engagement.customer_ride_warning.isNullOrBlank(),
                 totalMessages = engagement.total_messages ?: 0,
                 isSlotMatched = (engagement.slot_matched ?: 0) != 0,
-                canEditDestination = status == 1,
+                canEditDestination = status == 1 || status == 14 || status == 2,
                 showDriverFinishingBanner = status == 20,
                 emergencyNumber = repository.getPreference(Preferences.KEY_EMERGENCY)
             )
@@ -208,6 +215,14 @@ class ArrivingDriverViewModel @Inject constructor(
         // Start ETA polling when driver is en route
         if (phase == RidePhase.ACCEPTED || phase == RidePhase.STARTED || phase == RidePhase.RIDE_ON_RIDE) {
             startEtaPolling()
+        }
+
+        // Start waiting timer when driver has arrived at pickup
+        if (phase == RidePhase.ARRIVED) {
+            startWaitingTimer(engagement)
+        } else {
+            stopWaitingTimer()
+            _uiState.update { it.copy(waitingTimeInfo = WaitingTimeInfo()) }
         }
     }
 
@@ -270,6 +285,94 @@ class ArrivingDriverViewModel @Inject constructor(
 
     // ─── ETA Polling ────────────────────────────────────────────────────
 
+    // ─── Waiting Timer ───────────────────────────────────────────────────
+
+    /**
+     * Starts the free/paid waiting timer when driver has ARRIVED at pickup.
+     *
+     * Uses [arrived_at] timestamp from engagement + [cancelThresholdTime]
+     * (in minutes) to calculate free waiting countdown. Once free time expires,
+     * switches to paid waiting count-up.
+     */
+    private fun startWaitingTimer(engagement: LastEngagementInfo) {
+        waitingTimerJob?.cancel()
+
+        val arrivedAtStr = engagement.arrived_at
+        if (arrivedAtStr.isNullOrBlank()) {
+            Log.w(TAG, "startWaitingTimer: arrived_at is null/blank, skipping")
+            return
+        }
+
+        // Free waiting time from backend in minutes (default 3 min = 180 sec)
+        val freeMinutes = engagement.fareDetails?.cancelThresholdTime ?: 3
+        val freeMillis = freeMinutes * 60 * 1000L
+
+        // Parse arrived_at timestamp
+        val arrivedAtMillis = try {
+            val sdf = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.getDefault())
+            sdf.parse(arrivedAtStr)?.time ?: return
+        } catch (e: Exception) {
+            Log.e(TAG, "startWaitingTimer: Failed to parse arrived_at=$arrivedAtStr", e)
+            return
+        }
+
+        waitingTimerJob = viewModelScope.launch {
+            while (isActive) {
+                val now = System.currentTimeMillis()
+                val elapsed = now - arrivedAtMillis
+                val freeRemaining = freeMillis - elapsed
+
+                if (freeRemaining > 0) {
+                    // Free waiting — countdown
+                    val secs = (freeRemaining / 1000).toInt()
+                    val hrs = secs / 3600
+                    val mins = (secs % 3600) / 60
+                    val sec = secs % 60
+                    val formatted = String.format("%02d:%02d:%02d", hrs, mins, sec)
+
+                    _uiState.update {
+                        it.copy(
+                            waitingTimeInfo = WaitingTimeInfo(
+                                showFreeWaiting = true,
+                                freeWaitingTime = formatted,
+                                showPaidWaiting = false,
+                                paidWaitingTime = ""
+                            )
+                        )
+                    }
+                } else {
+                    // Paid waiting — count up from when free time ended
+                    val paidElapsed = elapsed - freeMillis
+                    val secs = (paidElapsed / 1000).toInt()
+                    val hrs = secs / 3600
+                    val mins = (secs % 3600) / 60
+                    val sec = secs % 60
+                    val formatted = String.format("%02d:%02d:%02d", hrs, mins, sec)
+
+                    _uiState.update {
+                        it.copy(
+                            waitingTimeInfo = WaitingTimeInfo(
+                                showFreeWaiting = false,
+                                freeWaitingTime = "",
+                                showPaidWaiting = true,
+                                paidWaitingTime = formatted
+                            )
+                        )
+                    }
+                }
+
+                delay(1000L) // Update every second
+            }
+        }
+    }
+
+    fun stopWaitingTimer() {
+        waitingTimerJob?.cancel()
+        waitingTimerJob = null
+    }
+
+    // ─── ETA Polling ───────────────────────────────────────────────────
+
     fun startEtaPolling() {
         stopEtaPolling()
         etaPollingJob = viewModelScope.launch {
@@ -310,24 +413,22 @@ class ArrivingDriverViewModel @Inject constructor(
 
             // Parse ride_time as Double and ceil, same as old Java code
             val rideTimeRaw = json.get("ride_time")?.asDouble ?: 0.0
-            val rideTimeMinutes = kotlin.math.ceil(rideTimeRaw).toInt()
+            val rawMinutes = kotlin.math.ceil(rideTimeRaw).toInt()
+            // Minimum 1 min — never show 0
+            val rideTimeMinutes = if (rawMinutes <= 0) 1 else rawMinutes
 
             val newDriverLocation = if (driverLat != null && driverLng != null) {
                 LatLng(driverLat, driverLng)
             } else null
 
             _uiState.update { state ->
-                // Only update ETA label if we got a valid time (> 0)
-                val updatedEtaMinutes = if (rideTimeMinutes > 0) rideTimeMinutes.toString() else state.etaMinutes
-                val updatedEtaLabel = if (rideTimeMinutes > 0) {
-                    when (state.ridePhase) {
-                        RidePhase.ACCEPTED -> "Arriving in $rideTimeMinutes min"
-                        RidePhase.STARTED -> "Reaching in $rideTimeMinutes min"
-                        RidePhase.RIDE_ON_RIDE -> "Arriving in $rideTimeMinutes min"
-                        else -> rideTimeMinutes.toString()
-                    }
-                } else {
-                    state.etaLabel // Keep existing label
+                val updatedEtaMinutes = rideTimeMinutes.toString()
+                val updatedEtaLabel = when (state.ridePhase) {
+                    RidePhase.ACCEPTED -> "Arriving in $rideTimeMinutes min"
+                    RidePhase.STARTED -> "Reaching in $rideTimeMinutes min"
+                    RidePhase.RIDE_ON_RIDE -> "Arriving in $rideTimeMinutes min"
+                    RidePhase.ARRIVED -> "Arrived at pickup"
+                    else -> "Arriving in $rideTimeMinutes min"
                 }
 
                 state.copy(
@@ -666,10 +767,22 @@ class ArrivingDriverViewModel @Inject constructor(
      */
     fun handleDriverLocationUpdate(lat: Double, lng: Double, etaTime: String?) {
         _uiState.update { state ->
+            val newEta = etaTime ?: state.etaMinutes
+            val updatedLabel = if (etaTime != null) {
+                when (state.ridePhase) {
+                    RidePhase.ACCEPTED -> "Arriving in $newEta min"
+                    RidePhase.STARTED -> "Reaching in $newEta min"
+                    RidePhase.RIDE_ON_RIDE -> "Arriving in $newEta min"
+                    RidePhase.ARRIVED -> "Arrived at pickup"
+                    else -> state.etaLabel
+                }
+            } else state.etaLabel
+
             state.copy(
                 previousDriverLocation = state.driverLocation,
                 driverLocation = LatLng(lat, lng),
-                etaMinutes = etaTime ?: state.etaMinutes
+                etaMinutes = newEta,
+                etaLabel = updatedLabel
             )
         }
     }

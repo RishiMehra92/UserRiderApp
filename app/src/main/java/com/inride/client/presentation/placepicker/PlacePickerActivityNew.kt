@@ -11,13 +11,18 @@ import android.os.Bundle
 import android.util.Log
 import android.view.View
 import android.view.WindowManager
+import android.widget.ImageView
 import android.widget.Toast
+import android.os.Handler
+import android.os.Looper
 import androidx.activity.viewModels
 import androidx.annotation.RequiresPermission
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.ComposeView
+import androidx.lifecycle.setViewTreeLifecycleOwner
+import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import androidx.core.content.ContextCompat
 import com.google.android.gms.common.api.Status
 import com.google.android.gms.maps.CameraUpdateFactory
@@ -114,6 +119,11 @@ class PlacePickerActivityNew : BaseActivity(), OnMapReadyCallback {
     private var radiusCircle: Circle? = null
     private val RADIUS_LIMIT = 120.0
 
+    // ── Animation ───────────────────────────────────────────
+    private var mapPlaceholder: ImageView? = null
+    private var placeholderStartTime = 0L
+    private val PLACEHOLDER_MIN_DISPLAY_MS = 1500L // minimum 1.5 seconds visible
+
     // ── Compose UI State ────────────────────────────────────
     private var uiState by mutableStateOf(PlacePickerUiState())
 
@@ -128,6 +138,13 @@ class PlacePickerActivityNew : BaseActivity(), OnMapReadyCallback {
         setContentView(R.layout.activity_place_picker_compose)
 
         getIntentData()
+
+        mapPlaceholder = findViewById(R.id.mapPlaceholder)
+        if (isSavedLocation) {
+            startMapPlaceholderZoomOut()
+        } else {
+            mapPlaceholder?.visibility = View.GONE
+        }
 
         mReceiver = MyReceiver(this)
         @Suppress("DEPRECATION")
@@ -150,7 +167,10 @@ class PlacePickerActivityNew : BaseActivity(), OnMapReadyCallback {
         uiState = uiState.copy(buttonText = btnText, panelTitle = panelTitle)
 
         // Setup Compose overlay
-        findViewById<ComposeView>(R.id.composeOverlay).setContent {
+        findViewById<ComposeView>(R.id.composeOverlay).apply {
+            setViewTreeLifecycleOwner(this@PlacePickerActivityNew)
+            setViewTreeSavedStateRegistryOwner(this@PlacePickerActivityNew)
+        }.setContent {
 //            placePickerState.isVisible = true
 //            placePickerState.isLoading=false
 //            InRideTheme {
@@ -266,14 +286,11 @@ class PlacePickerActivityNew : BaseActivity(), OnMapReadyCallback {
         }
     }
 
-    // ─────────────────────────────────────────────────────────────
-    // CONFIRM DESTINATION
-    // ─────────────────────────────────────────────────────────────
 
     private fun onConfirmDestination() {
         Log.d(TAG, "onConfirmDestination: lat=$latitude, lng=$longitude, fullAddress='$fullAddress', isSavedLocation=$isSavedLocation, isSource=$isSource")
         // TODO: Remove debug toast after fixing flow
-        Toast.makeText(this, "DEBUG: saved=$isSavedLocation src=$isSource addr=${fullAddress.take(20)}", Toast.LENGTH_LONG).show()
+    //    Toast.makeText(this, "DEBUG: saved=$isSavedLocation src=$isSource addr=${fullAddress.take(20)}", Toast.LENGTH_LONG).show()
 
         if (isSource == 1 && uiState.isOutOfRange) {
             Toast.makeText(this, uiState.outOfRangeMessage, Toast.LENGTH_SHORT).show()
@@ -482,6 +499,61 @@ class PlacePickerActivityNew : BaseActivity(), OnMapReadyCallback {
                 )
             }
         }
+
+        // Wait for map tiles to fully render before fading out placeholder
+        map.setOnMapLoadedCallback {
+            Log.d(TAG, "onMapLoaded — tiles rendered")
+            fadeOutMapPlaceholderSafe()
+        }
+
+        // Safety fallback: if tiles take too long, fade out after 4 seconds
+        Handler(Looper.getMainLooper()).postDelayed({
+            if (mapPlaceholder?.visibility == View.VISIBLE) {
+                Log.d(TAG, "fallback fade-out triggered")
+                fadeOutMapPlaceholder()
+            }
+        }, 4000)
+    }
+
+    // ─────────────────────────────────────────────────────────────
+    // ANIMATIONS
+    // ─────────────────────────────────────────────────────────────
+
+    private fun startMapPlaceholderZoomOut() {
+        mapPlaceholder?.let { placeholder ->
+            placeholderStartTime = System.currentTimeMillis()
+            placeholder.scaleX = 3.0f
+            placeholder.scaleY = 3.0f
+            placeholder.alpha = 1f
+            placeholder.visibility = View.VISIBLE
+            // Single fast zoom-out from 3.0x → 1.0x over 3 seconds.
+            placeholder.animate()
+                .scaleX(1.0f)
+                .scaleY(1.0f)
+                .setDuration(3000)
+                .setInterpolator(android.view.animation.LinearInterpolator())
+                .start()
+        }
+    }
+
+    private fun fadeOutMapPlaceholderSafe() {
+        val elapsed = System.currentTimeMillis() - placeholderStartTime
+        val remaining = PLACEHOLDER_MIN_DISPLAY_MS - elapsed
+        if (remaining > 0) {
+            Handler(Looper.getMainLooper()).postDelayed({
+                fadeOutMapPlaceholder()
+            }, remaining)
+        } else {
+            fadeOutMapPlaceholder()
+        }
+    }
+
+    private fun fadeOutMapPlaceholder() {
+        mapPlaceholder?.animate()
+            ?.alpha(0f)
+            ?.setDuration(500)
+            ?.withEndAction { mapPlaceholder?.visibility = View.GONE }
+            ?.start()
     }
 
     // ─────────────────────────────────────────────────────────────

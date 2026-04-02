@@ -8,6 +8,8 @@ import androidx.activity.viewModels
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.ComposeView
+import androidx.lifecycle.setViewTreeLifecycleOwner
+import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -83,6 +85,8 @@ class LookingForDriverActivityNew : BaseActivity(), OnMapReadyCallback {
 
         // Attach Compose bottom sheet
         val composeView = findViewById<ComposeView>(R.id.composeBottomSheet)
+        composeView.setViewTreeLifecycleOwner(this)
+        composeView.setViewTreeSavedStateRegistryOwner(this)
         composeView.setContent {
             InRideTheme {
                 val uiState by viewModel.uiState.collectAsState()

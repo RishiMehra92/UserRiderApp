@@ -2,8 +2,9 @@ package com.inride.client.core.util
 
 import android.annotation.TargetApi
 import android.content.Context
+import android.content.res.Configuration
 import android.os.Build
-import android.preference.PreferenceManager
+import com.inride.client.core.common.Preferences
 import java.util.Locale
 
 /**
@@ -22,29 +23,39 @@ object LocaleHelper {
 
     @JvmStatic
     fun getLanguage(context: Context?): String? {
-        return getPersistedData(context, Locale.getDefault().getLanguage())
+        if (context == null) return "en"
+        val lang = Preferences.get(context, Preferences.KEY_LANGUAGE)
+        return if (lang.isNotEmpty()) lang else Locale.getDefault().language
     }
 
-    fun setLocale(context: Context, language: String): Context? {
-        persist(context, language)
+    /**
+     * Call this in attachBaseContext of Application and Activities
+     */
+    fun onAttach(context: Context): Context {
+        val lang = getLanguage(context) ?: "en"
+        return setLocale(context, lang)
+    }
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            return updateResources(context, language)
+    fun setLocale(context: Context, language: String): Context {
+        Preferences.save(context, Preferences.KEY_LANGUAGE, language)
+        // Keep legacy key updated just in case any library depends on it
+        persistLegacy(context, language)
+
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            updateResources(context, language)!!
+        } else {
+            updateResourcesLegacy(context, language)
         }
-
-        return updateResourcesLegacy(context, language)
     }
 
-    private fun getPersistedData(context: Context?, defaultLanguage: String?): String? {
-        val preferences = PreferenceManager.getDefaultSharedPreferences(context)
-        return preferences.getString(SELECTED_LANGUAGE, defaultLanguage)
-    }
-
-    private fun persist(context: Context?, language: String?) {
-        val preferences = PreferenceManager.getDefaultSharedPreferences(context)
-        val editor = preferences.edit()
-        editor.putString(SELECTED_LANGUAGE, language)
-        editor.apply()
+    private fun persistLegacy(context: Context?, language: String?) {
+        try {
+            @Suppress("DEPRECATION")
+            val preferences = android.preference.PreferenceManager.getDefaultSharedPreferences(context)
+            preferences.edit().putString(SELECTED_LANGUAGE, language).apply()
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
     }
 
     @TargetApi(Build.VERSION_CODES.N)

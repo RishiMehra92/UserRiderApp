@@ -70,6 +70,8 @@ public class TicketFragment extends Fragment {
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         androidx.compose.ui.platform.ComposeView composeView = new androidx.compose.ui.platform.ComposeView(requireContext());
+        androidx.lifecycle.ViewTreeLifecycleOwner.set(composeView, this);
+        androidx.savedstate.ViewTreeSavedStateRegistryOwner.set(composeView, this);
         composeView.setViewCompositionStrategy(
             androidx.compose.ui.platform.ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed.INSTANCE
         );

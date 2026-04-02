@@ -163,6 +163,8 @@ import kotlin.math.min
 import androidx.activity.viewModels
 import androidx.compose.ui.platform.ComposeView
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.setViewTreeLifecycleOwner
+import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.inride.client.presentation.arriving.model.*
@@ -263,7 +265,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
     var llPaymentLayoutHgt: Int = 0
     var sos_pdLoadingDisable: ProgressBar? = null
     var txt_call_number: TextView? = null
-    var Time_toReac: String = "0"
+    var Time_toReac: String = "1"
 
     var llDropLocationFinal: RelativeLayout? = null
     var rrUpdateFare: RelativeLayout? = null
@@ -867,8 +869,9 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
             // ─── First-time map setup (only once) ───
             mMap!!.setMapStyle(MapStyleOptions.loadRawResourceStyle(this, R.raw.map_style))
 
-            // Bottom padding accounts for Compose bottom sheet (~65% of screen)
-            val bottomPad = (screenHeight * 0.55f).toInt()
+            // Bottom padding accounts for Compose bottom sheet — pushes Google
+            // logo and map controls above the sheet's peek height (~48% of screen)
+            val bottomPad = (screenHeight * 0.52f).toInt()
             mMap!!.setPadding(10, 80, 10, bottomPad)
             mMap!!.uiSettings.isRotateGesturesEnabled = false
 
@@ -885,6 +888,18 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
 
             isMapInitialized = true
         }
+
+        // Wait for map tiles to fully render before fading out placeholder
+        mMap!!.setOnMapLoadedCallback {
+            fadeOutMapPlaceholderSafe()
+        }
+
+        // Safety fallback: if tiles take too long, fade out after 4 seconds
+        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+            if (mapPlaceholder?.visibility == View.VISIBLE) {
+                fadeOutMapPlaceholder()
+            }
+        }, 4000)
 
         // ─── Refresh markers & polyline (called on every map-ready / status update) ───
         refreshMarkersAndPolyline(isInitialZoom = true)
@@ -1007,6 +1022,8 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
      */
     private fun setupComposeBottomSheet() {
         val composeView = findViewById<ComposeView>(R.id.composeContent)
+        composeView?.setViewTreeLifecycleOwner(this)
+        composeView?.setViewTreeSavedStateRegistryOwner(this)
         composeView?.setViewCompositionStrategy(
             androidx.compose.ui.platform.ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed
         )
@@ -1110,6 +1127,9 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                             EmergencyAlertDisableAPI()
                         }
                     },
+                    onMyLocationClick = {
+                        moveToCurrentLocation()
+                    },
                     onPlacePickerBack = {
                         // Place picker is now a separate activity
                     },
@@ -1121,6 +1141,18 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                     }
                 )
             }
+        }
+    }
+
+    private fun moveToCurrentLocation() {
+        val lat = sourceLatitude
+        val lng = sourceLongitude
+        if (lat != 0.0 && lng != 0.0) {
+            mMap?.animateCamera(
+                com.google.android.gms.maps.CameraUpdateFactory.newLatLngZoom(
+                    LatLng(lat, lng), 17f
+                )
+            )
         }
     }
 
@@ -1141,35 +1173,56 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
         startActivityForResult(intent, 102)
     }
 
+    private var placeholderStartTime = 0L
+    private val PLACEHOLDER_MIN_DISPLAY_MS = 1500L
+
     /**
-     * Starts a slow zoom-out on the map placeholder while map loads.
+     * Starts zoom-out animation on the map placeholder (same as HomeActivityNew).
+     * Records start time so fade-out respects minimum display duration.
      */
     private fun startMapPlaceholderZoomOut() {
         mapPlaceholder?.let { placeholder ->
-            placeholder.scaleX = 2f
-            placeholder.scaleY = 2f
+            placeholderStartTime = System.currentTimeMillis()
+            placeholder.scaleX = 3.0f
+            placeholder.scaleY = 3.0f
+            placeholder.alpha = 1f
+            placeholder.visibility = View.VISIBLE
+            // Single fast zoom-out from 3.0x → 1.0x over 3 seconds
             placeholder.animate()
-                .scaleX(1.5f)
-                .scaleY(1.5f)
-                .setDuration(400)
+                .scaleX(1.0f)
+                .scaleY(1.0f)
+                .setDuration(3000)
                 .setInterpolator(android.view.animation.LinearInterpolator())
-                .withEndAction {
-                    // After zoom-out completes, immediately start fading out
-                    fadeOutMapPlaceholder()
-                }
                 .start()
         }
     }
 
     /**
-     * Fades out the map placeholder.
+     * Ensures placeholder is visible for at least [PLACEHOLDER_MIN_DISPLAY_MS]
+     * before fading out. If map loads too fast (cached), delays the fade.
+     */
+    private fun fadeOutMapPlaceholderSafe() {
+        val elapsed = System.currentTimeMillis() - placeholderStartTime
+        val remaining = PLACEHOLDER_MIN_DISPLAY_MS - elapsed
+        if (remaining > 0) {
+            android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                fadeOutMapPlaceholder()
+            }, remaining)
+        } else {
+            fadeOutMapPlaceholder()
+        }
+    }
+
+    /**
+     * Fades out the map placeholder after tiles are rendered.
      */
     private fun fadeOutMapPlaceholder() {
         mapPlaceholder?.let { placeholder ->
             if (placeholder.alpha == 0f) return@let
+            placeholder.animate().cancel()
             placeholder.animate()
                 .alpha(0f)
-                .setDuration(300)
+                .setDuration(200)
                 .withEndAction {
                     placeholder.visibility = View.GONE
                 }
@@ -1280,6 +1333,12 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
         }
         dialog.setContentView(composeView)
         dialog.show()
+        // Match scrim to Compose overlays (50% black)
+        dialog.window?.setDimAmount(0.5f)
+        dialog.window?.decorView?.let { decorView ->
+            decorView.setViewTreeLifecycleOwner(this)
+            decorView.setViewTreeSavedStateRegistryOwner(this)
+        }
     }
 
     private fun isMyServiceRunning(serviceClass: Class<*>): Boolean {
@@ -1427,6 +1486,8 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
 
             if (lastEngagementInfo?.eta != null) {
                 driverETA = ceil(lastEngagementInfo?.eta as Double).toInt()
+                // Minimum 1 min — never show 0
+                if (driverETA <= 0) driverETA = 1
                 Time_toReac = driverETA.toString()
             }
 
@@ -1573,7 +1634,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                 if (arrivedAt != null) {
                     Preferences.save(mContext, Preferences.RIDE_ARRIVED_TIME, arrivedAt)
                     val formatteDate = Utils.parseDateToyyyMMdd(arrivedAt)
-                    val mTimeSec: Int = lastEngagementInfo?.fareDetails?.driverWaitTimeAfterArrival ?: 5
+                    val mTimeSec: Int = lastEngagementInfo?.fareDetails?.cancelThresholdTime ?: 5
 
                     val df = SimpleDateFormat("yyyy-MM-dd HH:mm:ss")
                     var d: Date? = null
@@ -1691,7 +1752,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
 
         val time1 = parseDateToyyyMMdd(get(mContext, Preferences.RIDE_ARRIVED_TIME))
         val time2 = currentDateandTime
-        val mTimeSec: Int = lastEngagementInfo.fareDetails?.driverWaitTimeAfterArrival ?: 5
+        val mTimeSec: Int = lastEngagementInfo.fareDetails?.cancelThresholdTime ?: 5
 
         val minute3ToMill = (mTimeSec * 60 * 1000).toLong()
         val totalTimeInMills = getTimeDifferenceInMillis(time1, time2)
@@ -2427,9 +2488,11 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                                 if (ApiResponseFlags.ACTION_RIDE.getOrdinal() == flag) {
                                     try {
                                         val mDataObj = jObj.getJSONObject("data")
-                                        val total =
+                                        val rawTotal =
                                             ceil(mDataObj.getDouble("ride_time"))
                                                 .toInt()
+                                        // Show minimum 1 min — never show 0
+                                        val total = if (rawTotal <= 0) 1 else rawTotal
                                         Time_toReac = total.toString()
                                         if (currentStatus == 1) {
                                             val arrivingETA =
@@ -2457,6 +2520,9 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
 
                                         driverLatitude = lat
                                         driverLongitude = lngg
+
+                                        // Sync ETA + driver location to Compose ViewModel
+                                        viewModel.handleDriverLocationUpdate(lat, lngg, total.toString())
 
                                         // Accepter
                                         Log.e(
@@ -2772,7 +2838,9 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                 if (ApiResponseFlags.ACTION_RIDE.getOrdinal() == flag) {
                     try {
                         val mDataObj = jObj.getJSONObject("data")
-                        val total = ceil(mDataObj.getDouble("ride_time")).toInt()
+                        val rawTotal = ceil(mDataObj.getDouble("ride_time")).toInt()
+                        // Show minimum 1 min — never show 0
+                        val total = if (rawTotal <= 0) 1 else rawTotal
                         Time_toReac = total.toString()
                         if (currentStatus == 1) {
                             val arrivingETA =
@@ -2792,6 +2860,9 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
 
                         driverLatitude = lat
                         driverLongitude = lngg
+
+                        // Sync ETA + driver location to Compose ViewModel
+                        viewModel.handleDriverLocationUpdate(lat, lngg, total.toString())
 
                         // Accepter
                         Log.e(

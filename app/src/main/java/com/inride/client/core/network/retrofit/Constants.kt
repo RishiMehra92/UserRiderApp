@@ -87,9 +87,30 @@ object Constants {
         "https://www.facebook.com/share/MX6zr4ptuguPjCrH/?mibextid=LQQJ4d"
 
     /**
-     * Ensures a URL ends with `/` — required by Retrofit's baseUrl().
-     * Returns the original URL if it already ends with `/`, otherwise appends one.
+     * Normalizes and updates the global BASE_URL in memory and preferences.
+     * Ensures consistent trailing slashes and synchronization across the app.
      */
+    @JvmStatic
+    fun updateBaseUrl(context: android.content.Context, newUrl: String) {
+        if (newUrl.isBlank()) return
+        
+        val normalizedUrl = ensureTrailingSlash(newUrl)
+        
+        // Detect domain change to prevent session mismatch (401 loops)
+        val oldUrl = com.inride.client.core.common.Preferences.get(context, com.inride.client.core.common.Preferences.REMOTE_BASE_URL)
+        if (!oldUrl.isNullOrEmpty() && oldUrl != normalizedUrl) {
+            android.util.Log.w("Constants", "Domain mismatch detected! Clearing session to prevent 401 redirect loop. Old: $oldUrl, New: $normalizedUrl")
+            com.inride.client.core.common.Preferences.save(context, com.inride.client.core.common.Preferences.ACCESS_TOKEN, "")
+            com.inride.client.core.common.Preferences.save(context, Is_login, "0")
+        }
+
+        BASE_URL = normalizedUrl
+        
+        // Persist synchronously to ensure immediate consistency across activity transitions
+        com.inride.client.core.common.Preferences.saveSync(context, com.inride.client.core.common.Preferences.REMOTE_BASE_URL, normalizedUrl)
+    }
+
+
     @JvmStatic
     fun ensureTrailingSlash(url: String): String =
         if (url.endsWith("/")) url else "$url/"

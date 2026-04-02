@@ -8,6 +8,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.ComposeView
+import androidx.lifecycle.setViewTreeLifecycleOwner
+import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
 import com.google.gson.reflect.TypeToken
@@ -76,6 +78,12 @@ class CancelRideHelper(private val activity: Activity) {
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT
             )
+            if (activity is androidx.lifecycle.LifecycleOwner) {
+                setViewTreeLifecycleOwner(activity as androidx.lifecycle.LifecycleOwner)
+            }
+            if (activity is androidx.savedstate.SavedStateRegistryOwner) {
+                setViewTreeSavedStateRegistryOwner(activity as androidx.savedstate.SavedStateRegistryOwner)
+            }
         }
 
         // Add to the content ConstraintLayout inside DrawerLayout (if HomeActivityNew),

@@ -28,6 +28,8 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import com.inride.client.presentation.compose.NoInternetBannerOnly
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.setViewTreeLifecycleOwner
+import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.gms.location.FusedLocationProviderClient
@@ -40,11 +42,16 @@ import com.inride.client.core.location.IBaseLocationListener
 import com.inride.client.core.network.retrofit.Constants
 import com.inride.client.presentation.adapters.ui.DialogUserAccountDeleteBridge
 import com.inride.client.presentation.adapters.ui.DialogLowWalletBridge
+import com.inride.client.core.util.LocaleHelper
 import java.util.Locale
 
 abstract class BaseActivity : AppCompatActivity(), IBaseLocationListener {
     @JvmField
     protected var context: Context = this
+
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(LocaleHelper.onAttach(base))
+    }
     
     @JvmField
     var fusedLocationClient: FusedLocationProviderClient? = null
@@ -53,6 +60,7 @@ abstract class BaseActivity : AppCompatActivity(), IBaseLocationListener {
     var locationManager: LocationManager? = null
     
     private var isShow = false
+    private var currentDialog: Dialog? = null
 
     @SuppressLint("InvalidWakeLockTag")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -104,6 +112,8 @@ abstract class BaseActivity : AppCompatActivity(), IBaseLocationListener {
 
         val composeView = ComposeView(this).apply {
             tag = "NO_INTERNET_BANNER"
+            setViewTreeLifecycleOwner(this@BaseActivity)
+            setViewTreeSavedStateRegistryOwner(this@BaseActivity)
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
             setContent {
                 NoInternetBannerOnly()
@@ -150,53 +160,52 @@ abstract class BaseActivity : AppCompatActivity(), IBaseLocationListener {
     }
 
     fun ChangeLang() {
-        val languageToLoad = Preferences.get(context, Preferences.KEY_LANGUAGE)
-        val locale = Locale(languageToLoad)
-        Locale.setDefault(locale)
-        val config = Configuration()
-        config.locale = locale
-        @Suppress("DEPRECATION")
-        baseContext.resources.updateConfiguration(
-            config,
-            baseContext.resources.displayMetrics
-        )
+        LocaleHelper.onAttach(this)
     }
 
     open fun somethingWentWrongDialog() {
+        if (isFinishing || isDestroyed) return
         isShow = true
-        var dialog: android.app.Dialog? = null
-        dialog = DialogUserAccountDeleteBridge.showDialog(
+        currentDialog = DialogUserAccountDeleteBridge.showDialog(
             this,
             onDeleteClick = {
-                dialog?.dismiss()
+                currentDialog?.dismiss()
+                currentDialog = null
                 isShow = false
             },
             onBackClick = {
                 Constants.BASE_URL = Preferences.get(this@BaseActivity, Preferences.REMOTE_BASE_URL)
-                dialog?.dismiss()
+                currentDialog?.dismiss()
+                currentDialog = null
                 isShow = false
             }
         )
     }
 
     fun lowWalletDialog(msg: String?) {
-        DialogLowWalletBridge.showDialog(
+        if (isFinishing || isDestroyed) return
+        currentDialog = DialogLowWalletBridge.showDialog(
             this,
-            onOkClick = {}
+            onOkClick = {
+                currentDialog?.dismiss()
+                currentDialog = null
+            }
         )
     }
 
     fun errorDialog(title: String?, desc: String?) {
+        if (isFinishing || isDestroyed) return
         isShow = true
-        var dialog: android.app.Dialog? = null
-        dialog = DialogUserAccountDeleteBridge.showDialog(
+        currentDialog = DialogUserAccountDeleteBridge.showDialog(
             this,
             onDeleteClick = {
-                dialog?.dismiss()
+                currentDialog?.dismiss()
+                currentDialog = null
                 isShow = false
             },
             onBackClick = {
-                dialog?.dismiss()
+                currentDialog?.dismiss()
+                currentDialog = null
                 isShow = false
             }
         )
@@ -248,6 +257,16 @@ abstract class BaseActivity : AppCompatActivity(), IBaseLocationListener {
         super.onResume()
         Constants.BASE_URL = Preferences.get(context, Preferences.REMOTE_BASE_URL)
         println("Base URL" + Constants.BASE_URL)
+    }
+
+    override fun onDestroy() {
+        // Dismiss current dialog to prevent WindowLeaked
+        currentDialog?.let {
+            if (it.isShowing) it.dismiss()
+        }
+        currentDialog = null
+        isShow = false
+        super.onDestroy()
     }
 
     override fun onLocationChanged(location: Location) {

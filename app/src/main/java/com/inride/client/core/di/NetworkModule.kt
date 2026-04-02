@@ -3,6 +3,7 @@ package com.inride.client.core.di
 import android.content.Context
 import com.google.gson.GsonBuilder
 import com.inride.client.BuildConfig
+import com.inride.client.core.common.Preferences
 import com.inride.client.core.network.AuthInterceptor
 import com.inride.client.data.remote.ApiServiceNew
 import com.inride.client.data.remote.GoogleMapsApiService
@@ -134,13 +135,18 @@ object NetworkModule {
     // -----------------------------------------------------------------
 
     @Provides
-    fun provideApiServiceNew(okHttpClient: OkHttpClient): ApiServiceNew {
-        // Use BASE_URL from Remote Config; fallback to LIVE_BASE_URL if not yet set
+    fun provideApiServiceNew(
+        @ApplicationContext context: Context,
+        okHttpClient: OkHttpClient
+    ): ApiServiceNew {
+        // Strictly follow Constants.BASE_URL as the single source of truth.
+        // Restoration from Preferences is now handled in MyApplication.onCreate()
+        // and updates from Remote Config in SplashScreenActivityNew.
         val currentUrl = Constants.BASE_URL.takeUnless { it.isNullOrEmpty() }
             ?: Constants.LIVE_BASE_URL
 
         // Return cached if BASE_URL hasn't changed
-        if (currentUrl.isNotEmpty() && currentUrl == cachedBaseUrl) {
+        if (currentUrl == cachedBaseUrl) {
             cachedApiService?.let { return it }
         }
 
@@ -168,6 +174,12 @@ object NetworkModule {
     private fun buildLightClient(): OkHttpClient {
         val builder = OkHttpClient.Builder()
             .connectionPool(connectionPool)
+            .addInterceptor { chain ->
+                val request = chain.request().newBuilder()
+                    .header("User-Agent", "InRide-Android-Client")
+                    .build()
+                chain.proceed(request)
+            }
             .readTimeout(15, TimeUnit.SECONDS)
             .connectTimeout(10, TimeUnit.SECONDS)
             .writeTimeout(10, TimeUnit.SECONDS)

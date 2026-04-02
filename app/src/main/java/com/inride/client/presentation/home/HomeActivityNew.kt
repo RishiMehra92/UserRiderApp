@@ -180,6 +180,7 @@ import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import kotlinx.coroutines.launch
 import com.inride.client.core.base.BaseResult
+import com.inride.client.core.network.retrofit.Constants
 import com.inride.client.core.util.AddressUtil
 import com.inride.client.core.util.Utils
 import com.inride.client.data.cache.ApiCacheManager
@@ -336,12 +337,21 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
     private var etaStateSnapshot: MutableMap<Int?, Int?> = mutableMapOf()
     private var markerWatcherRunning = false
 
-    // State tracking for customer buble refresh (source/dest)
+    // State tracking for customer bubble refresh (source/dest)
     private var lastRefreshedRegionId: Int? = null
     private var lastRefreshedBusy: Boolean? = null
     private var lastRefreshedEta: Int? = null
     private var lastRefreshedSource: LatLng? = null
     private var lastRefreshedDest: LatLng? = null
+
+    /** Reset marker tracking so next refreshDriverMarkers() always re-adds customer markers */
+    fun resetLastRefreshedMarkerState() {
+        lastRefreshedRegionId = null
+        lastRefreshedBusy = null
+        lastRefreshedEta = null
+        lastRefreshedSource = null
+        lastRefreshedDest = null
+    }
     private val markerWatcherRunnable: Runnable = object : Runnable {
         override fun run() {
             if (!isFromDriver) {
@@ -678,29 +688,26 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             }
         }
 
-        if (Preferences.get(mContext, Preferences.KEY_LAST_SYNC_DATE) == "") {
-            callFetchAddress("1")
-        } else {
-            try {
-                val lastDate = Preferences.get(mContext, Preferences.KEY_LAST_SYNC_DATE)
-                Log.d("rajuuuuu11", Preferences.get(mContext, Preferences.KEY_LAST_SYNC_DATE))
-
-                val myDate = Date()
-                val sdf = SimpleDateFormat("dd/MM/yyyy")
-                val currentDate = sdf.format(myDate)
-                Log.d("rajuuuuu22", currentDate)
-                if (currentDate == lastDate) {
-                    Log.d("rajuuuuu", "111")
-                } else {
-                    Log.d("rajuuuuu", "2222")
-                    Preferences.save(mContext, Preferences.KEY_LAST_SYNC_DATE, currentDate)
-                    Log.d("rajuuuuu", currentDate)
-                    callFetchAddress("2")
+        // Phase 1: Fire initial network requests with a small safety delay
+        // to ensure Hilt/Constants synchronization after Splash domain changes.
+        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+            if (Preferences.get(mContext, Preferences.KEY_LAST_SYNC_DATE) == "") {
+                callFetchAddress("1")
+            } else {
+                try {
+                    val lastDate = Preferences.get(mContext, Preferences.KEY_LAST_SYNC_DATE)
+                    val myDate = java.util.Date()
+                    val sdf = java.text.SimpleDateFormat("dd/MM/yyyy", java.util.Locale.ENGLISH)
+                    val currentDate = sdf.format(myDate)
+                    if (currentDate != lastDate) {
+                        Preferences.save(mContext, Preferences.KEY_LAST_SYNC_DATE, currentDate)
+                        callFetchAddress("2")
+                    }
+                } catch (e: Exception) {
+                    e.printStackTrace()
                 }
-            } catch (e: Exception) {
-                e.printStackTrace()
             }
-        }
+        }, 200)
 
         mReciever = MyReceiver(this)
         broadcastIntent()
@@ -2351,18 +2358,20 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
 
         val latitude = item.latitude
         val longitude = item.longitude
-        val addressName = item.addressName ?: ""
-        Log.e("WhereToCompose", "Item clicked! tabName=$tabName, addressName=$addressName, currentEditFocus=$currentEditFocus")
+        val displayName = item.addressName ?: ""
+        // Use actual address (addressDes) for API, fall back to addressName (label)
+        val actualAddress = if (!item.addressDes.isNullOrBlank()) item.addressDes!! else displayName
+        Log.e("WhereToCompose", "Item clicked! tabName=$tabName, displayName=$displayName, actualAddress=$actualAddress, currentEditFocus=$currentEditFocus")
 
         if (currentEditFocus) {
             // Destination focus
             Preferences.save(mContext, Preferences.KEY_DESTINATION_LAT, latitude.toString())
             Preferences.save(mContext, Preferences.KEY_DESTINATION_LONG, longitude.toString())
-            Preferences.save(mContext, Preferences.KEY_DESTINATION_NAME, addressName)
+            Preferences.save(mContext, Preferences.KEY_DESTINATION_NAME, actualAddress)
             destinationLatitude = latitude ?: 0.0
             destinationLongitude = longitude ?: 0.0
-            whereToState = whereToState.copy(destinationText = addressName)
-            binding?.includeHomeInitial?.editTextSearchDestInitial?.setText(addressName)
+            whereToState = whereToState.copy(destinationText = actualAddress)
+            binding?.includeHomeInitial?.editTextSearchDestInitial?.setText(actualAddress)
 
             // Validate: if source is not set, try to default to Current Location with GPS
             val srcLat = Preferences.get(mContext, Preferences.KEY_SOURCE_LAT) ?: "0.0"
@@ -2407,12 +2416,12 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             // Source focus
             Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, latitude.toString())
             Preferences.save(mContext, Preferences.KEY_SOURCE_LONG, longitude.toString())
-            Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, addressName)
+            Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, actualAddress)
             Preferences.save(mContext, Preferences.KEY_SOURCE_IS_CUSTOM, "true")
             sourceLatitude = latitude ?: 0.0
             sourceLongitude = longitude ?: 0.0
-            whereToState = whereToState.copy(sourceText = addressName, showCurrentLocation = false)
-            binding?.includeHomeInitial?.editTextSearchInitial?.setText(addressName)
+            whereToState = whereToState.copy(sourceText = actualAddress, showCurrentLocation = false)
+            binding?.includeHomeInitial?.editTextSearchInitial?.setText(actualAddress)
 
             // Move focus to destination if it's empty, otherwise go to driver screen
             if (whereToState.destinationText.isEmpty()) {
@@ -2597,15 +2606,17 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
 
         if (result.placeId.isNotEmpty()) {
             // Google Places result — use the place_id to get details
-            val addressName = result.primaryText
+            // Prefer full address (secondaryText) for API; primaryText is just the place name
+            val addressForApi = if (result.secondaryText.isNotBlank()) result.secondaryText else result.primaryText
+            val displayText = result.primaryText
             if (!currentEditFocus) {
-                Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, addressName)
+                Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, addressForApi)
                 Preferences.save(mContext, Preferences.KEY_SOURCE_IS_CUSTOM, "true")
                 // Mark as PLACE_CLICK with matching length so XML TextWatcher doesn't re-trigger search
                 Preferences.save(mContext, Preferences.SELECTED_PLACE, "PLACE_CLICK")
-                Preferences.saveInt(mContext, Preferences.SELECTED_PLACE_LENGTH, addressName.length)
-                whereToState = whereToState.copy(sourceText = addressName)
-                binding?.includeHomeInitial?.editTextSearchInitial?.setText(addressName)
+                Preferences.saveInt(mContext, Preferences.SELECTED_PLACE_LENGTH, displayText.length)
+                whereToState = whereToState.copy(sourceText = displayText)
+                binding?.includeHomeInitial?.editTextSearchInitial?.setText(displayText)
 
                 if (whereToState.destinationText.isEmpty()) {
                     currentEditFocus = true
@@ -2616,11 +2627,11 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                     Utils.hideKeyboard(this@HomeActivityNew)
                 }
             } else {
-                Preferences.save(mContext, Preferences.KEY_DESTINATION_NAME, addressName)
+                Preferences.save(mContext, Preferences.KEY_DESTINATION_NAME, addressForApi)
                 Preferences.save(mContext, Preferences.SELECTED_PLACE, "PLACE_CLICK")
-                Preferences.saveInt(mContext, Preferences.SELECTED_PLACE_LENGTH, addressName.length)
-                whereToState = whereToState.copy(destinationText = addressName)
-                binding?.includeHomeInitial?.editTextSearchDestInitial?.setText(addressName)
+                Preferences.saveInt(mContext, Preferences.SELECTED_PLACE_LENGTH, displayText.length)
+                whereToState = whereToState.copy(destinationText = displayText)
+                binding?.includeHomeInitial?.editTextSearchDestInitial?.setText(displayText)
                 Utils.hideKeyboard(this@HomeActivityNew)
             }
             // Fetch place details using placeId via the existing adapter method

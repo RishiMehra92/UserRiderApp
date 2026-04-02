@@ -82,7 +82,7 @@ fun DialogPromoCodeCompose(
                 onCodeChange(it.uppercase())
             },
             placeholder = "Enter code",
-            minHeight = 55.dp
+
         )
 
         // Error Message

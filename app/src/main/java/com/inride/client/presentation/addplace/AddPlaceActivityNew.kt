@@ -51,7 +51,6 @@ class AddPlaceActivityNew : BaseComposeActivity() {
         mReceiver = MyReceiver(this)
         @Suppress("DEPRECATION")
         registerReceiver(mReceiver, IntentFilter(ConnectivityManager.CONNECTIVITY_ACTION))
-
         parseIntentExtras()
         observeViewModel()
 
