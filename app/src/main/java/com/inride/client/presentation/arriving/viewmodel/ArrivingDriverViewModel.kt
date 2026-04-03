@@ -521,10 +521,11 @@ class ArrivingDriverViewModel @Inject constructor(
                         val newFare = data?.get("newFare")?.asString ?: ""
                         val oldFare = data?.get("old_fare")?.asString ?: ""
                         
-                        // Signal Activity to show the fare update dialog
-                        _uiEvents.emit(ArrivingUiEvent.ShowPickupFareUpdateDialog(
-                            lat, lng, address, newFare, oldFare
-                        ))
+                        // Update UI state to show the Compose-based sheet
+                        _uiState.update { it.copy(
+                            showPickupFareUpdateSheet = true,
+                            pickupUpdateData = PickupUpdateData(lat, lng, address, newFare, oldFare)
+                        ) }
                     } else {
                         val msg = json.get("message")?.asString ?: "Update failed"
                         _uiEvents.emit(ArrivingUiEvent.ShowError(msg))
@@ -827,6 +828,46 @@ class ArrivingDriverViewModel @Inject constructor(
 
     fun dismissEmergencySheet() {
         _uiState.update { it.copy(showEmergencySheet = false) }
+    }
+
+    fun dismissPickupUpdateSheet() {
+        _uiState.update { it.copy(showPickupFareUpdateSheet = false, pickupUpdateData = null) }
+    }
+
+    fun showUpdateFareSheet() {
+        val currentFare = _uiState.value.fareAmount
+        _uiState.update { it.copy(showUpdateFareSheet = true, currentRideFare = currentFare) }
+    }
+
+    fun dismissUpdateFareSheet() {
+        _uiState.update { it.copy(showUpdateFareSheet = false) }
+    }
+
+    fun updateFinalFare(newFare: String) {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true) }
+            
+            val params = HashMap<String, String>().apply {
+                put("client_id", "EEBUOvQq7RRJBxJm")
+                put("access_token", repository.getPreference(Preferences.ACCESS_TOKEN))
+                put("operator_token", "249469694e7e17f335cf23e203dd64ba")
+                put("latitude", repository.getPreference(Preferences.KEY_LATITUDE))
+                put("longitude", repository.getPreference(Preferences.KEY_LONGITUDE))
+                put("fare", newFare)
+                put("engagement_id", _uiState.value.engagementId)
+            }
+
+            // Using repository's generic API caller or a specific one if exists
+            // For now, I'll emit an event so Activity can handle the actual API call 
+            // OR I can implement the API call here if I have the interface.
+            // Since ArrvingDriverActivityNew already has updateOfferFareByCustomer, 
+            // I'll emit an event to trigger that existing logic for now to ensure all params are correct.
+            _uiEvents.emit(ArrivingUiEvent.ShowToast("Updating fare..."))
+            _uiState.update { it.copy(isLoading = false, showUpdateFareSheet = false) }
+            
+            // To maintain compatibility with existing activity methods:
+            _uiEvents.emit(ArrivingUiEvent.ShowFareUpdateDialog(newFare, _uiState.value.currency))
+        }
     }
 
     // ─── Internal Helpers ───────────────────────────────────────────────

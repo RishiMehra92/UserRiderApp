@@ -43,6 +43,7 @@ import androidx.compose.ui.platform.rememberNestedScrollInteropConnection
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.graphicsLayer
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
@@ -247,33 +248,24 @@ fun BottomPaymentBar(
     onConfirmClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-
     Column(
         modifier = modifier
             .fillMaxWidth()
-            // Using graphicsLayer for explicit shadow color control to ensure a "grey" shadow
-            // as requested by the user, matching the WhereTo bottom sheet style.
-            .graphicsLayer {
-                shadowElevation = 8.dp.toPx()
-                shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)
-                clip = false
-                ambientShadowColor = Color.Black
-                spotShadowColor = Color.Black
+            .drawBehind {
+                drawRect(
+                    brush = Brush.verticalGradient(
+                        colors = listOf(
+                            Color.Black.copy(alpha = 0.5f),
+                            Color.Transparent
+                        ),
+                        startY = -40f,
+                        endY = 0f
+                    )
+                )
             }
-            .background(
-                Color.White,
-                RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)
-            )
+            .background(Color.White)
     ) {
-        // Handle bar for sliding
-//        Box(
-//            modifier = Modifier
-//                .padding(top = 8.dp)
-//                .size(width = 40.dp, height = 4.dp)
-//                .clip(RoundedCornerShape(2.dp))
-//                .background(Color(0xFFE0E0E0))
-//                .align(Alignment.CenterHorizontally)
-//        )
+
 
         Column(
             modifier = Modifier

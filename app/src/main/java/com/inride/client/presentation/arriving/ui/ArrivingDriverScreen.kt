@@ -15,6 +15,8 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetScaffoldState
 import androidx.compose.material3.rememberStandardBottomSheetState
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.collectAsState
@@ -38,6 +40,7 @@ import com.inride.client.presentation.arriving.viewmodel.ArrivingDriverViewModel
 import com.inride.client.presentation.home.ui.PlacePickerOverlay
 import com.inride.client.presentation.home.ui.PlacePickerState
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ArrivingDriverScreen(
     viewModel: ArrivingDriverViewModel,
@@ -59,6 +62,10 @@ fun ArrivingDriverScreen(
     onDismissSafety: () -> Unit,
     onDismissEmergency: () -> Unit,
     onMyLocationClick: () -> Unit,
+    onDismissPickupUpdate: () -> Unit,
+    onConfirmPickupUpdate: (lat: Double, lng: Double, address: String, newFare: String) -> Unit,
+    onDismissUpdateFare: () -> Unit,
+    onConfirmUpdateFare: (newFare: String) -> Unit,
     onPlacePickerBack: () -> Unit,
     onPlacePickerMyLocation: () -> Unit,
     onPlacePickerConfirm: () -> Unit,
@@ -86,6 +93,10 @@ fun ArrivingDriverScreen(
         onDismissSafety = onDismissSafety,
         onDismissEmergency = onDismissEmergency,
         onMyLocationClick = onMyLocationClick,
+        onDismissPickupUpdate = onDismissPickupUpdate,
+        onConfirmPickupUpdate = onConfirmPickupUpdate,
+        onDismissUpdateFare = onDismissUpdateFare,
+        onConfirmUpdateFare = onConfirmUpdateFare,
         onPlacePickerBack = onPlacePickerBack,
         onPlacePickerMyLocation = onPlacePickerMyLocation,
         onPlacePickerConfirm = onPlacePickerConfirm,
@@ -115,6 +126,10 @@ fun ArrivingDriverScreenContent(
     onDismissSafety: () -> Unit,
     onDismissEmergency: () -> Unit,
     onMyLocationClick: () -> Unit,
+    onDismissPickupUpdate: () -> Unit,
+    onConfirmPickupUpdate: (lat: Double, lng: Double, address: String, newFare: String) -> Unit,
+    onDismissUpdateFare: () -> Unit,
+    onConfirmUpdateFare: (newFare: String) -> Unit,
     onPlacePickerBack: () -> Unit,
     onPlacePickerMyLocation: () -> Unit,
     onPlacePickerConfirm: () -> Unit,
@@ -230,61 +245,77 @@ fun ArrivingDriverScreenContent(
             )
         }
 
-        // Safety toolkit overlay
-        AnimatedVisibility(
-            visible = state.showSafetySheet,
-            enter = slideInVertically { it },
-            exit = slideOutVertically { it },
-            modifier = Modifier.align(Alignment.BottomCenter)
-        ) {
-            Box(modifier = Modifier.fillMaxSize()) {
-                // Dim background
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(Color(0x80000000))
-                        .clickable(
-                            indication = null,
-                            interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
-                        ) { onDismissSafety() }
-                )
+        // ── Safety toolkit sheet (Standard ModalBottomSheet) ──
+        if (state.showSafetySheet) {
+            ModalBottomSheet(
+                onDismissRequest = onDismissSafety,
+                sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+                containerColor = Color.White,
+                shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
+                dragHandle = null
+            ) {
                 SafetyToolkitSheet(
                     state = state,
                     onEmergencyAssist = onEmergencyAssist,
                     onShareTrip = onShareTripDetails,
                     onInRideSupport = onInRideSupport,
                     onDismiss = onDismissSafety,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .align(Alignment.BottomCenter)
+                    modifier = Modifier.fillMaxWidth()
                 )
             }
         }
 
-        // Emergency assist overlay
-        AnimatedVisibility(
-            visible = state.showEmergencySheet,
-            enter = slideInVertically { it },
-            exit = slideOutVertically { it },
-            modifier = Modifier.align(Alignment.BottomCenter)
-        ) {
-            Box(modifier = Modifier.fillMaxSize()) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(Color(0x80000000))
-                        .clickable(
-                            indication = null,
-                            interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
-                        ) { onDismissEmergency() }
-                )
+        // ── Emergency assist sheet (Standard ModalBottomSheet) ──
+        if (state.showEmergencySheet) {
+            ModalBottomSheet(
+                onDismissRequest = onDismissEmergency,
+                sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+                containerColor = Color.White,
+                shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
+                dragHandle = null
+            ) {
                 EmergencyAssistSheet(
                     state = state,
                     onCallEmergency = onEmergencyCall,
                     onDismiss = onDismissEmergency,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .align(Alignment.BottomCenter)
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        }
+
+        // ── Pickup Fare Update sheet (Standard ModalBottomSheet) ──
+        if (state.showPickupFareUpdateSheet && state.pickupUpdateData != null) {
+            ModalBottomSheet(
+                onDismissRequest = onDismissPickupUpdate,
+                sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+                containerColor = Color.White,
+                shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
+                dragHandle = null
+            ) {
+                PickupFareUpdateSheet(
+                    data = state.pickupUpdateData,
+                    onConfirm = onConfirmPickupUpdate,
+                    onDismiss = onDismissPickupUpdate,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        }
+
+        // ── Custom Fare Offer sheet (Standard ModalBottomSheet) ──
+        if (state.showUpdateFareSheet) {
+            ModalBottomSheet(
+                onDismissRequest = onDismissUpdateFare,
+                sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+                containerColor = Color.White,
+                shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
+                dragHandle = null
+            ) {
+                UpdateFareSheet(
+                    currentFare = state.currentRideFare,
+                    currency = state.currency,
+                    onConfirm = onConfirmUpdateFare,
+                    onDismiss = onDismissUpdateFare,
+                    modifier = Modifier.fillMaxWidth()
                 )
             }
         }

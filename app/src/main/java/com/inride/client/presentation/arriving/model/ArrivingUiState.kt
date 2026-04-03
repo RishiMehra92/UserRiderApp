@@ -101,6 +101,14 @@ data class ArrivingUiState(
 
     // Engagement data (raw, for passing to helpers)
     val lastEngagementInfo: LastEngagementInfo? = null,
+    
+    // Pickup fare update sheet (Compose ModalBottomSheet)
+    val showPickupFareUpdateSheet: Boolean = false,
+    val pickupUpdateData: PickupUpdateData? = null,
+
+    // Update fare sheet (Offer Fare)
+    val showUpdateFareSheet: Boolean = false,
+    val currentRideFare: String = "",
 
     // Share ride
     val shareEncryptedId: String = "",
@@ -168,3 +176,11 @@ sealed class ArrivingUiEvent {
         val oldFare: String
     ) : ArrivingUiEvent()
 }
+
+data class PickupUpdateData(
+    val lat: Double,
+    val lng: Double,
+    val address: String,
+    val newFare: String,
+    val oldFare: String
+)

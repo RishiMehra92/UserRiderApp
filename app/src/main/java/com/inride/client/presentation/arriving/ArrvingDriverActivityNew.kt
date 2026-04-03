@@ -298,6 +298,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
     private var vvBaseLine2: View? = null
     private var tvCallSafety: TextView? = null
     private var tvDisableSafety: TextView? = null
+    private var lastClickTime: Long = 0
     private var tvMesageSafety: TextView? = null
 
     private var timerDriver: Timer? = null
@@ -814,6 +815,8 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                     viewModel = viewModel,
                     placePickerState = placePickerState,
                     onCallDriver = {
+                        if (android.os.SystemClock.elapsedRealtime() - lastClickTime < 1000) return@ArrivingDriverScreen
+                        lastClickTime = android.os.SystemClock.elapsedRealtime()
                         Utils.openCallIntent(this@ArrvingDriverActivityNew, driverNumber ?: "")
                     },
                     onCancelRide = {
@@ -837,6 +840,9 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                         }
                     },
                     onChat = {
+                        if (android.os.SystemClock.elapsedRealtime() - lastClickTime < 1000) return@ArrivingDriverScreen
+                        lastClickTime = android.os.SystemClock.elapsedRealtime()
+                        
                         val chatIntent =
                             Intent(this@ArrvingDriverActivityNew, ChatActivity::class.java)
                         chatIntent.putExtra("engagementId", engagementID)
@@ -857,6 +863,8 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                         startActivity(chatIntent)
                     },
                     onWhatsApp = {
+                        if (android.os.SystemClock.elapsedRealtime() - lastClickTime < 1000) return@ArrivingDriverScreen
+                        lastClickTime = android.os.SystemClock.elapsedRealtime()
                         openWhatsApp(driverNumber ?: "")
                     },
                     onShareRide = {
@@ -866,9 +874,12 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                         viewModel.showSafetySheet()
                     },
                     onUpdateFare = {
-                        openUpdateFareDialog()
+                        viewModel.showUpdateFareSheet()
                     },
                     onEditDestination = {
+                        if (android.os.SystemClock.elapsedRealtime() - lastClickTime < 1000) return@ArrivingDriverScreen
+                        lastClickTime = android.os.SystemClock.elapsedRealtime()
+                        
                         islocationUpdate = false
                         val uiState = viewModel.uiState.value
                         val i = Intent(mContext, ChangeDropLocationActivityNew::class.java)
@@ -888,6 +899,9 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                         viewModel.showEmergencySheet()
                     },
                     onShareTripDetails = {
+                        if (android.os.SystemClock.elapsedRealtime() - lastClickTime < 1000) return@ArrivingDriverScreen
+                        lastClickTime = android.os.SystemClock.elapsedRealtime()
+                        
                         try {
                             val url = get(mContext, Preferences.SharingUrl)
                             val shareIntent = Intent(Intent.ACTION_SEND)
@@ -899,9 +913,12 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                         }
                     },
                     onInRideSupport = {
-                        EmergencyAlertAPI()
+                        viewModel.sendEmergencyAlert()
                     },
                     onEmergencyCall = {
+                        if (android.os.SystemClock.elapsedRealtime() - lastClickTime < 1000) return@ArrivingDriverScreen
+                        lastClickTime = android.os.SystemClock.elapsedRealtime()
+                        
                         val emergencyNumber = get(mContext, Preferences.KEY_EMERGENCY)
                         if (emergencyNumber.isNotBlank() && emergencyNumber != "0") {
                             Utils.openCallIntent(this@ArrvingDriverActivityNew, emergencyNumber)
@@ -910,28 +927,36 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                         }
                     },
                     onDismissSafety = {
-                        EmergencyAlertDisableAPI()
                         viewModel.dismissSafetySheet()
                     },
                     onDismissEmergency = {
-                        val keyEmergency = get(mContext, Preferences.KEY_EMERGENCY)
-                        if (keyEmergency == "0") {
-                            viewModel.dismissEmergencySheet()
-                        } else {
-                            EmergencyAlertDisableAPI()
-                        }
+                        viewModel.dismissEmergencySheet()
                     },
                     onMyLocationClick = {
                         moveToCurrentLocation()
                     },
+                    onDismissPickupUpdate = {
+                        viewModel.dismissPickupUpdateSheet()
+                    },
+                    onConfirmPickupUpdate = { lat, lng, address, newFare ->
+                        viewModel.confirmPickupUpdate(lat, lng, address, newFare)
+                        viewModel.dismissPickupUpdateSheet()
+                    },
+                    onDismissUpdateFare = {
+                        viewModel.dismissUpdateFareSheet()
+                    },
+                    onConfirmUpdateFare = { newFare ->
+                        viewModel.updateFinalFare(newFare)
+                        viewModel.dismissUpdateFareSheet()
+                    },
                     onPlacePickerBack = {
-                        // Place picker is now a separate activity
+                        placePickerState.isVisible = false
                     },
                     onPlacePickerMyLocation = {
-                        // Place picker is now a separate activity
+                        moveToCurrentLocation()
                     },
                     onPlacePickerConfirm = {
-                        // Place picker is now a separate activity
+                        // Logic handled by PlacePicker activity results
                     }
                 )
             }
