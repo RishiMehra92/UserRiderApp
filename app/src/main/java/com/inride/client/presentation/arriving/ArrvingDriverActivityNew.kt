@@ -63,11 +63,8 @@ import com.google.android.gms.maps.model.Marker
 import com.google.android.gms.maps.model.MarkerOptions
 import com.google.android.gms.maps.model.Polyline
 import com.google.android.gms.maps.model.PolylineOptions
-import com.google.android.gms.tasks.OnCompleteListener
 import com.google.android.gms.tasks.OnSuccessListener
-import com.google.android.gms.tasks.Task
 import com.google.android.material.bottomsheet.BottomSheetBehavior
-import com.google.android.material.bottomsheet.BottomSheetBehavior.BottomSheetCallback
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.firebase.messaging.FirebaseMessaging
 import com.google.gson.Gson
@@ -80,7 +77,6 @@ import com.inride.client.core.base.BaseActivity
 import com.inride.client.core.common.Preferences
 import com.inride.client.core.common.Preferences.clearPreference
 import com.inride.client.core.common.Preferences.get
-import com.inride.client.core.common.Preferences.getBool
 import com.inride.client.core.common.Preferences.save
 import com.inride.client.core.common.PushFlags
 import com.inride.client.core.database.LocationModel
@@ -113,17 +109,14 @@ import com.inride.client.core.util.Utils.hideKeyboard
 import com.inride.client.core.util.Utils.logoutUser
 import com.inride.client.core.util.Utils.makeURL
 import com.inride.client.core.util.Utils.makeURLForSelf
-import com.inride.client.core.util.Utils.openCallIntent
 import com.inride.client.core.util.Utils.parseDateToyyyMMdd
 import com.inride.client.domain.models.EngagementStatus
 import com.inride.client.domain.models.EventCurrentLocation
 import com.inride.client.domain.models.LoginOtp.LastEngagementInfo
-import com.inride.client.domain.models.RequestETAModel
 import com.inride.client.domain.models.verifyOTP.Datum
 import com.inride.client.domain.models.verifyOTP.MapPriority
 import com.inride.client.domain.models.verifyOTP.UserCurrentStatus
 import com.inride.client.domain.models.verifyOTP.VerifyOTPResponse
-import com.inride.client.home.movecar.AnimationCarUtils
 import com.inride.client.presentation.activity.CallActivity
 import com.inride.client.presentation.activity.ChatActivity
 import com.inride.client.presentation.activity.SessionExpiredActivityNew
@@ -167,6 +160,7 @@ import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.inride.client.home.movecar.AnimationCarUtils
 import com.inride.client.presentation.arriving.model.*
  import com.inride.client.presentation.arriving.viewmodel.ArrivingDriverViewModel
 import dagger.hilt.android.AndroidEntryPoint
@@ -203,31 +197,6 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
     var pathToDropLocationPolyline: Polyline? = null
     var screenHeight: Int = 0
 
-    var llNoRegionFound: RelativeLayout? = null
-    var messagge: TextView? = null
-    var vvCouponCode: View? = null
-    var relativeLayoutInRideCoupon: RelativeLayout? = null
-    var textViewInRidePromoName: TextView? = null
-    var tvTest: TextView? = null
-    var textViewInRideState: TextView? = null
-    var textViewInRideDriverCarNumber: TextView? = null
-    var textViewInRideDriverName: TextView? = null
-    var llDriverImage: LinearLayout? = null
-    var buttonCallDriver: RelativeLayout? = null
-    var llCancelRide: RelativeLayout? = null
-    var backgroundTransparent: RelativeLayout? = null
-    var backgroundTransparent_second: RelativeLayout? = null
-
-
-    var lblVehiclePlate: TextView? = null
-    var lblVehicle_Model: TextView? = null
-    var lblVehicleColor: TextView? = null
-    var tvPickup2: TextView? = null
-    var tvDropLoc: TextView? = null
-    var textViewPayAmount: TextView? = null
-    var tvRemainingMessage: TextView? = null
-
-    var imageViewInRideDriver: CircleImageView? = null
     private var mapPlaceholder: ImageView? = null
     var driverNumber: String? = ""
     var engagementID: String = ""
@@ -245,81 +214,93 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
     var driverName: String? = ""
     var driverCarPlate: String? = ""
     var driverETA: Int = 0
-    var btnCurrentPolyline: ImageView? = null
-    var vvBaseLine4: View? = null
     var mapFragment: SupportMapFragment? = null
-    var slidingLayoutAssigning: ConstraintLayout? = null
-    var slidingLayoutSafty: ConstraintLayout? = null
-    var slidingLayoutEmegrency: ConstraintLayout? = null
-    var bottomSheetBehaviorCallEmergency: BottomSheetBehavior<*>? = null
-    var bottomSheetBehavior: BottomSheetBehavior<*>? = null
-    var cancel_button: ImageView? = null
-    var cancel_button_emergency: ImageView? = null
-    var llPaymentMethod: RelativeLayout? = null
-    var vvBaseLine2: View? = null
-    var tvCallSafety: TextView? = null
-    var tvDisableSafety: TextView? = null
-    var tvMesageSafety: TextView? = null
-
-    var totalSlidinghgt: Int = 0
-    var llPaymentLayoutHgt: Int = 0
-    var sos_pdLoadingDisable: ProgressBar? = null
-    var txt_call_number: TextView? = null
-    var Time_toReac: String = "1"
-
-    var llDropLocationFinal: RelativeLayout? = null
-    var rrUpdateFare: RelativeLayout? = null
-    var relDriverFinishAnother: RelativeLayout? = null
-    var moveCarInitialSource: LatLng? = null
-    var moveCarCurrentSource: LatLng? = null
-    var moveCarDestination: LatLng? = null
-    var ll_Chat: LinearLayout? = null
-    var buttonSafty: LinearLayout? = null
-    var scView: ScrollView? = null
-    var tvLogs: TextView? = null
-    var lottiChat: LottieAnimationView? = null
-
-    var fromUpdatefare: Boolean = false
-    var buttonInrideAudio: LinearLayout? = null
-    var islocationUpdate: Boolean = false
-    var nestedscroll: NestedScrollView? = null
-    var pdLoadingAnimation: LottieAnimationView? = null
-    var pdLoading: LottieAnimationView? = null
-    var pdLoadingSafety: ProgressBar? = null
-
-    var rr_emergencyAssist: RelativeLayout? = null
-    var rr_shareDetailsRide: RelativeLayout? = null
-    var btnPhoneEmergency: RelativeLayout? = null
-
-    var txt_rideAddress: TextView? = null
-    var car_details_txt: TextView? = null
-    var imgChat: ImageView? = null
-
-    var rr_card_one: RelativeLayout? = null
-    var rr_card_two_looking: LinearLayout? = null
-    var progressLine: ProgressBar? = null
-    var tvCancelRide: TextView? = null
     var sessionid: String = ""
     var sessionTimer: Int = 40
 
-    var relCustomerWarningMessage: RelativeLayout? = null
-    var tvCustomerWarning: TextView? = null
+    // ─── UI ELEMENTS (Migrated from legacy layout) ───────────────────
+    private var llNoRegionFound: RelativeLayout? = null
+    private var messagge: TextView? = null
+    private var vvCouponCode: View? = null
+    private var relativeLayoutInRideCoupon: RelativeLayout? = null
+    private var textViewInRidePromoName: TextView? = null
+    private var tvTest: TextView? = null
+    private var textViewInRideState: TextView? = null
+    private var textViewInRideDriverCarNumber: TextView? = null
+    private var textViewInRideDriverName: TextView? = null
+    private var llDriverImage: LinearLayout? = null
+    private var buttonCallDriver: RelativeLayout? = null
+    private var llCancelRide: RelativeLayout? = null
+    private var backgroundTransparent: RelativeLayout? = null
+    private var backgroundTransparent_second: RelativeLayout? = null
+    private var lblVehiclePlate: TextView? = null
+    private var lblVehicle_Model: TextView? = null
+    private var lblVehicleColor: TextView? = null
+    private var tvPickup2: TextView? = null
+    private var tvDropLoc: TextView? = null
+    private var textViewPayAmount: TextView? = null
+    private var tvRemainingMessage: TextView? = null
+    private var imageViewInRideDriver: CircleImageView? = null
+    private var sos_pdLoadingDisable: ProgressBar? = null
+    private var txt_call_number: TextView? = null
+    private var Time_toReac: String = "0"
+    private var llDropLocationFinal: RelativeLayout? = null
+    private var rrUpdateFare: RelativeLayout? = null
+    private var relDriverFinishAnother: RelativeLayout? = null
+    private var moveCarInitialSource: LatLng? = null
+    private var moveCarCurrentSource: LatLng? = null
+    private var moveCarDestination: LatLng? = null
+    private var ll_Chat: LinearLayout? = null
+    private var buttonSafty: LinearLayout? = null
+    private var scView: ScrollView? = null
+    private var tvLogs: TextView? = null
+    private var lottiChat: LottieAnimationView? = null
+    private var fromUpdatefare: Boolean = false
+    private var buttonInrideAudio: LinearLayout? = null
+    private var islocationUpdate: Boolean = false
+    private var nestedscroll: NestedScrollView? = null
+    private var pdLoadingAnimation: LottieAnimationView? = null
+    private var pdLoading: LottieAnimationView? = null
+    private var pdLoadingSafety: ProgressBar? = null
+    private var rr_emergencyAssist: RelativeLayout? = null
+    private var rr_shareDetailsRide: RelativeLayout? = null
+    private var btnPhoneEmergency: RelativeLayout? = null
+    private var txt_rideAddress: TextView? = null
+    private var car_details_txt: TextView? = null
+    private var imgChat: ImageView? = null
+    private var rr_card_one: RelativeLayout? = null
+    private var rr_card_two_looking: LinearLayout? = null
+    private var progressLine: ProgressBar? = null
+    private var tvCancelRide: TextView? = null
+    private var relCustomerWarningMessage: RelativeLayout? = null
+    private var tvCustomerWarning: TextView? = null
+    private var relPaidWaitingTime: RelativeLayout? = null
+    private var tvPaidWaitingTime: TextView? = null
+    private var vvPaidTimer: View? = null
+    private var tvLblFreeTime: TextView? = null
+    private var tvLblPaidTime: TextView? = null
+    private var relWaitingTime: RelativeLayout? = null
+    private var tvFreeWaitingTime: TextView? = null
+    private var vvFreeTimer: View? = null
+    private var cardCompanyInfo: CardView? = null
+    private var tvTaxiCompany: TextView? = null
+    private var tvLicenseNo: TextView? = null
+    private var tvCompanyRating: TextView? = null
+    private var btnCurrentPolyline: RelativeLayout? = null
 
-    var relPaidWaitingTime: RelativeLayout? = null
-    var tvPaidWaitingTime: TextView? = null
-    var vvPaidTimer: View? = null
+    private var slidingLayoutAssigning: ConstraintLayout? = null
+    private var slidingLayoutSafty: ConstraintLayout? = null
+    private var slidingLayoutEmegrency: ConstraintLayout? = null
+    private var bottomSheetBehaviorCallEmergency: BottomSheetBehavior<ConstraintLayout>? = null
+    private var bottomSheetBehavior: BottomSheetBehavior<ConstraintLayout>? = null
+    private var cancel_button: ImageView? = null
+    private var cancel_button_emergency: ImageView? = null
+    private var vvBaseLine2: View? = null
+    private var tvCallSafety: TextView? = null
+    private var tvDisableSafety: TextView? = null
+    private var tvMesageSafety: TextView? = null
 
-    var tvLblFreeTime: TextView? = null
-    var tvLblPaidTime: TextView? = null
-
-    var relWaitingTime: RelativeLayout? = null
-    var tvFreeWaitingTime: TextView? = null
-    var vvFreeTimer: View? = null
-
-    var cardCompanyInfo: CardView? = null
-    var tvTaxiCompany: TextView? = null
-    var tvLicenseNo: TextView? = null
-    var tvCompanyRating: TextView? = null
+    private var timerDriver: Timer? = null
 
 
     protected override fun onCreate(savedInstanceState: Bundle?) {
@@ -334,9 +315,11 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
         startMapPlaceholderZoomOut()
 
         cancelRideHelper = CancelRideHelper(this)
-        val _mLayoutManager = LinearLayoutManager(applicationContext)
         mapFragment = supportFragmentManager
             .findFragmentById(R.id.googleMap) as SupportMapFragment?
+
+        // ────────────────────────────────────────────────────────────────
+
         Log.e("BEEANIIIII", "dsdsds")
 
         FirebaseMessaging.getInstance().getToken()
@@ -355,329 +338,104 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                     }
                 }
             }
-        // Setup Compose bottom sheet immediately so it renders while the map loads
+        // ─── COMPOSE CONTENT ───────────────────────────────────────────
         setupComposeBottomSheet()
+        // ────────────────────────────────────────────────────────────────
 
         if (get(mContext, Preferences.LAST_SESSION_DATA) != "") {
             callApiLoginAccessToken(mContext, "")
         }
 
-        bottomSheetBehavior?.setState(BottomSheetBehavior.STATE_EXPANDED)
-        nestedscroll?.setOnScrollChangeListener(NestedScrollView.OnScrollChangeListener { v, scrollX, scrollY, oldScrollX, oldScrollY ->
-            if (v.getChildAt(0).bottom <= (nestedscroll?.height ?: 0) + scrollY) {
-                pdLoadingAnimation?.visibility = View.GONE
-            }
-        })
+        // ─── VIEW INITIALIZATIONS (Migrated from legacy layout) ───────
+        // Note: These IDs are from a legacy layout that has been replaced by Compose. 
+        // Initializing them to null as they no longer exist in activity_arriving_driver.xml
+        /*
+        tvCompanyRating = findViewById(R.id.tvCompanyRating)
+        tvLicenseNo = findViewById(R.id.tvLicenseNo)
+        tvTaxiCompany = findViewById(R.id.tvTaxiCompany)
+        cardCompanyInfo = findViewById(R.id.cardCompanyInfo)
+        txt_rideAddress = findViewById(R.id.txt_rideAddress)
+        car_details_txt = findViewById(R.id.car_details_txt)
+        btnPhoneEmergency = findViewById(R.id.btnPhoneEmergency)
+        imgChat = findViewById(R.id.imgChat)
+        lottiChat = findViewById(R.id.lottiChat)
+        scView = findViewById(R.id.scView)
+        relCustomerWarningMessage = findViewById(R.id.relCustomerWarningMessage)
+        tvCustomerWarning = findViewById(R.id.tvCustomerWarning)
 
+        relPaidWaitingTime = findViewById(R.id.relPaidWaitingTime)
+        tvPaidWaitingTime = findViewById(R.id.tvPaidWaitingTime)
+        vvPaidTimer = findViewById(R.id.vvPaidTimer)
+        tvLblFreeTime = findViewById(R.id.tvLblFreeTime)
+        tvLblPaidTime = findViewById(R.id.tvLblPaidTime)
 
-        rrUpdateFare?.setOnClickListener {
-            bottomSheetBehavior?.setState(BottomSheetBehavior.STATE_COLLAPSED)
-            nestedscroll?.scrollTo(0, 0)
-            openUpdateFareDialog()
+        relWaitingTime = findViewById(R.id.relWaitingTime)
+        tvFreeWaitingTime = findViewById(R.id.tvFreeWaitingTime)
+        vvFreeTimer = findViewById(R.id.vvFreeTimer)
+
+        tvCallSafety = findViewById(R.id.tvCallSafety)
+        tvDisableSafety = findViewById(R.id.tvDisableSafety)
+        tvMesageSafety = findViewById(R.id.tvMesageSafety)
+
+        tvLogs = findViewById(R.id.tvLogs)
+        tvCancelRide = findViewById(R.id.tvCancelRide)
+        rr_shareDetailsRide = findViewById(R.id.rr_shareDetailsRide)
+        rr_card_one = findViewById(R.id.rr_card_one)
+        rr_card_two_looking = findViewById(R.id.rr_card_two_looking)
+        progressLine = findViewById(R.id.progressLine)
+        buttonInrideAudio = findViewById(R.id.buttonInrideAudio)
+        rr_emergencyAssist = findViewById(R.id.rr_emergencyAssist)
+        textViewPayAmount = findViewById(R.id.tv_PayAmount)
+        tvRemainingMessage = findViewById(R.id.tvRemainingMessage)
+        tvDropLoc = findViewById(R.id.tvDropLoc)
+        val typeface = ResourcesCompat.getFont(this, R.font.poppins_regular)
+        tvDropLoc?.typeface = typeface
+        tvPickup2 = findViewById(R.id.tvPickup2)
+        lblVehiclePlate = findViewById(R.id.lblVehiclePlate)
+        lblVehicle_Model = findViewById(R.id.lblVehicle_Model)
+        lblVehicleColor = findViewById(R.id.lblVehicleColor)
+        sos_pdLoadingDisable = findViewById(R.id.sos_pdLoadingDisable)
+        pdLoadingSafety = findViewById(R.id.pdLoadingSafety)
+        txt_call_number = findViewById(R.id.txt_call_number)
+        vvBaseLine2 = findViewById(R.id.vvBaseLine2)
+        buttonSafty = findViewById(R.id.buttonSafty)
+        slidingLayoutAssigning = findViewById(R.id.slidingLayoutAssigning)
+        slidingLayoutSafty = findViewById(R.id.slidingLayoutSafty)
+        slidingLayoutEmegrency = findViewById(R.id.slidingLayoutEmegrency)
+
+        slidingLayoutEmegrency?.let {
+            bottomSheetBehaviorCallEmergency = BottomSheetBehavior.from(it)
+        }
+        slidingLayoutAssigning?.let {
+            bottomSheetBehavior = BottomSheetBehavior.from(it)
         }
 
-        btnCurrentPolyline?.setOnClickListener {
-            if (driverLatitude != 0.0) {
-                val currentLocation = LatLng(driverLatitude, driverLongitude)
-
-                Handler(Looper.getMainLooper()).postDelayed({
-                    mMap?.animateCamera(
-                        CameraUpdateFactory.newLatLngZoom(
-                            currentLocation,
-                            17.0f
-                        ), 1000, null
-                    )
-                }, 500)
-            } else {
-                val currentLocation = LatLng(
-                    get(mContext, Preferences.KEY_LATITUDE).toDouble(),
-                    get(mContext, Preferences.KEY_LONGITUDE).toDouble()
-                )
-
-                Handler(Looper.getMainLooper()).postDelayed({
-                    mMap?.animateCamera(
-                        CameraUpdateFactory.newLatLngZoom(
-                            currentLocation,
-                            17.0f
-                        ), 1000, null
-                    )
-                }, 500)
-
-                //mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(currentLocation,17));
-            }
-        }
-
-        imgChat?.setBackgroundResource(R.drawable.ic_chat_icon)
-
-        buttonCallDriver?.setOnClickListener {
-            Utils.openCallIntent(
-                this@ArrvingDriverActivityNew,
-                driverNumber ?: ""
-            )
-        }
-        btnPhoneEmergency?.setOnClickListener {
-            Utils.openCallIntent(
-                this@ArrvingDriverActivityNew,
-                driverNumber ?: ""
-            )
-        }
-
-        llCancelRide?.setOnClickListener {
-            if (sessionid == "") {
-                val cancelTime = get(mContext, Preferences.CANCELATION_TIME)
-
-                if (!cancelTime.isEmpty() && (cancelTime != "null") && (cancelTime != "") && (cancelTime != "0")) {
-                    val timeDifference =
-                        getCurretDateAndTimeForRide(lastEngagementInfo?.ride_accept_time ?: "")
-                    val time = cancelTime.toInt()
-                    if (difference_In_Days <= 0) {
-                        if (timeDifference > time) {
-                            dialogCancelRide(true)
-                        } else {
-                            dialogCancelRide(false)
-                        }
-                    } else {
-                        dialogCancelRide(false)
-                    }
-                } else {
-                    dialogCancelRide(false)
-                }
-            } else {
-                // Cancel Request
-                callCancelRequest("BUTTON_CLICK")
-            }
-
-        }
-
-        Handler(Looper.getMainLooper()).postDelayed({
-            vvBaseLine2?.viewTreeObserver
-                ?.addOnGlobalLayoutListener(object : ViewTreeObserver.OnGlobalLayoutListener {
-                    override fun onGlobalLayout() {
-                        val locationInScreen = IntArray(2) // view's position in scrren
-                        val _parentLocationInScreen =
-                            IntArray(2) // parent view's position in screen
-
-                        llPaymentMethod?.getLocationOnScreen(locationInScreen)
-                        llPaymentMethod?.viewTreeObserver
-                            ?.removeOnGlobalLayoutListener(this)
-                        llPaymentMethod?.height
-
-
-                        Log.d("HomeBehaviour testest", llPaymentLayoutHgt.toString())
-                    }
-                })
-        }, 400)
-
-        llDropLocationFinal?.setOnClickListener {
-            islocationUpdate = false
-            // Intent i = new Intentactivi(mContext, EditLocationSearchPickupPlaceActivity.class);
-            val i = Intent(mContext, ChangeDropLocationActivityNew::class.java)
-            i.putExtra("screen", "arrving")
-            i.putExtra("engagement_id", engagementID)
-            startActivityForResult(i, 101)
-            // overridePendingTransition(R.anim.slide_in_bottom, R.anim.slide_out_bottom);
-        }
-
-        bottomSheetBehaviorCallEmergency?.isDraggable = false
-        bottomSheetBehaviorCallEmergency?.isHideable = true
-        bottomSheetBehaviorCallEmergency?.setState(BottomSheetBehavior.STATE_HIDDEN)
-        slidingLayoutSafty?.setOnClickListener { }
-
-        buttonSafty?.setOnClickListener {
-            slidingLayoutAssigning?.visibility = View.GONE
-            slidingLayoutSafty?.visibility = View.VISIBLE
-        }
-        cancel_button?.setOnClickListener {
-            EmergencyAlertDisableAPI()
-            slidingLayoutAssigning?.visibility = View.VISIBLE
-            bottomSheetBehavior?.isDraggable = true
-            slidingLayoutSafty?.visibility = View.GONE
-            backgroundTransparent_second?.visibility = View.GONE
-        }
-
-        rr_emergencyAssist?.setOnClickListener {
-            openCallIntent(this@ArrvingDriverActivityNew, "911")
-
-
-            /* double lat = Double.parseDouble(Preferences.get(mContext, Preferences.KEY_LATITUDE));
-                    double longt = Double.parseDouble(Preferences.get(mContext, Preferences.KEY_LONGITUDE));
-                    Geocoder geocoder;
-                    geocoder = new Geocoder(mContext, Locale.getDefault());
-                    try {
-                        List<Address> addresses;
-                        addresses = geocoder.getFromLocation(lat, longt, 1); // Here 1 represent max location result to returned, by documents it recommended 1 to 5
-                        String address = addresses.get(0).getAddressLine(0);
-                        txt_rideAddress.setText(address);
-
-                    } catch (IOException e) {
-                        throw new RuntimeException(e);
-                    }
-
-                    car_details_txt.setText(lastEngagementInfo.getDriverCarNo()+"."+lastEngagementInfo.getVehicleName());
-                    slidingLayoutEmegrency.setVisibility(View.VISIBLE);
-                    bottomSheetBehaviorCallEmergency.setState(BottomSheetBehavior.STATE_EXPANDED);
-                    cancel_button_emergency.setVisibility(View.VISIBLE);*/
-        }
-        slidingLayoutEmegrency?.setOnClickListener { }
-        rr_shareDetailsRide?.setOnClickListener {
-            try {
-                val url = get(mContext, Preferences.SharingUrl)
-                val shareIntent = Intent(Intent.ACTION_SEND)
-                shareIntent.type = "text/plain"
-                shareIntent.putExtra(Intent.EXTRA_SUBJECT, "InRide")
-                shareIntent.putExtra(Intent.EXTRA_TEXT, url + shareEncyryptedId)
-                startActivity(Intent.createChooser(shareIntent, "choose one"))
-            } catch (e: Exception) {
-                //e.toString();
-            }
-        }
-
-        tvCallSafety?.setOnClickListener { EmergencyAlertAPI() }
-
-        tvDisableSafety?.setOnClickListener { EmergencyAlertDisableAPI() }
-
-
-        cancel_button_emergency?.setOnClickListener {
-            val KEY_EMERGENCY = get(mContext, Preferences.KEY_EMERGENCY)
-            if (KEY_EMERGENCY == "0") {
-                bottomSheetBehaviorCallEmergency?.setState(BottomSheetBehavior.STATE_HIDDEN)
-                // slidingLayoutEmegrency.setVisibility(View.GONE);
-            } else {
-                EmergencyAlertDisableAPI()
-            }
-        }
-
-        if (intent.getBooleanExtra("updateFare", false)) {
-            try {
-                val jObj = JSONObject(intent.getStringExtra("messageJson"))
-                if (jObj.has(NotificationConstant.Companion.KEY_FLAG) && jObj.getInt(
-                        NotificationConstant.Companion.KEY_FLAG
-                    ) == 304
-                ) {
-                    openUpdateFareDialog(
-                        jObj.getString("message"),
-                        jObj.getInt("ride_id"),
-                        jObj.getString("fare")
-                    )
-                }
-            } catch (e: Exception) {
-                e.printStackTrace()
-            }
-        } else {
-            try {
-                if (intent.getStringExtra("messageJson") != null) {
-                    val jObj = JSONObject(intent.getStringExtra("messageJson"))
-
-                    if (get(mContext, Preferences.LAST_ENGAGEMENT_DATA) != "") {
-                        val gson = GsonBuilder().create()
-                        val lastEngagementInfo_forChat = gson.fromJson<LastEngagementInfo>(
-                            get(
-                                mContext,
-                                Preferences.LAST_ENGAGEMENT_DATA
-                            ), object : TypeToken<LastEngagementInfo?>() {
-                            }.type
-                        )
-
-                        if (jObj.has(NotificationConstant.Companion.KEY_FLAG) && jObj.getInt(
-                                NotificationConstant.Companion.KEY_FLAG
-                            ) == 600
-                        ) {
-                            lottiChat?.visibility = View.VISIBLE
-                            Log.e("NIKHIL223", ": " + jObj.getString("rideId"))
-                            Log.e("NIKHIL224", ": " + jObj.getString("receiverId"))
-                            Log.e("NIKHIL225", ": " + jObj.getString("senderId"))
-
-                            val `in` =
-                                Intent(this@ArrvingDriverActivityNew, ChatActivity::class.java)
-                            `in`.putExtra("engagementId", jObj.getString("rideId") + "")
-                            `in`.putExtra("customerID", jObj.getString("receiverId") + "")
-                            `in`.putExtra("DriverID", jObj.getString("senderId") + "")
-                            `in`.putExtra("customerName", jObj.getString("sender_user_name") + "")
-                            `in`.putExtra(
-                                "vehicle_detail",
-                                lastEngagementInfo_forChat.vehicleName + "." + lastEngagementInfo_forChat.driverCarNo
-                            )
-                            `in`.putExtra("userImage", lastEngagementInfo_forChat.userImage)
-                            startActivity(`in`)
-                        }
-                    }
-                }
-            } catch (e: Exception) {
-                e.printStackTrace()
-            }
-        }
-
-
-        slidingLayoutAssigning?.setOnClickListener { }
-
-        ll_Chat?.setOnClickListener {
-            val `in` = Intent(this@ArrvingDriverActivityNew, ChatActivity::class.java)
-            `in`.putExtra("engagementId", engagementID + "")
-            `in`.putExtra("customerID", lastEngagementInfo?.userId.toString() ?: "")
-            `in`.putExtra("DriverID", lastEngagementInfo?.driverId.toString() ?: "")
-            `in`.putExtra("customerName", lastEngagementInfo?.userName ?: "")
-            `in`.putExtra(
-                "vehicle_detail",
-                (lastEngagementInfo?.vehicleName ?: "") + "." + (lastEngagementInfo?.driverCarNo
-                    ?: "")
-            )
-            `in`.putExtra("userImage", userimage)
-            startActivity(`in`)
-        }
-
-
-        if (bottomSheetBehavior?.getState() == BottomSheetBehavior.STATE_EXPANDED) {
-            backgroundTransparent?.alpha = 1f
-        } else if (bottomSheetBehavior?.getState() == BottomSheetBehavior.STATE_COLLAPSED) {
-            backgroundTransparent?.animate()?.alpha(0f)
-        }
-
-
-        bottomSheetBehavior?.addBottomSheetCallback(object : BottomSheetCallback() {
-            override fun onStateChanged(bottomSheet: View, newState: Int) {
-            }
-
-            override fun onSlide(bottomSheet: View, slideOffset: Float) {
-                if (slideOffset > 0.8) {
-                } else if (slideOffset > 0.7) {
-                    backgroundTransparent?.alpha = 1f
-                } else if (slideOffset > 0.6) {
-                    backgroundTransparent?.alpha = 1f
-
-                    // backgroundTransparent.setAlpha(0.7f);
-                } else if (slideOffset > 0.5) {
-                    // backgroundTransparent.setAlpha(0.5f);
-                } else if (slideOffset > 0.4) {
-                    //  backgroundTransparent.setAlpha(0.3f);
-                } else if (slideOffset > 0.2) {
-                    //  backgroundTransparent.setAlpha(0.2f);
-                } else if (slideOffset.toDouble() == 0.0) {
-                    backgroundTransparent?.animate()?.alpha(0f)
-                }
-            }
-        })
-
-        buttonInrideAudio?.setOnClickListener {
-            if (ContextCompat.checkSelfPermission(
-                    this@ArrvingDriverActivityNew,
-                    Manifest.permission.RECORD_AUDIO
-                ) != PackageManager.PERMISSION_GRANTED
-            ) {
-                ActivityCompat.requestPermissions(
-                    this@ArrvingDriverActivityNew, arrayOf<String>(
-                        Manifest.permission.RECORD_AUDIO
-                    ), 2
-                )
-            } else {
-                val i = Intent(mContext, CallActivity::class.java)
-                driverName = lastEngagementInfo?.userName ?: ""
-                val driverImage = lastEngagementInfo?.userImage ?: ""
-                i.putExtra("callerName", driverName)
-                i.putExtra("callerImage", driverImage)
-                i.putExtra("callerID", driverID)
-                startActivity(i)
-            }
-        }
+        btnCurrentPolyline = findViewById(R.id.btnCurrentPolyline)
+        cancel_button = findViewById(R.id.cancel_button_safty)
+        cancel_button_emergency = findViewById(R.id.cancel_button_emergency)
+        vvCouponCode = findViewById(R.id.vvCouponCode)
+        relativeLayoutInRideCoupon = findViewById(R.id.relativeLayoutInRideCoupon)
+        llNoRegionFound = findViewById(R.id.llNoRegionFound)
+        messagge = findViewById(R.id.messagge)
+        textViewInRidePromoName = findViewById(R.id.textViewInRidePromoName)
+        tvTest = findViewById(R.id.tvTest)
+        textViewInRideState = findViewById(R.id.textViewInRideState)
+        textViewInRideDriverCarNumber = findViewById(R.id.textViewInRideDriverCarNumber)
+        textViewInRideDriverName = findViewById(R.id.textViewInRideDriverName)
+        buttonCallDriver = findViewById(R.id.buttonCallDriver)
+        llDriverImage = findViewById(R.id.llDriverImage)
+        llCancelRide = findViewById(R.id.llCancelRide)
+        backgroundTransparent = findViewById(R.id.backgroundTransparent)
+        backgroundTransparent_second = findViewById(R.id.backgroundTransparent_second)
+        imageViewInRideDriver = findViewById(R.id.imageViewInRideDriver)
+        llDropLocationFinal = findViewById(R.id.llDropLocationFinal)
+        rrUpdateFare = findViewById(R.id.rrUpdateFare)
+        relDriverFinishAnother = findViewById(R.id.relDriverFinishAnother)
+        nestedscroll = findViewById(R.id.nestedscroll)
+        ll_Chat = findViewById(R.id.ll_Chat)
+        pdLoadingAnimation = findViewById(R.id.pdLoadingAnimation)
+        */
+        // pdLoading = findViewById(R.id.pdLoading)
     }
 
     fun getCurretDateAndTimeForRide(scheduleDate: String): Long {
@@ -722,9 +480,10 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                 val sds = data.getStringExtra("loc")
                 destinationLatitude = (data.getStringExtra("drop_lat") ?: "0").toDouble()
                 destinationLongitude = (data.getStringExtra("drop_long") ?: "0").toDouble()
-                tvDropLoc?.text = sds
-                // Update Compose UI state
-                viewModel.updateDropAddress(sds ?: "")
+                // Update ViewModel with both address and coordinates, and trigger immediate ETA fetch
+                viewModel.updateDestination(destinationLatitude, destinationLongitude, sds ?: "")
+                // Refresh markers and polyline immediately on the local map
+                refreshMarkersAndPolyline(isInitialZoom = false)
                 callApiLoginAccessToken(this, "")
             }
         } else if (requestCode == 102) {
@@ -741,25 +500,6 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
         }
     }
 
-    fun setPeekHeight() {
-        Handler(Looper.getMainLooper()).postDelayed(Runnable {
-            totalSlidinghgt = slidingLayoutAssigning?.measuredHeight ?: 0
-            if (currentStatus == EngagementStatus.ACCEPTED.getOrdinal()) {
-                llPaymentLayoutHgt =
-                    (llPaymentMethod?.measuredHeight ?: 0) + (llCancelRide?.measuredHeight ?: 0) + ((vvBaseLine2?.measuredHeight
-                        ?: 0) * 16)
-            } else if (currentStatus == EngagementStatus.ARRIVED.getOrdinal()) {
-                llPaymentLayoutHgt =
-                    (llPaymentMethod?.measuredHeight ?: 0) + (llCancelRide?.measuredHeight ?: 0) + ((vvBaseLine2?.measuredHeight
-                        ?: 0) * 16)
-            } else {
-                llPaymentLayoutHgt =
-                    (llPaymentMethod?.measuredHeight ?: 0) + (llCancelRide?.measuredHeight ?: 0) + ((vvBaseLine2?.measuredHeight
-                        ?: 0) * 14)
-            }
-            Log.d("HomeBehaviour FINAL", totalSlidinghgt.toString())
-        }, 1000)
-    }
 
     private val HOME_MARKER_ZINDEX = 2.0f
 
@@ -880,7 +620,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                 mMap!!.uiSettings.isScrollGesturesEnabledDuringRotateOrZoom = true
             }
 
-            // ─── ViewModel: Observe UI events for navigation/dialogs ────────
+            observeUiState()
             observeViewModelEvents()
 
             // ─── ViewModel: Load initial ride state ─────────────────────────
@@ -931,37 +671,52 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
             pathToDropLocationPolyline = null
         }
 
+        val arrivalTime = if (driverETA > 0) getArrivalTime(driverETA) else ""
+
         // ── Add source/destination markers based on current status ──
         when (currentStatus) {
             EngagementStatus.ACCEPTED.getOrdinal() -> {
-                // Source marker (pickup) + driver marker
-                addCustomerMarker(addCustomerPointA(map, moveCarInitialSource!!), "acceptedSource")
-                driverLocationMarker = getAssignedDriverCarMarkerOptions("refresh_accepted", driverLatLng)
+                // Source marker (pickup) with Arriving ETA + driver marker
+                val arrivingLabel = if (driverETA > 0) "$driverETA min" else "1 min"
+                addCustomerMarker(
+                    addCustomerPointA(map, moveCarInitialSource!!, arrivingLabel),
+                    "acceptedSource"
+                )
+                driverLocationMarker =
+                    getAssignedDriverCarMarkerOptions("refresh_accepted", driverLatLng)
                 addCustomerMarker(driverLocationMarker!!, "driverMarker")
             }
+
             EngagementStatus.ARRIVED.getOrdinal() -> {
                 // Source marker (arrived style) + driver marker
-                addCustomerMarker(addCustomerPointAArrived(map, moveCarInitialSource!!), "arrivedSource")
-                driverLocationMarker = getAssignedDriverCarMarkerOptions("refresh_arrived", driverLatLng)
+                addCustomerMarker(
+                    addCustomerPointAArrived(map, moveCarInitialSource!!),
+                    "arrivedSource"
+                )
+                driverLocationMarker =
+                    getAssignedDriverCarMarkerOptions("refresh_arrived", driverLatLng)
                 addCustomerMarker(driverLocationMarker!!, "driverMarker")
             }
-            EngagementStatus.STARTED.getOrdinal() -> {
-                // Destination marker + driver marker (ride in progress)
-                addCustomerMarker(addCustomerPointB(map, moveCarDestination!!), "destination")
-                driverLocationMarker = getAssignedDriverCarMarkerOptions("refresh_started", driverLatLng)
+
+            EngagementStatus.STARTED.getOrdinal(), EngagementStatus.RIDE_ON_RIDE.getOrdinal() -> {
+                // Destination marker with Arrived by [ClockTime] + driver marker
+                addCustomerMarker(
+                    addCustomerPointB(map, moveCarDestination!!, arrivalTime),
+                    "destination"
+                )
+                driverLocationMarker =
+                    getAssignedDriverCarMarkerOptions("refresh_started", driverLatLng)
                 addCustomerMarker(driverLocationMarker!!, "driverMarker")
             }
-            EngagementStatus.RIDE_ON_RIDE.getOrdinal() -> {
-                moveCarInitialSource = LatLng(driverLatitude, driverLongitude)
-                moveCarDestination = LatLng(sourceLatitude, sourceLongitude)
-                addCustomerMarker(addCustomerPointA(map, moveCarInitialSource!!), "acceptedSource")
-                driverLocationMarker = getAssignedDriverCarMarkerOptions("refresh_ror", driverLatLng)
-                addCustomerMarker(driverLocationMarker!!, "driverMarker")
-            }
+
             else -> {
                 // Default: destination + driver
-                addCustomerMarker(addCustomerPointB(map, moveCarDestination!!), "destination")
-                driverLocationMarker = getAssignedDriverCarMarkerOptions("refresh_default", driverLatLng)
+                addCustomerMarker(
+                    addCustomerPointB(map, moveCarDestination!!, arrivalTime),
+                    "destination"
+                )
+                driverLocationMarker =
+                    getAssignedDriverCarMarkerOptions("refresh_default", driverLatLng)
                 addCustomerMarker(driverLocationMarker!!, "driverMarker")
             }
         }
@@ -987,7 +742,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                 val builder = LatLngBounds.Builder()
                 builder.include(driverLatLng)
                 builder.include(moveCarInitialSource!!)
-                if (currentStatus == EngagementStatus.STARTED.getOrdinal()) {
+                if (currentStatus == EngagementStatus.STARTED.getOrdinal() || currentStatus == EngagementStatus.RIDE_ON_RIDE.getOrdinal()) {
                     builder.include(moveCarDestination!!)
                 }
                 val padding = (screenHeight / 100.0f).toInt() * 15
@@ -1001,17 +756,43 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
         }
 
         // ── Draw polyline (async — markers are already visible) ──
+        val mapSequenceData = get(mContext, Preferences.KEY_MAP_SEQUANCE)
+        Log.d(
+            "PolylineDebug",
+            "Drawing polyline for status: $currentStatus, mapSequenceData: $mapSequenceData"
+        )
+
         when (currentStatus) {
             EngagementStatus.ACCEPTED.getOrdinal() -> {
-                filterPolylineData("1", driverLatLng, moveCarInitialSource!!, moveCarDestination!!, false)
+                filterPolylineData(
+                    "1",
+                    driverLatLng,
+                    moveCarInitialSource!!,
+                    moveCarDestination!!,
+                    false
+                )
             }
-            EngagementStatus.RIDE_ON_RIDE.getOrdinal() -> {
-                filterPolylineData("6", driverLatLng, moveCarInitialSource!!, moveCarDestination!!, false)
+
+            EngagementStatus.ARRIVED.getOrdinal() -> {
+                filterPolylineData(
+                    "2",
+                    driverLatLng,
+                    moveCarInitialSource!!,
+                    moveCarDestination!!,
+                    false
+                )
             }
-            EngagementStatus.STARTED.getOrdinal() -> {
-                filterPolylineData("3", driverLatLng, moveCarInitialSource!!, moveCarDestination!!, false)
+
+            EngagementStatus.STARTED.getOrdinal(), EngagementStatus.RIDE_ON_RIDE.getOrdinal() -> {
+                // Both STARTED and RIDE_ON_RIDE head to destination
+                filterPolylineData(
+                    "3",
+                    driverLatLng,
+                    moveCarInitialSource!!,
+                    moveCarDestination!!,
+                    false
+                )
             }
-            // ARRIVED status — no polyline needed, driver is at pickup
         }
     }
 
@@ -1039,7 +820,9 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                         if (sessionid == "") {
                             val cancelTime = Preferences.get(mContext, Preferences.CANCELATION_TIME)
                             if (!cancelTime.isNullOrEmpty() && cancelTime != "null" && cancelTime != "0") {
-                                val timeDifference = getCurretDateAndTimeForRide(lastEngagementInfo?.ride_accept_time ?: "")
+                                val timeDifference = getCurretDateAndTimeForRide(
+                                    lastEngagementInfo?.ride_accept_time ?: ""
+                                )
                                 val time = cancelTime.toIntOrNull() ?: 0
                                 if (difference_In_Days <= 0 && timeDifference > time) {
                                     dialogCancelRide(true)
@@ -1054,12 +837,22 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                         }
                     },
                     onChat = {
-                        val chatIntent = Intent(this@ArrvingDriverActivityNew, ChatActivity::class.java)
+                        val chatIntent =
+                            Intent(this@ArrvingDriverActivityNew, ChatActivity::class.java)
                         chatIntent.putExtra("engagementId", engagementID)
-                        chatIntent.putExtra("customerID", lastEngagementInfo?.userId?.toString() ?: "")
-                        chatIntent.putExtra("DriverID", lastEngagementInfo?.driverId?.toString() ?: "")
+                        chatIntent.putExtra(
+                            "customerID",
+                            lastEngagementInfo?.userId?.toString() ?: ""
+                        )
+                        chatIntent.putExtra(
+                            "DriverID",
+                            lastEngagementInfo?.driverId?.toString() ?: ""
+                        )
                         chatIntent.putExtra("customerName", lastEngagementInfo?.userName ?: "")
-                        chatIntent.putExtra("vehicle_detail", "${lastEngagementInfo?.vehicleName ?: ""}.${lastEngagementInfo?.driverCarNo ?: ""}")
+                        chatIntent.putExtra(
+                            "vehicle_detail",
+                            "${lastEngagementInfo?.vehicleName ?: ""}.${lastEngagementInfo?.driverCarNo ?: ""}"
+                        )
                         chatIntent.putExtra("userImage", userimage)
                         startActivity(chatIntent)
                     },
@@ -1102,7 +895,8 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                             shareIntent.putExtra(Intent.EXTRA_SUBJECT, "InRide")
                             shareIntent.putExtra(Intent.EXTRA_TEXT, url + shareEncyryptedId)
                             startActivity(Intent.createChooser(shareIntent, "choose one"))
-                        } catch (e: Exception) { }
+                        } catch (e: Exception) {
+                        }
                     },
                     onInRideSupport = {
                         EmergencyAlertAPI()
@@ -1230,10 +1024,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
         }
     }
 
-    /**
-     * Observes one-shot UI events from ViewModel (navigation, toasts, dialogs).
-     * These are consumed once and not replayed on configuration change.
-     */
+
     private fun observeViewModelEvents() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -1242,20 +1033,31 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                         is ArrivingUiEvent.ShowToast -> {
                             Toast.makeText(mContext, event.message, Toast.LENGTH_SHORT).show()
                         }
+
                         is ArrivingUiEvent.NavigateToHome -> {
-                            val intent = Intent(mContext, com.inride.client.presentation.home.HomeActivityNew::class.java)
+                            val intent = Intent(
+                                mContext,
+                                com.inride.client.presentation.home.HomeActivityNew::class.java
+                            )
                             startActivity(intent)
                             finishAffinity()
                         }
+
                         is ArrivingUiEvent.NavigateToRating -> {
-                            Preferences.save(mContext, Preferences.LAST_RIDE_DATA, event.lastRideJson)
+                            Preferences.save(
+                                mContext,
+                                Preferences.LAST_RIDE_DATA,
+                                event.lastRideJson
+                            )
                             ArrvingDriverActivityNew.cancelETATime()
                             startActivity(Intent(mContext, RatingScreenActivityNew::class.java))
                             finishAffinity()
                         }
+
                         is ArrivingUiEvent.NavigateToChat -> {
                             // Reuse existing chat navigation
                         }
+
                         is ArrivingUiEvent.OpenPhoneDialer -> {
                             try {
                                 val callIntent = Intent(Intent.ACTION_DIAL)
@@ -1265,6 +1067,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                                 Log.e("ArrivingDriver", "Failed to open dialer", e)
                             }
                         }
+
                         is ArrivingUiEvent.ShareRideDetails -> {
                             val shareIntent = Intent(Intent.ACTION_SEND).apply {
                                 type = "text/plain"
@@ -1272,6 +1075,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                             }
                             startActivity(Intent.createChooser(shareIntent, "Share ride"))
                         }
+
                         is ArrivingUiEvent.ShowPickupFareUpdateDialog -> {
                             showPickupFareUpdateDialog(
                                 event.lat,
@@ -1281,15 +1085,19 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                                 event.oldFare
                             )
                         }
+
                         is ArrivingUiEvent.ShowCancellationDialog -> {
                             cancelRideHelper?.show()
                         }
+
                         is ArrivingUiEvent.ShowFareUpdateDialog -> {
                             // Delegate to existing fare dialog logic
                         }
+
                         is ArrivingUiEvent.RefreshLoginSession -> {
                             callApiLoginAccessToken(mContext, "")
                         }
+
                         is ArrivingUiEvent.ShowError -> {
                             Toast.makeText(mContext, event.message, Toast.LENGTH_LONG).show()
                         }
@@ -1366,62 +1174,68 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
         MyApplication.REF_SMART_APPLICATION!!.getSocketRequestManager()!!.disconnectSocket()
     }
 
+
     fun changeScreenAsPerRideStatus() {
-        if (get(mContext, Preferences.LAST_ENGAGEMENT_DATA) != "") {
+        val engagementDataJson = get(mContext, Preferences.LAST_ENGAGEMENT_DATA)
+        if (engagementDataJson != "") {
             val gson = GsonBuilder().create()
-            lastEngagementInfo = gson.fromJson<LastEngagementInfo>(
-                get(mContext, Preferences.LAST_ENGAGEMENT_DATA),
+            lastEngagementInfo = gson.fromJson(
+                engagementDataJson,
                 object : TypeToken<LastEngagementInfo?>() {
                 }.type
             )
 
-            if (lastEngagementInfo?.driverFleet != null && lastEngagementInfo?.driverFleet?.fleet_name != null) {
+            val info = lastEngagementInfo ?: return
+
+            if (info.driverFleet != null && info.driverFleet?.fleet_name != null) {
                 cardCompanyInfo?.visibility = View.VISIBLE
                 if (get(mContext, Preferences.KEY_LANGUAGE).equals("en", ignoreCase = true)) {
-                    tvTaxiCompany?.text = lastEngagementInfo?.driverFleet?.fleet_name
+                    tvTaxiCompany?.text = info.driverFleet?.fleet_name
                 } else {
-                    tvTaxiCompany?.text = lastEngagementInfo?.driverFleet?.fleet_name_ar
+                    tvTaxiCompany?.text = info.driverFleet?.fleet_name_ar
                 }
 
-                tvLicenseNo?.text = lastEngagementInfo?.driverFleet?.commercial_reg_no
-                tvCompanyRating?.text = lastEngagementInfo?.driverFleet?.company_rating
+                tvLicenseNo?.text = info.driverFleet?.commercial_reg_no
+                tvCompanyRating?.text = info.driverFleet?.company_rating
             } else {
                 cardCompanyInfo?.visibility = View.GONE
             }
 
-            if (lastEngagementInfo?.customer_ride_warning != null && lastEngagementInfo?.customer_ride_warning != "") {
+            if (info.customer_ride_warning != null && info.customer_ride_warning != "") {
                 relCustomerWarningMessage?.visibility = View.VISIBLE
-                tvCustomerWarning?.text = lastEngagementInfo?.customer_ride_warning
+                tvCustomerWarning?.text = info.customer_ride_warning
             } else {
                 relCustomerWarningMessage?.visibility = View.GONE
             }
 
-            if (lastEngagementInfo?.promotion != null && lastEngagementInfo?.promotion != "") {
+            if (info.promotion != null && info.promotion != "") {
                 relativeLayoutInRideCoupon?.visibility = View.VISIBLE
                 vvCouponCode?.visibility = View.VISIBLE
-                textViewInRidePromoName?.text = lastEngagementInfo?.promotion
+                textViewInRidePromoName?.text = info.promotion
             } else {
                 relativeLayoutInRideCoupon?.visibility = View.GONE
-                if (lastEngagementInfo?.customer_ride_warning != null && lastEngagementInfo?.customer_ride_warning != "") {
+                if (info.customer_ride_warning != null && info.customer_ride_warning != "") {
                     vvCouponCode?.visibility = View.VISIBLE
                 } else {
                     vvCouponCode?.visibility = View.INVISIBLE
                 }
             }
-            if (lastEngagementInfo?.total_messages != null && lastEngagementInfo?.total_messages != 0) {
+            if (info.total_messages != null && info.total_messages != 0) {
                 lottiChat?.visibility = View.VISIBLE
             } else {
                 lottiChat?.visibility = View.GONE
             }
-            currentStatus = lastEngagementInfo?.status ?: 0
+            currentStatus = info.status ?: 0
             Log.e("onMessageReceivedStatus", currentStatus.toString() + "")
-            if (bottomSheetBehavior != null) {
-                if (bottomSheetBehaviorCallEmergency?.getState() == BottomSheetBehavior.STATE_EXPANDED) {
-                    bottomSheetBehavior?.setState(BottomSheetBehavior.STATE_COLLAPSED)
+
+            // Bottom sheet behavior based on status
+            bottomSheetBehavior?.let { behavior ->
+                if (bottomSheetBehaviorCallEmergency?.state == BottomSheetBehavior.STATE_EXPANDED) {
+                    behavior.state = BottomSheetBehavior.STATE_COLLAPSED
                     backgroundTransparent?.alpha = 0f
                     nestedscroll?.scrollTo(0, 0)
                 } else {
-                    bottomSheetBehavior?.setState(BottomSheetBehavior.STATE_EXPANDED)
+                    behavior.state = BottomSheetBehavior.STATE_EXPANDED
                     nestedscroll?.scrollTo(0, 0)
                     backgroundTransparent?.alpha = 1f
                 }
@@ -1434,12 +1248,11 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
             }
 
             if (currentStatus == 2) {
-                if (lastEngagementInfo?.slot_matched != null && lastEngagementInfo?.slot_matched != 0) {
+                if (info.slot_matched != null && info.slot_matched != 0) {
                     rrUpdateFare?.visibility = View.GONE
                 } else {
                     rrUpdateFare?.visibility = View.VISIBLE
                 }
-
                 llCancelRide?.visibility = View.GONE
                 relDriverFinishAnother?.visibility = View.GONE
                 btnCurrentPolyline?.visibility = View.VISIBLE
@@ -1447,12 +1260,11 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                 if (currentStatus == 1) {
                     rr_card_one?.visibility = View.VISIBLE
                     rr_card_two_looking?.visibility = View.GONE
-                    if (lastEngagementInfo?.slot_matched != null && lastEngagementInfo?.slot_matched != 0) {
+                    if (info.slot_matched != null && info.slot_matched != 0) {
                         rrUpdateFare?.visibility = View.GONE
                     } else {
                         rrUpdateFare?.visibility = View.VISIBLE
                     }
-                    // Need comment
                     buttonInrideAudio?.visibility = View.GONE
                     buttonCallDriver?.visibility = View.VISIBLE
                     llDropLocationFinal?.visibility = View.VISIBLE
@@ -1465,107 +1277,92 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                     btnCurrentPolyline?.visibility = View.GONE
                     relDriverFinishAnother?.visibility = View.VISIBLE
                     isRoR = true
-                    if (lastEngagementInfo?.ror_latitude != null) {
-                        rorLatitude = lastEngagementInfo?.ror_latitude ?: 0.0
-                        rorLongitude = lastEngagementInfo?.ror_longitude ?: 0.0
+                    if (info.ror_latitude != null) {
+                        rorLatitude = info.ror_latitude!!
+                        rorLongitude = info.ror_longitude!!
                     }
                 }
             }
 
-
-            if (lastEngagementInfo?.driverId != null) {
-                driverID = lastEngagementInfo?.driverId.toString() + ""
+            // Sync essentials for activity logic (map, API calls)
+            if (info.driverId != null) {
+                driverID = info.driverId.toString()
             }
-
-            if (lastEngagementInfo?.engagementId != null) {
-                engagementID = lastEngagementInfo?.engagementId.toString() + ""
+            if (info.engagementId != null) {
+                engagementID = info.engagementId.toString()
             }
-            shareEncyryptedId = lastEngagementInfo?.encrypted + ""
-            driverNumber = lastEngagementInfo?.phoneNo
-            driverName = lastEngagementInfo?.userName
+            shareEncyryptedId = info.encrypted ?: ""
+            driverNumber = info.phoneNo
+            driverName = info.userName
 
-            if (lastEngagementInfo?.eta != null) {
-                driverETA = ceil(lastEngagementInfo?.eta as Double).toInt()
-                // Minimum 1 min — never show 0
+            if (info.eta != null) {
+                driverETA = kotlin.math.ceil(info.eta as Double).toInt()
                 if (driverETA <= 0) driverETA = 1
                 Time_toReac = driverETA.toString()
             }
 
-            if (currentStatus == 1) {
-                val arrivingETA =
-                    getString(R.string.arriving_in_time) + " " + driverETA + " " + getString(R.string.min)
-                textViewInRideState?.text = arrivingETA
-            } else if (currentStatus == 20) {
-                val arrivingETA =
-                    getString(R.string.arriving_in_time) + " " + driverETA + " " + getString(R.string.min)
-                textViewInRideState?.text = arrivingETA
-            } else if (currentStatus == 2) {
-                val reachingETA =
-                    getString(R.string.reaching_in_time) + " " + driverETA + " " + getString(R.string.min)
-                textViewInRideState?.text = reachingETA
+            // Update UI text for ETA
+            val statusText = when (currentStatus) {
+                1 -> getString(R.string.arriving_in_time) + " " + driverETA + " " + getString(R.string.min)
+                2, 20 -> "Driving to destination"
+                else -> ""
+            }
+            if (statusText.isNotEmpty()) {
+                textViewInRideState?.text = statusText
             }
 
+            textViewInRideDriverCarNumber?.text = info.driverCarNo
+            textViewInRideDriverName?.text = info.userName
 
-            driverCarPlate = lastEngagementInfo?.driverCarNo
-
-            textViewInRideDriverCarNumber?.text = lastEngagementInfo?.driverCarNo
-            //   textViewFinalDropLocationClick.setText(lastEngagementInfo.getDropLocationAddress());
-            textViewInRideDriverName?.text = lastEngagementInfo?.userName
-
-            if (lastEngagementInfo?.userImage != null && lastEngagementInfo?.userImage != "") {
-                userimage = lastEngagementInfo?.userImage
-                // Only load into ImageView if it exists (removed in Compose migration)
-                imageViewInRideDriver?.let { target ->
-                    Picasso.get()
-                        .load(lastEngagementInfo?.userImage)
+            if (info.userImage != null && info.userImage != "") {
+                userimage = info.userImage
+                imageViewInRideDriver?.let {
+                    Picasso.get().load(info.userImage)
                         .error(R.drawable.ic_profile)
                         .placeholder(R.drawable.ic_profile)
-                        .into(target)
+                        .into(it)
                 }
             }
 
-            sourceLatitude = lastEngagementInfo?.pickupLatitude ?: 0.0
-            sourceLongitude = lastEngagementInfo?.pickupLongitude ?: 0.0
+            sourceLatitude = info.pickupLatitude ?: 0.0
+            sourceLongitude = info.pickupLongitude ?: 0.0
+            driverLatitude = info.currentLocationLatitude ?: 0.0
+            driverLongitude = info.currentLocationLongitude ?: 0.0
 
-            driverLatitude = lastEngagementInfo?.currentLocationLatitude ?: 0.0
-
-            driverLongitude = lastEngagementInfo?.currentLocationLongitude ?: 0.0
-
-
-
-
-
-            if (lastEngagementInfo?.vehicle_brand != null && (lastEngagementInfo?.vehicle_brand != "null") && (lastEngagementInfo?.vehicle_brand != "")) {
-                lblVehiclePlate?.text = lastEngagementInfo?.vehicle_brand
+            if (info.vehicle_brand != null && info.vehicle_brand != "null" && info.vehicle_brand != "") {
+                lblVehiclePlate?.text = info.vehicle_brand
             }
-            if (lastEngagementInfo?.vehicle_model != null && (lastEngagementInfo?.vehicle_model != "null") && (lastEngagementInfo?.vehicle_model != "")) {
-                lblVehicle_Model?.text = ", " + lastEngagementInfo?.vehicle_model
+            if (info.vehicle_model != null && info.vehicle_model != "null" && info.vehicle_model != "") {
+                lblVehicle_Model?.text = ", " + info.vehicle_model
             }
-            if (lastEngagementInfo?.vehicle_color != null && (lastEngagementInfo?.vehicle_color != "null") && (lastEngagementInfo?.vehicle_color != "")) {
-                lblVehicleColor?.text = lastEngagementInfo?.vehicle_color
+            if (info.vehicle_color != null && info.vehicle_color != "null" && info.vehicle_color != "") {
+                lblVehicleColor?.text = info.vehicle_color
             }
 
-            tvPickup2?.text = lastEngagementInfo?.pickupLocationAddress
+            tvPickup2?.text = info.pickupLocationAddress
+
+            if (currentStatus == EngagementStatus.STARTED.getOrdinal() || 
+                currentStatus == EngagementStatus.RIDE_ON_RIDE.getOrdinal()) {
+                islocationUpdate = false
+            }
 
             if (!islocationUpdate) {
-                tvDropLoc?.text = lastEngagementInfo?.dropLocationAddress
-                destinationLatitude = lastEngagementInfo?.opDropLatitude ?: 0.0
-                destinationLongitude = lastEngagementInfo?.opDropLongitude ?: 0.0
+                tvDropLoc?.text = info.dropLocationAddress
+                destinationLatitude = info.opDropLatitude ?: 0.0
+                destinationLongitude = info.opDropLongitude ?: 0.0
             }
 
             if (!fromUpdatefare) {
-                textViewPayAmount?.text = lastEngagementInfo?.currency + "" + lastEngagementInfo?.final_settled_fare
-                tvRemainingMessage?.text = lastEngagementInfo?.payment_description
+                textViewPayAmount?.text = info.currency + "" + info.final_settled_fare
+                tvRemainingMessage?.text = info.payment_description
             }
 
-            generateImageToBitmap(lastEngagementInfo?.markerIcon)
+            generateImageToBitmap(info.markerIcon)
 
             Handler(Looper.getMainLooper()).postDelayed({
                 if (isMapInitialized && mMap != null) {
-                    // Map already initialized — just refresh markers & polyline
                     refreshMarkersAndPolyline(isInitialZoom = false)
                 } else {
-                    // First time — trigger full map setup
                     mapFragment!!.getMapAsync(this@ArrvingDriverActivityNew)
                 }
             }, 900)
@@ -1575,53 +1372,13 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
             if (KEY_EMERGENCY == "1") {
             }
 
-            if (EngagementStatus.ACCEPTED.getOrdinal() == lastEngagementInfo?.status) {
+            if (EngagementStatus.ACCEPTED.getOrdinal() == currentStatus || EngagementStatus.RIDE_ON_RIDE.getOrdinal() == currentStatus) {
                 llCancelRide?.visibility = View.VISIBLE
-                //  vvBaseLine4.setVisibility(View.VISIBLE);
-                // COMMENTED
-                // Always start polling as fallback — socket provides real-time updates
                 startShowingETA()
-
-                /*Intent i = new Intent(mContext, ForegroundLocationService.class);
-                i.putExtra("type","Arriving");
-                i.putExtra("driverName",driverName);
-                i.putExtra("driverETA",driverETA);
-                try{
-                    if(isMyServiceRunning(ForegroundLocationService.class)) {
-                        Log.e("SERVICESTART","ALREADY RUNNING");
-                    }else{
-                        context.startService(i);
-                    }
-                }catch (Exception e){
-                    e.printStackTrace();
-                }*/
-            } else if (EngagementStatus.RIDE_ON_RIDE.getOrdinal() == lastEngagementInfo?.status) {
-                llCancelRide?.visibility = View.VISIBLE
-                //  vvBaseLine4.setVisibility(View.VISIBLE);
-                // COMMENTED
-                // Always start polling as fallback — socket provides real-time updates
-                startShowingETA()
-
-                /*Intent i = new Intent(mContext, ForegroundLocationService.class);
-                i.putExtra("type","Arriving");
-                i.putExtra("driverName",driverName);
-                i.putExtra("driverETA",driverETA);
-                try{
-                    if(isMyServiceRunning(ForegroundLocationService.class)) {
-                        Log.e("SERVICESTART","ALREADY RUNNING");
-                    }else{
-                        context.startService(i);
-                    }
-                }catch (Exception e){
-                    e.printStackTrace();
-                }*/
-            } else if (EngagementStatus.ARRIVED.getOrdinal() == lastEngagementInfo?.status) {
-                // COMMENTED
-                // Always start polling as fallback — socket provides real-time updates
+            } else if (EngagementStatus.ARRIVED.getOrdinal() == currentStatus) {
                 startShowingETA()
                 llCancelRide?.visibility = View.VISIBLE
-                //   vvBaseLine4.setVisibility(View.VISIBLE);
-                textViewInRideState?.text = getResources().getString(R.string.arrived_at_pickup)
+                textViewInRideState?.text = getString(R.string.arrived_at_pickup)
 
                 val locationModel = LocationModel(mContext)
                 if (locationModel.latLngArray.size > 0) {
@@ -1630,52 +1387,45 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                     callApiPolyLineUpdate(encodeddValue)
                 }
 
-                val arrivedAt = lastEngagementInfo?.arrived_at
-                if (arrivedAt != null) {
-                    Preferences.save(mContext, Preferences.RIDE_ARRIVED_TIME, arrivedAt)
-                    val formatteDate = Utils.parseDateToyyyMMdd(arrivedAt)
-                    val mTimeSec: Int = lastEngagementInfo?.fareDetails?.cancelThresholdTime ?: 5
+                Preferences.save(mContext, Preferences.RIDE_ARRIVED_TIME, info.arrived_at ?: "")
+                val formatteDate = Utils.parseDateToyyyMMdd(info.arrived_at ?: "")
+                val mTimeSec: Int = info.fareDetails?.driverWaitTimeAfterArrival ?: 5
 
-                    val df = SimpleDateFormat("yyyy-MM-dd HH:mm:ss")
-                    var d: Date? = null
-                    try {
+                val df = SimpleDateFormat("yyyy-MM-dd HH:mm:ss")
+                var d: Date? = null
+                try {
+                    if (formatteDate != null) {
                         d = df.parse(formatteDate)
-                    } catch (e: ParseException) {
-                        e.printStackTrace()
                     }
+                } catch (e: ParseException) {
+                    e.printStackTrace()
+                }
 
-                    if (d != null) {
-                        val cal = Calendar.getInstance()
-                        cal.setTime(d)
-                        cal.add(Calendar.MINUTE, mTimeSec)
-                        val timeAfter5Min = df.format(cal.getTime())
+                if (d != null) {
+                    val cal = Calendar.getInstance()
+                    cal.setTime(d)
+                    cal.add(Calendar.MINUTE, mTimeSec)
+                    val timeAfter5Min = df.format(cal.getTime())
 
-                        save(mContext, Preferences.RIDE_ARRIVED_5_MINTIME, timeAfter5Min)
-                        Log.e("getTimeDifferencetime1", timeAfter5Min)
-                    }
+                    save(mContext, Preferences.RIDE_ARRIVED_5_MINTIME, timeAfter5Min)
+                    Log.e("getTimeDifferencetime1", timeAfter5Min)
                 }
 
                 relCustomerWarningMessage?.visibility = View.GONE
                 vvCouponCode?.visibility = View.GONE
-                checkCancelRequestTimer(lastEngagementInfo ?: return)
-                initiateCancelTimer(lastEngagementInfo ?: return)
-            } else if (EngagementStatus.STARTED.getOrdinal() == lastEngagementInfo?.status) {
-                val rideStartTime = lastEngagementInfo?.rideStartTime
-                if (rideStartTime != null) {
-                    Preferences.save(mContext, Preferences.RIDE_START_TIME, rideStartTime)
-                }
+                checkCancelRequestTimer(info)
+                initiateCancelTimer(info)
+            } else if (EngagementStatus.STARTED.getOrdinal() == currentStatus) {
+                Preferences.save(mContext, Preferences.RIDE_START_TIME, info.rideStartTime ?: "")
 
-
-                if (lastEngagementInfo?.customer_ride_warning != null && lastEngagementInfo?.customer_ride_warning != "") {
+                if (info.customer_ride_warning != null && info.customer_ride_warning != "") {
                     relCustomerWarningMessage?.visibility = View.VISIBLE
                     vvCouponCode?.visibility = View.VISIBLE
-                    tvCustomerWarning?.text = lastEngagementInfo?.customer_ride_warning
+                    tvCustomerWarning?.text = info.customer_ride_warning
                 } else {
                     relCustomerWarningMessage?.visibility = View.GONE
                     vvCouponCode?.visibility = View.GONE
                 }
-
-
 
                 relWaitingTime?.visibility = View.GONE
                 relPaidWaitingTime?.visibility = View.GONE
@@ -1683,48 +1433,35 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                 vvFreeTimer?.visibility = View.GONE
 
                 clearCancelHandler()
-
-                // COMMENTED
-                // Always start polling as fallback — socket provides real-time updates
                 startShowingETA()
 
-                if (lastEngagementInfo?.slot_matched != null && lastEngagementInfo?.slot_matched != 0) {
-                    val startTime = lastEngagementInfo?.rideStartTime
-                    if (startTime != null) {
-                        val formatteDate = Utils.parseDateToyyyMMdd(startTime)
-                        val df = SimpleDateFormat("yyyy-MM-dd HH:mm:ss")
-                        var d: Date? = null
-                        try {
+                if (info.slot_matched != null && info.slot_matched != 0) {
+                    val formatteDate = Utils.parseDateToyyyMMdd(info.rideStartTime ?: "")
+                    val df = SimpleDateFormat("yyyy-MM-dd HH:mm:ss")
+                    var d: Date? = null
+                    try {
+                        if (formatteDate != null) {
                             d = df.parse(formatteDate)
-                        } catch (e: ParseException) {
-                            e.printStackTrace()
                         }
-
-                        val mTimeSec = ((lastEngagementInfo?.slot_hour ?: 0.0) * 60).toInt()
-
-                        if (d != null) {
-                            val cal = Calendar.getInstance()
-                            cal.setTime(d)
-                            cal.add(Calendar.MINUTE, mTimeSec)
-                            val timeAfter5Min = df.format(cal.getTime())
-                            save(mContext, Preferences.RIDE_HOURLY_AFTER_COMPLETED, timeAfter5Min)
-                        }
+                    } catch (e: ParseException) {
+                        e.printStackTrace()
                     }
-                    initiateHourlyTimer()
+
+                    val mTimeMin = ((info.slot_hour ?: 0.0) * 60).toInt()
+
+                    if (d != null) {
+                        val cal = Calendar.getInstance()
+                        cal.setTime(d)
+                        cal.add(Calendar.MINUTE, mTimeMin)
+                        val timeAfterMin = df.format(cal.getTime())
+                        save(mContext, Preferences.RIDE_HOURLY_AFTER_COMPLETED, timeAfterMin)
+                        initiateHourlyTimer()
+                    }
                 }
-            } else if (EngagementStatus.RIDE_ON_RIDE.getOrdinal() == lastEngagementInfo?.status) {
-                clearCancelHandler()
-                llCancelRide?.visibility = View.VISIBLE
             } else {
                 llCancelRide?.visibility = View.GONE
-                //  vvBaseLine4.setVisibility(View.GONE);
-                // COMMENTED
-                // Always start polling as fallback — socket provides real-time updates
                 startShowingETA()
             }
-
-            // ─── Sync state to ViewModel for Compose UI ──────────────
-            lastEngagementInfo?.let { viewModel.applyEngagementData(it) }
         }
     }
 
@@ -1928,7 +1665,8 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                 }
                 startActivity(intent)
             } else {
-                Toast.makeText(this, "WhatsApp is not installed on your device", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "WhatsApp is not installed on your device", Toast.LENGTH_SHORT)
+                    .show()
             }
         } catch (e: Exception) {
             e.printStackTrace()
@@ -2050,7 +1788,8 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
         }
 
         val local = LocaleHelper.getLanguage(MyApplication.getInstance()) ?: "en"
-        val finalUrl = "${Constants.REVERSE_GEOCODE_URL}?lat=$lat&lon=$lng&zoom=18&format=json&accept-language=$local"
+        val finalUrl =
+            "${Constants.REVERSE_GEOCODE_URL}?lat=$lat&lon=$lng&zoom=18&format=json&accept-language=$local"
 
         val apiInterface = ApiClient.openStreetClient.create(ApiInterface::class.java)
         val resultCall = apiInterface.getGoogleDirection(finalUrl)
@@ -2086,7 +1825,8 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
      * Fallback geocoding using public Nominatim.
      */
     private fun reverseGeocodeNominatim(lat: Double, lng: Double, local: String) {
-        val finalUrl = "https://nominatim.openstreetmap.org/reverse?lat=$lat&lon=$lng&zoom=18&format=json&accept-language=$local"
+        val finalUrl =
+            "https://nominatim.openstreetmap.org/reverse?lat=$lat&lon=$lng&zoom=18&format=json&accept-language=$local"
 
         val apiInterface = ApiClient.openStreetClient.create(ApiInterface::class.java)
         val resultCall = apiInterface.getGoogleDirection(finalUrl)
@@ -2201,40 +1941,60 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
     var pastLatLong: LatLng? = null
     var currentLatLong: LatLng? = null
 
-    fun startShowingETA() {
-        try {
-            Thread.sleep(700)
-        } catch (e: InterruptedException) {
-            e.printStackTrace()
-        }
-        cancelETATime()
-        try {
-            timerForUpdateETA = Timer()
-            timeTaskForUpdateEta = object : TimerTask() {
-                override fun run() {
-                    try {
-                        if (engagementID == "") {
-                            cancelETATime()
-                        } else if (sessionid != "") {
-                            cancelETATime()
-                        } else {
-                            runOnUiThread { tvTest?.text = "Calling Api.." + numberOfAttempts }
+    private fun observeUiState() {
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.uiState.collectLatest { state ->
+                    val statusChanged = currentStatus != state.currentStatus
+                    val etaChanged =
+                        Time_toReac != state.etaMinutes && state.etaMinutes.isNotBlank()
 
-                            val mRequestETAModel = RequestETAModel()
-                            mRequestETAModel.engagementId = engagementID
-                            // Always update location and fetch ETA — polling as fallback for socket
-                            setCurrentLocation()
-                            this@ArrvingDriverActivityNew.arrivingETA
+                    // 1. Sync status and context
+                    currentStatus = state.currentStatus
+                    lastEngagementInfo = state.lastEngagementInfo
+                    engagementID = state.engagementId
+
+                    // 2. Sync ETA text (Map Marker uses Time_toReac)
+                    if (state.etaMinutes.isNotBlank()) {
+                        Time_toReac = state.etaMinutes
+                    }
+
+                    // 3. Update driver location and animate marker
+                    val newLoc = state.driverLocation
+                    val prevLoc = state.previousDriverLocation
+                    if (newLoc != null) {
+                        driverLatitude = newLoc.latitude
+                        driverLongitude = newLoc.longitude
+
+                        // Map marker management
+                        if (mMap != null) {
+                            if (driverLocationMarker == null || statusChanged || etaChanged) {
+                                // Refresh markers if status/ETA changed or marker is missing
+                                refreshMarkersAndPolyline()
+                            } else {
+                                // Just animate movement for efficiency if only location changed
+                                if (prevLoc != null && newLoc != prevLoc) {
+                                    AnimationCarUtils.updateBusLocation(
+                                        prevLoc,
+                                        newLoc,
+                                        driverLocationMarker!!
+                                    )
+                                }
+                            }
                         }
-                    } catch (e: Exception) {
-                        e.printStackTrace()
+                    } else if (statusChanged) {
+                        // Refresh even if driver location is null if status changed
+                        if (mMap != null) {
+                            refreshMarkersAndPolyline()
+                        }
                     }
                 }
             }
-            timerForUpdateETA!!.scheduleAtFixedRate(timeTaskForUpdateEta, 10000, 10000)
-        } catch (e: Exception) {
-            e.printStackTrace()
         }
+    }
+
+    fun startShowingETA() {
+        // Redundant — ETA polling is managed by ArrivingDriverViewModel
     }
 
 
@@ -2288,8 +2048,6 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
     fun EmergencyAlertAPI() {
         if (getInstance().isOnline()) {
             try {
-                pdLoadingSafety?.visibility = View.VISIBLE
-                tvCallSafety?.visibility = View.GONE
 
                 val params = HashMap<String, String>()
                 params.put(Constants.KEY_ACCESS_TOKEN, get(mContext, Preferences.ACCESS_TOKEN))
@@ -2310,8 +2068,6 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                         call: Call<JsonObject?>,
                         response: Response<JsonObject?>
                     ) {
-                        pdLoadingSafety?.visibility = View.GONE
-                        tvCallSafety?.visibility = View.VISIBLE
                         try {
                             val jObj = JSONObject(response.body().toString())
 
@@ -2322,18 +2078,10 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                                 val flag = jObj.getInt("flag")
                                 val _msg = jObj.getString("message")
                                 if (ApiResponseFlags.ACTION_RIDE.getOrdinal() == flag) {
-                                    tvMesageSafety?.visibility = View.VISIBLE
-                                    tvMesageSafety?.text = mContext.getString(R.string.operation_team_call)
                                     save(mContext, Preferences.KEY_EMERGENCY, "1")
                                     Handler(Looper.getMainLooper()).postDelayed({
-                                        tvMesageSafety?.text = mContext.getString(R.string.everything_is_ok_i_don_t_need_help)
-                                        tvCallSafety?.visibility = View.GONE
-                                        tvDisableSafety?.visibility = View.VISIBLE
 
-                                        slidingLayoutAssigning?.visibility = View.VISIBLE
                                         bottomSheetBehavior?.isDraggable = true
-                                        slidingLayoutSafty?.visibility = View.GONE
-                                        backgroundTransparent_second?.visibility = View.GONE
                                     }, 2000)
                                 } else if (flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                                     flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()
@@ -2347,8 +2095,6 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                     }
 
                     override fun onFailure(call: Call<JsonObject?>, t: Throwable) {
-                        pdLoadingSafety?.visibility = View.GONE
-                        tvCallSafety?.visibility = View.VISIBLE
                         t.printStackTrace()
                         Toast.makeText(
                             mContext,
@@ -2358,8 +2104,6 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                     }
                 })
             } catch (e: Exception) {
-                pdLoadingSafety?.visibility = View.GONE
-                tvCallSafety?.visibility = View.VISIBLE
                 e.printStackTrace()
             }
         } else {
@@ -2369,8 +2113,6 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
     fun EmergencyAlertDisableAPI() {
         if (getInstance().isOnline()) {
             try {
-                pdLoadingSafety?.visibility = View.VISIBLE
-                tvDisableSafety?.visibility = View.GONE
 
                 val params = HashMap<String, String>()
                 params.put(Constants.KEY_ACCESS_TOKEN, get(mContext, Preferences.ACCESS_TOKEN))
@@ -2390,8 +2132,6 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                         call: Call<JsonObject?>,
                         response: Response<JsonObject?>
                     ) {
-                        pdLoadingSafety?.visibility = View.GONE
-                        tvDisableSafety?.visibility = View.VISIBLE
                         try {
                             val jObj = JSONObject(response.body().toString())
 
@@ -2403,37 +2143,23 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                                 val _msg = jObj.getString("message")
                                 if (ApiResponseFlags.ACTION_RIDE.getOrdinal() == flag) {
                                     save(mContext, Preferences.KEY_EMERGENCY, "0")
-                                    slidingLayoutAssigning?.visibility = View.VISIBLE
                                     bottomSheetBehavior?.isDraggable = true
-                                    slidingLayoutSafty?.visibility = View.GONE
-                                    backgroundTransparent_second?.visibility = View.GONE
 
-                                    tvMesageSafety?.text = ""
-                                    tvCallSafety?.visibility = View.VISIBLE
-                                    tvDisableSafety?.visibility = View.GONE
                                 } else if (flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                                     flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()
                                 ) {
                                     logoutUser(mContext, this@ArrvingDriverActivityNew)
                                 } else {
-                                    pdLoading?.visibility = View.GONE
-                                    cancel_button_emergency?.visibility = View.VISIBLE
                                 }
                             }
                         } catch (e: Exception) {
                             e.printStackTrace()
 
-                            pdLoading?.visibility = View.GONE
-                            cancel_button_emergency?.visibility = View.VISIBLE
                         }
                     }
 
                     override fun onFailure(call: Call<JsonObject?>, t: Throwable) {
                         t.printStackTrace()
-                        pdLoadingSafety?.visibility = View.GONE
-                        tvDisableSafety?.visibility = View.VISIBLE
-                        pdLoading?.visibility = View.GONE
-                        cancel_button_emergency?.visibility = View.VISIBLE
 
                         Toast.makeText(
                             mContext,
@@ -2443,8 +2169,6 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                     }
                 })
             } catch (e: Exception) {
-                pdLoadingSafety?.visibility = View.GONE
-                tvDisableSafety?.visibility = View.VISIBLE
                 e.printStackTrace()
             }
         } else {
@@ -2452,196 +2176,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
     }
 
 
-    val arrivingETA: Unit
-        get() {
-            if (getInstance().isOnline()) {
-                try {
-                    val mRequestETAModel = RequestETAModel()
-                    mRequestETAModel.engagementId = engagementID
-                    mRequestETAModel.locale = get(
-                        mContext,
-                        Preferences.KEY_LANGUAGE
-                    )
-                    mRequestETAModel.latitude = get(
-                        mContext,
-                        Preferences.KEY_LATITUDE
-                    )
-                    mRequestETAModel.longitude = get(
-                        mContext,
-                        Preferences.KEY_LONGITUDE
-                    )
-
-                    val apiInterface =
-                        ApiClient.client.create<ApiInterface>(ApiInterface::class.java)
-
-                    val resultCall =
-                        apiInterface.getDriverETA(mRequestETAModel)
-                    resultCall.enqueue(object : Callback<JsonObject?> {
-                        override fun onResponse(
-                            call: Call<JsonObject?>,
-                            response: Response<JsonObject?>
-                        ) {
-                            try {
-                                val jObj = JSONObject(response.body().toString())
-
-                                val flag = jObj.getInt("flag")
-                                if (ApiResponseFlags.ACTION_RIDE.getOrdinal() == flag) {
-                                    try {
-                                        val mDataObj = jObj.getJSONObject("data")
-                                        val rawTotal =
-                                            ceil(mDataObj.getDouble("ride_time"))
-                                                .toInt()
-                                        // Show minimum 1 min — never show 0
-                                        val total = if (rawTotal <= 0) 1 else rawTotal
-                                        Time_toReac = total.toString()
-                                        if (currentStatus == 1) {
-                                            val arrivingETA =
-                                                getString(R.string.arriving_in_time) + " " + total + " " + getString(
-                                                    R.string.min
-                                                )
-                                            textViewInRideState?.text = arrivingETA
-                                        } else if (currentStatus == 20) {
-                                            val arrivingETA =
-                                                getString(R.string.arriving_in_time) + " " + total + " " + getString(
-                                                    R.string.min
-                                                )
-                                            textViewInRideState?.text = arrivingETA
-                                        } else if (currentStatus == 2) {
-                                            val reachingETA =
-                                                getString(R.string.reaching_in_time) + " " + total + " " + getString(
-                                                    R.string.min
-                                                )
-                                            textViewInRideState?.text = reachingETA
-                                        }
-                                        val lat =
-                                            mDataObj.getDouble("start_latitude")
-                                        val lngg =
-                                            mDataObj.getDouble("start_longitude")
-
-                                        driverLatitude = lat
-                                        driverLongitude = lngg
-
-                                        // Sync ETA + driver location to Compose ViewModel
-                                        viewModel.handleDriverLocationUpdate(lat, lngg, total.toString())
-
-                                        // Accepter
-                                        Log.e(
-                                            "CHECKStatus--",
-                                            mDataObj.getInt("status")
-                                                .toString() + "--" + currentStatus
-                                        )
-                                        if (mDataObj.getInt("status") != currentStatus) {
-                                            callApiLoginAccessToken(mContext, "")
-                                        }
-
-                                        //tvTest.setText(mDataObj.toString());
-                                        val updateLatLng =
-                                            LatLng(lat, lngg)
-
-                                        if (currentLatLong != null && pastLatLong != null) {
-                                            pastLatLong = currentLatLong
-                                            currentLatLong = updateLatLng
-                                        } else {
-                                            pastLatLong = updateLatLng
-                                            currentLatLong = updateLatLng
-                                        }
-
-                                        if (currentLatLong!!.latitude == pastLatLong!!.latitude) {
-                                            numberOfAttempts = numberOfAttempts + 1
-                                        } else {
-                                            numberOfAttempts = 0
-                                        }
-                                        if (numberOfAttempts == 6) {
-                                            numberOfAttempts = 0
-                                        }
-
-                                        runOnUiThread {
-                                            val marker = driverLocationMarker
-                                            val past = pastLatLong
-                                            val current = currentLatLong
-                                            if (marker != null && past != null && current != null) {
-                                                AnimationCarUtils.updateBusLocation(
-                                                    past,
-                                                    current,
-                                                    marker
-                                                )
-                                            }
-                                            Handler(Looper.getMainLooper())
-                                                .postDelayed({
-                                                    moveCarCurrentSource = updateLatLng
-
-                                                    if (currentStatus == EngagementStatus.ACCEPTED.getOrdinal()) {
-                                                        AnimatefilterPolylineData(
-                                                            "4",
-                                                            pastLatLong,
-                                                            currentLatLong,
-                                                            moveCarCurrentSource!!,
-                                                            moveCarInitialSource!!,
-                                                            moveCarDestination!!,
-                                                            true
-                                                        )
-                                                        //callOpenStreetAnimatePolyline("4",pastLatLong, currentLatLong,moveCarCurrentSource,moveCarInitialSource,moveCarDestination,true);
-                                                    } else if (currentStatus == EngagementStatus.RIDE_ON_RIDE.getOrdinal()) {
-                                                        AnimatefilterPolylineData(
-                                                            "4",
-                                                            pastLatLong,
-                                                            currentLatLong,
-                                                            moveCarCurrentSource!!,
-                                                            moveCarInitialSource!!,
-                                                            moveCarDestination!!,
-                                                            true
-                                                        )
-                                                    } else if (currentStatus == EngagementStatus.ARRIVED.getOrdinal()) {
-                                                        // Markers managed by refreshMarkersAndPolyline();
-                                                        // driver position already animated by AnimationCarUtils above.
-                                                    } else {
-                                                        AnimatefilterPolylineData(
-                                                            "4",
-                                                            pastLatLong,
-                                                            currentLatLong,
-                                                            moveCarCurrentSource!!,
-                                                            moveCarInitialSource!!,
-                                                            moveCarDestination!!,
-                                                            true
-                                                        )
-                                                        // callOpenStreetAnimatePolyline("6",pastLatLong, currentLatLong,moveCarCurrentSource,moveCarInitialSource,moveCarDestination,true);
-                                                    }
-                                                }, 5000)
-                                        }
-                                    } catch (e: Exception) {
-                                        e.printStackTrace()
-                                    }
-                                } else if (flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
-                                    flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()
-                                ) {
-                                    logoutUser(
-                                        mContext,
-                                        this@ArrvingDriverActivityNew
-                                    )
-                                } else if (flag == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()) {
-                                    if (!isDialodShow()) {
-                                        somethingWentWrongDialog()
-                                    }
-                                } else {
-                                    Log.e("cancelETATime", "cancelETATime")
-                                    cancelETATime()
-                                }
-                            } catch (e: Exception) {
-                                e.printStackTrace()
-                            }
-                        }
-
-                        override fun onFailure(
-                            call: Call<JsonObject?>,
-                            t: Throwable
-                        ) {
-                        }
-                    })
-                } catch (e: Exception) {
-                    e.printStackTrace()
-                }
-            }
-        }
+    // Redundant arrivingETA logic removed — using ViewModel observation instead
 
     private fun callApiPolyLineUpdate(encoded_path: String?) {
         if (getInstance().isOnline()) {
@@ -2767,8 +2302,6 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                     if (jObj.has("fare")) {
                         fromUpdatefare = true
                         val fare = jObj.getString("fare")
-                        textViewPayAmount?.text = lastEngagementInfo?.currency + "" + fare
-                        tvRemainingMessage?.text = lastEngagementInfo?.payment_description
                     }
                 }
                 if (jObj.has(NotificationConstant.Companion.KEY_FLAG) && jObj.getInt(
@@ -2803,7 +2336,12 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                         "" + jObj.getString(NotificationConstant.Companion.KEY_MESSAGE)
                     )
 
-                    Handler(Looper.getMainLooper()).postDelayed({ callApiLoginAccessToken(mContext, "7") }, 500)
+                    Handler(Looper.getMainLooper()).postDelayed({
+                        callApiLoginAccessToken(
+                            mContext,
+                            "7"
+                        )
+                    }, 500)
                 }
                 if (jObj.has(NotificationConstant.Companion.KEY_FLAG) && jObj.getInt(
                         NotificationConstant.Companion.KEY_FLAG
@@ -2842,19 +2380,6 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                         // Show minimum 1 min — never show 0
                         val total = if (rawTotal <= 0) 1 else rawTotal
                         Time_toReac = total.toString()
-                        if (currentStatus == 1) {
-                            val arrivingETA =
-                                getString(R.string.arriving_in_time) + " " + total + " " + getString(
-                                    R.string.min
-                                )
-                            textViewInRideState?.text = arrivingETA
-                        } else if (currentStatus == 2) {
-                            val reachingETA =
-                                getString(R.string.reaching_in_time) + " " + total + " " + getString(
-                                    R.string.min
-                                )
-                            textViewInRideState?.text = reachingETA
-                        }
                         val lat = mDataObj.getDouble("start_latitude")
                         val lngg = mDataObj.getDouble("start_longitude")
 
@@ -2986,8 +2511,6 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                 if (jObj.has("fare")) {
                     fromUpdatefare = true
                     val fare = jObj.getString("fare")
-                    textViewPayAmount?.text = lastEngagementInfo?.currency + "" + fare
-                    tvRemainingMessage?.text = lastEngagementInfo?.payment_description
                 }
             }
             if (PushFlags.RIDE_ENDED.getOrdinal() == flag) {
@@ -3091,8 +2614,6 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                             if (jObj.getInt("flag") == 200) {
                                 if (mDialog != null) {
                                     mDialog.dismiss()
-                                    textViewPayAmount?.text = lastEngagementInfo?.currency + "" + fare
-                                    tvRemainingMessage?.text = lastEngagementInfo?.payment_description
                                 }
                             } else if (jObj.getInt("flag") == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()) {
                                 if (!isDialodShow()) {
@@ -3195,7 +2716,8 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                         try {
                             val enteredFare = price.toDouble()
                             if (enteredFare != 0.0) {
-                                var rideFare = lastEngagementInfo?.final_settled_fare?.toDouble() ?: 0.0
+                                var rideFare =
+                                    lastEngagementInfo?.final_settled_fare?.toDouble() ?: 0.0
                                 if (lastEngagementInfo?.final_settled_fare != null) {
                                     if (rideFare < enteredFare) {
                                         updateOfferFareByCustomer(enteredFare.toString() + "")
@@ -3255,11 +2777,15 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                                 messagge?.text = "" + jObj.getString("message")
                                 if (llNoRegionFound?.visibility != View.VISIBLE) {
                                     llNoRegionFound?.visibility = View.VISIBLE
-                                    llNoRegionFound?.postDelayed({ llNoRegionFound?.visibility = View.GONE }, 3000)
+                                    llNoRegionFound?.postDelayed({
+                                        llNoRegionFound?.visibility = View.GONE
+                                    }, 3000)
                                 }
                                 if (bottomSheetDialog != null) {
                                     bottomSheetDialog!!.dismiss()
                                 }
+                                // Refresh entire engagement data to get new ETA and update Arrived by time
+                                callApiLoginAccessToken(mContext, "")
                             } else if (flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                                 flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()
                             ) {
@@ -3318,7 +2844,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
         markersCustomers!!.add(marker)
     }
 
-    fun addCustomerPointB(map: GoogleMap, latLng: LatLng): Marker {
+    fun addCustomerPointB(map: GoogleMap, latLng: LatLng, arrivalTime: String = ""): Marker {
         val markerOptions = MarkerOptions()
         markerOptions.snippet("")
         markerOptions.position(latLng)
@@ -3326,13 +2852,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
         markerOptions.zIndex(2.0f)
         markerOptions.icon(
             BitmapDescriptorFactory.fromBitmap(
-                getArriveTextBitmapSvg(
-                    mContext,
-                    mContext.getString(R.string.arriving_in_time) + " " + Time_toReac + mContext.getString(
-                        R.string.mins
-                    ),
-                    15
-                )
+                createArrivedDestinationMarker(arrivalTime)
             )
         )
         // markerOptions.icon(BitmapDescriptorFactory.fromResource(R.drawable.ic_destination_marler));
@@ -3405,15 +2925,13 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
         return bmpText
     }
 
-    fun addCustomerPointA(map: GoogleMap, latLng: LatLng): Marker {
+    fun addCustomerPointA(map: GoogleMap, latLng: LatLng, timeToShow: String): Marker {
         val markerOptions = MarkerOptions()
         markerOptions.snippet("")
         markerOptions.position(latLng)
         markerOptions.anchor(0.5f, 0.5f)
         markerOptions.zIndex(2.0f)
-        // markerOptions.icon(BitmapDescriptorFactory.fromBitmap(getTextBitmap(mContext, Time_toReac, 16)));
-        markerOptions.icon(BitmapDescriptorFactory.fromBitmap(createStoreMarker(Time_toReac)))
-        //  markerOptions.icon(BitmapDescriptorFactory.fromResource(R.drawable.source_marker));
+        markerOptions.icon(BitmapDescriptorFactory.fromBitmap(createStoreMarker(timeToShow)))
         return map.addMarker(markerOptions)!!
     }
 
@@ -3463,10 +2981,21 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
         return map.addMarker(markerOptions)!!
     }
 
-    private fun createArrivedDestinationMarker(): Bitmap {
+    private fun createArrivedDestinationMarker(arrivalTime: String = ""): Bitmap {
         val markerLayout = layoutInflater.inflate(R.layout.destination_marker_layout, null)
         val markerImage = markerLayout.findViewById<View?>(R.id.marker_image) as ImageView
-        markerImage.setImageResource(R.drawable.ic_setmap_destination)
+        val markerText = markerLayout.findViewById<View?>(R.id.marker_text) as TextView
+        markerImage.setImageResource(R.drawable.ic_arrived_marker)
+
+        if (arrivalTime.isNotBlank()) {
+            markerText.visibility = View.VISIBLE
+            // Use "Arrived by" prefix as requested by user for destination markers
+            val labelPrefix = if (arrivalTime.contains(":")) "Arrived by " else ""
+            markerText.text = "$labelPrefix$arrivalTime"
+        } else {
+            markerText.visibility = View.GONE
+        }
+
         markerLayout.measure(
             View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
             View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
@@ -3480,6 +3009,13 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
         val canvas = Canvas(bitmap)
         markerLayout.draw(canvas)
         return bitmap
+    }
+
+    private fun getArrivalTime(etaMinutes: Int): String {
+        val calendar = Calendar.getInstance()
+        calendar.add(Calendar.MINUTE, etaMinutes)
+        val sdf = SimpleDateFormat("HH:mm", Locale.getDefault())
+        return sdf.format(calendar.time)
     }
 
 
@@ -3515,9 +3051,10 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
             var minsText = context.getString(R.string.min).uppercase(Locale.getDefault())
             try {
                 minsText =
-                    if (text.toDouble().roundToLong() > 1) context.getString(R.string.mins).uppercase(
-                        Locale.getDefault()
-                    ) else context.getString(R.string.min).uppercase(Locale.getDefault())
+                    if (text.toDouble().roundToLong() > 1) context.getString(R.string.mins)
+                        .uppercase(
+                            Locale.getDefault()
+                        ) else context.getString(R.string.min).uppercase(Locale.getDefault())
             } catch (e: Exception) {
                 e.printStackTrace()
             }
@@ -3743,9 +3280,11 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                     polySourceLongitude = driverLatLng.longitude.toString() + ""
                     polyDestinationLatitude = source.latitude.toString() + ""
                     polyDestinationLongitude = source.longitude.toString() + ""
-                } else if (currentStatus == EngagementStatus.STARTED.getOrdinal()) {
-                    polySourceLatitude = driverLatLng.latitude.toString() + ""
-                    polySourceLongitude = driverLatLng.longitude.toString() + ""
+                } else if (currentStatus == EngagementStatus.STARTED.getOrdinal() ||
+                    currentStatus == EngagementStatus.RIDE_ON_RIDE.getOrdinal()
+                ) {
+                    polySourceLatitude = source.latitude.toString() + ""
+                    polySourceLongitude = source.longitude.toString() + ""
                     polyDestinationLatitude = destination.latitude.toString() + ""
                     polyDestinationLongitude = destination.longitude.toString() + ""
                 } else {
@@ -3821,14 +3360,14 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                                             pathToDropLocationPolylineOptions =
                                                 PolylineOptions()
 
-                                            if (currentStatus == 2) {
+                                            if (currentStatus == 2 || currentStatus == 20) {
                                                 pathToDropLocationPolylineOptions!!.color(
                                                     ContextCompat.getColor(
                                                         mContext,
                                                         R.color.dark_blue
                                                     )
                                                 )
-                                                    .geodesic(true).zIndex(0f)
+                                                    .geodesic(true).zIndex(5f)
                                             } else {
                                                 pathToDropLocationPolylineOptions!!.color(
                                                     ContextCompat.getColor(
@@ -3836,7 +3375,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                                                         R.color.blue_new
                                                     )
                                                 )
-                                                    .geodesic(true).zIndex(0f)
+                                                    .geodesic(true).zIndex(5f)
                                             }
 
                                             pathToDropLocationPolylineOptions!!.width(10f)
@@ -3981,9 +3520,11 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                     polySourceLongitude = driverLatLng.longitude.toString() + ""
                     polyDestinationLatitude = source.latitude.toString() + ""
                     polyDestinationLongitude = source.longitude.toString() + ""
-                } else if (currentStatus == EngagementStatus.STARTED.getOrdinal()) {
-                    polySourceLatitude = driverLatLng.latitude.toString() + ""
-                    polySourceLongitude = driverLatLng.longitude.toString() + ""
+                } else if (currentStatus == EngagementStatus.STARTED.getOrdinal() ||
+                    currentStatus == EngagementStatus.RIDE_ON_RIDE.getOrdinal()
+                ) {
+                    polySourceLatitude = source.latitude.toString() + ""
+                    polySourceLongitude = source.longitude.toString() + ""
                     polyDestinationLatitude = destination.latitude.toString() + ""
                     polyDestinationLongitude = destination.longitude.toString() + ""
                 } else {
@@ -4060,14 +3601,14 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                                                     pathToDropLocationPolylineOptions =
                                                         PolylineOptions()
 
-                                                    if (currentStatus == 2) {
+                                                    if (currentStatus == 2 || currentStatus == 20) {
                                                         pathToDropLocationPolylineOptions!!.color(
                                                             ContextCompat.getColor(
                                                                 mContext,
                                                                 R.color.dark_blue
                                                             )
                                                         )
-                                                            .geodesic(true).zIndex(0f)
+                                                            .geodesic(true).zIndex(5f)
                                                     } else {
                                                         pathToDropLocationPolylineOptions!!.color(
                                                             ContextCompat.getColor(
@@ -4075,7 +3616,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                                                                 R.color.blue_new
                                                             )
                                                         )
-                                                            .geodesic(true).zIndex(0f)
+                                                            .geodesic(true).zIndex(5f)
                                                     }
 
                                                     pathToDropLocationPolylineOptions!!.width(
@@ -4245,9 +3786,11 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                     polySourceLongitude = driverLatLng.longitude.toString() + ""
                     polyDestinationLatitude = source.latitude.toString() + ""
                     polyDestinationLongitude = source.longitude.toString() + ""
-                } else if (currentStatus == EngagementStatus.STARTED.getOrdinal()) {
-                    polySourceLatitude = driverLatLng.latitude.toString() + ""
-                    polySourceLongitude = driverLatLng.longitude.toString() + ""
+                } else if (currentStatus == EngagementStatus.STARTED.getOrdinal() ||
+                    currentStatus == EngagementStatus.RIDE_ON_RIDE.getOrdinal()
+                ) {
+                    polySourceLatitude = source.latitude.toString() + ""
+                    polySourceLongitude = source.longitude.toString() + ""
                     polyDestinationLatitude = destination.latitude.toString() + ""
                     polyDestinationLongitude = destination.longitude.toString() + ""
                 } else {
@@ -4316,14 +3859,14 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                                                         pathToDropLocationPolylineOptions =
                                                             PolylineOptions()
 
-                                                        if (currentStatus == 2) {
+                                                        if (currentStatus == 2 || currentStatus == 20) {
                                                             pathToDropLocationPolylineOptions!!.color(
                                                                 ContextCompat.getColor(
                                                                     mContext,
                                                                     R.color.dark_blue
                                                                 )
                                                             )
-                                                                .geodesic(true).zIndex(0f)
+                                                                .geodesic(true).zIndex(5f)
                                                         } else {
                                                             pathToDropLocationPolylineOptions!!.color(
                                                                 ContextCompat.getColor(
@@ -4331,7 +3874,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                                                                     R.color.blue_new
                                                                 )
                                                             )
-                                                                .geodesic(true).zIndex(0f)
+                                                                .geodesic(true).zIndex(5f)
                                                         }
 
                                                         pathToDropLocationPolylineOptions!!.width(
@@ -4655,9 +4198,11 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                     polySourceLongitude = driverLatLng.longitude.toString() + ""
                     polyDestinationLatitude = source.latitude.toString() + ""
                     polyDestinationLongitude = source.longitude.toString() + ""
-                } else if (currentStatus == EngagementStatus.STARTED.getOrdinal()) {
-                    polySourceLatitude = driverLatLng.latitude.toString() + ""
-                    polySourceLongitude = driverLatLng.longitude.toString() + ""
+                } else if (currentStatus == EngagementStatus.STARTED.getOrdinal() ||
+                    currentStatus == EngagementStatus.RIDE_ON_RIDE.getOrdinal()
+                ) {
+                    polySourceLatitude = source.latitude.toString() + ""
+                    polySourceLongitude = source.longitude.toString() + ""
                     polyDestinationLatitude = destination.latitude.toString() + ""
                     polyDestinationLongitude = destination.longitude.toString() + ""
                 } else {
@@ -4736,14 +4281,14 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                                             pathToDropLocationPolylineOptions =
                                                 PolylineOptions()
 
-                                            if (currentStatus == 2) {
+                                            if (currentStatus == 2 || currentStatus == 20) {
                                                 pathToDropLocationPolylineOptions!!.color(
                                                     ContextCompat.getColor(
                                                         mContext,
                                                         R.color.dark_blue
                                                     )
                                                 )
-                                                    .geodesic(true).zIndex(0f)
+                                                    .geodesic(true).zIndex(5f)
                                             } else {
                                                 pathToDropLocationPolylineOptions!!.color(
                                                     ContextCompat.getColor(
@@ -4751,7 +4296,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                                                         R.color.blue_new
                                                     )
                                                 )
-                                                    .geodesic(true).zIndex(0f)
+                                                    .geodesic(true).zIndex(5f)
                                             }
 
                                             pathToDropLocationPolylineOptions!!.width(10f)
@@ -4905,9 +4450,11 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                     polySourceLongitude = driverLatLng.longitude.toString() + ""
                     polyDestinationLatitude = source.latitude.toString() + ""
                     polyDestinationLongitude = source.longitude.toString() + ""
-                } else if (currentStatus == EngagementStatus.STARTED.getOrdinal()) {
-                    polySourceLatitude = driverLatLng.latitude.toString() + ""
-                    polySourceLongitude = driverLatLng.longitude.toString() + ""
+                } else if (currentStatus == EngagementStatus.STARTED.getOrdinal() ||
+                    currentStatus == EngagementStatus.RIDE_ON_RIDE.getOrdinal()
+                ) {
+                    polySourceLatitude = source.latitude.toString() + ""
+                    polySourceLongitude = source.longitude.toString() + ""
                     polyDestinationLatitude = destination.latitude.toString() + ""
                     polyDestinationLongitude = destination.longitude.toString() + ""
                 } else {
@@ -4987,14 +4534,14 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                                                     pathToDropLocationPolylineOptions =
                                                         PolylineOptions()
 
-                                                    if (currentStatus == 2) {
+                                                    if (currentStatus == 2 || currentStatus == 20) {
                                                         pathToDropLocationPolylineOptions!!.color(
                                                             ContextCompat.getColor(
                                                                 mContext,
                                                                 R.color.dark_blue
                                                             )
                                                         )
-                                                            .geodesic(true).zIndex(0f)
+                                                            .geodesic(true).zIndex(5f)
                                                     } else {
                                                         pathToDropLocationPolylineOptions!!.color(
                                                             ContextCompat.getColor(
@@ -5002,7 +4549,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                                                                 R.color.blue_new
                                                             )
                                                         )
-                                                            .geodesic(true).zIndex(0f)
+                                                            .geodesic(true).zIndex(5f)
                                                     }
 
                                                     pathToDropLocationPolylineOptions!!.width(
@@ -5166,9 +4713,11 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                     polySourceLongitude = driverLatLng.longitude.toString() + ""
                     polyDestinationLatitude = source.latitude.toString() + ""
                     polyDestinationLongitude = source.longitude.toString() + ""
-                } else if (currentStatus == EngagementStatus.STARTED.getOrdinal()) {
-                    polySourceLatitude = driverLatLng.latitude.toString() + ""
-                    polySourceLongitude = driverLatLng.longitude.toString() + ""
+                } else if (currentStatus == EngagementStatus.STARTED.getOrdinal() ||
+                    currentStatus == EngagementStatus.RIDE_ON_RIDE.getOrdinal()
+                ) {
+                    polySourceLatitude = source.latitude.toString() + ""
+                    polySourceLongitude = source.longitude.toString() + ""
                     polyDestinationLatitude = destination.latitude.toString() + ""
                     polyDestinationLongitude = destination.longitude.toString() + ""
                 } else {
@@ -5240,14 +4789,14 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                                                         pathToDropLocationPolylineOptions =
                                                             PolylineOptions()
 
-                                                        if (currentStatus == 2) {
+                                                        if (currentStatus == 2 || currentStatus == 20) {
                                                             pathToDropLocationPolylineOptions!!.color(
                                                                 ContextCompat.getColor(
                                                                     mContext,
                                                                     R.color.dark_blue
                                                                 )
                                                             )
-                                                                .geodesic(true).zIndex(0f)
+                                                                .geodesic(true).zIndex(5f)
                                                         } else {
                                                             pathToDropLocationPolylineOptions!!.color(
                                                                 ContextCompat.getColor(
@@ -5255,7 +4804,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                                                                     R.color.blue_new
                                                                 )
                                                             )
-                                                                .geodesic(true).zIndex(0f)
+                                                                .geodesic(true).zIndex(5f)
                                                         }
 
                                                         pathToDropLocationPolylineOptions!!.width(
@@ -5522,13 +5071,13 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                     polyDestinationLatitude = source.latitude.toString() + ""
                     polyDestinationLongitude = source.longitude.toString() + ""
                 } else if (currentStatus == EngagementStatus.STARTED.getOrdinal()) {
-                    polySourceLatitude = driverLatLng.latitude.toString() + ""
-                    polySourceLongitude = driverLatLng.longitude.toString() + ""
+                    polySourceLatitude = source.latitude.toString() + ""
+                    polySourceLongitude = source.longitude.toString() + ""
                     polyDestinationLatitude = destination.latitude.toString() + ""
                     polyDestinationLongitude = destination.longitude.toString() + ""
                 } else {
-                    polySourceLatitude = driverLatLng.latitude.toString() + ""
-                    polySourceLongitude = driverLatLng.longitude.toString() + ""
+                    polySourceLatitude = source.latitude.toString() + ""
+                    polySourceLongitude = source.longitude.toString() + ""
                     polyDestinationLatitude = destination.latitude.toString() + ""
                     polyDestinationLongitude = destination.longitude.toString() + ""
                 }
@@ -5801,263 +5350,329 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
     }
 
     var driverTimerTaskETA: TimerTask? = null
-    var timerDriver: Timer? = null
-    fun startTimerForLookingDriver() {
-        Log.e("startTimerForLookingDriver===", "calling")
-        progressLine?.max = 40
-        timerDriver = Timer()
-        driverTimerTaskETA = object : TimerTask() {
-            override fun run() {
-                val finalProgress = sessionTimer - 1
-                sessionTimer = finalProgress
-                progressLine?.progress = sessionTimer
-                Log.e("ssddsfdfds", finalProgress.toString() + "")
-                if (finalProgress < 0) {
-                    callCancelRequest("TIMER_END")
-                    cancelDriverTimer()
-                    runOnUiThread { if (!isFinishing) dialogLookingDriverTimeout() }
+        fun startTimerForLookingDriver() {
+            Log.e("startTimerForLookingDriver===", "calling")
+            progressLine?.max = 40
+            timerDriver = Timer()
+            driverTimerTaskETA = object : TimerTask() {
+                override fun run() {
+                    val finalProgress = sessionTimer - 1
+                    sessionTimer = finalProgress
+                    progressLine?.progress = sessionTimer
+                    Log.e("ssddsfdfds", finalProgress.toString() + "")
+                    if (finalProgress < 0) {
+                        callCancelRequest("TIMER_END")
+                        cancelDriverTimer()
+                        runOnUiThread { if (!isFinishing) dialogLookingDriverTimeout() }
+                    }
+                }
+            }
+
+            timerDriver!!.scheduleAtFixedRate(driverTimerTaskETA, 1000, 1000)
+        }
+
+        fun cancelDriverTimer() {
+            if (timerDriver != null) {
+                timerDriver!!.cancel()
+                timerDriver!!.purge()
+                timerDriver = null
+            }
+            if (driverTimerTaskETA != null) {
+                driverTimerTaskETA!!.cancel()
+                driverTimerTaskETA = null
+            }
+        }
+
+        private fun dialogLookingDriverTimeout() {
+            showTimeoutDialog(this) {
+                Handler(Looper.getMainLooper()).postDelayed({
+                    val intent = Intent(mContext, HomeActivityNew::class.java)
+                    intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    startActivity(intent)
+                    finish()
+                }, 2500)
+            }
+        }
+
+        fun callCancelRequest(mType: String) {
+            if (getInstance().isOnline()) {
+                try {
+                    // DialogPopup.showLoadingDialog(activity, getString(R.string.loading));
+                    val params = HashMap<String, String>()
+                    val lat = get(this, Preferences.KEY_LATITUDE)
+                    val longt = get(this, Preferences.KEY_LONGITUDE)
+                    params.put("access_token", get(mContext, Preferences.ACCESS_TOKEN))
+                    params.put("os_version", getInstance().osVersion())
+                    params.put("latitude", "" + lat)
+                    params.put("longitude", "" + longt)
+                    params.put("operator_token", "249469694e7e17f335cf23e203dd64ba")
+                    params.put("login_type", "0")
+                    params.put("session_id", sessionid + "")
+                    params.put("cancellation_reasons", "changed the plan")
+
+                    HomeUtil().putDefaultParams(params)
+                    Log.i("OTPparams", "" + JSONObject(params as Map<*, *>))
+                    val apiInterface =
+                        ApiClient.client.create<ApiInterface>(ApiInterface::class.java)
+
+                    val resultCall = apiInterface.cancleRequestBid(params)
+                    resultCall.enqueue(object : Callback<JsonObject?> {
+                        override fun onResponse(
+                            call: Call<JsonObject?>,
+                            response: Response<JsonObject?>
+                        ) {
+                            save(mContext, Preferences.LAST_SESSION_DATA, "")
+                            var jObj: JSONObject? = null
+                            try {
+                                if (response != null && response.body() != null) {
+                                    jObj = JSONObject(response.body().toString())
+                                    val flag = jObj.getInt("flag")
+
+                                    if (flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                                        flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()
+                                    ) {
+                                        logoutUser(mContext, this@ArrvingDriverActivityNew)
+                                    } else if (jObj.getInt("flag") == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()) {
+                                        if (!isDialodShow()) {
+                                            somethingWentWrongDialog()
+                                        }
+                                    } else {
+                                        if (mType == "BUTTON_CLICK") {
+                                            val intent =
+                                                Intent(mContext, HomeActivityNew::class.java)
+                                            intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+                                            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                            startActivity(intent)
+                                            finish()
+                                        }
+                                    }
+                                }
+                            } catch (e: JSONException) {
+                                //throw new RuntimeException(e);
+                                e.printStackTrace()
+                            }
+                        }
+
+                        override fun onFailure(call: Call<JsonObject?>, t: Throwable) {
+                            t.printStackTrace()
+                            if (!isDialodShow()) {
+                                somethingWentWrongDialog()
+                            }
+                        }
+                    })
+                } catch (e: Exception) {
+                    e.printStackTrace()
                 }
             }
         }
 
-        timerDriver!!.scheduleAtFixedRate(driverTimerTaskETA, 1000, 1000)
-    }
 
-    fun cancelDriverTimer() {
-        if (timerDriver != null) {
-            timerDriver!!.cancel()
-            timerDriver!!.purge()
-            timerDriver = null
-        }
-        if (driverTimerTaskETA != null) {
-            driverTimerTaskETA!!.cancel()
-            driverTimerTaskETA = null
-        }
-    }
+        private fun callApiLoginAccessToken(mContext: Context, type: String) {
+            if (getInstance().isOnline()) {
+                try {
+                    hideKeyboard(this)
+                    // DialogPopup.showLoadingDialog(activity, getString(R.string.loading));
+                    val params = HashMap<String, String>()
+                    val lat = get(this, Preferences.KEY_LATITUDE)
+                    val longt = get(this, Preferences.KEY_LONGITUDE)
+                    params.put("access_token", get(mContext, Preferences.ACCESS_TOKEN))
+                    params.put("device_name", getInstance().deviceName())
+                    params.put("os_version", getInstance().osVersion())
+                    params.put("country", getInstance().country())
+                    params.put("latitude", "" + lat)
+                    params.put("longitude", "" + longt)
+                    // params.put("client_id", Config.getAutosClientId());
+                    params.put("login_type", "0")
+                    params.put("device_token", get(mContext, Preferences.KEY_DEVICE_TOKEN))
 
-    private fun dialogLookingDriverTimeout() {
-        showTimeoutDialog(this) {
-            Handler(Looper.getMainLooper()).postDelayed({
-                val intent = Intent(mContext, HomeActivityNew::class.java)
-                intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
-                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                startActivity(intent)
-                finish()
-            }, 2500)
-        }
-    }
+                    //   params.put("reg_wallet_type", String.valueOf(linkedWallet));
+                    HomeUtil().putDefaultParams(params)
+                    Log.i("OTPparams", "" + JSONObject(params as Map<*, *>))
+                    val apiInterface =
+                        ApiClient.client.create<ApiInterface>(ApiInterface::class.java)
 
-    fun callCancelRequest(mType: String) {
-        if (getInstance().isOnline()) {
-            try {
-                // DialogPopup.showLoadingDialog(activity, getString(R.string.loading));
-                val params = HashMap<String, String>()
-                val lat = get(this, Preferences.KEY_LATITUDE)
-                val longt = get(this, Preferences.KEY_LONGITUDE)
-                params.put("access_token", get(mContext, Preferences.ACCESS_TOKEN))
-                params.put("os_version", getInstance().osVersion())
-                params.put("latitude", "" + lat)
-                params.put("longitude", "" + longt)
-                params.put("operator_token", "249469694e7e17f335cf23e203dd64ba")
-                params.put("login_type", "0")
-                params.put("session_id", sessionid + "")
-                params.put("cancellation_reasons", "changed the plan")
+                    val resultCall = apiInterface.loginUsingAccessToken(params)
+                    resultCall.enqueue(object : Callback<VerifyOTPResponse?> {
+                        override fun onResponse(
+                            call: Call<VerifyOTPResponse?>,
+                            response: Response<VerifyOTPResponse?>
+                        ) {
+                            if (response.code() == 401 || response.code() == 101) {
+                                logoutUser()
+                            } else if (response.code() == 500 || response.code() == 502) {
+                                somethingWentWrongDialog()
+                            } else {
+                                if (response.body()!!.flag != null) {
+                                    if (ApiResponseFlags.SUCCESS_FLAG.getOrdinal() == response.body()!!.flag) {
+                                        sessionid = "" // For managing driver eta timer
+                                        bottomSheetBehavior?.isDraggable = true
+                                        val gson = Gson()
+                                        val successResponse = gson.toJson(response.body())
+                                        Log.i("ResponseLogin - ", successResponse)
 
-                HomeUtil().putDefaultParams(params)
-                Log.i("OTPparams", "" + JSONObject(params as Map<*, *>))
-                val apiInterface =
-                    ApiClient.client.create<ApiInterface>(ApiInterface::class.java)
+                                        if (get(
+                                                mContext,
+                                                Preferences.ENCRYPTION_URLS
+                                            ).orEmpty().contains("login_using_access_token")
+                                        ) {
+                                            val decryptedData =
+                                                decrypt(response.body()!!.encryptedData)
+                                            val mDataResponse =
+                                                gson.fromJson<Datum?>(
+                                                    decryptedData,
+                                                    Datum::class.java
+                                                )
+                                            response.body()!!.data = mDataResponse
+                                        }
 
-                val resultCall = apiInterface.cancleRequestBid(params)
-                resultCall.enqueue(object : Callback<JsonObject?> {
-                    override fun onResponse(
-                        call: Call<JsonObject?>,
-                        response: Response<JsonObject?>
-                    ) {
-                        save(mContext, Preferences.LAST_SESSION_DATA, "")
-                        var jObj: JSONObject? = null
-                        try {
-                            if (response != null && response.body() != null) {
-                                jObj = JSONObject(response.body().toString())
-                                val flag = jObj.getInt("flag")
-
-                                if (flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
-                                    flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()
-                                ) {
-                                    logoutUser(mContext, this@ArrvingDriverActivityNew)
-                                } else if (jObj.getInt("flag") == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()) {
-                                    if (!isDialodShow()) {
-                                        somethingWentWrongDialog()
-                                    }
-                                } else {
-                                    if (mType == "BUTTON_CLICK") {
-                                        val intent = Intent(mContext, HomeActivityNew::class.java)
-                                        intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
-                                        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                        startActivity(intent)
-                                        finish()
-                                    }
-                                }
-                            }
-                        } catch (e: JSONException) {
-                            //throw new RuntimeException(e);
-                            e.printStackTrace()
-                        }
-                    }
-
-                    override fun onFailure(call: Call<JsonObject?>, t: Throwable) {
-                        t.printStackTrace()
-                        if (!isDialodShow()) {
-                            somethingWentWrongDialog()
-                        }
-                    }
-                })
-            } catch (e: Exception) {
-                e.printStackTrace()
-            }
-        }
-    }
-
-
-    private fun callApiLoginAccessToken(mContext: Context, type: String) {
-        if (getInstance().isOnline()) {
-            try {
-                hideKeyboard(this)
-                // DialogPopup.showLoadingDialog(activity, getString(R.string.loading));
-                val params = HashMap<String, String>()
-                val lat = get(this, Preferences.KEY_LATITUDE)
-                val longt = get(this, Preferences.KEY_LONGITUDE)
-                params.put("access_token", get(mContext, Preferences.ACCESS_TOKEN))
-                params.put("device_name", getInstance().deviceName())
-                params.put("os_version", getInstance().osVersion())
-                params.put("country", getInstance().country())
-                params.put("latitude", "" + lat)
-                params.put("longitude", "" + longt)
-                // params.put("client_id", Config.getAutosClientId());
-                params.put("login_type", "0")
-                params.put("device_token", get(mContext, Preferences.KEY_DEVICE_TOKEN))
-
-                //   params.put("reg_wallet_type", String.valueOf(linkedWallet));
-                HomeUtil().putDefaultParams(params)
-                Log.i("OTPparams", "" + JSONObject(params as Map<*, *>))
-                val apiInterface =
-                    ApiClient.client.create<ApiInterface>(ApiInterface::class.java)
-
-                val resultCall = apiInterface.loginUsingAccessToken(params)
-                resultCall.enqueue(object : Callback<VerifyOTPResponse?> {
-                    override fun onResponse(
-                        call: Call<VerifyOTPResponse?>,
-                        response: Response<VerifyOTPResponse?>
-                    ) {
-                        if (response.code() == 401 || response.code() == 101) {
-                            logoutUser()
-                        } else if (response.code() == 500 || response.code() == 502) {
-                            somethingWentWrongDialog()
-                        } else {
-                            if (response.body()!!.flag != null) {
-                                if (ApiResponseFlags.SUCCESS_FLAG.getOrdinal() == response.body()!!.flag) {
-                                    sessionid = "" // For managing driver eta timer
-                                    bottomSheetBehavior?.isDraggable = true
-                                    tvCancelRide?.text = mContext.resources.getString(R.string.cancel_ride)
-                                    val gson = Gson()
-                                    val successResponse = gson.toJson(response.body())
-                                    Log.i("ResponseLogin - ", successResponse)
-
-                                    if (get(
-                                            mContext,
-                                            Preferences.ENCRYPTION_URLS
-                                        ).orEmpty().contains("login_using_access_token")
-                                    ) {
-                                        val decryptedData = decrypt(response.body()!!.encryptedData)
-                                        val mDataResponse =
-                                            gson.fromJson<Datum?>(decryptedData, Datum::class.java)
-                                        response.body()!!.data = mDataResponse
-                                    }
-
-                                    // Fallback decryption: server sent encrypted data but ENCRYPTION_URLS doesn't list it
-                                    if (response.body()!!.data == null && !response.body()!!.encryptedData.isNullOrEmpty()) {
-                                        try {
-                                            val decryptedData = decrypt(response.body()!!.encryptedData)
-                                            if (!decryptedData.isNullOrEmpty()) {
-                                                response.body()!!.data = gson.fromJson(decryptedData, Datum::class.java)
-                                                Log.d("ArrvingDriverNew", "callApiLoginAccessToken: fallback decryption succeeded")
+                                        // Fallback decryption: server sent encrypted data but ENCRYPTION_URLS doesn't list it
+                                        if (response.body()!!.data == null && !response.body()!!.encryptedData.isNullOrEmpty()) {
+                                            try {
+                                                val decryptedData =
+                                                    decrypt(response.body()!!.encryptedData)
+                                                if (!decryptedData.isNullOrEmpty()) {
+                                                    response.body()!!.data = gson.fromJson(
+                                                        decryptedData,
+                                                        Datum::class.java
+                                                    )
+                                                    Log.d(
+                                                        "ArrvingDriverNew",
+                                                        "callApiLoginAccessToken: fallback decryption succeeded"
+                                                    )
+                                                }
+                                            } catch (e: Exception) {
+                                                Log.e(
+                                                    "ArrvingDriverNew",
+                                                    "callApiLoginAccessToken: fallback decryption failed",
+                                                    e
+                                                )
                                             }
-                                        } catch (e: Exception) {
-                                            Log.e("ArrvingDriverNew", "callApiLoginAccessToken: fallback decryption failed", e)
                                         }
-                                    }
 
-                                    val data = response.body()?.data
-                                    if (data == null) {
-                                        Log.e("ArrvingDriverNew", "callApiLoginAccessToken: data is null after decryption")
-                                        return
-                                    }
+                                        val data = response.body()?.data
+                                        if (data == null) {
+                                            Log.e(
+                                                "ArrvingDriverNew",
+                                                "callApiLoginAccessToken: data is null after decryption"
+                                            )
+                                            return
+                                        }
 
-                                    if (data.locale != null && data.locale != "") {
-                                        Preferences.save(
-                                            mContext,
-                                            Preferences.KEY_LANGUAGE,
-                                            data.locale!!
-                                        )
-                                    } else {
-                                        var current_deviceLanguage = ""
-                                        if (get(mContext, Preferences.KEY_LANGUAGE) == "") {
-                                            current_deviceLanguage = LocaleHelper.getLanguage(
-                                                getInstance()
-                                            ) ?: ""
+                                        if (data.locale != null && data.locale != "") {
+                                            Preferences.save(
+                                                mContext,
+                                                Preferences.KEY_LANGUAGE,
+                                                data.locale!!
+                                            )
                                         } else {
-                                            current_deviceLanguage =
-                                                get(mContext, Preferences.KEY_LANGUAGE)
-                                        }
-                                        save(
-                                            mContext,
-                                            Preferences.KEY_LANGUAGE,
-                                            current_deviceLanguage
-                                        )
-                                    }
-
-                                    ChangeLang()
-
-                                    if (data.mapPriority != null) {
-                                        var mapPriorities: ArrayList<MapPriority?>? =
-                                            ArrayList<MapPriority?>()
-                                        mapPriorities =
-                                            data.mapPriority as ArrayList<MapPriority?>?
-                                        val gsonMap = Gson()
-                                        val mapPrioritiesJson = gsonMap.toJson(mapPriorities)
-                                        Log.i("mapPrioritiesJson-", mapPrioritiesJson)
-                                        save(
-                                            mContext,
-                                            Preferences.KEY_MAP_SEQUANCE,
-                                            mapPrioritiesJson
-                                        )
-                                    } else {
-                                        save(mContext, Preferences.KEY_MAP_SEQUANCE, "")
-                                    }
-
-
-                                    if (data.session_timer != null) {
-                                        sessionTimer = data.session_timer!!
-                                    }
-
-                                    save(mContext, Preferences.LAST_RIDE_DATA, "")
-                                    save(mContext, Preferences.LAST_SESSION_DATA, "")
-                                    save(mContext, Preferences.LAST_ENGAGEMENT_DATA, "")
-
-                                    if (data.userCurrentStatus != null &&
-                                        data.userCurrentStatus!!.flag == 132
-                                    ) {
-                                        val lastEngagementInfo =
-                                            data.userCurrentStatus!!.lastEngagementInfo!![0]
-                                        val mLastEngagmentData = gson.toJson(lastEngagementInfo)
-
-                                        if (EngagementStatus.ACCEPTED.getOrdinal() == lastEngagementInfo.status || EngagementStatus.STARTED.getOrdinal() == lastEngagementInfo.status || EngagementStatus.RIDE_ON_RIDE.getOrdinal() == lastEngagementInfo.status || EngagementStatus.ARRIVED.getOrdinal() == lastEngagementInfo.status) {
+                                            var current_deviceLanguage = ""
+                                            if (get(mContext, Preferences.KEY_LANGUAGE) == "") {
+                                                current_deviceLanguage = LocaleHelper.getLanguage(
+                                                    getInstance()
+                                                ) ?: ""
+                                            } else {
+                                                current_deviceLanguage =
+                                                    get(mContext, Preferences.KEY_LANGUAGE)
+                                            }
                                             save(
                                                 mContext,
-                                                Preferences.LAST_ENGAGEMENT_DATA,
-                                                mLastEngagmentData
+                                                Preferences.KEY_LANGUAGE,
+                                                current_deviceLanguage
                                             )
-                                            changeScreenAsPerRideStatus()
+                                        }
+
+                                        ChangeLang()
+
+                                        if (data.mapPriority != null) {
+                                            var mapPriorities: ArrayList<MapPriority?>? =
+                                                ArrayList<MapPriority?>()
+                                            mapPriorities =
+                                                data.mapPriority as ArrayList<MapPriority?>?
+                                            val gsonMap = Gson()
+                                            val mapPrioritiesJson = gsonMap.toJson(mapPriorities)
+                                            Log.i("mapPrioritiesJson-", mapPrioritiesJson)
+                                            save(
+                                                mContext,
+                                                Preferences.KEY_MAP_SEQUANCE,
+                                                mapPrioritiesJson
+                                            )
+                                        } else {
+                                            save(mContext, Preferences.KEY_MAP_SEQUANCE, "")
+                                        }
+
+
+                                        if (data.session_timer != null) {
+                                            sessionTimer = data.session_timer!!
+                                        }
+
+                                        save(mContext, Preferences.LAST_RIDE_DATA, "")
+                                        save(mContext, Preferences.LAST_SESSION_DATA, "")
+                                        save(mContext, Preferences.LAST_ENGAGEMENT_DATA, "")
+
+                                        if (data.userCurrentStatus != null &&
+                                            data.userCurrentStatus!!.flag == 132
+                                        ) {
+                                            val lastEngagementInfo =
+                                                data.userCurrentStatus!!.lastEngagementInfo!![0]
+                                            val mLastEngagmentData = gson.toJson(lastEngagementInfo)
+
+                                            if (EngagementStatus.ACCEPTED.getOrdinal() == lastEngagementInfo.status || EngagementStatus.STARTED.getOrdinal() == lastEngagementInfo.status || EngagementStatus.RIDE_ON_RIDE.getOrdinal() == lastEngagementInfo.status || EngagementStatus.ARRIVED.getOrdinal() == lastEngagementInfo.status) {
+                                                save(
+                                                    mContext,
+                                                    Preferences.LAST_ENGAGEMENT_DATA,
+                                                    mLastEngagmentData
+                                                )
+                                                changeScreenAsPerRideStatus()
+                                            } else {
+                                                save(mContext, Preferences.LAST_ENGAGEMENT_DATA, "")
+                                                Handler(Looper.getMainLooper()).postDelayed(Runnable {
+                                                    if (data.forceUpdate != null) {
+                                                        if (data.forceUpdate!!.cur_version != null) {
+                                                            if (data.forceUpdate!!.cur_version == getInstance().appVersion()) {
+                                                                RedirectToHome("1")
+                                                            }
+                                                        } else {
+                                                            RedirectToHome("1")
+                                                        }
+                                                    } else {
+                                                        RedirectToHome("1")
+                                                    }
+                                                }, 1000)
+                                            }
+                                        } else if (data.userCurrentStatus != null &&
+                                            (data.userCurrentStatus!!.flag == 402 ||
+                                                    data.userCurrentStatus!!.flag == 105)
+                                        ) {
+                                            val currentStatusData = data.userCurrentStatus!!
+                                            // Sync waiting session state to ViewModel for Compose UI
+                                            viewModel.handleLoginResponse(response.body()!!)
+
+                                            if (currentStatusData.rebooked_after_cancel == 1) {
+                                                startTimerForLookingDriver()
+                                            } else {
+                                                callCancelRequest("BUTTON_CLICK")
+                                            }
+                                        } else if (data.userCurrentStatus != null &&
+                                            data.userCurrentStatus!!.flag == 134
+                                        ) {
+                                            save(mContext, Preferences.LAST_ENGAGEMENT_DATA, "")
+                                            val lastRide =
+                                                data.userCurrentStatus!!.lastRide
+                                            val mLastRideData = gson.toJson(lastRide)
+                                            save(
+                                                mContext,
+                                                Preferences.LAST_RIDE_DATA,
+                                                mLastRideData
+                                            )
+                                            cancelETATime()
+                                            val intent =
+                                                Intent(
+                                                    mContext,
+                                                    RatingScreenActivityNew::class.java
+                                                )
+                                            startActivity(intent)
+                                            finishAffinity()
                                         } else {
                                             save(mContext, Preferences.LAST_ENGAGEMENT_DATA, "")
                                             Handler(Looper.getMainLooper()).postDelayed(Runnable {
@@ -6070,239 +5685,184 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                                                         RedirectToHome("1")
                                                     }
                                                 } else {
-                                                    RedirectToHome("1")
+                                                    if (type == "7") {
+                                                        val `in` = Intent(
+                                                            mContext,
+                                                            HomeActivityNew::class.java
+                                                        )
+                                                        `in`.putExtra("RideCancel", "Yes")
+                                                        startActivity(`in`)
+                                                        finishAffinity()
+                                                    } else {
+                                                        RedirectToHome("1")
+                                                    }
                                                 }
                                             }, 1000)
                                         }
-                                    } else if (data.userCurrentStatus != null &&
-                                        (data.userCurrentStatus!!.flag == 402 ||
-                                                data.userCurrentStatus!!.flag == 105)
-                                    ) {
-                                        val userCurrentStatus =
-                                            data.userCurrentStatus
-                                        sessionid = userCurrentStatus!!.sessionId.toString() + ""
-                                        tvCancelRide?.text = mContext.resources
-                                            .getString(R.string.cancel_request)
-                                        tvPickup2?.text = userCurrentStatus.pickupLocationAddress
-                                        tvDropLoc?.text = userCurrentStatus.dropLocationAddress
-                                        textViewPayAmount?.text = userCurrentStatus.currency + "" + userCurrentStatus.finalSettledFare
-                                        tvRemainingMessage?.text = userCurrentStatus.payment_description
-
-                                        // Sync waiting session state to ViewModel for Compose UI
-                                        viewModel.handleLoginResponse(response.body()!!)
-
-                                        if (userCurrentStatus.rebooked_after_cancel == 1) {
-                                            rr_card_one?.visibility = View.GONE
-                                            rr_card_two_looking?.visibility = View.VISIBLE
-                                            bottomSheetBehavior?.isDraggable = false
-                                            bottomSheetBehavior?.setState(BottomSheetBehavior.STATE_EXPANDED)
-
-                                            rrUpdateFare?.visibility = View.GONE
-                                            buttonInrideAudio?.visibility = View.GONE
-                                            buttonCallDriver?.visibility = View.GONE
-                                            llDropLocationFinal?.visibility = View.GONE
-                                            startTimerForLookingDriver()
-                                        } else {
-                                            callCancelRequest("BUTTON_CLICK")
-                                        }
-                                    } else if (data.userCurrentStatus != null &&
-                                        data.userCurrentStatus!!.flag == 134
-                                    ) {
-                                        save(mContext, Preferences.LAST_ENGAGEMENT_DATA, "")
-                                        val lastRide =
-                                            data.userCurrentStatus!!.lastRide
-                                        val mLastRideData = gson.toJson(lastRide)
-                                        save(mContext, Preferences.LAST_RIDE_DATA, mLastRideData)
-                                        cancelETATime()
-                                        val intent =
-                                            Intent(mContext, RatingScreenActivityNew::class.java)
-                                        startActivity(intent)
-                                        finishAffinity()
+                                    } else if (response.body()!!.flag == 401) {
+                                        logoutUser()
                                     } else {
-                                        save(mContext, Preferences.LAST_ENGAGEMENT_DATA, "")
-                                        Handler(Looper.getMainLooper()).postDelayed(Runnable {
-                                            if (data.forceUpdate != null) {
-                                                if (data.forceUpdate!!.cur_version != null) {
-                                                    if (data.forceUpdate!!.cur_version == getInstance().appVersion()) {
-                                                        RedirectToHome("1")
-                                                    }
-                                                } else {
-                                                    RedirectToHome("1")
+                                        if (response.body()?.data?.forceUpdate != null) {
+                                            if (response.body()?.data?.forceUpdate?.cur_version != null) {
+                                                if (response.body()?.data?.forceUpdate?.cur_version == getInstance().appVersion()) {
+                                                    RedirectToHome("2")
                                                 }
                                             } else {
-                                                if (type == "7") {
-                                                    val `in` = Intent(
-                                                        mContext,
-                                                        HomeActivityNew::class.java
-                                                    )
-                                                    `in`.putExtra("RideCancel", "Yes")
-                                                    startActivity(`in`)
-                                                    finishAffinity()
-                                                } else {
-                                                    RedirectToHome("1")
-                                                }
-                                            }
-                                        }, 1000)
-                                    }
-                                } else if (response.body()!!.flag == 401) {
-                                    logoutUser()
-                                } else {
-                                    if (response.body()?.data?.forceUpdate != null) {
-                                        if (response.body()?.data?.forceUpdate?.cur_version != null) {
-                                            if (response.body()?.data?.forceUpdate?.cur_version == getInstance().appVersion()) {
                                                 RedirectToHome("2")
                                             }
                                         } else {
                                             RedirectToHome("2")
                                         }
-                                    } else {
-                                        RedirectToHome("2")
                                     }
                                 }
                             }
                         }
-                    }
 
-                    override fun onFailure(call: Call<VerifyOTPResponse?>, t: Throwable) {
-                        t.printStackTrace()
-                        /* Intent intent = new Intent(mContext, ChooseLoginActivity.class);
+                        override fun onFailure(call: Call<VerifyOTPResponse?>, t: Throwable) {
+                            t.printStackTrace()
+                            /* Intent intent = new Intent(mContext, ChooseLoginActivity.class);
                         intent.putExtra("no_anim", "yes");
                         mContext.startActivity(intent);
                         finish();*/
-                    }
-                })
-            } catch (e: Exception) {
+                        }
+                    })
+                } catch (e: Exception) {
+                    val intent = Intent(mContext, ChooseLoginActivityNew::class.java)
+                    intent.putExtra("no_anim", "yes")
+                    mContext.startActivity(intent)
+                    finish()
+                    e.printStackTrace()
+                }
+            }
+        }
+
+        private fun RedirectToHome(from: String) {
+            clearCancelHandler()
+            if (from.equals("1", ignoreCase = true)) {
+                val intent = Intent(mContext, HomeActivityNew::class.java)
+                startActivity(intent)
+                finishAffinity()
+                overridePendingTransition(R.anim.left_in, R.anim.left_out)
+            } else if (from.equals("2", ignoreCase = true)) {
                 val intent = Intent(mContext, ChooseLoginActivityNew::class.java)
                 intent.putExtra("no_anim", "yes")
                 mContext.startActivity(intent)
                 finish()
-                e.printStackTrace()
             }
         }
-    }
-
-    private fun RedirectToHome(from: String) {
-        clearCancelHandler()
-        if (from.equals("1", ignoreCase = true)) {
-            val intent = Intent(mContext, HomeActivityNew::class.java)
-            startActivity(intent)
-            finishAffinity()
-            overridePendingTransition(R.anim.left_in, R.anim.left_out)
-        } else if (from.equals("2", ignoreCase = true)) {
-            val intent = Intent(mContext, ChooseLoginActivityNew::class.java)
-            intent.putExtra("no_anim", "yes")
-            mContext.startActivity(intent)
-            finish()
-        }
-    }
 
 
-    fun notificationManager(context: Context, title: String?, message: String?) {
-        try {
-            val `when` = System.currentTimeMillis()
-
-            val notificationManager =
-                getNotificationManager(this, NotificationConstant.NOTIF_CHANNEL_DEFAULT)
-
-            val notificationIntent: Intent?
-            if (get(context, Preferences.ACCESS_TOKEN) != "") {
-                notificationIntent = Intent(context, SplashScreenActivityNew::class.java)
-            } else {
-                Log.i("NTS_NEW", "GCMIntentService : notificationManager :2")
-                notificationIntent = Intent(context, ChooseLoginActivityNew::class.java)
-            }
-            notificationIntent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
-            val intent = PendingIntent.getActivity(
-                context,
-                0,
-                notificationIntent,
-                PendingIntent.FLAG_IMMUTABLE
-            )
-            val builder =
-                NotificationCompat.Builder(context, NotificationConstant.NOTIF_CHANNEL_DEFAULT)
-            builder.setAutoCancel(true)
-            builder.setContentTitle(title)
-            builder.setStyle(NotificationCompat.BigTextStyle().bigText(message))
-            builder.setContentText(message)
-            builder.setTicker(message)
-            builder.setChannelId(NotificationConstant.NOTIF_CHANNEL_DEFAULT)
-            builder.setWhen(`when`)
-            builder.setLargeIcon(BitmapFactory.decodeResource(getResources(), R.mipmap.ic_launcher))
-            builder.setSmallIcon(R.mipmap.new_notification_ic)
-            builder.setContentIntent(intent)
-            if (Build.VERSION.SDK_INT >= 16) {
-                builder.setPriority(Notification.COLOR_DEFAULT)
-            }
-            Log.i("NTS_NEW", "GCMIntentService : notificationManager :3")
-            val notification = builder.build()
-
-            //hideSmallIcon(notification);
-            if (MyApplication.appMinimized) {
-                notificationManager.notify(2090, notification)
-            } else {
-                if (MyApplication.appActivity == "com.inride.client.activity.ArrvingDriverActivity") {
-                } else {
-                    Log.v("SHUBHAMmessage2222", "Inn")
-                    notificationManager.notify(1, notification)
-                }
-            }
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
-    }
-
-    override fun onLocationChanged(location: Location) {
-        Log.e("GettingCurrentLocation", "" + location.latitude)
-        Log.e("--", "shubhamjain" + location.latitude)
-        if (location != null) {
-            save(this, Preferences.KEY_LATITUDE, location.latitude.toString())
-            save(this, Preferences.KEY_LONGITUDE, location.longitude.toString())
-        }
-    }
-
-    override fun onProviderDisabled() {
-    }
-
-    override fun onProviderEnabled() {
-    }
-
-    @Deprecated("Deprecated in API 29")
-    override fun onStatusChanged(provider: String, status: Int, extras: Bundle) {
-    }
-
-    override fun onGpsStatusChanged(event: Int) {
-    }
-
-
-    companion object {
-        private fun getFormattedDateTime(scheduleDateTime: String): String {
-            val date = parseDateChange(scheduleDateTime)
-            return addCalendarFieldValueToDateTime(date, 0, Calendar.HOUR)
-        }
-
-        private fun getFormattedCurrentDateTime(scheduleDateTime: String): String {
-            val date = CurrentDateChange(scheduleDateTime)
-            return addCalendarFieldValueToDateTime(date, 0, Calendar.HOUR)
-        }
-
-        var timerForUpdateETA: Timer? = null
-        var timeTaskForUpdateEta: TimerTask? = null
-        fun cancelETATime() {
-            Log.e("cancelETATime", "cancelETATime")
+        fun notificationManager(context: Context, title: String?, message: String?) {
             try {
-                if (timeTaskForUpdateEta != null) {
-                    timeTaskForUpdateEta!!.cancel()
-                    timeTaskForUpdateEta = null
-                }
+                val `when` = System.currentTimeMillis()
 
-                if (timerForUpdateETA != null) {
-                    timerForUpdateETA!!.cancel()
-                    timerForUpdateETA!!.purge()
-                    timerForUpdateETA = null
+                val notificationManager =
+                    getNotificationManager(this, NotificationConstant.NOTIF_CHANNEL_DEFAULT)
+
+                val notificationIntent: Intent?
+                if (get(context, Preferences.ACCESS_TOKEN) != "") {
+                    notificationIntent = Intent(context, SplashScreenActivityNew::class.java)
+                } else {
+                    Log.i("NTS_NEW", "GCMIntentService : notificationManager :2")
+                    notificationIntent = Intent(context, ChooseLoginActivityNew::class.java)
+                }
+                notificationIntent.flags =
+                    Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+                val intent = PendingIntent.getActivity(
+                    context,
+                    0,
+                    notificationIntent,
+                    PendingIntent.FLAG_IMMUTABLE
+                )
+                val builder =
+                    NotificationCompat.Builder(context, NotificationConstant.NOTIF_CHANNEL_DEFAULT)
+                builder.setAutoCancel(true)
+                builder.setContentTitle(title)
+                builder.setStyle(NotificationCompat.BigTextStyle().bigText(message))
+                builder.setContentText(message)
+                builder.setTicker(message)
+                builder.setChannelId(NotificationConstant.NOTIF_CHANNEL_DEFAULT)
+                builder.setWhen(`when`)
+                builder.setLargeIcon(
+                    BitmapFactory.decodeResource(
+                        getResources(),
+                        R.mipmap.ic_launcher
+                    )
+                )
+                builder.setSmallIcon(R.mipmap.new_notification_ic)
+                builder.setContentIntent(intent)
+                if (Build.VERSION.SDK_INT >= 16) {
+                    builder.setPriority(Notification.COLOR_DEFAULT)
+                }
+                Log.i("NTS_NEW", "GCMIntentService : notificationManager :3")
+                val notification = builder.build()
+
+                //hideSmallIcon(notification);
+                if (MyApplication.appMinimized) {
+                    notificationManager.notify(2090, notification)
+                } else {
+                    if (MyApplication.appActivity == "com.inride.client.activity.ArrvingDriverActivity") {
+                    } else {
+                        Log.v("SHUBHAMmessage2222", "Inn")
+                        notificationManager.notify(1, notification)
+                    }
                 }
             } catch (e: Exception) {
                 e.printStackTrace()
             }
         }
-    }
+
+        override fun onLocationChanged(location: Location) {
+            Log.e("GettingCurrentLocation", "" + location.latitude)
+            Log.e("--", "shubhamjain" + location.latitude)
+            if (location != null) {
+                save(this, Preferences.KEY_LATITUDE, location.latitude.toString())
+                save(this, Preferences.KEY_LONGITUDE, location.longitude.toString())
+            }
+        }
+
+        override fun onProviderDisabled() {
+        }
+
+        override fun onProviderEnabled() {
+        }
+
+        @Deprecated("Deprecated in API 29")
+        override fun onStatusChanged(provider: String, status: Int, extras: Bundle) {
+        }
+
+        override fun onGpsStatusChanged(event: Int) {
+        }
+
+        companion object {
+            private fun getFormattedDateTime(scheduleDateTime: String): String {
+                val date = parseDateChange(scheduleDateTime)
+                return addCalendarFieldValueToDateTime(date, 0, Calendar.HOUR)
+            }
+
+            private fun getFormattedCurrentDateTime(scheduleDateTime: String): String {
+                val date = CurrentDateChange(scheduleDateTime)
+                return addCalendarFieldValueToDateTime(date, 0, Calendar.HOUR)
+            }
+
+            var timerForUpdateETA: Timer? = null
+            var timeTaskForUpdateEta: TimerTask? = null
+            fun cancelETATime() {
+                Log.e("cancelETATime", "cancelETATime")
+                try {
+                    if (timeTaskForUpdateEta != null) {
+                        timeTaskForUpdateEta!!.cancel()
+                        timeTaskForUpdateEta = null
+                    }
+
+                    if (timerForUpdateETA != null) {
+                        timerForUpdateETA!!.cancel()
+                        timerForUpdateETA!!.purge()
+                        timerForUpdateETA = null
+                    }
+                } catch (e: Exception) {
+                    e.printStackTrace()
+                }
+            }
+        }
 }

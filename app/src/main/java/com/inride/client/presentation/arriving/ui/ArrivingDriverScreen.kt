@@ -215,15 +215,13 @@ fun ArrivingDriverScreenContent(
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .padding(end = 12.dp, bottom = peekHeight + 12.dp)
-                .size(44.dp)
-                .shadow(4.dp, CircleShape)
-                .background(Color.White, CircleShape)
+                 .size(44.dp)
         ) {
             Icon(
                 painter = painterResource(R.drawable.ic_current_location_black),
                 contentDescription = "My Location",
                 tint = Color.Unspecified,
-                modifier = Modifier.size(24.dp)
+                modifier = Modifier.size(44.dp)
             )
         }
 
