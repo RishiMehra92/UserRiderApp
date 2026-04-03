@@ -23,6 +23,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -50,14 +51,25 @@ fun ArrivingDriverCard(
     onUpdateCurrentLocation: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Column(modifier = modifier) {
-        // Main white card container
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
-                .background(Color.White)
-        ) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .graphicsLayer(clip = false)
+            .drawBehind {
+                drawRect(
+                    brush = Brush.verticalGradient(
+                        colors = listOf(
+                            Color.Black.copy(alpha = 0.5f),
+                            Color.Transparent
+                        ),
+                        startY = -40f,
+                        endY = 0f
+                    )
+                )
+            }
+            .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
+            .background(Color.White)
+    ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -154,9 +166,10 @@ fun ArrivingDriverCard(
                     Spacer(modifier = Modifier.height(24.dp))
                 }
             }
-        } // end main card Column
+        }
     }
-}
+
+
 
 // ─── Arriving Info Card (ETA + Vehicle + Plate) ────────────────────────
 
@@ -833,23 +846,24 @@ fun LookingForDriverCard(
     progress: Int,
     modifier: Modifier = Modifier
 ) {
-    Column(modifier = modifier) {
-        // Top shadow gradient
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(6.dp)
-                .background(
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .graphicsLayer(clip = false)
+            .drawBehind {
+                drawRect(
                     brush = Brush.verticalGradient(
-                        colors = listOf(Color.Transparent, Color(0x40000000))
+                        colors = listOf(
+                            Color.Black.copy(alpha = 0.5f),
+                            Color.Transparent
+                        ),
+                        startY = -40f,
+                        endY = 0f
                     )
                 )
-        )
-    Surface(
-        shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
-        color = Color.White,
-        shadowElevation = 0.dp,
-        tonalElevation = 0.dp
+            }
+            .clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp))
+            .background(Color.White)
     ) {
         Column(
             modifier = Modifier
@@ -896,7 +910,6 @@ fun LookingForDriverCard(
 
             Spacer(modifier = Modifier.height(16.dp))
         }
-    }
     } // end outer Column
 }
 

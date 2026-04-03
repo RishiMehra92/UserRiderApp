@@ -21,6 +21,7 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.offset
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -248,24 +249,31 @@ fun BottomPaymentBar(
     onConfirmClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .drawBehind {
-                drawRect(
-                    brush = Brush.verticalGradient(
+    Box(
+        modifier = modifier.fillMaxWidth()
+    ) {
+        // ── Top shadow overlay — sits just above the white bar ──
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(20.dp)
+                .align(Alignment.TopCenter)
+                .offset(y = (-20).dp)
+                .background(
+                    Brush.verticalGradient(
                         colors = listOf(
-                            Color.Black.copy(alpha = 0.5f),
-                            Color.Transparent
-                        ),
-                        startY = -40f,
-                        endY = 0f
+                            Color.Transparent,
+                            Color.Black.copy(alpha = 0.18f)
+                        )
                     )
                 )
-            }
-            .background(Color.White)
-    ) {
+        )
 
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(Color.White)
+        ) {
 
         Column(
             modifier = Modifier
@@ -411,6 +419,7 @@ fun BottomPaymentBar(
                     cornerRadius = 28.dp,
                     modifier = Modifier.fillMaxWidth()
                 )
+            }
             }
         }
     }

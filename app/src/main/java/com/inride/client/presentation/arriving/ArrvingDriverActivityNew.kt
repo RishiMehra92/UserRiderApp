@@ -785,7 +785,6 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
             }
 
             EngagementStatus.STARTED.getOrdinal(), EngagementStatus.RIDE_ON_RIDE.getOrdinal() -> {
-                // Both STARTED and RIDE_ON_RIDE head to destination
                 filterPolylineData(
                     "3",
                     driverLatLng,
@@ -793,6 +792,19 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                     moveCarDestination!!,
                     false
                 )
+            }
+
+            else -> {
+                // Draw polyline for any other active status using destination
+                if (sourceLatitude != 0.0 && destinationLatitude != 0.0) {
+                    filterPolylineData(
+                        "1",
+                        driverLatLng,
+                        moveCarInitialSource!!,
+                        moveCarDestination!!,
+                        false
+                    )
+                }
             }
         }
     }
@@ -1984,7 +1996,25 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                         Time_toReac = state.etaMinutes
                     }
 
-                    // 3. Update driver location and animate marker
+                    // 3. Sync pickup/drop coordinates from lastEngagementInfo
+                    //    pickupLocation/dropLocation are never set in the ViewModel,
+                    //    but lastEngagementInfo IS populated and has the correct fields.
+                    state.lastEngagementInfo?.let { info ->
+                        val pickupLat = info.pickupLatitude ?: 0.0
+                        val pickupLng = info.pickupLongitude ?: 0.0
+                        val dropLat = info.opDropLatitude ?: 0.0
+                        val dropLng = info.opDropLongitude ?: 0.0
+                        if (pickupLat != 0.0 && pickupLng != 0.0) {
+                            sourceLatitude = pickupLat
+                            sourceLongitude = pickupLng
+                        }
+                        if (dropLat != 0.0 && dropLng != 0.0) {
+                            destinationLatitude = dropLat
+                            destinationLongitude = dropLng
+                        }
+                    }
+
+                    // 4. Update driver location and animate marker
                     val newLoc = state.driverLocation
                     val prevLoc = state.previousDriverLocation
                     if (newLoc != null) {
@@ -3168,59 +3198,168 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
         destination: LatLng,
         isZoomPerform: Boolean
     ) {
-        val gson = Gson()
-        val mapSequenceData = get(mContext, Preferences.KEY_MAP_SEQUANCE)
-        if (!mapSequenceData.equals("", ignoreCase = true)) {
-            val mapPriorityListType = object : TypeToken<ArrayList<MapPriority?>?>() {}.type
-            val mapPolylineList =
-                gson.fromJson<ArrayList<MapPriority?>>(mapSequenceData, mapPriorityListType)
-            val modify =
-                gson.fromJson<ArrayList<MapPriority?>>(mapSequenceData, mapPriorityListType)
-            for (i in mapPolylineList.indices) {
-                val priorityOrder: Int = mapPolylineList[i]!!.priorityOrder!!
-                modify[priorityOrder - 1] = mapPolylineList[i]
+        // Determine source/destination points based on ride status
+        val srcLat: Double
+        val srcLng: Double
+        val dstLat: Double
+        val dstLng: Double
+        when (currentStatus) {
+            EngagementStatus.ACCEPTED.getOrdinal() -> {
+                // Driver → Pickup
+                srcLat = driverLatLng.latitude; srcLng = driverLatLng.longitude
+                dstLat = source.latitude; dstLng = source.longitude
             }
-            val linePosition = 0
+            EngagementStatus.STARTED.getOrdinal(), EngagementStatus.RIDE_ON_RIDE.getOrdinal() -> {
+                // Driver → Destination
+                srcLat = driverLatLng.latitude; srcLng = driverLatLng.longitude
+                dstLat = destination.latitude; dstLng = destination.longitude
+            }
+            else -> {
+                // Arrived or unknown — Pickup → Destination
+                srcLat = source.latitude; srcLng = source.longitude
+                dstLat = destination.latitude; dstLng = destination.longitude
+            }
+        }
 
-            if (modify.size > 0) {
-                val mapName = mapPolylineList[0]!!.mapName
-                Log.d("mapName==== ",mapName.toString())
-//                if (mapName.equals("GOOGLE", ignoreCase = true)) {
-//                    callGoogleDirection1(
-//                        linePosition,
-//                        modify,
-//                        type,
-//                        driverLatLng,
-//                        source,
-//                        destination,
-//                        isZoomPerform
-//                    )
-//
-//                } else
-                 //   if (mapName.equals("OPENSTREET", ignoreCase = true)) {
-                    callApiOpenStreetPolyline(
-                        linePosition,
-                        modify,
-                        type,
-                        driverLatLng,
-                        source,
-                        destination,
-                        isZoomPerform
-                    )
-//                } else if (mapName.equals("SELFSERVER", ignoreCase = true)) {
-//                    callSelfDirection1(
-//                        linePosition,
-//                        modify,
-//                        type,
-//                        driverLatLng,
-//                        source,
-//                        destination,
-//                        isZoomPerform
-//                    )
-//                }
+        if (srcLat == 0.0 && srcLng == 0.0) {
+            Log.e("PolylineDebug", "filterPolylineData (Arriving): source coords are 0,0 — skipping")
+            return
+        }
+
+        val suffix = "$srcLng,$srcLat;$dstLng,$dstLat?overview=false&geometries=polyline&steps=true"
+
+        // Step 1: Try Constants.POLYLINE_URL (remote ORS — e.g. map.inride-admin.com)
+        // Step 2: On any non-200 response → fall back to OPEN_STREET_POLYLINE_URL (routing.openstreetmap.de)
+        val remoteUrl = Constants.POLYLINE_URL.trim().trimEnd('/')
+        val fallbackUrl = Constants.OPEN_STREET_POLYLINE_URL.trim().trimEnd('/')
+
+        val primaryUrl = "$remoteUrl/$suffix"
+        val fallbackFullUrl = "$fallbackUrl/routed-car/route/v1/driving/$suffix"
+
+        Log.d("PolylineDebug", "filterPolylineData (Arriving): primaryUrl=$primaryUrl")
+        Log.d("PolylineDebug", "filterPolylineData (Arriving): fallbackUrl=$fallbackFullUrl")
+
+        callOrsPolyline(primaryUrl, fallbackFullUrl, srcLat, srcLng, dstLat, dstLng, isZoomPerform)
+    }
+
+    /**
+     * Calls [primaryUrl] (ORS remote config).
+     * On 200 → draws polyline.
+     * On ANY non-200 (404, 400, etc.) → retries with [fallbackUrl] (OSRM / routing.openstreetmap.de).
+     */
+    private fun callOrsPolyline(
+        primaryUrl: String,
+        fallbackUrl: String,
+        srcLat: Double,
+        srcLng: Double,
+        dstLat: Double,
+        dstLng: Double,
+        isZoomPerform: Boolean
+    ) {
+        if (!getInstance().isOnline()) return
+        try {
+            val apiInterface = ApiClient.client.create<ApiInterface>(ApiInterface::class.java)
+            Log.d("PolylineDebug", "callOrsPolyline (Arriving): calling primary=$primaryUrl")
+            apiInterface.getGoogleDirection(primaryUrl).enqueue(object : Callback<JsonObject?> {
+                override fun onResponse(call: Call<JsonObject?>, response: Response<JsonObject?>) {
+                    Log.d("PolylineDebug", "callOrsPolyline (Arriving): primary response code=${response.code()}")
+                    if (response.code() == 200 && response.body() != null) {
+                        val latLngList = getLatLngListFromOSM(response.body().toString())
+                        if (latLngList.isNotEmpty()) {
+                            drawPolylineOnMap(latLngList, isZoomPerform)
+                            return
+                        }
+                    }
+                    // Non-200 or empty → fall back to OSRM
+                    Log.d("PolylineDebug", "callOrsPolyline (Arriving): primary failed, falling back to $fallbackUrl")
+                    callOsrmFallbackPolyline(fallbackUrl, isZoomPerform)
+                }
+                override fun onFailure(call: Call<JsonObject?>, t: Throwable) {
+                    Log.e("PolylineDebug", "callOrsPolyline (Arriving): primary onFailure: ${t.message}")
+                    callOsrmFallbackPolyline(fallbackUrl, isZoomPerform)
+                }
+            })
+        } catch (e: Exception) {
+            Log.e("PolylineDebug", "callOrsPolyline (Arriving): exception: ${e.message}")
+            callOsrmFallbackPolyline(fallbackUrl, isZoomPerform)
+        }
+    }
+
+    /** Fallback: OSRM via routing.openstreetmap.de */
+    private fun callOsrmFallbackPolyline(fullUrl: String, isZoomPerform: Boolean) {
+        if (!getInstance().isOnline()) return
+        try {
+            val apiInterface = ApiClient.client.create<ApiInterface>(ApiInterface::class.java)
+            Log.d("PolylineDebug", "callOsrmFallbackPolyline (Arriving): calling $fullUrl")
+            apiInterface.getGoogleDirection(fullUrl).enqueue(object : Callback<JsonObject?> {
+                override fun onResponse(call: Call<JsonObject?>, response: Response<JsonObject?>) {
+                    Log.d("PolylineDebug", "callOsrmFallbackPolyline (Arriving): response code=${response.code()}")
+                    if (response.code() == 200 && response.body() != null) {
+                        val latLngList = getLatLngListFromOSM(response.body().toString())
+                        if (latLngList.isNotEmpty()) {
+                            drawPolylineOnMap(latLngList, isZoomPerform)
+                            return
+                        }
+                    }
+                    Log.e("PolylineDebug", "callOsrmFallbackPolyline (Arriving): fallback also failed, code=${response.code()}")
+                }
+                override fun onFailure(call: Call<JsonObject?>, t: Throwable) {
+                    Log.e("PolylineDebug", "callOsrmFallbackPolyline (Arriving): onFailure: ${t.message}")
+                }
+            })
+        } catch (e: Exception) {
+            Log.e("PolylineDebug", "callOsrmFallbackPolyline (Arriving): exception: ${e.message}")
+        }
+    }
+
+    /** Draws the polyline list on the map (must be called on UI thread via runOnUiThread). */
+    private fun drawPolylineOnMap(latLngList: List<LatLng>, isZoomPerform: Boolean) {
+        runOnUiThread {
+            try {
+                if (pathToDropLocationPolyline != null) {
+                    pathToDropLocationPolyline!!.remove()
+                }
+                pathToDropLocationPolylineOptions = PolylineOptions()
+                val color = if (currentStatus == EngagementStatus.ARRIVED.getOrdinal()) {
+                    ContextCompat.getColor(mContext, R.color.dark_blue)
+                } else {
+                    ContextCompat.getColor(mContext, R.color.blue_new)
+                }
+                pathToDropLocationPolylineOptions!!
+                    .color(color)
+                    .geodesic(false)
+                    .zIndex(5f)
+                    .width(10f)
+                for (point in latLngList) {
+                    pathToDropLocationPolylineOptions!!.add(point)
+                }
+                if (mMap != null) {
+                    pathToDropLocationPolyline = mMap!!.addPolyline(pathToDropLocationPolylineOptions!!)
+                    Log.d("PolylineDebug", "drawPolylineOnMap (Arriving): polyline drawn, points=${latLngList.size}")
+
+                    if (isZoomPerform) {
+                        try {
+                            val builder = LatLngBounds.Builder()
+                            builder.include(latLngList[0])
+                            builder.include(latLngList[latLngList.size - 1])
+                            val padding = (screenHeight / 100.0f).toInt() * 15
+                            mMap!!.animateCamera(
+                                CameraUpdateFactory.newLatLngBounds(builder.build(), padding),
+                                1000, null
+                            )
+                        } catch (e: Exception) {
+                            Log.e("PolylineDebug", "drawPolylineOnMap zoom error: ${e.message}")
+                        }
+                    }
+                }
+            } catch (e: Exception) {
+                Log.e("PolylineDebug", "drawPolylineOnMap (Arriving): exception: ${e.message}")
             }
         }
     }
+
+
+
 
     private fun callPolylineAterFail(
         linePosition: Int,
@@ -3233,43 +3372,26 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
     ) {
         val updatePosition = linePosition + 1
         if (updatePosition >= modify.size) {
-            println("Position is greater than the list size.")
-        } else {
-            val mapName = modify[updatePosition]!!.mapName
+            Log.e("PolylineDebug", "callPolylineAterFail (Arriving): all providers exhausted")
+            return
+        }
+        val mapName = modify[updatePosition]!!.mapName
+        Log.d("PolylineDebug", "callPolylineAterFail (Arriving): trying position=$updatePosition, mapName=$mapName")
 
-            if (mapName.equals("GOOGLE", ignoreCase = true)) {
-                //aman line
-                callGoogleDirection1(
-                    updatePosition,
-                    modify,
-                    type,
-                    driverLatLng,
-                    source,
-                    destination,
-                    isZoomPerform
-                )
-            } else if (mapName.equals("OPENSTREET", ignoreCase = true)) {
-                callApiOpenStreetPolyline(
-                    updatePosition,
-                    modify,
-                    type,
-                    driverLatLng,
-                    source,
-                    destination,
-                    isZoomPerform
-                )
-            } else if (mapName.equals("SELFSERVER", ignoreCase = true)) {
-                //Self_URL
-
-                callSelfDirection1(
-                    updatePosition,
-                    modify,
-                    type,
-                    driverLatLng,
-                    source,
-                    destination,
-                    isZoomPerform
-                )
+        when {
+            mapName.equals("GOOGLE", ignoreCase = true) -> {
+                // Skip Google — never used. Try next in sequence.
+                Log.d("PolylineDebug", "callPolylineAterFail (Arriving): skipping GOOGLE, trying next")
+                callPolylineAterFail(updatePosition, modify, type, driverLatLng, source, destination, isZoomPerform)
+            }
+            mapName.equals("OPENSTREET", ignoreCase = true) -> {
+                callApiOpenStreetPolyline(updatePosition, modify, type, driverLatLng, source, destination, isZoomPerform)
+            }
+            mapName.equals("SELFSERVER", ignoreCase = true) -> {
+                callSelfDirection1(updatePosition, modify, type, driverLatLng, source, destination, isZoomPerform)
+            }
+            else -> {
+                Log.e("PolylineDebug", "callPolylineAterFail (Arriving): unknown mapName=$mapName")
             }
         }
     }
