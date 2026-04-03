@@ -658,11 +658,11 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
         moveCarDestination = LatLng(destinationLatitude, destinationLongitude)
 
         val driverLatLng = LatLng(
-            lastEngagementInfo?.currentLocationLatitude ?: 0.0,
-            lastEngagementInfo?.currentLocationLongitude ?: 0.0
+            if (driverLatitude != 0.0) driverLatitude else (lastEngagementInfo?.currentLocationLatitude ?: 0.0),
+            if (driverLongitude != 0.0) driverLongitude else (lastEngagementInfo?.currentLocationLongitude ?: 0.0)
         )
 
-        Log.e("markerCreateNew", "refreshMarkersAndPolyline status=$currentStatus")
+        Log.e("markerCreateNew", "refreshMarkersAndPolyline status=$currentStatus, lat=$driverLatitude, lng=$driverLongitude")
 
         // ── Always clear old markers & polyline, then re-add ──
         clearCustomerMarkers()
@@ -759,7 +759,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
         val mapSequenceData = get(mContext, Preferences.KEY_MAP_SEQUANCE)
         Log.d(
             "PolylineDebug",
-            "Drawing polyline for status: $currentStatus, mapSequenceData: $mapSequenceData"
+            "Drawing polyline for status: $currentStatus, driverLatLng: $driverLatLng"
         )
 
         when (currentStatus) {
@@ -2387,7 +2387,11 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                         driverLongitude = lngg
 
                         // Sync ETA + driver location to Compose ViewModel
+                        driverETA = total
                         viewModel.handleDriverLocationUpdate(lat, lngg, total.toString())
+                        
+                        // Update the map markers immediately
+                        refreshMarkersAndPolyline(false)
 
                         // Accepter
                         Log.e(
@@ -3131,6 +3135,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
 
 
     //====================without animation=================
+
     private fun filterPolylineData(
         type: String?,
         driverLatLng: LatLng,
@@ -3141,7 +3146,6 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
         val gson = Gson()
         val mapSequenceData = get(mContext, Preferences.KEY_MAP_SEQUANCE)
         if (!mapSequenceData.equals("", ignoreCase = true)) {
-            //  String jsonResponse = "[{\"priorityOrder\": 2,\"mapName\": \"OPENSTREET\",\"info\": {\"URL\": \"https://nominatim.openstreetmap.org/reverse?\",\"paramList\": [\"lat\",\"lon\"]}},{\"priorityOrder\": 1,\"mapName\": \"SELFSERVER\",\"info\": {\"URL\": \"http://maps.in-ride.com:8080/ors/v2/directions/driving-car?\",\"paramList\": [\"start\",\"end\"]}},{\"priorityOrder\": 3,\"mapName\": \"GOOGLE\",\"info\": {\"URL\": \"https://maps.googleapis.com/maps/api/geocode/json?\",\"paramList\": [\"latlng\",\"key\"]}}]";
             val mapPriorityListType = object : TypeToken<ArrayList<MapPriority?>?>() {}.type
             val mapPolylineList =
                 gson.fromJson<ArrayList<MapPriority?>>(mapSequenceData, mapPriorityListType)
@@ -3155,18 +3159,20 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
 
             if (modify.size > 0) {
                 val mapName = mapPolylineList[0]!!.mapName
-                if (mapName.equals("GOOGLE", ignoreCase = true)) {
-                    //aman line
-                    callGoogleDirection1(
-                        linePosition,
-                        modify,
-                        type,
-                        driverLatLng,
-                        source,
-                        destination,
-                        isZoomPerform
-                    )
-                } else if (mapName.equals("OPENSTREET", ignoreCase = true)) {
+                Log.d("mapName==== ",mapName.toString())
+//                if (mapName.equals("GOOGLE", ignoreCase = true)) {
+//                    callGoogleDirection1(
+//                        linePosition,
+//                        modify,
+//                        type,
+//                        driverLatLng,
+//                        source,
+//                        destination,
+//                        isZoomPerform
+//                    )
+//
+//                } else
+                 //   if (mapName.equals("OPENSTREET", ignoreCase = true)) {
                     callApiOpenStreetPolyline(
                         linePosition,
                         modify,
@@ -3176,18 +3182,17 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                         destination,
                         isZoomPerform
                     )
-                } else if (mapName.equals("SELFSERVER", ignoreCase = true)) {
-                    //Self_URL
-                    callSelfDirection1(
-                        linePosition,
-                        modify,
-                        type,
-                        driverLatLng,
-                        source,
-                        destination,
-                        isZoomPerform
-                    )
-                }
+//                } else if (mapName.equals("SELFSERVER", ignoreCase = true)) {
+//                    callSelfDirection1(
+//                        linePosition,
+//                        modify,
+//                        type,
+//                        driverLatLng,
+//                        source,
+//                        destination,
+//                        isZoomPerform
+//                    )
+//                }
             }
         }
     }
@@ -3280,11 +3285,9 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                     polySourceLongitude = driverLatLng.longitude.toString() + ""
                     polyDestinationLatitude = source.latitude.toString() + ""
                     polyDestinationLongitude = source.longitude.toString() + ""
-                } else if (currentStatus == EngagementStatus.STARTED.getOrdinal() ||
-                    currentStatus == EngagementStatus.RIDE_ON_RIDE.getOrdinal()
-                ) {
-                    polySourceLatitude = source.latitude.toString() + ""
-                    polySourceLongitude = source.longitude.toString() + ""
+                } else if (currentStatus == EngagementStatus.STARTED.getOrdinal()) {
+                    polySourceLatitude = driverLatLng.latitude.toString() + ""
+                    polySourceLongitude = driverLatLng.longitude.toString() + ""
                     polyDestinationLatitude = destination.latitude.toString() + ""
                     polyDestinationLongitude = destination.longitude.toString() + ""
                 } else {
@@ -3367,7 +3370,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                                                         R.color.dark_blue
                                                     )
                                                 )
-                                                    .geodesic(true).zIndex(5f)
+                                                    .geodesic(false).zIndex(5f)
                                             } else {
                                                 pathToDropLocationPolylineOptions!!.color(
                                                     ContextCompat.getColor(
@@ -3375,7 +3378,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                                                         R.color.blue_new
                                                     )
                                                 )
-                                                    .geodesic(true).zIndex(5f)
+                                                    .geodesic(false).zIndex(5f)
                                             }
 
                                             pathToDropLocationPolylineOptions!!.width(10f)
@@ -3520,11 +3523,9 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                     polySourceLongitude = driverLatLng.longitude.toString() + ""
                     polyDestinationLatitude = source.latitude.toString() + ""
                     polyDestinationLongitude = source.longitude.toString() + ""
-                } else if (currentStatus == EngagementStatus.STARTED.getOrdinal() ||
-                    currentStatus == EngagementStatus.RIDE_ON_RIDE.getOrdinal()
-                ) {
-                    polySourceLatitude = source.latitude.toString() + ""
-                    polySourceLongitude = source.longitude.toString() + ""
+                } else if (currentStatus == EngagementStatus.STARTED.getOrdinal()) {
+                    polySourceLatitude = driverLatLng.latitude.toString() + ""
+                    polySourceLongitude = driverLatLng.longitude.toString() + ""
                     polyDestinationLatitude = destination.latitude.toString() + ""
                     polyDestinationLongitude = destination.longitude.toString() + ""
                 } else {
@@ -3786,11 +3787,9 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                     polySourceLongitude = driverLatLng.longitude.toString() + ""
                     polyDestinationLatitude = source.latitude.toString() + ""
                     polyDestinationLongitude = source.longitude.toString() + ""
-                } else if (currentStatus == EngagementStatus.STARTED.getOrdinal() ||
-                    currentStatus == EngagementStatus.RIDE_ON_RIDE.getOrdinal()
-                ) {
-                    polySourceLatitude = source.latitude.toString() + ""
-                    polySourceLongitude = source.longitude.toString() + ""
+                } else if (currentStatus == EngagementStatus.STARTED.getOrdinal()) {
+                    polySourceLatitude = driverLatLng.latitude.toString() + ""
+                    polySourceLongitude = driverLatLng.longitude.toString() + ""
                     polyDestinationLatitude = destination.latitude.toString() + ""
                     polyDestinationLongitude = destination.longitude.toString() + ""
                 } else {
@@ -3866,7 +3865,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                                                                     R.color.dark_blue
                                                                 )
                                                             )
-                                                                .geodesic(true).zIndex(5f)
+                                                                .geodesic(false).zIndex(5f)
                                                         } else {
                                                             pathToDropLocationPolylineOptions!!.color(
                                                                 ContextCompat.getColor(
@@ -3874,7 +3873,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                                                                     R.color.blue_new
                                                                 )
                                                             )
-                                                                .geodesic(true).zIndex(5f)
+                                                                .geodesic(false).zIndex(5f)
                                                         }
 
                                                         pathToDropLocationPolylineOptions!!.width(
@@ -4198,11 +4197,9 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                     polySourceLongitude = driverLatLng.longitude.toString() + ""
                     polyDestinationLatitude = source.latitude.toString() + ""
                     polyDestinationLongitude = source.longitude.toString() + ""
-                } else if (currentStatus == EngagementStatus.STARTED.getOrdinal() ||
-                    currentStatus == EngagementStatus.RIDE_ON_RIDE.getOrdinal()
-                ) {
-                    polySourceLatitude = source.latitude.toString() + ""
-                    polySourceLongitude = source.longitude.toString() + ""
+                } else if (currentStatus == EngagementStatus.STARTED.getOrdinal()) {
+                    polySourceLatitude = driverLatLng.latitude.toString() + ""
+                    polySourceLongitude = driverLatLng.longitude.toString() + ""
                     polyDestinationLatitude = destination.latitude.toString() + ""
                     polyDestinationLongitude = destination.longitude.toString() + ""
                 } else {
@@ -4288,7 +4285,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                                                         R.color.dark_blue
                                                     )
                                                 )
-                                                    .geodesic(true).zIndex(5f)
+                                                    .geodesic(false).zIndex(5f)
                                             } else {
                                                 pathToDropLocationPolylineOptions!!.color(
                                                     ContextCompat.getColor(
@@ -4296,7 +4293,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                                                         R.color.blue_new
                                                     )
                                                 )
-                                                    .geodesic(true).zIndex(5f)
+                                                    .geodesic(false).zIndex(5f)
                                             }
 
                                             pathToDropLocationPolylineOptions!!.width(10f)
@@ -4450,11 +4447,9 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                     polySourceLongitude = driverLatLng.longitude.toString() + ""
                     polyDestinationLatitude = source.latitude.toString() + ""
                     polyDestinationLongitude = source.longitude.toString() + ""
-                } else if (currentStatus == EngagementStatus.STARTED.getOrdinal() ||
-                    currentStatus == EngagementStatus.RIDE_ON_RIDE.getOrdinal()
-                ) {
-                    polySourceLatitude = source.latitude.toString() + ""
-                    polySourceLongitude = source.longitude.toString() + ""
+                } else if (currentStatus == EngagementStatus.STARTED.getOrdinal()) {
+                    polySourceLatitude = driverLatLng.latitude.toString() + ""
+                    polySourceLongitude = driverLatLng.longitude.toString() + ""
                     polyDestinationLatitude = destination.latitude.toString() + ""
                     polyDestinationLongitude = destination.longitude.toString() + ""
                 } else {
@@ -4713,11 +4708,9 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                     polySourceLongitude = driverLatLng.longitude.toString() + ""
                     polyDestinationLatitude = source.latitude.toString() + ""
                     polyDestinationLongitude = source.longitude.toString() + ""
-                } else if (currentStatus == EngagementStatus.STARTED.getOrdinal() ||
-                    currentStatus == EngagementStatus.RIDE_ON_RIDE.getOrdinal()
-                ) {
-                    polySourceLatitude = source.latitude.toString() + ""
-                    polySourceLongitude = source.longitude.toString() + ""
+                } else if (currentStatus == EngagementStatus.STARTED.getOrdinal()) {
+                    polySourceLatitude = driverLatLng.latitude.toString() + ""
+                    polySourceLongitude = driverLatLng.longitude.toString() + ""
                     polyDestinationLatitude = destination.latitude.toString() + ""
                     polyDestinationLongitude = destination.longitude.toString() + ""
                 } else {
@@ -4796,7 +4789,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                                                                     R.color.dark_blue
                                                                 )
                                                             )
-                                                                .geodesic(true).zIndex(5f)
+                                                                .geodesic(false).zIndex(5f)
                                                         } else {
                                                             pathToDropLocationPolylineOptions!!.color(
                                                                 ContextCompat.getColor(
@@ -4804,7 +4797,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                                                                     R.color.blue_new
                                                                 )
                                                             )
-                                                                .geodesic(true).zIndex(5f)
+                                                                .geodesic(false).zIndex(5f)
                                                         }
 
                                                         pathToDropLocationPolylineOptions!!.width(

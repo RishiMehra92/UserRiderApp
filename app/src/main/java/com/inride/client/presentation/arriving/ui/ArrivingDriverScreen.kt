@@ -209,13 +209,18 @@ fun ArrivingDriverScreenContent(
             // Empty — native map renders underneath this Compose layer
         }
 
-        // ── My location button — floats above bottom sheet, bottom-end ──
+        // ── My location button — floats above bottom sheet, dynamic offset ──
+        val sheetOffset = try { scaffoldState.bottomSheetState.requireOffset() } catch (e: Exception) { 0f }
+        val screenHeightPx = with(androidx.compose.ui.platform.LocalDensity.current) { configuration.screenHeightDp.dp.toPx() }
+        val sheetHeightPx = if (sheetOffset > 0) (screenHeightPx - sheetOffset) else 0f
+        val sheetHeightDp = with(androidx.compose.ui.platform.LocalDensity.current) { sheetHeightPx.toDp() }
+
         IconButton(
             onClick = onMyLocationClick,
             modifier = Modifier
                 .align(Alignment.BottomEnd)
-                .padding(end = 12.dp, bottom = peekHeight + 12.dp)
-                 .size(44.dp)
+                .padding(end = 12.dp, bottom = sheetHeightDp + 12.dp)
+                .size(44.dp)
         ) {
             Icon(
                 painter = painterResource(R.drawable.ic_current_location_black),

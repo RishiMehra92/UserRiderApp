@@ -276,7 +276,7 @@ class PlacePickerActivityNew : BaseActivity(), OnMapReadyCallback {
         val currentLongitude = Preferences.get(this, Preferences.KEY_LONGITUDE).toDoubleOrNull() ?: return
 
         if (this::map.isInitialized) {
-            val targetZoom = if (isSource == 1) sourceZoom else zoom
+            val targetZoom = if (isSource == 1) 17.0f else zoom
             map.animateCamera(
                 CameraUpdateFactory.newLatLngZoom(
                     LatLng(currentLatitude, currentLongitude),
@@ -427,10 +427,11 @@ class PlacePickerActivityNew : BaseActivity(), OnMapReadyCallback {
             radiusCircle = map.addCircle(
                 CircleOptions()
                     .center(LatLng(initLat, initLng))
-                    .radius(RADIUS_LIMIT)
-                    .strokeWidth(2f)
-                    .strokeColor(ContextCompat.getColor(this, R.color.blue_light_new))
-                    .fillColor(0x223297F2) // Transparent blue
+                    .radius(120.0) // Exactly 120 meters
+                    .strokeWidth(5f) // Thicker stroke for visibility
+                    .strokeColor(Color.parseColor("#3297F2")) // Blue stroke
+                    .fillColor(Color.parseColor("#1A3297F2")) // Very transparent blue fill
+                    .zIndex(1f)
             )
         }
 
@@ -478,9 +479,9 @@ class PlacePickerActivityNew : BaseActivity(), OnMapReadyCallback {
         // ── Initial camera — animate like HomeActivityNew ──────
         when (isSource) {
             1 -> {
-                map.moveCamera(CameraUpdateFactory.newLatLngZoom(LatLng(latitude, longitude), Constants.DEFAULT_SOURCE_ZOOM))
+                map.moveCamera(CameraUpdateFactory.newLatLngZoom(LatLng(latitude, longitude), 15.0f))
                 map.animateCamera(
-                    CameraUpdateFactory.newLatLngZoom(LatLng(latitude, longitude), Constants.SOURCE_ZOOM),
+                    CameraUpdateFactory.newLatLngZoom(LatLng(latitude, longitude), 17.0f),
                     400, null
                 )
             }

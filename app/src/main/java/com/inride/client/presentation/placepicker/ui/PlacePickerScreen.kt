@@ -72,6 +72,9 @@ fun PlacePickerOverlayScreen(
     onMyLocationClick: () -> Unit,
     onConfirmClick: () -> Unit
 ) {
+    val configuration = androidx.compose.ui.platform.LocalConfiguration.current
+    val screenHeightDp = configuration.screenHeightDp.dp
+
     Box(modifier = Modifier.fillMaxSize()) {
         // ── Back Button (top-left) ──────────────────────────
         Box(
@@ -91,15 +94,20 @@ fun PlacePickerOverlayScreen(
         }
 
         // ── Center Marker Pin ───────────────────────────────
+        // We apply bottom padding (42% of screen height) to match the Google Map's padding.
+        // This ensures the marker stays at the logical center of the map.
         Column(
-            modifier = Modifier.align(Alignment.Center),
-            horizontalAlignment = Alignment.CenterHorizontally
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(bottom = screenHeightDp * 0.42f) // Match Map padding
+                .align(Alignment.Center),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
         ) {
             Image(
                 painter = painterResource(
-                    R.drawable.drop_pick_marker
-//                    id = if (state.isSource) R.drawable.ic_setmap_source
-//                    else R.drawable.ic_setmap_destination
+                    id = if (uiState.isOutOfRange) R.drawable.ic_source_no_driver 
+                         else R.drawable.drop_pick_marker
                 ),
                 contentDescription = "Marker",
                 modifier = Modifier.height(55.dp),
