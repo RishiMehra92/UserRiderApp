@@ -75,8 +75,6 @@ fun ArrivingDriverCard(
                 )
                 Spacer(modifier = Modifier.height(8.dp))
 
-                Spacer(modifier = Modifier.height(12.dp))
-
                 // ── Promo banner ──
                 if (state.hasPromo) {
                     PromoBanner(promoName = state.promoName)
@@ -332,7 +330,7 @@ fun WarningBanner(message: String) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .background(Color(0xFF706FC8))
+            .background(InRideColors.BlueLight)
             .padding(horizontal = 10.dp, vertical = 3.dp),
         contentAlignment = Alignment.Center
     ) {
@@ -358,8 +356,8 @@ private fun WaitingTimeBanner(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(backgroundColor)
-            .padding(horizontal = 16.dp, vertical = 10.dp),
+           // .background(backgroundColor)
+            .padding(horizontal = 16.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -369,12 +367,20 @@ private fun WaitingTimeBanner(
             fontWeight = FontWeight.SemiBold,
             color = labelColor
         )
-        PoppinsText(
-            text = time,
-            fontSize = 16.sp,
-            fontWeight = FontWeight.SemiBold,
-            color = timeColor
-        )
+        Box(
+            modifier = Modifier
+                .background(backgroundColor, RoundedCornerShape(6.dp))
+                .padding(horizontal = 12.dp, vertical = 4.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            PoppinsText(
+                text = time,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = timeColor,
+                textAlign = TextAlign.Center
+            )
+        }
     }
 }
 

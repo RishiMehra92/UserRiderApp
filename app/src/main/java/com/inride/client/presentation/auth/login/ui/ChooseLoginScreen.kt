@@ -249,12 +249,11 @@ private fun AutoScrollBanner(urls: List<String>) {
             modifier = Modifier.fillMaxSize(),
             loading = { ShimmerBox() },
             error = {
-                Image(
-                    painter = painterResource(R.drawable.chooselogin),
-                    contentDescription = "Fallback",
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize()
-                )
+                 Box(
+                     modifier = Modifier
+                         .fillMaxSize()
+                         .background(InRideColors.GreyLight)
+                 )
             }
         )
     }

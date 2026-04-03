@@ -109,8 +109,8 @@ class ArrivingDriverViewModel @Inject constructor(
         val initialEta = if (rawEta <= 0) 1 else rawEta
         val initialEtaLabel = when (phase) {
             RidePhase.ACCEPTED -> "Arriving in $initialEta min"
-            RidePhase.STARTED -> "Reaching in $initialEta min"
-            RidePhase.RIDE_ON_RIDE -> "Arriving in $initialEta min"
+            RidePhase.STARTED -> "Driving to destination"
+            RidePhase.RIDE_ON_RIDE -> "Driving to destination"
             RidePhase.ARRIVED -> "Arrived for pickup"
             else -> "Arriving in $initialEta min"
         }
@@ -425,9 +425,9 @@ class ArrivingDriverViewModel @Inject constructor(
                 val updatedEtaMinutes = rideTimeMinutes.toString()
                 val updatedEtaLabel = when (state.ridePhase) {
                     RidePhase.ACCEPTED -> "Arriving in $rideTimeMinutes min"
-                    RidePhase.STARTED -> "Reaching in $rideTimeMinutes min"
-                    RidePhase.RIDE_ON_RIDE -> "Arriving in $rideTimeMinutes min"
-                    RidePhase.ARRIVED -> "Arrived at pickup"
+                    RidePhase.STARTED -> "Driving to destination"
+                    RidePhase.RIDE_ON_RIDE -> "Driving to destination"
+                    RidePhase.ARRIVED -> "Arrived for pickup"
                     else -> "Arriving in $rideTimeMinutes min"
                 }
 
@@ -762,18 +762,16 @@ class ArrivingDriverViewModel @Inject constructor(
         }
     }
 
-    /**
-     * Process real-time driver location update from socket.
-     */
+
     fun handleDriverLocationUpdate(lat: Double, lng: Double, etaTime: String?) {
         _uiState.update { state ->
             val newEta = etaTime ?: state.etaMinutes
             val updatedLabel = if (etaTime != null) {
                 when (state.ridePhase) {
                     RidePhase.ACCEPTED -> "Arriving in $newEta min"
-                    RidePhase.STARTED -> "Reaching in $newEta min"
-                    RidePhase.RIDE_ON_RIDE -> "Arriving in $newEta min"
-                    RidePhase.ARRIVED -> "Arrived at pickup"
+                    RidePhase.STARTED -> "Driving to destination"
+                    RidePhase.RIDE_ON_RIDE -> "Driving to destination"
+                    RidePhase.ARRIVED -> "Arrived for pickup"
                     else -> state.etaLabel
                 }
             } else state.etaLabel
@@ -872,6 +870,22 @@ class ArrivingDriverViewModel @Inject constructor(
 
     fun updateDropAddress(address: String) {
         _uiState.update { it.copy(dropAddress = address) }
+    }
+
+    /**
+     * Updates the destination coordinates and address in the UI state.
+     * Also triggers an immediate ETA refresh to reflect the new trip termination.
+     */
+    fun updateDestination(lat: Double, lng: Double, address: String) {
+        _uiState.update { it.copy(
+            dropAddress = address,
+            dropLocation = LatLng(lat, lng)
+        ) }
+        
+        // Immediate ETA fetch for the new destination
+        viewModelScope.launch {
+            fetchDriverETA()
+        }
     }
 
     private fun buildShareText(state: ArrivingUiState): String {

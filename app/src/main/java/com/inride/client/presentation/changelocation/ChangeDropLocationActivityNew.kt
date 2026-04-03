@@ -89,7 +89,7 @@ class ChangeDropLocationActivityNew : BaseActivity() {
                 ChangeDropLocationScreen(
                     destinationQuery = destinationQuery,
                     onDestinationChange = { newQuery ->
-                        destinationQuery = newQuery
+                        destinationQuery = newQuery.trimEnd()
                         handleDestinationQueryChange(newQuery)
                     },
                     isSearching = isSearching,

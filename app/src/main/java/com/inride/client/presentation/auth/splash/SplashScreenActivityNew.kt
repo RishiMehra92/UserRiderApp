@@ -337,8 +337,8 @@ class SplashScreenActivityNew : BaseComposeActivity() {
 
     private fun applyConfig() {
         try {
-             val jsonString = mFirebaseRemoteConfig?.getString("customer_config_url_live").orEmpty()
-            //  val jsonString = mFirebaseRemoteConfig?.getString("config_url").orEmpty()
+            //  val jsonString = mFirebaseRemoteConfig?.getString("customer_config_url_live").orEmpty()
+             val jsonString = mFirebaseRemoteConfig?.getString("url_config").orEmpty()
             Log.d("customer_config_url_live", jsonString)
 
             // If config key is empty/missing, fall back to cached URL and proceed
@@ -861,10 +861,10 @@ class SplashScreenActivityNew : BaseComposeActivity() {
                     val engagementJson = gson.toJson(lastEngagement)
                     val status = lastEngagement.status ?: 0
 
-                    if (status == EngagementStatus.ACCEPTED.ordinal ||
-                        status == EngagementStatus.STARTED.ordinal ||
-                        status == EngagementStatus.RIDE_ON_RIDE.ordinal ||
-                        status == EngagementStatus.ARRIVED.ordinal
+                    if (status == EngagementStatus.ACCEPTED.getOrdinal() ||
+                        status == EngagementStatus.STARTED.getOrdinal() ||
+                        status == EngagementStatus.RIDE_ON_RIDE.getOrdinal() ||
+                        status == EngagementStatus.ARRIVED.getOrdinal()
                     ) {
                         Preferences.save(this, Preferences.LAST_ENGAGEMENT_DATA, engagementJson)
                         navigateWhenReady {

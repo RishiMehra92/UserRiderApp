@@ -1236,7 +1236,7 @@ fun ChangeDropLocationScreen(
                 PoppinsTextField(
                     value = destinationQuery,
                     onValueChange = onDestinationChange,
-                    placeholder = stringResource(R.string.text_where_to_go),
+                    placeholder = stringResource(R.string.search_destination),
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Medium,
                     textColor = InRideColors.Black,
