@@ -114,6 +114,7 @@ fun PlacePickerOverlayScreen(
                 contentScale = ContentScale.Fit
             )
             // Shadow dot below marker
+            if (!uiState.isOutOfRange)
             Image(
                 painter = painterResource(id = R.drawable.ic_shadow_dot),
                 contentDescription = null,

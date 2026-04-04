@@ -3923,12 +3923,16 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                 whereToLayout.translationY = whereToLayout.height.toFloat()
                 // Now make visible (won't flash — it's off-screen due to translationY)
                 whereToLayout.visibility = android.view.View.VISIBLE
-                // Slide up smoothly
+                // Slide up smoothly, then reveal the current location button
                 whereToLayout.animate()
                     .translationY(0f)
                     .setDuration(600)
                     .setStartDelay(300)
                     .setInterpolator(android.view.animation.DecelerateInterpolator(1.5f))
+                    .withEndAction {
+                        // Show current location button only after sheet is fully visible
+                        binding?.includeMapIcon?.imgCurrentLocation?.visibility = android.view.View.VISIBLE
+                    }
                     .start()
             }
         })

@@ -28,7 +28,7 @@
         android:padding="@dimen/_7sdp"
         android:focusable="false"
         android:foreground="?android:attr/selectableItemBackground"
-        android:visibility="visible"
+        android:visibility="gone"
         android:layout_alignParentBottom="true"
         android:layout_alignParentEnd="true"
         android:layout_marginBottom="@dimen/_310sdp"

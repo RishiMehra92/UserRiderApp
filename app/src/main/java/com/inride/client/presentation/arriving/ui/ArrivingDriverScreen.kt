@@ -42,6 +42,10 @@ import com.inride.client.presentation.arriving.viewmodel.ArrivingDriverViewModel
 import com.inride.client.presentation.home.ui.PlacePickerOverlay
 import com.inride.client.presentation.home.ui.PlacePickerState
 
+// Consistent scrim color used across all modal bottom sheets —
+// matches the dark overlay style visible when the system share sheet opens
+private val SheetScrimColor = Color(0x99000000)
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ArrivingDriverScreen(
@@ -247,14 +251,15 @@ fun ArrivingDriverScreenContent(
             )
         }
 
-        // ── Safety toolkit sheet (Standard ModalBottomSheet) ──
+        // ── Safety toolkit sheet ──
         if (state.showSafetySheet) {
             ModalBottomSheet(
                 onDismissRequest = onDismissSafety,
                 sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
                 containerColor = Color.White,
                 shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
-                dragHandle = null
+                dragHandle = null,
+                scrimColor = SheetScrimColor
             ) {
                 SafetyToolkitSheet(
                     state = state,
@@ -267,14 +272,17 @@ fun ArrivingDriverScreenContent(
             }
         }
 
-        // ── Emergency assist sheet (Standard ModalBottomSheet) ──
+        // ── Emergency assist sheet ──
+        // scrimColor = Transparent because Safety sheet already provides the scrim underneath.
+        // Showing both scrims causes double-darkening (much darker than Cancel/Share).
         if (state.showEmergencySheet) {
             ModalBottomSheet(
                 onDismissRequest = onDismissEmergency,
                 sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
                 containerColor = Color.White,
                 shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
-                dragHandle = null
+                dragHandle = null,
+                scrimColor = Color.Transparent
             ) {
                 EmergencyAssistSheet(
                     state = state,
@@ -285,14 +293,15 @@ fun ArrivingDriverScreenContent(
             }
         }
 
-        // ── Pickup Fare Update sheet (Standard ModalBottomSheet) ──
+        // ── Pickup Fare Update sheet ──
         if (state.showPickupFareUpdateSheet && state.pickupUpdateData != null) {
             ModalBottomSheet(
                 onDismissRequest = onDismissPickupUpdate,
                 sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
                 containerColor = Color.White,
                 shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
-                dragHandle = null
+                dragHandle = null,
+                scrimColor = SheetScrimColor
             ) {
                 PickupFareUpdateSheet(
                     data = state.pickupUpdateData,
@@ -303,14 +312,15 @@ fun ArrivingDriverScreenContent(
             }
         }
 
-        // ── Custom Fare Offer sheet (Standard ModalBottomSheet) ──
+        // ── Custom Fare Offer sheet ──
         if (state.showUpdateFareSheet) {
             ModalBottomSheet(
                 onDismissRequest = onDismissUpdateFare,
                 sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
                 containerColor = Color.White,
                 shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
-                dragHandle = null
+                dragHandle = null,
+                scrimColor = SheetScrimColor
             ) {
                 UpdateFareSheet(
                     currentFare = state.currentRideFare,

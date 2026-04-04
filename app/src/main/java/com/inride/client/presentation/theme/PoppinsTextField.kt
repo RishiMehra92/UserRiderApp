@@ -63,6 +63,8 @@ fun PoppinsTextField(
     keyboardActions: KeyboardActions = KeyboardActions.Default,
     visualTransformation: VisualTransformation = VisualTransformation.None,
     focusRequester: FocusRequester? = null,
+    // Pass TextRange(0, value.length) to select-all on first render
+    initialSelection: TextRange? = null,
     leadingIcon: @Composable (() -> Unit)? = null,
     trailingIcon: @Composable (() -> Unit)? = null
 ) {
@@ -70,11 +72,13 @@ fun PoppinsTextField(
     var isFocused by remember { mutableStateOf(false) }
     val currentBorderColor = if (isFocused) focusedBorderColor else borderColor
 
-    // Use TextFieldValue internally so cursor is placed at the end of pre-filled text
+    // Use TextFieldValue internally so we control cursor/selection
     var textFieldValue by remember {
-        mutableStateOf(TextFieldValue(text = value, selection = TextRange(value.length)))
+        val sel = initialSelection ?: TextRange(value.length)
+        mutableStateOf(TextFieldValue(text = value, selection = sel))
     }
-    // Sync external value changes (e.g. clear button) into TextFieldValue
+    // Sync only when external text changes (e.g. clear button, item click)
+    // Do NOT reset selection if text is the same — preserves select-all state
     LaunchedEffect(value) {
         if (textFieldValue.text != value) {
             textFieldValue = TextFieldValue(text = value, selection = TextRange(value.length))

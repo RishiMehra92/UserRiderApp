@@ -250,23 +250,27 @@ fun BottomPaymentBar(
     modifier: Modifier = Modifier
 ) {
     Box(
-        modifier = modifier.fillMaxWidth()
+        modifier = modifier
+            .fillMaxWidth()
+            .graphicsLayer { clip = false }  // Allow shadow to draw outside bounds
     ) {
-        // ── Top shadow overlay — sits just above the white bar ──
+        // ── Top shadow — gradient fades from transparent → dark, drawn above the bar ──
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(20.dp)
                 .align(Alignment.TopCenter)
                 .offset(y = (-20).dp)
-                .background(
-                    Brush.verticalGradient(
-                        colors = listOf(
-                            Color.Transparent,
-                            Color.Black.copy(alpha = 0.18f)
+                .drawBehind {
+                    drawRect(
+                        brush = Brush.verticalGradient(
+                            colors = listOf(
+                                Color.Transparent,
+                                Color.Black.copy(alpha = 0.15f)
+                            )
                         )
                     )
-                )
+                }
         )
 
         Column(

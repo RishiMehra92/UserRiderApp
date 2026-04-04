@@ -98,7 +98,8 @@ fun CancelRideBottomSheet(
         sheetState = sheetState,
         containerColor = Color.White,
         shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
-        dragHandle = null
+        dragHandle = null,
+        scrimColor = Color(0x99000000)
     ) {
         AnimatedContent(
             targetState = step,
