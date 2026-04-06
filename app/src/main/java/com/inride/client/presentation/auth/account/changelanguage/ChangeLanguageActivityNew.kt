@@ -49,14 +49,21 @@ class ChangeLanguageActivityNew : BaseComposeActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        
+        val currentLocale = LocaleHelper.getLanguage(this) ?: "en"
+        uiState = uiState.copy(selectedLocale = currentLocale)
 
         setThemedContent {
             ChangeLanguageScreen(
                 uiState = uiState,
                 onBackClick = { finish() },
-                onLanguageSelected = { locale -> callChangeLanguage(locale) }
+                onLanguageSelected = { locale -> 
+                    uiState = uiState.copy(selectedLocale = locale)
+                    callChangeLanguage(locale) 
+                }
             )
         }
+        observeViewModel()
     }
 
     override fun onResume() {
@@ -71,9 +78,6 @@ class ChangeLanguageActivityNew : BaseComposeActivity() {
         } catch (_: Exception) {}
     }
 
-    // ─────────────────────────────────────────────────────────────
-    // OBSERVERS
-    // ─────────────────────────────────────────────────────────────
 
     private fun observeViewModel() {
         // Fetch languages response
@@ -163,9 +167,6 @@ class ChangeLanguageActivityNew : BaseComposeActivity() {
         }
     }
 
-    // ─────────────────────────────────────────────────────────────
-    // CHANGE LANGUAGE
-    // ─────────────────────────────────────────────────────────────
 
     fun callChangeLanguage(selectLanguage: String) {
         if (!MyApplication.getInstance().isOnline()) return

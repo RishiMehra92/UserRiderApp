@@ -1,5 +1,6 @@
 package com.inride.client.presentation.auth.account.changelanguage.ui
 
+import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -123,6 +124,8 @@ private fun LanguageRow(
     isSelected: Boolean,
     onClick: () -> Unit
 ) {
+    Log.d("isSelected=== ", isSelected.toString())
+
     val greyView = Color(0xFFE0E0E0)
 
     Column(

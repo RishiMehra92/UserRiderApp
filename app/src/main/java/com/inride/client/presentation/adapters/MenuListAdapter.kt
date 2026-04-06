@@ -44,11 +44,6 @@ import com.inride.client.presentation.wallet.WalletBalanceActivityNew
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsText
 
-/**
- * Compose-based adapter for side menu items.
- * Displays menu icon, title, notification badge, and "new" badge.
- * Handles navigation to appropriate activities and drawer close.
- */
 class MenuListAdapter(
     private val userData: MutableList<SideMenu?>,
     private val context: Context,
@@ -117,8 +112,8 @@ class MenuListAdapter(
             if (menuItem.isNotificationShow) {
                 Box(
                     modifier = Modifier
-                        .background(InRideColors.Red.copy(alpha = 0.1f), androidx.compose.foundation.shape.RoundedCornerShape(4.dp))
-                        .padding(horizontal = 6.dp, vertical = 2.dp)
+                        .background(InRideColors.GreyLight, androidx.compose.foundation.shape.RoundedCornerShape(50.dp))
+                        .padding(horizontal = 8.dp, vertical = 2.dp)
                 ) {
                     PoppinsText(
                         text = "New",

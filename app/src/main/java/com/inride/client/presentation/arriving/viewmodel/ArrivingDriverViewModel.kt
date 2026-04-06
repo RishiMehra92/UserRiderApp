@@ -307,10 +307,9 @@ class ArrivingDriverViewModel @Inject constructor(
         val freeMinutes = engagement.fareDetails?.cancelThresholdTime ?: 3
         val freeMillis = freeMinutes * 60 * 1000L
 
-        // Parse arrived_at timestamp assuming UTC time from server
+        // Parse arrived_at timestamp using default timezone as the server sends local time
         val arrivedAtMillis = try {
             val sdf = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.ENGLISH)
-            sdf.timeZone = java.util.TimeZone.getTimeZone("UTC")
             sdf.parse(arrivedAtStr)?.time ?: return
         } catch (e: Exception) {
             Log.e(TAG, "startWaitingTimer: Failed to parse arrived_at=$arrivedAtStr", e)
@@ -320,7 +319,7 @@ class ArrivingDriverViewModel @Inject constructor(
         waitingTimerJob = viewModelScope.launch {
             while (isActive) {
                 val now = System.currentTimeMillis()
-                val elapsed = now - arrivedAtMillis
+                val elapsed = maxOf(0L, now - arrivedAtMillis)
                 val freeRemaining = freeMillis - elapsed
 
                 if (freeRemaining > 0) {
