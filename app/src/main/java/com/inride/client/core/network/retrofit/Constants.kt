@@ -1,22 +1,11 @@
 package com.inride.client.core.network.retrofit
 
 object Constants {
-    //public static   String BASE_URL = "https://engagement.inridenow.com/";
-    // public static   String BASE_URL = "http://40.172.15.150/";
-    @JvmField
+
     var BASE_URL: String = ""
 
-    // public static String BASE_URL = "https://engagement-test.inrideapp.com/";
-    var BASE_URL_LAST: String = "" //http://40.172.238.170:5013/
+     var BASE_URL_LAST: String = "" //http://40.172.238.170:5013/
 
-
-    /*    public static String BASE_URL_DEFAULT = "http://40.172.238.170:5013/";
-    public static String BASE_URL1 = "http://40.172.238.170:5013/";
-    public static String BASE_URL2 = "http://40.172.238.170:5013/";
-    public static String BASE_URL3 = "http://40.172.238.170:5013/";*/
-    // public static final  String BASE_URL = "https://dev-engagement.qbglobal.co/";
-    //public static final  String BASE_URL = "https://engagement.in-ride.com/";
-    //public static final  String BASE_URL = "https://dev-engagement.in-ride.com/";
     const val DEVSMP_URL: String = "https://devsmp.bee-ride.com/"
     const val OPEN_STREET_URL: String = "https://nominatim.openstreetmap.org/"
     const val OPEN_STREET_POLYLINE_URL: String = "https://routing.openstreetmap.de/"
@@ -27,7 +16,12 @@ object Constants {
      @JvmField
     var POLYLINE_URL: String = OPEN_STREET_POLYLINE_URL
     const val GOOGLE_MAP_URL: String = "https://maps.googleapis.com/"
-    const val LIVE_BASE_URL: String = "https://engagement.nextgrow.pro/"
+    //for live server
+   // const val LIVE_BASE_URL: String = "https://engagement.nextgrow.pro/"
+
+    //for test server
+    const val LIVE_BASE_URL: String = "https://api.inride-admin.com/engagement/"
+
     const val GENERAL_NOTIFICATION_ID: String = "general"
     const val GENERAL_NOTIFICATION_NAME: String = "General"
     const val CLIENT_SHARED_SECRET: String = "gJJi0mlw2iVU5Syu58ImglbNYm0tJKyB"
@@ -99,9 +93,7 @@ object Constants {
         // Detect domain change to prevent session mismatch (401 loops)
         val oldUrl = com.inride.client.core.common.Preferences.get(context, com.inride.client.core.common.Preferences.REMOTE_BASE_URL)
         if (!oldUrl.isNullOrEmpty() && oldUrl != normalizedUrl) {
-            android.util.Log.w("Constants", "Domain mismatch detected! Clearing session to prevent 401 redirect loop. Old: $oldUrl, New: $normalizedUrl")
-            com.inride.client.core.common.Preferences.save(context, com.inride.client.core.common.Preferences.ACCESS_TOKEN, "")
-            com.inride.client.core.common.Preferences.save(context, Is_login, "0")
+            android.util.Log.w("Constants", "Domain migration detected. Old: $oldUrl, New: $normalizedUrl. Preserving session; AuthInterceptor will handle 401 if token is invalid.")
         }
 
         BASE_URL = normalizedUrl

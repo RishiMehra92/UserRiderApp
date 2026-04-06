@@ -124,15 +124,15 @@ class AddCardsActivityNew : BaseComposeActivity() {
 
         when {
             cardNumber == "0" || cardNumber.length != 16 ->
-                Toast.makeText(this, "Please enter valid card", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getString(R.string.please_enter_valid_card), Toast.LENGTH_SHORT).show()
             month > 12 || month == 0 ->
-                Toast.makeText(this, "Please enter valid month", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getString(R.string.please_enter_valid_month), Toast.LENGTH_SHORT).show()
             year < currentYear ->
-                Toast.makeText(this, "Please enter valid year", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getString(R.string.please_enter_valid_year), Toast.LENGTH_SHORT).show()
             cvv == "0" || cvv.length != 3 ->
-                Toast.makeText(this, "Please enter valid CVV", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getString(R.string.please_enter_valid_cvv), Toast.LENGTH_SHORT).show()
             else ->
-                Toast.makeText(this, "Done", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getString(R.string.done), Toast.LENGTH_SHORT).show()
         }
     }
 

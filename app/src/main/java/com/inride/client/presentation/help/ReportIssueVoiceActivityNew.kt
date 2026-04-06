@@ -123,7 +123,7 @@ class ReportIssueVoiceActivityNew : BaseComposeActivity() {
 
     private fun handleListenClick() {
         if (outPath == null) {
-            Toast.makeText(this, "Unable to play!", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.unable_to_play), Toast.LENGTH_SHORT).show()
             return
         }
         try {
@@ -151,7 +151,7 @@ class ReportIssueVoiceActivityNew : BaseComposeActivity() {
         if (outPath != null) {
             sendAudioToS3(File(outPath!!))
         } else {
-            Toast.makeText(this, "Please record your voice", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.please_record_voice), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -269,7 +269,7 @@ class ReportIssueVoiceActivityNew : BaseComposeActivity() {
                         } else {
                             val flag = jObj.getInt("flag")
                             if (ApiResponseFlags.ACTION_RIDE.getOrdinal() == flag) {
-                                Toast.makeText(this@ReportIssueVoiceActivityNew, "Thank you, we will back shortly", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(this@ReportIssueVoiceActivityNew, getString(R.string.thank_you_back_shortly), Toast.LENGTH_SHORT).show()
                                 startActivity(Intent(this@ReportIssueVoiceActivityNew, HomeActivityNew::class.java))
                                 finishAffinity()
                             } else {

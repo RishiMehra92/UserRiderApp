@@ -76,9 +76,6 @@ class OTPConfirmScreenNew : BaseComposeActivity() {
         private const val PREF_NAME = "iMobilityPreference"
     }
 
-    // ─────────────────────────────────────────────────────────
-    // LIFECYCLE
-    // ─────────────────────────────────────────────────────────
 
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)

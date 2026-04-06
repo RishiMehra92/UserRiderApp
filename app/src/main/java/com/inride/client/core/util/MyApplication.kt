@@ -106,6 +106,21 @@ open class MyApplication : MultiDexApplication(), Application.ActivityLifecycleC
                 }
             }
         }
+
+        // --- NEW: Version-based cache clearing ---
+        // If the app version has changed (new build installation), clear SharedPreferences
+        // to prevent stale tokens or corrupted preferences from causing logout issues.
+        try {
+            val currentVersion = appVersion()
+            val savedVersion = Preferences.getInt(this, Preferences.KEY_VERSION_CODE)
+            if (currentVersion > savedVersion) {
+                Log.w("MyApplication", "New build detected (v$currentVersion > v$savedVersion). Clearing cache.")
+                Preferences.clearPreference(this)
+                Preferences.saveInt(this, Preferences.KEY_VERSION_CODE, currentVersion)
+            }
+        } catch (e: Exception) {
+            Log.e("MyApplication", "Failed to check version for cache clearing", e)
+        }
     }
 
     private fun fbEvent() {

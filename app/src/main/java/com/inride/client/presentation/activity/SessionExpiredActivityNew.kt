@@ -31,6 +31,7 @@ import com.inride.client.presentation.auth.login.LoginMobileActivityNew
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsText
 import com.inride.client.core.base.BaseComposeActivity
+import com.inride.client.presentation.theme.PoppinsButton
 
 class SessionExpiredActivityNew : BaseComposeActivity() {
 
@@ -117,26 +118,14 @@ fun SessionExpiredScreen(onSignInAgain: () -> Unit) {
             }
 
             // Sign In Again button
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 25.dp, vertical = 25.dp)
-                    .height(50.dp)
-                    .background(
-                        color = InRideColors.DarkBlue,
-                        shape = RoundedCornerShape(25.dp)
-                    )
-                    .clickable { onSignInAgain() },
-                contentAlignment = Alignment.Center
-            ) {
-                PoppinsText(
-                    text = "SIGN-INAGAIN",
-                    fontSize = 18.sp,
-                    fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
-                    color = InRideColors.White,
-                    textAlign = TextAlign.Center
-                )
-            }
+            PoppinsButton(
+                text = "SIGN-IN AGAIN",
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 20.dp),
+                onClick = {
+                    onSignInAgain()
+                }
+            )
+
         }
     }
 }

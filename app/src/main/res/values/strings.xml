@@ -744,7 +744,7 @@
     <string name="select_time">Select date &amp; time</string>
     <string name="please_select_date">Please select date</string>
     <string name="please_select_time">Please select time</string>
-    <string name="incorrect_schedule_time">Rides can only be scheduled from %1d minutes after current time up to next %2d day(s).</string>
+    <string name="incorrect_schedule_time">Rides can only be scheduled from %1$d minutes after current time up to next %2$d day(s).</string>
     <string name="order_status_colon">Order Status:</string>
     <string name="order_id_colon">Order Id:</string>
     <string name="select_offerings">Select Offerings</string>
@@ -955,7 +955,7 @@
     <string name="current_balance">Current Balance</string>
     <string name="_5000">5000</string>
     <string name="enter_amount">Enter Amount</string>
-    <string name="set_location_on_map">Set Location on Map</string>
+    <!-- <string name="set_location_on_map">Set Location on Map</string> Duplicated at the end -->
     <string name="_1_free">1 Free</string>
     <string name="_2x">2X</string>
     <string name="garry_gurcharan">Garry Gurcharan</string>
@@ -1342,7 +1342,7 @@
     <string name="reaching_in">Reaching destination in few min</string>
     <string name="reaching_in_time">Reaching destination in </string>
 
-    <string name="current_location">Current Location</string>
+    <!-- <string name="current_location">Current Location</string> Duplicated at the end -->
     <string name="get_a_fast_ride">Get a fast and convenient ride!</string>
     <string name="cancellation">Cancellation</string>
     <string name="booking_fee">Booking Fee</string>
@@ -1490,8 +1490,7 @@
 
     <string name="message_payment_confirmation">Payment of %1$s %2$s will be executed</string>
     <string name="button_cancel">Cancel</string>
-    <string name="date_delimiter">/</string>
-    <string name="share_detail">Share rides details</string>
+     <string name="share_detail">Share rides details</string>
     <string name="contact_driver">Contact driver</string>
     <string name="edit_destin">Edit destinations</string>
     <string name="safty">Safety</string>
@@ -1663,7 +1662,7 @@
 	<string name="location_permission_not_enabled">Location permission not enabled</string>
     <string name="sharing_location_permission">Enabling location access helps us provide accurate ride bookings and faster pickups. Please turn on location access for the best experience.</string>
     <string name="allow_permission">Allow Permission</string>
-    <string name="unable_to_connect_server">Unable to connect to the server. Please check your internet connection and try again or relaunch the app</string>
+    <!-- <string name="unable_to_connect_server">Unable to connect to the server. Please check your internet connection and try again or relaunch the app</string> Duplicated at the end -->
     <string name="please_check_your_internet_connection_and_try_again">Please check your internet connection and try again</string>
      <string name="wallet_balance_low">Your wallet balance does not have enough balance for this ride please add remaining amount</string>
    <!-- <string name="no_current_notification">No Current Notifications</string>-->
@@ -1701,5 +1700,57 @@
     <string name="please_enter_account_name">Please enter account name</string>
     <string name="please_enter_iban_number">Please enter IBAN number</string>
     <string name="add_place">Add place</string>
+    
+    <string name="status_back_online">Back Online</string>
 
+    <string name="select_this_date_time">Select this date &amp; time</string>
+    <string name="bee_payment">Bee Payment</string>
+    <string name="inride_does_not_operate_in_this_area">InRide does not operate in this area</string>
+    <string name="logs">Logs</string>
+    <string name="schedule_ride">Schedule Ride</string>
+    <string name="pickup_details">Pickup details</string>
+    <string name="driver_phone_not_available">Driver phone number not available</string>
+
+    <string name="unable_to_open_whatsapp">Unable to open WhatsApp</string>
+    <string name="wait_for_address_to_load">Please wait for address to load</string>
+
+    <!-- Project-wide extraction -->
+    <string name="current_location">Current Location</string>
+    <string name="set_your_current_location">Set your current location</string>
+    <string name="set_on_map">Set On Map</string>
+    <string name="set_location_on_map">Set location on map</string>
+    <string name="no_connection">No connection</string>
+    <string name="back_online">Back Online</string>
+    <string name="profile_pic_updated">Profile pic has been updated</string>
+    <string name="unable_to_place_call">Unable to place the call</string>
+    <string name="something_went_wrong_record_again">Something went wrong. Please record again</string>
+    <string name="unable_to_connect_server">Unable to connect to the server</string>
+    <string name="no_app_found_share_pdf">No app found to share PDF</string>
+    <string name="please_select_withdrawal_method">Please select a withdrawal method</string>
+    <string name="please_select_contact">Please select a contact</string>
+    <string name="user_check_failed">User check failed</string>
+    <string name="send_failed">Send failed</string>
+    <string name="request_failed">Request failed</string>
+    <string name="failed_get_transaction_id">Failed to get transaction ID</string>
+    <string name="permission_denied_contacts">Permission denied to read contacts</string>
+    <string name="please_enter_valid_card">Please enter valid card</string>
+    <string name="please_enter_valid_month">Please enter valid month</string>
+    <string name="please_enter_valid_year">Please enter valid year</string>
+    <string name="please_enter_valid_cvv">Please enter valid CVV</string>
+    <string name="please_enter_card_holder_name">Please enter card holder name</string>
+    <string name="unable_to_play">Unable to play!</string>
+    <string name="please_record_voice">Please record your voice</string>
+    <string name="thank_you_back_shortly">Thank you, we will back shortly</string>
+    <string name="engagement_info_not_loaded">Engagement info not loaded</string>
+    <string name="payment_done">Payment Done</string>
+    <string name="unable_to_fetch_location">Unable to fetch your location</string>
+    <string name="please_enable_gps">Please enable GPS</string>
+    <string name="feature_coming_soon">Feature coming soon</string>
+    <string name="please_enter_start_location">Please enter start location</string>
+    <string name="coordinates_missing">Coordinates missing for this location</string>
+    <string name="resolving_location">Resolving location to save...</string>
+    <string name="session_expired">Session expired</string>
+    <string name="map_picker_not_implemented">Map picker not implemented</string>
+    <string name="amount_greater_than_fare">Amount should be greater than ride fare</string>
+    <string name="exception_occurred">Exception occurred</string>
 </resources>

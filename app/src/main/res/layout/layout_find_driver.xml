@@ -2,6 +2,7 @@
 <RelativeLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/relativeFindDriver"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -179,7 +180,7 @@
                         android:gravity="start"
                         android:paddingStart="@dimen/_10sdp"
                         android:paddingEnd="@dimen/_10sdp"
-                        android:text="Tet"
+                        tools:text="Tet"
                         android:paddingTop="@dimen/_8sdp"
                         android:paddingBottom="@dimen/_8sdp"
                         android:textColor="@color/white"
@@ -522,7 +523,7 @@
                                         android:layout_height="wrap_content"
                                         android:layout_centerVertical="true"
                                         android:maxLines="1"
-                                        android:text="SHUBHAM"
+                                        tools:text="SHUBHAM"
                                         android:textColor="@color/white"
                                         android:textSize="18dp"
                                         android:layout_marginTop="5dp"
@@ -1428,7 +1429,7 @@
 
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/poppins_bold"                    android:text="Bee Payment"
+                        android:fontFamily="@font/poppins_bold"                    android:text="@string/bee_payment"
                         android:textColor="@color/black"
                         android:textSize="@dimen/_14sdp"
                         android:textStyle="bold">
@@ -1564,7 +1565,7 @@
                         android:ellipsize="end"
                         android:fontFamily="@font/poppins_bold"
                         android:maxLines="2"
-                        android:text="InRide does not operate in this area"
+                        android:text="@string/inride_does_not_operate_in_this_area"
                         android:lineSpacingExtra="@dimen/_4sdp"
 
                         />

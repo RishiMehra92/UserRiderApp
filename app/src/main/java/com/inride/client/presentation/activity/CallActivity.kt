@@ -175,7 +175,7 @@ class CallActivity : BaseActivity() {
             uiState = uiState.copy(isCallConnected = true)
         } catch (e: Exception) {
             e.printStackTrace()
-            Toast.makeText(this, "Unable to place the call", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.unable_to_place_call), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -206,7 +206,7 @@ class CallActivity : BaseActivity() {
         try {
             MyApplication.eventManager?.hangup()
         } catch (e: Exception) {
-            Toast.makeText(this, "Something went wrong!", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.something_went_wrong), Toast.LENGTH_SHORT).show()
             e.printStackTrace()
         }
     }
@@ -220,7 +220,7 @@ class CallActivity : BaseActivity() {
                 when (event) {
                     EventManager.REG_FAILED -> {
                         uiState = uiState.copy(statusText = "Failed")
-                        Toast.makeText(this@CallActivity, "Unable to connect to the server", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this@CallActivity, getString(R.string.unable_to_connect_server), Toast.LENGTH_SHORT).show()
                         finish()
                     }
                     EventManager.REGISTERED -> {

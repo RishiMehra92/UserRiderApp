@@ -584,9 +584,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
 
                         MarkerHelper().clearCurrentLocationMarker(markersCurrentLocation)
 
-                        if (mMap != null) {
-                            // addCurrentLocationList(addCurrentLocationMarker(mMap,currentLocation));
-                        }
+
                     }
                 }
             }
@@ -602,12 +600,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             ) != PackageManager.PERMISSION_GRANTED
         ) {
             // TODO: Consider calling
-            //    ActivityCompat#requestPermissions
-            // here to request the missing permissions, and then overriding
-            //   public void onRequestPermissionsResult(int requestCode, String[] permissions,
-            //                                          int[] grantResults)
-            // to handle the case where the user grants the permission. See the documentation
-            // for ActivityCompat#requestPermissions for more details.
+
             return
         }
         fusedLocationClient!!.requestLocationUpdates(mLocationRequest, mLocationCallback, null)
@@ -2404,7 +2397,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                 } else {
                     // Source truly empty AND no GPS — ask user
                     currentEditFocus = false
-                    Toast.makeText(mContext, "Please enter start location", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(mContext, getString(R.string.please_enter_start_location), Toast.LENGTH_SHORT).show()
                 }
             } else {
                 // Source has valid lat/lng — proceed directly, do NOT overwrite with GPS
@@ -2457,7 +2450,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             if (lat != 0.0 && lng != 0.0) {
                 openAddPlaceActivityNew(lat, lng, fullAddress)
             } else {
-                Toast.makeText(mContext, "Coordinates missing for this location", Toast.LENGTH_SHORT).show()
+                Toast.makeText(mContext, getString(R.string.coordinates_missing), Toast.LENGTH_SHORT).show()
             }
 
         }
@@ -2663,7 +2656,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                     currentEditFocus = false
                     binding?.includeHomeInitial?.editTextSearchInitial?.setText("")
                     binding?.includeHomeInitial?.editTextSearchInitial?.requestFocus()
-                    Toast.makeText(mContext, "Please enter start location", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(mContext, getString(R.string.please_enter_start_location), Toast.LENGTH_SHORT).show()
                 } else {
                     openFindADriverScreen("COMPOSE_SELF_SERVER")
                 }
@@ -2684,7 +2677,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         }
 
         // Provide feedback that we're processing the save request
-        Toast.makeText(mContext, "Resolving location to save...", Toast.LENGTH_SHORT).show()
+        Toast.makeText(mContext, getString(R.string.resolving_location), Toast.LENGTH_SHORT).show()
 
         if (result.placeId.isEmpty()) {
             // Self-server result — lat/lng already resolved
@@ -3119,8 +3112,8 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                         }
                     }
                     is BaseResult.Error -> {
-                        Log.e("HomeVM", "fetchAddress error: ${result.message}")
-                        if (!isDialodShow()) somethingWentWrongDialog()
+                        // Network error on fetch_user_address — log silently, don't block user with dialog
+                        Log.w("HomeVM", "fetchAddress network error: ${result.message} (will use cached data if available)")
                     }
                 }
             }
@@ -3155,8 +3148,8 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                         }
                     }
                     is BaseResult.Error -> {
-                        Log.e("HomeVM", "homeTabList error: ${result.message}")
-                        if (!isDialodShow()) somethingWentWrongDialog()
+                        // Network error on city_address — log silently, don't block user with dialog
+                        Log.w("HomeVM", "homeTabList network error: ${result.message} (will use cached tabs if available)")
                     }
                 }
             }

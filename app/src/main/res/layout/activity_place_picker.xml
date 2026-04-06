@@ -138,7 +138,7 @@
             android:layout_marginStart="@dimen/_20sdp"
             android:layout_marginBottom="@dimen/_5sdp"
             android:fontFamily="@font/poppins_bold"
-            android:text="Back Online"
+            android:text="@string/status_back_online"
             android:textColor="@color/white"
             android:textSize="@dimen/_16sdp">
 

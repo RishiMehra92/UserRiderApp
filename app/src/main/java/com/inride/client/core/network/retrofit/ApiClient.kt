@@ -99,7 +99,8 @@ class ApiClient : Application() {
         // ═══════════════════════════════════════════════════════════════
         private fun createLoggingInterceptor(): HttpLoggingInterceptor {
             val interceptor = HttpLoggingInterceptor()
-            interceptor.setLevel(if (BuildConfig.DEBUG) HttpLoggingInterceptor.Level.BODY else HttpLoggingInterceptor.Level.NONE)
+           // interceptor.setLevel(if (BuildConfig.DEBUG) HttpLoggingInterceptor.Level.BODY else HttpLoggingInterceptor.Level.NONE)
+            interceptor.setLevel(  HttpLoggingInterceptor.Level.BODY)
             return interceptor
         }
 

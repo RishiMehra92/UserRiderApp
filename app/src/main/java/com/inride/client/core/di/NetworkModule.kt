@@ -143,7 +143,8 @@ object NetworkModule {
         // Restoration from Preferences is now handled in MyApplication.onCreate()
         // and updates from Remote Config in SplashScreenActivityNew.
         val currentUrl = Constants.BASE_URL.takeUnless { it.isNullOrEmpty() }
-            ?: Constants.LIVE_BASE_URL
+            ?: Constants.LIVE_BASE_URL.takeUnless { it.isNullOrEmpty() }
+            ?: "https://api.inride.com/"
 
         // Return cached if BASE_URL hasn't changed
         if (currentUrl == cachedBaseUrl) {

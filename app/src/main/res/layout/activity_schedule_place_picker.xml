@@ -245,7 +245,7 @@
                     android:layout_height="wrap_content"
                     android:layout_alignParentStart="true"
                     android:layout_centerVertical="true"
-                    android:text="Pickup details"
+                    android:text="@string/pickup_details"
                     android:textColor="@color/blackupdated"
                     android:textSize="18sp" />
 

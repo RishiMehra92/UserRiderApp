@@ -228,7 +228,7 @@ abstract class BaseActivity : AppCompatActivity(), IBaseLocationListener {
                     Preferences.save(this, Preferences.KEY_LATITUDE, location.latitude.toString())
                     Preferences.save(this, Preferences.KEY_LONGITUDE, location.longitude.toString())
                 } else {
-                    Toast.makeText(context, "Unable to fetch your location", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, getString(R.string.unable_to_fetch_location), Toast.LENGTH_SHORT).show()
                 }
             } else {
                 locationManager = getSystemService(Context.LOCATION_SERVICE) as LocationManager?
@@ -245,7 +245,7 @@ abstract class BaseActivity : AppCompatActivity(), IBaseLocationListener {
                     criteria.accuracy = Criteria.ACCURACY_COARSE
                     locationManager?.requestSingleUpdate(criteria, this, null)
                 } else {
-                    Toast.makeText(this, "Please enable GPS", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, getString(R.string.please_enable_gps), Toast.LENGTH_SHORT).show()
                     @Suppress("DEPRECATION")
                     startActivityForResult(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS), 155)
                 }

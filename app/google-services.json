@@ -22,6 +22,14 @@
           }
         },
         {
+          "client_id": "450645797222-l0pgjmti3v505idfn4ck3kusb3hsrj2c.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.inride.client",
+            "certificate_hash": "9c44cd95666bf7355eeb8aaceaedfd50a2c5da0c"
+          }
+        },
+        {
           "client_id": "450645797222-o0s2lrgrr1otfbaasplkm33kisfestks.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
@@ -35,6 +43,14 @@
           "android_info": {
             "package_name": "com.inride.client",
             "certificate_hash": "4960b0917b65915c451ad826277029002d3990b4"
+          }
+        },
+        {
+          "client_id": "450645797222-qcbj7rlebn3skf2fvt4a0ea2g5ue5u50.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.inride.client",
+            "certificate_hash": "10578566b0aaa565da557c6f2b32bae501c4c266"
           }
         },
         {

@@ -489,13 +489,15 @@ class OfferYourFareActivityNew : AppCompatActivity(), Internetchange {
         val interval = timerStr.toLongOrNull() ?: 10000L
         try {
             checkDriveStatusTimer = Timer()
-            checkDriveStatusTimerTask = object : TimerTask() {
-                override fun run() {
-                    try { callCheckStatus() } catch (e: Exception) { e.printStackTrace() }
-                }
-            }
+            checkDriveStatusTimerTask = createCheckDriveStatusTask()
             checkDriveStatusTimer?.scheduleAtFixedRate(checkDriveStatusTimerTask, interval, interval)
         } catch (e: Exception) { e.printStackTrace() }
+    }
+
+    private fun createCheckDriveStatusTask() = object : TimerTask() {
+        override fun run() {
+            try { callCheckStatus() } catch (e: Exception) { e.printStackTrace() }
+        }
     }
 
     private fun cancelDriveStatusTimer() {

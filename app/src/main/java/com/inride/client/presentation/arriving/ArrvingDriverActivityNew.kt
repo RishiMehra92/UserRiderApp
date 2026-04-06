@@ -1682,7 +1682,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
 
     private fun openWhatsApp(phoneNumber: String) {
         if (phoneNumber.isBlank()) {
-            Toast.makeText(this, "Driver phone number not available", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.driver_phone_not_available), Toast.LENGTH_SHORT).show()
             return
         }
         try {
@@ -1709,12 +1709,12 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                 }
                 startActivity(intent)
             } else {
-                Toast.makeText(this, "WhatsApp is not installed on your device", Toast.LENGTH_SHORT)
+                Toast.makeText(this, getString(R.string.whatsapp_not_installed), Toast.LENGTH_SHORT)
                     .show()
             }
         } catch (e: Exception) {
             e.printStackTrace()
-            Toast.makeText(this, "Unable to open WhatsApp", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.unable_to_open_whatsapp), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -1800,7 +1800,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
      */
     private fun confirmPickupFromPlacePicker() {
         if (selectedPickupAddress.isBlank()) {
-            Toast.makeText(this, "Please wait for address to load", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.wait_for_address_to_load), Toast.LENGTH_SHORT).show()
             return
         }
 

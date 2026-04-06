@@ -2391,7 +2391,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                         activity.currentEditFocus = false
                                         activity.binding?.includeHomeInitial?.editTextSearchInitial?.setText("")
                                         activity.binding?.includeHomeInitial?.editTextSearchInitial?.requestFocus()
-                                        android.widget.Toast.makeText(activity.mContext, "Please enter start location", android.widget.Toast.LENGTH_SHORT).show()
+                                        android.widget.Toast.makeText(activity.mContext, activity.mContext.getString(com.inride.client.R.string.please_enter_start_location), android.widget.Toast.LENGTH_SHORT).show()
                                     } else {
                                         activity.openFindADriverScreen("COMPOSE_SEARCH_RESULT")
                                     }
@@ -2552,7 +2552,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                 tvError.visibility = View.VISIBLE
                                 tvError.text = jObj.getString("message")
                             } else if (jObj.getInt("flag") == 101 || jObj.getInt("flag") == 401) {
-                                Toast.makeText(activity.mContext, "Session expired", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(activity.mContext, activity.mContext.getString(com.inride.client.R.string.session_expired), Toast.LENGTH_SHORT).show()
                                 val intent = Intent(activity.mContext, ChooseLoginActivityNew::class.java)
                                 intent.putExtra("no_anim", "yes")
                                 intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)

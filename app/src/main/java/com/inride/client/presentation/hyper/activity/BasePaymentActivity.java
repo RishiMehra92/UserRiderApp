@@ -164,7 +164,7 @@ public class BasePaymentActivity extends BaseActivity
 //            intentPayNow.putExtra("orderId", OrderID);
 //            startActivity(intentPayNow);
 
-            Toast.makeText(this, "Payment Done", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, getString(R.string.payment_done), Toast.LENGTH_SHORT).show();
             finish();
             return;
         }

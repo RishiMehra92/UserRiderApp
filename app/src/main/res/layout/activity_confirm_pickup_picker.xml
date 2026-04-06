@@ -146,7 +146,7 @@
                 android:textColor="@color/grey_dark"
                 android:textSize="14sp"
                 android:fontFamily="@font/poppins_regular"
-                android:text="Pickup in "
+                tools:text="Pickup in "
                 />
 
             <TextView

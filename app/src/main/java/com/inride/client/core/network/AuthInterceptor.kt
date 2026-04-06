@@ -4,7 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.util.Log
 import com.inride.client.core.common.Preferences
-import com.inride.client.presentation.auth.login.ChooseLoginActivityNew
+import com.inride.client.presentation.activity.SessionExpiredActivityNew
 import okhttp3.Interceptor
 import okhttp3.Response
 
@@ -52,7 +52,7 @@ class AuthInterceptor(private val context: Context) : Interceptor {
                     isRedirecting = true
                     try {
                         Preferences.clearPreference(context)
-                        val intent = Intent(context, ChooseLoginActivityNew::class.java).apply {
+                        val intent = Intent(context, SessionExpiredActivityNew::class.java).apply {
                             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
                             putExtra("no_anim", "yes")
                         }

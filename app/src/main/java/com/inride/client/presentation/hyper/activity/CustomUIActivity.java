@@ -108,16 +108,16 @@ public class CustomUIActivity extends BasePaymentActivity implements ITransactio
         int currentYear = Integer.parseInt(String.valueOf(java.util.Calendar.getInstance().get(java.util.Calendar.YEAR)).substring(2));
 
         if (cardHolder.equals("0")) {
-            Toast.makeText(CustomUIActivity.this, "Please enter card holder name", Toast.LENGTH_SHORT).show();
+            Toast.makeText(CustomUIActivity.this, getString(R.string.please_enter_card_holder_name), Toast.LENGTH_SHORT).show();
         }
         else if (cardNumber.equals("0") || cardNumber.length() != 16) {
-            Toast.makeText(CustomUIActivity.this, "Please enter valid card", Toast.LENGTH_SHORT).show();
+            Toast.makeText(CustomUIActivity.this, getString(R.string.please_enter_valid_card), Toast.LENGTH_SHORT).show();
         } else if (month > 12 || month == 0) {
-            Toast.makeText(CustomUIActivity.this, "Please enter valid month", Toast.LENGTH_SHORT).show();
+            Toast.makeText(CustomUIActivity.this, getString(R.string.please_enter_valid_month), Toast.LENGTH_SHORT).show();
         } else if (year < currentYear) {
-            Toast.makeText(CustomUIActivity.this, "Please enter valid year", Toast.LENGTH_SHORT).show();
+            Toast.makeText(CustomUIActivity.this, getString(R.string.please_enter_valid_year), Toast.LENGTH_SHORT).show();
         } else if (cvv.equals("0") || cvv.length() != 3) {
-            Toast.makeText(CustomUIActivity.this, "Please enter valid CVV", Toast.LENGTH_SHORT).show();
+            Toast.makeText(CustomUIActivity.this, getString(R.string.please_enter_valid_cvv), Toast.LENGTH_SHORT).show();
         }
         else {
             if (providerBinder != null) {

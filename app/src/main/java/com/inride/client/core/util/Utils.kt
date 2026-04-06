@@ -318,24 +318,24 @@ object Utils {
 
                     if (!isCurrentLocationAdded) {
                         mHomeTabInside.add(0, com.inride.client.domain.models.hometab.List().apply {
-                            addressName = "Current Location"
-                            addressDes = "Set your current location"
+                            addressName = context.getString(com.inride.client.R.string.current_location)
+                            addressDes = context.getString(com.inride.client.R.string.set_your_current_location)
                         })
                         mHomeTabInside.add(1, com.inride.client.domain.models.hometab.List().apply {
-                            addressName = "Set On Map"
-                            addressDes = "Set location on map"
+                            addressName = context.getString(com.inride.client.R.string.set_on_map)
+                            addressDes = context.getString(com.inride.client.R.string.set_location_on_map)
                         })
                     }
                     mHomeTabInside.add(2, list)
                 } else {
                     val newInside = mutableListOf<com.inride.client.domain.models.hometab.List>().apply {
                         add(com.inride.client.domain.models.hometab.List().apply {
-                            addressName = "Current Location"
-                            addressDes = "Set your current location"
+                            addressName = context.getString(com.inride.client.R.string.current_location)
+                            addressDes = context.getString(com.inride.client.R.string.set_your_current_location)
                         })
                         add(com.inride.client.domain.models.hometab.List().apply {
-                            addressName = "Set On Map"
-                            addressDes = "Set location on map"
+                            addressName = context.getString(com.inride.client.R.string.set_on_map)
+                            addressDes = context.getString(com.inride.client.R.string.set_location_on_map)
                         })
                         add(list)
                     }
@@ -383,9 +383,6 @@ object Utils {
         }
     }
 
-    /** Names to exclude from saved-location list (system entries, not real addresses). */
-    private val EXCLUDED_SAVED_NAMES = setOf("current location", "set on map")
-
     @JvmStatic
     fun getSavedAddres(context: Context): List<com.inride.client.domain.models.hometab.List> {
         val mSavedLocationList = ArrayList<com.inride.client.domain.models.hometab.List>()
@@ -393,12 +390,18 @@ object Utils {
         if (!homeTabListJson.isNullOrEmpty()) {
             val gson = GsonBuilder().create()
             val mHomeTabList: ArrayList<Datum> = gson.fromJson(homeTabListJson, object : TypeToken<List<Datum>>() {}.type) ?: return mSavedLocationList
+            val excludedNames = setOf(
+                context.getString(com.inride.client.R.string.current_location).lowercase(),
+                context.getString(com.inride.client.R.string.set_on_map).lowercase(),
+                "current location",
+                "set on map"
+            )
             for (datum in mHomeTabList) {
                 if (datum.typeName.equals("Saved", ignoreCase = true)) {
                     datum.list?.let { listItems ->
                         for (item in listItems) {
                             val name = item.addressName?.trim().orEmpty()
-                            if (name.lowercase() !in EXCLUDED_SAVED_NAMES) {
+                            if (name.lowercase() !in excludedNames) {
                                 mSavedLocationList.add(item)
                             }
                         }

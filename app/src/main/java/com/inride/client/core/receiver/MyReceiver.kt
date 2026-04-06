@@ -84,8 +84,8 @@ class MyReceiver : BroadcastReceiver {
                 }
                 relInternet?.setVisibility(View.VISIBLE)
                 relInternetWhereTo?.setVisibility(View.VISIBLE)
-                tvInternetMessageWhereTo?.setText("Back Online")
-                tvInternetMessagr?.setText("Back Online")
+                tvInternetMessageWhereTo?.setText(context.getString(R.string.back_online))
+                tvInternetMessagr?.setText(context.getString(R.string.back_online))
                 isInternetClose = false // Reset so we don't trigger this again until next disconnect
 
                 val handler = Handler()
@@ -132,7 +132,7 @@ class MyReceiver : BroadcastReceiver {
             }
 
             if (tvInternetMessageWhereTo != null) {
-                tvInternetMessageWhereTo!!.setText("No connection")
+                tvInternetMessageWhereTo!!.setText(context.getString(R.string.no_connection))
             }
 
             if (relInternet != null) {
@@ -142,7 +142,7 @@ class MyReceiver : BroadcastReceiver {
             }
 
             if (tvInternetMessagr != null) {
-                tvInternetMessagr!!.setText("No connection")
+                tvInternetMessagr!!.setText(context.getString(R.string.no_connection))
             }
 
             if (relativeFindDriver != null && relativeFindDriver!!.getVisibility() == View.VISIBLE) {

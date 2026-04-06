@@ -1060,7 +1060,7 @@ class MapHelper(val activity: HomeActivityNew) {
                         criteria.accuracy = Criteria.ACCURACY_COARSE
                         activity.locationManager!!.requestSingleUpdate(criteria, activity, null)
                     } else {
-                        Toast.makeText(activity, "Please enable GPS", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(activity, activity.getString(com.inride.client.R.string.please_enable_gps), Toast.LENGTH_SHORT).show()
                         activity.startActivityForResult(
                             Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS),
                             155
@@ -1133,7 +1133,7 @@ class MapHelper(val activity: HomeActivityNew) {
                         criteria.accuracy = Criteria.ACCURACY_COARSE
                         activity.locationManager!!.requestSingleUpdate(criteria, activity, null)
                     } else {
-                        Toast.makeText(activity, "Please enable GPS", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(activity, activity.getString(com.inride.client.R.string.please_enable_gps), Toast.LENGTH_SHORT).show()
                         activity.startActivityForResult(
                             Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS),
                             155

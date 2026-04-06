@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/layout_store_marker"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
@@ -21,7 +22,7 @@
         android:layout_centerHorizontal="true"
         android:textColor="@color/white"
         android:textSize="14dp"
-        android:text="Arrived by 44 min"
+        tools:text="Arrived by 44 min"
         android:layout_marginTop="3dp"
        android:textStyle="bold"/>
 

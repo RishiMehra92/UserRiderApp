@@ -40,10 +40,10 @@
 
     <application
         android:name=".InRideApplication"
-        android:allowBackup="true"
+        android:allowBackup="false"
         android:extractNativeLibs="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
-        android:fullBackupContent="@xml/backup_rules"
+        android:fullBackupContent="false"
         android:label="@string/app_name"
         android:largeHeap="true"
         android:usesCleartextTraffic="true"
@@ -231,6 +231,7 @@
         <activity
             android:name=".presentation.auth.login.ChooseLoginActivityNew"
             android:exported="true"
+            android:theme="@style/Theme.Bee.Auth"
             android:screenOrientation="portrait">
         </activity>
 
@@ -238,6 +239,7 @@
         <activity
             android:name=".presentation.auth.login.LoginMobileActivityNew"
             android:exported="true"
+            android:theme="@style/Theme.Bee.Auth"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="stateVisible|adjustResize">
         </activity>
@@ -246,6 +248,7 @@
         <activity
             android:name=".presentation.auth.otp.OTPConfirmScreenNew"
             android:exported="true"
+            android:theme="@style/Theme.Bee.Auth"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="stateVisible|adjustResize"
             >
@@ -255,6 +258,7 @@
         <activity
             android:name=".presentation.auth.signup.SignupNameActivityNew"
             android:exported="true"
+            android:theme="@style/Theme.Bee.Auth"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="stateVisible|adjustResize">
         </activity>
@@ -263,6 +267,7 @@
         <activity
             android:name=".presentation.auth.signup.SignupEmailActivityNew"
             android:exported="true"
+            android:theme="@style/Theme.Bee.Auth"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="stateVisible|adjustResize">
         </activity>
@@ -272,6 +277,7 @@
             android:name=".presentation.auth.verifyemail.VerifyEmailActivityNew"
             android:clearTaskOnLaunch="true"
             android:exported="false"
+            android:theme="@style/Theme.Bee.Auth"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="stateVisible|adjustResize">
         </activity>

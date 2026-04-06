@@ -92,4 +92,15 @@ object ApiCacheManager {
         Preferences.save(context, timestampKey, "")
         Log.d(TAG, "Invalidated cache: $cacheKey")
     }
+
+    /**
+     * Invalidate all app caches.
+     */
+    fun invalidateAll(context: Context) {
+        invalidate(context, KEY_OPERATOR_SETTINGS_CACHE, KEY_OPERATOR_SETTINGS_TIMESTAMP)
+        invalidate(context, KEY_CITY_ADDRESS_CACHE, KEY_CITY_ADDRESS_TIMESTAMP)
+        invalidate(context, KEY_SETTINGS_CACHE, KEY_SETTINGS_TIMESTAMP)
+        invalidate(context, KEY_PREFETCH_ADDRESS_CACHE, KEY_PREFETCH_ADDRESS_TIMESTAMP)
+        Log.i(TAG, "All API caches invalidated")
+    }
 }

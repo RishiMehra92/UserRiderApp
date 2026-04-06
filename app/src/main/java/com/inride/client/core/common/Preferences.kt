@@ -116,6 +116,7 @@ object Preferences {
     @JvmField var REMOTE_REVERSE_GEOCODE_URL = "REMOTE_REVERSE_GEOCODE_URL"
     @JvmField var KEY_CURRENT_STATE = "KEY_CURRENT_STATE"
     @JvmField var SP_LAST_PUSH_RECEIVED_TIME = "last_push_received_time"
+    @JvmField var KEY_VERSION_CODE = "KEY_VERSION_CODE"
 
     @JvmStatic
     fun save(context: Context, key: String, value: String) {

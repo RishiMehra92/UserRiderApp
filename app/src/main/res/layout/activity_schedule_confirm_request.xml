@@ -281,7 +281,7 @@
                     android:gravity="start"
                     android:paddingStart="@dimen/_10sdp"
                     android:paddingTop="5dp"
-                    android:text="Tet"
+                    tools:text="Tet"
                     android:textColor="@color/white"
                     android:textSize="@dimen/_9sdp">
 
@@ -298,7 +298,7 @@
                     android:gravity="start"
                     android:paddingStart="@dimen/_10sdp"
                     android:paddingBottom="6dp"
-                    android:text="Tet"
+                    tools:text="Tet"
                     android:textColor="@color/white"
                     android:textSize="@dimen/_7sdp">
 
@@ -908,7 +908,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:fontFamily="@font/poppins_bold"
-                    android:text="Bee Payment"
+                    android:text="@string/bee_payment"
                     android:textColor="@color/black"
                     android:textSize="@dimen/_14sdp"
                     android:textStyle="bold">
@@ -1035,7 +1035,7 @@
                 android:paddingBottom="@dimen/_5sdp"
                 android:paddingStart="@dimen/_20sdp"
                 android:paddingEnd="@dimen/_20sdp"
-                android:text="Schedule Ride"
+                android:text="@string/schedule_ride"
                 android:layout_marginBottom="5dp"
                 android:textColor="@color/white"
                 android:layout_gravity="center"
@@ -1082,7 +1082,7 @@
 
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/poppins_bold"                    android:text="Bee Payment"
+                    android:fontFamily="@font/poppins_bold"                    android:text="@string/bee_payment"
                     android:textColor="@color/black"
                     android:textSize="@dimen/_14sdp"
                     android:textStyle="bold">

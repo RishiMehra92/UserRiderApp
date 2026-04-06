@@ -1567,7 +1567,7 @@ fun DrawerContent(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 PicassoImage(
                     imageUrl = profileImageUrl,
-                    placeholderRes = R.drawable.nav_profile_img,
+                    placeholderRes = R.drawable.ic_profile,
                     modifier = Modifier
                         .size(55.dp)
                         .clip(CircleShape)

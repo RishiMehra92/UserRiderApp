@@ -342,7 +342,7 @@ class EditAccountActivityNew : BaseComposeActivity() {
                 showSomethingWentWrongDialog()
             }
             else -> {
-                Toast.makeText(this, "Profile pic has been updated", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getString(R.string.profile_pic_updated), Toast.LENGTH_SHORT).show()
                 finish()
             }
         }
