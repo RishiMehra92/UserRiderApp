@@ -213,44 +213,44 @@ private fun PlaceDetailsContent(
 
     Spacer(modifier = Modifier.height(16.dp))
 
-    if (isLoading && placeName.isEmpty()) {
-        // Show loading state for text when nothing is known
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(40.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            CircularProgressIndicator(
-                color = InRideColors.DarkBlue,
-                strokeWidth = 2.dp,
-                modifier = Modifier.size(24.dp)
-            )
-        }
-    } else {
-        if (placeName.isNotEmpty()) {
-            PoppinsText(
-                text = placeName,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 15.sp,
-                color = InRideColors.Black,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
-        if (placeAddress.isNotEmpty()) {
-            Spacer(modifier = Modifier.height(4.dp))
-            PoppinsText(
-                text = placeAddress,
-                fontSize = 13.sp,
-                color = Color(0xFF6B6B6B),
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
-    }
-
-    Spacer(modifier = Modifier.height(20.dp))
+//    if (isLoading && placeName.isEmpty()) {
+//        // Show loading state for text when nothing is known
+//        Box(
+//            modifier = Modifier
+//                .fillMaxWidth()
+//                .height(40.dp),
+//            contentAlignment = Alignment.Center
+//        ) {
+//            CircularProgressIndicator(
+//                color = InRideColors.DarkBlue,
+//                strokeWidth = 2.dp,
+//                modifier = Modifier.size(24.dp)
+//            )
+//        }
+//    } else {
+//        if (placeName.isNotEmpty()) {
+//            PoppinsText(
+//                text = placeName,
+//                fontWeight = FontWeight.SemiBold,
+//                fontSize = 15.sp,
+//                color = InRideColors.Black,
+//                maxLines = 2,
+//                overflow = TextOverflow.Ellipsis
+//            )
+//        }
+//        if (placeAddress.isNotEmpty()) {
+//            Spacer(modifier = Modifier.height(4.dp))
+//            PoppinsText(
+//                text = placeAddress,
+//                fontSize = 13.sp,
+//                color = Color(0xFF6B6B6B),
+//                maxLines = 2,
+//                overflow = TextOverflow.Ellipsis
+//            )
+//        }
+//    }
+//
+//    Spacer(modifier = Modifier.height(20.dp))
 
     if (isLoading || isOutOfRange) {
         // Show shimmer instead of disabled button as requested

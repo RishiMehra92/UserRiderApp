@@ -337,8 +337,8 @@ class SplashScreenActivityNew : BaseComposeActivity() {
 
     private fun applyConfig() {
         try {
-            //  val jsonString = mFirebaseRemoteConfig?.getString("customer_config_url_live").orEmpty()
-              val jsonString = mFirebaseRemoteConfig?.getString("url_config").orEmpty()
+            // val jsonString = mFirebaseRemoteConfig?.getString("customer_config_url_live").orEmpty()
+               val jsonString = mFirebaseRemoteConfig?.getString("url_config").orEmpty()
             Log.d("customer_config_url_live", jsonString)
 
             // If config key is empty/missing, fall back to cached URL and proceed

@@ -68,8 +68,6 @@ fun ArrivingDriverScreen(
     onDismissSafety: () -> Unit,
     onDismissEmergency: () -> Unit,
     onMyLocationClick: () -> Unit,
-    onDismissPickupUpdate: () -> Unit,
-    onConfirmPickupUpdate: (lat: Double, lng: Double, address: String, newFare: String) -> Unit,
     onDismissUpdateFare: () -> Unit,
     onConfirmUpdateFare: (newFare: String) -> Unit,
     onPlacePickerBack: () -> Unit,
@@ -99,8 +97,6 @@ fun ArrivingDriverScreen(
         onDismissSafety = onDismissSafety,
         onDismissEmergency = onDismissEmergency,
         onMyLocationClick = onMyLocationClick,
-        onDismissPickupUpdate = onDismissPickupUpdate,
-        onConfirmPickupUpdate = onConfirmPickupUpdate,
         onDismissUpdateFare = onDismissUpdateFare,
         onConfirmUpdateFare = onConfirmUpdateFare,
         onPlacePickerBack = onPlacePickerBack,
@@ -132,8 +128,6 @@ fun ArrivingDriverScreenContent(
     onDismissSafety: () -> Unit,
     onDismissEmergency: () -> Unit,
     onMyLocationClick: () -> Unit,
-    onDismissPickupUpdate: () -> Unit,
-    onConfirmPickupUpdate: (lat: Double, lng: Double, address: String, newFare: String) -> Unit,
     onDismissUpdateFare: () -> Unit,
     onConfirmUpdateFare: (newFare: String) -> Unit,
     onPlacePickerBack: () -> Unit,
@@ -288,25 +282,6 @@ fun ArrivingDriverScreenContent(
                     state = state,
                     onCallEmergency = onEmergencyCall,
                     onDismiss = onDismissEmergency,
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
-        }
-
-        // ── Pickup Fare Update sheet ──
-        if (state.showPickupFareUpdateSheet && state.pickupUpdateData != null) {
-            ModalBottomSheet(
-                onDismissRequest = onDismissPickupUpdate,
-                sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-                containerColor = Color.White,
-                shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
-                dragHandle = null,
-                scrimColor = SheetScrimColor
-            ) {
-                PickupFareUpdateSheet(
-                    data = state.pickupUpdateData,
-                    onConfirm = onConfirmPickupUpdate,
-                    onDismiss = onDismissPickupUpdate,
                     modifier = Modifier.fillMaxWidth()
                 )
             }

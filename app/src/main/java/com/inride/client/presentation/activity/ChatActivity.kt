@@ -36,6 +36,10 @@ class ChatActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        // Fix: Theme.Bee has android:windowBackground = dark_blue.
+        // Override it to white so no dark flash/bleed during activity load or transitions.
+        window.setBackgroundDrawableResource(android.R.color.white)
+
         // Read intent extras
         engagementId = intent.getStringExtra("engagementId").orEmpty()
         customerID = intent.getStringExtra("customerID").orEmpty()

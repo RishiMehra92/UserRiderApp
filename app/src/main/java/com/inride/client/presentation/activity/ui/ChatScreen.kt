@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
@@ -98,6 +99,7 @@ fun ChatScreen(
         modifier = modifier
             .fillMaxSize()
             .background(Color.White)
+            .statusBarsPadding()
             .imePadding()
     ) {
         // ── Toolbar ──
@@ -129,7 +131,7 @@ fun ChatScreen(
             state = listState,
             modifier = Modifier
                 .weight(1f)
-                .background(Color(0xFFF5F5F5)),
+                .background(InRideColors.White),
             reverseLayout = true,
             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)

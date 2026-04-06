@@ -258,6 +258,9 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
     private var fromUpdatefare: Boolean = false
     private var buttonInrideAudio: LinearLayout? = null
     private var islocationUpdate: Boolean = false
+    /** Suppresses callApiLoginAccessToken in onResume() when returning from PlacePickerActivityNew.
+     *  Prevents login redirect caused by onResume() running before onActivityResult(102). */
+    private var isReturningFromPlacePicker: Boolean = false
     private var nestedscroll: NestedScrollView? = null
     private var pdLoadingAnimation: LottieAnimationView? = null
     private var pdLoading: LottieAnimationView? = null
@@ -506,14 +509,17 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                 editDestinationHelper?.handlePlacePickerResult(fullAddress, dropLat, dropLng)
             }
         } else if (requestCode == 102) {
-            // Update pickup location result from PlacePickerActivityNew
-            if (data != null) {
+            // Update pickup location result from PlacePickerActivityNew.
+            // Clear the flag first — we're back on this screen regardless of result.
+            isReturningFromPlacePicker = false
+
+            if (resultCode == RESULT_OK && data != null) {
                 val newPickup = data.getStringExtra("fullAddress") ?: ""
                 val pickupLat = data.getDoubleExtra("sourceLatitude", 0.0)
                 val pickupLong = data.getDoubleExtra("sourceLongitude", 0.0)
 
                 if (pickupLat != 0.0 && pickupLong != 0.0) {
-                    viewModel.checkFareForPickupUpdate(pickupLat, pickupLong, newPickup)
+                    viewModel.updatePickupLocation(pickupLat, pickupLong, newPickup)
                 }
             }
         }
@@ -980,13 +986,6 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                     onMyLocationClick = {
                         moveToCurrentLocation()
                     },
-                    onDismissPickupUpdate = {
-                        viewModel.dismissPickupUpdateSheet()
-                    },
-                    onConfirmPickupUpdate = { lat, lng, address, newFare ->
-                        viewModel.confirmPickupUpdate(lat, lng, address, newFare)
-                        viewModel.dismissPickupUpdateSheet()
-                    },
                     onDismissUpdateFare = {
                         viewModel.dismissUpdateFareSheet()
                     },
@@ -1023,6 +1022,10 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
     private fun openPlacePicker() {
         val lat = sourceLatitude
         val lng = sourceLongitude
+
+        // Set flag so onResume() skips callApiLoginAccessToken when returning from this screen.
+        // onActivityResult(102) handles the result and clears this flag.
+        isReturningFromPlacePicker = true
 
         val intent = com.inride.client.presentation.placepicker.PlacePickerNew.IntentBuilder()
             .setLatLong(lat, lng)
@@ -1146,16 +1149,6 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                             startActivity(Intent.createChooser(shareIntent, "Share ride"))
                         }
 
-                        is ArrivingUiEvent.ShowPickupFareUpdateDialog -> {
-                            showPickupFareUpdateDialog(
-                                event.lat,
-                                event.lng,
-                                event.address,
-                                event.newFare,
-                                event.oldFare
-                            )
-                        }
-
                         is ArrivingUiEvent.ShowCancellationDialog -> {
                             cancelRideHelper?.show()
                         }
@@ -1168,6 +1161,17 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                             callApiLoginAccessToken(mContext, "")
                         }
 
+                        is ArrivingUiEvent.PickupLocationConfirmed -> {
+                            // Update Activity-level coordinates so the pickup marker moves correctly
+                            sourceLatitude = event.lat
+                            sourceLongitude = event.lng
+                            // Also update SharedPreferences to keep them in sync
+                            Preferences.save(mContext, Preferences.KEY_LATITUDE, event.lat.toString())
+                            Preferences.save(mContext, Preferences.KEY_LONGITUDE, event.lng.toString())
+                            // Refresh markers and polyline so the pickup pin moves on the map
+                            refreshMarkersAndPolyline(isInitialZoom = false)
+                        }
+
                         is ArrivingUiEvent.ShowError -> {
                             Toast.makeText(mContext, event.message, Toast.LENGTH_LONG).show()
                         }
@@ -1177,47 +1181,6 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
         }
     }
 
-    private fun showPickupFareUpdateDialog(
-        lat: Double,
-        lng: Double,
-        address: String,
-        newFare: String,
-        oldFare: String
-    ) {
-        val currency = lastEngagementInfo?.currency ?: ""
-        val dialog = Dialog(this).apply {
-            requestWindowFeature(Window.FEATURE_NO_TITLE)
-            setCancelable(false)
-            window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-        }
-
-        val composeView = androidx.compose.ui.platform.ComposeView(this).apply {
-            setViewCompositionStrategy(androidx.compose.ui.platform.ViewCompositionStrategy.DisposeOnDetachedFromWindow)
-            setContent {
-                com.inride.client.presentation.composables.ChangeLocationDialogContent(
-                    pickupAddress = address,
-                    dropAddress = lastEngagementInfo?.dropLocationAddress ?: "",
-                    oldFare = "$currency$oldFare",
-                    newFare = "$currency$newFare",
-                    onCancelClick = {
-                        dialog.dismiss()
-                    },
-                    onConfirmClick = {
-                        dialog.dismiss()
-                        viewModel.confirmPickupUpdate(lat, lng, address, newFare)
-                    }
-                )
-            }
-        }
-        dialog.setContentView(composeView)
-        dialog.show()
-        // Match scrim to Compose overlays (50% black)
-        dialog.window?.setDimAmount(0.5f)
-        dialog.window?.decorView?.let { decorView ->
-            decorView.setViewTreeLifecycleOwner(this)
-            decorView.setViewTreeSavedStateRegistryOwner(this)
-        }
-    }
 
     private fun isMyServiceRunning(serviceClass: Class<*>): Boolean {
         val manager = getSystemService(ACTIVITY_SERVICE) as ActivityManager
@@ -1234,7 +1197,13 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
         MyApplication.REF_SMART_APPLICATION!!.getSocketManager()!!.connectSocket(this)
         MyApplication.REF_SMART_APPLICATION!!.getSocketRequestManager()!!.connectSocket(this)
         changeScreenAsPerRideStatus()
-        callApiLoginAccessToken(mContext, "")
+        // Skip the session refresh when returning from PlacePickerActivityNew —
+        // onActivityResult(102) will call checkFareForPickupUpdate() instead.
+        // Calling callApiLoginAccessToken here would clear LAST_ENGAGEMENT_DATA
+        // before the server responds, potentially redirecting to Login.
+        if (!isReturningFromPlacePicker) {
+            callApiLoginAccessToken(mContext, "")
+        }
         // Always poll status as fallback — socket provides real-time, polling is safety net
     }
 
@@ -2032,6 +2001,11 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                     val newDropLng = state.dropLocation?.longitude ?: 0.0
                     val destinationChanged = newDropLat != 0.0 && newDropLng != 0.0 &&
                         (newDropLat != destinationLatitude || newDropLng != destinationLongitude)
+                    // Detect pickup change: set directly by confirmPickupUpdate
+                    val newPickupLat = state.pickupLocation?.latitude ?: 0.0
+                    val newPickupLng = state.pickupLocation?.longitude ?: 0.0
+                    val pickupChanged = newPickupLat != 0.0 && newPickupLng != 0.0 &&
+                        (newPickupLat != sourceLatitude || newPickupLng != sourceLongitude)
 
                     // 1. Sync status and context
                     currentStatus = state.currentStatus
@@ -2060,12 +2034,20 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                             }
                         }
                     }
-                    state.lastEngagementInfo?.let { info ->
-                        val pickupLat = info.pickupLatitude ?: 0.0
-                        val pickupLng = info.pickupLongitude ?: 0.0
-                        if (pickupLat != 0.0 && pickupLng != 0.0) {
-                            sourceLatitude = pickupLat
-                            sourceLongitude = pickupLng
+                    // Sync pickup coordinates — prefer the directly-updated pickupLocation
+                    // (set by confirmPickupUpdate) over lastEngagementInfo, which is only
+                    // updated after a full session refresh.
+                    if (newPickupLat != 0.0 && newPickupLng != 0.0) {
+                        sourceLatitude = newPickupLat
+                        sourceLongitude = newPickupLng
+                    } else {
+                        state.lastEngagementInfo?.let { info ->
+                            val pickupLat = info.pickupLatitude ?: 0.0
+                            val pickupLng = info.pickupLongitude ?: 0.0
+                            if (pickupLat != 0.0 && pickupLng != 0.0) {
+                                sourceLatitude = pickupLat
+                                sourceLongitude = pickupLng
+                            }
                         }
                     }
 
@@ -2078,8 +2060,8 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
 
                         // Map marker management
                         if (mMap != null) {
-                            if (driverLocationMarker == null || statusChanged || etaChanged || destinationChanged) {
-                                // Refresh markers when: status/ETA/destination changed OR marker missing
+                            if (driverLocationMarker == null || statusChanged || etaChanged || destinationChanged || pickupChanged) {
+                                // Refresh markers when: status/ETA/destination/pickup changed OR marker missing
                                 // This ensures destination marker shows updated arrival time after edit
                                 refreshMarkersAndPolyline()
                             } else {
@@ -2093,8 +2075,8 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                                 }
                             }
                         }
-                    } else if (statusChanged || destinationChanged || etaChanged) {
-                        // Refresh when destination or ETA changed even if driver location is null
+                    } else if (statusChanged || destinationChanged || pickupChanged || etaChanged) {
+                        // Refresh when destination, pickup, or ETA changed even if driver location is null
                         if (mMap != null) {
                             refreshMarkersAndPolyline()
                         }

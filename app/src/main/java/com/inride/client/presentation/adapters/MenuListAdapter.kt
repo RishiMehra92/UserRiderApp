@@ -115,12 +115,18 @@ class MenuListAdapter(
             }
 
             if (menuItem.isNotificationShow) {
-                PoppinsText(
-                    text = "New",
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = InRideColors.Red
-                )
+                Box(
+                    modifier = Modifier
+                        .background(InRideColors.Red.copy(alpha = 0.1f), androidx.compose.foundation.shape.RoundedCornerShape(4.dp))
+                        .padding(horizontal = 6.dp, vertical = 2.dp)
+                ) {
+                    PoppinsText(
+                        text = "New",
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = InRideColors.Red
+                    )
+                }
             }
         }
     }

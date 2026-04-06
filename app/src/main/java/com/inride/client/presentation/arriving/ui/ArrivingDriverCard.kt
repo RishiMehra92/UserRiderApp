@@ -170,7 +170,6 @@ fun ArrivingDriverCard(
     }
 
 
-
 // ─── Arriving Info Card (ETA + Vehicle + Plate) ────────────────────────
 
 @Composable

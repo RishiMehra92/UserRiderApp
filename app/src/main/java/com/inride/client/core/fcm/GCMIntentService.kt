@@ -239,7 +239,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             builder.setChannelId(NOTIF_CHANNEL_DEFAULT)
             setPlaySound(builder, playSound)
             builder.setWhen(whenTime)
-            builder.setLargeIcon(BitmapFactory.decodeResource(resources, R.mipmap.ic_launcher))
+            builder.setLargeIcon(BitmapFactory.decodeResource(resources, R.mipmap.new_notification_ic))
             builder.setSmallIcon(R.mipmap.new_notification_ic)
             builder.setContentIntent(intent)
             if (Build.VERSION.SDK_INT >= 16) {
@@ -287,7 +287,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             builder.setChannelId(NOTIF_CHANNEL_DEFAULT)
             setPlaySound(builder, playSound)
             builder.setWhen(whenTime)
-            builder.setLargeIcon(BitmapFactory.decodeResource(resources, R.mipmap.ic_launcher))
+            builder.setLargeIcon(BitmapFactory.decodeResource(resources, R.mipmap.new_notification_ic))//R.mipmap.ic_launcher
             builder.setSmallIcon(R.mipmap.new_notification_ic)
             builder.setContentIntent(intent)
             if (Build.VERSION.SDK_INT >= 16) {
@@ -346,7 +346,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             builder.setChannelId(NOTIF_CHANNEL_DEFAULT)
             setPlaySound(builder, playSound)
             builder.setWhen(whenTime)
-            builder.setLargeIcon(BitmapFactory.decodeResource(resources, R.mipmap.ic_launcher))
+            builder.setLargeIcon(BitmapFactory.decodeResource(resources, R.mipmap.new_notification_ic))
             builder.setSmallIcon(R.mipmap.new_notification_ic)
             builder.setContentIntent(intent)
             if (Build.VERSION.SDK_INT >= 16) {
@@ -788,7 +788,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             builder.setChannelId(NOTIF_CHANNEL_DEFAULT)
             setPlaySound(builder, playSound)
             builder.setWhen(whenTime)
-            builder.setLargeIcon(BitmapFactory.decodeResource(resources, R.mipmap.ic_launcher))
+            builder.setLargeIcon(BitmapFactory.decodeResource(resources, R.mipmap.new_notification_ic))
             builder.setSmallIcon(R.mipmap.new_notification_ic)
             builder.setContentIntent(intent)
             if (Build.VERSION.SDK_INT >= 16) {
@@ -865,7 +865,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             builder.setTicker(message)
             setPlaySound(builder, playSound)
             builder.setWhen(whenTime)
-            builder.setLargeIcon(BitmapFactory.decodeResource(resources, R.mipmap.ic_launcher))
+            builder.setLargeIcon(BitmapFactory.decodeResource(resources, R.mipmap.new_notification_ic))
             builder.setSmallIcon(R.mipmap.new_notification_ic)
             builder.setContentIntent(intent)
             if (Build.VERSION.SDK_INT >= 16) {
@@ -889,7 +889,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
         const val PROMOTION_NOTIFICATION_ID = 1212
         var mediaPlayer: MediaPlayer? = null
         val NOTIFICATION_BIG_ICON = R.drawable.ic_launcher
-        val NOTIFICATON_SMALL_ICON = R.mipmap.ic_launcher
+        val NOTIFICATON_SMALL_ICON = R.mipmap.new_notification_ic
         private const val WAKELOCK_TIMEOUT = 5000L
 
         const val ACTION_ANSWER_CALL = "com.inride.client.ACTION_ANSWER_CALL"
@@ -1026,7 +1026,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
 
                 builder.setChannelId(NOTIF_CHANNEL_DEFAULT)
                 builder.setWhen(whenTime)
-                builder.setLargeIcon(BitmapFactory.decodeResource(context.resources, R.mipmap.ic_launcher))
+                builder.setLargeIcon(BitmapFactory.decodeResource(context.resources, R.mipmap.new_notification_ic))
                 builder.setSmallIcon(R.mipmap.new_notification_ic)
                 if (Build.VERSION.SDK_INT >= 16) {
                     builder.priority = NotificationCompat.PRIORITY_HIGH
@@ -1075,6 +1075,5 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             notificationManager.cancel(notifId)
         }
     }
-
 
 }

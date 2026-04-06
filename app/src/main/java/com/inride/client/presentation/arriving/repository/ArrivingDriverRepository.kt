@@ -154,7 +154,9 @@ class ArrivingDriverRepository @Inject constructor(
 
     // ─── Location Updates ──────────────────────────────────────────────
     suspend fun updateLocationAPI(params: Map<String, String>): Result<JsonObject> = safeApiCall {
-        getApiService().UpdateLocationAPI(params)
+        val mutableParams = params.toMutableMap()
+        HomeUtil.addDefaultParams(mutableParams)
+        getApiService().UpdateLocationAPI(mutableParams)
     }
 
     // ─── Session / Login ────────────────────────────────────────────────

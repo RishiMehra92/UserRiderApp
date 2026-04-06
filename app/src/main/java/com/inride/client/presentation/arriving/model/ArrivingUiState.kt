@@ -101,10 +101,6 @@ data class ArrivingUiState(
 
     // Engagement data (raw, for passing to helpers)
     val lastEngagementInfo: LastEngagementInfo? = null,
-    
-    // Pickup fare update sheet (Compose ModalBottomSheet)
-    val showPickupFareUpdateSheet: Boolean = false,
-    val pickupUpdateData: PickupUpdateData? = null,
 
     // Update fare sheet (Offer Fare)
     val showUpdateFareSheet: Boolean = false,
@@ -168,12 +164,12 @@ sealed class ArrivingUiEvent {
     object ShowCancellationDialog : ArrivingUiEvent()
     object RefreshLoginSession : ArrivingUiEvent()
     data class ShowError(val message: String) : ArrivingUiEvent()
-    data class ShowPickupFareUpdateDialog(
+
+    /** Emitted after pickup location is confirmed — Activity updates map markers directly. */
+    data class PickupLocationConfirmed(
         val lat: Double,
         val lng: Double,
-        val address: String,
-        val newFare: String,
-        val oldFare: String
+        val address: String
     ) : ArrivingUiEvent()
 }
 

@@ -307,9 +307,10 @@ class ArrivingDriverViewModel @Inject constructor(
         val freeMinutes = engagement.fareDetails?.cancelThresholdTime ?: 3
         val freeMillis = freeMinutes * 60 * 1000L
 
-        // Parse arrived_at timestamp
+        // Parse arrived_at timestamp assuming UTC time from server
         val arrivedAtMillis = try {
-            val sdf = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.getDefault())
+            val sdf = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.ENGLISH)
+            sdf.timeZone = java.util.TimeZone.getTimeZone("UTC")
             sdf.parse(arrivedAtStr)?.time ?: return
         } catch (e: Exception) {
             Log.e(TAG, "startWaitingTimer: Failed to parse arrived_at=$arrivedAtStr", e)
@@ -495,10 +496,10 @@ class ArrivingDriverViewModel @Inject constructor(
     // ─── Pickup Location Update ────────────────────────────────────────
 
     /**
-     * Checks if moving the pickup location results in a fare change.
-     * Calls UpdateLocationAPI with is_confirm = false.
+     * Updates the pickup location directly.
+     * Calls UpdateLocationAPI to change the location without a fare confirmation step.
      */
-    fun checkFareForPickupUpdate(lat: Double, lng: Double, address: String) {
+    fun updatePickupLocation(lat: Double, lng: Double, address: String) {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
 
@@ -514,55 +515,9 @@ class ArrivingDriverViewModel @Inject constructor(
 
             repository.updateLocationAPI(params)
                 .onSuccess { json ->
-                    _uiState.update { it.copy(isLoading = false) }
                     val flag = json.get("flag")?.asInt ?: 0
-                    if (flag == 200) {
-                        val data = json.getAsJsonObject("data")
-                        val newFare = data?.get("newFare")?.asString ?: ""
-                        val oldFare = data?.get("old_fare")?.asString ?: ""
-                        
-                        // Update UI state to show the Compose-based sheet
-                        _uiState.update { it.copy(
-                            showPickupFareUpdateSheet = true,
-                            pickupUpdateData = PickupUpdateData(lat, lng, address, newFare, oldFare)
-                        ) }
-                    } else {
-                        val msg = json.get("message")?.asString ?: "Update failed"
-                        _uiEvents.emit(ArrivingUiEvent.ShowError(msg))
-                    }
-                }
-                .onFailure { e ->
-                    _uiState.update { it.copy(isLoading = false) }
-                    _uiEvents.emit(ArrivingUiEvent.ShowError("Update failed: ${e.message}"))
-                }
-        }
-    }
-
-    /**
-     * Confirms the pickup location update after user approval.
-     * Calls UpdateLocationAPI with is_confirm = true.
-     */
-    fun confirmPickupUpdate(lat: Double, lng: Double, address: String, newFare: String) {
-        viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true) }
-
-            val params = HashMap<String, String>().apply {
-                put("access_token", repository.getPreference(Preferences.ACCESS_TOKEN))
-                put("latitude", repository.getPreference(Preferences.KEY_LATITUDE))
-                put("longitude", repository.getPreference(Preferences.KEY_LONGITUDE))
-                put("new_location_latitude", lat.toString())
-                put("new_location_longitude", lng.toString())
-                put("update_location_name", address)
-                put("engagement_id", _uiState.value.engagementId)
-                put("is_confirm", "true")
-                put("new_fare", newFare)
-            }
-
-            repository.updateLocationAPI(params)
-                .onSuccess { json ->
-                    val flag = json.get("flag")?.asInt ?: 0
-                    if (flag == 200) {
-                        // Persist new location locally so it survives app restarts and session refreshes
+                    if (flag == 143 || flag == 200) {
+                        // Persist new pickup location locally
                         repository.savePreference(Preferences.KEY_SOURCE_NAME, address)
                         repository.savePreference(Preferences.KEY_LATITUDE, lat.toString())
                         repository.savePreference(Preferences.KEY_LONGITUDE, lng.toString())
@@ -571,21 +526,21 @@ class ArrivingDriverViewModel @Inject constructor(
                         _uiState.update { it.copy(
                             pickupAddress = address,
                             pickupLocation = LatLng(lat, lng),
-                            fareAmount = newFare
+                            isLoading = false
                         )}
 
-                        // Success -> Refresh the entire ride state to reflect changes from server
-                        refreshSession()
-                        _uiEvents.emit(ArrivingUiEvent.ShowToast("Pickup location updated"))
+                        // Notify Activity to update map markers with new pickup coords.
+                        _uiEvents.emit(ArrivingUiEvent.PickupLocationConfirmed(lat, lng, address))
+                       // _uiEvents.emit(ArrivingUiEvent.ShowToast("Pickup location updated"))
                     } else {
                         _uiState.update { it.copy(isLoading = false) }
-                        val msg = json.get("message")?.asString ?: "Confirmation failed"
+                        val msg = json.get("message")?.asString ?: "Update failed"
                         _uiEvents.emit(ArrivingUiEvent.ShowError(msg))
                     }
                 }
                 .onFailure { e ->
                     _uiState.update { it.copy(isLoading = false) }
-                    _uiEvents.emit(ArrivingUiEvent.ShowError("Confirmation failed: ${e.message}"))
+                    _uiEvents.emit(ArrivingUiEvent.ShowError("Update failed: ${e.message}"))
                 }
         }
     }
@@ -830,9 +785,6 @@ class ArrivingDriverViewModel @Inject constructor(
         _uiState.update { it.copy(showEmergencySheet = false) }
     }
 
-    fun dismissPickupUpdateSheet() {
-        _uiState.update { it.copy(showPickupFareUpdateSheet = false, pickupUpdateData = null) }
-    }
 
     fun showUpdateFareSheet() {
         val currentFare = _uiState.value.fareAmount

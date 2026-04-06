@@ -289,8 +289,6 @@ class PlacePickerActivityNew : BaseActivity(), OnMapReadyCallback {
 
     private fun onConfirmDestination() {
         Log.d(TAG, "onConfirmDestination: lat=$latitude, lng=$longitude, fullAddress='$fullAddress', isSavedLocation=$isSavedLocation, isSource=$isSource")
-        // TODO: Remove debug toast after fixing flow
-    //    Toast.makeText(this, "DEBUG: saved=$isSavedLocation src=$isSource addr=${fullAddress.take(20)}", Toast.LENGTH_LONG).show()
 
         if (isSource == 1 && uiState.isOutOfRange) {
             Toast.makeText(this, uiState.outOfRangeMessage, Toast.LENGTH_SHORT).show()
