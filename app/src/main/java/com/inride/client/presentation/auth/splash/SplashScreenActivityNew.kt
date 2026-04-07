@@ -372,8 +372,8 @@ class SplashScreenActivityNew : BaseComposeActivity() {
     private fun applyConfig() {
         try {
             //Change the LIVE_BASE_URL in constant file as well if changing config file
-              val jsonString = mFirebaseRemoteConfig?.getString("customer_config_url_live").orEmpty()
-            // val jsonString = mFirebaseRemoteConfig?.getString("url_config").orEmpty()
+             val jsonString = mFirebaseRemoteConfig?.getString("customer_config_url_live").orEmpty()
+            //    val jsonString = mFirebaseRemoteConfig?.getString("url_config").orEmpty()
             Log.d("applyConfig_key", " $jsonString")
 
             // If config key is empty/missing, fall back to cached URL and proceed
@@ -885,7 +885,8 @@ class SplashScreenActivityNew : BaseComposeActivity() {
         batch[Preferences.USER_EMAIL] = data.userEmail ?: ""
         batch[Preferences.ACCESS_TOKEN] = data.accessToken ?: ""
         batch[Preferences.USER_PHONE] = data.phoneNo ?: ""
-        batch[Preferences.USER_RATING] = (data.userRatings ?: 0.0).toString()
+        val ratingString = "%.1f".format(java.util.Locale.US, data.rating ?: 0.0)
+        batch[Preferences.USER_RATING] = ratingString
         batch[Preferences.EmailVerify] = data.emailVerificationStatus?.toString() ?: ""
         batch[Preferences.LOGIN_RESPONSE] = gson.toJson(response)
 

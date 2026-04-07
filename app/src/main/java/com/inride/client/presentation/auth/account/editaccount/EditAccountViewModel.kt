@@ -39,12 +39,13 @@ class EditAccountViewModel @Inject constructor(
     val uploadImageState: LiveData<BaseResult<LogouResponse>> = _uploadImageState
 
     fun uploadProfileImage(
+        url: String,
         params: HashMap<String, RequestBody>,
         imagePart: MultipartBody.Part
     ) {
         _uploadImageState.value = BaseResult.Loading
         viewModelScope.launch {
-            _uploadImageState.value = repository.uploadProfileImage(params, imagePart)
+            _uploadImageState.value = repository.uploadProfileImage(url, params, imagePart)
         }
     }
 }

@@ -57,7 +57,14 @@ class SideDrawerHelper(private val activity: HomeActivityNew) {
         // Update Compose drawer state
         activity.drawerUserName = if (!TextUtils.isEmpty(userName)) userName else "Guest"
         activity.drawerProfileImageUrl = if (!userImage.isNullOrEmpty()) userImage else null
-        activity.drawerUserRating = if (!userRating.isNullOrEmpty() && userRating != "0.0") userRating else "0.0"
+        
+        val formattedRating = try {
+            val ratingValue = userRating.toDoubleOrNull() ?: 0.0
+            "%.1f".format(java.util.Locale.US, ratingValue)
+        } catch (e: Exception) {
+            "0.0"
+        }
+        activity.drawerUserRating = formattedRating
 
         // Legacy: still needed for RIUserImage in other places
         if (activity.RIUserImage == null) {

@@ -58,6 +58,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -309,14 +313,12 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
     }
 
     override fun onInternetStateChange(status: Boolean?) {
-        // Optionally react to internet changes
+         // Optionally react to internet changes
     }
 
-
     private fun parseIntentOrSession() {
-        // Check isFromFindDriver FIRST — fresh ride from OfferYourFare takes priority
-        // over any stale LAST_SESSION_DATA from a previous session
         val fromFindDriver = intent.getBooleanExtra("isFromFindDriver", false)
+        val fromStartBid = intent.getBooleanExtra("fromStartBid", false)
 
         if (fromFindDriver) {
             // Fresh ride: read all intent extras and start driver countdown
@@ -395,18 +397,33 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
                     val timerStr = Preferences.get(this, Preferences.SESSION_TIMER) ?: "0"
                     initialTimer = timerStr.toIntOrNull() ?: 0
                     if (initialTimer <= 0) initialTimer = 60 // Safety fallback
+                    
                     if (sessionStarted < initialTimer) {
                         countdownSeconds = initialTimer - sessionStarted
+                    } else {
+                        countdownSeconds = 0
                     }
 
-                    if (ucs.flag == 402) {
+                    // Priority 1: Active Bids (Offers)
+                    if (activeBid.isNotEmpty() || fromStartBid) {
+                        parseActiveBidsFromIntent()
+                        showDriverListDialog = true
+                        showFarePanel = false
+                        startDriverCountdownTimer()
+                        
+                        // If coordinates are missing (e.g. session data incomplete), fetch from server
+                        if (sourceLatitude == 0.0) {
+                            callApiLoginAccessToken()
+                        }
+                    } 
+                    // Priority 2: Logic-based Dialogs (More Offers/Try Again)
+                    else if (ucs.flag == 402) {
                         extractSlotInfo(ucs)
                         showMoreOffersDialogWithType("1")
                     } else if (sessionStarted > initialTimer) {
                         extractSlotInfo(ucs)
                         showMoreOffersDialogWithType("2")
                     } else if (ucs.flag == 105) {
-                        parseActiveBidsFromIntent()
                         showDriverListDialog = true
                         showFarePanel = false
                         startDriverCountdownTimer()
@@ -444,9 +461,21 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
                 initialTimer = timerStr.toIntOrNull() ?: 0
                 if (initialTimer <= 0) initialTimer = 60 // Safety fallback
                 countdownSeconds = initialTimer
+
+                if (fromStartBid) {
+                    parseActiveBidsFromIntent()
+                    showDriverListDialog = true
+                    showFarePanel = false
+                    startDriverCountdownTimer()
+                    
+                    // Critical: if launched from notification after being killed, coordinates will be 0.0
+                    // Trigger a status check to recover the map and ride details.
+                    if (sourceLatitude == 0.0) {
+                        callApiLoginAccessToken()
+                    }
+                }
             }
         }
-
         // No polyline — only show user marker with ripple
     }
 
@@ -466,7 +495,10 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
             try {
                 val jObj = JSONObject(intent.getStringExtra("messageJson")!!)
                 if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 301) {
-                    driverList.add(parseDriverFromJson(jObj))
+                    val driverId = jObj.optInt("driver_id", -1)
+                    if (driverList.none { it.driverID == driverId.toLong() }) {
+                        driverList.add(parseDriverFromJson(jObj))
+                    }
                 }
             } catch (e: Exception) {
                 Log.e("StartBidNew", "Parse messageJson", e)
@@ -477,8 +509,10 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
                     val jObj = JSONObject(bid.notificationLog ?: continue)
                     if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 301) {
                         val driver = parseDriverFromJson(jObj)
-                        driver.driverTimer = bid.sessionStarted ?: driver.driverTimer
-                        driverList.add(driver)
+                        if (driverList.none { it.driverID == driver.driverID }) {
+                            driver.driverTimer = bid.sessionStarted ?: driver.driverTimer
+                            driverList.add(driver)
+                        }
                     }
                 } catch (e: Exception) {
                     Log.e("StartBidNew", "Parse activeBid", e)
@@ -614,7 +648,7 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
                         }
                     } catch (_: Exception) {
                     }
-                    finish()
+                    navigateToHome()
                 }
 
                 is BaseResult.Error -> {
@@ -627,6 +661,12 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
                     ).show()
                 }
             }
+        }
+
+        // ── Cancel Bid (Missed) ──
+        viewModel.cancelBidMissedState.observe(this) { _ ->
+            // Bidding session missed call handled - just a background notification to server.
+            // No UI change needed here as showMoreOffersDialogWithType already triggers the sheet.
         }
 
         // ── Accept Driver ──
@@ -801,6 +841,10 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
                     MediaPlayer.create(this, R.raw.clientnotification)?.start()
                 } catch (_: Exception) {
                 }
+
+                // Hide Cancel Dialog if a new driver offer comes in
+                showCancelConfirmDialog = false
+
                 val driverId = jObj.optInt("driver_id", -1)
                 val alreadyExists = driverList.any { it.driverID == driverId.toLong() }
                 if (!alreadyExists) {
@@ -864,6 +908,9 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
             val message = data[KEY_MESSAGE]?.toString() ?: return
             val jObj = JSONObject(message)
             if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 301) {
+                // Hide Cancel Dialog if a new driver offer comes in
+                showCancelConfirmDialog = false
+
                 val driverId = jObj.optInt("driver_id", -1)
                 val alreadyExists = driverList.any { it.driverID == driverId.toLong() }
                 if (!alreadyExists) {
@@ -966,14 +1013,16 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
         driverTimerTaskETA = object : TimerTask() {
             override fun run() {
                 runOnUiThread {
-                    if (driverList.isEmpty()) {
+                    if (driverList.isEmpty() && !showMoreOffersDialog && !showCancelConfirmDialog) {
                         countdownSeconds -= 1
                         if (countdownSeconds <= 0) {
-                            clearAllNotifications()
-                            // Only cancel the countdown timer — keep zoom + ripple running behind the dialog
-                            cancelDriverETATimeOnly()
-                            showDriverListDialog = false
-                            showMoreOffersDialogWithType("3")
+                            if (driverList.isEmpty()) {
+                                clearAllNotifications()
+                                // Only cancel the countdown timer — keep zoom + ripple running behind the dialog
+                                cancelDriverETATimeOnly()
+                                showDriverListDialog = false
+                                showMoreOffersDialogWithType("3")
+                            }
                         }
                     } else {
                         // Decrement each driver's timer
@@ -1029,7 +1078,7 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
         private const val ZOOM_END = 12f
 
         /** Duration (ms) for one zoom-out cycle. */
-        private const val ZOOM_OUT_DURATION = 30_000L
+        private const val ZOOM_OUT_DURATION = 60_000L
 
         /** Number of native ripple circles. */
         private const val RIPPLE_COUNT = 3
@@ -1168,7 +1217,7 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
         zoomAnimator?.cancel()
         zoomAnimator = ValueAnimator.ofFloat(effectiveZoomStart, ZOOM_END).apply {
             duration = ZOOM_OUT_DURATION
-            interpolator = DecelerateInterpolator(2.0f)
+            interpolator = android.view.animation.LinearInterpolator()
             addUpdateListener { animation ->
                 if (!isZoomingOut) {
                     cancel()
@@ -1428,6 +1477,48 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
         val gson = Gson()
         Log.d("StartBidNew", "handleUserStatusResponse: flag=${response.flag}")
 
+        // Synchronize ride coordinates and session data from response
+        val wasMissingCoordinates = sourceLatitude == 0.0
+
+        sourceLatitude = response.latitude ?: sourceLatitude
+        sourceLongitude = response.longitude ?: sourceLongitude
+        destinationLatitude = response.opDropLatitude ?: destinationLatitude
+        destinationLongitude = response.opDropLongitude ?: destinationLongitude
+        destinationName = response.dropLocationAddress ?: destinationName
+        sourceName = response.pickupLocationAddress ?: sourceName
+        sessionId = response.sessionId ?: sessionId
+        currency = response.currency ?: currency
+        enteredAmount = response.finalSettledFare ?: enteredAmount
+        minFare = response.min_fare ?: minFare
+        maxFare = response.max_fare ?: maxFare
+        fareInterval = response.fare_interval ?: fareInterval
+        regionId = response.regionId ?: regionId
+        customerVat = response.customer_vat ?: customerVat
+        mainFare = "${response.finalSettledFare ?: enteredAmount}"
+
+        // Update active bids if available
+        if (response.activeBids?.isNotEmpty() == true) {
+            activeBid = ArrayList(response.activeBids!!)
+            driverList.clear() // Refresh the view list from authoritative source of truth
+            parseActiveBidsFromIntent() // Re-parse to populate driverList
+        }
+
+        // If coordinates were recovered, move camera and start animations
+        if (wasMissingCoordinates && sourceLatitude != 0.0) {
+            runOnUiThread {
+                resetMapToInitialZoom()
+                stopMapRippleAnimation()
+                createRipple(rippleRadiusForCurrentZoom())
+
+                // If we have active bids, ensure the correct UI state is set
+                if (activeBid.isNotEmpty()) {
+                    showDriverListDialog = true
+                    showFarePanel = false
+                    startDriverCountdownTimer()
+                }
+            }
+        }
+
         // Check for encrypted data
         if (ApiResponseFlags.ACTION_RIDE.getOrdinal() == response.flag) {
             val encUrls = Preferences.get(this, Preferences.ENCRYPTION_URLS) ?: ""
@@ -1563,6 +1654,7 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
             val intent = Intent(this, HomeActivityNew::class.java)
             intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_NEW_TASK)
             startActivity(intent)
+            finish()
         }, 1000)
     }
 
@@ -1582,11 +1674,17 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
         resetMapToInitialZoom()
 
         showMoreOffersDialog = true
+        showCancelConfirmDialog = false
     }
 
     private fun resetMapToInitialZoom() {
-        // Intentionally empty. The looping zoom-out and ripple animation 
-        // should continue playing seamlessly underneath bottom sheets and dialogs.
+        // Stop map zoom animation but keep ripple playing
+        cancelZoomOut()
+        
+        mMap?.let { map ->
+            val location = LatLng(sourceLatitude, sourceLongitude)
+            map.moveCamera(CameraUpdateFactory.newLatLngZoom(location, effectiveZoomStart))
+        }
     }
 
     // ════════════════════════════════════════════════════════════════
@@ -1792,7 +1890,7 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
                     setPadding(150, 450, 150, 50)
                     animateCamera(
                         CameraUpdateFactory.newLatLngBounds(builder!!.build(), 150),
-                        300,
+                        1500,
                         null
                     )
                     uiSettings.isScrollGesturesEnabled = false
@@ -1933,57 +2031,58 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
                 }
                 Handler(Looper.getMainLooper()).postDelayed({ toastMessage = null }, 2000)
             }
-        }
 
-        // ── More Offers Bottom Sheet (new slider design) ──
-        if (showMoreOffersDialog) {
-            MoreOffersBottomSheet(
-                state = MoreOffersUiState(
-                    title = moreOfferTexts?.DINNOT ?: getString(R.string.didnt_find),
-                    description = moreOfferTexts?.WE_RECOMMENT
-                        ?: getString(R.string.recemmend_try_again),
-                    getMoreOffersText = moreOfferTexts?.GETMORE_OFFER
-                        ?: getString(R.string.try_again),
-                    changeFareText = moreOfferTexts?.CHANGE_FARE
-                        ?: getString(R.string.changes_fare),
-                    cancelRequestText = moreOfferTexts?.CANCEL_REQUEST
-                        ?: getString(R.string.cancel_request),
-                    showChangeFare = slotHour.isNullOrEmpty(),
-                    isCancelLoading = isCancelLoading
-                ),
-                fareState = FareAdjustUiState(
-                    currentFare = enteredAmount,
-                    minFare = minFare,
-                    maxFare = maxFare,
-                    currency = currency
-                ),
-                callbacks = MoreOffersCallbacks(
-                    onGetMoreOffers = {
-                        if (MyApplication.getInstance().isOnline()) {
-                            cancelDriverETATimeOnly()
-                            showMoreOffersDialog = false
-                            // Immediately restart zoom from 24→12 so user sees
-                            // the animation reset when they tap "Try again"
-                            startLoopingZoomOut()
-                            callApiStartBid()
+            // ── More Offers Bottom Sheet (new slider design) ──
+            if (showMoreOffersDialog) {
+                MoreOffersBottomSheet(
+                    state = MoreOffersUiState(
+                        title = moreOfferTexts?.DINNOT ?: getString(R.string.didnt_find),
+                        description = moreOfferTexts?.WE_RECOMMENT
+                            ?: getString(R.string.recemmend_try_again),
+                        getMoreOffersText = moreOfferTexts?.GETMORE_OFFER
+                            ?: getString(R.string.try_again),
+                        changeFareText = moreOfferTexts?.CHANGE_FARE
+                            ?: getString(R.string.changes_fare),
+                        cancelRequestText = moreOfferTexts?.CANCEL_REQUEST
+                            ?: getString(R.string.cancel_request),
+                        showChangeFare = slotHour.isNullOrEmpty(),
+                        isCancelLoading = isCancelLoading
+                    ),
+                    fareState = FareAdjustUiState(
+                        currentFare = enteredAmount,
+                        minFare = minFare,
+                        maxFare = maxFare,
+                        currency = currency
+                    ),
+                    callbacks = MoreOffersCallbacks(
+                        onGetMoreOffers = {
+                            if (MyApplication.getInstance().isOnline()) {
+                                cancelDriverETATimeOnly()
+                                showMoreOffersDialog = false
+                                // Immediately restart zoom from 24→12 so user sees
+                                // the animation reset when they tap "Try again"
+                                startLoopingZoomOut()
+                                callApiStartBid()
+                            }
+                        },
+                        onChangeFare = {
+                            if (MyApplication.getInstance().isOnline()) {
+                                cancelDriverETATimeOnly()
+                                showMoreOffersDialog = false
+                                showFarePanel = true
+                            }
+                        },
+                        onCancelRequest = {
+                            if (MyApplication.getInstance().isOnline()) {
+                                cancelDriverETATime()
+                                callCancelRequest()
+                            }
                         }
-                    },
-                    onChangeFare = {
-                        if (MyApplication.getInstance().isOnline()) {
-                            cancelDriverETATimeOnly()
-                            showMoreOffersDialog = false
-                            showFarePanel = true
-                        }
-                    },
-                    onCancelRequest = {
-                        if (MyApplication.getInstance().isOnline()) {
-                            cancelDriverETATime()
-                            callCancelRequest()
-                        }
-                    }
-                ),
-                onFareChanged = { newFare -> enteredAmount = newFare }
-            )
+                    ),
+                    onFareChanged = { newFare -> enteredAmount = newFare },
+                    modifier = Modifier.align(Alignment.BottomCenter)
+                )
+            }
         }
 
         // ── Cancel Confirmation Dialog ──
@@ -2161,73 +2260,56 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
     }
 
     // ── Cancel Confirm Dialog ─────────────────────────────────────
+    @OptIn(ExperimentalMaterial3Api::class)
     @Composable
     private fun CancelConfirmDialogContent() {
-        Dialog(
-            onDismissRequest = { showCancelConfirmDialog = false },
-            properties = DialogProperties(usePlatformDefaultWidth = false)
-        ) {
-            // Remove the Dialog's default grey dim scrim
-            val dialogWindow = (LocalView.current.parent as? android.view.Window)
-            SideEffect {
-                dialogWindow?.setDimAmount(0f)
-            }
+        val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
-            Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.BottomCenter
+        ModalBottomSheet(
+            onDismissRequest = { showCancelConfirmDialog = false },
+            sheetState = sheetState,
+            containerColor = InRideColors.White,
+            dragHandle = { androidx.compose.material3.BottomSheetDefaults.DragHandle() },
+            shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .wrapContentHeight()
+                    .padding(horizontal = 24.dp)
+
+                    .padding(bottom = 62.dp, top = 8.dp,),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                // Transparent background (no grey dim)
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(Color.Transparent)
-                        .clickable { showCancelConfirmDialog = false }
+                PoppinsText(
+                    text = stringResource(R.string.are_you_sure),
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold
+                )
+                Spacer(modifier = Modifier.height(20.dp))
+
+                // Yes — cancel ride
+                PoppinsButton(
+                    text = stringResource(R.string.yes),
+                    onClick = {
+                        isCancelConfirmLoading = true
+                        callCancelRequest()
+                    },
+                    isLoading = isCancelConfirmLoading,
+                    backgroundColor = InRideColors.Red,
+                    cornerRadius = 12.dp
                 )
 
-                // Bottom sheet card
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 100.dp),
-                    shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
-                    colors = CardDefaults.cardColors(containerColor = InRideColors.White)
-                ) {
-                    Column(
-                        modifier = Modifier.padding(24.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        PoppinsText(
-                            text = stringResource(R.string.are_you_sure),
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Spacer(modifier = Modifier.height(20.dp))
+                Spacer(modifier = Modifier.height(12.dp))
 
-                        // Yes — cancel ride
-                        PoppinsButton(
-                            text = stringResource(R.string.yes),
-                            onClick = {
-                                isCancelConfirmLoading = true
-                                callCancelRequest()
-                            },
-                            isLoading = isCancelConfirmLoading,
-                            backgroundColor = InRideColors.Red,
-                            cornerRadius = 12.dp
-                        )
-
-                        Spacer(modifier = Modifier.height(12.dp))
-
-                        // Back
-                        PoppinsButton(
-                            text = stringResource(R.string.back),
-                            onClick = { showCancelConfirmDialog = false },
-                            backgroundColor = InRideColors.GreyLight,
-                            textColor = InRideColors.Black,
-                            cornerRadius = 12.dp
-                        )
-                    }
-                }
+                // Back
+                PoppinsButton(
+                    text = stringResource(R.string.back),
+                    onClick = { showCancelConfirmDialog = false },
+                    backgroundColor = InRideColors.GreyLight2,
+                    textColor = InRideColors.Black,
+                    cornerRadius = 12.dp
+                )
             }
         }
     }

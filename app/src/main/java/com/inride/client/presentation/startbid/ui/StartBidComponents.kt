@@ -8,13 +8,16 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
@@ -51,13 +54,7 @@ import com.inride.client.presentation.theme.PoppinsButton
 import com.inride.client.presentation.theme.PoppinsFamily
 import com.inride.client.presentation.theme.PoppinsText
 
-// ═══════════════════════════════════════════════════════════════
-// Data classes for StartBid UI
-// ═══════════════════════════════════════════════════════════════
 
-/**
- * UI state for the "More Offers" bottom sheet dialog.
- */
 data class MoreOffersUiState(
     val title: String = "",
     val description: String = "",
@@ -68,9 +65,7 @@ data class MoreOffersUiState(
     val isCancelLoading: Boolean = false
 )
 
-/**
- * UI state for the fare adjustment bottom sheet.
- */
+
 data class FareAdjustUiState(
     val currentFare: Double = 0.0,
     val minFare: Double = 0.0,
@@ -78,18 +73,14 @@ data class FareAdjustUiState(
     val currency: String = ""
 )
 
-/**
- * Callbacks for the "More Offers" bottom sheet.
- */
+
 data class MoreOffersCallbacks(
     val onGetMoreOffers: () -> Unit = {},
     val onChangeFare: () -> Unit = {},
     val onCancelRequest: () -> Unit = {}
 )
 
-/**
- * Callbacks for the fare adjustment bottom sheet.
- */
+
 data class FareAdjustCallbacks(
     val onFareChanged: (Double) -> Unit = {},
     val onTryAgain: () -> Unit = {},
@@ -289,32 +280,16 @@ fun MoreOffersBottomSheet(
     onFareChanged: (Double) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Dialog(
-        onDismissRequest = {},
-        properties = DialogProperties(
-            dismissOnBackPress = false,
-            dismissOnClickOutside = false,
-            usePlatformDefaultWidth = false,
-            decorFitsSystemWindows = false
-        )
+    // Bottom sheet card (no Dialog window - now an overlay within the main window)
+    Surface(
+        modifier = modifier
+            .fillMaxWidth()
+            .wrapContentHeight()
+            .navigationBarsPadding(),
+        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+        shadowElevation = 8.dp,
+        color = Color.White
     ) {
-        // Remove the Dialog's default dim scrim
-        val dialogWindow = (LocalView.current.parent as? android.view.Window)
-        SideEffect {
-            dialogWindow?.setDimAmount(0f)
-        }
-
-        Box(
-            modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.BottomCenter
-        ) {
-            // Bottom sheet card (no dim overlay — map stays fully visible)
-            Surface(
-                modifier = modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
-                shadowElevation = 8.dp,
-                color = Color.White
-            ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -369,7 +344,7 @@ fun MoreOffersBottomSheet(
                             contentAlignment = Alignment.Center
                         ) {
                             PoppinsText(
-                                text = "${fareState.currency} ${"%.1f".format(fareState.currentFare)}",
+                                text = "${fareState.currency} ${"%.0f".format(fareState.currentFare)}",
                                 fontSize = 20.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = InRideColors.Black
@@ -452,8 +427,6 @@ fun MoreOffersBottomSheet(
                         )
                     }
                 }
-            }
-        }
     }
 }
 
@@ -468,7 +441,10 @@ fun FareAdjustmentBottomSheet(
     modifier: Modifier = Modifier
 ) {
     Card(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .wrapContentHeight()
+            .navigationBarsPadding(),
         shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
         colors = CardDefaults.cardColors(containerColor = InRideColors.White)
@@ -510,7 +486,7 @@ fun FareAdjustmentBottomSheet(
                 contentAlignment = Alignment.Center
             ) {
                 PoppinsText(
-                    text = "${state.currency} ${"%.1f".format(state.currentFare)}",
+                    text = "${state.currency} ${"%.0f".format(state.currentFare)}",
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Bold,
                     color = InRideColors.Black

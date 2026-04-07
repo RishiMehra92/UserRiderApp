@@ -458,6 +458,8 @@ class OTPConfirmScreenNew : BaseComposeActivity() {
                 editor.putString(Preferences.USER_EMAIL, data.userEmail)
                 editor.putString(Preferences.ACCESS_TOKEN, data.accessToken)
                 editor.putString(Preferences.USER_PHONE, data.phoneNo)
+                val ratingString = "%.1f".format(java.util.Locale.US, data.rating ?: 0.0)
+                editor.putString(Preferences.USER_RATING, ratingString)
                 editor.putString(Preferences.EmailVerify, emailVerify)
                 editor.putString(Preferences.LOGIN_RESPONSE, gson.toJson(response))
                 editor.putInt(Preferences.MIN_RECHARGE, data.min_recharge_amount)

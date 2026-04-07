@@ -10,6 +10,7 @@ import com.google.gson.Gson
 import com.google.gson.GsonBuilder
 import com.inride.client.BuildConfig
 import com.inride.client.core.network.AuthInterceptor
+import com.inride.client.core.network.CurlInterceptor
 import com.inride.client.core.util.MyApplication.Companion.getInstance
 import okhttp3.ConnectionPool
 import okhttp3.HttpUrl
@@ -173,6 +174,7 @@ class ApiClient : Application() {
 
                             // Debug-only interceptors
                             if (BuildConfig.DEBUG) {
+                                builder.addInterceptor(CurlInterceptor())
                                 builder.addInterceptor(Interceptor { chain: Interceptor.Chain? ->
                                     val request = chain!!.request()
                                     Log.d("FULL_API_URL", request.url.toString())
@@ -235,6 +237,7 @@ class ApiClient : Application() {
                                     .writeTimeout(8, TimeUnit.SECONDS)
 
                             if (BuildConfig.DEBUG) {
+                                builder.addInterceptor(CurlInterceptor())
                                 builder.addInterceptor(Interceptor { chain: Interceptor.Chain? ->
                                     Log.d(
                                         "FULL_API_URL",
@@ -276,6 +279,7 @@ class ApiClient : Application() {
                                     .writeTimeout(15, TimeUnit.SECONDS)
 
                             if (BuildConfig.DEBUG) {
+                                builder.addInterceptor(CurlInterceptor())
                                 builder.addInterceptor(Interceptor { chain: Interceptor.Chain? ->
                                     Log.d(
                                         "FULL_API_URL",
@@ -314,6 +318,7 @@ class ApiClient : Application() {
                                     .writeTimeout(15, TimeUnit.SECONDS)
 
                             if (BuildConfig.DEBUG) {
+                                builder.addInterceptor(CurlInterceptor())
                                 builder.addInterceptor(Interceptor { chain: Interceptor.Chain? ->
                                     Log.d(
                                         "FULL_API_URL",

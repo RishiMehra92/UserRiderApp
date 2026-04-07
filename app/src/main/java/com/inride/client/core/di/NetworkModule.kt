@@ -5,6 +5,7 @@ import com.google.gson.GsonBuilder
 import com.inride.client.BuildConfig
 import com.inride.client.core.common.Preferences
 import com.inride.client.core.network.AuthInterceptor
+import com.inride.client.core.network.CurlInterceptor
 import com.inride.client.data.remote.ApiServiceNew
 import com.inride.client.data.remote.GoogleMapsApiService
 import com.inride.client.data.remote.OpenStreetApiService
@@ -123,6 +124,11 @@ object NetworkModule {
             .readTimeout(15, TimeUnit.SECONDS)
             .connectTimeout(10, TimeUnit.SECONDS)
             .writeTimeout(10, TimeUnit.SECONDS)
+            .apply {
+                if (BuildConfig.DEBUG) {
+                    addInterceptor(CurlInterceptor())
+                }
+            }
 
         return builder.build()
     }
@@ -186,6 +192,7 @@ object NetworkModule {
             .writeTimeout(10, TimeUnit.SECONDS)
 
         if (BuildConfig.DEBUG) {
+            builder.addInterceptor(CurlInterceptor())
             builder.addInterceptor(HttpLoggingInterceptor().apply {
                 level = HttpLoggingInterceptor.Level.BODY
             })

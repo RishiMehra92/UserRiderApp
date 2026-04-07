@@ -86,8 +86,9 @@ interface ApiServiceNew {
     ): Response<com.inride.client.data.remote.response.changelangugage.ChangeLanguageModel>
 
     @Multipart
-    @POST("/v8/customer/upload_image")
+    @POST
     suspend fun uploadUserProfileImage(
+        @Url url: String,
         @PartMap params: HashMap<String, RequestBody>,
         @Part image: MultipartBody.Part
     ): Response<com.inride.client.domain.models.LogouResponse>

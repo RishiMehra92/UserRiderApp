@@ -15,6 +15,10 @@
         <item name="android:statusBarColor">@color/white</item>
         <item name="android:windowLightStatusBar">true</item>
 
+        <!-- Navigation bar: white background with dark icons -->
+        <item name="android:navigationBarColor">@color/white</item>
+        <item name="android:windowLightNavigationBar">true</item>
+
         <!-- System Splash Screen overrides (Android 12+) -->
         <item name="android:windowSplashScreenBackground">@color/dark_blue</item>
         <item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item>

@@ -319,7 +319,11 @@ class EditAccountActivityNew : BaseComposeActivity() {
             val imgBody = file.asRequestBody("image/*".toMediaType())
             val part = MultipartBody.Part.createFormData("updated_user_image", file.name, imgBody)
 
-            viewModel.uploadProfileImage(params, part)
+            val payoutBaseUrl = Preferences.get(this, Preferences.PAYOUT_BASE_URL)
+            val finalBaseUrl = if (payoutBaseUrl.isNullOrEmpty()) Constants.BASE_URL else payoutBaseUrl
+            val fullUrl = Constants.ensureTrailingSlash(finalBaseUrl) + "upload_image"
+
+            viewModel.uploadProfileImage(fullUrl, params, part)
         } catch (e: Exception) {
             e.printStackTrace()
             Toast.makeText(this, "Exception", Toast.LENGTH_SHORT).show()

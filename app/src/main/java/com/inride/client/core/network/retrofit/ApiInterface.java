@@ -162,8 +162,9 @@ public interface ApiInterface {
                                 @Query("lon") String longt,
                                 @Query("locale") String locale);
 
+    ///v8/customer/upload_image
     @Multipart
-    @POST("/v8/customer/upload_image")
+    @POST("/upload_image")
     Call<LogouResponse> updateUserProfile(@PartMap HashMap<String, RequestBody> params, @Part MultipartBody.Part voiceNote);
 //    void updateUserProfile(@Body MultipartTypedOutput params,
 //                           Callback<SettleUserDebt> callback);

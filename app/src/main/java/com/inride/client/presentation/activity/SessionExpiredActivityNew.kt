@@ -31,6 +31,7 @@ import com.inride.client.presentation.auth.login.LoginMobileActivityNew
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsText
 import com.inride.client.core.base.BaseComposeActivity
+import com.inride.client.presentation.auth.login.ChooseLoginActivityNew
 import com.inride.client.presentation.theme.PoppinsButton
 
 class SessionExpiredActivityNew : BaseComposeActivity() {
@@ -50,7 +51,7 @@ class SessionExpiredActivityNew : BaseComposeActivity() {
 
     private fun onSignInAgainClicked() {
         Constants.updateBaseUrl(this, Preferences.get(this, Preferences.REMOTE_BASE_URL))
-        val intent = Intent(this, LoginMobileActivityNew::class.java)
+        val intent = Intent(this, ChooseLoginActivityNew::class.java)
         intent.putExtra("no_anim", "yes")
         intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
         startActivity(intent)

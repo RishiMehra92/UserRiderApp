@@ -125,7 +125,6 @@ fun VerifyEmailScreen(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                     focusRequester = focusRequester,
                     contentPadding = 10.dp,
-                    minHeight = 42.dp,
                     trailingIcon = if (uiState.email.isNotEmpty()) {
                         {
                             Icon(

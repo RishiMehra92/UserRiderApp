@@ -365,6 +365,7 @@ class AccountActivityNew : BaseComposeActivity() {
                     Preferences.save(this, Preferences.USER_EMAIL, email)
                     Preferences.save(this, Preferences.USER_PHONE, phoneNo)
                     Preferences.save(this, Preferences.EmailVerify, emailVerificationStatus.toString())
+                    Preferences.saveInt(this, Preferences.KEY_GENDER, profile.gender ?: 0)
 
                     // Refresh compose state from updated preferences
                     refreshUiState()

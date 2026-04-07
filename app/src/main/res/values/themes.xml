@@ -16,6 +16,10 @@
         <!-- Status bar: white background with dark (black) icons -->
         <item name="android:statusBarColor">@color/white</item>
         <item name="android:windowLightStatusBar">true</item>
+
+        <!-- Navigation bar: white background with dark icons -->
+        <item name="android:navigationBarColor">@color/white</item>
+        <item name="android:windowLightNavigationBar">true</item>
     </style>
 
     <!-- White background theme for Compose activities (Login, OTP, Signup, etc.) to prevent dark_blue flicker when keyboard opens -->
