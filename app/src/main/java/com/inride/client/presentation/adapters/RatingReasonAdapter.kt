@@ -36,7 +36,7 @@ import com.inride.client.R
 import com.inride.client.data.remote.response.reasonModel.Iteam
 import com.inride.client.data.remote.response.reasonModel.MoreReason
 import com.inride.client.presentation.dialog.BottomSheetIssueDetailDialog
-import com.inride.client.presentation.rating.RatingScreenActivityNew
+import com.inride.client.presentation.rating.RatingScreenActivity
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsText
 
@@ -74,7 +74,7 @@ private fun RatingReasonItem(
             .fillMaxWidth()
             .padding(8.dp)
             .clickable {
-                if (context is RatingScreenActivityNew) {
+                if (context is RatingScreenActivity) {
                     val bottomSheet = BottomSheetIssueDetailDialog.newInstance(
                         feedbackReason.iteam as? ArrayList<Iteam> ?: ArrayList(),
                         feedbackReason.reasonText

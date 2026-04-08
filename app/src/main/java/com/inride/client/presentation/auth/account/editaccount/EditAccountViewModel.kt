@@ -15,7 +15,7 @@ import okhttp3.RequestBody
 import javax.inject.Inject
 
 /**
- * ViewModel for EditAccountActivityNew.
+ * ViewModel for EditAccountActivity.
  * Manages update-user-info and upload-profile-image API states.
  */
 @HiltViewModel
@@ -37,6 +37,16 @@ class EditAccountViewModel @Inject constructor(
     // ── Upload profile image ────────────────────────────────────
     private val _uploadImageState = MutableLiveData<BaseResult<LogouResponse>>()
     val uploadImageState: LiveData<BaseResult<LogouResponse>> = _uploadImageState
+
+    fun uploadProfileImageOld(
+        params: HashMap<String, RequestBody>,
+        imagePart: MultipartBody.Part
+    ) {
+        _uploadImageState.value = BaseResult.Loading
+        viewModelScope.launch {
+            _uploadImageState.value = repository.uploadProfileImageOld(params, imagePart)
+        }
+    }
 
     fun uploadProfileImage(
         url: String,

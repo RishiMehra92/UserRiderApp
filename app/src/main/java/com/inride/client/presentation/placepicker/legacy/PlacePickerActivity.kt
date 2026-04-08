@@ -35,17 +35,17 @@ import com.google.android.libraries.places.widget.AutocompleteSupportFragment
 import com.google.android.libraries.places.widget.listener.PlaceSelectionListener
 import com.google.gson.JsonObject
 import com.inride.client.core.util.LocaleHelper
+import com.inride.client.core.util.setSafeOnClickListener
 import org.json.JSONObject
 import com.inride.client.R
 import com.inride.client.core.util.MyApplication
 import com.inride.client.core.util.Utils
 import com.inride.client.core.base.BaseActivity
-import com.inride.client.presentation.home.HomeActivityNew
+import com.inride.client.presentation.home.HomeActivity
 import com.inride.client.presentation.placepicker.legacy.CurrentModel.GetCurrenCityModel
 import com.inride.client.core.common.MapStateListener
 import com.inride.client.core.common.Preferences
 import com.inride.client.core.common.TouchableMapFragment
-import com.inride.client.presentation.placepicker.legacy.MapType
 import com.inride.client.core.receiver.MyReceiver
 import com.inride.client.core.network.retrofit.ApiClient
 import com.inride.client.core.network.retrofit.ApiInterface
@@ -158,7 +158,7 @@ class PlacePickerActivity : BaseActivity(), OnMapReadyCallback{
 
 
 
-    myLocationFab.setOnClickListener {
+    myLocationFab.setSafeOnClickListener {
 
       var currentLatitude = Preferences.get(this, Preferences.KEY_LATITUDE).toDouble()
       var currentLongitude = Preferences.get(this, Preferences.KEY_LONGITUDE).toDouble()
@@ -229,7 +229,7 @@ class PlacePickerActivity : BaseActivity(), OnMapReadyCallback{
   }
 
   fun endActivity(){
-    val intent = Intent(applicationContext, HomeActivityNew::class.java)
+    val intent = Intent(applicationContext, HomeActivity::class.java)
     startActivity(intent)
   }
   private fun bindViews() {
@@ -269,14 +269,14 @@ class PlacePickerActivity : BaseActivity(), OnMapReadyCallback{
       markerImage.setImageResource(R.drawable.ic_destination_pin);
     }
 
-    btnBack.setOnClickListener {
+    btnBack.setSafeOnClickListener {
       finish()
     }
 
-    btnBackWhenNoInternet.setOnClickListener {
+    btnBackWhenNoInternet.setSafeOnClickListener {
       finish()
     }
-    btnConfirmDestination.setOnClickListener {
+    btnConfirmDestination.setSafeOnClickListener {
       if (fullAddress != null) {
         if(isSource == 1){
           val returnIntent = Intent()

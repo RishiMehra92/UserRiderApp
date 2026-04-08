@@ -22,14 +22,19 @@
     <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.VIBRATE" />
-    <uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove"/>
+    <uses-permission
+        android:name="com.google.android.gms.permission.AD_ID"
+        tools:node="remove" />
     <uses-permission android:name="android.permission.READ_CONTACTS"></uses-permission>
 
 
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
-    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"
+    <uses-permission
+        android:name="android.permission.READ_EXTERNAL_STORAGE"
         android:maxSdkVersion="32" />
-    <uses-permission android:name="android.permission.READ_CALL_LOG" tools:node="remove"/>
+    <uses-permission
+        android:name="android.permission.READ_CALL_LOG"
+        tools:node="remove" />
 
     <queries>
         <package android:name="com.google.android.gms" />
@@ -41,40 +46,33 @@
     <application
         android:name=".InRideApplication"
         android:allowBackup="false"
-        android:extractNativeLibs="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
+        android:extractNativeLibs="false"
         android:fullBackupContent="false"
+        android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:largeHeap="true"
-        android:usesCleartextTraffic="true"
-         android:icon="@mipmap/ic_launcher"
-        android:roundIcon="@mipmap/ic_launcher_round"
         android:networkSecurityConfig="@xml/network_security_config"
         android:requestLegacyExternalStorage="true"
+        android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.Bee"
-        tools:targetApi="31"
-        tools:replace="android:allowBackup,android:fullBackupContent,android:label">
+        android:usesCleartextTraffic="true"
+        tools:replace="android:allowBackup,android:fullBackupContent,android:label"
+        tools:targetApi="31">
 
         <activity
             android:name="com.sip.app.MainActivity"
             tools:node="remove" />
 
         <activity
-            android:name=".Wallet.PayToWallet"
+            android:name=".presentation.wallet.PayToWallet"
             android:exported="false" />
-        <!-- PayActivity removed, replaced by PayActivityNew -->
+        <!-- PayActivity removed, replaced by PayActivity -->
 
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_icon"
             android:resource="@drawable/ic_launcher" />
-
-<!--        <activity-->
-<!--            android:name=".activity.OfferYourFareActivity"-->
-<!--            android:clearTaskOnLaunch="true"-->
-<!--            android:exported="true"-->
-<!--            android:screenOrientation="portrait"-->
-<!--            android:windowSoftInputMode="adjustPan" />-->
 
         <activity
             android:name=".presentation.offeryourfare.OfferYourFareActivityNew"
@@ -94,48 +92,38 @@
             android:screenOrientation="portrait"
             android:windowSoftInputMode="adjustResize">
 
-            <!--
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
 
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-            -->
         </activity>
 
-        <activity
-            android:name=".activity.SupportChatActivity"
-            android:exported="true"
-            android:screenOrientation="portrait"
-            android:windowSoftInputMode="stateVisible">
-        </activity>
 
         <activity
-            android:name=".presentation.supportchat.SupportChatActivityNew"
+            android:name=".presentation.supportchat.SupportChatActivity"
             android:exported="false"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="adjustResize" />
 
         <activity
-            android:name=".presentation.activity.SelectCountryActivityNew"
+            android:name=".presentation.activity.SelectCountryActivity"
             android:exported="true"
             android:screenOrientation="portrait" />
         <activity
-            android:name=".presentation.activity.SessionExpiredActivityNew"
+            android:name=".presentation.activity.SessionExpiredActivity"
             android:exported="true"
             android:screenOrientation="portrait" />
 
         <receiver
-            android:name=".Hyper.receiver.CheckoutBroadcastReceiver"
+            android:name=".presentation.hyper.receiver.CheckoutBroadcastReceiver"
             android:exported="true" />
 
         <activity
-            android:name=".Hyper.activity.CustomUIActivity"
+            android:name=".presentation.hyper.activity.CustomUIActivity"
             android:exported="true"
             android:launchMode="singleTask"
             android:screenOrientation="portrait">
             <intent-filter>
-                <data android:scheme="@string/custom_ui_callback_scheme" />
+                <data
+                    android:scheme="@string/custom_ui_callback_scheme"
+                    tools:ignore="ManifestResource" />
 
                 <action android:name="android.intent.action.VIEW" />
 
@@ -145,28 +133,28 @@
         </activity>
 
         <activity
-            android:name=".presentation.ticket.TicketActivityNew"
+            android:name=".presentation.ticket.TicketActivity"
             android:exported="true"
             android:screenOrientation="portrait" />
 
         <activity
-            android:name=".presentation.ticket.TicketListActivityNew"
+            android:name=".presentation.ticket.TicketListActivity"
             android:clearTaskOnLaunch="true"
             android:exported="false"
             android:screenOrientation="portrait" />
 
         <activity
-            android:name=".presentation.ticket.TicketDetailsActivityNew"
+            android:name=".presentation.ticket.TicketDetailsActivity"
             android:exported="false"
             android:screenOrientation="portrait" />
 
 
         <!-- NEW migrated Location Permission screen (Kotlin + Hilt) - LAUNCHER -->
         <activity
-            android:name=".presentation.auth.location.LocationPermissionActivityNew"
+            android:name=".presentation.auth.location.LocationPermissionActivity"
             android:exported="true"
-            android:theme="@style/Theme.Bee.Splash"
             android:screenOrientation="portrait"
+            android:theme="@style/Theme.Bee.Splash"
             android:windowSoftInputMode="stateHidden">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -177,195 +165,133 @@
 
         <!-- NEW migrated Splash screen (MVVM + Hilt) -->
         <activity
-            android:name=".presentation.auth.splash.SplashScreenActivityNew"
+            android:name=".presentation.auth.splash.SplashScreenActivity"
             android:exported="true"
-            android:theme="@style/Theme.Bee.Splash"
             android:screenOrientation="portrait"
-            android:windowSoftInputMode="stateHidden">
-        </activity>
+            android:theme="@style/Theme.Bee.Splash"
+            android:windowSoftInputMode="stateHidden"></activity>
 
         <!-- NEW migrated ChooseLogin screen (MVVM + Hilt) -->
         <activity
-            android:name=".presentation.auth.login.ChooseLoginActivityNew"
+            android:name=".presentation.auth.login.ChooseLoginActivity"
             android:exported="true"
-            android:theme="@style/Theme.Bee.Auth"
-            android:screenOrientation="portrait">
-        </activity>
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.Bee.Auth"></activity>
 
         <!-- NEW migrated LoginMobile screen (MVVM + Hilt) -->
         <activity
-            android:name=".presentation.auth.login.LoginMobileActivityNew"
+            android:name=".presentation.auth.login.LoginMobileActivity"
             android:exported="true"
-            android:theme="@style/Theme.Bee.Auth"
             android:screenOrientation="portrait"
-            android:windowSoftInputMode="stateVisible|adjustResize">
-        </activity>
+            android:theme="@style/Theme.Bee.Auth"
+            android:windowSoftInputMode="stateVisible|adjustResize"></activity>
 
         <!-- NEW migrated OTPConfirmScreen (MVVM + Hilt) -->
         <activity
-            android:name=".presentation.auth.otp.OTPConfirmScreenNew"
+            android:name=".presentation.auth.otp.OTPConfirmScreen"
             android:exported="true"
-            android:theme="@style/Theme.Bee.Auth"
             android:screenOrientation="portrait"
-            android:windowSoftInputMode="stateVisible|adjustResize"
-            >
-        </activity>
+            android:theme="@style/Theme.Bee.Auth"
+            android:windowSoftInputMode="stateVisible|adjustResize"></activity>
 
         <!-- NEW migrated SignupName screen (Hilt) -->
         <activity
-            android:name=".presentation.auth.signup.SignupNameActivityNew"
+            android:name=".presentation.auth.signup.SignupNameActivity"
             android:exported="true"
-            android:theme="@style/Theme.Bee.Auth"
             android:screenOrientation="portrait"
-            android:windowSoftInputMode="stateVisible|adjustResize">
-        </activity>
+            android:theme="@style/Theme.Bee.Auth"
+            android:windowSoftInputMode="stateVisible|adjustResize"></activity>
 
         <!-- NEW migrated SignupEmail screen (MVVM + Hilt) -->
         <activity
-            android:name=".presentation.auth.signup.SignupEmailActivityNew"
+            android:name=".presentation.auth.signup.SignupEmailActivity"
             android:exported="true"
-            android:theme="@style/Theme.Bee.Auth"
             android:screenOrientation="portrait"
-            android:windowSoftInputMode="stateVisible|adjustResize">
-        </activity>
+            android:theme="@style/Theme.Bee.Auth"
+            android:windowSoftInputMode="stateVisible|adjustResize"></activity>
 
         <!-- NEW migrated VerifyEmail screen (MVVM + Hilt) -->
         <activity
-            android:name=".presentation.auth.verifyemail.VerifyEmailActivityNew"
+            android:name=".presentation.auth.verifyemail.VerifyEmailActivity"
             android:clearTaskOnLaunch="true"
             android:exported="false"
-            android:theme="@style/Theme.Bee.Auth"
             android:screenOrientation="portrait"
-            android:windowSoftInputMode="stateVisible|adjustResize">
-        </activity>
+            android:theme="@style/Theme.Bee.Auth"
+            android:windowSoftInputMode="stateVisible|adjustResize"></activity>
 
         <!-- NEW migrated Account screen (MVVM + Hilt) -->
         <activity
-            android:name=".presentation.auth.account.AccountActivityNew"
+            android:name=".presentation.auth.account.AccountActivity"
             android:exported="false"
-            android:screenOrientation="portrait">
-        </activity>
+            android:screenOrientation="portrait"></activity>
 
         <!-- NEW migrated ChangeLanguage screen (MVVM + Hilt) -->
         <activity
-            android:name=".presentation.auth.account.changelanguage.ChangeLanguageActivityNew"
+            android:name=".presentation.auth.account.changelanguage.ChangeLanguageActivity"
             android:exported="false"
-            android:screenOrientation="portrait">
-        </activity>
+            android:screenOrientation="portrait"></activity>
 
         <!-- NEW migrated EditAccount screen (MVVM + Hilt) -->
         <activity
-            android:name=".presentation.auth.account.editaccount.EditAccountActivityNew"
+            android:name=".presentation.auth.account.editaccount.EditAccountActivity"
             android:exported="false"
-            android:screenOrientation="portrait">
-        </activity>
+            android:screenOrientation="portrait"></activity>
 
         <!-- NEW migrated EnterPromocode screen (MVVM + Hilt) -->
         <activity
-            android:name=".presentation.promocode.EnterPromocodeActivityNew"
+            android:name=".presentation.promocode.EnterPromocodeActivity"
             android:exported="false"
-            android:screenOrientation="portrait">
-        </activity>
+            android:screenOrientation="portrait"></activity>
 
         <!-- NEW migrated SavedLocation screen (MVVM + Hilt) -->
         <activity
-            android:name=".presentation.savedlocation.SavedLocationActivityNew"
+            android:name=".presentation.savedlocation.SavedLocationActivity"
             android:exported="false"
-            android:screenOrientation="portrait">
-        </activity>
+            android:screenOrientation="portrait"></activity>
 
         <!-- NEW migrated PlacePicker screen (MVVM + Hilt) -->
         <activity
-            android:name=".presentation.placepicker.PlacePickerActivityNew"
+            android:name=".presentation.placepicker.PlacePickerActivity"
             android:exported="false"
-            android:screenOrientation="portrait">
-        </activity>
+            android:screenOrientation="portrait"></activity>
 
         <!-- NEW migrated ConfirmPickupPicker screen (MVVM + Hilt) -->
         <activity
-            android:name=".presentation.placepicker.ConfirmPickupPickerActivityNew"
+            android:name=".presentation.placepicker.ConfirmPickupPickerActivity"
             android:exported="false"
-            android:screenOrientation="portrait">
-        </activity>
+            android:screenOrientation="portrait"></activity>
 
-<!--        <activity-->
-<!--            android:name=".activity.ChooseLoginActivity"-->
-<!--            android:exported="true"-->
-<!--            android:screenOrientation="portrait" />-->
-        <!-- OLD HomeActivity kept for backward compatibility -->
-<!--        <activity-->
-<!--            android:name=".presentation.home.HomeActivity"-->
-<!--            android:clearTaskOnLaunch="true"-->
-<!--            android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|uiMode|screenSize|smallestScreenSize"-->
-<!--            android:exported="true"-->
-<!--            android:screenOrientation="portrait"-->
-<!--            android:windowSoftInputMode="stateAlwaysHidden|adjustPan" /> -->
         <activity
-            android:name=".presentation.home.HomeActivityNew"
+            android:name=".presentation.home.HomeActivity"
             android:clearTaskOnLaunch="true"
             android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|uiMode|screenSize|smallestScreenSize"
             android:exported="true"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="stateAlwaysHidden|adjustPan" />
-        <!-- NEW migrated Home screen (Compose + MVVM + Hilt) -->
-<!--        <activity-->
-<!--            android:name=".presentation.home.HomeActivity"-->
-<!--            android:clearTaskOnLaunch="true"-->
-<!--            android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|uiMode|screenSize|smallestScreenSize"-->
-<!--            android:exported="true"-->
-<!--            android:screenOrientation="portrait"-->
-<!--            android:windowSoftInputMode="stateAlwaysHidden|adjustPan" />-->
-        <activity
-            android:name=".activity.LoginActivity"
-            android:exported="true"
-            android:screenOrientation="portrait" />
+
 
         <meta-data
             android:name="com.google.android.geo.API_KEY"
             android:value="@string/google_maps_api_key" />
 
-<!--        <activity-->
-<!--            android:name=".Account.EditAccountActivity"-->
-<!--            android:exported="true"-->
-<!--            android:screenOrientation="portrait"-->
-<!--            android:windowSoftInputMode="stateVisible|adjustResize" />-->
-<!--        <activity-->
-<!--            android:name=".Account.VerifyEmailActivity"-->
-<!--            android:clearTaskOnLaunch="true"-->
-<!--            android:exported="false"-->
-<!--            android:screenOrientation="portrait"-->
-<!--            android:windowSoftInputMode="stateVisible|adjustResize" />-->
         <activity
             android:name="com.canhub.cropper.CropImageActivity"
             android:screenOrientation="portrait"
             android:theme="@style/Base.Theme.AppCompat" />
-<!--        <activity-->
-<!--            android:name=".Promotion.PromotionActivity"-->
-<!--            android:clearTaskOnLaunch="true"-->
-<!--            android:exported="true"-->
-<!--            android:screenOrientation="portrait"-->
-<!--            android:windowSoftInputMode="stateVisible|adjustResize" />-->
+
         <activity
-            android:name=".presentation.promotion.PromotionActivityNew"
+            android:name=".presentation.promotion.PromotionActivity"
             android:clearTaskOnLaunch="true"
             android:exported="true"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="stateVisible|adjustResize" />
-<!--        <activity-->
-<!--            android:name=".Promotion.PromotionDescriptionActivity"-->
-<!--            android:clearTaskOnLaunch="true"-->
-<!--            android:exported="false"-->
-<!--            android:screenOrientation="portrait" />-->
+
         <activity
-            android:name=".presentation.promotion.PromotionDescriptionActivityNew"
+            android:name=".presentation.promotion.PromotionDescriptionActivity"
             android:clearTaskOnLaunch="true"
             android:exported="false"
             android:screenOrientation="portrait" />
-<!--        <activity-->
-<!--            android:name=".RideHistory.RideTransactionsActivity"-->
-<!--            android:clearTaskOnLaunch="true"-->
-<!--            android:exported="true"-->
-<!--            android:screenOrientation="portrait" />-->
+
         <activity
             android:name=".presentation.placepicker.legacy.ConfirmPickupPickerActivity"
             android:clearTaskOnLaunch="true"
@@ -380,129 +306,63 @@
             android:windowSoftInputMode="stateHidden" />
 
         <activity
-            android:name=".presentation.lookingfordriver.LookingForDriverActivityNew"
+            android:name=".presentation.lookingfordriver.LookingForDriverActivity"
             android:exported="false"
             android:screenOrientation="portrait" />
 
         <activity
-            android:name=".presentation.addplace.AddPlaceActivityNew"
+            android:name=".presentation.addplace.AddPlaceActivity"
             android:clearTaskOnLaunch="true"
             android:exported="false"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="stateVisible|adjustResize" />
 
 
-        <!-- WebViewAddCArdActivity removed, replaced by WalletRechargeWebviewActivityNew -->
-        <!--<activity
-            android:name=".Wallet.WebViewAddCArdActivity"
-            android:clearTaskOnLaunch="true"
-            android:exported="false"
-            android:screenOrientation="portrait" />-->
 
         <activity
-            android:name=".presentation.wallet.WalletRechargeWebviewActivityNew"
+            android:name=".presentation.wallet.WalletRechargeWebviewActivity"
             android:clearTaskOnLaunch="true"
             android:exported="false"
             android:screenOrientation="portrait" />
 
-        <!-- WalletTransactionActivity removed, replaced by WalletTransactionActivityNew -->
-        <!-- AddCardsActivity removed, replaced by AddCardsActivityNew -->
-        <!--<activity
-            android:name=".Wallet.AddCardsActivity"
-            android:clearTaskOnLaunch="true"
-            android:exported="false"
-            android:screenOrientation="portrait" />-->
-        <!-- RechargeWalletActivity, AddDifferenceWalletActivity, SendCreditActivity removed, replaced by New Compose variants -->
-
-        <!-- AccessContactActivity, MoneyTransferSuccessActivity removed, replaced by New Compose variants -->
-
-        <!-- RequestPayoutActivity removed, replaced by RequestPayoutActivityNew -->
-        <!--<activity
-            android:name=".Wallet.RequestPayout.RequestPayoutActivity"
-            android:clearTaskOnLaunch="true"
-            android:exported="false"
-            android:windowSoftInputMode="stateVisible|adjustResize"
-            android:screenOrientation="portrait" />-->
-
-        <!-- PayoutHistoryActivity removed, replaced by PayoutHistoryActivityNew -->
-        <!--<activity
-            android:name=".Wallet.PayoutHistory.PayoutHistoryActivity"
-            android:clearTaskOnLaunch="true"
-            android:exported="false"
-            android:screenOrientation="portrait" />-->
-
-        <!-- TransferHistoryActivity removed, replaced by TransferHistoryActivityNew -->
-
-<!--        <activity-->
-<!--            android:name=".Wallet.AddNotesActivity"-->
-<!--            android:clearTaskOnLaunch="true"-->
-<!--            android:exported="false"-->
-<!--            android:windowSoftInputMode="adjustResize"-->
-<!--            android:screenOrientation="portrait" />-->
 
         <activity
-            android:name=".presentation.arriving.ArrvingDriverActivityNew"
+            android:name=".presentation.arriving.ArrvingDriverActivity"
             android:clearTaskOnLaunch="true"
             android:exported="true"
             android:screenOrientation="portrait" />
-<!--        <activity-->
-<!--            android:name=".RideHistory.RideDetail.RideDetailActivity"-->
-<!--            android:clearTaskOnLaunch="true"-->
-<!--            android:exported="false"-->
-<!--            android:screenOrientation="portrait" />-->
-
         <activity
-            android:name=".activity.WebViewInvoiceActivity"
+            android:name=".presentation.webview.WebViewInvoiceActivity"
             android:clearTaskOnLaunch="true"
             android:exported="false"
             android:screenOrientation="portrait" />
 
         <activity
-            android:name=".presentation.webview.WebViewInvoiceActivityNew"
-            android:clearTaskOnLaunch="true"
-            android:exported="false"
-            android:screenOrientation="portrait" />
-
-
-<!--        <activity-->
-<!--            android:name=".RideIssueSupport.SupportRideIssuesActivity"-->
-<!--            android:clearTaskOnLaunch="true"-->
-<!--            android:exported="false"-->
-<!--            android:screenOrientation="portrait" />-->
-        <activity
-            android:name=".presentation.support.SupportRideIssuesActivityNew"
-            android:clearTaskOnLaunch="true"
-            android:exported="false"
-            android:screenOrientation="portrait" />
-<!--        <activity-->
-<!--            android:name=".RideIssueSupport.RideSuccessIssueSupportActivity"-->
-<!--            android:clearTaskOnLaunch="true"-->
-<!--            android:exported="false"-->
-<!--            android:screenOrientation="portrait" /> -->
-        <activity
-            android:name=".presentation.rideissuesupport.RideSuccessIssueSupportActivityNew"
-            android:clearTaskOnLaunch="true"
-            android:exported="false"
-            android:screenOrientation="portrait" />
-        <activity
-            android:name=".presentation.rideissuesupport.RideCancelIssueActivityNew"
+            android:name=".presentation.support.SupportRideIssuesActivity"
             android:clearTaskOnLaunch="true"
             android:exported="false"
             android:screenOrientation="portrait" />
 
         <activity
-            android:name=".presentation.rating.RatingScreenActivityNew"
+            android:name=".presentation.rideissuesupport.RideSuccessIssueSupportActivity"
             android:clearTaskOnLaunch="true"
             android:exported="false"
             android:screenOrientation="portrait" />
         <activity
-            android:name=".activity.TermaConditionActivity"
+            android:name=".presentation.rideissuesupport.RideCancelIssueActivity"
             android:clearTaskOnLaunch="true"
             android:exported="false"
             android:screenOrientation="portrait" />
 
         <activity
-            android:name=".presentation.webview.TermaConditionActivityNew"
+            android:name=".presentation.rating.RatingScreenActivity"
+            android:clearTaskOnLaunch="true"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
+
+        <activity
+            android:name=".presentation.webview.TermaConditionActivity"
             android:clearTaskOnLaunch="true"
             android:exported="false"
             android:screenOrientation="portrait" />
@@ -524,20 +384,9 @@
             android:clearTaskOnLaunch="true"
             android:exported="false"
             android:screenOrientation="portrait" />
+
         <activity
-            android:name=".NewSchedule.ScheduleSearchPickupPlaceActivity"
-            android:exported="false"
-            android:screenOrientation="portrait"
-            android:windowSoftInputMode="adjustPan|stateVisible" />
-<!--        <activity-->
-<!--            android:name=".NewSchedule.SchedulePlacePickerActivity"-->
-<!--            android:exported="false"-->
-<!--            android:screenOrientation="portrait" />-->
-        <activity
-            android:name=".NewSchedule.ScheduleConfirmRequestActivity"
-            android:exported="false" />
-        <activity
-            android:name=".presentation.schedule.ScheduleSearchPickupPlaceActivityNew"
+            android:name=".presentation.schedule.ScheduleSearchPickupPlaceActivity"
             android:exported="false"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="adjustPan|stateVisible" />
@@ -546,185 +395,161 @@
             android:exported="false"
             android:screenOrientation="portrait" />
         <activity
-            android:name=".presentation.schedule.ScheduleConfirmRequestActivityNew"
+            android:name=".presentation.schedule.ScheduleConfirmRequestActivity"
             android:exported="false"
             android:screenOrientation="portrait" />
         <activity
-            android:name=".presentation.ridehistory.RideTransactionsActivityNew"
+            android:name=".presentation.ridehistory.RideTransactionsActivity"
             android:exported="false"
             android:screenOrientation="portrait" />
         <activity
-            android:name=".presentation.ridehistory.RideDetailActivityNew"
+            android:name=".presentation.ridehistory.RideDetailActivity"
             android:exported="false"
             android:screenOrientation="portrait" />
         <activity
-            android:name=".presentation.ridehistory.ScheduleRideDetailsActivityNew"
+            android:name=".presentation.ridehistory.ScheduleRideDetailsActivity"
             android:exported="false"
             android:screenOrientation="portrait" />
 
         <!-- Wallet New Activities -->
         <activity
-            android:name=".presentation.wallet.WalletBalanceActivityNew"
+            android:name=".presentation.wallet.WalletBalanceActivity"
             android:exported="false"
             android:screenOrientation="portrait"
-            android:windowSoftInputMode="stateHidden|adjustResize"
-            />
+            android:windowSoftInputMode="stateHidden|adjustResize" />
         <activity
-            android:name=".presentation.wallet.RechargeWalletActivityNew"
-            android:exported="false"
-            android:screenOrientation="portrait"
-            android:windowSoftInputMode="stateVisible|adjustResize"/>
-        <activity
-            android:name=".presentation.wallet.SendCreditActivityNew"
-            android:exported="false"
-            android:screenOrientation="portrait"
-            android:windowSoftInputMode="stateVisible|adjustResize"
-            />
-        <activity
-            android:name=".presentation.wallet.WalletTransactionActivityNew"
-            android:exported="false"
-            android:screenOrientation="portrait" />
-        <activity
-            android:name=".presentation.wallet.TransferHistoryActivityNew"
-            android:exported="false"
-            android:screenOrientation="portrait" />
-        <activity
-            android:name=".presentation.wallet.PayActivityNew"
-            android:exported="false"
-            android:screenOrientation="portrait" />
-        <activity
-            android:name=".presentation.wallet.MoneyTransferSuccessActivityNew"
-            android:exported="false"
-            android:screenOrientation="portrait" />
-        <activity
-            android:name=".presentation.wallet.AccessContactActivityNew"
-            android:exported="false"
-            android:screenOrientation="portrait" />
-        <activity
-            android:name=".presentation.wallet.AddNotesActivityNew"
+            android:name=".presentation.wallet.RechargeWalletActivity"
             android:exported="false"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="stateVisible|adjustResize" />
         <activity
-            android:name=".presentation.wallet.WebViewAddCardActivityNew"
-            android:exported="false"
-            android:screenOrientation="portrait" />
-        <activity
-            android:name=".presentation.wallet.AddCardsActivityNew"
-            android:exported="false"
-            android:screenOrientation="portrait" />
-        <activity
-            android:name=".presentation.wallet.AddDifferenceWalletActivityNew"
-            android:exported="false"
-            android:screenOrientation="portrait" />
-        <activity
-            android:name=".presentation.wallet.PayoutHistoryActivityNew"
-            android:exported="false"
-            android:screenOrientation="portrait" />
-        <activity
-            android:name=".presentation.wallet.RequestPayoutActivityNew"
+            android:name=".presentation.wallet.SendCreditActivity"
             android:exported="false"
             android:screenOrientation="portrait"
-            android:windowSoftInputMode="stateVisible|adjustResize"/>
+            android:windowSoftInputMode="stateVisible|adjustResize" />
         <activity
-            android:name=".presentation.wallet.BankWithdrawalActivityNew"
+            android:name=".presentation.wallet.WalletTransactionActivity"
             android:exported="false"
             android:screenOrientation="portrait" />
         <activity
-            android:name=".presentation.wallet.AddFundsActivityNew"
+            android:name=".presentation.wallet.TransferHistoryActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".presentation.wallet.PayActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".presentation.wallet.MoneyTransferSuccessActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".presentation.wallet.AccessContactActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".presentation.wallet.AddNotesActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="stateVisible|adjustResize" />
+        <activity
+            android:name=".presentation.wallet.WebViewAddCardActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".presentation.wallet.AddCardsActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".presentation.wallet.AddDifferenceWalletActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".presentation.wallet.PayoutHistoryActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".presentation.wallet.RequestPayoutActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="stateVisible|adjustResize" />
+        <activity
+            android:name=".presentation.wallet.BankWithdrawalActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".presentation.wallet.AddFundsActivity"
             android:exported="false"
             android:screenOrientation="portrait" />
 
-        <!-- AddSavedPlaceActivity removed, replaced by AddSavedPlaceActivityNew -->
-        <!--<activity
-            android:name=".activity.AddSavedPlaceActivity"
-            android:clearTaskOnLaunch="true"
-            android:exported="false"
-            android:screenOrientation="portrait"
-            android:windowSoftInputMode="stateVisible|adjustResize" />-->
+
         <activity
-            android:name=".presentation.activity.SaveLocationActivityNew"
+            android:name=".presentation.activity.SaveLocationActivity"
             android:clearTaskOnLaunch="true"
             android:exported="false"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="stateVisible|adjustResize" />
         <activity
-            android:name=".presentation.savedplace.AddSavedPlaceActivityNew"
+            android:name=".presentation.savedplace.AddSavedPlaceActivity"
             android:clearTaskOnLaunch="true"
             android:exported="false"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="stateVisible|adjustResize" />
-<!--        <activity-->
-<!--            android:name=".Account.SavedLocationActivity"-->
-<!--            android:clearTaskOnLaunch="true"-->
-<!--            android:exported="false"-->
-<!--            android:screenOrientation="portrait"-->
-<!--            android:windowSoftInputMode="stateHidden" />-->
+
         <activity
-            android:name=".presentation.changelocation.ChangeDropLocationActivityNew"
+            android:name=".presentation.changelocation.ChangeDropLocationActivity"
             android:exported="false"
+            android:screenOrientation="portrait"
             android:theme="@style/Theme.Bee.BottomSheet"
-            android:screenOrientation="portrait"
             android:windowSoftInputMode="adjustResize" />
 
         <activity
-            android:name=".presentation.changelocation.PickupDropAddSelectActivityNew"
+            android:name=".presentation.changelocation.PickupDropAddSelectActivity"
             android:exported="false"
             android:screenOrientation="portrait" />
 
         <activity
-            android:name=".presentation.changelocation.EditLocationSearchPickupPlaceActivityNew"
+            android:name=".presentation.changelocation.EditLocationSearchPickupPlaceActivity"
             android:exported="false"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="stateHidden" />
 
         <activity
-            android:name=".presentation.promotion.PromotionDetailActivityNew"
+            android:name=".presentation.promotion.PromotionDetailActivity"
             android:clearTaskOnLaunch="true"
             android:exported="false"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="stateHidden" />
 
         <activity
-            android:name=".presentation.startbid.StartBidActivityNew"
+            android:name=".presentation.startbid.StartBidActivity"
             android:clearTaskOnLaunch="true"
             android:exported="true"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="stateHidden" />
         <activity
-            android:name=".presentation.activity.NoInternetActivityNew"
-            android:exported="true"
-            android:screenOrientation="portrait" />
-        <activity
-            android:name=".activity.WebViewActivity"
+            android:name=".presentation.activity.NoInternetActivity"
             android:exported="true"
             android:screenOrientation="portrait" />
 
+
         <activity
-            android:name=".presentation.webview.WebViewActivityNew"
+            android:name=".presentation.webview.WebViewActivity"
             android:exported="false"
             android:screenOrientation="portrait" />
 
         <activity
-            android:name=".help.GetHelpActivity"
+            android:name=".presentation.help.GetHelpActivity"
             android:exported="true"
-            android:screenOrientation="portrait" />
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.Bee" />
         <activity
-            android:name=".help.ReportIssueVoiceActivity"
+            android:name=".presentation.help.ReportIssueVoiceActivity"
             android:exported="true"
-            android:screenOrientation="portrait" />
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.Bee" />
         <activity
-            android:name=".presentation.help.GetHelpActivityNew"
-            android:exported="true"
-            android:theme="@style/Theme.Bee"
-            android:screenOrientation="portrait" />
-        <activity
-            android:name=".presentation.help.ReportIssueVoiceActivityNew"
-            android:exported="true"
-            android:theme="@style/Theme.Bee"
-            android:screenOrientation="portrait" />
-        <activity
-            android:name=".database.AndroidDatabaseManager"
+            android:name=".core.database.AndroidDatabaseManager"
             android:exported="true"
             android:screenOrientation="landscape" />
 
@@ -734,14 +559,13 @@
             android:screenOrientation="portrait" />
 
 
-
         <activity
-            android:name=".presentation.notification.NotificationCenterActivityNew"
+            android:name=".presentation.notification.NotificationCenterActivity"
             android:exported="false"
             android:screenOrientation="portrait" />
 
         <activity
-            android:name=".activity.NotificationImageActivityNew"
+            android:name=".presentation.activity.NotificationImageActivity"
             android:exported="false"
             android:screenOrientation="portrait" />
 
@@ -753,15 +577,14 @@
             </intent-filter>
         </receiver>
 
-        <service android:name=".presentation.incomingcall.IncomingService"
-            android:foregroundServiceType="location"
+        <service
+            android:name=".presentation.incomingcall.IncomingService"
             android:exported="false"
-            />
-
+            android:foregroundServiceType="location" />
 
 
         <receiver
-            android:name=".receiver.MyReceiver"
+            android:name=".core.receiver.MyReceiver"
             android:exported="true"
             tools:ignore="Instantiatable">
             <intent-filter>
@@ -776,19 +599,26 @@
         <receiver android:name=".presentation.incomingcall.CallActionReceiver"></receiver>
 
         <service
-            android:name=".locationservice.ForegroundLocationService"
+            android:name=".core.locationservice.ForegroundLocationService"
             android:enabled="true"
             android:exported="true"
             android:foregroundServiceType="location" />
         <service android:name=".core.util.AppKillService" />
 
-        <meta-data android:name="com.facebook.sdk.ApplicationId" android:value="@string/fb_ApplicationID"/>
-        <meta-data android:name="com.facebook.sdk.ClientToken" android:value="@string/fb_ClientToken"/>
+        <meta-data
+            android:name="com.facebook.sdk.ApplicationId"
+            android:value="@string/fb_ApplicationID" />
+        <meta-data
+            android:name="com.facebook.sdk.ClientToken"
+            android:value="@string/fb_ClientToken" />
+
         <provider
-            android:authorities="com.inride.client.FacebookContentProvider"
             android:name="com.facebook.FacebookContentProvider"
+            android:authorities="com.inride.client.FacebookContentProvider"
             android:exported="true" />
-        <meta-data android:name="com.facebook.sdk.AutoLogAppEventsEnabled" android:value="false"/>
+        <meta-data
+            android:name="com.facebook.sdk.AutoLogAppEventsEnabled"
+            android:value="false" />
 
         <provider
             android:name="androidx.core.content.FileProvider"

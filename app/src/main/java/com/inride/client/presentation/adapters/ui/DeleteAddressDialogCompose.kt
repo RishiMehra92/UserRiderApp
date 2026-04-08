@@ -22,7 +22,7 @@ import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsText
 
 /**
- * Composable for Delete Address Confirmation Dialog (HomeActivityNew.kt)
+ * Composable for Delete Address Confirmation Dialog (HomeActivity.kt)
  */
 @Composable
 fun DeleteAddressDialog(

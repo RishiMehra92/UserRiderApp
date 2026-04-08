@@ -147,7 +147,7 @@ object NetworkModule {
     ): ApiServiceNew {
         // Strictly follow Constants.BASE_URL as the single source of truth.
         // Restoration from Preferences is now handled in MyApplication.onCreate()
-        // and updates from Remote Config in SplashScreenActivityNew.
+        // and updates from Remote Config in SplashScreenActivity.
         val currentUrl = Constants.BASE_URL.takeUnless { it.isNullOrEmpty() }
             ?: Constants.LIVE_BASE_URL.takeUnless { it.isNullOrEmpty() }
             ?: "https://api.inride.com/"

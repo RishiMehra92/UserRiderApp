@@ -42,9 +42,10 @@ import com.inride.client.core.util.Utils
 import com.inride.client.presentation.placepicker.legacy.Constants
 import com.inride.client.presentation.placepicker.legacy.CurrentModel.GetCurrenCityModel
 import com.inride.client.presentation.placepicker.legacy.MapType
-import com.inride.client.presentation.home.HomeActivityNew
+import com.inride.client.presentation.home.HomeActivity
 import com.inride.client.core.network.retrofit.ApiClient
 import com.inride.client.core.network.retrofit.ApiInterface
+import com.inride.client.core.util.setSafeOnClickListener
 import org.json.JSONObject
 import retrofit2.Call
 import retrofit2.Callback
@@ -150,7 +151,7 @@ class SchedulePlacePickerActivity : AppCompatActivity(), OnMapReadyCallback{
 
 
 
-        myLocationFab.setOnClickListener {
+        myLocationFab.setSafeOnClickListener {
             if(this::map.isInitialized) {
                 map.animateCamera(
                     CameraUpdateFactory.newLatLngZoom(
@@ -204,7 +205,7 @@ class SchedulePlacePickerActivity : AppCompatActivity(), OnMapReadyCallback{
     }
 
     fun endActivity(){
-        val intent = Intent(applicationContext, HomeActivityNew::class.java)
+        val intent = Intent(applicationContext, HomeActivity::class.java)
         startActivity(intent)
     }
     private fun bindViews() {
@@ -241,10 +242,10 @@ class SchedulePlacePickerActivity : AppCompatActivity(), OnMapReadyCallback{
             markerImage.setImageResource(R.drawable.source_marker);
         }
 
-        btnBack.setOnClickListener {
+        btnBack.setSafeOnClickListener {
             finish()
         }
-        btnConfirmDestination.setOnClickListener {
+        btnConfirmDestination.setSafeOnClickListener {
 
             /*val intent = Intent(this, ScheduleConfirmRequestActivity::class.java)
             intent.putExtra("P_latitude",newLatitude.toString())

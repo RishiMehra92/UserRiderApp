@@ -26,9 +26,9 @@ import com.inride.client.domain.models.rideHistory.Datum__1
 import com.inride.client.R
 import com.inride.client.core.util.MyApplication
 import com.inride.client.presentation.wallet.Transaction.Tmodel.RequestTransactionHistoryModel
-import com.inride.client.presentation.home.HomeActivityNew
 import com.inride.client.core.common.Preferences
 import com.inride.client.core.base.BaseResult
+import com.inride.client.presentation.home.HomeActivity
 import dagger.hilt.android.AndroidEntryPoint
 
 /**
@@ -94,7 +94,7 @@ class RideTransactionsFragmentNew : Fragment(), SwipeRefreshLayout.OnRefreshList
                                 fromTickit = 1,
                                 onItemClick = { _, rideInfo ->
                                     try {
-                                        val intent = Intent(context, RideDetailActivityNew::class.java)
+                                        val intent = Intent(context, RideDetailActivity::class.java)
                                         intent.putExtra("E_id", rideInfo.engagementId)
                                         intent.putExtra("status", "${rideInfo.status}")
                                         startActivity(intent)
@@ -409,7 +409,7 @@ class RideHistoryAdapterNew(
         Preferences.save(context, Preferences.KEY_DESTINATION_NAME, item.dropLocationAddress ?: "")
         Preferences.save(context, Preferences.KEY_SOURCE_NAME, item.pickupLocationAddress ?: "")
 
-        val intent = Intent(context, HomeActivityNew::class.java)
+        val intent = Intent(context,  HomeActivity::class.java)
         intent.putExtra("isFromBookAgain", true)
         if (item.dropLatitude != 0.0) {
             intent.putExtra("dropLatitude", item.dropLatitude)

@@ -17,7 +17,7 @@ import javax.inject.Inject
 
 /**
  * ViewModel for Schedule flow screens.
- * Covers ScheduleSearchPickupPlaceActivityNew and ScheduleConfirmRequestActivityNew.
+ * Covers ScheduleSearchPickupPlaceActivity and ScheduleConfirmRequestActivity.
  * Old Java schedule activities remain UNTOUCHED.
  */
 @HiltViewModel

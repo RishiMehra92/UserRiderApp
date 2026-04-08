@@ -27,7 +27,7 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /**
- * ViewModel for HomeActivityNew — MVVM migration of legacy ApiHelper callbacks.
+ * ViewModel for HomeActivity — MVVM migration of legacy ApiHelper callbacks.
  *
  * Phases:
  * 1. Parallel API calls (fetch_user_address + city_address)

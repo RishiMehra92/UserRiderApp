@@ -13,7 +13,7 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /**
- * ViewModel for ChangeLanguageActivityNew.
+ * ViewModel for ChangeLanguageActivity.
  * Manages fetch-languages and change-language API states.
  */
 @HiltViewModel

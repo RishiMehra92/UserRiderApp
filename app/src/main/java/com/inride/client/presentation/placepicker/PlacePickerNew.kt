@@ -101,11 +101,11 @@ class PlacePickerNew {
         fun setTitle(title: String) = apply { this.title = title }
 
         /**
-         * Builds an intent targeting PlacePickerActivityNew.
+         * Builds an intent targeting PlacePickerActivity.
          */
         fun build(activity: Activity): Intent {
             this.activity = activity
-            return Intent(activity, PlacePickerActivityNew::class.java).apply {
+            return Intent(activity, PlacePickerActivity::class.java).apply {
                 putExtra(Constants.ADDRESS_REQUIRED_INTENT, addressRequired)
                 putExtra(Constants.SHOW_LAT_LONG_INTENT, showLatLong)
                 putExtra(Constants.INITIAL_LATITUDE_INTENT, latitude)
@@ -137,11 +137,11 @@ class PlacePickerNew {
         }
 
         /**
-         * Builds an intent targeting ConfirmPickupPickerActivityNew.
+         * Builds an intent targeting ConfirmPickupPickerActivity.
          */
         fun buildConfirm(activity: Activity): Intent {
             this.activity = activity
-            return Intent(activity, ConfirmPickupPickerActivityNew::class.java).apply {
+            return Intent(activity, ConfirmPickupPickerActivity::class.java).apply {
                 putExtra(Constants.ADDRESS_REQUIRED_INTENT, addressRequired)
                 putExtra(Constants.SHOW_LAT_LONG_INTENT, showLatLong)
                 putExtra(Constants.INITIAL_LATITUDE_INTENT, latitude)

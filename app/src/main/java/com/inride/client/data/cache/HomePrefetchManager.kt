@@ -14,10 +14,10 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 
 /**
- * Phase 1C: Prefetches Home API data in background BEFORE navigating to HomeActivityNew.
+ * Phase 1C: Prefetches Home API data in background BEFORE navigating to HomeActivity.
  *
- * Called from SplashScreenActivityNew after successful login.
- * Results are cached in SharedPreferences. HomeActivityNew reads cache on load
+ * Called from SplashScreenActivity after successful login.
+ * Results are cached in SharedPreferences. HomeActivity reads cache on load
  * and skips the network call if fresh data is available.
  *
  * This saves 2-3 seconds on the Home screen load time.

@@ -7,9 +7,9 @@ import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.inride.client.core.util.Utils
 import com.inride.client.core.common.Preferences
 import com.inride.client.core.common.TopSheetBehavior
-import com.inride.client.presentation.home.HomeActivityNew
+import com.inride.client.presentation.home.HomeActivity
 
-class BackButtonHelper(private val activity: HomeActivityNew) {
+class BackButtonHelper(private val activity: HomeActivity) {
 
     fun handleBackPressedWithResult(): Boolean {
         if (activity.isOfferFareShow) {
@@ -112,7 +112,7 @@ class BackButtonHelper(private val activity: HomeActivityNew) {
             activity.refreshWhereToTabs()
 
             // Collapse the sheet to show initial "Where To?" bar
-            HomeActivityNew.behaviorInitial!!.setState(BottomSheetBehavior.STATE_COLLAPSED)
+            HomeActivity.behaviorInitial!!.setState(BottomSheetBehavior.STATE_COLLAPSED)
 
             // Post a delayed re-render — needed because whereToLayout just went from
             // GONE→VISIBLE and ComposeView may need an extra layout pass to render properly
@@ -143,7 +143,7 @@ class BackButtonHelper(private val activity: HomeActivityNew) {
             }
 
             Log.e("editTextSearchDestInitial3 KeyboardFocus", "clear")
-            if (HomeActivityNew.behaviorInitial!!.getState() == BottomSheetBehavior.STATE_EXPANDED || activity.topBehaviour!!.getState() == TopSheetBehavior.STATE_EXPANDED) {
+            if (HomeActivity.behaviorInitial!!.getState() == BottomSheetBehavior.STATE_EXPANDED || activity.topBehaviour!!.getState() == TopSheetBehavior.STATE_EXPANDED) {
                 backFromSearchToInitial()
                 return false
             } else {

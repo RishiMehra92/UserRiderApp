@@ -12,7 +12,7 @@ import com.inride.client.core.network.retrofit.Constants
 import javax.inject.Inject
 
 /**
- * Repository for StartBidActivityNew.
+ * Repository for StartBidActivity.
  * Wraps API calls for bid operations, driver actions, polyline, and status checks.
  * Old ApiInterface/ApiClient remain UNTOUCHED.
  */

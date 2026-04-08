@@ -82,12 +82,13 @@ fun EditAccountScreen(
     onProfileImageClick: () -> Unit,
     onDoneClick: () -> Unit
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(InRideColors.White)
-            .imePadding()
-    ) {
+    Box(modifier = Modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(InRideColors.White)
+                .imePadding()
+        ) {
         // ── Toolbar ──────────────────────────────────────────
         Row(
             modifier = Modifier
@@ -170,16 +171,6 @@ fun EditAccountScreen(
                     painter = painterResource(R.drawable.editpencil),
                     contentDescription = "Edit",
                     modifier = Modifier.size(22.dp)
-                )
-            }
-
-            // Image uploading indicator
-            if (uiState.isImageUploading) {
-                Spacer(modifier = Modifier.height(8.dp))
-                CircularProgressIndicator(
-                    color = InRideColors.DarkBlue,
-                    strokeWidth = 2.dp,
-                    modifier = Modifier.size(24.dp)
                 )
             }
 
@@ -303,6 +294,17 @@ fun EditAccountScreen(
             )
         }
     }
+
+    if (uiState.isImageUploading) {
+        CircularProgressIndicator(
+            color = InRideColors.DarkBlue,
+            strokeWidth = 3.dp,
+            modifier = Modifier
+                .size(40.dp)
+                .align(Alignment.Center)
+        )
+    }
+}
 }
 
 // ─── Gender Dropdown ─────────────────────────────────────────

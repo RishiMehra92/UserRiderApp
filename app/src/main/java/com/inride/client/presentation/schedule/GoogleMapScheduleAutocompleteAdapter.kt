@@ -2,7 +2,6 @@ package com.inride.client.presentation.schedule
 
 import android.app.Activity
 import android.content.Context
-import android.content.Intent
 import android.view.ViewGroup
 import android.widget.Toast
 
@@ -18,7 +17,6 @@ import com.inride.client.R
 import com.inride.client.core.util.MyApplication
 import com.inride.client.core.util.Utils
 import com.inride.client.core.common.Preferences
-import com.inride.client.presentation.addplace.AddPlaceActivityNew
 import com.inride.client.data.remote.response.autocompleteResponse.Prediction
 import com.inride.client.data.remote.response.placeDetail.PlaceDetailsResponse
 import com.inride.client.core.network.retrofit.ApiClient
@@ -67,7 +65,7 @@ class GoogleMapScheduleAutocompleteAdapter(
                 iconRes = R.drawable.ic_my_location,
                 showDeleteButton = false,
                 onItemClick = {
-                    (context as ScheduleSearchPickupPlaceActivityNew).setSourceTextFromAdapter(displayName, sourceType)
+                    (context as ScheduleSearchPickupPlaceActivity).setSourceTextFromAdapter(displayName, sourceType)
                     callGoogleMapAutoCompleteApi(searchResults[position].placeId.orEmpty(), searchResults[position])
                 },
                 onDeleteClick = null
@@ -103,12 +101,12 @@ class GoogleMapScheduleAutocompleteAdapter(
                                         Preferences.save(context, Preferences.KEY_SOURCE_LAT, "$lat")
                                         Preferences.save(context, Preferences.KEY_SOURCE_LONG, "$lng")
                                         Preferences.save(context, Preferences.KEY_SOURCE_NAME, prediction.description.orEmpty())
-                                        (context as ScheduleSearchPickupPlaceActivityNew).estimateFire(placeDetailsResponse)
+                                        (context as ScheduleSearchPickupPlaceActivity).estimateFire(placeDetailsResponse)
                                     } else {
                                         Preferences.save(context, Preferences.KEY_DESTINATION_LAT, "$lat")
                                         Preferences.save(context, Preferences.KEY_DESTINATION_LONG, "$lng")
                                         Preferences.save(context, Preferences.KEY_DESTINATION_NAME, prediction.description.orEmpty())
-                                        (context as ScheduleSearchPickupPlaceActivityNew).estimateFire(placeDetailsResponse)
+                                        (context as ScheduleSearchPickupPlaceActivity).estimateFire(placeDetailsResponse)
                                     }
                                 }
                             }

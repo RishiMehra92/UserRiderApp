@@ -45,7 +45,7 @@ import java.lang.reflect.Type
 
 /**
  * Self-contained Edit Destination helper — shows as a ModalBottomSheet overlay
- * directly on top of ArrvingDriverActivityNew (same pattern as CancelRideHelper).
+ * directly on top of ArrvingDriverActivity (same pattern as CancelRideHelper).
  *
  * Usage:
  *   editDestinationHelper = EditDestinationHelper(activity) { loc, lat, lng ->
@@ -358,7 +358,7 @@ class EditDestinationHelper(
     }
 
     // ─── Update Location API ──────────────────────────────────────
-    // Uses ApiInterface (Callback-based) with the same endpoint as ChangeDropLocationActivityNew's
+    // Uses ApiInterface (Callback-based) with the same endpoint as ChangeDropLocationActivity's
     // ChangeLocationViewModel → ChangeLocationRepository → ApiServiceNew.updateLocation()
 
     fun updateLocAPI(dropLat: String, dropLong: String, description: String, isConfirm: Boolean, newFare: String) {
@@ -447,7 +447,7 @@ class EditDestinationHelper(
         }
     }
 
-    // ─── Fare Confirmation — Dialog (same as ChangeDropLocationActivityNew) ──────
+    // ─── Fare Confirmation — Dialog (same as ChangeDropLocationActivity) ──────
 
     private fun showFareConfirmationDialog(
         dropLat: String, dropLong: String, description: String, newFare: String, oldFare: String

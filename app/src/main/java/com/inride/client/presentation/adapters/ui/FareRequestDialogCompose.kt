@@ -33,7 +33,7 @@ import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsText
 
 /**
- * Composable for Fare Request Dialog (ArrvingDriverActivityNew.java)
+ * Composable for Fare Request Dialog (ArrvingDriverActivity.java)
  * Shows a bottom sheet for driver to request fare update
  */
 @Composable

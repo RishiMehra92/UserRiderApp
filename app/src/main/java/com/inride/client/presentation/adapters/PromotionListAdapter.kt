@@ -35,7 +35,7 @@ import com.google.gson.Gson
 import com.inride.client.R
 import com.inride.client.core.common.Preferences
 import com.inride.client.presentation.promotion.Pmodel.Promotion
-import com.inride.client.presentation.promotion.PromotionDescriptionActivityNew
+import com.inride.client.presentation.promotion.PromotionDescriptionActivity
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsText
 import java.text.ParseException
@@ -81,7 +81,7 @@ private fun PromotionItem(
             .clip(RoundedCornerShape(8.dp))
             .background(backgroundColor)
             .clickable {
-                Intent(context, PromotionDescriptionActivityNew::class.java).apply {
+                Intent(context, PromotionDescriptionActivity::class.java).apply {
                     putExtra("title", promotion.title)
                     putExtra("description", promotion.subDesc)
                     putExtra("promoImage", promotion.promoImage)

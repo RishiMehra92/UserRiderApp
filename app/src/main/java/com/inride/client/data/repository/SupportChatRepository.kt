@@ -11,7 +11,7 @@ import okhttp3.RequestBody
 import javax.inject.Inject
 
 /**
- * Repository for SupportChatActivityNew.
+ * Repository for SupportChatActivity.
  * Wraps API calls for support ticket generation, chat history, and file upload.
  * Old ApiInterface/ApiClient remain UNTOUCHED.
  */

@@ -13,7 +13,7 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /**
- * ViewModel for PlacePickerActivityNew.
+ * ViewModel for PlacePickerActivity.
  * Manages geocode + getCurrentCity API states.
  */
 @HiltViewModel

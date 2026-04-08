@@ -5,7 +5,6 @@ import android.util.Log
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,7 +17,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -35,7 +33,7 @@ import com.inride.client.core.util.MyApplication
 import com.inride.client.core.util.Utils
 import com.inride.client.data.remote.request.RequestDeleteAddress
 import com.inride.client.domain.models.fetchaddress.SavedAddress
-import com.inride.client.presentation.savedlocation.SavedLocationActivityNew
+import com.inride.client.presentation.savedlocation.SavedLocationActivity
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsText
 import com.inride.client.presentation.theme.PoppinsButton
@@ -208,11 +206,11 @@ class SavedLocationListAdapter(
                         when {
                             response.code() == 200 -> {
                                 Utils.deleteSavedAddres(context, mRecentSearchModel.id ?: 0, "Saved")
-                                (context as SavedLocationActivityNew).callFetchAddress()
+                                (context as SavedLocationActivity).callFetchAddress()
                                 onSuccess()
                             }
                             response.code() == 401 || response.code() == 101 -> {
-                                (context as SavedLocationActivityNew).logoutUser()
+                                (context as SavedLocationActivity).logoutUser()
                             }
                         }
                     } catch (e: Exception) {

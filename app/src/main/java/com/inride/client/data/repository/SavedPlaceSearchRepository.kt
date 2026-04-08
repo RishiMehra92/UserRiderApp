@@ -15,7 +15,7 @@ import org.json.JSONObject
 import javax.inject.Inject
 
 /**
- * Repository for address search autocomplete in AddSavedPlaceActivityNew.
+ * Repository for address search autocomplete in AddSavedPlaceActivity.
  *
  * Supports priority-based search providers: ONPREMISES, GOOGLE, SELFSERVER.
  * Falls back to next provider on failure.

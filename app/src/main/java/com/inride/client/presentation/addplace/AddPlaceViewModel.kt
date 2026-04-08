@@ -12,7 +12,7 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /**
- * ViewModel for AddPlaceActivityNew.
+ * ViewModel for AddPlaceActivity.
  * Manages save-address API state.
  */
 @HiltViewModel

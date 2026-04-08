@@ -4,7 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.util.Log
 import com.inride.client.core.common.Preferences
-import com.inride.client.presentation.activity.SessionExpiredActivityNew
+import com.inride.client.presentation.activity.SessionExpiredActivity
 import okhttp3.Interceptor
 import okhttp3.Response
 
@@ -13,7 +13,7 @@ import okhttp3.Response
  *
  * When any API returns HTTP 401, the interceptor:
  * 1. Clears user session (preferences)
- * 2. Navigates to ChooseLoginActivityNew (login type screen)
+ * 2. Navigates to ChooseLoginActivity (login type screen)
  *
  * This avoids showing "Something went wrong" dialogs for auth failures.
  *
@@ -52,7 +52,7 @@ class AuthInterceptor(private val context: Context) : Interceptor {
                     isRedirecting = true
                     try {
                         Preferences.clearPreference(context)
-                        val intent = Intent(context, SessionExpiredActivityNew::class.java).apply {
+                        val intent = Intent(context, SessionExpiredActivity::class.java).apply {
                             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
                             putExtra("no_anim", "yes")
                         }

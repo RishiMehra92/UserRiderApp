@@ -14,8 +14,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import com.inride.client.domain.models.IPCountryCheckModel
-import com.inride.client.core.util.MyApplication
-import com.inride.client.presentation.activity.SelectCountryActivityNew
+import com.inride.client.presentation.activity.SelectCountryActivity
 import com.inride.client.core.common.Preferences
 import com.inride.client.core.network.retrofit.ApiClient
 import com.inride.client.core.network.retrofit.ApiInterface
@@ -23,7 +22,7 @@ import java.io.ByteArrayOutputStream
 
 /**
  * Shared helper for country picker functionality.
- * Used by both LoginMobileActivityNew and ChooseLoginActivityNew.
+ * Used by both LoginMobileActivity and ChooseLoginActivity.
  *
  * Usage:
  *   1. Call registerCountryPickerLauncher() in the activity (before onCreate super call or as property init)
@@ -115,14 +114,14 @@ object CountryPickerHelper {
      * Launches the SelectCountryActivity using the provided launcher.
      */
     fun launchCountryPicker(context: Context, launcher: ActivityResultLauncher<Intent>) {
-        val intent = Intent(context, SelectCountryActivityNew::class.java)
+        val intent = Intent(context, SelectCountryActivity::class.java)
         launcher.launch(intent)
     }
 
     /**
      * Sets up the country flag based on the device's current region (SIM/network/locale).
      * Does NOT read from saved preferences — always detects fresh.
-     * Used by ChooseLoginActivityNew where the country code is display-only
+     * Used by ChooseLoginActivity where the country code is display-only
      * and should reflect the user's current mobile region.
      *
      * Detection priority:

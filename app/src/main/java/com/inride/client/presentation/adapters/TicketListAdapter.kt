@@ -26,7 +26,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.shape.CircleShape
 import com.inride.client.domain.models.Datum1
 import com.inride.client.R
-import com.inride.client.presentation.supportchat.SupportChatActivityNew
+import com.inride.client.presentation.supportchat.SupportChatActivity
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsText
 import java.text.ParseException
@@ -89,7 +89,7 @@ private fun TicketListItem(
         modifier = modifier
             .fillMaxWidth()
             .clickable {
-                Intent(context, SupportChatActivityNew::class.java).apply {
+                Intent(context, SupportChatActivity::class.java).apply {
                     putExtra("Issue", ticket.subject)
                     putExtra("support_id", ticket.supportId)
                     putExtra("engagementID", "${ticket.engagementId}")

@@ -12,7 +12,7 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /**
- * ViewModel for SavedLocationActivityNew.
+ * ViewModel for SavedLocationActivity.
  * Manages fetch-user-address API state.
  */
 @HiltViewModel

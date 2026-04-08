@@ -34,7 +34,7 @@ import androidx.compose.foundation.Image
 import com.inride.client.R
 import com.inride.client.core.common.Preferences
 import com.inride.client.domain.models.startbid.RideRequestDriverList
-import com.inride.client.presentation.startbid.StartBidActivityNew
+import com.inride.client.presentation.startbid.StartBidActivity
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsButton
 import com.inride.client.presentation.theme.PoppinsText
@@ -229,7 +229,7 @@ fun DriverListItem(
                     onClick = {
                         try {
                             isLoading.value = true
-                            if (context is StartBidActivityNew) {
+                            if (context is StartBidActivity) {
                                 context.callAcceptRide(driver.driverID, driver.driverFare)
                             }
                         } catch (e: Exception) {
@@ -251,7 +251,7 @@ fun DriverListItem(
                 onClick = {
                     try {
                         driver.driverTimer = 0
-                        if (context is StartBidActivityNew) {
+                        if (context is StartBidActivity) {
                             context.callDeclinedApi(driver.driverID, driver.driverFare)
                         }
                     } catch (e: Exception) {

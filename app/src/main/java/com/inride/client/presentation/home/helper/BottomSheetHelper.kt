@@ -6,8 +6,6 @@ import android.os.Handler
 import android.util.Log
 import android.view.MotionEvent
 import android.view.View
-import android.view.inputmethod.InputMethodManager
-import androidx.appcompat.app.AppCompatActivity
 import android.transition.AutoTransition
 import android.transition.TransitionManager
 import com.google.android.gms.maps.CameraUpdateFactory
@@ -18,9 +16,9 @@ import com.inride.client.core.common.Preferences
 import com.inride.client.core.common.TopSheetBehavior
 import com.inride.client.core.common.TopSheetBehavior.TopSheetCallback
 import com.inride.client.core.util.Utils
-import com.inride.client.presentation.home.HomeActivityNew
+import com.inride.client.presentation.home.HomeActivity
 
-class BottomSheetHelper(private val activity: HomeActivityNew) {
+class BottomSheetHelper(private val activity: HomeActivity) {
 
     // Shared base zoom for map zoom calculations across slide and state changes
     private var baseZoom: Float = -1f
@@ -194,7 +192,7 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
     }
 
     fun setupBehaviorInitialCallbacks() {
-        HomeActivityNew.behaviorInitial!!.isDraggable = true
+        HomeActivity.behaviorInitial!!.isDraggable = true
         activity.binding!!.includeHomeInitial.slidingLayoutInital.setOnDragListener { view, dragEvent ->
              false
         }
@@ -211,7 +209,7 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
         if (activity.intent.getBooleanExtra("isFromRatingScreen", false)) {
             try {
                 Handler().postDelayed({
-                    HomeActivityNew.behaviorInitial!!.setState(BottomSheetBehavior.STATE_COLLAPSED)
+                    HomeActivity.behaviorInitial!!.setState(BottomSheetBehavior.STATE_COLLAPSED)
                     activity.topBehaviour!!.setState(TopSheetBehavior.STATE_COLLAPSED)
                 }, 100)
             } catch (e12: Exception) {
@@ -219,7 +217,7 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
             }
         }
 
-        HomeActivityNew.behaviorInitial!!.addBottomSheetCallback(object : BottomSheetCallback() {
+        HomeActivity.behaviorInitial!!.addBottomSheetCallback(object : BottomSheetCallback() {
             override fun onStateChanged(bottomSheet: View, newState: Int) {
                 val isComposeActive = activity.isComposeWhereToActive()
 
@@ -464,7 +462,7 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
             }
         })
 
-        HomeActivityNew.behaviorInitial!!.removeBottomSheetCallback(object : BottomSheetCallback() {
+        HomeActivity.behaviorInitial!!.removeBottomSheetCallback(object : BottomSheetCallback() {
             override fun onStateChanged(bottomSheet: View, newState: Int) {
                 if (newState == BottomSheetBehavior.STATE_COLLAPSED) {
                     TransitionManager.beginDelayedTransition(activity.binding!!.includeHomeInitial.llWhereTo, AutoTransition())
@@ -601,7 +599,7 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
             val savedSourceLat = Preferences.get(activity, Preferences.KEY_SOURCE_LAT) ?: ""
             val savedSourceLng = Preferences.get(activity, Preferences.KEY_SOURCE_LONG) ?: ""
 
-            HomeActivityNew.behaviorInitial!!.setState(BottomSheetBehavior.STATE_EXPANDED)
+            HomeActivity.behaviorInitial!!.setState(BottomSheetBehavior.STATE_EXPANDED)
 
             // Determine source text: show saved address only if user explicitly selected it,
             // otherwise always show "Current Location" label (even if geocoder saved an address)
@@ -694,7 +692,7 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
         Handler().postDelayed(object : Runnable {
             override fun run() {
                 val totalHght = activity.binding!!.includeHomeInitial.slidingLayoutInital!!.measuredHeight
-                val totalPeekHeight: Int = HomeActivityNew.behaviorInitial!!.peekHeight
+                val totalPeekHeight: Int = HomeActivity.behaviorInitial!!.peekHeight
                 val finalDefaultHgt = totalHght - totalPeekHeight
 
                 val mVal = activity.binding!!.includeHomeInitial.topBarAnimation.measuredHeight - finalDefaultHgt
@@ -703,11 +701,11 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
                 Log.d("MMMMMM", mValWithPlus.toString() + "")
                 activity.topBehaviour!!.setPeekHeight(0)
 
-                HomeActivityNew.behaviorInitial!!.peekHeight = totalPeekHeight
+                HomeActivity.behaviorInitial!!.peekHeight = totalPeekHeight
 
                 Handler().postDelayed(object : Runnable {
                     override fun run() {
-                        HomeActivityNew.behaviorInitial!!.setState(BottomSheetBehavior.STATE_COLLAPSED)
+                        HomeActivity.behaviorInitial!!.setState(BottomSheetBehavior.STATE_COLLAPSED)
                         activity.topBehaviour!!.setState(TopSheetBehavior.STATE_COLLAPSED)
                     }
                 }, 100)

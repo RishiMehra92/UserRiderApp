@@ -1,7 +1,7 @@
 package com.inride.client.presentation.lookingfordriver.ui
 
 /**
- * UI State for LookingForDriverActivityNew.
+ * UI State for LookingForDriverActivity.
  *
  * Represents the state while the system is searching for an available driver.
  */
@@ -25,7 +25,7 @@ data class LookingForDriverUiState(
 )
 
 sealed class LookingForDriverEvent {
-    /** Navigate to HomeActivityNew after successful cancel */
+    /** Navigate to HomeActivity after successful cancel */
     data object NavigateToHome : LookingForDriverEvent()
     /** Session expired, navigate to login */
     data object SessionExpired : LookingForDriverEvent()

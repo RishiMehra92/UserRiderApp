@@ -3,7 +3,6 @@ package com.inride.client.presentation.adapters
 import android.Manifest
 import android.app.Activity
 import android.content.Context
-import android.content.Intent
 import android.util.Log
 import android.widget.Toast
 import androidx.annotation.RequiresPermission
@@ -32,18 +31,16 @@ import com.google.gson.JsonObject
 import org.json.JSONObject
 import java.util.HashMap
 import com.inride.client.core.util.HomeUtil
-import com.inride.client.domain.models.hometab.List as HomeList
 import com.inride.client.R
 import com.inride.client.core.util.MyApplication
 import com.inride.client.core.util.Utils
-import com.inride.client.presentation.activity.SaveLocationActivityNew
-import com.inride.client.presentation.addplace.AddPlaceActivityNew
-import com.inride.client.presentation.home.HomeActivityNew
+import com.inride.client.presentation.activity.SaveLocationActivity
 import com.inride.client.core.common.Preferences
 import com.inride.client.data.remote.response.autocompleteResponse.Prediction
 import com.inride.client.data.remote.response.placeDetail.PlaceDetailsResponse
 import com.inride.client.core.network.retrofit.ApiClient
 import com.inride.client.core.network.retrofit.ApiInterface
+import com.inride.client.presentation.home.HomeActivity
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsText
 import retrofit2.Call
@@ -161,7 +158,7 @@ class GoogleMapAutocompleteAdapter(
                     description
                 }
                 Preferences.saveInt(context, Preferences.SELECTED_PLACE_LENGTH, displayName.length)
-                (context as HomeActivityNew).setSourceTextFromAdapter(displayName, sourceType ?: "")
+                (context as HomeActivity).setSourceTextFromAdapter(displayName, sourceType ?: "")
             }
             "destination" -> {
                 val displayName = if (description.contains(",")) {
@@ -169,7 +166,7 @@ class GoogleMapAutocompleteAdapter(
                 } else {
                     description
                 }
-                (context as HomeActivityNew).setSourceTextFromAdapter(displayName, sourceType ?: "")
+                (context as HomeActivity).setSourceTextFromAdapter(displayName, sourceType ?: "")
             }
         }
 
@@ -228,13 +225,13 @@ class GoogleMapAutocompleteAdapter(
                                         put("latitude", prediction.lat.toString())
                                         put("longitude", prediction.lng.toString())
                                         put("type", "SAVED")
-                                        put("address_id", (context as? SaveLocationActivityNew)?.addressID?.toString() ?: "")
+                                        put("address_id", (context as? SaveLocationActivity)?.addressID?.toString() ?: "")
                                         put("access_token", com.inride.client.core.common.Preferences.get(context, com.inride.client.core.common.Preferences.ACCESS_TOKEN) ?: "")
                                         com.inride.client.core.util.HomeUtil().putDefaultParams(this)
                                     }
                                     Utils.saveAddress(context, params) {
-                                        (context as? SaveLocationActivityNew)?.setResult(Activity.RESULT_OK)
-                                        (context as? SaveLocationActivityNew)?.finish()
+                                        (context as? SaveLocationActivity)?.setResult(Activity.RESULT_OK)
+                                        (context as? SaveLocationActivity)?.finish()
                                     }
                                 }
                                 "source" -> {
@@ -247,7 +244,7 @@ class GoogleMapAutocompleteAdapter(
                                     Preferences.save(context, Preferences.KEY_DESTINATION_LAT, "${location.lat}")
                                     Preferences.save(context, Preferences.KEY_DESTINATION_LONG, "${location.lng}")
                                     Preferences.save(context, Preferences.KEY_DESTINATION_NAME, prediction.description ?: "")
-                                    (context as HomeActivityNew).openFindADriverScreen("GOOGLEMAPADAPTER")
+                                    (context as HomeActivity).openFindADriverScreen("GOOGLEMAPADAPTER")
 
                                     val params = HashMap<String, String>().apply {
                                         this["instructions"] = prediction.description ?: ""

@@ -18,7 +18,7 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        tools:context=".presentation.lookingfordriver.LookingForDriverActivityNew" />
+        tools:context=".presentation.lookingfordriver.LookingForDriverActivity" />
 
     <!-- Compose bottom sheet pinned to bottom -->
     <androidx.compose.ui.platform.ComposeView

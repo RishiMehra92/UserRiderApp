@@ -3,7 +3,6 @@ package com.inride.client.presentation.home.helper
 import android.Manifest.permission
 import android.app.Notification
 import android.app.PendingIntent
-import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -19,12 +18,12 @@ import com.inride.client.core.util.MyApplication
 import com.inride.client.core.common.Preferences
 import com.inride.client.core.fcm.GCMIntentService
 import com.inride.client.core.fcm.NotificationConstant
-import com.inride.client.presentation.auth.login.ChooseLoginActivityNew
-import com.inride.client.presentation.home.HomeActivityNew
+import com.inride.client.presentation.auth.login.ChooseLoginActivity
+import com.inride.client.presentation.home.HomeActivity
 import com.inride.client.core.network.socket.CustomerRequestSocket
 import org.json.JSONObject
 
-class NotificationHelper(private val activity: HomeActivityNew) {
+class NotificationHelper(private val activity: HomeActivity) {
 
     fun requestNotificationPermission() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -57,7 +56,7 @@ class NotificationHelper(private val activity: HomeActivityNew) {
             if (Preferences.get(activity.mContext, Preferences.ACCESS_TOKEN) != "") {
                 notificationIntent = Intent()
             } else {
-                notificationIntent = Intent(activity.mContext, ChooseLoginActivityNew::class.java)
+                notificationIntent = Intent(activity.mContext, ChooseLoginActivity::class.java)
             }
             notificationIntent.flags =
                 Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
@@ -95,7 +94,7 @@ class NotificationHelper(private val activity: HomeActivityNew) {
             } else {
                 Log.v("SHUBHAMmessage1110", "Inn" + MyApplication.appActivity)
 
-                if (MyApplication.appActivity == "com.inride.client.presentation.arriving.ArrvingDriverActivityNew") {
+                if (MyApplication.appActivity == "com.inride.client.presentation.arriving.ArrvingDriverActivity") {
                 } else {
                     Log.v("SHUBHAMmessage2222", "Inn")
                     if (notificationManager != null) {

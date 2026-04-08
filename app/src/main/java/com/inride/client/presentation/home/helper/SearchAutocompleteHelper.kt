@@ -4,9 +4,9 @@ import com.google.common.reflect.TypeToken
 import com.google.gson.Gson
 import com.inride.client.domain.models.verifyOTP.ReverseApiPriority
 import com.inride.client.core.common.Preferences
-import com.inride.client.presentation.home.HomeActivityNew
+import com.inride.client.presentation.home.HomeActivity
 
-class SearchAutocompleteHelper(private val activity: HomeActivityNew) {
+class SearchAutocompleteHelper(private val activity: HomeActivity) {
 
     fun filterSearchAutocompleteApi(searchKey: String, sourceType: String) {
         val seqData = Preferences.get(activity, Preferences.KEY_SEARCH_SEQUANCE)

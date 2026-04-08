@@ -15,8 +15,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
@@ -35,12 +33,12 @@ import com.inride.client.domain.models.settingModel.SideMenu
 import com.inride.client.R
 import com.inride.client.core.common.Preferences
 import com.inride.client.core.util.Utils
-import com.inride.client.presentation.home.HomeActivityNew
-import com.inride.client.presentation.notification.NotificationCenterActivityNew
-import com.inride.client.presentation.promotion.PromotionActivityNew
-import com.inride.client.presentation.ridehistory.RideTransactionsActivityNew
-import com.inride.client.presentation.ticket.TicketActivityNew
-import com.inride.client.presentation.wallet.WalletBalanceActivityNew
+import com.inride.client.presentation.home.HomeActivity
+import com.inride.client.presentation.notification.NotificationCenterActivity
+import com.inride.client.presentation.promotion.PromotionActivity
+import com.inride.client.presentation.ridehistory.RideTransactionsActivity
+import com.inride.client.presentation.ticket.TicketActivity
+import com.inride.client.presentation.wallet.WalletBalanceActivity
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsText
 
@@ -139,7 +137,7 @@ class MenuListAdapter(
         mDrawerLayout?.closeDrawer(GravityCompat.START)
 
         Handler(Looper.getMainLooper()).postDelayed({
-            if (context is HomeActivityNew) {
+            if (context is HomeActivity) {
                 context.sideDrawerHelper.handleMenuItemClick(menuItem)
             } else {
                 navigateToMenuItem(menuItem)
@@ -149,25 +147,25 @@ class MenuListAdapter(
 
     private fun navigateToMenuItem(menuItem: SideMenu) {
         when (menuItem.tag) {
-            "offers" -> context.startActivity(Intent(context, PromotionActivityNew::class.java))
-            "wallet" -> context.startActivity(Intent(context, WalletBalanceActivityNew::class.java))
+            "offers" -> context.startActivity(Intent(context, PromotionActivity::class.java))
+            "wallet" -> context.startActivity(Intent(context, WalletBalanceActivity::class.java))
             "history" -> {
-                val intent = Intent(context, RideTransactionsActivityNew::class.java).apply {
+                val intent = Intent(context, RideTransactionsActivity::class.java).apply {
                     putExtra("type", "1")
                 }
                 context.startActivity(intent)
             }
             "tickets" -> {
-                val intent = Intent(context, TicketActivityNew::class.java).apply {
+                val intent = Intent(context, TicketActivity::class.java).apply {
                     putExtra("type", "1")
                 }
                 context.startActivity(intent)
             }
             "call_support" -> {
                 val supportNumber = Preferences.get(context, Preferences.CusetomerSupportNumber)
-                Utils.openCallIntent(context as HomeActivityNew, supportNumber)
+                Utils.openCallIntent(context as HomeActivity, supportNumber)
             }
-            "notifications" -> context.startActivity(Intent(context, NotificationCenterActivityNew::class.java))
+            "notifications" -> context.startActivity(Intent(context, NotificationCenterActivity::class.java))
         }
     }
 }

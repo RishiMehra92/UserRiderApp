@@ -41,7 +41,7 @@ class MyReceiver : BroadcastReceiver {
 
     /** Check if place picker compose overlay is visible */
     private fun isPlacePickerVisible(): Boolean {
-        return (mActivity as? com.inride.client.presentation.home.HomeActivityNew)
+        return (mActivity as? com.inride.client.presentation.home.HomeActivity)
             ?.isComposePlacePickerVisible() == true
     }
 

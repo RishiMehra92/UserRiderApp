@@ -13,7 +13,7 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /**
- * ViewModel for ConfirmPickupPickerActivityNew.
+ * ViewModel for ConfirmPickupPickerActivity.
  * Manages geocode + requestARide API states.
  */
 @HiltViewModel

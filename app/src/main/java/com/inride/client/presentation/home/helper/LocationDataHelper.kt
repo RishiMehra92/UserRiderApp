@@ -4,9 +4,9 @@ import android.location.Location
 import android.util.Log
 import com.google.android.gms.maps.model.LatLng
 import com.inride.client.core.common.Preferences
-import com.inride.client.presentation.home.HomeActivityNew
+import com.inride.client.presentation.home.HomeActivity
 
-class LocationDataHelper(private val activity: HomeActivityNew) {
+class LocationDataHelper(private val activity: HomeActivity) {
 
     fun onLocationChanged(location: Location) {
         Log.e("--", "lll" + location.latitude)

@@ -28,23 +28,24 @@ import com.google.android.libraries.places.widget.listener.PlaceSelectionListene
 import com.google.gson.JsonObject
 import com.inride.client.core.util.HomeUtil
 import com.inride.client.core.util.LocaleHelper
+import com.inride.client.core.util.setSafeOnClickListener
 import com.inride.client.domain.models.RequestRideModel
 import com.inride.client.R
 import com.inride.client.core.util.MyApplication
 import com.inride.client.core.util.Utils
 import com.inride.client.core.base.BaseActivity
- import com.inride.client.presentation.lookingfordriver.LookingForDriverActivityNew
-import com.inride.client.presentation.activity.SessionExpiredActivityNew
+ import com.inride.client.presentation.lookingfordriver.LookingForDriverActivity
+import com.inride.client.presentation.activity.SessionExpiredActivity
 import com.inride.client.core.common.Preferences
-import com.inride.client.presentation.placepicker.legacy.MapType
-import com.inride.client.presentation.home.HomeActivityNew
 import com.inride.client.core.network.retrofit.ApiClient
 import com.inride.client.core.network.retrofit.ApiInterface
+import com.inride.client.presentation.home.HomeActivity
 import org.json.JSONObject
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
 import java.util.*
+import kotlin.jvm.java
 
 class ConfirmPickupPickerActivity : BaseActivity(), OnMapReadyCallback {
 
@@ -138,7 +139,7 @@ class ConfirmPickupPickerActivity : BaseActivity(), OnMapReadyCallback {
 
 
 
-    myLocationFab.setOnClickListener {
+    myLocationFab.setSafeOnClickListener {
       if(this::map.isInitialized) {
         map.animateCamera(
           CameraUpdateFactory.newLatLngZoom(
@@ -213,10 +214,10 @@ class ConfirmPickupPickerActivity : BaseActivity(), OnMapReadyCallback {
     infoLayout = findViewById(R.id.info_layout)
     placeProgressBar = findViewById(R.id.progress_bar_place)
     btnBack = findViewById(R.id.btnBack)
-    btnBack.setOnClickListener {
+    btnBack.setSafeOnClickListener {
       finish()
     }
-    btnConfirmDestination.setOnClickListener {
+    btnConfirmDestination.setSafeOnClickListener {
       callRideRequest();
     }
   }
@@ -483,7 +484,7 @@ class ConfirmPickupPickerActivity : BaseActivity(), OnMapReadyCallback {
           ) {
             try {
               if(response.body()!!.flag == 105){
-                val intent = Intent(this@ConfirmPickupPickerActivity, LookingForDriverActivityNew::class.java)
+                val intent = Intent(this@ConfirmPickupPickerActivity, LookingForDriverActivity::class.java)
                 intent.putExtra("session_id",response.body()!!.sessionId.toString())
                 startActivity(intent)
               }else if(response.body()!!.flag == 101){
@@ -523,7 +524,7 @@ class ConfirmPickupPickerActivity : BaseActivity(), OnMapReadyCallback {
       Preferences.clearPreference(this)
       runOnUiThread {
 
-        val intent = Intent(this, SessionExpiredActivityNew::class.java)
+        val intent = Intent(this, SessionExpiredActivity::class.java)
         intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
         startActivity(intent)
         finish()
@@ -574,7 +575,7 @@ class ConfirmPickupPickerActivity : BaseActivity(), OnMapReadyCallback {
         ) { dialog, which ->
           try {
             dialog.dismiss()
-            val intent = Intent(this, HomeActivityNew::class.java)
+            val intent = Intent(this,  HomeActivity::class.java)
             this.startActivity(intent)
             finish()
           } catch (e: java.lang.Exception) {
@@ -608,7 +609,7 @@ class ConfirmPickupPickerActivity : BaseActivity(), OnMapReadyCallback {
         ) { dialog, which ->
           try {
             dialog.dismiss()
-            val intent = Intent(this, HomeActivityNew::class.java)
+            val intent = Intent(this,  HomeActivity::class.java)
             this.startActivity(intent)
             finish()
           } catch (e: java.lang.Exception) {

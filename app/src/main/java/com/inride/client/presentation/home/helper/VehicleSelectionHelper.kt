@@ -1,13 +1,12 @@
 package com.inride.client.presentation.home.helper
 
-import android.view.View
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.inride.client.domain.models.regionfare.Region
-import com.inride.client.presentation.home.HomeActivityNew
+import com.inride.client.presentation.home.HomeActivity
 import com.inride.client.presentation.home.ui.VehicleRegionHelper
 import com.inride.client.presentation.home.ui.VehicleRegionListCallbacks
 
-class VehicleSelectionHelper(private val activity: HomeActivityNew) {
+class VehicleSelectionHelper(private val activity: HomeActivity) {
 
     fun createVehicleListCallbacks(isSecondList: Boolean): VehicleRegionListCallbacks {
         return VehicleRegionListCallbacks(

@@ -22,6 +22,14 @@ class EditAccountRepository @Inject constructor(
         return execute { apiServiceNew.callSignUpApi(params) }
     }
 
+    /** Uploads user profile image via multipart upload (Old style - fixed endpoint) */
+    suspend fun uploadProfileImageOld(
+        params: HashMap<String, RequestBody>,
+        imagePart: MultipartBody.Part
+    ): BaseResult<LogouResponse> {
+        return execute { apiServiceNew.uploadUserProfileImageOld(params, imagePart) }
+    }
+
     /** Uploads user profile image via multipart upload */
     suspend fun uploadProfileImage(
         url: String,

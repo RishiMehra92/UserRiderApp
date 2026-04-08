@@ -11,15 +11,13 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 
 import androidx.compose.ui.platform.ComposeView
-import androidx.compose.ui.platform.ViewCompositionStrategy
 
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 
-import com.inride.client.R
-import com.inride.client.presentation.home.HomeActivityNew
 import com.inride.client.presentation.adapters.ui.BottomSheetNoRegionBridge
+import com.inride.client.presentation.home.HomeActivity
 
 
 class BottomSheetNoRegionDialog(
@@ -38,7 +36,7 @@ class BottomSheetNoRegionDialog(
             mContext,
             {
                 dismiss()
-                val i = Intent(mContext, HomeActivityNew::class.java)
+                val i = Intent(mContext, HomeActivity::class.java)
                 startActivity(i)
                 activity.finishAffinity()
             },
@@ -54,8 +52,11 @@ class BottomSheetNoRegionDialog(
         val dialog = super.onCreateDialog(savedInstanceState)
         dialog.setOnShowListener { dialogInterface ->
             val d = dialogInterface as BottomSheetDialog
-            val bottomSheet = d.findViewById<FrameLayout>(com.google.android.material.R.id.design_bottom_sheet)
-            bottomSheet?.let { BottomSheetBehavior.from(it).state = BottomSheetBehavior.STATE_EXPANDED }
+            val bottomSheet =
+                d.findViewById<FrameLayout>(com.google.android.material.R.id.design_bottom_sheet)
+            bottomSheet?.let {
+                BottomSheetBehavior.from(it).state = BottomSheetBehavior.STATE_EXPANDED
+            }
         }
         return dialog
     }

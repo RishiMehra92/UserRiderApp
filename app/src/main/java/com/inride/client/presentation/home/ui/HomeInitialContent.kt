@@ -988,7 +988,7 @@ private fun SearchResultSection(
                         )
                     }
                 }
-                // Save / bookmark icon — tap to open AddPlaceActivityNew
+                // Save / bookmark icon — tap to open AddPlaceActivity
                 Box(
                     modifier = Modifier
                         .size(36.dp)
@@ -1357,7 +1357,7 @@ private fun HomeTabListItem(
             isSetOnMap -> R.drawable.ic_set_on_map
             tabName == "Recent" -> R.drawable.ic_search_place
             tabName == "Saved" -> R.drawable.ic_saved_location
-            typeId == 13 || typeId == 20 -> getMetroDrawable(item.bg_color)
+            typeId == 13 || typeId == 20 || typeId == 22 -> getMetroDrawable(item.bg_color)
             else -> R.drawable.ic_search_place
         }
 
@@ -1381,7 +1381,7 @@ private fun HomeTabListItem(
             )
 
             if (!item.addressDes.isNullOrEmpty()) {
-                val subtitleColor = if (typeId == 13 || typeId == 20) {
+                val subtitleColor = if (typeId == 13 || typeId == 20 || typeId == 22) {
                     getMetroLineColor(item.bg_color)
                 } else {
                     Color(0xFF888888)
@@ -1397,7 +1397,7 @@ private fun HomeTabListItem(
         }
 
         // Distance (for metro stations)
-        if ((typeId == 13 || typeId == 20) && !item.distanceBetween.isNullOrEmpty()) {
+        if ((typeId == 13 || typeId == 20 || typeId == 22) && !item.distanceBetween.isNullOrEmpty()) {
             PoppinsText(
                 text = "${item.distanceBetween} km",
                 fontSize = 12.sp,

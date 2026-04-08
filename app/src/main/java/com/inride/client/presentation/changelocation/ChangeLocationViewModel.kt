@@ -18,9 +18,9 @@ import javax.inject.Inject
 
 /**
  * Shared ViewModel for all ChangeLocation screens:
- * - ChangeDropLocationActivityNew
- * - EditLocationSearchPickupPlaceActivityNew
- * - PickupDropAddSelectActivityNew
+ * - ChangeDropLocationActivity
+ * - EditLocationSearchPickupPlaceActivity
+ * - PickupDropAddSelectActivity
  *
  * Old activities remain UNTOUCHED.
  */

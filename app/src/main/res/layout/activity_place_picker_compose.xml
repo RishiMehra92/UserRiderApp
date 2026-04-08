@@ -10,7 +10,7 @@
         android:name="com.inride.client.core.common.TouchableMapFragment"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        tools:context=".presentation.placepicker.PlacePickerActivityNew" />
+        tools:context=".presentation.placepicker.PlacePickerActivity" />
 
     <!-- Map placeholder shown while Google Map loads, auto zoom-out animation -->
     <ImageView

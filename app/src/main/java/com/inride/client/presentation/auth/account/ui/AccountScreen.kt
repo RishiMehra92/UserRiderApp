@@ -177,8 +177,8 @@ fun AccountScreen(
                 // ── Profile Section ──────────────────────────────
                 Column(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { onEditProfileClick() },
+                        .fillMaxWidth(),
+                       // .clickable { onEditProfileClick() },
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     // Profile image

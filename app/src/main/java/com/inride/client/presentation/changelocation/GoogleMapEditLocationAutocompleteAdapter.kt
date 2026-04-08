@@ -2,7 +2,6 @@ package com.inride.client.presentation.changelocation
 
 import android.app.Activity
 import android.content.Context
-import android.content.Intent
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.compose.ui.platform.ComposeView
@@ -13,8 +12,6 @@ import com.inride.client.R
 import com.inride.client.core.util.MyApplication
 import com.inride.client.core.util.Utils
 import com.inride.client.core.common.Preferences
-import com.inride.client.presentation.addplace.AddPlaceActivityNew
-import com.inride.client.presentation.changelocation.ChangeDropLocationActivityNew
 import com.inride.client.data.remote.response.autocompleteResponse.Prediction
 import com.inride.client.data.remote.response.placeDetail.PlaceDetailsResponse
 import com.inride.client.core.network.retrofit.ApiClient
@@ -72,7 +69,7 @@ class GoogleMapEditLocationAutocompleteAdapter(
                 iconRes = R.drawable.ic_my_location,
                 showDeleteButton = true,
                 onItemClick = {
-                    (context as? ChangeDropLocationActivityNew)?.setSourceTextFromAdapter(displayName, sourceType)
+                    (context as? ChangeDropLocationActivity)?.setSourceTextFromAdapter(displayName, sourceType)
 
                     searchResults.takeIf { it.isNotEmpty() }?.let {
                         callGoogleMapAutoCompleteApi(prediction.placeId ?: "", prediction)
@@ -127,7 +124,7 @@ class GoogleMapEditLocationAutocompleteAdapter(
                                     val dropLat = location.lat.toString()
                                     val dropLong = location.lng.toString()
 
-                                    (context as? ChangeDropLocationActivityNew)?.estimateFire(
+                                    (context as? ChangeDropLocationActivity)?.estimateFire(
                                         dropLat,
                                         dropLong,
                                         prediction.description ?: ""
@@ -140,7 +137,7 @@ class GoogleMapEditLocationAutocompleteAdapter(
                                     val dropLat = location.lat.toString()
                                     val dropLong = location.lng.toString()
 
-                                    (context as? ChangeDropLocationActivityNew)?.estimateFire(
+                                    (context as? ChangeDropLocationActivity)?.estimateFire(
                                         dropLat,
                                         dropLong,
                                         prediction.description ?: ""

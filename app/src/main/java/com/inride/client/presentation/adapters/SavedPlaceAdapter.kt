@@ -13,7 +13,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -32,7 +31,7 @@ import com.inride.client.core.util.LocaleHelper
 import com.inride.client.core.util.MyApplication
 import com.inride.client.data.remote.request.RequestDeleteAddress
 import com.inride.client.domain.models.fetchaddress.SavedAddress
-import com.inride.client.presentation.home.HomeActivityNew
+import com.inride.client.presentation.home.HomeActivity
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsText
 import com.inride.client.presentation.theme.PoppinsButton
@@ -184,10 +183,10 @@ class SavedPlaceAdapter(
                     try {
                         when {
                             response.code() == 200 -> {
-                                (context as HomeActivityNew).callFetchAddress("9")
+                                (context as HomeActivity).callFetchAddress("9")
                             }
                             response.code() == 401 || response.code() == 101 -> {
-                                (context as HomeActivityNew).logoutUser()
+                                (context as HomeActivity).logoutUser()
                             }
                         }
                     } catch (e: Exception) {

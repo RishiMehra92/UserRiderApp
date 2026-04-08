@@ -77,16 +77,16 @@ class HomeUtil {
         fun calculateDistance(
             currentLat: Double,
             currentLon: Double,
-            destLat: Double,
-            destLon: Double
+            destLat: Double?,
+            destLon: Double?
         ): Float {
             val currentLocation = Location("")
             currentLocation.setLatitude(currentLat)
             currentLocation.setLongitude(currentLon)
 
             val destinationLocation = Location("")
-            destinationLocation.setLatitude(destLat)
-            destinationLocation.setLongitude(destLon)
+            destLat?.toDouble()?.let { destinationLocation.latitude = it }
+            destLon?.let { destinationLocation.longitude = it }
             val distanceInMeter = currentLocation.distanceTo(destinationLocation)
             val distanceInKm = distanceInMeter / 1000
 

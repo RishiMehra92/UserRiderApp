@@ -58,7 +58,7 @@ import com.inride.client.core.common.Preferences
 import com.inride.client.core.common.ZoomIcon
 import com.inride.client.core.network.retrofit.ApiResponseFlags
 import com.inride.client.core.util.Utils
-import com.inride.client.presentation.home.HomeActivityNew
+import com.inride.client.presentation.home.HomeActivity
 import org.json.JSONObject
 import retrofit2.Call
 import retrofit2.Callback
@@ -69,7 +69,7 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 
-class MapHelper(val activity: HomeActivityNew) {
+class MapHelper(val activity: HomeActivity) {
 
     // Debounce handler for place picker geocode calls on camera idle
     private val geocodeDebounceHandler = Handler(android.os.Looper.getMainLooper())

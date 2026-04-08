@@ -23,7 +23,6 @@ import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.inride.client.R
-import com.inride.client.presentation.ridehistory.UpcomingRide
 import com.inride.client.core.util.MyApplication
 import com.inride.client.presentation.wallet.Transaction.Tmodel.RequestTransactionHistoryModel
 import com.inride.client.core.common.Preferences
@@ -174,7 +173,7 @@ class MyScheduleRideFragmentNew : Fragment() {
 // ─────────────────────────────────────────────────────────────
 // ScheduleRideAdapterNew — upcoming scheduled rides adapter
 // Replaces old ScheduleRideAdapter.java
-// Navigates to ScheduleRideDetailsActivityNew instead of old activity
+// Navigates to ScheduleRideDetailsActivity instead of old activity
 // ─────────────────────────────────────────────────────────────
 
 class ScheduleRideAdapterNew(
@@ -206,7 +205,7 @@ class ScheduleRideAdapterNew(
                 statusText = ride.status_text ?: "",
                 amountText = ride.fare?.toString() ?: "",
                 onItemClick = {
-                    val intent = Intent(context, ScheduleRideDetailsActivityNew::class.java).apply {
+                    val intent = Intent(context, ScheduleRideDetailsActivity::class.java).apply {
                         putExtra("pickup_id", ride.engagementId)
                         putExtra("latitude", ride.latitude)
                         putExtra("longitude", ride.longitude)

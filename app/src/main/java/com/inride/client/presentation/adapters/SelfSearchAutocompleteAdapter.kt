@@ -1,12 +1,9 @@
 package com.inride.client.presentation.adapters
 
 import android.Manifest
-import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Context
-import android.content.Intent
 import android.util.Log
-import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.annotation.RequiresPermission
 import androidx.compose.foundation.background
@@ -27,25 +24,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.google.gson.JsonObject
-import com.inride.client.R
 import com.inride.client.core.common.Preferences
-import com.inride.client.core.network.retrofit.ApiClient
-import com.inride.client.core.network.retrofit.ApiInterface
 import com.inride.client.core.util.HomeUtil
-import com.inride.client.core.util.MyApplication
 import com.inride.client.core.util.Utils
-import com.inride.client.domain.models.hometab.List as HomeList
 import com.inride.client.domain.models.searchSelf.SelfServerSearchModel
-import com.inride.client.presentation.activity.SaveLocationActivityNew
-import com.inride.client.presentation.addplace.AddPlaceActivityNew
-import com.inride.client.presentation.home.HomeActivityNew
+import com.inride.client.presentation.activity.SaveLocationActivity
+import com.inride.client.presentation.home.HomeActivity
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsText
 import org.json.JSONObject
-import retrofit2.Call
-import retrofit2.Callback
-import retrofit2.Response
 
 class SelfSearchAutocompleteAdapter(
     private val context: Context,
@@ -155,18 +142,18 @@ class SelfSearchAutocompleteAdapter(
                 if (addressName.contains(",")) {
                     val splitAddress = addressName.split(",")
                     Preferences.saveInt(context, Preferences.SELECTED_PLACE_LENGTH, splitAddress[0].length)
-                    (context as HomeActivityNew).setSourceTextFromAdapter(splitAddress[0], sourceType ?: "")
+                    (context as HomeActivity).setSourceTextFromAdapter(splitAddress[0], sourceType ?: "")
                 } else {
                     Preferences.saveInt(context, Preferences.SELECTED_PLACE_LENGTH, addressName.length)
-                    (context as HomeActivityNew).setSourceTextFromAdapter(addressName, sourceType ?: "")
+                    (context as HomeActivity).setSourceTextFromAdapter(addressName, sourceType ?: "")
                 }
             }
             "destination" -> {
                 if (addressName.contains(",")) {
                     val splitAddress = addressName.split(",")
-                    (context as HomeActivityNew).setSourceTextFromAdapter(splitAddress[0], sourceType ?: "")
+                    (context as HomeActivity).setSourceTextFromAdapter(splitAddress[0], sourceType ?: "")
                 } else {
-                    (context as HomeActivityNew).setSourceTextFromAdapter(addressName, sourceType ?: "")
+                    (context as HomeActivity).setSourceTextFromAdapter(addressName, sourceType ?: "")
                 }
             }
         }
@@ -203,13 +190,13 @@ class SelfSearchAutocompleteAdapter(
                         put("latitude", prediction.lat.toString())
                         put("longitude", prediction.lon.toString())
                         put("type", "SAVED")
-                        put("address_id", (context as? SaveLocationActivityNew)?.addressID?.toString() ?: "")
+                        put("address_id", (context as? SaveLocationActivity)?.addressID?.toString() ?: "")
                         put("access_token", com.inride.client.core.common.Preferences.get(context, com.inride.client.core.common.Preferences.ACCESS_TOKEN) ?: "")
                         com.inride.client.core.util.HomeUtil().putDefaultParams(this)
                     }
                     Utils.saveAddress(context, params) {
-                        (context as? SaveLocationActivityNew)?.setResult(Activity.RESULT_OK)
-                        (context as? SaveLocationActivityNew)?.finish()
+                        (context as? SaveLocationActivity)?.setResult(Activity.RESULT_OK)
+                        (context as? SaveLocationActivity)?.finish()
                     }
                 }
                 "source" -> {
@@ -222,7 +209,7 @@ class SelfSearchAutocompleteAdapter(
                     Preferences.save(context, Preferences.KEY_DESTINATION_LAT, "${prediction.lat}")
                     Preferences.save(context, Preferences.KEY_DESTINATION_LONG, "${prediction.lon}")
                     Preferences.save(context, Preferences.KEY_DESTINATION_NAME, prediction.address_name ?: "")
-                    (context as HomeActivityNew).openFindADriverScreen("SELFSEARCH")
+                    (context as HomeActivity).openFindADriverScreen("SELFSEARCH")
 
                     val params = HashMap<String, String>()
                     params["instructions"] = prediction.address_name ?: ""

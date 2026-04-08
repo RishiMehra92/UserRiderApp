@@ -6,11 +6,11 @@ import com.google.gson.GsonBuilder
 import com.inride.client.domain.models.hometab.Datum
 import com.inride.client.presentation.adapters.ViewPager2Adapter
 import com.inride.client.core.common.Preferences
-import com.inride.client.presentation.home.HomeActivityNew
+import com.inride.client.presentation.home.HomeActivity
 import androidx.fragment.app.FragmentStatePagerAdapter
 import com.google.android.material.tabs.TabLayout
 
-class TabHelper(private val activity: HomeActivityNew) {
+class TabHelper(private val activity: HomeActivity) {
 
     fun updateTabAddress() {
         if (Preferences.get(activity.mContext, Preferences.KEY_HOME_TAB_LIST) != "") {

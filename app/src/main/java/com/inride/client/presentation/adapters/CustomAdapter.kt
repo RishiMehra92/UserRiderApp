@@ -25,7 +25,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.inride.client.core.common.Preferences
-import com.inride.client.presentation.activity.SelectCountryActivityNew
+import com.inride.client.presentation.activity.SelectCountryActivity
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsText
 import com.mukesh.countrypicker.Country
@@ -35,7 +35,7 @@ import java.io.ByteArrayOutputStream
 fun CustomCountryList(
     countries: List<Country>,
     context: Context,
-    selectCountryActivity: SelectCountryActivityNew
+    selectCountryActivity: SelectCountryActivity
 ) {
     LazyColumn(
         modifier = Modifier
@@ -59,7 +59,7 @@ fun CustomCountryList(
 fun CustomCountryItem(
     country: Country,
     context: Context,
-    selectCountryActivity: SelectCountryActivityNew
+    selectCountryActivity: SelectCountryActivity
 ) {
     Row(
         modifier = Modifier

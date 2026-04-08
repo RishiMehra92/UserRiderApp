@@ -3,6 +3,7 @@ package com.inride.client.presentation.auth.otp.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import com.inride.client.core.util.singleClick
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -119,7 +120,7 @@ fun OTPConfirmScreen(
                 fontSize = 16.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = InRideColors.DarkBlue,
-                modifier = Modifier.clickable { onEditPhoneClick() }
+                modifier = Modifier.singleClick { onEditPhoneClick() }
             )
 
             Spacer(modifier = Modifier.height(24.dp))
@@ -170,7 +171,7 @@ fun OTPConfirmScreen(
                 text = uiState.resendText,
                 fontSize = 16.sp,
                 color = if (uiState.isResendEnabled) InRideColors.DarkBlue else InRideColors.GreyIcon,
-                modifier = Modifier.clickable(enabled = uiState.isResendEnabled) {
+                modifier = Modifier.singleClick(enabled = uiState.isResendEnabled) {
                     onResendClick()
                 }
             )
@@ -270,7 +271,7 @@ private fun OTPInputField(
                             shape = RoundedCornerShape(12.dp)
                         )
                         .clip(RoundedCornerShape(12.dp))
-                        .clickable { onBoxClick() },
+                        .singleClick { onBoxClick() },
                     contentAlignment = Alignment.Center
                 ) {
                     PoppinsText(

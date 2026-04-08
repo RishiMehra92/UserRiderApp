@@ -1,15 +1,10 @@
 package com.inride.client.presentation.home.helper
 
-import android.app.Dialog
 import android.content.Intent
-import android.graphics.Color
-import android.graphics.drawable.ColorDrawable
 import android.os.Handler
 import android.util.Log
 import android.view.View
-import android.view.Window
 import com.google.android.material.bottomsheet.BottomSheetBehavior
-import android.widget.TextView
 import android.widget.Toast
 import com.google.gson.GsonBuilder
 import com.google.gson.reflect.TypeToken
@@ -18,11 +13,11 @@ import com.inride.client.domain.models.verifyOTP.PromoSetting
 import com.inride.client.core.util.MyApplication
 import com.inride.client.R
 import com.inride.client.core.common.Preferences
-import com.inride.client.presentation.home.HomeActivityNew
+import com.inride.client.presentation.home.HomeActivity
 import com.inride.client.presentation.home.ui.PromoCodeSheetState
 import com.inride.client.presentation.home.ui.PromoBannerUiState
-import com.inride.client.presentation.auth.login.ChooseLoginActivityNew
-import com.inride.client.presentation.promotion.PromotionActivityNew
+import com.inride.client.presentation.auth.login.ChooseLoginActivity
+import com.inride.client.presentation.promotion.PromotionActivity
 import com.inride.client.core.network.retrofit.ApiClient
 import com.inride.client.core.network.retrofit.ApiInterface
 import com.google.gson.JsonObject
@@ -31,8 +26,9 @@ import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
 import com.inride.client.presentation.adapters.ui.DialogUserChangeLocationBridge
+import com.inride.client.core.util.setSafeOnClickListener
 
-class RefrralHelper(private val activity: HomeActivityNew) {
+class RefrralHelper(private val activity: HomeActivity) {
 
     fun checkReferralFromSignup() {
         if (activity.intent.getBooleanExtra("isFromSignup", false)) {
@@ -59,17 +55,17 @@ class RefrralHelper(private val activity: HomeActivityNew) {
 
     fun setupPromoClickListeners() {
         // Cashback listeners (unchanged)
-        activity.binding!!.includeHomeInitial.llCashBack.setOnClickListener {
-            val i = Intent(activity.mContext, PromotionActivityNew::class.java)
+        activity.binding!!.includeHomeInitial.llCashBack.setSafeOnClickListener {
+            val i = Intent(activity.mContext, PromotionActivity::class.java)
             activity.startActivity(i)
         }
 
-        activity.binding!!.includeFindDriver.llCashBackDriver.setOnClickListener {
-            val i = Intent(activity.mContext, PromotionActivityNew::class.java)
+        activity.binding!!.includeFindDriver.llCashBackDriver.setSafeOnClickListener {
+            val i = Intent(activity.mContext, PromotionActivity::class.java)
             activity.startActivity(i)
         }
 
-        activity.binding!!.includeFindDriver.llPromoCode!!.setOnClickListener { showPromoCode() }
+        activity.binding!!.includeFindDriver.llPromoCode!!.setSafeOnClickListener { showPromoCode() }
     }
 
     /**
@@ -211,7 +207,7 @@ class RefrralHelper(private val activity: HomeActivityNew) {
                             101, 401 -> {
                                 dismissPromoCode()
                                 Toast.makeText(activity.mContext, "Session expired", Toast.LENGTH_SHORT).show()
-                                val intent = Intent(activity.mContext, ChooseLoginActivityNew::class.java)
+                                val intent = Intent(activity.mContext, ChooseLoginActivity::class.java)
                                 intent.putExtra("no_anim", "yes")
                                 intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
                                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

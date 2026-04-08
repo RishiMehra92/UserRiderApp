@@ -12,7 +12,7 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /**
- * ViewModel for AccountActivityNew.
+ * ViewModel for AccountActivity.
  * Handles logout, delete account, and profile reload via coroutines.
  */
 @HiltViewModel

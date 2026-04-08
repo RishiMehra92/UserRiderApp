@@ -4,6 +4,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import com.inride.client.core.util.singleClick
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -190,7 +191,7 @@ private fun StandardRegionContent(
                     modifier = Modifier
                         .size(12.dp)
                         .alpha(if (isBusy) 0.5f else 1f)
-                        .clickable { onInfoClick() }
+                        .singleClick { onInfoClick() }
                 )
             }
             // ETA row
@@ -306,7 +307,7 @@ private fun StandardRegionContent(
                                 }
                             )
                             .then(
-                                if (isActive) Modifier.clickable { onFareAdjustClick() }
+                                if (isActive) Modifier.singleClick { onFareAdjustClick() }
                                 else Modifier
                             )
                             .padding(horizontal = 8.dp, vertical = 3.dp)
@@ -487,7 +488,7 @@ private fun HourlyRegionContent(
                 modifier = Modifier
                     .size(20.dp)
                     .alpha(if (isBusy && !isSelected) 0.5f else 1f)
-                    .clickable { onInfoClick() }
+                    .singleClick { onInfoClick() }
             )
         }
 
@@ -518,7 +519,7 @@ private fun HourlyRegionContent(
                     .alpha(buttonAlpha)
                     .clip(RoundedCornerShape(8.dp))
                     .background(Color(0xFFE0E0E0))
-                    .clickable { if (!isBusy) onHourlyDecrement() },
+                    .singleClick { if (!isBusy) onHourlyDecrement() },
                 contentAlignment = Alignment.Center
             ) {
                 PoppinsText(
@@ -544,7 +545,7 @@ private fun HourlyRegionContent(
                     .alpha(buttonAlpha)
                     .clip(RoundedCornerShape(8.dp))
                     .background(Color(0xFFE0E0E0))
-                    .clickable { if (!isBusy) onHourlyIncrement() },
+                    .singleClick { if (!isBusy) onHourlyIncrement() },
                 contentAlignment = Alignment.Center
             ) {
                 PoppinsText(

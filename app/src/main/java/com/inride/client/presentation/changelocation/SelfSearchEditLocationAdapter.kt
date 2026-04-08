@@ -2,7 +2,6 @@ package com.inride.client.presentation.changelocation
 
 import android.app.Activity
 import android.content.Context
-import android.content.Intent
 import android.util.Log
 import android.view.ViewGroup
 import android.widget.Toast
@@ -15,14 +14,12 @@ import com.inride.client.domain.models.searchSelf.SelfServerSearchModel
 import com.inride.client.R
 import com.inride.client.core.util.MyApplication
 import com.inride.client.core.util.Utils
-import com.inride.client.presentation.activity.SaveLocationActivityNew
-import com.inride.client.presentation.addplace.AddPlaceActivityNew
-import com.inride.client.presentation.changelocation.ChangeDropLocationActivityNew
-import com.inride.client.presentation.home.HomeActivityNew
+import com.inride.client.presentation.activity.SaveLocationActivity
 import com.inride.client.core.common.Preferences
 import com.inride.client.core.network.retrofit.ApiClient
 import com.inride.client.core.network.retrofit.ApiInterface
 import com.inride.client.presentation.composables.GoogleSearchPlaceItem
+import com.inride.client.presentation.home.HomeActivity
 import org.json.JSONObject
 import retrofit2.Call
 import retrofit2.Callback
@@ -78,10 +75,10 @@ class SelfSearchEditLocationAdapter(
                 iconRes = R.drawable.search,
                 showSaveButton = showSaveButton,
                 onItemClick = {
-                    (context as? ChangeDropLocationActivityNew)?.setSourceTextFromAdapter(addressName, sourceType)
+                    (context as? ChangeDropLocationActivity)?.setSourceTextFromAdapter(addressName, sourceType)
 
                     searchResults.takeIf { it.isNotEmpty() }?.let {
-                        (context as? ChangeDropLocationActivityNew)?.estimateFire(
+                        (context as? ChangeDropLocationActivity)?.estimateFire(
                             searchModel.lat,
                             searchModel.lon,
                             addressName
@@ -119,13 +116,13 @@ class SelfSearchEditLocationAdapter(
                         put("latitude", prediction.lat.toString())
                         put("longitude", prediction.lon.toString())
                         put("type", "SAVED")
-                        put("address_id", (context as? SaveLocationActivityNew)?.addressID?.toString() ?: "")
+                        put("address_id", (context as? SaveLocationActivity)?.addressID?.toString() ?: "")
                         put("access_token", Preferences.get(context, Preferences.ACCESS_TOKEN) ?: "")
                         HomeUtil().putDefaultParams(this)
                     }
                     Utils.saveAddress(context, params) {
-                        (context as? SaveLocationActivityNew)?.setResult(Activity.RESULT_OK)
-                        (context as? SaveLocationActivityNew)?.finish()
+                        (context as? SaveLocationActivity)?.setResult(Activity.RESULT_OK)
+                        (context as? SaveLocationActivity)?.finish()
                     }
                 }
 
@@ -140,7 +137,7 @@ class SelfSearchEditLocationAdapter(
                     Preferences.save(context, Preferences.KEY_DESTINATION_LONG, prediction.lon.toString())
                     Preferences.save(context, Preferences.KEY_DESTINATION_NAME, prediction.address_name)
 
-                    (context as? HomeActivityNew)?.openFindADriverScreen("SELFSEARCHEDIT")
+                    (context as? HomeActivity)?.openFindADriverScreen("SELFSEARCHEDIT")
 
                     val params = HashMap<String, String>().apply {
                         put("instructions", prediction.address_name)

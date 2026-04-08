@@ -10,7 +10,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import com.inride.client.core.util.singleClick
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -272,7 +272,7 @@ private fun PhoneRow(
             .height(48.dp)
             .border(1.5.dp, Color(0xFFE0E0E0), RoundedCornerShape(8.dp))
             .clip(RoundedCornerShape(8.dp))
-            .clickable { onClick() }
+            .singleClick { onClick() }
             .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -350,7 +350,7 @@ private fun GoogleSignInButton(onClick: () -> Unit) {
             .height(48.dp)
             .border(1.5.dp, InRideColors.DarkBlue, RoundedCornerShape(8.dp))
             .clip(RoundedCornerShape(8.dp))
-            .clickable { onClick() }
+            .singleClick { onClick() }
     ) {
         // Google icon pinned to the start
         Image(
@@ -397,7 +397,7 @@ private fun TermsText(
             fontWeight = FontWeight.Medium,
             fontSize = 11.sp,
             color = InRideColors.DarkBlue,
-            modifier = Modifier.clickable { onTermsClick() }
+            modifier = Modifier.singleClick { onTermsClick() }
         )
         PoppinsText(
             text = " and ",
@@ -409,7 +409,7 @@ private fun TermsText(
             fontWeight = FontWeight.Medium,
             fontSize = 11.sp,
             color = InRideColors.DarkBlue,
-            modifier = Modifier.clickable { onPolicyClick() }
+            modifier = Modifier.singleClick { onPolicyClick() }
         )
     }
 }

@@ -147,15 +147,15 @@
 //import com.inride.client.domain.models.verifyOTP.VerifyOTPResponse;
 //import com.inride.client.presentation.activity.CallActivity;
 //import com.inride.client.presentation.activity.ChatActivity;
-//import com.inride.client.presentation.activity.SessionExpiredActivityNew;
-//import com.inride.client.presentation.auth.splash.SplashScreenActivityNew;
-//import com.inride.client.presentation.changelocation.ChangeDropLocationActivityNew;
+//import com.inride.client.presentation.activity.SessionExpiredActivity;
+//import com.inride.client.presentation.auth.splash.SplashScreenActivity;
+//import com.inride.client.presentation.changelocation.ChangeDropLocationActivity;
 //import com.inride.client.presentation.home.helper.CancelRideHelper;
 //
 //import com.inride.client.home.movecar.AnimationCarUtils;
-//import com.inride.client.presentation.auth.login.ChooseLoginActivityNew;
-//import com.inride.client.presentation.home.HomeActivityNew;
-//import com.inride.client.presentation.rating.RatingScreenActivityNew;
+//import com.inride.client.presentation.auth.login.ChooseLoginActivity;
+//import com.inride.client.presentation.home.HomeActivity;
+//import com.inride.client.presentation.rating.RatingScreenActivity;
 //
 //import com.squareup.picasso.Picasso;
 //
@@ -167,7 +167,7 @@
 //import retrofit2.Callback;
 //import retrofit2.Response;
 //
-//public class ArrvingDriverActivityNew extends BaseActivity implements OnMapReadyCallback, IBaseLocationListener {
+//public class ArrvingDriverActivity extends BaseActivity implements OnMapReadyCallback, IBaseLocationListener {
 //
 //    Context mContext = this;
 //    private GoogleMap mMap;
@@ -453,13 +453,13 @@
 //        buttonCallDriver.setOnClickListener(new View.OnClickListener() {
 //            @Override
 //            public void onClick(View view) {
-//                Utils.openCallIntent(ArrvingDriverActivityNew.this,driverNumber);
+//                Utils.openCallIntent(ArrvingDriverActivity.this,driverNumber);
 //            }
 //        });
 //        btnPhoneEmergency.setOnClickListener(new View.OnClickListener() {
 //            @Override
 //            public void onClick(View view) {
-//                Utils.openCallIntent(ArrvingDriverActivityNew.this,driverNumber);
+//                Utils.openCallIntent(ArrvingDriverActivity.this,driverNumber);
 //            }
 //        });
 //
@@ -522,7 +522,7 @@
 //            public void onClick(View view) {
 //                islocationUpdate = false;
 //                // Intent i = new Intentactivi(mContext, EditLocationSearchPickupPlaceActivity.class);
-//                Intent i = new Intent(mContext, ChangeDropLocationActivityNew.class);
+//                Intent i = new Intent(mContext, ChangeDropLocationActivity.class);
 //                i.putExtra("screen","arrving");
 //                i.putExtra("engagement_id", engagementID);
 //                startActivityForResult(i, 101);
@@ -562,7 +562,7 @@
 //        rr_emergencyAssist.setOnClickListener(new View.OnClickListener() {
 //            @Override
 //            public void onClick(View view) {
-//                Utils.openCallIntent(ArrvingDriverActivityNew.this,"911");
+//                Utils.openCallIntent(ArrvingDriverActivity.this,"911");
 //               /* double lat = Double.parseDouble(Preferences.get(mContext, Preferences.KEY_LATITUDE));
 //                double longt = Double.parseDouble(Preferences.get(mContext, Preferences.KEY_LONGITUDE));
 //                Geocoder geocoder;
@@ -661,7 +661,7 @@
 //                            Log.e("NIKHIL224", ": " + jObj.getString("receiverId"));
 //                            Log.e("NIKHIL225", ": " + jObj.getString("senderId"));
 //
-//                            Intent in = new Intent(ArrvingDriverActivityNew.this, ChatActivity.class);
+//                            Intent in = new Intent(ArrvingDriverActivity.this, ChatActivity.class);
 //                            in.putExtra("engagementId", jObj.getString("rideId") + "");
 //                            in.putExtra("customerID", jObj.getString("receiverId") + "");
 //                            in.putExtra("DriverID", jObj.getString("senderId") + "");
@@ -688,7 +688,7 @@
 //        ll_Chat.setOnClickListener(new View.OnClickListener() {
 //            @Override
 //            public void onClick(View view) {
-//                Intent in = new Intent(ArrvingDriverActivityNew.this, ChatActivity.class);
+//                Intent in = new Intent(ArrvingDriverActivity.this, ChatActivity.class);
 //                in.putExtra("engagementId",engagementID+"");
 //                in.putExtra("customerID",lastEngagementInfo.getUserId()+"");
 //                in.putExtra("DriverID",lastEngagementInfo.getDriverId()+"");
@@ -742,8 +742,8 @@
 //        buttonInrideAudio.setOnClickListener(new View.OnClickListener() {
 //            @Override
 //            public void onClick(View view) {
-//                if (ContextCompat.checkSelfPermission(ArrvingDriverActivityNew.this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-//                    ActivityCompat.requestPermissions(ArrvingDriverActivityNew.this, new String[]{Manifest.permission.RECORD_AUDIO}, 2);
+//                if (ContextCompat.checkSelfPermission(ArrvingDriverActivity.this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+//                    ActivityCompat.requestPermissions(ArrvingDriverActivity.this, new String[]{Manifest.permission.RECORD_AUDIO}, 2);
 //                }else{
 //                    Intent i = new Intent(mContext,CallActivity.class);
 //                    driverName = lastEngagementInfo.getUserName();
@@ -1224,7 +1224,7 @@
 //            new Handler().postDelayed(new Runnable() {
 //                @Override
 //                public void run() {
-//                    mapFragment.getMapAsync(ArrvingDriverActivityNew.this);
+//                    mapFragment.getMapAsync(ArrvingDriverActivity.this);
 //                }
 //            },900);
 //
@@ -1594,7 +1594,7 @@
 //                @Override
 //                public void run() {
 //
-//                    Intent intent = new Intent(mContext, SessionExpiredActivityNew.class);
+//                    Intent intent = new Intent(mContext, SessionExpiredActivity.class);
 //                    intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
 //                    mContext.startActivity(intent);
 //                    finish();
@@ -1696,7 +1696,7 @@
 //        if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED && ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
 //            return;
 //        }
-//        fusedLocationClient.getLastLocation().addOnSuccessListener(ArrvingDriverActivityNew.this, location -> {
+//        fusedLocationClient.getLastLocation().addOnSuccessListener(ArrvingDriverActivity.this, location -> {
 //            if (location != null) {
 //                Preferences.save(this, Preferences.KEY_LATITUDE, String.valueOf(location.getLatitude()));
 //                Preferences.save(this, Preferences.KEY_LONGITUDE, String.valueOf(location.getLongitude()));
@@ -1800,7 +1800,7 @@
 //                                else if(flag==ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
 //                                        flag==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
 //
-//                                    Utils.logoutUser(mContext, ArrvingDriverActivityNew.this);
+//                                    Utils.logoutUser(mContext, ArrvingDriverActivity.this);
 //                                }
 //                            }
 //                        }catch (Exception e){
@@ -1872,7 +1872,7 @@
 //                                }
 //                                else if(flag==ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
 //                                        flag==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
-//                                    Utils.logoutUser(mContext, ArrvingDriverActivityNew.this);
+//                                    Utils.logoutUser(mContext, ArrvingDriverActivity.this);
 //                                }
 //                                else{
 //                                    pdLoading.setVisibility(View.GONE);
@@ -2027,7 +2027,7 @@
 //                            else  if(flag== ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
 //                                    flag==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
 //
-//                                Utils.logoutUser(mContext, ArrvingDriverActivityNew.this);
+//                                Utils.logoutUser(mContext, ArrvingDriverActivity.this);
 //                            }
 //                            else if(flag== ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
 //                                if (!isDialodShow()){
@@ -2086,7 +2086,7 @@
 //                            if(jObj.getInt("flag")== ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
 //                                    jObj.getInt("flag")==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
 //
-//                                Utils.logoutUser(mContext, ArrvingDriverActivityNew.this);
+//                                Utils.logoutUser(mContext, ArrvingDriverActivity.this);
 //                            }
 //                            else if(jObj.getInt("flag")== ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
 //
@@ -2313,7 +2313,7 @@
 //                else if(flag== ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
 //                        flag==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
 //
-//                    Utils.logoutUser(mContext, ArrvingDriverActivityNew.this);
+//                    Utils.logoutUser(mContext, ArrvingDriverActivity.this);
 //                }
 //                else if(flag== ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
 //                    if (!isDialodShow()){
@@ -2453,7 +2453,7 @@
 //                            else if(flag==ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
 //                                    flag==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
 //
-//                                Utils.logoutUser(mContext, ArrvingDriverActivityNew.this);
+//                                Utils.logoutUser(mContext, ArrvingDriverActivity.this);
 //                            }
 //                        } catch (Exception e) {
 //                            e.printStackTrace();
@@ -2511,7 +2511,7 @@
 //                            else if(flag==ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
 //                                    flag==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
 //
-//                                Utils.logoutUser(mContext, ArrvingDriverActivityNew.this);
+//                                Utils.logoutUser(mContext, ArrvingDriverActivity.this);
 //                            }
 //                            else if(jObj.getInt("flag")== ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
 //                                if (!isDialodShow()){
@@ -2621,7 +2621,7 @@
 //                            else if(flag==ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
 //                                    flag==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
 //
-//                                Utils.logoutUser(mContext, ArrvingDriverActivityNew.this);
+//                                Utils.logoutUser(mContext, ArrvingDriverActivity.this);
 //                            }
 //                            else if(jObj.getInt("flag")== ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
 //                                if (!isDialodShow()){
@@ -4372,7 +4372,7 @@
 //                new Handler().postDelayed(new Runnable() {
 //                    @Override
 //                    public void run() {
-//                        Intent intent = new Intent(mContext, HomeActivityNew.class);
+//                        Intent intent = new Intent(mContext, HomeActivity.class);
 //                        intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
 //                        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
 //                        startActivity(intent);
@@ -4419,7 +4419,7 @@
 //
 //                                if(flag==ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
 //                                        flag==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
-//                                    Utils.logoutUser(mContext, ArrvingDriverActivityNew.this);
+//                                    Utils.logoutUser(mContext, ArrvingDriverActivity.this);
 //                                }
 //                                else if(jObj.getInt("flag")== ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
 //
@@ -4428,7 +4428,7 @@
 //                                    }
 //                                }else{
 //                                    if(mType.equals("BUTTON_CLICK")){
-//                                        Intent intent = new Intent(mContext, HomeActivityNew.class);
+//                                        Intent intent = new Intent(mContext, HomeActivity.class);
 //                                        intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
 //                                        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
 //                                        startActivity(intent);
@@ -4604,8 +4604,8 @@
 //                                        LastRide lastRide = response.body().getData().getUserCurrentStatus().getLastRide();
 //                                        String mLastRideData = gson.toJson(lastRide);
 //                                        Preferences.save(mContext, Preferences.LAST_RIDE_DATA, mLastRideData);
-//                                        ArrvingDriverActivityNew.cancelETATime();
-//                                        Intent intent = new Intent(mContext, RatingScreenActivityNew.class);
+//                                        ArrvingDriverActivity.cancelETATime();
+//                                        Intent intent = new Intent(mContext, RatingScreenActivity.class);
 //                                        startActivity(intent);
 //                                        finishAffinity();
 //
@@ -4622,7 +4622,7 @@
 //                                                }
 //                                            } else {
 //                                                if(type.equals("7")){
-//                                                    Intent in = new Intent(mContext, HomeActivityNew.class);
+//                                                    Intent in = new Intent(mContext, HomeActivity.class);
 //                                                    in.putExtra("RideCancel","Yes");
 //                                                    startActivity(in);
 //                                                    finishAffinity();
@@ -4664,7 +4664,7 @@
 //                    }
 //                });
 //            } catch (Exception e) {
-//                Intent intent = new Intent(mContext, ChooseLoginActivityNew.class);
+//                Intent intent = new Intent(mContext, ChooseLoginActivity.class);
 //                intent.putExtra("no_anim", "yes");
 //                mContext.startActivity(intent);
 //                finish();
@@ -4676,12 +4676,12 @@
 //    private void RedirectToHome(String from){
 //        clearCancelHandler();
 //        if (from.equalsIgnoreCase("1")){
-//            Intent intent = new Intent(mContext, HomeActivityNew.class);
+//            Intent intent = new Intent(mContext, HomeActivity.class);
 //            startActivity(intent);
 //            finishAffinity();
 //            overridePendingTransition(R.anim.left_in, R.anim.left_out);
 //        }else if(from.equalsIgnoreCase("2")){
-//            Intent intent = new Intent(mContext, ChooseLoginActivityNew.class);
+//            Intent intent = new Intent(mContext, ChooseLoginActivity.class);
 //            intent.putExtra("no_anim", "yes");
 //            mContext.startActivity(intent);
 //            finish();
@@ -4698,10 +4698,10 @@
 //
 //            Intent notificationIntent;
 //            if(!Preferences.get(context,Preferences.ACCESS_TOKEN).equals("")){
-//                notificationIntent = new Intent(context, SplashScreenActivityNew.class);
+//                notificationIntent = new Intent(context, SplashScreenActivity.class);
 //            } else{
 //                Log.i("NTS_NEW","GCMIntentService : notificationManager :2");
-//                notificationIntent = new Intent(context, ChooseLoginActivityNew.class);
+//                notificationIntent = new Intent(context, ChooseLoginActivity.class);
 //            }
 //            notificationIntent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
 //            PendingIntent intent = PendingIntent.getActivity(context, 0, notificationIntent, PendingIntent.FLAG_IMMUTABLE);

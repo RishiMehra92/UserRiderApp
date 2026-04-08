@@ -56,23 +56,22 @@ import com.inride.client.domain.models.verifyOTP.SESSION_TEXT
 import com.inride.client.R
 import com.inride.client.core.util.EncryptionUtils
 import com.inride.client.core.util.MyApplication
-import com.inride.client.core.base.BaseActivity
 import com.inride.client.core.common.Preferences
 import com.inride.client.core.interfaces.Internetchange
-import com.inride.client.presentation.auth.login.ChooseLoginActivityNew
-import com.inride.client.presentation.home.HomeActivityNew
-import com.inride.client.presentation.rating.RatingScreenActivityNew
-import com.inride.client.presentation.startbid.StartBidActivityNew
+import com.inride.client.presentation.auth.login.ChooseLoginActivity
+import com.inride.client.presentation.rating.RatingScreenActivity
+import com.inride.client.presentation.startbid.StartBidActivity
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.InRideTheme
 import com.inride.client.presentation.theme.PoppinsButton
 import com.inride.client.presentation.theme.PoppinsText
-import com.inride.client.presentation.wallet.AddDifferenceWalletActivityNew
+import com.inride.client.presentation.wallet.AddDifferenceWalletActivity
 import com.inride.client.core.receiver.MyInternetReceiver
 import com.inride.client.core.network.retrofit.ApiClient
 import com.inride.client.core.network.retrofit.ApiInterface
 import com.inride.client.core.network.retrofit.ApiResponseFlags
-import com.inride.client.presentation.arriving.ArrvingDriverActivityNew
+import com.inride.client.presentation.arriving.ArrvingDriverActivity
+import com.inride.client.presentation.home.HomeActivity
 import dagger.hilt.android.AndroidEntryPoint
 import org.json.JSONObject
 import retrofit2.Call
@@ -294,7 +293,7 @@ class OfferYourFareActivityNew : AppCompatActivity(), Internetchange {
     }
 
     private fun navigateToAddWallet(region: Region, enteredFare: Double, amountToAdd: Int) {
-        Intent(this, AddDifferenceWalletActivityNew::class.java).apply {
+        Intent(this, AddDifferenceWalletActivity::class.java).apply {
             putExtra("rideDistance", "${region.rideDistance}")
             putExtra("sourceLatitude", "$sourceLatitude")
             putExtra("sourceLongitude", "$sourceLongitude")
@@ -424,7 +423,7 @@ class OfferYourFareActivityNew : AppCompatActivity(), Internetchange {
     }
 
     private fun navigateToStartBid(region: Region, enteredAmount: Double, sessionId: Int) {
-        Intent(this, StartBidActivityNew::class.java).apply {
+        Intent(this, StartBidActivity::class.java).apply {
             putExtra("isFromFindDriver", true)
             putExtra("sessionId", sessionId)
             putExtra("drop_location_address", Preferences.get(this@OfferYourFareActivityNew, Preferences.KEY_DESTINATION_NAME) ?: "")
@@ -596,7 +595,7 @@ class OfferYourFareActivityNew : AppCompatActivity(), Internetchange {
                         )
                     ) {
                         Preferences.save(this, Preferences.LAST_ENGAGEMENT_DATA, infoJson)
-                        startActivity(Intent(this, ArrvingDriverActivityNew::class.java).apply {
+                        startActivity(Intent(this, ArrvingDriverActivity::class.java).apply {
                             addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_NEW_TASK)
                         })
                     } else {
@@ -607,8 +606,8 @@ class OfferYourFareActivityNew : AppCompatActivity(), Internetchange {
                     Preferences.save(this, Preferences.LAST_ENGAGEMENT_DATA, "")
                     val lastRideJson = gson.toJson(body.lastRide)
                     Preferences.save(this, Preferences.LAST_RIDE_DATA, lastRideJson)
-                    ArrvingDriverActivityNew.cancelETATime()
-                    startActivity(Intent(this, RatingScreenActivityNew::class.java).apply {
+                    ArrvingDriverActivity.cancelETATime()
+                    startActivity(Intent(this, RatingScreenActivity::class.java).apply {
                         addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_NEW_TASK)
                     })
                 } else {
@@ -620,14 +619,14 @@ class OfferYourFareActivityNew : AppCompatActivity(), Internetchange {
                 Preferences.save(this, Preferences.LAST_ENGAGEMENT_DATA, "")
                 val lastRideJson = gson.toJson(body.lastRide)
                 Preferences.save(this, Preferences.LAST_RIDE_DATA, lastRideJson)
-                ArrvingDriverActivityNew.cancelETATime()
-                startActivity(Intent(this, RatingScreenActivityNew::class.java).apply {
+                ArrvingDriverActivity.cancelETATime()
+                startActivity(Intent(this, RatingScreenActivity::class.java).apply {
                     addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_NEW_TASK)
                 })
             }
             body.flag == 101 || body.flag == 401 -> {
                 Toast.makeText(this, body.error ?: "", Toast.LENGTH_SHORT).show()
-                startActivity(Intent(this, ChooseLoginActivityNew::class.java).apply {
+                startActivity(Intent(this, ChooseLoginActivity::class.java).apply {
                     putExtra("no_anim", "yes")
                     addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_NEW_TASK)
                 })
@@ -637,7 +636,7 @@ class OfferYourFareActivityNew : AppCompatActivity(), Internetchange {
 
     private fun navigateToHome() {
         Handler(Looper.getMainLooper()).postDelayed({
-            startActivity(Intent(this, HomeActivityNew::class.java).apply {
+            startActivity(Intent(this,  HomeActivity::class.java).apply {
                 addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_NEW_TASK)
             })
         }, 1000)

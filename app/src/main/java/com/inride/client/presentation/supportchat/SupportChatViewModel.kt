@@ -16,7 +16,7 @@ import okhttp3.RequestBody
 import javax.inject.Inject
 
 /**
- * ViewModel for SupportChatActivityNew.
+ * ViewModel for SupportChatActivity.
  * Manages LiveData states for support ticket, chat history, and file upload.
  */
 @HiltViewModel

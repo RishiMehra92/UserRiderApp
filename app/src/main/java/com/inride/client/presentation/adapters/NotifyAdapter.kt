@@ -5,31 +5,25 @@ import android.content.Intent
 import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
-import com.inride.client.presentation.activity.NotificationImageActivityNew
+import com.inride.client.presentation.activity.NotificationImageActivity
 import com.inride.client.data.remote.response.notification.Datum
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsText
@@ -158,7 +152,7 @@ class NotifyAdapter(
 
     private fun launchNotificationDetails(notification: Datum) {
         val imageUrl = if (!notification.image.isNullOrEmpty()) notification.notification_image else ""
-        Intent(context, NotificationImageActivityNew::class.java).apply {
+        Intent(context, NotificationImageActivity::class.java).apply {
             putExtra("imageUrl", imageUrl)
             putExtra("title", notification.title)
             putExtra("desc", notification.message)

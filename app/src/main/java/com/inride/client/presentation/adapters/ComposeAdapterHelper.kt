@@ -226,7 +226,7 @@ object ComposeAdapterHelper {
                         CustomCountryList(
                             countries,
                             context,
-                            selectCountryActivity as com.inride.client.presentation.activity.SelectCountryActivityNew
+                            selectCountryActivity as com.inride.client.presentation.activity.SelectCountryActivity
                         )
                     }
                 }
@@ -253,7 +253,7 @@ object ComposeAdapterHelper {
                         CustomCountryList(
                             countries,
                             context,
-                            selectCountryActivity as com.inride.client.presentation.activity.SelectCountryActivityNew
+                            selectCountryActivity as com.inride.client.presentation.activity.SelectCountryActivity
                         )
                     }
                 }

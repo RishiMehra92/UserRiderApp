@@ -12,23 +12,24 @@ import com.inride.client.domain.models.settingModel.SideMenu
 import com.inride.client.presentation.adapters.MenuListAdapter
 import com.inride.client.core.common.Preferences
 import com.inride.client.core.util.Utils
-import com.inride.client.presentation.home.HomeActivityNew
-import com.inride.client.presentation.notification.NotificationCenterActivityNew
-import com.inride.client.presentation.promotion.PromotionActivityNew
-import com.inride.client.presentation.ridehistory.RideTransactionsActivityNew
-import com.inride.client.presentation.ticket.TicketActivityNew
-import com.inride.client.presentation.wallet.WalletBalanceActivityNew
+import com.inride.client.presentation.home.HomeActivity
+import com.inride.client.presentation.notification.NotificationCenterActivity
+import com.inride.client.presentation.promotion.PromotionActivity
+import com.inride.client.presentation.ridehistory.RideTransactionsActivity
+import com.inride.client.presentation.ticket.TicketActivity
+import com.inride.client.presentation.wallet.WalletBalanceActivity
+import com.inride.client.core.util.setSafeOnClickListener
 
-class SideDrawerHelper(private val activity: HomeActivityNew) {
+class SideDrawerHelper(private val activity: HomeActivity) {
 
     fun setupDrawer() {
         activity.drawerLayout = activity.binding!!.drawerLayout
         activity.menuImgView = activity.binding!!.menuImgView
-        activity.menuImgView!!.setOnClickListener {
+        activity.menuImgView!!.setSafeOnClickListener {
             activity.drawerLayout!!.openDrawer(GravityCompat.START)
         }
         activity.menuImgViewForNoInternet = activity.binding!!.menuImgViewForNoInternet
-        activity.menuImgViewForNoInternet!!.setOnClickListener {
+        activity.menuImgViewForNoInternet!!.setSafeOnClickListener {
             activity.drawerLayout!!.openDrawer(GravityCompat.START)
         }
         activity.drawerLayout!!.setDrawerListener(activity)
@@ -116,18 +117,18 @@ class SideDrawerHelper(private val activity: HomeActivityNew) {
         activity.drawerLayout?.closeDrawers()
         when (menuItem.tag) {
             "offers" -> {
-                activity.startActivity(Intent(activity, PromotionActivityNew::class.java))
+                activity.startActivity(Intent(activity, PromotionActivity::class.java))
             }
             "wallet" -> {
-                activity.startActivity(Intent(activity, WalletBalanceActivityNew::class.java))
+                activity.startActivity(Intent(activity, WalletBalanceActivity::class.java))
             }
             "history" -> {
-                val intent = Intent(activity, RideTransactionsActivityNew::class.java)
+                val intent = Intent(activity, RideTransactionsActivity::class.java)
                 intent.putExtra("fromWhere", "menu")
                 activity.startActivity(intent)
             }
             "tickets" -> {
-                val intent = Intent(activity, TicketActivityNew::class.java)
+                val intent = Intent(activity, TicketActivity::class.java)
                 intent.putExtra("fromWhere", "menu")
                 activity.startActivity(intent)
             }
@@ -136,7 +137,7 @@ class SideDrawerHelper(private val activity: HomeActivityNew) {
                 Utils.openCallIntent(activity, supportNumber)
             }
             "notifications" -> {
-                activity.startActivity(Intent(activity, NotificationCenterActivityNew::class.java))
+                activity.startActivity(Intent(activity, NotificationCenterActivity::class.java))
             }
         }
     }

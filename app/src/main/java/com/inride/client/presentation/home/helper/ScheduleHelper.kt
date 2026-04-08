@@ -3,7 +3,6 @@ package com.inride.client.presentation.home.helper
 import android.content.Intent
 import android.util.Log
 import android.view.View
-import android.widget.TextView
 import androidx.compose.ui.platform.ComposeView
 import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
@@ -11,15 +10,14 @@ import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.gson.Gson
 import com.inride.client.domain.models.regionfare.Region
 import com.inride.client.presentation.schedule.ScheduleNewModel
-import com.inride.client.R
 import com.inride.client.core.util.DateOperations
+import com.inride.client.presentation.home.HomeActivity
 import com.inride.client.presentation.offeryourfare.OfferYourFareActivityNew
-import com.inride.client.presentation.home.HomeActivityNew
 import com.inride.client.presentation.home.ui.ConfirmScheduleSheet
 import com.inride.client.presentation.home.ui.ScheduleConfirmData
 import com.inride.client.presentation.home.ui.SchedulePickerSheet
 import com.inride.client.presentation.home.ui.SchedulePickerResult
-import com.inride.client.presentation.ridehistory.RideTransactionsActivityNew
+import com.inride.client.presentation.ridehistory.RideTransactionsActivity
 import com.inride.client.presentation.theme.InRideTheme
 import retrofit2.Response
 import java.text.ParseException
@@ -28,7 +26,7 @@ import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
-class ScheduleHelper(private val activity: HomeActivityNew) {
+class ScheduleHelper(private val activity: HomeActivity) {
 
     fun setupScheduleClickListeners() {
         //aman schedule
@@ -223,7 +221,7 @@ class ScheduleHelper(private val activity: HomeActivityNew) {
                             activity.binding!!.includeHomeInitial.txtScheduleTimeView!!.visibility = View.GONE
                             activity.binding!!.includeFindDriver.imgDestinationBack!!.performClick()
                             dialog.dismiss()
-                            val intent = Intent(activity.mContext, RideTransactionsActivityNew::class.java)
+                            val intent = Intent(activity.mContext, RideTransactionsActivity::class.java)
                             intent.putExtra("type", "2")
                             activity.startActivity(intent)
                         }

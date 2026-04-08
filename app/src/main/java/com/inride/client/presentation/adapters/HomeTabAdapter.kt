@@ -1,13 +1,10 @@
 package com.inride.client.presentation.adapters
 
-import android.Manifest
 import android.app.Activity
-import com.inride.client.presentation.schedule.ScheduleSearchPickupPlaceActivityNew
+import com.inride.client.presentation.schedule.ScheduleSearchPickupPlaceActivity
 import android.content.Context
-import android.content.Intent
 import android.util.Log
 import android.widget.Toast
-import androidx.annotation.RequiresPermission
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -21,8 +18,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.Icon
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
@@ -38,15 +33,13 @@ import com.inride.client.domain.models.hometab.List as HomeTabList
 import com.inride.client.R
 import com.inride.client.core.util.MyApplication
 import com.inride.client.core.common.Preferences
-import com.inride.client.presentation.addplace.AddPlaceActivityNew
-import com.inride.client.presentation.changelocation.EditLocationSearchPickupPlaceActivityNew
-import com.inride.client.presentation.home.HomeActivityNew
+import com.inride.client.presentation.changelocation.EditLocationSearchPickupPlaceActivity
+import com.inride.client.presentation.home.HomeActivity
 import com.inride.client.data.remote.request.RequestDeleteAddress
 import com.inride.client.core.network.retrofit.ApiClient
 import com.inride.client.core.network.retrofit.ApiInterface
 import com.inride.client.core.util.Utils
 import com.inride.client.presentation.theme.InRideColors
-import com.inride.client.presentation.theme.PoppinsButton
 import com.inride.client.presentation.theme.PoppinsText
 import retrofit2.Call
 import retrofit2.Callback
@@ -101,7 +94,7 @@ class HomeTabAdapter(
         val shouldShow = when {
             addressName == "Current Location" && listType == "1" -> false
             addressName == "Set On Map" && listType == "1" -> false
-            !(context as HomeActivityNew).currentEditFocus && addressName == "Current Location" -> false
+            !(context as HomeActivity).currentEditFocus && addressName == "Current Location" -> false
             else -> true
         }
 
@@ -270,16 +263,16 @@ class HomeTabAdapter(
     private fun handleItemClick(item: HomeTabList, addressName: String) {
         when {
             addressName == "Current Location" -> {
-                (context as HomeActivityNew).showLocation(true)
+                (context as HomeActivity).showLocation(true)
             }
             addressName == "Set On Map" -> {
-                (context as HomeActivityNew).setOnMapDestinationClick()
+                (context as HomeActivity).setOnMapDestinationClick()
             }
             else -> {
                 when (context) {
-                    is HomeActivityNew -> Utils.hideKeyboard(context)
-                    is ScheduleSearchPickupPlaceActivityNew -> Utils.hideKeyboard(context)
-                    is EditLocationSearchPickupPlaceActivityNew -> Utils.hideKeyboard(context)
+                    is HomeActivity -> Utils.hideKeyboard(context)
+                    is ScheduleSearchPickupPlaceActivity -> Utils.hideKeyboard(context)
+                    is EditLocationSearchPickupPlaceActivity -> Utils.hideKeyboard(context)
                 }
 
                 if (selectedCursor == "DESTINATION") {
@@ -289,14 +282,14 @@ class HomeTabAdapter(
                     val actualAddress = if (!item.addressDes.isNullOrBlank()) item.addressDes!! else item.addressName ?: ""
                     Preferences.save(context, Preferences.KEY_DESTINATION_NAME, actualAddress)
                     Preferences.save(context, Preferences.KEY_DESTINATION_NAME_DISPLAY, actualAddress)
-                    (context as HomeActivityNew).openFindADriverScreen("HOMEADAPTER")
+                    (context as HomeActivity).openFindADriverScreen("HOMEADAPTER")
                 } else {
                     val sourceAddress = if (!item.addressDes.isNullOrBlank()) item.addressDes!! else item.addressName ?: ""
                     Preferences.save(context, Preferences.KEY_SOURCE_LAT, "${item.latitude}")
                     Preferences.save(context, Preferences.KEY_SOURCE_LONG, "${item.longitude}")
                     Preferences.save(context, Preferences.SELECTED_PLACE, "PLACE_CLICK")
                     Preferences.saveInt(context, Preferences.SELECTED_PLACE_LENGTH, sourceAddress.length)
-                    (context as HomeActivityNew).setSourceTextFromAdapter(sourceAddress, "source")
+                    (context as HomeActivity).setSourceTextFromAdapter(sourceAddress, "source")
                 }
             }
         }
@@ -306,7 +299,7 @@ class HomeTabAdapter(
         if (item.isFavorite) {
             deletePlace(item)
         } else {
-            // Not saved — save immediately instead of opening AddPlaceActivityNew
+            // Not saved — save immediately instead of opening AddPlaceActivity
             val params = HashMap<String, String>().apply {
                 put("google_place_id", "google_place_id")
                 put("address", item.addressName ?: "")
@@ -366,14 +359,14 @@ class HomeTabAdapter(
                             response.code() == 200 -> {
                                 Utils.deleteSavedAddres(context, item.addressID, "Saved")
                                 when (context) {
-                                    is HomeActivityNew -> (context as HomeActivityNew).updateTabAddress()
+                                    is HomeActivity -> (context as HomeActivity).updateTabAddress()
                                 }
                             }
                             response.code() == 401 || response.code() == 101 -> {
                                 when (context) {
-                                    is HomeActivityNew -> context.logoutUser()
-                                    is ScheduleSearchPickupPlaceActivityNew -> context.logoutUser()
-                                    is EditLocationSearchPickupPlaceActivityNew -> context.logoutUser()
+                                    is HomeActivity -> context.logoutUser()
+                                    is ScheduleSearchPickupPlaceActivity -> context.logoutUser()
+                                    is EditLocationSearchPickupPlaceActivity -> context.logoutUser()
                                 }
                             }
                         }

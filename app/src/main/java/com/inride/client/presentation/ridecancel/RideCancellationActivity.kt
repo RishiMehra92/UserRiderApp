@@ -8,7 +8,6 @@ import android.content.IntentFilter
 import android.net.ConnectivityManager
 import android.os.Bundle
 import android.util.Log
-import android.view.View
 import android.widget.Toast
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -45,12 +44,11 @@ import com.inride.client.R
 import com.inride.client.core.util.MyApplication
 import com.inride.client.core.base.BaseActivity
 import com.inride.client.core.common.Preferences
-import com.inride.client.presentation.home.HomeActivityNew
+import com.inride.client.presentation.home.HomeActivity
 import com.inride.client.core.receiver.MyReceiver
 import com.inride.client.core.network.retrofit.ApiClient
 import com.inride.client.core.network.retrofit.ApiInterface
 import com.inride.client.core.network.retrofit.ApiResponseFlags
-import org.json.JSONException
 import org.json.JSONObject
 import retrofit2.Call
 import retrofit2.Callback
@@ -231,7 +229,7 @@ class RideCancellationActivity : BaseActivity() {
                                 isLoadingState = false
                                 Toast.makeText(activity, body.error ?: "Action Failed", Toast.LENGTH_SHORT).show()
                             } else if (ApiResponseFlags.RIDE_CANCELLED_BY_CUSTOMER.getOrdinal() == flag) {
-                                val intent = Intent(mContext, HomeActivityNew::class.java).apply {
+                                val intent = Intent(mContext, HomeActivity::class.java).apply {
                                     putExtra("RideCancel", "Yes")
                                 }
                                 startActivity(intent)
@@ -246,7 +244,7 @@ class RideCancellationActivity : BaseActivity() {
                                 somethingWentWrongDialog()
                                 isLoadingState = false
                             } else {
-                                val intent = Intent(mContext, HomeActivityNew::class.java).apply {
+                                val intent = Intent(mContext, HomeActivity::class.java).apply {
                                     putExtra("RideCancel", "Yes")
                                 }
                                 startActivity(intent)

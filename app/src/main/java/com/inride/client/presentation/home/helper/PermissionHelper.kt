@@ -2,9 +2,9 @@ package com.inride.client.presentation.home.helper
 
 import android.content.pm.PackageManager
 import android.os.Build
-import com.inride.client.presentation.home.HomeActivityNew
+import com.inride.client.presentation.home.HomeActivity
 
-class PermissionHelper(private val activity: HomeActivityNew) {
+class PermissionHelper(private val activity: HomeActivity) {
 
     fun findUnAskedPermissions(wanted: ArrayList<String>): ArrayList<String> {
         val result = ArrayList<String>()

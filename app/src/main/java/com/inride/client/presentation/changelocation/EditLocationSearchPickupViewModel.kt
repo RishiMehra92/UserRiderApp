@@ -25,7 +25,7 @@ import org.json.JSONObject
 import javax.inject.Inject
 
 /**
- * ViewModel for EditLocationSearchPickupPlaceActivityNew (Compose version).
+ * ViewModel for EditLocationSearchPickupPlaceActivity (Compose version).
  * Handles debounced search, fare estimation, and drop location change.
  */
 @HiltViewModel

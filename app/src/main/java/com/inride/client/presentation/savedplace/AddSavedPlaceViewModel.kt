@@ -15,7 +15,7 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /**
- * ViewModel for AddSavedPlaceActivityNew.
+ * ViewModel for AddSavedPlaceActivity.
  * Handles debounced address search with priority-based providers.
  */
 @HiltViewModel

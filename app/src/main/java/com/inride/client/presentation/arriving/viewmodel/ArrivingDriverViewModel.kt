@@ -407,12 +407,15 @@ class ArrivingDriverViewModel @Inject constructor(
 
     private fun parseEtaResponse(json: JsonObject) {
         try {
-            val driverLat = json.get("start_latitude")?.asDouble
-            val driverLng = json.get("start_longitude")?.asDouble
-            val status = json.get("status")?.asInt
+            // Check for nested "data" object (as seen in arriving.java)
+            val data = json.getAsJsonObject("data") ?: json
+
+            val driverLat = data.get("start_latitude")?.asDouble
+            val driverLng = data.get("start_longitude")?.asDouble
+            val status = data.get("status")?.asInt
 
             // Parse ride_time as Double and ceil, same as old Java code
-            val rideTimeRaw = json.get("ride_time")?.asDouble ?: 0.0
+            val rideTimeRaw = data.get("ride_time")?.asDouble ?: 0.0
             val rawMinutes = kotlin.math.ceil(rideTimeRaw).toInt()
             // Minimum 1 min — never show 0
             val rideTimeMinutes = if (rawMinutes <= 0) 1 else rawMinutes
@@ -420,6 +423,8 @@ class ArrivingDriverViewModel @Inject constructor(
             val newDriverLocation = if (driverLat != null && driverLng != null) {
                 LatLng(driverLat, driverLng)
             } else null
+
+            Log.d(TAG, "parseEtaResponse: newLocation=$newDriverLocation, status=$status, rideTime=$rideTimeMinutes (from data object? ${json.has("data")})")
 
             _uiState.update { state ->
                 val updatedEtaMinutes = rideTimeMinutes.toString()
@@ -719,6 +724,7 @@ class ArrivingDriverViewModel @Inject constructor(
 
 
     fun handleDriverLocationUpdate(lat: Double, lng: Double, etaTime: String?) {
+        Log.d(TAG, "handleDriverLocationUpdate (Socket): lat=$lat, lng=$lng, eta=$etaTime")
         _uiState.update { state ->
             val newEta = etaTime ?: state.etaMinutes
             val updatedLabel = if (etaTime != null) {
@@ -797,27 +803,27 @@ class ArrivingDriverViewModel @Inject constructor(
     fun updateFinalFare(newFare: String) {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
-            
-            val params = HashMap<String, String>().apply {
-                put("client_id", "EEBUOvQq7RRJBxJm")
-                put("access_token", repository.getPreference(Preferences.ACCESS_TOKEN))
-                put("operator_token", "249469694e7e17f335cf23e203dd64ba")
-                put("latitude", repository.getPreference(Preferences.KEY_LATITUDE))
-                put("longitude", repository.getPreference(Preferences.KEY_LONGITUDE))
-                put("fare", newFare)
-                put("engagement_id", _uiState.value.engagementId)
-            }
 
-            // Using repository's generic API caller or a specific one if exists
-            // For now, I'll emit an event so Activity can handle the actual API call 
-            // OR I can implement the API call here if I have the interface.
-            // Since ArrvingDriverActivityNew already has updateOfferFareByCustomer, 
-            // I'll emit an event to trigger that existing logic for now to ensure all params are correct.
-            _uiEvents.emit(ArrivingUiEvent.ShowToast("Updating fare..."))
-            _uiState.update { it.copy(isLoading = false, showUpdateFareSheet = false) }
+            val result = repository.updateMyFare(_uiState.value.engagementId, newFare)
             
-            // To maintain compatibility with existing activity methods:
-            _uiEvents.emit(ArrivingUiEvent.ShowFareUpdateDialog(newFare, _uiState.value.currency))
+            result
+                .onSuccess { json ->
+                    val flag = json.get("flag")?.asInt ?: 0
+                    if (flag == 200) {
+                        _uiEvents.emit(ArrivingUiEvent.ShowToast("Fare updated successfully"))
+                        // After successful update, we might want to refresh the full engagement data
+                        // to get the new settled fare from the server.
+                        refreshSession()
+                    } else {
+                        val msg = json.get("message")?.asString ?: "Failed to update fare"
+                        _uiEvents.emit(ArrivingUiEvent.ShowError(msg))
+                    }
+                }
+                .onFailure { e ->
+                    _uiEvents.emit(ArrivingUiEvent.ShowError("Error updating fare: ${e.message}"))
+                }
+            
+            _uiState.update { it.copy(isLoading = false, showUpdateFareSheet = false) }
         }
     }
 

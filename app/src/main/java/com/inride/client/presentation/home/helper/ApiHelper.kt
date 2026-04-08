@@ -21,7 +21,6 @@ import com.google.gson.Gson
 import com.google.gson.GsonBuilder
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
-import com.google.gson.reflect.TypeToken
 import com.inride.client.core.util.HomeUtil
 import com.inride.client.core.util.LocaleHelper
 import com.inride.client.domain.models.RideResponse.RideStatusResponse
@@ -45,19 +44,17 @@ import com.inride.client.presentation.adapters.SelfSearchAutocompleteAdapter
 import com.inride.client.presentation.adapters.ViewPager2Adapter
 import com.inride.client.core.common.Preferences
 import com.inride.client.core.common.ZoomIcon
-import com.inride.client.presentation.home.HomeActivityNew
-import com.inride.client.presentation.rating.RatingScreenActivityNew
-import com.inride.client.presentation.startbid.StartBidActivityNew
+ import com.inride.client.presentation.rating.RatingScreenActivity
+import com.inride.client.presentation.startbid.StartBidActivity
 import com.inride.client.data.remote.response.autocompleteResponse.PlacesAutocompleteResponse
 import com.inride.client.core.network.retrofit.ApiClient
 import com.inride.client.core.network.retrofit.ApiInterface
 import com.inride.client.core.network.retrofit.ApiResponseFlags
 import com.inride.client.core.network.retrofit.Constants
-import com.inride.client.core.base.BaseActivity
-import com.inride.client.presentation.activity.SessionExpiredActivityNew
-import com.inride.client.presentation.auth.login.ChooseLoginActivityNew
+import com.inride.client.presentation.auth.login.ChooseLoginActivity
 import com.google.android.material.bottomsheet.BottomSheetDialog
-import com.inride.client.presentation.arriving.ArrvingDriverActivityNew
+import com.inride.client.presentation.arriving.ArrvingDriverActivity
+import com.inride.client.presentation.home.HomeActivity
 
 import org.json.JSONArray
 import org.json.JSONObject
@@ -69,7 +66,7 @@ import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.TimeZone
 
-class ApiHelper(private val activity: HomeActivityNew) {
+class ApiHelper(private val activity: HomeActivity) {
 
     /**
      * Returns latitude/longitude as non-zero String, falling back to Preferences if the
@@ -2102,7 +2099,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                 ) {
                                     activity.cancelFindDriverETATime()
                                     Preferences.save(activity.mContext, Preferences.LAST_ENGAGEMENT_DATA, mLastEngagmentData)
-                                    val i = Intent(activity.mContext, ArrvingDriverActivityNew::class.java)
+                                    val i = Intent(activity.mContext, ArrvingDriverActivity::class.java)
                                     i.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
                                     i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                                     activity.startActivity(i)
@@ -2110,7 +2107,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                     activity.cancelFindDriverETATime()
                                     Preferences.save(activity.mContext, Preferences.LAST_ENGAGEMENT_DATA, "")
                                     Handler(Looper.getMainLooper()).postDelayed(Runnable {
-                                        val intent = Intent(activity.mContext, HomeActivityNew::class.java)
+                                        val intent = Intent(activity.mContext, HomeActivity::class.java)
                                         intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
                                         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                                         activity.startActivity(intent)
@@ -2123,8 +2120,8 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                 val mLastRideData = gson.toJson(lastRide)
                                 Preferences.save(activity.mContext, Preferences.LAST_RIDE_DATA, mLastRideData)
 
-                                ArrvingDriverActivityNew.cancelETATime()
-                                val intent = Intent(activity.mContext, RatingScreenActivityNew::class.java)
+                                ArrvingDriverActivity.cancelETATime()
+                                val intent = Intent(activity.mContext, RatingScreenActivity::class.java)
                                 intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
                                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                                 activity.startActivity(intent)
@@ -2132,7 +2129,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                 activity.cancelFindDriverETATime()
                                 Preferences.save(activity.mContext, Preferences.LAST_ENGAGEMENT_DATA, "")
                                 Handler(Looper.getMainLooper()).postDelayed(Runnable {
-                                    val intent = Intent(activity.mContext, HomeActivityNew::class.java)
+                                    val intent = Intent(activity.mContext, HomeActivity::class.java)
                                     intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
                                     intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                                     activity.startActivity(intent)
@@ -2166,15 +2163,15 @@ class ApiHelper(private val activity: HomeActivityNew) {
                             val lastRide = response.body()!!.lastRide
                             val mLastRideData = gson.toJson(lastRide)
                             Preferences.save(activity.mContext, Preferences.LAST_RIDE_DATA, mLastRideData)
-                            ArrvingDriverActivityNew.cancelETATime()
-                            val intent = Intent(activity.mContext, RatingScreenActivityNew::class.java)
+                            ArrvingDriverActivity.cancelETATime()
+                            val intent = Intent(activity.mContext, RatingScreenActivity::class.java)
                             intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
                             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                             activity.startActivity(intent)
                         } else if (response.body()!!.flag == 101 || response.body()!!.flag == 401) {
                             activity.cancelFindDriverETATime()
                             Toast.makeText(activity.mContext, response.body()!!.error, Toast.LENGTH_SHORT).show()
-                            val intent = Intent(activity.mContext, ChooseLoginActivityNew::class.java)
+                            val intent = Intent(activity.mContext, ChooseLoginActivity::class.java)
                             intent.putExtra("no_anim", "yes")
                             intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
                             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -2413,7 +2410,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
 
     /**
      * Called when the user taps save on a Google search result.
-     * Fetches lat/lng for the placeId and then calls back to launch AddPlaceActivityNew.
+     * Fetches lat/lng for the placeId and then calls back to launch AddPlaceActivity.
      */
     fun callGooglePlaceDetailForSave(placeId: String, address: String, onResult: (lat: Double, lng: Double) -> Unit) {
         if (MyApplication.getInstance().isOnline()) {
@@ -2553,7 +2550,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                 tvError.text = jObj.getString("message")
                             } else if (jObj.getInt("flag") == 101 || jObj.getInt("flag") == 401) {
                                 Toast.makeText(activity.mContext, activity.mContext.getString(com.inride.client.R.string.session_expired), Toast.LENGTH_SHORT).show()
-                                val intent = Intent(activity.mContext, ChooseLoginActivityNew::class.java)
+                                val intent = Intent(activity.mContext, ChooseLoginActivity::class.java)
                                 intent.putExtra("no_anim", "yes")
                                 intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
                                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -2641,7 +2638,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                 val mJSonObj = jObj.getJSONObject("data")
                                 val sessionId = mJSonObj.getInt("session_id")
 
-                                val i = Intent(activity.mContext, StartBidActivityNew::class.java)
+                                val i = Intent(activity.mContext, StartBidActivity::class.java)
                                 i.putExtra("isFromFindDriver", true)
                                 i.putExtra("sessionId", sessionId)
                                 i.putExtra("drop_location_address", Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_NAME) + "")
@@ -2771,7 +2768,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                 val mJSonObj = jObj.getJSONObject("data")
                                 val sessionId = mJSonObj.getInt("session_id")
 
-                                val i = Intent(activity.mContext, StartBidActivityNew::class.java)
+                                val i = Intent(activity.mContext, StartBidActivity::class.java)
                                 i.putExtra("isFromFindDriver", true)
                                 i.putExtra("sessionId", sessionId)
                                 i.putExtra("drop_location_address", Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_NAME) + "")

@@ -26,7 +26,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -49,7 +48,7 @@ import com.inride.client.core.util.MyApplication
 import com.inride.client.core.common.MyBottomSheetDialog
 import com.inride.client.core.common.Preferences
 import com.inride.client.presentation.dialog.DialogPopup
-import com.inride.client.presentation.home.HomeActivityNew
+import com.inride.client.presentation.home.HomeActivity
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsText
 import java.text.SimpleDateFormat
@@ -316,7 +315,7 @@ private fun RegularVehicleItem(
                         )
                         .clickable {
                             if (region.isSelected) {
-                                (mContext as HomeActivityNew).gotoOfferFareActivity(region)
+                                (mContext as HomeActivity).gotoOfferFareActivity(region)
                             }
                         }
                         .padding(horizontal = 12.dp, vertical = 6.dp),
@@ -586,7 +585,7 @@ class VehiclesRegionAdapterHelper(
             }
         }
         regions?.get(0)?.regionName?.let {
-            (mContext as HomeActivityNew).changeConfirmButtonName(it)
+            (mContext as HomeActivity).changeConfirmButtonName(it)
         }
 
         Oldregions?.forEachIndexed { i, region ->
@@ -597,7 +596,7 @@ class VehiclesRegionAdapterHelper(
             }
         }
         Oldregions?.get(0)?.regionName?.let {
-            (mContext as HomeActivityNew).changeConfirmButtonName(it)
+            (mContext as HomeActivity).changeConfirmButtonName(it)
         }
     }
 
@@ -620,14 +619,14 @@ class VehiclesRegionAdapterHelper(
 
             val handler = Handler(Looper.getMainLooper())
             handler.postDelayed({
-                (mContext as HomeActivityNew).changeConfirmButtonName(regions?.get(position)?.regionName)
-                (mContext as HomeActivityNew).changeTimeInMarkerRegion("3", regions, position)
+                (mContext as HomeActivity).changeConfirmButtonName(regions?.get(position)?.regionName)
+                (mContext as HomeActivity).changeTimeInMarkerRegion("3", regions, position)
             }, 400)
         } else {
             regions?.remove(regions[position])
             regions?.add(1, regions[position])
-            (mContext as HomeActivityNew).changeConfirmButtonName(regions?.get(1)?.regionName)
-            (mContext as HomeActivityNew).changeTimeInMarkerRegion("4", regions, 1)
+            (mContext as HomeActivity).changeConfirmButtonName(regions?.get(1)?.regionName)
+            (mContext as HomeActivity).changeTimeInMarkerRegion("4", regions, 1)
         }
 
         Secondregions.clear()

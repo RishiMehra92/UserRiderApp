@@ -12,7 +12,7 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /**
- * ViewModel for VerifyEmailActivityNew.
+ * ViewModel for VerifyEmailActivity.
  * Handles email verification API calls via coroutines.
  */
 @HiltViewModel

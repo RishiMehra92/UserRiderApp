@@ -3,10 +3,10 @@ package com.inride.client.presentation.home.helper
 import android.content.Intent
 import com.inride.client.R
 import com.inride.client.core.common.Preferences
-import com.inride.client.presentation.auth.login.ChooseLoginActivityNew
-import com.inride.client.presentation.home.HomeActivityNew
+import com.inride.client.presentation.auth.login.ChooseLoginActivity
+import com.inride.client.presentation.home.HomeActivity
 
-class UserDataHelper(private val activity: HomeActivityNew) {
+class UserDataHelper(private val activity: HomeActivity) {
 
     fun logoutUser() {
         try {
@@ -14,7 +14,7 @@ class UserDataHelper(private val activity: HomeActivityNew) {
 
             activity.runOnUiThread(object : Runnable {
                 override fun run() {
-                    val intent = Intent(activity.mContext, ChooseLoginActivityNew::class.java)
+                    val intent = Intent(activity.mContext, ChooseLoginActivity::class.java)
                     intent.putExtra("no_anim", "yes")
                     intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
                     activity.mContext.startActivity(intent)

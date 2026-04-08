@@ -2,7 +2,6 @@ package com.inride.client.presentation.changelocation
 
 import android.app.Activity
 import android.content.Context
-import android.content.Intent
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.compose.ui.platform.ComposeView
@@ -13,8 +12,6 @@ import com.inride.client.R
 import com.inride.client.core.util.MyApplication
 import com.inride.client.core.util.Utils
 import com.inride.client.core.common.Preferences
-import com.inride.client.presentation.addplace.AddPlaceActivityNew
-import com.inride.client.presentation.changelocation.EditLocationSearchPickupPlaceActivityNew
 import com.inride.client.data.remote.response.autocompleteResponse.Prediction
 import com.inride.client.data.remote.response.placeDetail.PlaceDetailsResponse
 import com.inride.client.core.network.retrofit.ApiClient
@@ -72,7 +69,7 @@ class GoogleMapChangeLocationAutocompleteAdapter(
                 iconRes = R.drawable.ic_my_location,
                 showDeleteButton = true,
                 onItemClick = {
-                    (context as? EditLocationSearchPickupPlaceActivityNew)?.setSourceTextFromAdapter(
+                    (context as? EditLocationSearchPickupPlaceActivity)?.setSourceTextFromAdapter(
                         displayName,
                         sourceType
                     )
@@ -142,7 +139,7 @@ class GoogleMapChangeLocationAutocompleteAdapter(
                                             prediction.description ?: ""
                                         )
 
-                                        (context as? EditLocationSearchPickupPlaceActivityNew)?.estimateFire(
+                                        (context as? EditLocationSearchPickupPlaceActivity)?.estimateFire(
                                             placeDetailsResponse,
                                             prediction.description ?: ""
                                         )
@@ -163,7 +160,7 @@ class GoogleMapChangeLocationAutocompleteAdapter(
                                             prediction.description ?: ""
                                         )
 
-                                        (context as? EditLocationSearchPickupPlaceActivityNew)?.estimateFire(
+                                        (context as? EditLocationSearchPickupPlaceActivity)?.estimateFire(
                                             placeDetailsResponse,
                                             prediction.description ?: ""
                                         )

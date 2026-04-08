@@ -27,40 +27,32 @@ import com.google.gson.Gson
 import com.google.gson.JsonObject
 import com.inride.client.core.util.HomeUtil
 import com.inride.client.domain.models.EngagementStatus
-import com.inride.client.domain.models.RideResponse.LastEngagementInfo
-import com.inride.client.domain.models.RideResponse.LastRide
 import com.inride.client.domain.models.RideResponse.RideStatusResponse
 import com.inride.client.R
 import com.inride.client.core.util.EncryptionUtils
 import com.inride.client.core.util.MyApplication
-import com.inride.client.presentation.wallet.PayoutHistoryActivityNew
- import com.inride.client.presentation.activity.CallActivity
-import com.inride.client.core.base.BaseActivity
+import com.inride.client.presentation.activity.CallActivity
 import com.inride.client.core.common.Preferences
 import com.inride.client.core.common.PushFlags
 import com.inride.client.core.fcm.NotificationConstant.Companion.KEY_DEEPINDEX
 import com.inride.client.core.fcm.NotificationConstant.Companion.KEY_DELIVERY_ID
-import com.inride.client.core.fcm.NotificationConstant.Companion.KEY_ERROR
-import com.inride.client.core.fcm.NotificationConstant.Companion.KEY_ETA
 import com.inride.client.core.fcm.NotificationConstant.Companion.KEY_FLAG
 import com.inride.client.core.fcm.NotificationConstant.Companion.KEY_MESSAGE
-import com.inride.client.core.fcm.NotificationConstant.Companion.KEY_NOTIFICATION_ID
-import com.inride.client.core.fcm.NotificationConstant.Companion.KEY_PHONE_NO
 import com.inride.client.core.fcm.NotificationConstant.Companion.KEY_PLAY_SOUND
 import com.inride.client.core.fcm.NotificationConstant.Companion.KEY_TAB_INDEX
 import com.inride.client.core.fcm.NotificationConstant.Companion.KEY_TITLE
 import com.inride.client.core.fcm.NotificationConstant.Companion.NOTIF_CHANNEL_DEFAULT
-import com.inride.client.presentation.auth.login.ChooseLoginActivityNew
-import com.inride.client.presentation.home.HomeActivityNew
-import com.inride.client.presentation.notification.NotificationCenterActivityNew
-import com.inride.client.presentation.rating.RatingScreenActivityNew
-import com.inride.client.presentation.startbid.StartBidActivityNew
-import com.inride.client.presentation.wallet.WalletBalanceActivityNew
+import com.inride.client.presentation.auth.login.ChooseLoginActivity
+import com.inride.client.presentation.home.HomeActivity
+import com.inride.client.presentation.notification.NotificationCenterActivity
+import com.inride.client.presentation.rating.RatingScreenActivity
+import com.inride.client.presentation.startbid.StartBidActivity
+import com.inride.client.presentation.wallet.WalletBalanceActivity
 import com.inride.client.core.network.retrofit.ApiClient
 import com.inride.client.core.network.retrofit.ApiInterface
 import com.inride.client.core.network.retrofit.ApiResponseFlags
-import com.inride.client.presentation.arriving.ArrvingDriverActivityNew
-import com.inride.client.presentation.supportchat.SupportChatActivityNew
+import com.inride.client.presentation.arriving.ArrvingDriverActivity
+import com.inride.client.presentation.supportchat.SupportChatActivity
 import com.sip.app.EventManager
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.NoSubscriberEvent
@@ -92,10 +84,10 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
 
             val notificationIntent: Intent = if (Preferences.get(context, Preferences.ACCESS_TOKEN) != "") {
                 Log.i("NTS_NEW", "GCMIntentService : notificationManager :1")
-                Intent(context, ArrvingDriverActivityNew::class.java)
+                Intent(context, ArrvingDriverActivity::class.java)
             } else {
                 Log.i("NTS_NEW", "GCMIntentService : notificationManager :2")
-                Intent(context, ChooseLoginActivityNew::class.java)
+                Intent(context, ChooseLoginActivity::class.java)
             }
 
             notificationIntent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
@@ -151,10 +143,10 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
 
             val notificationIntent: Intent = if (Preferences.get(context, Preferences.ACCESS_TOKEN) != "") {
                 Log.i("NTS_NEW", "GCMIntentService : notificationManager :1")
-                Intent(context, StartBidActivityNew::class.java)
+                Intent(context, StartBidActivity::class.java)
             } else {
                 Log.i("NTS_NEW", "GCMIntentService : notificationManager :2")
-                Intent(context, ChooseLoginActivityNew::class.java)
+                Intent(context, ChooseLoginActivity::class.java)
             }
 
             notificationIntent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
@@ -196,7 +188,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                 notificationManager.notify(2090, notification)
             } else {
                 // Don't show notification when user is already on the bid screen (foreground)
-                if (MyApplication.appActivity != "com.inride.client.presentation.startbid.StartBidActivityNew") {
+                if (MyApplication.appActivity != "com.inride.client.presentation.startbid.StartBidActivity") {
                     notificationManager.notify(NOTIFICATION_ID, notification)
                 }
             }
@@ -218,9 +210,9 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             val notificationManager = getNotificationManager(this, NOTIF_CHANNEL_DEFAULT)
 
             val notificationIntent: Intent = if (Preferences.get(context, Preferences.ACCESS_TOKEN) != "") {
-                Intent(context, SupportChatActivityNew::class.java)
+                Intent(context, SupportChatActivity::class.java)
             } else {
-                Intent(context, ChooseLoginActivityNew::class.java)
+                Intent(context, ChooseLoginActivity::class.java)
             }
             notificationIntent.putExtra("engagementID", mEngagemId.toString())
             notificationIntent.putExtra("ticket_status", 0)
@@ -252,8 +244,8 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             } else {
                 val currentActivity = MyApplication.appActivity
                 // Don't show notification when user is already on the relevant screen
-                if (currentActivity != "com.inride.client.presentation.arriving.ArrvingDriverActivityNew" &&
-                    currentActivity != "com.inride.client.presentation.startbid.StartBidActivityNew") {
+                if (currentActivity != "com.inride.client.presentation.arriving.ArrvingDriverActivity" &&
+                    currentActivity != "com.inride.client.presentation.startbid.StartBidActivity") {
                     notificationManager.notify(NOTIFICATION_ID, notification)
                 }
             }
@@ -268,9 +260,9 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             val notificationManager = getNotificationManager(this, NOTIF_CHANNEL_DEFAULT)
 
             val notificationIntent: Intent = if (Preferences.get(context, Preferences.ACCESS_TOKEN) != "") {
-                Intent(context, com.inride.client.presentation.notification.NotificationCenterActivityNew::class.java)
+                Intent(context, com.inride.client.presentation.notification.NotificationCenterActivity::class.java)
             } else {
-                Intent(context, ChooseLoginActivityNew::class.java)
+                Intent(context, ChooseLoginActivity::class.java)
             }
             notificationIntent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
             val intent = PendingIntent.getActivity(
@@ -300,8 +292,8 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             } else {
                 val currentActivity = MyApplication.appActivity
                 // Don't show notification when user is already on the relevant screen
-                if (currentActivity != "com.inride.client.presentation.arriving.ArrvingDriverActivityNew" &&
-                    currentActivity != "com.inride.client.presentation.startbid.StartBidActivityNew") {
+                if (currentActivity != "com.inride.client.presentation.arriving.ArrvingDriverActivity" &&
+                    currentActivity != "com.inride.client.presentation.startbid.StartBidActivity") {
                     notificationManager.notify(NOTIFICATION_ID, notification)
                 }
             }
@@ -322,14 +314,14 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                     PushFlags.DRIVER_ARRIVED.getOrdinal(),
                     PushFlags.RIDE_STARTED.getOrdinal(),
                     PushFlags.RIDE_ENDED.getOrdinal(),
-                    PushFlags.ACCEPTED_RIDE_OF_RIDE.getOrdinal() -> Intent(context, com.inride.client.presentation.auth.splash.SplashScreenActivityNew::class.java)
-                    PushFlags.REQUESTED_MOENY.getOrdinal() -> Intent(context, com.inride.client.presentation.wallet.PayoutHistoryActivityNew::class.java)
-                    PushFlags.RECEIVED_MOENY.getOrdinal() -> Intent(context, WalletBalanceActivityNew::class.java)
-                    PushFlags.Nitifi.getOrdinal() -> Intent(context, NotificationCenterActivityNew::class.java)
-                    else -> Intent(context, com.inride.client.presentation.auth.splash.SplashScreenActivityNew::class.java)
+                    PushFlags.ACCEPTED_RIDE_OF_RIDE.getOrdinal() -> Intent(context, com.inride.client.presentation.auth.splash.SplashScreenActivity::class.java)
+                    PushFlags.REQUESTED_MOENY.getOrdinal() -> Intent(context, com.inride.client.presentation.wallet.PayoutHistoryActivity::class.java)
+                    PushFlags.RECEIVED_MOENY.getOrdinal() -> Intent(context, WalletBalanceActivity::class.java)
+                    PushFlags.Nitifi.getOrdinal() -> Intent(context, NotificationCenterActivity::class.java)
+                    else -> Intent(context, com.inride.client.presentation.auth.splash.SplashScreenActivity::class.java)
                 }
             } else {
-                Intent(context, ChooseLoginActivityNew::class.java)
+                Intent(context, ChooseLoginActivity::class.java)
             }
             notificationIntent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
             val intent = PendingIntent.getActivity(
@@ -359,8 +351,8 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             } else {
                 val currentActivity = MyApplication.appActivity
                 // Don't show notification when user is already on the relevant screen
-                if (currentActivity != "com.inride.client.presentation.arriving.ArrvingDriverActivityNew" &&
-                    currentActivity != "com.inride.client.presentation.startbid.StartBidActivityNew") {
+                if (currentActivity != "com.inride.client.presentation.arriving.ArrvingDriverActivity" &&
+                    currentActivity != "com.inride.client.presentation.startbid.StartBidActivity") {
                     notificationManager.notify(NOTIFICATION_ID, notification)
                 }
             }
@@ -575,14 +567,14 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                                     EngagementStatus.ARRIVED.getOrdinal() == lastEngagementInfo.status
                                 ) {
                                     Preferences.save(mContext, Preferences.LAST_ENGAGEMENT_DATA, mLastEngagmentData)
-                                    val i = Intent(mContext, ArrvingDriverActivityNew::class.java)
+                                    val i = Intent(mContext, ArrvingDriverActivity::class.java)
                                     i.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
                                     i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                                     startActivity(i)
                                 } else {
                                     Preferences.save(mContext, Preferences.LAST_ENGAGEMENT_DATA, "")
                                     Handler(Looper.getMainLooper()).postDelayed({
-                                        val intent = Intent(mContext, HomeActivityNew::class.java)
+                                        val intent = Intent(mContext, HomeActivity::class.java)
                                         intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
                                         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                                         startActivity(intent)
@@ -594,15 +586,15 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                                 val mLastRideData = gson.toJson(lastRide)
                                 Preferences.save(mContext, Preferences.LAST_RIDE_DATA, mLastRideData)
 
-                                ArrvingDriverActivityNew.cancelETATime()
-                                val intent = Intent(mContext, RatingScreenActivityNew::class.java)
+                                ArrvingDriverActivity.cancelETATime()
+                                val intent = Intent(mContext, RatingScreenActivity::class.java)
                                 intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
                                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                                 startActivity(intent)
                             } else {
                                 Preferences.save(mContext, Preferences.LAST_ENGAGEMENT_DATA, "")
                                 Handler(Looper.getMainLooper()).postDelayed({
-                                    val intent = Intent(mContext, HomeActivityNew::class.java)
+                                    val intent = Intent(mContext, HomeActivity::class.java)
                                     intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
                                     intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                                     startActivity(intent)
@@ -622,14 +614,14 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                             val lastRide = body.lastRide
                             val mLastRideData = gson.toJson(lastRide)
                             Preferences.save(mContext, Preferences.LAST_RIDE_DATA, mLastRideData)
-                            ArrvingDriverActivityNew.cancelETATime()
-                            val intent = Intent(mContext, RatingScreenActivityNew::class.java)
+                            ArrvingDriverActivity.cancelETATime()
+                            val intent = Intent(mContext, RatingScreenActivity::class.java)
                             intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
                             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                             startActivity(intent)
                         } else if (body.flag == 101 || body.flag == 401) {
                             Toast.makeText(mContext, body.error, Toast.LENGTH_SHORT).show()
-                            val intent = Intent(mContext, ChooseLoginActivityNew::class.java)
+                            val intent = Intent(mContext, ChooseLoginActivity::class.java)
                             intent.putExtra("no_anim", "yes")
                             intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
                             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -707,14 +699,14 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                     EngagementStatus.ARRIVED.getOrdinal() == lastEngagementInfo.status
                 ) {
                     Preferences.save(mContext, Preferences.LAST_ENGAGEMENT_DATA, mLastEngagmentData)
-                    val i = Intent(mContext, ArrvingDriverActivityNew::class.java)
+                    val i = Intent(mContext, ArrvingDriverActivity::class.java)
                     i.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
                     i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     startActivity(i)
                 } else {
                     Preferences.save(mContext, Preferences.LAST_ENGAGEMENT_DATA, "")
                     Handler(Looper.getMainLooper()).postDelayed({
-                        val intent = Intent(mContext, HomeActivityNew::class.java)
+                        val intent = Intent(mContext, HomeActivity::class.java)
                         intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
                         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                         startActivity(intent)
@@ -726,15 +718,15 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                 val mLastRideData = gson.toJson(lastRide)
                 Preferences.save(mContext, Preferences.LAST_RIDE_DATA, mLastRideData)
 
-                ArrvingDriverActivityNew.cancelETATime()
-                val intent = Intent(mContext, RatingScreenActivityNew::class.java)
+                ArrvingDriverActivity.cancelETATime()
+                val intent = Intent(mContext, RatingScreenActivity::class.java)
                 intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 startActivity(intent)
             } else {
                 Preferences.save(mContext, Preferences.LAST_ENGAGEMENT_DATA, "")
                 Handler(Looper.getMainLooper()).postDelayed({
-                    val intent = Intent(mContext, HomeActivityNew::class.java)
+                    val intent = Intent(mContext, HomeActivity::class.java)
                     intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
                     intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     startActivity(intent)
@@ -746,14 +738,14 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             val lastRide = mDataResponse.lastRide
             val mLastRideData = gson.toJson(lastRide)
             Preferences.save(mContext, Preferences.LAST_RIDE_DATA, mLastRideData)
-            ArrvingDriverActivityNew.cancelETATime()
-            val intent = Intent(mContext, RatingScreenActivityNew::class.java)
+            ArrvingDriverActivity.cancelETATime()
+            val intent = Intent(mContext, RatingScreenActivity::class.java)
             intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             startActivity(intent)
         } else if (mDataResponse.flag == 101 || mDataResponse.flag == 401) {
             Toast.makeText(mContext, mDataResponse.error, Toast.LENGTH_SHORT).show()
-            val intent = Intent(mContext, ChooseLoginActivityNew::class.java)
+            val intent = Intent(mContext, ChooseLoginActivity::class.java)
             intent.putExtra("no_anim", "yes")
             intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -769,10 +761,10 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
 
             val notificationIntent: Intent = if (Preferences.get(context, Preferences.ACCESS_TOKEN) != "") {
                 Log.i("NTS_NEW", "GCMIntentService : notificationManager :1")
-                Intent(context, com.inride.client.presentation.auth.splash.SplashScreenActivityNew::class.java)
+                Intent(context, com.inride.client.presentation.auth.splash.SplashScreenActivity::class.java)
             } else {
                 Log.i("NTS_NEW", "GCMIntentService : notificationManager :2")
-                Intent(context, ChooseLoginActivityNew::class.java)
+                Intent(context, ChooseLoginActivity::class.java)
             }
             notificationIntent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
             val intent = PendingIntent.getActivity(
@@ -802,8 +794,8 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             } else {
                 val currentActivity = MyApplication.appActivity
                 // Don't show notification when user is already on the relevant screen
-                if (currentActivity != "com.inride.client.presentation.arriving.ArrvingDriverActivityNew" &&
-                    currentActivity != "com.inride.client.presentation.startbid.StartBidActivityNew") {
+                if (currentActivity != "com.inride.client.presentation.arriving.ArrvingDriverActivity" &&
+                    currentActivity != "com.inride.client.presentation.startbid.StartBidActivity") {
                     notificationManager.notify(NOTIFICATION_ID, notification)
                 }
             }
@@ -826,7 +818,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             val notificationIntent = Intent()
             notificationIntent.action = Intent.ACTION_VIEW
             if ("" == url) {
-                notificationIntent.setClass(context, com.inride.client.presentation.auth.splash.SplashScreenActivityNew::class.java)
+                notificationIntent.setClass(context, com.inride.client.presentation.auth.splash.SplashScreenActivity::class.java)
                 val finalDeepIndex = if (showDialog == 1) -1 else deepindex
                 notificationIntent.data = Uri.parse("jungooautos://app?deepindex=$finalDeepIndex")
                 notificationIntent.putExtra(NotificationConstant.KEY_PUSH_CLICKED, "1")
@@ -946,7 +938,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                 val title = if (rawTitle.equals("InRide", ignoreCase = true)) "" else rawTitle
                 val titleMessage = jObj.optString(KEY_MESSAGE, "")
 
-                val notificationIntent = Intent(context, com.inride.client.presentation.auth.splash.SplashScreenActivityNew::class.java)
+                val notificationIntent = Intent(context, com.inride.client.presentation.auth.splash.SplashScreenActivity::class.java)
                 notificationIntent.putExtra("messageJson", message)
                 val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                     PendingIntent.getActivity(context, 0, notificationIntent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
@@ -1017,7 +1009,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                     builder.setTicker(message)
                 }
 
-                val notificationIntent = Intent(context, com.inride.client.presentation.auth.splash.SplashScreenActivityNew::class.java)
+                val notificationIntent = Intent(context, com.inride.client.presentation.auth.splash.SplashScreenActivity::class.java)
                 val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                     PendingIntent.getActivity(context, 0, notificationIntent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
                 } else {

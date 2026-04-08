@@ -1,12 +1,10 @@
 package com.inride.client.presentation.schedule
 
 import android.content.Context
-import android.content.Intent
 import android.view.ViewGroup
 import androidx.compose.ui.platform.ComposeView
 import androidx.recyclerview.widget.RecyclerView
 import com.inride.client.R
-import com.inride.client.presentation.addplace.AddPlaceActivityNew
 import com.inride.client.data.remote.response.autocompleteResponse.Prediction
 import com.inride.client.presentation.composables.SavedPlaceItem
 

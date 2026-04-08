@@ -21,7 +21,7 @@ import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsText
 
 /**
- * Composable for Timeout Dialog (ArrvingDriverActivityNew.java)
+ * Composable for Timeout Dialog (ArrvingDriverActivity.java)
  * Shows timeout message when driver is not found
  */
 @Composable

@@ -2,8 +2,7 @@ package com.inride.client.presentation.adapters
 
 import android.app.AlertDialog
 import android.content.Context
-import com.inride.client.presentation.schedule.ScheduleSearchPickupPlaceActivityNew
-import android.content.Intent
+import com.inride.client.presentation.schedule.ScheduleSearchPickupPlaceActivity
 import android.util.Log
 import android.widget.Toast
 import androidx.compose.foundation.clickable
@@ -46,9 +45,8 @@ import com.inride.client.core.util.Utils
 import com.inride.client.data.remote.request.RequestDeleteAddress
 import com.inride.client.domain.models.fetchaddress.Recent
 import com.inride.client.domain.models.settingModel.DefaultCity
-import com.inride.client.presentation.addplace.AddPlaceActivityNew
-import com.inride.client.presentation.changelocation.EditLocationSearchPickupPlaceActivityNew
-import com.inride.client.presentation.home.HomeActivityNew
+import com.inride.client.presentation.changelocation.EditLocationSearchPickupPlaceActivity
+import com.inride.client.presentation.home.HomeActivity
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsText
 import retrofit2.Call
@@ -96,16 +94,16 @@ private fun RecentPlaceItem(
             .padding(horizontal = 8.dp, vertical = 4.dp)
             .clickable {
                 when (context) {
-                    is HomeActivityNew -> Utils.hideKeyboard(context)
-                    is ScheduleSearchPickupPlaceActivityNew -> Utils.hideKeyboard(context)
-                    is EditLocationSearchPickupPlaceActivityNew -> Utils.hideKeyboard(context)
+                    is HomeActivity -> Utils.hideKeyboard(context)
+                    is ScheduleSearchPickupPlaceActivity -> Utils.hideKeyboard(context)
+                    is EditLocationSearchPickupPlaceActivity -> Utils.hideKeyboard(context)
                 }
                 Preferences.save(context, Preferences.KEY_SOURCE_LAT, "${Preferences.get(context, Preferences.KEY_LATITUDE)}")
                 Preferences.save(context, Preferences.KEY_SOURCE_LONG, "${Preferences.get(context, Preferences.KEY_LONGITUDE)}")
                 Preferences.save(context, Preferences.KEY_DESTINATION_LAT, "${place.lat}")
                 Preferences.save(context, Preferences.KEY_DESTINATION_LONG, "${place.lng}")
                 Preferences.save(context, Preferences.KEY_DESTINATION_NAME, place.addr ?: "")
-                if (context is HomeActivityNew) context.openFindADriverScreen("RECENTADAPTER")
+                if (context is HomeActivity) context.openFindADriverScreen("RECENTADAPTER")
             },
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
         shape = RoundedCornerShape(8.dp),
@@ -144,7 +142,7 @@ private fun RecentPlaceItem(
                     if (isFavorite.value) {
                         deletePlace(place, context, onPlaceUpdated)
                     } else {
-                        // Not saved — save immediately instead of opening AddPlaceActivityNew
+                        // Not saved — save immediately instead of opening AddPlaceActivity
                         val params = HashMap<String, String>().apply {
                             put("google_place_id", "google_place_id")
                             put("address", place.addr ?: "")
@@ -207,17 +205,17 @@ private fun callDeleteAddress(place: Recent, context: Context, onPlaceUpdated: (
                     when {
                         response.code() == 200 -> {
                             when (context) {
-                                is HomeActivityNew -> context.callFetchAddress("7")
-                                is ScheduleSearchPickupPlaceActivityNew -> {}
-                                is EditLocationSearchPickupPlaceActivityNew -> {}
+                                is HomeActivity -> context.callFetchAddress("7")
+                                is ScheduleSearchPickupPlaceActivity -> {}
+                                is EditLocationSearchPickupPlaceActivity -> {}
                             }
                             onPlaceUpdated()
                         }
                         response.code() == 401 || response.code() == 101 -> {
                             when (context) {
-                                is HomeActivityNew -> context.logoutUser()
-                                is ScheduleSearchPickupPlaceActivityNew -> context.logoutUser()
-                                is EditLocationSearchPickupPlaceActivityNew -> context.logoutUser()
+                                is HomeActivity -> context.logoutUser()
+                                is ScheduleSearchPickupPlaceActivity -> context.logoutUser()
+                                is EditLocationSearchPickupPlaceActivity -> context.logoutUser()
                             }
                         }
                     }

@@ -9,14 +9,12 @@ import android.os.Build
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.util.DisplayMetrics
-import android.util.Log
 import android.view.View
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.Toast
 import androidx.core.app.ActivityCompat
 import com.google.android.gms.maps.model.LatLng
-import com.google.gson.Gson
 import com.google.gson.GsonBuilder
 import com.google.gson.reflect.TypeToken
 import com.inride.client.domain.models.hometab.Datum
@@ -24,11 +22,10 @@ import com.inride.client.domain.models.searchSelf.SelfServerSearchModel
 import com.inride.client.core.common.Preferences
 import com.inride.client.presentation.picker.Country
 import com.inride.client.presentation.picker.CountryPicker
-import com.inride.client.presentation.auth.login.ChooseLoginActivityNew
+import com.inride.client.presentation.auth.login.ChooseLoginActivity
 import com.inride.client.data.remote.response.RecentSearchModel
 import com.inride.client.data.remote.response.autocompleteResponse.Prediction
-import com.inride.client.presentation.home.HomeActivityNew
-import org.json.JSONArray
+import com.inride.client.presentation.home.HomeActivity
 import org.json.JSONObject
 import java.io.BufferedReader
 import java.io.File
@@ -68,7 +65,7 @@ object Utils {
         try {
             Preferences.clearPreference(context)
             activity.runOnUiThread {
-                val intent = Intent(context, ChooseLoginActivityNew::class.java).apply {
+                val intent = Intent(context, ChooseLoginActivity::class.java).apply {
                     putExtra("no_anim", "yes")
                     flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
                 }
@@ -646,7 +643,7 @@ object Utils {
                             }
                             setSavedAddressOnLocalHomeTab(context, mList, "Saved")
                             
-                            (context as? HomeActivityNew)?.updateTabAddress()
+                            (context as? HomeActivity)?.updateTabAddress()
                             onPlaceUpdated?.invoke()
                         }
                     } catch (e: Exception) {

@@ -177,14 +177,14 @@
 //import com.inride.client.core.fcm.GCMIntentService;
 //import com.inride.client.core.fcm.NotificationConstant;
 //import com.inride.client.core.location.IBaseLocationListener;
-//import com.inride.client.presentation.account.AccountActivityNew;
-//import com.inride.client.presentation.auth.login.ChooseLoginActivityNew;
+//import com.inride.client.presentation.account.AccountActivity;
+//import com.inride.client.presentation.auth.login.ChooseLoginActivity;
 //import com.inride.client.presentation.home.HomeActivity;
-//import com.inride.client.presentation.home.HomeActivityNew;
-//import com.inride.client.presentation.promotion.PromotionActivityNew;
-//import com.inride.client.presentation.ridehistory.RideTransactionsActivityNew;
-//import com.inride.client.presentation.wallet.AddDifferenceWalletActivityNew;
-//import com.inride.client.presentation.wallet.WalletBalanceActivityNew;
+//import com.inride.client.presentation.home.HomeActivity;
+//import com.inride.client.presentation.promotion.PromotionActivity;
+//import com.inride.client.presentation.ridehistory.RideTransactionsActivity;
+//import com.inride.client.presentation.wallet.AddDifferenceWalletActivity;
+//import com.inride.client.presentation.wallet.WalletBalanceActivity;
 //import com.inride.client.core.receiver.MyReceiver;
 //import com.inride.client.data.remote.response.autocompleteResponse.PlacesAutocompleteResponse;
 //import com.inride.client.data.remote.response.autocompleteResponse.Prediction;
@@ -899,7 +899,7 @@
 //            @Override
 //            public void onClick(View view) {
 //                drawerLayout.closeDrawers();
-////                Intent in = new Intent(HomeActivityNew.this, AccountActivityNew.class);
+////                Intent in = new Intent(HomeActivity.this, AccountActivity.class);
 ////                startActivity(in);
 //            }
 //        });
@@ -1019,7 +1019,7 @@
 //        llCashBack.setOnClickListener(new View.OnClickListener() {
 //            @Override
 //            public void onClick(View view) {
-//                Intent i = new Intent(mContext, PromotionActivityNew.class);
+//                Intent i = new Intent(mContext, PromotionActivity.class);
 //                startActivity(i);
 //            }
 //        });
@@ -1027,7 +1027,7 @@
 //        llCashBackDriver.setOnClickListener(new View.OnClickListener() {
 //            @Override
 //            public void onClick(View view) {
-//                Intent i = new Intent(mContext, PromotionActivityNew.class);
+//                Intent i = new Intent(mContext, PromotionActivity.class);
 //                startActivity(i);
 //            }
 //        });
@@ -1061,7 +1061,7 @@
 //        llPaymentDialog.setOnClickListener(new View.OnClickListener() {
 //            @Override
 //            public void onClick(View view) {
-//                Intent i = new Intent(mContext, WalletBalanceActivityNew.class);
+//                Intent i = new Intent(mContext, WalletBalanceActivity.class);
 //                i.putExtra("isFromWhereTo", true);
 //                //startActivity(i);
 //                startActivityForResult(i, 1011);
@@ -1440,7 +1440,7 @@
 //                                        } else {
 //                                            double amountToBeAdd = farePrice - walletBala;
 //                                            int mAmt = (int) Math.ceil(amountToBeAdd);
-//                                            Intent in = new Intent(mContext, AddDifferenceWalletActivityNew.class);
+//                                            Intent in = new Intent(mContext, AddDifferenceWalletActivity.class);
 //                                            in.putExtra("amountAdd", mAmt + "");
 //
 //                                            in.putExtra("rideDistance", vehiclesRegionAdapter.getSelectedRegion().getRideDistance() + "");
@@ -2673,7 +2673,7 @@
 //            txt_scheduleTimeView.setVisibility(View.GONE);
 //            imgDestinationBack.performClick();
 //            ConfirmSchedulebottomSheetDialog.dismiss();
-//            Intent in = new Intent(context, RideTransactionsActivityNew.class);
+//            Intent in = new Intent(context, RideTransactionsActivity.class);
 //            in.putExtra("type", "2");
 //            startActivity(in);
 //
@@ -4773,7 +4773,7 @@
 //            if (!Preferences.get(context, Preferences.ACCESS_TOKEN).equals("")) {
 //                notificationIntent = new Intent();
 //            } else {
-//                notificationIntent = new Intent(context, ChooseLoginActivityNew.class);
+//                notificationIntent = new Intent(context, ChooseLoginActivity.class);
 //            }
 //            notificationIntent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
 //            PendingIntent intent = PendingIntent.getActivity(context, 0, notificationIntent, PendingIntent.FLAG_IMMUTABLE);
@@ -4804,7 +4804,7 @@
 //            } else {
 //                Log.v("SHUBHAMmessage1110", "Inn" + MyApplication.appActivity);
 //
-//                if (MyApplication.appActivity.equals("com.inride.client.presentation.arriving.ArrvingDriverActivityNew")) {
+//                if (MyApplication.appActivity.equals("com.inride.client.presentation.arriving.ArrvingDriverActivity")) {
 //
 //                } else {
 //                    Log.v("SHUBHAMmessage2222", "Inn");
@@ -7863,7 +7863,7 @@
 //                                        EngagementStatus.ARRIVED.getOrdinal() == lastEngagementInfo.getStatus()) {
 //                                    cancelFindDriverETATime();
 //                                    Preferences.save(mContext, Preferences.LAST_ENGAGEMENT_DATA, mLastEngagmentData);
-//                                    Intent i = new Intent(mContext, ArrvingDriverActivityNew.class);
+//                                    Intent i = new Intent(mContext, ArrvingDriverActivity.class);
 //                                    i.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
 //                                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
 //                                    startActivity(i);
@@ -7887,7 +7887,7 @@
 //                                String mLastRideData = gson.toJson(lastRide);
 //                                Preferences.save(mContext, Preferences.LAST_RIDE_DATA, mLastRideData);
 //
-//                                ArrvingDriverActivityNew.cancelETATime();
+//                                ArrvingDriverActivity.cancelETATime();
 //                                Intent intent = new Intent(mContext, RatingScreenActivity.class);
 //                                intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
 //                                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -7921,7 +7921,7 @@
 //                            LastRide lastRide = response.body().getLastRide();
 //                            String mLastRideData = gson.toJson(lastRide);
 //                            Preferences.save(mContext, Preferences.LAST_RIDE_DATA, mLastRideData);
-//                            ArrvingDriverActivityNew.cancelETATime();
+//                            ArrvingDriverActivity.cancelETATime();
 //                            Intent intent = new Intent(mContext, RatingScreenActivity.class);
 //                            intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
 //                            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -7930,7 +7930,7 @@
 //                        } else if (response.body().getFlag() == 101 || response.body().getFlag() == 401) {
 //                            cancelFindDriverETATime();
 //                            Toast.makeText(mContext, response.body().getError(), Toast.LENGTH_SHORT).show();
-//                            Intent intent = new Intent(mContext, ChooseLoginActivityNew.class);
+//                            Intent intent = new Intent(mContext, ChooseLoginActivity.class);
 //                            intent.putExtra("no_anim", "yes");
 //                            intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
 //                            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -8257,7 +8257,7 @@
 //                                tvError.setText(jObj.getString("message"));
 //                            } else if (jObj.getInt("flag") == 101 || jObj.getInt("flag") == 401) {
 //                                Toast.makeText(mContext, "Session expired", Toast.LENGTH_SHORT).show();
-//                                Intent intent = new Intent(mContext, ChooseLoginActivityNew.class);
+//                                Intent intent = new Intent(mContext, ChooseLoginActivity.class);
 //                                intent.putExtra("no_anim", "yes");
 //                                intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
 //                                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -8589,7 +8589,7 @@
 //                        EngagementStatus.ARRIVED.getOrdinal() == lastEngagementInfo.getStatus()) {
 //                    cancelFindDriverETATime();
 //                    Preferences.save(mContext, Preferences.LAST_ENGAGEMENT_DATA, mLastEngagmentData);
-//                    Intent i = new Intent(mContext, ArrvingDriverActivityNew.class);
+//                    Intent i = new Intent(mContext, ArrvingDriverActivity.class);
 //                    i.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
 //                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
 //                    startActivity(i);
@@ -8613,7 +8613,7 @@
 //                String mLastRideData = gson.toJson(lastRide);
 //                Preferences.save(mContext, Preferences.LAST_RIDE_DATA, mLastRideData);
 //
-//                ArrvingDriverActivityNew.cancelETATime();
+//                ArrvingDriverActivity.cancelETATime();
 //                Intent intent = new Intent(mContext, RatingScreenActivity.class);
 //                intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
 //                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -8637,7 +8637,7 @@
 //            LastRide lastRide = mDataResponse.getLastRide();
 //            String mLastRideData = gson.toJson(lastRide);
 //            Preferences.save(mContext, Preferences.LAST_RIDE_DATA, mLastRideData);
-//            ArrvingDriverActivityNew.cancelETATime();
+//            ArrvingDriverActivity.cancelETATime();
 //            Intent intent = new Intent(mContext, RatingScreenActivity.class);
 //            intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
 //            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -8646,7 +8646,7 @@
 //        } else if (mDataResponse.getFlag() == 101 || mDataResponse.getFlag() == 401) {
 //            cancelFindDriverETATime();
 //            Toast.makeText(mContext, mDataResponse.getError(), Toast.LENGTH_SHORT).show();
-//            Intent intent = new Intent(mContext, ChooseLoginActivityNew.class);
+//            Intent intent = new Intent(mContext, ChooseLoginActivity.class);
 //            intent.putExtra("no_anim", "yes");
 //            intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
 //            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);

@@ -6,7 +6,7 @@ import com.inride.client.core.util.LocaleHelper
 import com.inride.client.R
 import com.inride.client.core.util.MyApplication
 import com.inride.client.core.common.Preferences
-import com.inride.client.presentation.home.HomeActivityNew
+import com.inride.client.presentation.home.HomeActivity
 import com.inride.client.core.network.retrofit.ApiClient
 import com.inride.client.core.network.retrofit.ApiInterface
 import com.inride.client.core.network.retrofit.Constants
@@ -16,7 +16,7 @@ import retrofit2.Callback
 import retrofit2.Response
 import java.util.concurrent.atomic.AtomicInteger
 
-class OpenStreetGeoCodeHelper(private val activity: HomeActivityNew) {
+class OpenStreetGeoCodeHelper(private val activity: HomeActivity) {
 
     /**
      * Request counter to prevent stale geocode responses from overwriting fresh ones.

@@ -76,7 +76,7 @@ class NoRegionDriverHelper(
             }
         }
 
-        // Add to the content ConstraintLayout inside DrawerLayout (if HomeActivityNew),
+        // Add to the content ConstraintLayout inside DrawerLayout (if HomeActivity),
         // otherwise fall back to android.R.id.content.
         val addedToContent = try {
             val drawerLayout = activity.findViewById<ViewGroup>(R.id.drawerLayout)

@@ -38,7 +38,7 @@ import com.inride.client.core.util.MyApplication
 import com.inride.client.core.util.Utils
 import com.inride.client.data.remote.request.RequestDeleteAddress
 import com.inride.client.domain.models.hometab.List as HomeList
-import com.inride.client.presentation.auth.account.AccountActivityNew
+import com.inride.client.presentation.auth.account.AccountActivity
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsButton
 import com.inride.client.presentation.theme.PoppinsText
@@ -243,12 +243,12 @@ private fun callDeleteAddress(context: Context, place: HomeList, onRefresh: () -
                 try {
                     if (response.code() == 200) {
                         Utils.deleteSavedAddres(context, place.addressID, "Saved")
-                        if (context is AccountActivityNew) {
+                        if (context is AccountActivity) {
                             context.setLocalList()
                         }
                         onRefresh()
                     } else if (response.code() == 401 || response.code() == 101) {
-                        if (context is AccountActivityNew) {
+                        if (context is AccountActivity) {
                             context.logoutUser()
                         }
                     }

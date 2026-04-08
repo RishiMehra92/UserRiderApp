@@ -281,7 +281,7 @@ class CallActivity : BaseActivity() {
         chatNotificationRequest.notification_message = Gson().toJson(notificationMessageRequest)
 
         apiInterface.sendChatNotification(chatNotificationRequest)
-            .enqueue(object : Callback<JsonObject?> {
+            ?.enqueue(object : Callback<JsonObject?> {
                 override fun onResponse(call: Call<JsonObject?>, response: Response<JsonObject?>) {
                     mainHandler.postDelayed({
                         MyApplication.eventManager?.call(otherUserDomain)

@@ -19,7 +19,7 @@ import com.inride.client.domain.models.SettleUserDebt
 import com.inride.client.R
 import com.inride.client.core.util.MyApplication
 import com.inride.client.core.common.Preferences
-import com.inride.client.presentation.home.HomeActivityNew
+import com.inride.client.presentation.home.HomeActivity
 import com.inride.client.presentation.home.ui.CancelRideBottomSheet
 import com.inride.client.presentation.home.ui.CancelRideSheetState
 import com.inride.client.presentation.theme.InRideTheme
@@ -86,7 +86,7 @@ class CancelRideHelper(private val activity: Activity) {
             }
         }
 
-        // Add to the content ConstraintLayout inside DrawerLayout (if HomeActivityNew),
+        // Add to the content ConstraintLayout inside DrawerLayout (if HomeActivity),
         // otherwise fall back to android.R.id.content.
         // This ensures the overlay doesn't block DrawerLayout's drawer item clicks.
         val addedToContent = try {
@@ -197,7 +197,7 @@ class CancelRideHelper(private val activity: Activity) {
                             }
                             ApiResponseFlags.RIDE_CANCELLED_BY_CUSTOMER.getOrdinal() == flag -> {
                                 dismiss()
-                                val intent = Intent(activity, HomeActivityNew::class.java)
+                                val intent = Intent(activity, HomeActivity::class.java)
                                 intent.putExtra("RideCancel", "Yes")
                                 activity.startActivity(intent)
                                 activity.finishAffinity()
@@ -215,7 +215,7 @@ class CancelRideHelper(private val activity: Activity) {
                             }
                             else -> {
                                 dismiss()
-                                val intent = Intent(activity, HomeActivityNew::class.java)
+                                val intent = Intent(activity, HomeActivity::class.java)
                                 intent.putExtra("RideCancel", "Yes")
                                 activity.startActivity(intent)
                                 activity.finishAffinity()

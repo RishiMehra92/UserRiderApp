@@ -46,7 +46,7 @@ import com.inride.client.core.util.MyApplication
 import com.inride.client.core.common.MyBottomSheetDialog
 import com.inride.client.core.common.Preferences
 import com.inride.client.presentation.dialog.DialogPopup
-import com.inride.client.presentation.home.HomeActivityNew
+import com.inride.client.presentation.home.HomeActivity
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsText
 import java.text.SimpleDateFormat
@@ -189,8 +189,8 @@ private fun SecondRegularVehicleItem(
                         }
                         region.isSelected = true
 
-                        (mContext as HomeActivityNew).changeConfirmButtonName(regions[position]?.regionName)
-                        (mContext as HomeActivityNew).changeTimeInMarkerRegion("8", regions, position)
+                        (mContext as HomeActivity).changeConfirmButtonName(regions[position]?.regionName)
+                        (mContext as HomeActivity).changeTimeInMarkerRegion("8", regions, position)
                     }
                     Log.e("clicked second button", "----------")
                 } else {
@@ -305,7 +305,7 @@ private fun SecondRegularVehicleItem(
                         )
                         .clickable {
                             if (region.isSelected) {
-                                (mContext as HomeActivityNew).gotoOfferFareActivity(region)
+                                (mContext as HomeActivity).gotoOfferFareActivity(region)
                             }
                         }
                         .padding(horizontal = 12.dp, vertical = 6.dp),
@@ -370,8 +370,8 @@ private fun SecondHourlyVehicleItem(
                         }
                         region.isSelected = true
 
-                        (mContext as HomeActivityNew).changeConfirmButtonName(regions[position]?.regionName)
-                        (mContext as HomeActivityNew).changeTimeInMarkerRegion("8", regions, position)
+                        (mContext as HomeActivity).changeConfirmButtonName(regions[position]?.regionName)
+                        (mContext as HomeActivity).changeTimeInMarkerRegion("8", regions, position)
                     }
                 } else {
                     DialogPopup.alertPopup(
@@ -568,7 +568,7 @@ class VehiclesSecondRegionAdapterHelper(
             }
         }
         regions?.get(0)?.regionName?.let {
-            (mContext as HomeActivityNew).changeConfirmButtonName(it)
+            (mContext as HomeActivity).changeConfirmButtonName(it)
         }
 
         Oldregions?.forEachIndexed { i, region ->
@@ -579,7 +579,7 @@ class VehiclesSecondRegionAdapterHelper(
             }
         }
         Oldregions?.get(0)?.regionName?.let {
-            (mContext as HomeActivityNew).changeConfirmButtonName(it)
+            (mContext as HomeActivity).changeConfirmButtonName(it)
         }
     }
 
