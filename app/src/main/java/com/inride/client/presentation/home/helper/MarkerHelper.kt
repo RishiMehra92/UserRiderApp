@@ -5,7 +5,7 @@ import android.animation.ObjectAnimator
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
-import android.util.Log
+import com.inride.client.core.util.AppLogger
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.ImageView
@@ -28,6 +28,7 @@ import java.util.Locale
 import kotlin.jvm.internal.Intrinsics
 
 class MarkerHelper {
+    private val logger = AppLogger.create<MarkerHelper>()
 
     companion object {
         /** Scale factor for source/destination/no-driver markers */
@@ -100,7 +101,7 @@ class MarkerHelper {
         marker: Marker?,
         markersCustomers: ArrayList<Marker>
     ) {
-        Log.e("MarkerAdd", "ADD---" + type)
+        logger.e("addCustomerMarker: type=$type")
         markersCustomers.add(marker!!)
     }
       fun clearCurrentLocationMarker(markersCurrentLocation: ArrayList<Marker>) {
@@ -292,7 +293,7 @@ class MarkerHelper {
         markersCustomers: ArrayList<Marker>,
         layoutInflater: LayoutInflater
     ) {
-        Log.d("MarkerDebug", "changeTimeInMarkerRegion called - type=$type, pos=$pos, srcLat=$sourceLatitude, srcLng=$sourceLongitude, destLat=$destinationLatitude, destLng=$destinationLongitude, isSchedule=$isScheduleON, mapNull=${mMap == null}, regionsSize=${regions?.size}")
+        logger.d("changeTimeInMarkerRegion called - type=$type, pos=$pos, srcLat=$sourceLatitude, srcLng=$sourceLongitude, destLat=$destinationLatitude, destLng=$destinationLongitude, isSchedule=$isScheduleON, mapNull=${mMap == null}, regionsSize=${regions?.size}")
          val currentLocationz = LatLng(sourceLatitude, sourceLongitude)
         val destLoc = LatLng(destinationLatitude, destinationLongitude)
         var timeToReachCustomer = 0
@@ -322,7 +323,7 @@ class MarkerHelper {
                         AddCustomerHelper().addCustomerPointNoneB(mMap, destLoc, mContext),
                         markersCustomers
                     )
-                    Log.d("MarkerDebug", "Added busy markers (no-driver) at src=$currentLocationz, dest=$destLoc, markersCount=${markersCustomers.size}")
+                    logger.d("Added busy markers (no-driver) at src=$currentLocationz, dest=$destLoc, markersCount=${markersCustomers.size}")
                 } else {
                     MarkerHelper().addCustomerMarker(
                         "3",
@@ -354,7 +355,7 @@ class MarkerHelper {
                         ),
                         markersCustomers
                     )
-                    Log.d("MarkerDebug", "Added ETA markers at src=$currentLocationz, dest=$destLoc, eta=$timeToReachCustomer, arriveBy=$currentDateandTime, markersCount=${markersCustomers.size}")
+                    logger.d("Added ETA markers at src=$currentLocationz, dest=$destLoc, eta=$timeToReachCustomer, arriveBy=$currentDateandTime, markersCount=${markersCustomers.size}")
                 }
             } else {
                 // new Marker aman

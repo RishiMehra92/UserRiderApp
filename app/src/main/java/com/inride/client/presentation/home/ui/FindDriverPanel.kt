@@ -299,7 +299,7 @@ fun BottomPaymentBar(
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         PoppinsText(
-                            text = "Payment Method",
+                            text = stringResource(R.string.payment_method),
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Medium,
                             color = InRideColors.Black
@@ -342,7 +342,7 @@ fun BottomPaymentBar(
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         PoppinsText(
-                            text = "Discounts",
+                            text = stringResource(R.string.offers),
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Medium,
                             color = InRideColors.Black
@@ -412,9 +412,9 @@ fun BottomPaymentBar(
             } else {
                 PoppinsButton(
                     text = if (isScheduleOn && selectedVehicleName.isNotEmpty()) {
-                        "Schedule $selectedVehicleName".trim()
+                        "${stringResource(R.string.schedule_ride)} $selectedVehicleName".trim()
                     } else {
-                        "Select $selectedVehicleName".trim()
+                        "${stringResource(R.string.select)} $selectedVehicleName".trim()
                     },
                     onClick = onConfirmClick,
                     isEnabled = isConfirmEnabled,

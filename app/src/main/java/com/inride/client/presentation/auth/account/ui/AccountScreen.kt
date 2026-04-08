@@ -140,7 +140,7 @@ fun AccountScreen(
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.ic_back_black_new),
-                        contentDescription = "Back",
+                        contentDescription = stringResource(R.string.back),
                         tint = Color.Unspecified,
                         modifier = Modifier.size(24.dp)
                     )
@@ -185,7 +185,7 @@ fun AccountScreen(
                     if (uiState.userImageUrl.isNotEmpty()) {
                         AsyncImage(
                             model = uiState.userImageUrl,
-                            contentDescription = "Profile",
+                            contentDescription = stringResource(R.string.profile),
                             placeholder = painterResource(R.drawable.ic_driver),
                             error = painterResource(R.drawable.ic_driver),
                             modifier = Modifier
@@ -196,7 +196,7 @@ fun AccountScreen(
                     } else {
                         Image(
                             painter = painterResource(R.drawable.ic_profile),
-                            contentDescription = "Profile",
+                            contentDescription = stringResource(R.string.profile),
                             modifier = Modifier
                                 .size(60.dp)
                                 .clip(CircleShape),
@@ -237,7 +237,7 @@ fun AccountScreen(
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.email),
-                        contentDescription = "Email",
+                        contentDescription = stringResource(R.string.email),
                         tint = Color.Unspecified,
                         modifier = Modifier.size(20.dp)
                     )
@@ -256,7 +256,7 @@ fun AccountScreen(
                     if (uiState.isEmailVerified) {
                         Icon(
                             painter = painterResource(R.drawable.ic_verified_blue),
-                            contentDescription = "Verified",
+                            contentDescription = stringResource(R.string.verified),
                             tint = Color.Unspecified,
                             modifier = Modifier.size(20.dp)
                         )
@@ -312,7 +312,7 @@ fun AccountScreen(
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.saved_address),
-                        contentDescription = "Add",
+                        contentDescription = stringResource(R.string.add),
                         tint = Color.Unspecified,
                         modifier = Modifier.size(22.dp)
                     )
@@ -341,7 +341,7 @@ fun AccountScreen(
                     ) {
                         Icon(
                             painter = painterResource(R.drawable.edit_location),
-                            contentDescription = "Manage",
+                            contentDescription = stringResource(R.string.manage),
                             tint = Color.Unspecified,
                             modifier = Modifier.size(22.dp)
                         )
@@ -373,7 +373,7 @@ fun AccountScreen(
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.language),
-                        contentDescription = "Language",
+                        contentDescription = stringResource(R.string.language),
                         tint = Color.Unspecified,
                         modifier = Modifier.size(22.dp)
                     )
@@ -412,7 +412,7 @@ fun AccountScreen(
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.logout),
-                        contentDescription = "Logout",
+                        contentDescription = stringResource(R.string.logout),
                         tint = Color.Unspecified,
                         modifier = Modifier.size(22.dp)
                     )
@@ -442,7 +442,7 @@ fun AccountScreen(
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.delete_account),
-                        contentDescription = "Delete",
+                        contentDescription = stringResource(R.string.delete),
                         tint = Color.Unspecified,
                         modifier = Modifier.size(22.dp)
                     )
@@ -644,7 +644,7 @@ private fun SavedLocationRow(
     ) {
         Icon(
             painter = painterResource(R.drawable.ic_search_place),
-            contentDescription = "Location",
+            contentDescription = stringResource(R.string.address),
             tint = Color.Unspecified,
             modifier = Modifier.size(17.dp, 22.dp)
         )
@@ -678,7 +678,7 @@ private fun SavedLocationRow(
         ) {
             Icon(
                 painter = painterResource(R.drawable.delet_save_address),
-                contentDescription = "Delete",
+                contentDescription = stringResource(R.string.delete),
                 tint = Color.Unspecified,
                 modifier = Modifier.size(18.dp)
             )

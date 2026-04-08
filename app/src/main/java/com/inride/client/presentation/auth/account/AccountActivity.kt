@@ -4,7 +4,7 @@ import android.app.AlertDialog
 import android.content.Intent
 import android.content.res.Configuration
 import android.os.Bundle
-import android.util.Log
+import com.inride.client.core.util.AppLogger
 import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
@@ -210,7 +210,7 @@ class AccountActivity : BaseComposeActivity() {
         viewModel.logoutState.observe(this) { result ->
             when (result) {
                 is BaseResult.Loading -> {
-                    Log.d(TAG, "Logging out...")
+                    logger.d("Logging out...")
                 }
 
                 is BaseResult.Success -> {
@@ -276,7 +276,7 @@ class AccountActivity : BaseComposeActivity() {
         viewModel.deleteAccountState.observe(this) { result ->
             when (result) {
                 is BaseResult.Loading -> {
-                    Log.d(TAG, "Deleting account...")
+                    logger.d("Deleting account...")
                 }
 
                 is BaseResult.Success -> {

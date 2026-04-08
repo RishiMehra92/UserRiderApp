@@ -73,6 +73,7 @@ fun ArrivingDriverScreen(
     onPlacePickerBack: () -> Unit,
     onPlacePickerMyLocation: () -> Unit,
     onPlacePickerConfirm: () -> Unit,
+    onBottomSheetHeightChanged: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val state by viewModel.uiState.collectAsState()
@@ -102,6 +103,7 @@ fun ArrivingDriverScreen(
         onPlacePickerBack = onPlacePickerBack,
         onPlacePickerMyLocation = onPlacePickerMyLocation,
         onPlacePickerConfirm = onPlacePickerConfirm,
+        onBottomSheetHeightChanged = onBottomSheetHeightChanged,
         modifier = modifier
     )
 }
@@ -133,6 +135,7 @@ fun ArrivingDriverScreenContent(
     onPlacePickerBack: () -> Unit,
     onPlacePickerMyLocation: () -> Unit,
     onPlacePickerConfirm: () -> Unit,
+    onBottomSheetHeightChanged: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val scaffoldState = rememberBottomSheetScaffoldState(
@@ -229,6 +232,11 @@ fun ArrivingDriverScreenContent(
         val screenHeightPx = with(androidx.compose.ui.platform.LocalDensity.current) { configuration.screenHeightDp.dp.toPx() }
         val sheetHeightPx = if (sheetOffset > 0) (screenHeightPx - sheetOffset) else 0f
         val sheetHeightDp = with(androidx.compose.ui.platform.LocalDensity.current) { sheetHeightPx.toDp() }
+        
+        // Report height change back to activity to adjust native map padding
+        androidx.compose.runtime.LaunchedEffect(sheetHeightPx) {
+            onBottomSheetHeightChanged(sheetHeightPx.toInt())
+        }
 
         IconButton(
             onClick = onMyLocationClick,

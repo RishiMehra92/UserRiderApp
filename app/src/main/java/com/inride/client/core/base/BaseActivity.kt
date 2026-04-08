@@ -15,7 +15,7 @@ import android.location.LocationManager
 import android.os.Bundle
 import android.os.PowerManager
 import android.provider.Settings
-import android.util.Log
+import com.inride.client.core.util.AppLogger
 import android.view.View
 import android.view.Window
 import android.view.WindowManager
@@ -46,6 +46,7 @@ import com.inride.client.core.util.LocaleHelper
 import java.util.Locale
 
 abstract class BaseActivity : AppCompatActivity(), IBaseLocationListener {
+    open protected val logger: AppLogger<out Any> = AppLogger.create<BaseActivity>()
     @JvmField
     protected var context: Context = this
 
@@ -224,7 +225,7 @@ abstract class BaseActivity : AppCompatActivity(), IBaseLocationListener {
         fusedLocationClient?.lastLocation?.addOnSuccessListener(this) { location: Location? ->
             if (location != null) {
                 if (location.longitude != 0.0) {
-                    Log.e("CurrentLocationFromBase1", location.latitude.toString() + "")
+                    logger.e("CurrentLocationFromBase1: ${location.latitude}")
                     Preferences.save(this, Preferences.KEY_LATITUDE, location.latitude.toString())
                     Preferences.save(this, Preferences.KEY_LONGITUDE, location.longitude.toString())
                 } else {
@@ -270,7 +271,7 @@ abstract class BaseActivity : AppCompatActivity(), IBaseLocationListener {
     }
 
     override fun onLocationChanged(location: Location) {
-        Log.e("--", "CurrentLocationFromBase2" + location.latitude)
+        logger.e("CurrentLocationFromBase2: ${location.latitude}")
         Preferences.save(this, Preferences.KEY_LATITUDE, location.latitude.toString())
         Preferences.save(this, Preferences.KEY_LONGITUDE, location.longitude.toString())
     }

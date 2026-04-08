@@ -93,7 +93,7 @@ fun VerifyEmailScreen(
                 ) {
                     Icon(
                         painter = painterResource(id = R.drawable.ic_back_black_new),
-                        contentDescription = "Back",
+                        contentDescription = stringResource(R.string.back),
                         tint = InRideColors.Black,
                         modifier = Modifier.size(24.dp)
                     )
@@ -129,7 +129,7 @@ fun VerifyEmailScreen(
                         {
                             Icon(
                                 painter = painterResource(id = R.drawable.ic_cross_internal),
-                                contentDescription = "Clear",
+                                contentDescription = stringResource(R.string.clear),
                                 tint = Color.Unspecified,
                                 modifier = Modifier
                                     .size(18.dp)
@@ -149,7 +149,7 @@ fun VerifyEmailScreen(
                     ) {
                         Icon(
                             painter = painterResource(id = R.drawable.ic_verified_blue),
-                            contentDescription = "Verified",
+                            contentDescription = stringResource(R.string.verified),
                             tint = Color.Unspecified,
                             modifier = Modifier.size(20.dp)
                         )
@@ -176,7 +176,7 @@ fun VerifyEmailScreen(
                 if (uiState.showDidntReceive) {
                     Spacer(modifier = Modifier.height(10.dp))
                     PoppinsText(
-                        text = "Didn't receive email?",
+                        text = stringResource(R.string.didnt_receive_email),
                         color = editprofileColor
                     )
                 }
@@ -185,7 +185,7 @@ fun VerifyEmailScreen(
                 if (uiState.showSendAgain) {
                     Spacer(modifier = Modifier.height(10.dp))
                     PoppinsText(
-                        text = "Send again",
+                        text = stringResource(R.string.send_again),
                         color = greenNew,
                         modifier = Modifier
                             .clickable { onSendAgainClick() }
@@ -239,7 +239,7 @@ fun VerifyEmailScreen(
                 contentAlignment = Alignment.Center
             ) {
                 PoppinsText(
-                    text = "A new email sent",
+                    text = stringResource(R.string.new_email_sent),
                     fontSize = 18.sp,
                     color = Color.White,
                     maxLines = 1

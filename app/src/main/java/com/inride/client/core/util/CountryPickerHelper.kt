@@ -7,7 +7,7 @@ import android.graphics.BitmapFactory
 import android.graphics.drawable.BitmapDrawable
 import android.telephony.TelephonyManager
 import android.util.Base64
-import android.util.Log
+import com.inride.client.core.util.AppLogger
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.activity.ComponentActivity
@@ -31,7 +31,7 @@ import java.io.ByteArrayOutputStream
  */
 object CountryPickerHelper {
 
-    private const val TAG = "CountryPickerHelper"
+    private val logger = AppLogger.create(CountryPickerHelper::class.java)
 
     /**
      * Registers an ActivityResultLauncher for country picker.
@@ -143,7 +143,7 @@ object CountryPickerHelper {
             if (matched != null) {
                 ivFlag.setImageDrawable(context.getDrawable(matched.flag))
                 tvCountryCode.text = matched.dialCode
-                Log.d(TAG, "Region detected: ${matched.name} (${matched.dialCode}) via ISO=$regionIso")
+                logger.d("Region detected: ${matched.name} (${matched.dialCode}) via ISO=$regionIso")
                 return
             }
         }
@@ -167,24 +167,24 @@ object CountryPickerHelper {
             // Priority 1: SIM card country
             val simIso = tm?.simCountryIso
             if (!simIso.isNullOrEmpty()) {
-                Log.d(TAG, "SIM country ISO: $simIso")
+                logger.d("SIM country ISO: $simIso")
                 return simIso.uppercase()
             }
 
             // Priority 2: Network country (works when connected to mobile network)
             val networkIso = tm?.networkCountryIso
             if (!networkIso.isNullOrEmpty()) {
-                Log.d(TAG, "Network country ISO: $networkIso")
+                logger.d("Network country ISO: $networkIso")
                 return networkIso.uppercase()
             }
         } catch (e: Exception) {
-            Log.e(TAG, "TelephonyManager error: ${e.message}")
+            logger.e("TelephonyManager error: ${e.message}")
         }
 
         // Priority 3: Device locale
         val localeIso = context.resources.configuration.locales[0].country
         if (!localeIso.isNullOrEmpty()) {
-            Log.d(TAG, "Locale country ISO: $localeIso")
+            logger.d("Locale country ISO: $localeIso")
             return localeIso.uppercase()
         }
 
@@ -234,7 +234,7 @@ object CountryPickerHelper {
                 }
 
                 override fun onFailure(call: retrofit2.Call<IPCountryCheckModel>, t: Throwable) {
-                    Log.d(TAG, "IP country detection failed: ${t.message}")
+                    logger.d("IP country detection failed: ${t.message}")
                 }
             })
         } catch (_: Exception) { }

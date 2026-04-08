@@ -5,7 +5,7 @@ import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
 import android.net.NetworkRequest
-import android.util.Log
+import com.inride.client.core.util.AppLogger
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -34,7 +34,7 @@ enum class NetworkState {
  */
 object NetworkMonitor {
 
-    private val TAG = "NetworkMonitor"
+    private val logger = AppLogger.create<NetworkMonitor>()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     private val _isConnected = MutableStateFlow(true)
@@ -66,7 +66,7 @@ object NetworkMonitor {
         
         val callback = object : ConnectivityManager.NetworkCallback() {
             override fun onAvailable(network: Network) {
-                Log.d(TAG, "onAvailable: $network")
+                logger.d("onAvailable: $network")
                 // Note: We don't add to validNetworks yet; we wait for capabilities to confirm internet.
             }
 
@@ -74,7 +74,7 @@ object NetworkMonitor {
                 val hasInternet = capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
                 val isValidated = capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
                 
-                Log.d(TAG, "onCapabilitiesChanged: $network, hasInternet=$hasInternet, isValidated=$isValidated")
+                logger.d("onCapabilitiesChanged: $network, hasInternet=$hasInternet, isValidated=$isValidated")
                 
                 if (hasInternet && isValidated) {
                     validNetworks.add(network)
@@ -85,7 +85,7 @@ object NetworkMonitor {
             }
 
             override fun onLost(network: Network) {
-                Log.d(TAG, "onLost: $network")
+                logger.d("onLost: $network")
                 validNetworks.remove(network)
                 updateConnectivityState()
             }
@@ -121,16 +121,16 @@ object NetworkMonitor {
             backOnlineJob?.cancel()
             wasDisconnected = true
             _networkState.value = NetworkState.DISCONNECTED
-            Log.d(TAG, "State -> DISCONNECTED")
+            logger.d("State -> DISCONNECTED")
         } else if (wasDisconnected) {
             wasDisconnected = false
             _networkState.value = NetworkState.BACK_ONLINE
-            Log.d(TAG, "State -> BACK_ONLINE")
+            logger.d("State -> BACK_ONLINE")
             backOnlineJob?.cancel()
             backOnlineJob = scope.launch {
                 delay(3000)
                 _networkState.value = NetworkState.CONNECTED
-                Log.d(TAG, "State -> CONNECTED (after sync)")
+                logger.d("State -> CONNECTED (after sync)")
             }
         } else {
             _networkState.value = NetworkState.CONNECTED

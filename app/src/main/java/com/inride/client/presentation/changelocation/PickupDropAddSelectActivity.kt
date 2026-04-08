@@ -6,7 +6,7 @@ import android.content.pm.PackageManager
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.util.Log
+import com.inride.client.core.util.AppLogger
 import android.view.View
 import androidx.activity.viewModels
 import androidx.core.app.ActivityCompat
@@ -48,6 +48,7 @@ import java.util.Arrays
     BaseActivity(),
     OnMapReadyCallback,
     GoogleMap.OnMarkerClickListener {
+    private val activityLogger = AppLogger.create<PickupDropAddSelectActivity>()
 
     // View Binding
     private lateinit var binding: LayoutPlacePickerSecondBinding
@@ -152,7 +153,7 @@ import java.util.Arrays
                 MapStyleOptions.loadRawResourceStyle(this, R.raw.map_style)
             )
         } catch (e: Exception) {
-            Log.e("MapStyle", "Error loading map style", e)
+            activityLogger.e("Error loading map style", e)
         }
 
         // Initialize current location from LastEngagementInfo
@@ -216,7 +217,7 @@ import java.util.Arrays
                         mMap.cameraPosition.target.latitude,
                         mMap.cameraPosition.target.longitude
                     )
-                    Log.e("cameramove", "distance=$distance")
+                    activityLogger.e("cameramove: distance=$distance")
                 }
             }
         }
@@ -268,7 +269,7 @@ import java.util.Arrays
             }
 
             override fun onError(status: com.google.android.gms.common.api.Status) {
-                Log.e("PlaceAutocomplete", "Error: ${status.statusMessage}")
+                activityLogger.e("PlaceAutocomplete error: ${status.statusMessage}")
             }
         })
     }
@@ -316,7 +317,7 @@ import java.util.Arrays
             isFromSetOnMap = isFromSetOnMap,
             onFailure = {
                 // 2. Fallback to public Nominatim
-                Log.w("GeoCodeAPI", "Primary geocode failed, attempting fallback to public Nominatim")
+                activityLogger.w("Primary geocode failed, attempting fallback to public Nominatim")
                 performGeocodeRequest(
                     baseUrl = "https://nominatim.openstreetmap.org/reverse",
                     lat = lat,
@@ -347,7 +348,7 @@ import java.util.Arrays
             val separator = if (baseUrl.contains("?")) "&" else "?"
             val finalUrl = "${baseUrl}${separator}lat=$lat&lon=$longt&zoom=18&format=jsonv2&accept-language=$local"
             
-            Log.d("GeoCodeAPI", "Requesting URL: $finalUrl")
+            activityLogger.d("Requesting URL: $finalUrl")
 
             val resultCall = apiInterface.getGoogleDirection(finalUrl)
             resultCall.enqueue(object : Callback<JsonObject> {
@@ -361,7 +362,7 @@ import java.util.Arrays
 
                         val mObj = JSONObject(body.toString())
                         if (mObj.has("error")) {
-                            Log.e("GeoCodeAPI", "Server returned error: ${mObj.optString("error")}")
+                            activityLogger.e("Server returned error: ${mObj.optString("error")}")
                             onFailure()
                             return
                         }
@@ -389,18 +390,18 @@ import java.util.Arrays
                             }
                         }
                     } catch (e: Exception) {
-                        Log.e("GeoCodeAPI", "Parse error", e)
+                        activityLogger.e("GeoCodeAPI parse error", e)
                         onFailure()
                     }
                 }
 
                 override fun onFailure(call: Call<JsonObject>, t: Throwable) {
-                    Log.e("GeoCodeAPI", "Request failure", t)
+                    activityLogger.e("GeoCodeAPI request failure", t)
                     onFailure()
                 }
             })
         } catch (e: Exception) {
-            Log.e("GeoCodeAPI", "Exception", e)
+            activityLogger.e("GeoCodeAPI exception", e)
             onFailure()
         }
     }

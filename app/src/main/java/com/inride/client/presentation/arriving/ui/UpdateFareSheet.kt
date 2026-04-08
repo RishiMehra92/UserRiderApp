@@ -17,6 +17,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
+import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsButton
 import com.inride.client.presentation.theme.PoppinsText
@@ -79,14 +81,14 @@ fun UpdateFareSheet(
             Spacer(modifier = Modifier.height(24.dp))
 
             PoppinsText(
-                text = "Offer your fare",
+                text = stringResource(R.string.offer_your_fare),
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Bold,
                 color = Color.Black
             )
 
             PoppinsText(
-                text = "You can offer a higher fare to get picked up faster",
+                text = stringResource(R.string.fare_offer_description),
                 fontSize = 14.sp,
                 color = Color.Gray,
                 modifier = Modifier.padding(top = 4.dp)
@@ -104,7 +106,7 @@ fun UpdateFareSheet(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                PoppinsText(text = "Current Fare", color = Color.Gray)
+                PoppinsText(text = stringResource(R.string.current_fare), color = Color.Gray)
                 PoppinsText(
                     text = "$currency $currentFare",
                     fontWeight = FontWeight.SemiBold,
@@ -118,7 +120,7 @@ fun UpdateFareSheet(
             OutlinedTextField(
                 value = fareValue,
                 onValueChange = { if (it.length <= 6) fareValue = it },
-                label = { PoppinsText("Enter your offer") },
+                label = { PoppinsText(stringResource(R.string.enter_your_offer)) },
                 prefix = { PoppinsText("$currency ", fontWeight = FontWeight.Bold) },
                 placeholder = { PoppinsText("0.00") },
                 modifier = Modifier.fillMaxWidth(),
@@ -133,7 +135,7 @@ fun UpdateFareSheet(
 
             if (fareValue.isNotEmpty() && !isAmountValid) {
                 PoppinsText(
-                    text = "Offer must be higher than $currency $currentFare",
+                    text = stringResource(R.string.offer_too_low_error, currency, currentFare),
                     color = Color.Red,
                     fontSize = 12.sp,
                     modifier = Modifier.padding(top = 4.dp, start = 4.dp)
@@ -148,7 +150,7 @@ fun UpdateFareSheet(
                 horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 PoppinsButton(
-                    text = "Cancel",
+                    text = stringResource(R.string.cancel),
                     onClick = onDismiss,
                     backgroundColor = Color.White,
                     textColor = Color.Black,
@@ -157,7 +159,7 @@ fun UpdateFareSheet(
                 )
 
                 PoppinsButton(
-                    text = "Confirm",
+                    text = stringResource(R.string.confirm),
                     onClick = { if (isAmountValid) onConfirm(fareValue) },
                     backgroundColor = if (isAmountValid) InRideColors.DarkBlue else Color.LightGray,
                     textColor = Color.White,

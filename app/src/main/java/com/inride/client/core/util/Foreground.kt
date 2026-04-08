@@ -6,7 +6,7 @@ import android.content.Context
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.util.Log
+import com.inride.client.core.util.AppLogger
 import java.util.concurrent.CopyOnWriteArrayList
 
 /**
@@ -17,6 +17,7 @@ import java.util.concurrent.CopyOnWriteArrayList
  * C. call Foreground.get().isForeground() where you want.
  */
 class Foreground private constructor() : Application.ActivityLifecycleCallbacks {
+    private val logger = AppLogger.create<Foreground>()
 
     interface Listener {
         fun onBecameForeground()
@@ -53,16 +54,16 @@ class Foreground private constructor() : Application.ActivityLifecycleCallbacks 
         }
 
         if (wasBackground) {
-            Log.i(TAG, "went foreground")
+            logger.i("went foreground")
             for (l in listeners) {
                 try {
                     l.onBecameForeground()
                 } catch (exc: Exception) {
-                    Log.e(TAG, "Listener threw exception!", exc)
+                    logger.e("Listener threw exception!", exc)
                 }
             }
         } else {
-            Log.i(TAG, "still foreground")
+            logger.i("still foreground")
         }
     }
 
@@ -76,16 +77,16 @@ class Foreground private constructor() : Application.ActivityLifecycleCallbacks 
         val runnable = Runnable {
             if (foreground && paused) {
                 foreground = false
-                Log.i(TAG, "went background")
+                logger.i("went background")
                 for (l in listeners) {
                     try {
                         l.onBecameBackground()
                     } catch (exc: Exception) {
-                        Log.e(TAG, "Listener threw exception!", exc)
+                        logger.e("Listener threw exception!", exc)
                     }
                 }
             } else {
-                Log.i(TAG, "still foreground")
+                logger.i("still foreground")
             }
         }
         check = runnable
@@ -100,7 +101,6 @@ class Foreground private constructor() : Application.ActivityLifecycleCallbacks 
 
     companion object {
         const val CHECK_DELAY: Long = 500
-        private val TAG = Foreground::class.java.name
         
         @Volatile
         private var instance: Foreground? = null

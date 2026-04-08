@@ -2,7 +2,7 @@ package com.inride.client.core.network
 
 import android.content.Context
 import android.content.Intent
-import android.util.Log
+import com.inride.client.core.util.AppLogger
 import com.inride.client.core.common.Preferences
 import com.inride.client.presentation.activity.SessionExpiredActivity
 import okhttp3.Interceptor
@@ -20,10 +20,9 @@ import okhttp3.Response
  * Thread-safe: Uses a flag to prevent multiple simultaneous redirects.
  */
 class AuthInterceptor(private val context: Context) : Interceptor {
+    private val logger = AppLogger.create<AuthInterceptor>()
 
     companion object {
-        private const val TAG = "AuthInterceptor"
-
         @Volatile
         private var isRedirecting = false
     }
@@ -33,7 +32,7 @@ class AuthInterceptor(private val context: Context) : Interceptor {
         val response = chain.proceed(request)
 
         if (response.code == 401 && !isRedirecting) {
-            Log.w(TAG, "HTTP 401 received for: ${request.url}")
+            logger.w("HTTP 401 received for: ${request.url}")
 
             // Skip redirect for initial auth endpoints (phone login, OTP) where 401
             // means "wrong credentials", not "expired session".
@@ -43,7 +42,7 @@ class AuthInterceptor(private val context: Context) : Interceptor {
                 path.contains("google_login") || path.contains("social_login") ||
                 (path.endsWith("/login") && !path.contains("access_token"))
             ) {
-                Log.d(TAG, "Skipping redirect for auth endpoint: $path")
+                logger.d("Skipping redirect for auth endpoint: $path")
                 return response
             }
 
@@ -58,7 +57,7 @@ class AuthInterceptor(private val context: Context) : Interceptor {
                         }
                         context.startActivity(intent)
                     } catch (e: Exception) {
-                        Log.e(TAG, "Failed to redirect to login", e)
+                        logger.e("Failed to redirect to login", e)
                     } finally {
                         // Reset after a short delay to allow activity transition
                         android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({

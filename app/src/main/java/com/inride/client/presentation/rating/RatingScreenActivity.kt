@@ -2,7 +2,7 @@ package com.inride.client.presentation.rating
 
 import android.content.Intent
 import android.os.Bundle
-import android.util.Log
+import com.inride.client.core.util.AppLogger
 import android.widget.Toast
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
@@ -76,6 +76,7 @@ import kotlin.jvm.java
 @AndroidEntryPoint
 class RatingScreenActivity : AppCompatActivity() {
 
+    private val logger = AppLogger.create<RatingScreenActivity>()
     private val viewModel: RatingViewModel by viewModels()
 
     private var lastRide: LastRide? = null
@@ -174,7 +175,7 @@ class RatingScreenActivity : AppCompatActivity() {
                     paymentPreference = ride.paymentPreference ?: 0
                 }
             } catch (e: Exception) {
-                Log.e("RatingScreenNew", "Failed to parse LastRide", e)
+                logger.e("Failed to parse LastRide", e)
             }
         }
     }
@@ -690,7 +691,7 @@ class RatingScreenActivity : AppCompatActivity() {
             val locationModel = LocationModel(this)
             if (locationModel.latLngArray.size > 0) {
                 val encodedPath = PolyUtil.encode(locationModel.latLngArray)
-                Log.d("RatingScreenNew", "Encoded polyline: $encodedPath")
+                logger.d("Encoded polyline: $encodedPath")
 
                 val params = HashMap<String, String>()
                 params["client_id"] = "EEBUOvQq7RRJBxJm"
@@ -705,7 +706,7 @@ class RatingScreenActivity : AppCompatActivity() {
                 viewModel.updatePolyLine(params)
             }
         } catch (e: Exception) {
-            Log.e("RatingScreenNew", "Polyline update failed", e)
+            logger.e("Polyline update failed", e)
         }
     }
 

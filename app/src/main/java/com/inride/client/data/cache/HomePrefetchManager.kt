@@ -1,7 +1,7 @@
 package com.inride.client.data.cache
 
 import android.content.Context
-import android.util.Log
+import com.inride.client.core.util.AppLogger
 import com.google.gson.GsonBuilder
 import com.inride.client.core.util.HomeUtil
 import com.inride.client.core.common.Preferences
@@ -24,7 +24,7 @@ import kotlinx.coroutines.launch
  */
 object HomePrefetchManager {
 
-    private const val TAG = "HomePrefetch"
+    private val logger = AppLogger.create<HomePrefetchManager>()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     @Volatile
@@ -36,13 +36,13 @@ object HomePrefetchManager {
      */
     fun prefetch(context: Context, homeRepository: HomeRepository) {
         if (isPrefetching) {
-            Log.d(TAG, "Already prefetching, skipping")
+            logger.d("Already prefetching, skipping")
             return
         }
         isPrefetching = true
 
         val params = buildParams(context)
-        Log.d(TAG, "Starting background prefetch for Home APIs...")
+        logger.d("Starting background prefetch for Home APIs...")
 
         scope.launch {
             try {
@@ -64,7 +64,7 @@ object HomePrefetchManager {
                         ApiCacheManager.KEY_PREFETCH_ADDRESS_TIMESTAMP,
                         gson.toJson(addressResult.data)
                     )
-                    Log.d(TAG, "Prefetched fetch_user_address")
+                    logger.d("Prefetched fetch_user_address")
                 }
 
                 if (tabResult is BaseResult.Success && tabResult.data.flag == 200) {
@@ -75,7 +75,7 @@ object HomePrefetchManager {
                         ApiCacheManager.KEY_CITY_ADDRESS_TIMESTAMP,
                         gson.toJson(tabResult.data)
                     )
-                    Log.d(TAG, "Prefetched city_address")
+                    logger.d("Prefetched city_address")
                 }
 
                 if (settingsResult is BaseResult.Success && settingsResult.data.flag == 200) {
@@ -86,10 +86,10 @@ object HomePrefetchManager {
                         ApiCacheManager.KEY_SETTINGS_TIMESTAMP,
                         gson.toJson(settingsResult.data)
                     )
-                    Log.d(TAG, "Prefetched get_settings")
+                    logger.d("Prefetched get_settings")
                 }
             } catch (e: Exception) {
-                Log.e(TAG, "Prefetch error", e)
+                logger.e("Prefetch error", e)
             } finally {
                 isPrefetching = false
             }

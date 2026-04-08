@@ -1,7 +1,7 @@
 package com.inride.client.presentation.lookingfordriver
 
 import android.content.Context
-import android.util.Log
+import com.inride.client.core.util.AppLogger
 import androidx.lifecycle.viewModelScope
 import com.google.gson.JsonObject
 import com.inride.client.core.util.HomeUtil
@@ -35,7 +35,7 @@ class LookingForDriverViewModel @Inject constructor(
     @ApplicationContext private val context: Context
 ) : BaseViewModel() {
 
-    private val TAG = "LookingForDriverVM"
+    private val logger = AppLogger.create<LookingForDriverViewModel>()
 
     private val _uiState = MutableStateFlow(LookingForDriverUiState())
     val uiState: StateFlow<LookingForDriverUiState> = _uiState.asStateFlow()
@@ -94,7 +94,7 @@ class LookingForDriverViewModel @Inject constructor(
                     put("access_token", Preferences.get(context, Preferences.ACCESS_TOKEN))
                 }
                 HomeUtil().putDefaultParams(params)
-                Log.i(TAG, "cancelRide params: ${JSONObject(params as Map<*, *>)}")
+                logger.i("cancelRide params: ${JSONObject(params as Map<*, *>)}")
 
                 val call: Call<FeedCommonResponse> = apiInterface.cancelRide(params)
                 call.enqueue(object : Callback<FeedCommonResponse> {
@@ -113,20 +113,20 @@ class LookingForDriverViewModel @Inject constructor(
                                 else -> emitEvent(LookingForDriverEvent.ShowSomethingWentWrong)
                             }
                         } catch (e: Exception) {
-                            Log.e(TAG, "cancelRide response error", e)
+                            logger.e("cancelRide response error", e)
                             emitEvent(LookingForDriverEvent.ShowSomethingWentWrong)
                         }
                     }
 
                     override fun onFailure(call: Call<FeedCommonResponse>, t: Throwable) {
                         _uiState.update { it.copy(isCancelLoading = false) }
-                        Log.e(TAG, "cancelRide failure", t)
+                        logger.e("cancelRide failure", t)
                         emitEvent(LookingForDriverEvent.ShowToast("Unable to process your request"))
                     }
                 })
             } catch (e: Exception) {
                 _uiState.update { it.copy(isCancelLoading = false) }
-                Log.e(TAG, "cancelRide exception", e)
+                logger.e("cancelRide exception", e)
                 emitEvent(LookingForDriverEvent.ShowSomethingWentWrong)
             }
         }

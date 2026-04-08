@@ -88,9 +88,9 @@ data class WhereToUiState(
     val slideOffset: Float = 0f,
     val sourceText: String = "",
     val destinationText: String = "",
-    val sourceHint: String = "Start",
-    val destinationHint: String = "Destination",
-    val currentLocationLabel: String = "Current Location",
+    val sourceHint: String = "",
+    val destinationHint: String = "",
+    val currentLocationLabel: String = "",
     val isScheduleVisible: Boolean = true,
     val scheduleText: String = "",
     val isSearching: Boolean = false,
@@ -503,8 +503,8 @@ private fun SearchInputCard(
             SearchInputRow(
                 icon = R.drawable.search,
                 text = sourceText,
-                hint = "Start",
-                label = "Start",
+                hint = stringResource(R.string.enter_pickup),
+                label = stringResource(R.string.start),
                 isHintMode = sourceText.isEmpty(),
                 onTextChanged = onSourceTextChanged,
                 onFocused = onSourceFocused,
@@ -525,7 +525,7 @@ private fun SearchInputCard(
                 icon = R.drawable.gray_search,
                 text = destinationText,
                 hint = stringResource(R.string.assigning_state_edit_text_hint),
-                label = "Destination",
+                label = stringResource(R.string.destination),
                 isHintMode = destinationText.isEmpty(),
                 onTextChanged = onDestinationTextChanged,
                 onFocused = onDestinationFocused,
@@ -880,7 +880,7 @@ private fun SearchResultSection(
         // "Search Result" header — centered
         item {
             PoppinsText(
-                text = "Search Result",
+                text = stringResource(R.string.search_results),
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Medium,
                 color = InRideColors.Black,
@@ -909,7 +909,7 @@ private fun SearchResultSection(
                     )
                     Spacer(modifier = Modifier.width(12.dp))
                     PoppinsText(
-                        text = "Current Location",
+                        text = stringResource(R.string.current_location),
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Medium,
                         color = InRideColors.Black
@@ -940,7 +940,7 @@ private fun SearchResultSection(
                 )
                 Spacer(modifier = Modifier.width(12.dp))
                 PoppinsText(
-                    text = "Set on Map",
+                    text = stringResource(R.string.set_on_map),
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Medium,
                     color = InRideColors.Black
@@ -997,7 +997,7 @@ private fun SearchResultSection(
                 ) {
                     Image(
                         painter = painterResource(R.drawable.new_saved_location),
-                        contentDescription = "Save",
+                        contentDescription = stringResource(R.string.save),
                         modifier = Modifier.size(20.dp)
                     )
                 }
@@ -1260,7 +1260,7 @@ fun HomeTabListContent(
                     )
                     Spacer(modifier = Modifier.width(12.dp))
                     PoppinsText(
-                        text = "Current Location",
+                        text = stringResource(R.string.current_location),
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Medium,
                         color = InRideColors.Black
@@ -1291,7 +1291,7 @@ fun HomeTabListContent(
                     )
                     Spacer(modifier = Modifier.width(12.dp))
                     PoppinsText(
-                        text = "Set on Map",
+                        text = stringResource(R.string.set_on_map),
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Medium,
                         color = InRideColors.Black
@@ -1413,7 +1413,7 @@ private fun HomeTabListItem(
                     if (item.isFavorite) R.drawable.saved_address
                     else R.drawable.new_saved_location
                 ),
-                contentDescription = if (item.isFavorite) "Saved" else "Save",
+                contentDescription = if (item.isFavorite) stringResource(R.string.saved) else stringResource(R.string.save),
                 modifier = Modifier
                     .size(20.dp)
                     .noRippleClickable( { onFavoriteClick() }),

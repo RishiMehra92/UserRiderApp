@@ -16,7 +16,7 @@ import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
 import android.text.TextUtils
-import android.util.Log
+import com.inride.client.core.util.AppLogger
 import android.widget.Toast
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
@@ -83,10 +83,10 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             val notificationManager = getNotificationManager(this, NOTIF_CHANNEL_DEFAULT)
 
             val notificationIntent: Intent = if (Preferences.get(context, Preferences.ACCESS_TOKEN) != "") {
-                Log.i("NTS_NEW", "GCMIntentService : notificationManager :1")
+                logger.i("GCMIntentService : notificationManager :1")
                 Intent(context, ArrvingDriverActivity::class.java)
             } else {
-                Log.i("NTS_NEW", "GCMIntentService : notificationManager :2")
+                logger.i("GCMIntentService : notificationManager :2")
                 Intent(context, ChooseLoginActivity::class.java)
             }
 
@@ -122,14 +122,14 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             if (Build.VERSION.SDK_INT >= 16) {
                 builder.priority = NotificationCompat.PRIORITY_HIGH
             }
-            Log.i("NTS_NEW", "GCMIntentService : notificationManager :3")
+            logger.i("GCMIntentService : notificationManager :3")
             val notification = builder.build()
 
             // Only show notification when app is in background
             if (MyApplication.appMinimized) {
                 notificationManager.notify(NOTIFICATION_ID, notification)
             } else {
-                Log.d("GCMIntentService", "notificationForUpdateFare: skipped — app is in foreground (${MyApplication.appActivity})")
+                logger.d("notificationForUpdateFare: skipped — app is in foreground (${MyApplication.appActivity})")
             }
         } catch (e: Exception) {
             e.printStackTrace()
@@ -142,10 +142,10 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             val notificationManager = getNotificationManager(this, NOTIF_CHANNEL_DEFAULT)
 
             val notificationIntent: Intent = if (Preferences.get(context, Preferences.ACCESS_TOKEN) != "") {
-                Log.i("NTS_NEW", "GCMIntentService : notificationManager :1")
+                logger.i("GCMIntentService : notificationManager :1")
                 Intent(context, StartBidActivity::class.java)
             } else {
-                Log.i("NTS_NEW", "GCMIntentService : notificationManager :2")
+                logger.i("GCMIntentService : notificationManager :2")
                 Intent(context, ChooseLoginActivity::class.java)
             }
 
@@ -181,7 +181,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             if (Build.VERSION.SDK_INT >= 16) {
                 builder.priority = NotificationCompat.PRIORITY_HIGH
             }
-            Log.i("NTS_NEW", "GCMIntentService : notificationManager :3")
+            logger.i("GCMIntentService : notificationManager :3")
             val notification = builder.build()
 
             if (MyApplication.appMinimized) {
@@ -371,7 +371,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
 
     override fun onMessageReceived(remoteMessage: RemoteMessage) {
         try {
-            Log.e(TAG, "onMessageReceived remoteMessage=$remoteMessage")
+            logger.e("onMessageReceived remoteMessage=$remoteMessage")
             if (remoteMessage.data.isNotEmpty()) {
                 val extras = Bundle()
                 for ((key, value) in remoteMessage.data) {
@@ -383,7 +383,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
 
         try {
             val data = remoteMessage.data
-            Log.e(TAG, "onMessageReceived data=$data")
+            logger.e("onMessageReceived data=$data")
             EventBus.getDefault().post(data)
 
             val messageStr = data[KEY_MESSAGE]
@@ -400,8 +400,8 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
 
                     when (flag) {
                         PushFlags.OFFER_RECEVIED_BY_DRIVER.getOrdinal() -> {
-                            Log.i("GCMIntentServices", "RIDE_ACCEPTED :")
-                            Log.i("GCMIntentServices", "DRIVER_ARRIVED :")
+                            logger.i("OFFER_RECEVIED_BY_DRIVER")
+                            logger.i("DRIVER_ARRIVED")
                             startRing(this, 1)
                             notificationOfferByDriver(this, messageStr)
                         }
@@ -409,37 +409,37 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                             if (jObj.optInt("request_from_cron") == 1) {
                                 startRing(this, 1)
                             }
-                            Log.i("GCMIntentServices", "RIDE_ACCEPTED :")
+                            logger.i("RIDE_ACCEPTED")
                             callApiLoginAccessToken(this)
                             notificationManager(this, title, message1, playSound, flag)
                         }
                         PushFlags.FLAG_REQUEST_DIRECTLY.getOrdinal() -> {
-                            Log.i("GCMIntentServices", "FLAG_REQUEST_DIRECTLY :")
+                            logger.i("FLAG_REQUEST_DIRECTLY")
                             notificationManager(this, title, message1, playSound, flag)
                             callApiLoginAccessToken(this)
                             startRing(this, 1)
                         }
                         PushFlags.ACCEPTED_RIDE_OF_RIDE.getOrdinal() -> {
-                            Log.i("GCMIntentServices", "ACCEPTED_RIDE_OF_RIDE :")
+                            logger.i("ACCEPTED_RIDE_OF_RIDE")
                             callApiLoginAccessToken(this)
                             notificationManager(this, title, message1, playSound, flag)
                         }
                         PushFlags.UPDATE_FARE_REQUEST.getOrdinal() -> {
-                            Log.i("GCMIntentServices", "DRIVER_ARRIVED :")
+                            logger.i("UPDATE_FARE_REQUEST : DRIVER_ARRIVED")
                             notificationForUpdateFare(this, messageStr)
                         }
                         PushFlags.DRIVER_ARRIVED.getOrdinal() -> {
-                            Log.i("GCMIntentServices", "DRIVER_ARRIVED :")
+                            logger.i("DRIVER_ARRIVED")
                             notificationManager(this, title, message1, playSound, flag)
                             callApiLoginAccessToken(this)
                         }
                         PushFlags.RIDE_STARTED.getOrdinal() -> {
-                            Log.i("GCMIntentServices", "RIDE_STARTED :")
+                            logger.i("RIDE_STARTED")
                             notificationManager(this, title, message1, playSound, flag)
                             callApiLoginAccessToken(this)
                         }
                         PushFlags.RIDE_ENDED.getOrdinal() -> {
-                            Log.i("GCMIntentServices", "RIDE_ENDED :" + jObj.opt("total_fare"))
+                            logger.i("RIDE_ENDED: " + jObj.opt("total_fare"))
                             Preferences.save(this, Preferences.LAST_ENGAGEMENT_DATA, "")
                             notificationManager(this, title, message1, playSound, flag)
                             callApiLoginAccessToken(this)
@@ -462,22 +462,22 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                             supportChatNotification(this, title, msg, playSound, engagementId, engagementId)
                         }
                         PushFlags.PAYMENT_RECEIVED.getOrdinal() -> {
-                            Log.i("GCMIntentServices", "PAYMENT_RECEIVED :")
+                            logger.i("PAYMENT_RECEIVED")
                             notificationManager(this, title, message1, playSound, flag)
                         }
                         PushFlags.EMERGENCY_CONTACT_VERIFIED.getOrdinal() -> {
-                            Log.i("GCMIntentServices", "EMERGENCY_CONTACT_VERIFIED :")
+                            logger.i("EMERGENCY_CONTACT_VERIFIED")
                             notificationManager(this, title, message1, playSound, flag)
                         }
                         PushFlags.OTP_VERIFIED_BY_CALL.getOrdinal() -> {
-                            Log.i("GCMIntentServices", "OTP_VERIFIED_BY_CALL :")
+                            logger.i("OTP_VERIFIED_BY_CALL")
                             notificationManagerCustomID(
                                 this, title, getString(R.string.your_account_has_been_verified),
                                 NOTIFICATION_ID, -1, null, "", playSound, 0, 1, 0, flag
                             )
                         }
                         PushFlags.CHAT_MSG.getOrdinal() -> {
-                            Log.i("GCMIntentServices", "PAYMENT_RECEIVED :")
+                            logger.i("CHAT_MSG")
                             notificationManagerResumeAction(this, messageStr, false)
                         }
                         PushFlags.INCOMING_CALL.getOrdinal() -> {
@@ -490,7 +490,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                             }
                         }
                         PushFlags.START_OUTGOING.getOrdinal() -> {
-                            Log.i("GCMIntentServices", "Start outgoing :")
+                            logger.i("Start outgoing")
                             val intent1 = Intent(EventManager.BROADCAST_EVENT)
                             intent1.putExtra("value", PushFlags.START_OUTGOING.getOrdinal())
                             LocalBroadcastManager.getInstance(applicationContext).sendBroadcast(intent1)
@@ -758,12 +758,13 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
         try {
             val whenTime = System.currentTimeMillis()
             val notificationManager = getNotificationManager(this, NOTIF_CHANNEL_DEFAULT)
+            logger.i("notificatioSoundRideAccepte")
 
             val notificationIntent: Intent = if (Preferences.get(context, Preferences.ACCESS_TOKEN) != "") {
-                Log.i("NTS_NEW", "GCMIntentService : notificationManager :1")
+                logger.i("GCMIntentService : notificationManager :1")
                 Intent(context, com.inride.client.presentation.auth.splash.SplashScreenActivity::class.java)
             } else {
-                Log.i("NTS_NEW", "GCMIntentService : notificationManager :2")
+                logger.i("GCMIntentService : notificationManager :2")
                 Intent(context, ChooseLoginActivity::class.java)
             }
             notificationIntent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
@@ -786,7 +787,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             if (Build.VERSION.SDK_INT >= 16) {
                 builder.priority = NotificationCompat.PRIORITY_DEFAULT
             }
-            Log.i("NTS_NEW", "GCMIntentService : notificationManager :3")
+            logger.i("GCMIntentService : notificationManager :3")
             val notification = builder.build()
 
             if (MyApplication.appMinimized) {
@@ -876,12 +877,12 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
 
 
     companion object {
-        private val TAG = GCMIntentService::class.java.simpleName
         const val NOTIFICATION_ID = 1
         const val PROMOTION_NOTIFICATION_ID = 1212
         var mediaPlayer: MediaPlayer? = null
         val NOTIFICATION_BIG_ICON = R.drawable.ic_launcher
         val NOTIFICATON_SMALL_ICON = R.mipmap.ic_launcher
+        private val logger = AppLogger.create<GCMIntentService>()
         private const val WAKELOCK_TIMEOUT = 5000L
 
         const val ACTION_ANSWER_CALL = "com.inride.client.ACTION_ANSWER_CALL"
@@ -1024,7 +1025,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                     builder.priority = NotificationCompat.PRIORITY_HIGH
                 }
                 builder.setContentIntent(intent)
-                Log.i("NTS_NEW", "GCMIntentService : notificationManager :3")
+                logger.i("GCMIntentService : notificationManager :3")
                 val notification = builder.build()
 
                 // Only show notification when app is in background.
@@ -1032,11 +1033,11 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                 if (MyApplication.appMinimized) {
                     notificationManager.notify(202, notification)
                 } else {
-                    Log.d("GCMIntentService", "notificationForAcceptedRide: skipped — app is in foreground (${MyApplication.appActivity})")
+                    logger.d("notificationForAcceptedRide: skipped — app is in foreground (${MyApplication.appActivity})")
                 }
 
             } catch (e: Exception) {
-                Log.e("cachyyy", "fdsf")
+                logger.e("cachyyy fdsf")
                 e.printStackTrace()
             }
         }

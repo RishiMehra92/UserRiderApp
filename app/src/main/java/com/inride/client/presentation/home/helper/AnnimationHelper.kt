@@ -2,7 +2,7 @@ package com.inride.client.presentation.home.helper
 
 import android.animation.ValueAnimator.AnimatorUpdateListener
 import android.location.Location
-import android.util.Log
+import com.inride.client.core.util.AppLogger
 import android.widget.TextView
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.Marker
@@ -10,6 +10,7 @@ import com.inride.client.domain.models.driveNearby.AnimationCarUtils.carAnimator
 import com.inride.client.core.common.ZoomIcon
 
 class AnnimationHelper {
+    private val logger = AppLogger.create<AnnimationHelper>()
     fun updateBusLocation(
         type: String?,
         pastLatLng: LatLng,
@@ -29,7 +30,7 @@ class AnnimationHelper {
         if ((dist[0] < 50)) {
             return
         }
-        Log.d("MAPS", "Distance" + dist[0])
+        logger.d("Marker animation distance: ${dist[0]}")
         val valueAnimator = carAnimator()
         valueAnimator.addUpdateListener((AnimatorUpdateListener { va ->
             if (newLatLng != null && pastLatLng != null) {

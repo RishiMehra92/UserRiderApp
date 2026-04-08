@@ -1,7 +1,7 @@
 package com.inride.client.presentation.promotion
 
 import android.os.Bundle
-import android.util.Log
+import com.inride.client.core.util.AppLogger
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -26,9 +26,7 @@ class PromotionDescriptionActivity : BaseComposeActivity() {
 
     private var uiState by mutableStateOf(PromotionDescriptionUiState())
 
-    companion object {
-        private const val TAG = "PromoDescNew"
-    }
+    override val logger = AppLogger.create<PromotionDescriptionActivity>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -44,7 +42,7 @@ class PromotionDescriptionActivity : BaseComposeActivity() {
         val cashbackListJson = intent.getStringExtra("cashBackList") ?: ""
         val termsNConds = intent.getStringExtra("terms_n_conds") ?: ""
 
-        Log.d(TAG, "title=$title, bg_color='$bgColorStr', font_color='$fontColorStr'")
+        logger.d("title=$title, bg_color='$bgColorStr', font_color='$fontColorStr'")
 
         // Parse colors safely — handle null, empty, and invalid
         val bgColor = parseColorSafe(bgColorStr, Color.White)
@@ -81,7 +79,7 @@ class PromotionDescriptionActivity : BaseComposeActivity() {
             val normalized = if (!colorStr.startsWith("#")) "#$colorStr" else colorStr
             Color(android.graphics.Color.parseColor(normalized))
         } catch (e: Exception) {
-            Log.w(TAG, "Failed to parse color: '$colorStr'", e)
+            logger.w("Failed to parse color: '$colorStr'", e)
             fallback
         }
     }
@@ -93,7 +91,7 @@ class PromotionDescriptionActivity : BaseComposeActivity() {
             val list: List<Cashbackey> = Gson().fromJson(json, type)
             list.map { CashbackItemUi(key = it.key ?: "", value = it.values ?: "") }
         } catch (e: Exception) {
-            Log.w(TAG, "Failed to parse cashback list", e)
+            logger.w("Failed to parse cashback list", e)
             emptyList()
         }
     }

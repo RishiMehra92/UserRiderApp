@@ -5,7 +5,7 @@ import android.content.res.TypedArray
 import android.os.Parcel
 import android.os.Parcelable
 import android.util.AttributeSet
-import android.util.Log
+import com.inride.client.core.util.AppLogger
 import android.view.MotionEvent
 import android.view.VelocityTracker
 import android.view.View
@@ -27,6 +27,7 @@ import java.lang.ref.WeakReference
  * a bottom sheet.
  */
 class TopSheetBehavior<V : View> : CoordinatorLayout.Behavior<V> {
+    private val logger = AppLogger.create<TopSheetBehavior<*>>()
 
     /**
      * Callback for monitoring events about bottom sheets.
@@ -512,7 +513,7 @@ class TopSheetBehavior<V : View> : CoordinatorLayout.Behavior<V> {
             return
         }
         mState = state
-        Log.i("TopSheetBehaviour", "setSt")
+        logger.i("State changed to: $state")
         val bottomSheet = mViewRef?.get()
         if (bottomSheet != null && mCallback != null) {
             mCallback?.onStateChanged(bottomSheet, state)

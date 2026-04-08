@@ -6,7 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.os.Handler
-import android.util.Log
+import com.inride.client.core.util.AppLogger
 import android.view.View
 import android.view.animation.TranslateAnimation
 import android.widget.ImageView
@@ -18,6 +18,7 @@ import com.inride.client.R
 import com.inride.client.core.util.MyApplication.Companion.getInstance
 
 class MyReceiver : BroadcastReceiver {
+    private val logger = AppLogger.create<MyReceiver>()
     var mActivity: Activity? = null
     var isInternetClose: Boolean = false
     var relInternet: RelativeLayout? = null
@@ -63,7 +64,7 @@ class MyReceiver : BroadcastReceiver {
         }
         val status = getInstance().isOnline()
 
-        Log.e("SHUBHAMJAINNN--", status.toString() + "")
+        logger.e("Network Status: $status")
 
         if (status) {
             // MAnage for ignoring display snackbar every time

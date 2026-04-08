@@ -87,7 +87,8 @@
 
     <!-- validation Strings -->
 
-    <string name="amount_range">Recharge amount should be between &currency; 1 - &currency; 5000</string>
+    <string name="amount_range">Recharge amount should be between &currency; 1 - &currency;
+        5000</string>
     <string name="free_ride_desc">Send friends free rides and \n you\'ll get one too, up to &currency;100!</string>
     <string name="fare_note">Note: This is just an estimate. Actual cost, time and distance may vary</string>
 
@@ -771,11 +772,11 @@
     <string name="want_to_pay_online">Want to pay online instead?</string>
     <string name="card">Card</string>
     <string name="montserrat_m">Montserrat Medium</string>
-    <string name="poppins_bold" translatable="false">Poppins Bold</string>
-    <string name="poppins_medium" translatable="false">Poppins Medium</string>
-    <string name="poppins_regular" translatable="false">Poppins</string>
-    <string name="poppins_light" translatable="false">Poppins Light</string>
-    <string name="poppins" translatable="false">Poppins</string>
+    <string name="poppins_bold">Poppins Bold</string>
+    <string name="poppins_medium">Poppins Medium</string>
+    <string name="poppins_regular">Poppins</string>
+    <string name="poppins_light">Poppins Light</string>
+    <string name="poppins">Poppins</string>
 
 
     <!-- Fatafat how it works -->
@@ -931,7 +932,6 @@
     <string name="_2_5_x">2.5 X</string>
     <string name="account">Account</string>
     <string name="answer">Answer</string>
-    <string name="driver_is_late">Driver is late</string>
     <string name="unlimited_free_deliveries">Unlimited Free Deliveries</string>
     <string name="na">NA</string>
     <string name="car_number">Car Number</string>
@@ -1371,7 +1371,7 @@
     <string name="another_location">Please select another location.</string>
 
 
-    <string name="top_sheet_behavior" translatable="false">com.inride.client.core.common.TopSheetBehavior</string>
+    <string name="top_sheet_behavior">com.inride.client.core.common.TopSheetBehavior</string>
     <string name="no_address">Not a valid Address</string>
 
 
@@ -1400,7 +1400,7 @@
     <!-- TODO: Remove or change this placeholder text -->
     <string name="hello_blank_fragment">Hello blank fragment</string>
 
-   <!-- <string name="google_maps_api_key">AIzaSyBa6Sfh7UbFlueqmLXSJbWEEoIYoeIpEXs</string>-->
+    <!-- <string name="google_maps_api_key">AIzaSyBa6Sfh7UbFlueqmLXSJbWEEoIYoeIpEXs</string>-->
     <string name="google_maps_api_key">AIzaSyA--YwmOKPe9DGkqeceacWZz1S9Z27WM0E</string>
     <string name="addbalance">Add Balance</string>
     <string name="tranactions">Transactions</string>
@@ -1439,7 +1439,6 @@
     <string name="search_results">Search Results</string>
     <string name="delete_address">Delete Address</string>
     <string name="Now">Schedule</string>
-    <string name="offer_your_fare">Offer Your Fare</string>
 
     <string name="recomeneded_fare">Recommended Fare</string>
     <string name="request_now">Request Now</string>
@@ -1490,7 +1489,7 @@
 
     <string name="message_payment_confirmation">Payment of %1$s %2$s will be executed</string>
     <string name="button_cancel">Cancel</string>
-     <string name="share_detail">Share rides details</string>
+    <string name="share_detail">Share rides details</string>
     <string name="contact_driver">Contact driver</string>
     <string name="edit_destin">Edit destinations</string>
     <string name="safty">Safety</string>
@@ -1579,14 +1578,13 @@
 
     <string name="update">Update</string>
     <string name="get_invoice">Get Invoice</string>
-	<string name="if_your_wallet_have_sufficient_balance_it_will_be_charged_first">If your wallet have sufficient balance, it will be charged first.</string>
+    <string name="if_your_wallet_have_sufficient_balance_it_will_be_charged_first">If your wallet have sufficient balance, it will be charged first.</string>
     <string name="fare_adjustable">Fare Adjustable</string>
     <string name="do_you_really_want_to_cancel_the_ride">Do you really want to cancel the ride?</string>
-	<string name="please_wait_while">Please wait while driver confirm the request</string>
-	<string name="everything_is_ok_i_don_t_need_help">Everything is ok, i don\'t need help</string>
+    <string name="please_wait_while">Please wait while driver confirm the request</string>
+    <string name="everything_is_ok_i_don_t_need_help">Everything is ok, i don\'t need help</string>
     <string name="operation_team_call">Operation team has notified soon you will receive a call</string>
     <string name="inride_support">Inride Support</string>
-    <string name="new_fare">New Fare</string>
     <string name="safety_toolkit">Safety ToolKit</string>
     <string name="this_features_help">This features help you feel safe and secure while you\'r with ride</string>
     <string name="emergency_assist">Emergency assist</string>
@@ -1643,7 +1641,7 @@
     <string name="your_schedule_ride_has_been_confirmed">Your schedule ride has been confirmed</string>
     <string name="okay_got_it">Okay got it</string>
     <string name="manage_this_ride">Manage this ride</string>
-	<string name="no_keep_ride">No, keep ride</string>
+    <string name="no_keep_ride">No, keep ride</string>
     <string name="yes_cancel">Yes, cancel</string>
     <string name="applied">Applied</string>
     <string name="t_c">T&amp;C :</string>
@@ -1659,18 +1657,18 @@
     <string name="speaker">Speaker</string>
     <string name="end_call">End Call</string>
     <string name="mute">Mute</string>
-	<string name="location_permission_not_enabled">Location permission not enabled</string>
+    <string name="location_permission_not_enabled">Location permission not enabled</string>
     <string name="sharing_location_permission">Enabling location access helps us provide accurate ride bookings and faster pickups. Please turn on location access for the best experience.</string>
     <string name="allow_permission">Allow Permission</string>
     <!-- <string name="unable_to_connect_server">Unable to connect to the server. Please check your internet connection and try again or relaunch the app</string> Duplicated at the end -->
     <string name="please_check_your_internet_connection_and_try_again">Please check your internet connection and try again</string>
-     <string name="wallet_balance_low">Your wallet balance does not have enough balance for this ride please add remaining amount</string>
-   <!-- <string name="no_current_notification">No Current Notifications</string>-->
+    <string name="wallet_balance_low">Your wallet balance does not have enough balance for this ride please add remaining amount</string>
+    <!-- <string name="no_current_notification">No Current Notifications</string>-->
     <string name="no_current_notification">You don\'t have any notifications yet. </string>
     <string name="no_current_notification_new">Stay tuned for latest update! </string>
     <string name="read_less">Read Less</string>
     <string name="read_more">Read More</string>
-	<string name="driver_provided_by">Driver Provided By</string>
+    <string name="driver_provided_by">Driver Provided By</string>
     <string name="taxi_company">Taxi Company Name:</string>
     <string name="license_no">License No:</string>
     <string name="company_rating">Company Rating:</string>
@@ -1686,12 +1684,12 @@
     <string name="pending">Pending</string>
     <string name="today">Today</string>
     <string name="yesterday">Yesterday</string>
-	<string name="driver_card_number">Driver Card Number</string>
-	<string name="company_info">Company Info:</string>
-	<string name="view_pdf">View PDF</string>
-	<string name="downloads">Download</string>
-	<string name="adjust_your_fare">Adjust your fare</string>
-	<string name="voice_note">Voice Message</string>
+    <string name="driver_card_number">Driver Card Number</string>
+    <string name="company_info">Company Info:</string>
+    <string name="view_pdf">View PDF</string>
+    <string name="downloads">Download</string>
+    <string name="adjust_your_fare">Adjust your fare</string>
+    <string name="voice_note">Voice Message</string>
     <string name="voice_message_sent">Voice Message Sent</string>
     <string name="credit_sent_successfully">Your credit successfully transferred to Inride Customer</string>
     <string name="credit_request_sent">Your credit successfully requested credit from Inride Customer</string>
@@ -1700,7 +1698,7 @@
     <string name="please_enter_account_name">Please enter account name</string>
     <string name="please_enter_iban_number">Please enter IBAN number</string>
     <string name="add_place">Add place</string>
-    
+
     <string name="status_back_online">Back Online</string>
 
     <string name="select_this_date_time">Select this date &amp; time</string>
@@ -1753,4 +1751,42 @@
     <string name="map_picker_not_implemented">Map picker not implemented</string>
     <string name="amount_greater_than_fare">Amount should be greater than ride fare</string>
     <string name="exception_occurred">Exception occurred</string>
+    <string name="continue_with_phone_number">Continue with Phone number</string>
+    <string name="banner">Banner</string>
+    <string name="flag">Flag</string>
+    <string name="or_caps">OR</string>
+    <string name="continue_with_google">Continue with Google</string>
+    <string name="accept_terms_prefix">If you are creating a new account, accept </string>
+    <string name="terms_and_conditions">Terms &amp; Conditions</string>
+    <string name="and_with_spaces"> and </string>
+    <string name="select_country">Select country</string>
+    <string name="sample_phone_number">(598) 120-099</string>
+    <string name="clear">Clear</string>
+    <string name="google">Google</string>
+    <string name="offer_your_fare">Offer your fare</string>
+    <string name="fare_offer_description">You can offer a higher fare to get picked up faster</string>
+
+    <string name="new_fare">New Fare</string>
+    <string name="enter_your_offer">Enter your offer</string>
+    <string name="offer_too_low_error">Offer must be higher than %1$s %2$s</string>
+    <string name="drag_handle">Drag handle</string>
+    <string name="update_pickup_location">Update pickup location</string>
+    <string name="oh_no_what_went_wrong_title">Oh no! What went wrong?</string>
+    <string name="driver_is_late">Driver is late</string>
+    <string name="driver_denied_duty">Driver denied duty</string>
+    <string name="changed_my_mind">Changed my mind</string>
+    <string name="booked_another_auto">Booked another auto</string>
+    <string name="action_failed">Action Failed</string>
+    <string name="didnt_receive_email">Didn\'t receive email?</string>
+    <string name="send_again">Send again</string>
+    <string name="new_email_sent">A new email sent</string>
+    <string name="phone_not_editable_info">Your phone number can\'t be changed. if you want to link your account to another phone number ,please contact customer support.</string>
+    <string name="profile">Profile</string>
+    <string name="manage">Manage</string>
+    <string name="email">Email</string>
+    <string name="expand">Expand</string>
+    <string name="matching_nearby_drivers">Matching nearby drivers...</string>
+    <string name="viewing_your_request">%1$d %2$s viewing your request</string>
+    <string name="max">Max</string>
+    <string name="drivers">drivers</string>
 </resources>

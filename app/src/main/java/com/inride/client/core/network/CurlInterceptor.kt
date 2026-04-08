@@ -1,6 +1,6 @@
 package com.inride.client.core.network
 
-import android.util.Log
+import com.inride.client.core.util.AppLogger
 import okhttp3.Interceptor
 import okhttp3.MultipartBody
 import okhttp3.Request
@@ -22,7 +22,7 @@ class CurlInterceptor : Interceptor {
         
         val apiName = request.url.pathSegments.lastOrNull() ?: "api"
         val curl = toCurl(request)
-        Log.d("CURL_LOG_$apiName", "\n" + curl + "\n")
+        AppLogger.create(CurlInterceptor::class.java).d("CURL_LOG_$apiName: \n$curl\n")
 
         return chain.proceed(request)
     }

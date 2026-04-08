@@ -1,6 +1,6 @@
 package com.inride.client.presentation.auth.account.changelanguage.ui
 
-import android.util.Log
+import com.inride.client.core.util.AppLogger
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -37,6 +37,9 @@ import com.inride.client.presentation.theme.noRippleClickable
 /**
  * UI state for the Change Language screen.
  */
+
+private val logger = AppLogger.create<ChangeLanguageScreenLogger>()
+private class ChangeLanguageScreenLogger
 data class ChangeLanguageUiState(
     val languages: List<LanguageItem> = emptyList(),
     val selectedLocale: String = "",
@@ -75,7 +78,7 @@ fun ChangeLanguageScreen(
                 ) {
                     Icon(
                         painter = painterResource(id = R.drawable.ic_back_black_new),
-                        contentDescription = "Back",
+                        contentDescription = stringResource(R.string.back),
                         tint = InRideColors.Black,
                         modifier = Modifier.size(24.dp)
                     )
@@ -124,7 +127,7 @@ private fun LanguageRow(
     isSelected: Boolean,
     onClick: () -> Unit
 ) {
-    Log.d("isSelected=== ", isSelected.toString())
+    logger.d("isSelected=== $isSelected")
 
     val greyView = Color(0xFFE0E0E0)
 

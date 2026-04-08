@@ -3,7 +3,7 @@ package com.inride.client.core.network.socket
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
-import android.util.Log
+import com.inride.client.core.util.AppLogger
 import com.google.gson.Gson
 import com.inride.client.core.common.Preferences
 import io.socket.client.Ack
@@ -20,6 +20,7 @@ import java.util.logging.Level
 import java.util.logging.Logger
 
 class SocketRequestManager {
+    private val logger = AppLogger.create<SocketRequestManager>()
     private var mSocket: Socket? = null
 
     private var listesner_welcome: Listesner_Welcome? = null
@@ -35,19 +36,19 @@ class SocketRequestManager {
     }
 
     val onConnected = Emitter.Listener { args ->
-        Log.w("SocketManager", "onConnected")
+        logger.w("onConnected")
     }
 
     val onPing = Emitter.Listener { args ->
-        Log.w("SocketManager", "onPing")
+        logger.w("onPing")
     }
 
     val onConnecting = Emitter.Listener { args ->
-        Log.w("SocketManager", "onConnecting")
+        logger.w("onConnecting")
     }
 
     val onDisconnect = Emitter.Listener { args ->
-        Log.w("SocketManager", "onDisconnect")
+        logger.w("onDisconnect")
     }
 
     val onConnectError = Emitter.Listener { args ->
@@ -56,7 +57,7 @@ class SocketRequestManager {
 
     val onSocketWelcome = Emitter.Listener { args ->
         try {
-            Log.w("Socket onSocketWelcome", "onSocketWelcome: ${args.contentToString()}")
+            logger.w("onSocketWelcome: ${args.contentToString()}")
         } catch (e: Exception) {
             e.printStackTrace()
         }
@@ -64,7 +65,7 @@ class SocketRequestManager {
 
     val onSocketNotification = Emitter.Listener { args ->
         try {
-            Log.w("Socket onSocketNotification", "onSocketNotification: ${JSONObject(args[0].toString())}")
+            logger.w("onSocketNotification: ${JSONObject(args[0].toString())}")
             CustomerRequestSocket().apply {
                 message = JSONObject(args[0].toString()).toString()
                 EventBus.getDefault().post(this)
@@ -81,7 +82,7 @@ class SocketRequestManager {
 
     val onSocketSupportReply = Emitter.Listener { args ->
         try {
-            Log.w("Socket onSocketNotification", "onSocketSupportReply: ${JSONObject(args[0].toString())}")
+            logger.w("onSocketSupportReply: ${JSONObject(args[0].toString())}")
 
             val mJsonObj = JSONObject(args[0].toString())
             val mData = mJsonObj.getJSONObject("data")
@@ -98,15 +99,15 @@ class SocketRequestManager {
     }
 
     fun connectSocket(mContext: Context): Socket? {
-        Log.w("SocketManager", "connectSocket ${SocketConstant.SERVER_URL_REQUEST}")
+        logger.w("connectSocket ${SocketConstant.SERVER_URL_REQUEST}")
         if (mSocket != null && mSocket!!.connected()) return mSocket
 
         try {
-            Log.w("SocketManager", "NOOconnectSocket")
+            logger.w("NOOconnectSocket")
             val httpLoggingInterceptor = HttpLoggingInterceptor().apply {
                 setLevel(HttpLoggingInterceptor.Level.BODY)
             }
-            Log.w("SocketManager okhttp3", httpLoggingInterceptor.toString())
+            logger.w("okhttp3 interceptor: $httpLoggingInterceptor")
 
             val okHttpClient = OkHttpClient.Builder()
                 .addInterceptor(httpLoggingInterceptor)
@@ -122,9 +123,9 @@ class SocketRequestManager {
             // Use chat socket path from remote config
             if (!SocketConstant.CHAT_SOCKET_PATH.isNullOrEmpty()) {
                 options.path = SocketConstant.CHAT_SOCKET_PATH
-                Log.d("SocketRequestManager", "Chat socket path APPLIED: ${options.path}, SERVER_URL_REQUEST: '${SocketConstant.SERVER_URL_REQUEST}'")
+                logger.d("Chat socket path APPLIED: ${options.path}, SERVER_URL_REQUEST: '${SocketConstant.SERVER_URL_REQUEST}'")
             } else {
-                Log.d("SocketRequestManager", "Chat socket path is NULL — using default /socket.io/, SERVER_URL_REQUEST: '${SocketConstant.SERVER_URL_REQUEST}'")
+                logger.d("Chat socket path is NULL — using default /socket.io/, SERVER_URL_REQUEST: '${SocketConstant.SERVER_URL_REQUEST}'")
             }
 
             Logger.getLogger(javaClass.name).level = Level.ALL
@@ -147,14 +148,14 @@ class SocketRequestManager {
             e.printStackTrace()
         }
 
-        Log.i("asdasdas", "connectSocket: mSocket${mSocket?.id()}")
+        logger.i("connectSocket: mSocket ${mSocket?.id()}")
         return mSocket
     }
 
     fun isSocketConnected(): Boolean {
         return mSocket?.let { socket ->
             if (socket.connected()) {
-                Log.i("adsdsa", "connectSocket: mSocket${socket.id()}")
+                logger.i("connectSocket: mSocket ${socket.id()}")
                 true
             } else {
                 false
@@ -175,7 +176,7 @@ class SocketRequestManager {
             override fun call(vararg args: Any) {
                 Handler(Looper.getMainLooper()).post {
                     try {
-                        Log.w("SocketManager", "emitSocketEvent $emitEvent: ${JSONObject(args[0].toString())}")
+                        logger.w("emitSocketEvent $emitEvent: ${JSONObject(args[0].toString())}")
                     } catch (e: Exception) {
                         e.printStackTrace()
                     }
@@ -189,7 +190,7 @@ class SocketRequestManager {
             override fun call(vararg args: Any) {
                 Handler(Looper.getMainLooper()).post {
                     try {
-                        Log.w("SocketManager", "emitSocketEvent $emitEvent: ${JSONObject(args[0].toString())}")
+                        logger.w("emitSocketEvent $emitEvent: ${JSONObject(args[0].toString())}")
                         val obj = JSONObject(args[0].toString())
                         sendSupportMessageSocket?.onEmitSuccessCallback_SendSupportMessage(obj)
                     } catch (e: Exception) {
@@ -213,7 +214,7 @@ class SocketRequestManager {
             override fun call(vararg args: Any) {
                 Handler(Looper.getMainLooper()).post {
                     try {
-                        Log.w("SocketManager", "emitSocketEvent_ReceiveSupportMessage $emitEvent: ${JSONArray(args[0].toString())}")
+                        logger.w("emitSocketEvent_ReceiveSupportMessage $emitEvent: ${JSONArray(args[0].toString())}")
                         val obj = JSONArray(args[0].toString())
                         receiveSupportMessageSocket?.onEmitSuccessCallback_ReceiveSupportMessage(obj)
                     } catch (e: Exception) {

@@ -184,7 +184,7 @@ private fun EmailToolbar(
         ) {
             Icon(
                 painter = painterResource(R.drawable.ic_back_black_new),
-                contentDescription = "Back",
+                contentDescription = stringResource(R.string.back),
                 tint = Color.Unspecified,
                 modifier = Modifier.size(24.dp)
             )
@@ -249,7 +249,7 @@ private fun EmailInputField(
             Spacer(modifier = Modifier.width(8.dp))
             Icon(
                 painter = painterResource(R.drawable.ic_cross_internal),
-                contentDescription = "Clear",
+                contentDescription = stringResource(R.string.clear),
                 tint = Color.Unspecified,
                 modifier = Modifier
                     .size(20.dp)
@@ -319,7 +319,7 @@ private fun ReferralInputField(
             Spacer(modifier = Modifier.width(8.dp))
             Icon(
                 painter = painterResource(R.drawable.ic_cross_internal),
-                contentDescription = "Clear",
+                contentDescription = stringResource(R.string.clear),
                 tint = Color.Unspecified,
                 modifier = Modifier
                     .size(20.dp)

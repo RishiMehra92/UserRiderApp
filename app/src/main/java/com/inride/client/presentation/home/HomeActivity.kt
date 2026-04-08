@@ -20,7 +20,7 @@ import android.os.StrictMode.ThreadPolicy
 import android.text.Editable
 import android.text.TextWatcher
 import android.util.DisplayMetrics
-import android.util.Log
+import com.inride.client.core.util.AppLogger
 import android.view.Menu
 import android.view.MotionEvent
 import android.view.View
@@ -189,6 +189,7 @@ import com.inride.client.core.util.setSafeOnClickListener
 @AndroidEntryPoint
 class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLocationListener,
     OnMarkerClickListener {
+    override val logger = AppLogger.create<HomeActivity>()
 
     // ── ViewModel (coroutine-based APIs) ──
     val homeViewModel: HomeViewModel by viewModels()
@@ -364,19 +365,18 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                     val oldBusy = busyStateSnapshot[id]
                     val oldEta = etaStateSnapshot[id]
                     if (oldBusy != null && (oldBusy != region.busy || oldEta != region.nearestDriverEta)) {
-                        Log.d("MarkerDebug", "Watcher detected change: region=${region.regionName}, " +
-                                "isBusy: $oldBusy->${region.busy}, eta: $oldEta->${region.nearestDriverEta}")
+                        logger.d("MarkerDebug: Watcher detected change: region=${region.regionName}, isBusy: $oldBusy->${region.busy}, eta: $oldEta->${region.nearestDriverEta}")
                         changed = true
                     }
                     busyStateSnapshot[id] = region.busy
                     etaStateSnapshot[id] = region.nearestDriverEta
                 }
                 if (changed) {
-                    Log.d("MarkerDebug", "Watcher triggering refreshDriverMarkers()")
+                    logger.d("MarkerDebug Watcher triggering refreshDriverMarkers()")
                     refreshDriverMarkers()
                 }
             } catch (e: Exception) {
-                Log.e("MarkerDebug", "Watcher error", e)
+                logger.e("MarkerDebug Watcher error", e)
             }
             markerWatcherHandler.postDelayed(this, 3000)
         }
@@ -392,7 +392,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             busyStateSnapshot[region.regionId] = region.busy
             etaStateSnapshot[region.regionId] = region.nearestDriverEta
         }
-        Log.d("MarkerDebug", "Marker watcher started, initial snapshot: ${busyStateSnapshot.size} regions")
+        logger.d("MarkerDebug: Marker watcher started, initial snapshot: ${busyStateSnapshot.size} regions")
         markerWatcherHandler.postDelayed(markerWatcherRunnable, 3000)
     }
 
@@ -401,7 +401,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         markerWatcherHandler.removeCallbacks(markerWatcherRunnable)
         busyStateSnapshot.clear()
         etaStateSnapshot.clear()
-        Log.d("MarkerDebug", "Marker watcher stopped")
+        logger.d("MarkerDebug: Marker watcher stopped")
     }
 
     // ─── Compose Where-To State ─────────────────────────────
@@ -519,7 +519,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
     override fun onCreate(savedInstanceState: Bundle?) {
         val homeStart = System.currentTimeMillis()
         super.onCreate(savedInstanceState)
-        Log.d("HomeTime", "⏱ super.onCreate: ${System.currentTimeMillis() - homeStart}ms")
+        logger.d("HomeTime: super.onCreate took ${System.currentTimeMillis() - homeStart}ms")
         // Start the service
         startService(Intent(this, AppKillService::class.java))
         if (Preferences.get(mContext, Preferences.LAST_SESSION_DATA) != "") {
@@ -544,7 +544,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         root.setViewTreeLifecycleOwner(this)
         root.setViewTreeSavedStateRegistryOwner(this)
         setContentView(root)
-        Log.d("HomeTime", "⏱ setContentView: ${System.currentTimeMillis() - homeStart}ms")
+        logger.d("HomeTime: setContentView took ${System.currentTimeMillis() - homeStart}ms")
 
         // Setup Compose-based no-internet banner
         setupComposeNoInternetBanner()
@@ -627,7 +627,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             override fun onPageSelected(position: Int) {
                 binding!!.includeHomeInitial.viewPager.currentItem = position
                 binding!!.includeHomeInitial.tabs.getTabAt(position)!!.select()
-                Log.e("Selected_Page", position.toString())
+                logger.e("Selected_Page position: $position")
             }
 
             override fun onPageScrollStateChanged(state: Int) {
@@ -646,7 +646,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             override fun onPageSelected(position: Int) {
                 binding!!.includeHomeInitial.viewPagerInside.currentItem = position
                 binding!!.includeHomeInitial.tabsInside.getTabAt(position)!!.select()
-                Log.e("Selected_Page", position.toString())
+                logger.e("Selected_Page position: $position")
             }
 
             override fun onPageScrollStateChanged(state: Int) {
@@ -696,7 +696,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                         callFetchAddress("2")
                     }
                 } catch (e: Exception) {
-                    e.printStackTrace()
+                    logger.e("Exception occurred", e)
                 }
             }
         }, 200)
@@ -721,13 +721,13 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             )
         }
 
-        Log.d("HomeTime", "⏱ before map: ${System.currentTimeMillis() - homeStart}ms")
+        logger.d("HomeTime: before map setup took ${System.currentTimeMillis() - homeStart}ms")
         mapFragment = supportFragmentManager
             .findFragmentById(R.id.googleMap) as SupportMapFragment?
         mapFragment!!.getMapAsync(this)
         mapPlaceholder = findViewById(R.id.mapPlaceholder)
         startMapPlaceholderZoomOut()
-        Log.d("HomeTime", "⏱ after getMapAsync: ${System.currentTimeMillis() - homeStart}ms")
+        logger.d("HomeTime: after getMapAsync took ${System.currentTimeMillis() - homeStart}ms")
 
         val defaultParamsCurrent =
             binding!!.includeMapIcon.imgCurrentLocation.layoutParams as RelativeLayout.LayoutParams
@@ -747,7 +747,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         mapTouchFragment =
             supportFragmentManager.findFragmentById(R.id.googleMap) as TouchableMapFragment?
 
-        Log.w("checkPromoAppliedStrip", "checkPromoAppliedStrip3")
+        logger.w("Promo: checkPromoAppliedStrip3")
         checkPromoAppliedStrip()
 
         val mLayoutManager2 = LinearLayoutManager(applicationContext)
@@ -812,7 +812,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 AlphaHighlightBuilder().setDuration(2000L).build()
             )
         } catch (e: Exception) {
-            e.printStackTrace()
+            logger.e("Exception occurred", e)
         }
         // 2-state bottom sheet: collapsed (peek) → expanded (capped at 75% screen).
         // isFitToContents = true gives only collapsed + expanded (no half-expanded step).
@@ -847,7 +847,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         vvCouponCodeConfirm = binding!!.getRoot().findViewById<View?>(R.id.vvCouponCodeConfirm)
         tvCouponCode = binding!!.getRoot().findViewById<TextView?>(R.id.tvCouponCode)
 
-        Log.d("HomeTime", "⏱ before fetcurrentLocation: ${System.currentTimeMillis() - homeStart}ms")
+        logger.d("HomeTime: before fetcurrentLocation took ${System.currentTimeMillis() - homeStart}ms")
         fetcurrentLocation()
 
         if (paymentPrereference == "1") {
@@ -870,7 +870,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 binding!!.includeFindDriver.swipeLayoutDriver.visibility = View.VISIBLE
                 binding!!.includeFindDriver.llCashBackDriver.visibility = View.VISIBLE
             } else {
-                Log.w("checkPromoAppliedStrip", "checkPromoAppliedStrip4")
+                logger.w("Promo: checkPromoAppliedStrip4")
                 checkPromoAppliedStrip()
             }
 
@@ -1149,7 +1149,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             @Suppress("UNCHECKED_CAST")
             val selectedRegion = (regions as? ArrayList<Region>)?.firstOrNull { it.isSelected }
             if (selectedRegion != null) {
-                Log.e("Yaad", "2")
+                logger.e("Yaad marker step 2")
                 val nearestDriverEta = selectedRegion.nearestDriverEta
                 if (nearestDriverEta != null && nearestDriverEta == 0) {
                     val title = selectedRegion.regionName + " " + getString(R.string.cars_busy)
@@ -1167,7 +1167,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                                 .equals("2", ignoreCase = true)
                         ) {
                             if (walletBala >= (farePrice ?: 0.0)) {
-                                Log.e("Yaad", "Hourly==" + selectedRegion.isHourly)
+                                logger.e("Yaad: Hourly=${selectedRegion.isHourly}")
                                 if (selectedRegion.isHourly) {
                                     callApiStartBidHourly(selectedRegion, binding!!.includeFindDriver.buttonConfirmRequest)
                                 } else {
@@ -1178,7 +1178,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                                     )
                                 }
                             } else {
-                                Log.e("Yaad", "Hourly22==" + selectedRegion.isHourly)
+                                logger.e("Yaad 22: Hourly=${selectedRegion.isHourly}")
                                 if (selectedRegion.isHourly) {
                                     callApiStartBidHourly(selectedRegion, binding!!.includeFindDriver.buttonConfirmRequest)
                                 } else {
@@ -1256,7 +1256,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                             }
                         }
                     } else {
-                        Log.e("Yaad", "Hourly33==" + selectedRegion.isHourly)
+                        logger.e("Yaad 33: Hourly=${selectedRegion.isHourly}")
                         if (selectedRegion.isHourly) {
                             callApiStartBidHourly(selectedRegion, binding!!.includeFindDriver.buttonConfirmRequest)
                         } else {
@@ -1291,10 +1291,10 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                     }
                     val top = (screenHeight / 100.0f).toInt() * 11
                     val padding = (screenHeight / 100.0f).toInt() * 11
-                    Log.e("MapPadding", "3")
+                    logger.e("MapPadding step 3")
                     mMap!!.setPadding(80, top, 80, _bottom)
 
-                    Log.e("Google-Animater", "12")
+                    logger.e("Google-Animater entry 12")
                     if (mMap != null) {
                         if (builder != null) {
                             mMap!!.animateCamera(
@@ -1339,7 +1339,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                         binding!!.includeHomeInitial.imgCloseDestination.visibility = View.VISIBLE
 
                         if (s.toString().length > 3) {
-                            Log.e("SearchView", "Visibile")
+                            logger.e("SearchView: Visible")
                             binding!!.includeHomeInitial.llSearchView.visibility = View.VISIBLE
                             binding!!.includeHomeInitial.linearRecentView.visibility = View.GONE
                             filterSearchAutocompleteApi(s.toString(), "destination")
@@ -1389,7 +1389,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
 
 
                         if (s.toString().length > 3) {
-                            Log.e("SearchView", "Visibile2")
+                            logger.e("SearchView: Visible 2")
                             if (binding!!.includeHomeInitial.editTextSearchInitial.text.length != Preferences.getInt(
                                     mContext,
                                     Preferences.SELECTED_PLACE_LENGTH
@@ -1448,7 +1448,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                     binding!!.includeHomeInitial.imageViewSearchGPSIcon.setImageResource(R.drawable.ic_source_front)
                     binding!!.includeHomeInitial.imageViewSearchInital.setImageResource(R.drawable.ic_search_black)
 
-                    Log.e("setLocation", "D-2-" + binding!!.includeHomeInitial.editTextSearchInitial.text.toString())
+                    logger.e("setLocation D-2: ${binding!!.includeHomeInitial.editTextSearchInitial.text}")
                     if (binding!!.includeHomeInitial.editTextSearchInitial.text.toString() == "") {
                         binding!!.includeHomeInitial.editTextSearchInitial.setText(getString(R.string.current_location))
                     } else {
@@ -1633,10 +1633,10 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             binding!!.includeHomeInitial.whereToLayout.visibility = View.VISIBLE
         }
 
-        Log.d("HomeTime", "⏱ before Compose setup: ${System.currentTimeMillis() - homeStart}ms")
+        logger.d("HomeTime: before Compose setup took ${System.currentTimeMillis() - homeStart}ms")
         setupComposeHomeContent()
         setupInAppPopup()
-        Log.d("HomeTime", "⏱ onCreate DONE: ${System.currentTimeMillis() - homeStart}ms")
+        logger.d("HomeTime: onCreate DONE took ${System.currentTimeMillis() - homeStart}ms")
     }
 
 
@@ -1849,7 +1849,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                         }
                     }
                 } catch (e: Exception) {
-                    Log.e("InAppPopup", "Error parsing story data: ${e.message}")
+                    logger.e("InAppPopup: Error parsing story data: ${e.message}")
                 }
             }
 
@@ -1867,7 +1867,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             // Only now add the banner to the view hierarchy
             showInAppBanner()
         } catch (e: Exception) {
-            Log.e("InAppPopup", "Error parsing inApp_popup_data: ${e.message}")
+            logger.e("InAppPopup: Error parsing inApp_popup_data: ${e.message}")
         }
     }
 
@@ -2056,7 +2056,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 }, 200)
             },
             onSourceFocused = {
-                Log.e("WhereToCompose", "onSourceFocused called -> currentEditFocus = false, slideOffset=${whereToState.slideOffset}")
+                logger.v("WhereToCompose: onSourceFocused - currentEditFocus=false, slideOffset=${whereToState.slideOffset}")
                 currentEditFocus = false  // Source focused
 
                 // If user typed in destination but never picked an address (no valid lat/lng),
@@ -2090,7 +2090,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 // Only process focus when sheet is reasonably expanded — prevents
                 // accidental state changes during slide gestures
                 if (whereToState.slideOffset > 0.5f) {
-                Log.e("WhereToCompose", "onDestinationFocused called -> currentEditFocus = true")
+                logger.v("WhereToCompose: onDestinationFocused - currentEditFocus=true")
                 currentEditFocus = true  // Destination focused
 
                 // If the user left the source empty, default it to Current Location
@@ -2130,7 +2130,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 } // end slideOffset guard
             },
             onSourceTextChanged = { text ->
-                Log.d("WhereToCompose", "onSourceTextChanged: '$text' len=${text.length}")
+                logger.v("WhereToCompose: onSourceTextChanged: '$text' len=${text.length}")
                 whereToState = whereToState.copy(
                     sourceText = text,
                     showCurrentLocation = true,
@@ -2145,14 +2145,14 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                     whereToState = whereToState.copy(isSearching = true)
                     Preferences.save(mContext, Preferences.SELECTED_PLACE, "SEARCHING")
                     Preferences.saveInt(mContext, Preferences.SELECTED_PLACE_LENGTH, 0)
-                    Log.d("WhereToCompose", "Calling filterSearchAutocompleteApi for source: '$text'")
+                    logger.v("WhereToCompose: Filtering source: '$text'")
                     filterSearchAutocompleteApi(text, "source")
                 } else {
                     whereToState = whereToState.copy(isSearching = false, searchResults = emptyList())
                 }
             },
             onDestinationTextChanged = { text ->
-                Log.d("WhereToCompose", "onDestinationTextChanged: '$text' len=${text.length}")
+                logger.v("WhereToCompose: onDestinationTextChanged: '$text' len=${text.length}")
                 whereToState = whereToState.copy(
                     destinationText = text,
                     isSourceFocused = false,
@@ -2166,7 +2166,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                     whereToState = whereToState.copy(isSearching = true)
                     Preferences.save(mContext, Preferences.SELECTED_PLACE, "SEARCHING")
                     Preferences.saveInt(mContext, Preferences.SELECTED_PLACE_LENGTH, 0)
-                    Log.d("WhereToCompose", "Calling filterSearchAutocompleteApi for destination: '$text'")
+                    logger.v("WhereToCompose: Filtering destination: '$text'")
                     filterSearchAutocompleteApi(text, "destination")
                 } else {
                     whereToState = whereToState.copy(isSearching = false, searchResults = emptyList())
@@ -2253,7 +2253,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             },
             onKeyboardDone = {
                 // Keyboard tick/done button pressed
-                Log.d("KeyboardDone", "onKeyboardDone triggered! swapClicked=$swapClicked, srcLat=$sourceLatitude, dstLat=$destinationLatitude")
+                logger.d("KeyboardDone: swapClicked=$swapClicked, srcLat=$sourceLatitude, dstLat=$destinationLatitude")
                 Utils.hideKeyboard(this@HomeActivity)
 
                 // Only navigate to vehicle listing if swap button was clicked first
@@ -2270,7 +2270,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                     val dstLng = if (destinationLongitude != 0.0) destinationLongitude
                         else Preferences.get(mContext, Preferences.KEY_DESTINATION_LONG)?.toDoubleOrNull() ?: 0.0
 
-                    Log.d("KeyboardDone", "After fallback: srcLat=$srcLat, dstLat=$dstLat")
+                    logger.d("KeyboardDone: After fallback - srcLat=$srcLat, dstLat=$dstLat")
 
                     if (sourceLatitude == 0.0 && srcLat != 0.0) {
                         sourceLatitude = srcLat
@@ -2282,17 +2282,17 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                     }
 
                     if (srcLat != 0.0 && dstLat != 0.0) {
-                        Log.d("KeyboardDone", "Opening find driver screen")
+                        logger.d("KeyboardDone: Opening find driver screen")
                         if (binding?.includeFindDriver?.relativeFindDriver?.visibility == View.VISIBLE) {
                             callApiGetRegionFare()
                         } else {
                             openFindADriverScreen("KEYBOARD_DONE")
                         }
                     } else {
-                        Log.w("KeyboardDone", "Coordinates missing — srcLat=$srcLat, dstLat=$dstLat, cannot navigate")
+                        logger.w("KeyboardDone: Coordinates missing - srcLat=$srcLat, dstLat=$dstLat, cannot navigate")
                     }
                 } else {
-                    Log.d("KeyboardDone", "Swap not clicked — just hiding keyboard")
+                    logger.d("KeyboardDone: Swap not clicked - just hiding keyboard")
                 }
             },
             onTabSelected = { index ->
@@ -2322,7 +2322,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             },
             onDestinationFocusConsumed = {
                 whereToState = whereToState.copy(requestDestinationFocus = false)
-                Log.e("WhereToCompose", "onDestinationFocusConsumed -> forcefully setting currentEditFocus=true")
+                logger.v("WhereToCompose: onDestinationFocusConsumed - setting currentEditFocus=true")
                 currentEditFocus = true
             },
             onSelectAllDestinationConsumed = {
@@ -2353,7 +2353,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         val displayName = item.addressName ?: ""
         // Use actual address (addressDes) for API, fall back to addressName (label)
         val actualAddress = if (!item.addressDes.isNullOrBlank()) item.addressDes!! else displayName
-        Log.e("WhereToCompose", "Item clicked! tabName=$tabName, displayName=$displayName, actualAddress=$actualAddress, currentEditFocus=$currentEditFocus")
+        logger.v("WhereToCompose: Item clicked! tabName=$tabName, displayName=$displayName, currentEditFocus=$currentEditFocus")
 
         if (currentEditFocus) {
             // Destination focus
@@ -2523,16 +2523,16 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                             ).show()
                         }
                     } catch (e: Exception) {
-                        e.printStackTrace()
+                        logger.e("Exception occurred", e)
                     }
                 }
 
                 override fun onFailure(call: retrofit2.Call<com.google.gson.JsonObject?>, t: Throwable) {
-                    t.printStackTrace()
+                    logger.e("Throwable occurred", t)
                 }
             })
         } catch (e: Exception) {
-            e.printStackTrace()
+            logger.e("Exception occurred", e)
         }
     }
 
@@ -2668,7 +2668,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
 
 
     private fun handleSearchResultSaveClick(result: SearchResultItem) {
-        Log.d("sdjfhjsdhfgjh ", result.toString())
+        logger.d("LocationResult: $result")
         val fullAddress = if (result.secondaryText.isNotEmpty()) {
             "${result.primaryText}, ${result.secondaryText}"
         } else {
@@ -2723,7 +2723,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 sourceType = sourceType
             )
         } ?: emptyList()
-        Log.d("WhereToCompose", "updateComposeSearchResults: ${results.size} results, sourceType=$sourceType")
+        logger.v("WhereToCompose: updateComposeSearchResults: ${results.size} results, sourceType=$sourceType")
         whereToState = whereToState.copy(searchResults = results, isSearching = true)
     }
 
@@ -2746,7 +2746,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 lng = model.lon?.toDoubleOrNull() ?: 0.0
             )
         } ?: emptyList()
-        Log.d("WhereToCompose", "updateComposeSearchResultsFromSelf: ${results.size} results, sourceType=$sourceType")
+        logger.v("WhereToCompose: updateComposeSearchResultsFromSelf: ${results.size} results, sourceType=$sourceType")
         whereToState = whereToState.copy(searchResults = results, isSearching = true)
     }
 
@@ -2772,7 +2772,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                     homeTabListModel = restored
                 }
             } catch (e: Exception) {
-                Log.e("WhereToCompose", "reloadHomeTabListFromCache: failed", e)
+                logger.e("WhereToCompose: reloadHomeTabListFromCache failed", e)
             }
         }
     }
@@ -2791,10 +2791,10 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                     )
                     if (!restored.isNullOrEmpty()) {
                         homeTabListModel = restored
-                        Log.d("WhereToCompose", "refreshWhereToTabs: restored ${restored.size} tabs from Preferences cache")
+                        logger.d("WhereToCompose: refreshWhereToTabs restored ${restored.size} tabs from Preferences cache")
                     }
                 } catch (e: Exception) {
-                    Log.e("WhereToCompose", "refreshWhereToTabs: failed to restore from cache", e)
+                    logger.e("WhereToCompose: refreshWhereToTabs failed to restore from cache", e)
                 }
             }
         }
@@ -2846,13 +2846,13 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
 
                         datum.list = metroList
                     } catch (e: Exception) {
-                        e.printStackTrace()
+                        logger.e("Exception occurred", e)
                     }
                 }
             }
         }
 
-        Log.d("WhereToCompose", "refreshWhereToTabs: ${tabs.size} tabs, items=${tabs.map { "${it.typeName}:${it.list?.size}" }}")
+        logger.v("WhereToCompose: refreshWhereToTabs - ${tabs.size} tabs, items=${tabs.map { "${it.typeName}:${it.list?.size}" }}")
 
         val currentLocation = Preferences.get(mContext, Preferences.KEY_SOURCE_NAME).ifEmpty {
             "Current Location"
@@ -3078,7 +3078,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
      */
     fun callFetchAddress(type: String) {
         val params = buildDefaultParams()
-        Log.i("CallFetchAddress-Req", "type=$type, parallel=true")
+        logger.i("CallFetchAddress-Req: type=$type, parallel=true")
 
         // Phase 2B: Check if address was prefetched (from HomePrefetchManager)
         val cachedAddress = ApiCacheManager.get(
@@ -3091,7 +3091,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             try {
                 val cached = Gson().fromJson(cachedAddress, com.inride.client.domain.models.fetchaddress.FetchAddress::class.java)
                 if (cached.flag == 200) {
-                    Log.d("HomeActivity", "Phase 2B: Using prefetched address data")
+                    logger.d("HomeActivity: Phase 2B - Using prefetched address data")
                     homeTabListModel!!.clear()
                     Preferences.save(mContext, Preferences.KEY_HOME_TAB_LIST, "")
                     setupRecentLocationOnHome(cached.data?.savedAddress?.toMutableList() ?: mutableListOf(), cached.data?.recent?.toMutableList() ?: mutableListOf())
@@ -3103,7 +3103,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                     )
                 }
             } catch (e: Exception) {
-                Log.e("HomeActivity", "Prefetch address parse error", e)
+                logger.e("HomeActivity: Prefetch address parse error", e)
             }
         }
 
@@ -3122,12 +3122,12 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                     com.inride.client.domain.models.hometab.HomeTabListModel::class.java
                 )
                 if (cachedTabs != null && cachedTabs.flag == 200) {
-                    Log.d("HomeActivity", "Phase 2B: Using cached city_address + prefetched address, skipping network")
+                    logger.d("HomeActivity: Phase 2B - Using cached city_address + prefetched address, skipping network")
                     processHomeTabListResponse(cachedTabs)
                     return
                 }
             } catch (e: Exception) {
-                Log.e("HomeActivity", "Cache tab list parse error", e)
+                logger.e("HomeActivity: Cache tab list parse error", e)
             }
         }
 
@@ -3159,12 +3159,12 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                                 setupRecentLocationOnHome(body.data?.savedAddress?.toMutableList() ?: mutableListOf(), body.data?.recent?.toMutableList() ?: mutableListOf())
                             }
                         } catch (e: Exception) {
-                            e.printStackTrace()
+                            logger.e("Exception occurred", e)
                         }
                     }
                     is BaseResult.Error -> {
                         // Network error on fetch_user_address — log silently, don't block user with dialog
-                        Log.w("HomeVM", "fetchAddress network error: ${result.message} (will use cached data if available)")
+                        logger.w("HomeVM: fetchAddress network error - ${result.message} (will use cached data if available)")
                     }
                 }
             }
@@ -3195,12 +3195,12 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                                 processHomeTabListResponse(body)
                             }
                         } catch (e: Exception) {
-                            e.printStackTrace()
+                            logger.e("Exception occurred", e)
                         }
                     }
                     is BaseResult.Error -> {
                         // Network error on city_address — log silently, don't block user with dialog
-                        Log.w("HomeVM", "homeTabList network error: ${result.message} (will use cached tabs if available)")
+                        logger.w("HomeVM: homeTabList network error: ${result.message} (will use cached tabs if available)")
                     }
                 }
             }
@@ -3212,7 +3212,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 when (result) {
                     is BaseResult.Loading -> { /* non-blocking */ }
                     is BaseResult.Success -> processSettingsResponse(result.data)
-                    is BaseResult.Error -> Log.e("HomeVM", "settings error: ${result.message}")
+                     is BaseResult.Error -> logger.e("HomeVM: error - ${result.message}")
                 }
             }
         }
@@ -3223,7 +3223,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 when (result) {
                     is BaseResult.Loading -> { /* non-blocking */ }
                     is BaseResult.Success -> processWalletResponse(result.data)
-                    is BaseResult.Error -> Log.e("HomeVM", "wallet error: ${result.message}")
+                     is BaseResult.Error -> logger.e("HomeVM: error - ${result.message}")
                 }
             }
         }
@@ -3235,9 +3235,9 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                     is BaseResult.Loading -> { /* no-op */ }
                     is BaseResult.Success -> {
                         // Initial near-me call result; minimal processing on home
-                        Log.d("HomeVM", "regionFare received: flag=${result.data.flag}")
+                        logger.d("HomeVM: regionFare received: flag=${result.data.flag}")
                     }
-                    is BaseResult.Error -> Log.e("HomeVM", "regionFare error: ${result.message}")
+                     is BaseResult.Error -> logger.e("HomeVM: error - ${result.message}")
                 }
             }
         }
@@ -3267,8 +3267,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 mHomeTabInside.add(mTabList1)
 
                 homeTabListModel!![i]!!.list = mHomeTabInside
-                Log.d("WhereToCompose", "processHomeTabListResponse: tab[$i] items=${mHomeTabInside.size}, " +
-                    "names=${mHomeTabInside.map { it.addressName }}")
+                logger.d("WhereToCompose: processHomeTabListResponse tab[$i] items=${mHomeTabInside.size}, names=${mHomeTabInside.map { it.addressName }}")
             }
         }
 
@@ -3351,13 +3350,13 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                                 decryptedData,
                                 com.inride.client.domain.models.settingModel.Data::class.java
                             )
-                            Log.d("HomeActivity", "processSettingsResponse: fallback decryption succeeded")
+                            logger.d("HomeActivity: processSettingsResponse fallback decryption succeeded")
                         }
                     } catch (e: Exception) {
-                        Log.e("HomeActivity", "processSettingsResponse: fallback decryption failed", e)
+                        logger.e("HomeActivity: processSettingsResponse fallback decryption failed", e)
                     }
                 }
-                Log.d("HomeActivity", "processSettingsResponse: data=${body.data != null}, sideMenus=${body.data?.sideMenus?.size}")
+                logger.d("HomeActivity: processSettingsResponse - data=${body.data != null}, sideMenus=${body.data?.sideMenus?.size}")
 
                 Preferences.save(mContext, Preferences.KEY_GOOGLE_MAP_KEY, body.data?.mapKey ?: "")
                 regionImages = body.data?.regionImages?.toMutableList() ?: mutableListOf()
@@ -3398,7 +3397,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 )
             }
         } catch (e: Exception) {
-            e.printStackTrace()
+            logger.e("Exception occurred", e)
         }
     }
 
@@ -3414,10 +3413,10 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 val data = jObj.getJSONObject("data")
                 val walletBalance = data.getString("wallet_balance")
                 Preferences.save(mContext, Preferences.WALLET_BALANCE, walletBalance)
-                Log.d("HomeVM", "Wallet balance: $walletBalance")
+                logger.d("HomeVM: Wallet balance - $walletBalance")
             }
         } catch (e: Exception) {
-            e.printStackTrace()
+            logger.e("Exception occurred", e)
         }
     }
 
@@ -3521,11 +3520,11 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                     com.inride.client.domain.models.settingModel.SettingResponse::class.java
                 )
                 processSettingsResponse(cached)
-                Log.d("HomeActivity", "Phase 2B: Using cached settings, fetching wallet+region only")
+                logger.d("HomeActivity: Phase 2B - Using cached settings, fetching wallet+region only")
                 homeViewModel.fetchWalletAndRegion(walletParams, params)
                 return
             } catch (e: Exception) {
-                Log.e("HomeActivity", "Cache parse error, falling back to full fetch", e)
+                logger.e("HomeActivity: Cache parse error, falling back to full fetch", e)
             }
         }
 
@@ -3543,7 +3542,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         whereToState = whereToState.copy(isSearching = false, searchResults = emptyList())
 
         if (sourceType == "source") {
-            Log.e("setLocation", "3")
+            logger.e("setLocation: 3")
             binding!!.includeHomeInitial.editTextSearchInitial.setText(source)
             // Update Compose state
             whereToState = whereToState.copy(sourceText = source ?: "")
@@ -3573,7 +3572,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, latitude.toString() + "")
             Preferences.save(mContext, Preferences.KEY_SOURCE_LONG, longitude.toString() + "")
             Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, fullAddress + "")
-            Log.e("setLocation", "4")
+            logger.e("setLocation: 4")
             binding!!.includeHomeInitial.editTextSearchInitial.setText(fullAddress)
             // Sync Compose state after Set On Map returns
             whereToState = whereToState.copy(sourceText = fullAddress ?: "")
@@ -3723,10 +3722,10 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         try {
             val selectedRegion = getSelectedRegion()
 
-            Log.d("MarkerDebug", "refreshDriverMarkers called - selectedRegion: ${selectedRegion?.regionName}, busy: ${selectedRegion?.busy}, nearestDriverEta: ${selectedRegion?.nearestDriverEta}, driverListSize: ${mDriverList?.size}")
+            logger.d("MarkerDebug: refreshDriverMarkers called - selectedRegion=${selectedRegion?.regionName}, busy=${selectedRegion?.busy}, nearestDriverEta=${selectedRegion?.nearestDriverEta}, driverListSize=${mDriverList?.size}")
 
             if (mMap == null) {
-                Log.w("MarkerDebug", "refreshDriverMarkers skipped — mMap is null")
+                logger.w("MarkerDebug: refreshDriverMarkers skipped — mMap is null")
                 return
             }
 
@@ -3755,7 +3754,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                         currentDest != lastRefreshedDest
 
                 if (stateChanged) {
-                    Log.d("MarkerDebug", "changeTimeInMarkerRegion - index: $selectedIndex, busy: ${region?.busy}, eta: ${region?.nearestDriverEta}")
+                    logger.d("MarkerDebug: changeTimeInMarkerRegion - index=$selectedIndex, busy=${region?.busy}, eta=${region?.nearestDriverEta}")
                     changeTimeInMarkerRegion("1", regions, selectedIndex)
                     
                     lastRefreshedRegionId = region?.regionId
@@ -3764,11 +3763,11 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                     lastRefreshedSource = currentSource
                     lastRefreshedDest = currentDest
                 } else {
-                    Log.d("MarkerDebug", "refreshDriverMarkers - skipping changeTimeInMarkerRegion (no state change)")
+                    logger.d("MarkerDebug: refreshDriverMarkers - skipping changeTimeInMarkerRegion (no state change)")
                 }
             }
         } catch (e: Exception) {
-            Log.e("MarkerDebug", "refreshDriverMarkers error", e)
+            logger.e("MarkerDebug: refreshDriverMarkers error", e)
         }
     }
 
@@ -3778,7 +3777,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             binding!!.includeFindDriver.buttonConfirmRequest.text = getResources().getString(R.string.select) + " " + name
             binding!!.includeFindDriver.llPaymentDialog.visibility = View.VISIBLE
             binding!!.includeFindDriver.llPromoCode.visibility = View.VISIBLE
-            Log.w("checkPromoAppliedStrip", "checkPromoAppliedStrip2")
+            logger.w("checkPromoAppliedStrip: checkPromoAppliedStrip2")
             checkPromoAppliedStrip()
             setupCurrentLocationButton()
             refreshDriverMarkers()
@@ -3879,19 +3878,19 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
     private val PLACEHOLDER_MIN_DISPLAY_MS = 1500L // minimum 1.5 seconds visible
 
     override fun onMapReady(p0: GoogleMap) {
-        Log.d("HomeTime", "⏱ onMapReady called")
+        logger.d("HomeTime: ⏱ onMapReady called")
         mapHelper.onMapReady(p0)
 
         // Wait for map tiles to fully render before fading out placeholder
         p0.setOnMapLoadedCallback {
-            Log.d("HomeTime", "⏱ onMapLoaded — tiles rendered")
+            logger.d("HomeTime: ⏱ onMapLoaded — tiles rendered")
             fadeOutMapPlaceholderSafe()
         }
 
         // Safety fallback: if tiles take too long, fade out after 4 seconds
         android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
             if (mapPlaceholder?.visibility == android.view.View.VISIBLE) {
-                Log.d("HomeTime", "⏱ fallback fade-out triggered")
+                logger.d("HomeTime: ⏱ fallback fade-out triggered")
                 fadeOutMapPlaceholder()
             }
         }, 4000)
@@ -4363,14 +4362,14 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             val cameraTarget = mMap!!.cameraPosition.target
             selectedLatSetOnMap = cameraTarget.latitude
             selectedLongSetOnMap = cameraTarget.longitude
-            Log.d("SetOnMap", "Confirm: using camera lat=${cameraTarget.latitude}, lng=${cameraTarget.longitude}")
+            logger.d("SetOnMap: Confirm - using camera lat=${cameraTarget.latitude}, lng=${cameraTarget.longitude}")
         }
         // If async geocode hasn't set the address yet, do a synchronous reverse geocode
         // from the CURRENT camera position (REVERSE_GEOCODE_URL → Nominatim fallback).
         // We do NOT read from Preferences here because they may contain a stale address
         // from a previous set-on-map session.
         if (selectedPlaceSetOnMap.isEmpty() && selectedLatSetOnMap != 0.0 && selectedLongSetOnMap != 0.0) {
-            Log.d("SetOnMap", "Confirm: address empty, doing sync geocode for lat=$selectedLatSetOnMap, lng=$selectedLongSetOnMap")
+            logger.d("SetOnMap: Confirm - address empty, doing sync geocode for lat=$selectedLatSetOnMap, lng=$selectedLongSetOnMap")
             val syncAddress = AddressUtil.fetchAddressSync(selectedLatSetOnMap, selectedLongSetOnMap)
             if (syncAddress.isNotEmpty()) {
                 selectedPlaceSetOnMap = syncAddress
@@ -4382,7 +4381,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                     Preferences.save(mContext, Preferences.KEY_DESTINATION_NAME, syncAddress)
                     Preferences.save(mContext, Preferences.KEY_DESTINATION_NAME_SHORT, syncAddress)
                 }
-                Log.d("SetOnMap", "Confirm: got address from sync geocode: '$syncAddress'")
+                logger.d("SetOnMap: Confirm - got address from sync geocode '$syncAddress'")
             }
         }
 
@@ -4396,7 +4395,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         showComposeWhereToSheet(true)
         forceComposeReLayout()
 
-            Log.d("SetOnMap", "Confirm: manageState=$manageState, lat=$selectedLatSetOnMap, lng=$selectedLongSetOnMap, place='$selectedPlaceSetOnMap'")
+            logger.d("SetOnMap: Confirm - manageState=$manageState, lat=$selectedLatSetOnMap, lng=$selectedLongSetOnMap, place='$selectedPlaceSetOnMap'")
 
         if (manageState == ApiResponseFlags.OPEN_PLACE_SOURCE) {
             binding!!.includeHomeInitial.whereToLayout.setVisibility(View.VISIBLE)
@@ -4407,7 +4406,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
 
             sourceLatitude = selectedLatSetOnMap
             sourceLongitude = selectedLongSetOnMap
-            Log.d("SetOnMap", "OPEN_PLACE_SOURCE: srcLat=$sourceLatitude, srcLng=$sourceLongitude, name='$selectedPlaceSetOnMap'")
+            logger.d("SetOnMap: OPEN_PLACE_SOURCE - srcLat=$sourceLatitude, srcLng=$sourceLongitude, name='$selectedPlaceSetOnMap'")
 
             Preferences.save(mContext, Preferences.SELECTED_PLACE, "PLACE_CLICK")
             Preferences.saveInt(mContext, Preferences.SELECTED_PLACE_LENGTH, selectedPlaceSetOnMap.length)
@@ -4424,7 +4423,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             Preferences.save(mContext, Preferences.KEY_DESTINATION_LAT, selectedLatSetOnMap.toString())
             Preferences.save(mContext, Preferences.KEY_DESTINATION_LONG, selectedLongSetOnMap.toString())
             Preferences.save(mContext, Preferences.KEY_DESTINATION_NAME, selectedPlaceSetOnMap)
-            Log.d("SetOnMap", "OPEN_PLACE_DEST: destLat=$selectedLatSetOnMap, destLng=$selectedLongSetOnMap, srcLat=$sourceLatitude, srcLng=$sourceLongitude")
+            logger.d("SetOnMap: OPEN_PLACE_DEST - destLat=$selectedLatSetOnMap, destLng=$selectedLongSetOnMap, srcLat=$sourceLatitude, srcLng=$sourceLongitude")
 
             Preferences.save(mContext, Preferences.SELECTED_PLACE, "PLACE_CLICK")
             Preferences.saveInt(mContext, Preferences.SELECTED_PLACE_LENGTH, selectedPlaceSetOnMap.length)
@@ -4440,7 +4439,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
 
             // Set destination search text immediately so it's ready when vehicle listing shows
             destinationSearchText = selectedPlaceSetOnMap
-            Log.d("SetOnMap", "OPEN_PLACE_DEST: destinationSearchText='$destinationSearchText', selectedPlaceSetOnMap='$selectedPlaceSetOnMap'")
+            logger.d("SetOnMap: OPEN_PLACE_DEST - destinationSearchText='$destinationSearchText', selectedPlaceSetOnMap='$selectedPlaceSetOnMap'")
 
             // Ensure source has valid coordinates before opening vehicle listing
             val srcLat = Preferences.get(mContext, Preferences.KEY_SOURCE_LAT) ?: "0.0"
@@ -4504,7 +4503,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
 
             // Set destination search text immediately so it's ready when vehicle listing shows
             destinationSearchText = selectedPlaceSetOnMap
-            Log.d("SetOnMap", "OPEN_PLACE_DEST_MAPMARKER: destinationSearchText='$destinationSearchText'")
+            logger.d("SetOnMap: OPEN_PLACE_DEST_MAPMARKER - destinationSearchText='$destinationSearchText'")
 
             openFindADriverScreen("OPEN_PLACE_DEST_MAPMARKER")
         }

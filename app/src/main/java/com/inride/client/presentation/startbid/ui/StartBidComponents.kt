@@ -197,9 +197,13 @@ fun DriverViewingStrip(
             // Text: "Matching nearby drivers..." or "X drivers viewing your request"
             PoppinsText(
                 text = if (isMatchingNearby) {
-                    "Matching nearby drivers..."
+                    stringResource(R.string.matching_nearby_drivers)
                 } else {
-                    "$viewingCount ${if (viewingCount == 1) "driver" else "drivers"} viewing your request"
+                    stringResource(
+                        R.string.viewing_your_request,
+                        viewingCount,
+                        if (viewingCount == 1) stringResource(R.string.driver) else stringResource(R.string.drivers)
+                    )
                 },
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Medium,
@@ -328,7 +332,9 @@ fun MoreOffersBottomSheet(
                         fontSize = 16.sp,
                         color = InRideColors.BlueLight,
                         textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp)
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 18.dp)
                     )
 
                     Spacer(modifier = Modifier.height(24.dp))
@@ -355,7 +361,8 @@ fun MoreOffersBottomSheet(
 
                         // ── Min / Max labels ──
                         Row(
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier
+                                .fillMaxWidth()
                                 .padding(horizontal = 10.dp),
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
@@ -382,7 +389,8 @@ fun MoreOffersBottomSheet(
                                 onFareChanged(newValue.toDouble())
                             },
                             valueRange = range,
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier
+                                .fillMaxWidth()
                                 .padding(horizontal = 10.dp),
                             colors = SliderDefaults.colors(
                                 thumbColor = InRideColors.BlueLight,
@@ -396,7 +404,8 @@ fun MoreOffersBottomSheet(
 
                     // ── Side-by-side buttons: Try again | Cancel request ──
                     Row(
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier
+                            .fillMaxWidth()
                             .padding(horizontal = 10.dp),
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
@@ -501,13 +510,13 @@ fun FareAdjustmentBottomSheet(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 PoppinsText(
-                    text = "Min",
+                    text = stringResource(R.string.min),
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Medium,
                     color = InRideColors.Black
                 )
                 PoppinsText(
-                    text = "Max",
+                    text = stringResource(R.string.max),
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Medium,
                     color = InRideColors.Black

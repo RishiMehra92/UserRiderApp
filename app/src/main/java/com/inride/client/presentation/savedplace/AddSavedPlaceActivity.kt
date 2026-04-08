@@ -5,7 +5,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.net.ConnectivityManager
 import android.os.Bundle
-import android.util.Log
+import com.inride.client.core.util.AppLogger
 import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
@@ -46,8 +46,9 @@ class AddSavedPlaceActivity : BaseComposeActivity() {
     // Compose state
     private var uiState by mutableStateOf(AddSavedPlaceUiState())
 
+    override val logger = AppLogger.create<AddSavedPlaceActivity>()
+
     companion object {
-        private const val TAG = "AddSavedPlaceNew"
         private const val REQUEST_PLACE_PICKER = 2022
         private const val REQUEST_SAVE_LOCATION = 2023
     }
@@ -97,7 +98,7 @@ class AddSavedPlaceActivity : BaseComposeActivity() {
         addressType = intent.getStringExtra("address_type") ?: ""
         initialAddress = intent.getStringExtra("address") ?: ""
 
-        Log.d(TAG, "parseIntentExtras: addressId=$addressId, addressType=$addressType, initialAddress=$initialAddress")
+        logger.d("parseIntentExtras: addressId=$addressId, addressType=$addressType, initialAddress=$initialAddress")
 
         if (initialAddress.isNotEmpty()) {
             uiState = uiState.copy(searchQuery = initialAddress)
@@ -147,7 +148,7 @@ class AddSavedPlaceActivity : BaseComposeActivity() {
         val lat = prediction.lat
         val lng = prediction.lng
 
-        Log.d(TAG, "handleGoogleResultClick: desc=${prediction.description}, lat=$lat, lng=$lng, placeId=${prediction.placeId}")
+        logger.d("handleGoogleResultClick: desc=${prediction.description}, lat=$lat, lng=$lng, placeId=${prediction.placeId}")
 
         if (lat != null && lat != 0.0 && lng != null && lng != 0.0) {
             openAddPlaceScreen(lat, lng, prediction.description ?: "")

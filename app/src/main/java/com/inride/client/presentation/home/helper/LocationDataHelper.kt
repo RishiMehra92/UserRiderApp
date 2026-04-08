@@ -1,15 +1,16 @@
 package com.inride.client.presentation.home.helper
 
 import android.location.Location
-import android.util.Log
+import com.inride.client.core.util.AppLogger
 import com.google.android.gms.maps.model.LatLng
 import com.inride.client.core.common.Preferences
 import com.inride.client.presentation.home.HomeActivity
 
 class LocationDataHelper(private val activity: HomeActivity) {
+    private val logger = AppLogger.create<LocationDataHelper>()
 
     fun onLocationChanged(location: Location) {
-        Log.e("--", "lll" + location.latitude)
+        logger.e("lll ${location.latitude}")
         if (location != null) {
             Preferences.save(activity, Preferences.KEY_LATITUDE, location.latitude.toString())
             Preferences.save(activity, Preferences.KEY_LONGITUDE, location.longitude.toString())

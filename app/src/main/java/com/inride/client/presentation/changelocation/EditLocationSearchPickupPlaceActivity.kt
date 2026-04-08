@@ -4,7 +4,6 @@ import android.content.Intent
 import com.inride.client.core.network.retrofit.ApiClient
 import com.inride.client.core.network.retrofit.ApiInterface
 import android.os.Bundle
-import android.util.Log
 import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
@@ -13,6 +12,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.lifecycleScope
 import com.google.gson.GsonBuilder
 import com.google.gson.reflect.TypeToken
+import com.inride.client.core.util.AppLogger
 import com.inride.client.core.util.HomeUtil
 import com.inride.client.domain.models.LoginOtp.LastEngagementInfo
 import com.inride.client.presentation.schedule.ScheduleConfirmRequestActivity
@@ -59,9 +59,10 @@ class EditLocationSearchPickupPlaceActivity : BaseComposeActivity() {
     private var pendingDropAddress: String = ""
 
     companion object {
-        private const val TAG = "EditLocSearchPickup"
         private const val REQUEST_MAP_PICKER = 2022
     }
+
+    override val logger = AppLogger.create<EditLocationSearchPickupPlaceActivity>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -159,20 +160,20 @@ class EditLocationSearchPickupPlaceActivity : BaseComposeActivity() {
                 local = local,
                 onFailure = {
                     // 2. Fallback to public Nominatim
-                    Log.w(TAG, "Primary geocode failed, attempting fallback to public Nominatim")
+                    logger.w("EditLocSearchPickup: Primary geocode failed, attempting fallback to public Nominatim")
                     performInitialGeocode(
                         baseUrl = "https://nominatim.openstreetmap.org/reverse",
                         lat = latitude.toString(),
                         lon = longitude.toString(),
                         local = local,
                         onFailure = {
-                            Log.e(TAG, "All geocode attempts failed")
+                            logger.e("EditLocSearchPickup: All geocode attempts failed")
                         }
                     )
                 }
             )
         } catch (e: Exception) {
-            Log.e(TAG, "ReverseGeocode error", e)
+            logger.e("EditLocSearchPickup: ReverseGeocode error", e)
         }
     }
 
@@ -188,7 +189,7 @@ class EditLocationSearchPickupPlaceActivity : BaseComposeActivity() {
             val separator = if (baseUrl.contains("?")) "&" else "?"
             val finalUrl = "${baseUrl}${separator}lat=$lat&lon=$lon&zoom=18&format=jsonv2&accept-language=$local"
 
-            Log.d(TAG, "Requesting URL: $finalUrl")
+            logger.d("EditLocSearchPickup: Requesting URL: $finalUrl")
 
             val resultCall = apiInterface.getGoogleDirection(finalUrl)
             resultCall.enqueue(object : retrofit2.Callback<com.google.gson.JsonObject?> {
@@ -205,7 +206,7 @@ class EditLocationSearchPickupPlaceActivity : BaseComposeActivity() {
 
                         val mObj = org.json.JSONObject(body.toString())
                         if (mObj.has("error")) {
-                            Log.e(TAG, "Server returned error: ${mObj.optString("error")}")
+                            logger.e("EditLocSearchPickup: Server returned error: ${mObj.optString("error")}")
                             onFailure()
                             return
                         }
@@ -217,18 +218,18 @@ class EditLocationSearchPickupPlaceActivity : BaseComposeActivity() {
                         Preferences.save(this@EditLocationSearchPickupPlaceActivity, Preferences.KEY_SOURCE_NAME, address)
 
                     } catch (e: Exception) {
-                        Log.e(TAG, "ReverseGeocode parse error", e)
+                        logger.e("EditLocSearchPickup: ReverseGeocode parse error", e)
                         onFailure()
                     }
                 }
 
                 override fun onFailure(call: retrofit2.Call<com.google.gson.JsonObject?>, t: Throwable) {
-                    Log.e(TAG, "ReverseGeocode network failed", t)
+                    logger.e("EditLocSearchPickup: ReverseGeocode network failed", t)
                     onFailure()
                 }
             })
         } catch (e: Exception) {
-            Log.e(TAG, "Exception in performInitialGeocode", e)
+            logger.e("EditLocSearchPickup: Exception in performInitialGeocode", e)
             onFailure()
         }
     }
@@ -472,7 +473,7 @@ class EditLocationSearchPickupPlaceActivity : BaseComposeActivity() {
                 } ?: emptyList()
                 uiState = uiState.copy(recentPlaces = items)
             } catch (e: Exception) {
-                Log.e(TAG, "Error loading recent places", e)
+                logger.e("EditLocSearchPickup: Error loading recent places", e)
             }
         }
     }
@@ -569,7 +570,7 @@ class EditLocationSearchPickupPlaceActivity : BaseComposeActivity() {
                 }
             }
         } catch (e: Exception) {
-            Log.e(TAG, "Error in onActivityResult", e)
+            logger.e("EditLocSearchPickup: Error in onActivityResult", e)
         }
     }
 
@@ -631,7 +632,7 @@ class EditLocationSearchPickupPlaceActivity : BaseComposeActivity() {
                 callFareEstimate(lat, lng, description)
             }
         } catch (e: Exception) {
-            Log.e("EditLocationSearchPickupActivityNew", "Error in estimateFire", e)
+            logger.e("EditLocSearchPickup: Error in estimateFire", e)
         }
     }
 }

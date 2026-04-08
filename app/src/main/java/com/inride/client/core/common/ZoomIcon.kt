@@ -3,7 +3,7 @@ package com.inride.client.core.common
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.drawable.Drawable
-import android.util.Log
+import com.inride.client.core.util.AppLogger
 import androidx.annotation.NonNull
 import androidx.annotation.Nullable
 import com.bumptech.glide.Glide
@@ -24,23 +24,23 @@ object ZoomIcon {
         pastLatLngRide: LatLng?,
         newLatLngRide: LatLng?
     ) {
-        Log.e("setIconAsPerZoomLevel", "${mMarkerList.driverId},${mMarkerList.marker?.isVisible}")
+        AppLogger.create(ZoomIcon::class.java).e("setIconAsPerZoomLevel: ${mMarkerList.driverId},${mMarkerList.marker?.isVisible}")
 
         when {
             zoomLevel <= 12 -> {
-                Log.e("zoomLevel 120", zoomLevel.toString())
+                AppLogger.create(ZoomIcon::class.java).e("zoomLevel 120: $zoomLevel")
                 loadIconWithSize(mContext, mMarkerList, pastLatLngRide, newLatLngRide, 35, 67)
             }
             zoomLevel <= 14 -> {
-                Log.e("zoomLevel14", zoomLevel.toString())
+                AppLogger.create(ZoomIcon::class.java).e("zoomLevel14: $zoomLevel")
                 loadIconWithSize(mContext, mMarkerList, pastLatLngRide, newLatLngRide, 40, 76)
             }
             zoomLevel <= 16 -> {
-                Log.e("zoomLevel16", zoomLevel.toString())
+                AppLogger.create(ZoomIcon::class.java).e("zoomLevel16: $zoomLevel")
                 loadIconWithSize(mContext, mMarkerList, pastLatLngRide, newLatLngRide, 50, 95)
             }
             zoomLevel <= 21 -> {
-                Log.e("zoomLevel18", zoomLevel.toString())
+                AppLogger.create(ZoomIcon::class.java).e("zoomLevel18: $zoomLevel")
                 loadIconWithSize(mContext, mMarkerList, pastLatLngRide, newLatLngRide, 60, 114)
             }
         }
@@ -54,24 +54,24 @@ object ZoomIcon {
         pastLatLngRide: LatLng?,
         newLatLngRide: LatLng?
     ) {
-        Log.e("setIconAsPerZoomLevelCategory", "$type,${mMarkerList.driverId},${mMarkerList.marker?.isVisible}")
+        AppLogger.create(ZoomIcon::class.java).e("setIconAsPerZoomLevelCategory: $type,${mMarkerList.driverId},${mMarkerList.marker?.isVisible}")
 
         when {
             zoomLevel <= 12 -> {
-                Log.e("zoomLevel 120", zoomLevel.toString())
-                Log.e("zoomLevel 120", "${mMarkerList.historyIcon}")
+                AppLogger.create(ZoomIcon::class.java).e("zoomLevel 120: $zoomLevel")
+                AppLogger.create(ZoomIcon::class.java).e("zoomLevel 120 historyIcon: ${mMarkerList.historyIcon}")
                 loadIconWithSizeCategory(mContext, mMarkerList, pastLatLngRide, newLatLngRide, 35, 67)
             }
             zoomLevel <= 14 -> {
-                Log.e("zoomLevel14", zoomLevel.toString())
+                AppLogger.create(ZoomIcon::class.java).e("zoomLevel14: $zoomLevel")
                 loadIconWithSizeCategory(mContext, mMarkerList, pastLatLngRide, newLatLngRide, 40, 76)
             }
             zoomLevel <= 16 -> {
-                Log.e("zoomLevel16", zoomLevel.toString())
+                AppLogger.create(ZoomIcon::class.java).e("zoomLevel16: $zoomLevel")
                 loadIconWithSizeCategory(mContext, mMarkerList, pastLatLngRide, newLatLngRide, 50, 95)
             }
             zoomLevel <= 21 -> {
-                Log.e("zoomLevel18", zoomLevel.toString())
+                AppLogger.create(ZoomIcon::class.java).e("zoomLevel18: $zoomLevel")
                 loadIconWithSizeCategory(mContext, mMarkerList, pastLatLngRide, newLatLngRide, 60, 114)
             }
         }
@@ -103,11 +103,11 @@ object ZoomIcon {
                     } catch (e: Exception) {
                         e.printStackTrace()
                     }
-                    Log.e("onResourceReady", "fsdfdsfds")
+                    AppLogger.create(ZoomIcon::class.java).e("onResourceReady")
                 }
 
                 override fun onLoadCleared(@Nullable placeholder: Drawable?) {
-                    Log.e("sdfdsfds", "fsdfdsfds")
+                    AppLogger.create(ZoomIcon::class.java).e("onLoadCleared")
                 }
             })
     }
@@ -138,11 +138,11 @@ object ZoomIcon {
                     } catch (e: Exception) {
                         e.printStackTrace()
                     }
-                    Log.e("onResourceReady", "fsdfdsfds")
+                    AppLogger.create(ZoomIcon::class.java).e("onResourceReady_Category")
                 }
 
                 override fun onLoadCleared(@Nullable placeholder: Drawable?) {
-                    Log.e("sdfdsfds", "fsdfdsfds")
+                    AppLogger.create(ZoomIcon::class.java).e("onLoadCleared_Category")
                 }
             })
     }

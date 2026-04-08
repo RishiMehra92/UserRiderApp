@@ -1,7 +1,7 @@
 package com.inride.client.data.cache
 
 import android.content.Context
-import android.util.Log
+import com.inride.client.core.util.AppLogger
 import com.inride.client.core.common.Preferences
 
 /**
@@ -15,7 +15,7 @@ import com.inride.client.core.common.Preferences
  */
 object ApiCacheManager {
 
-    private const val TAG = "ApiCacheManager"
+    private val logger = AppLogger.create<ApiCacheManager>()
 
     // TTL constants (milliseconds)
     const val TTL_24_HOURS = 24 * 60 * 60 * 1000L
@@ -42,7 +42,7 @@ object ApiCacheManager {
     fun put(context: Context, cacheKey: String, timestampKey: String, jsonData: String) {
         Preferences.save(context, cacheKey, jsonData)
         Preferences.save(context, timestampKey, System.currentTimeMillis().toString())
-        Log.d(TAG, "Cached $cacheKey (${jsonData.length} chars)")
+        logger.d("Cached $cacheKey (${jsonData.length} chars)")
     }
 
     /**
@@ -59,10 +59,10 @@ object ApiCacheManager {
             val timestamp = timestampStr.toLong()
             val age = System.currentTimeMillis() - timestamp
             if (age <= ttlMs) {
-                Log.d(TAG, "Cache HIT for $cacheKey (age=${age / 1000}s, ttl=${ttlMs / 1000}s)")
+                logger.d("Cache HIT for $cacheKey (age=${age / 1000}s, ttl=${ttlMs / 1000}s)")
                 cached
             } else {
-                Log.d(TAG, "Cache EXPIRED for $cacheKey (age=${age / 1000}s, ttl=${ttlMs / 1000}s)")
+                logger.d("Cache EXPIRED for $cacheKey (age=${age / 1000}s, ttl=${ttlMs / 1000}s)")
                 null
             }
         } catch (e: NumberFormatException) {
@@ -90,7 +90,7 @@ object ApiCacheManager {
     fun invalidate(context: Context, cacheKey: String, timestampKey: String) {
         Preferences.save(context, cacheKey, "")
         Preferences.save(context, timestampKey, "")
-        Log.d(TAG, "Invalidated cache: $cacheKey")
+        logger.d("Invalidated cache: $cacheKey")
     }
 
     /**
@@ -101,6 +101,6 @@ object ApiCacheManager {
         invalidate(context, KEY_CITY_ADDRESS_CACHE, KEY_CITY_ADDRESS_TIMESTAMP)
         invalidate(context, KEY_SETTINGS_CACHE, KEY_SETTINGS_TIMESTAMP)
         invalidate(context, KEY_PREFETCH_ADDRESS_CACHE, KEY_PREFETCH_ADDRESS_TIMESTAMP)
-        Log.i(TAG, "All API caches invalidated")
+        logger.i("All API caches invalidated")
     }
 }

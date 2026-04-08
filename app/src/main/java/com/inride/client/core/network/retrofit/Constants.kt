@@ -1,6 +1,9 @@
 package com.inride.client.core.network.retrofit
 
+import com.inride.client.core.util.AppLogger
+
 object Constants {
+    private val logger = AppLogger.create<Constants>()
 
     var BASE_URL: String = ""
 
@@ -93,7 +96,7 @@ object Constants {
         // Detect domain change to prevent session mismatch (401 loops)
         val oldUrl = com.inride.client.core.common.Preferences.get(context, com.inride.client.core.common.Preferences.REMOTE_BASE_URL)
         if (!oldUrl.isNullOrEmpty() && oldUrl != normalizedUrl) {
-            android.util.Log.w("Constants", "Domain migration detected. Old: $oldUrl, New: $normalizedUrl. Preserving session; AuthInterceptor will handle 401 if token is invalid.")
+            logger.w("Domain migration detected. Old: $oldUrl, New: $normalizedUrl. Preserving session; AuthInterceptor will handle 401 if token is invalid.")
         }
 
         BASE_URL = normalizedUrl

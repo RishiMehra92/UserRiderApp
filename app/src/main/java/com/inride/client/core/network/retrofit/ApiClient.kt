@@ -4,7 +4,7 @@ import android.app.Application
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.os.Build
-import android.util.Log
+import com.inride.client.core.util.AppLogger
 import androidx.annotation.RequiresApi
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
@@ -52,6 +52,7 @@ class ApiClient : Application() {
     }
 
     companion object {
+        private val logger = AppLogger.create<ApiClient>()
         // ── Cached singletons ──
         @Volatile
         private var sMainClient: OkHttpClient? = null
@@ -150,7 +151,7 @@ class ApiClient : Application() {
                             return@Interceptor chain.proceed(newRequest)
                         }
                     } catch (e: Exception) {
-                        Log.e("ApiClient", "Invalid BASE_URL: " + currentBaseUrl, e)
+                        logger.e("Invalid BASE_URL: $currentBaseUrl", e)
                     }
                 }
                 chain.proceed(original)
@@ -177,7 +178,7 @@ class ApiClient : Application() {
                                 builder.addInterceptor(CurlInterceptor())
                                 builder.addInterceptor(Interceptor { chain: Interceptor.Chain? ->
                                     val request = chain!!.request()
-                                    Log.d("FULL_API_URL", request.url.toString())
+                                    logger.d("FULL_API_URL: ${request.url}")
                                     chain.proceed(request)
                                 })
                             }
@@ -202,7 +203,7 @@ class ApiClient : Application() {
                     if (currentBase.isNotBlank()) {
                         Constants.BASE_URL = currentBase
                     }
-                    Log.w("ApiClient", "BASE_URL was empty, restored from Preferences: '$currentBase'")
+                    logger.w("BASE_URL was empty, restored from Preferences: '$currentBase'")
                 }
                 // Rebuild only if BASE_URL changed (e.g. Remote Config update)
                 if (sRetrofit == null || currentBase != sRetrofitBaseUrl) {
@@ -239,10 +240,7 @@ class ApiClient : Application() {
                             if (BuildConfig.DEBUG) {
                                 builder.addInterceptor(CurlInterceptor())
                                 builder.addInterceptor(Interceptor { chain: Interceptor.Chain? ->
-                                    Log.d(
-                                        "FULL_API_URL",
-                                        chain!!.request().url.toString()
-                                    )
+                                    logger.d("FULL_API_URL: ${chain!!.request().url}")
                                     chain.proceed(chain.request())
                                 })
                             }
@@ -281,10 +279,7 @@ class ApiClient : Application() {
                             if (BuildConfig.DEBUG) {
                                 builder.addInterceptor(CurlInterceptor())
                                 builder.addInterceptor(Interceptor { chain: Interceptor.Chain? ->
-                                    Log.d(
-                                        "FULL_API_URL",
-                                        chain!!.request().url.toString()
-                                    )
+                                    logger.d("FULL_API_URL: ${chain!!.request().url}")
                                     chain.proceed(chain.request())
                                 })
                             }
@@ -320,10 +315,7 @@ class ApiClient : Application() {
                             if (BuildConfig.DEBUG) {
                                 builder.addInterceptor(CurlInterceptor())
                                 builder.addInterceptor(Interceptor { chain: Interceptor.Chain? ->
-                                    Log.d(
-                                        "FULL_API_URL",
-                                        chain!!.request().url.toString()
-                                    )
+                                    logger.d("FULL_API_URL: ${chain!!.request().url}")
                                     chain.proceed(chain.request())
                                 })
                             }

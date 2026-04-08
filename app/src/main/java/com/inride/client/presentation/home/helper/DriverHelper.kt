@@ -3,7 +3,7 @@ package com.inride.client.presentation.home.helper
 import android.Manifest.permission
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.util.Log
+import com.inride.client.core.util.AppLogger
 import android.os.Handler
 import android.view.View
 import android.widget.TextView
@@ -26,6 +26,7 @@ import java.util.Timer
 import java.util.TimerTask
 
 class DriverHelper(private val activity: HomeActivity) {
+    private val logger = AppLogger.create<DriverHelper>()
 
     var findDriverETATimer: Timer? = null
     var findDriverETATimerTaskETA: TimerTask? = null
@@ -132,12 +133,12 @@ class DriverHelper(private val activity: HomeActivity) {
                 Preferences.get(activity, Preferences.KEY_DESTINATION_LAT).toDoubleOrNull() ?: 0.0
             activity.destinationLongitude =
                 Preferences.get(activity, Preferences.KEY_DESTINATION_LONG).toDoubleOrNull() ?: 0.0
-            Log.d("DriverHelper", "openFindADriverScreen: srcLat=${activity.sourceLatitude}, srcLng=${activity.sourceLongitude}, destLat=${activity.destinationLatitude}, destLng=${activity.destinationLongitude}")
+            logger.d("openFindADriverScreen: srcLat=${activity.sourceLatitude}, srcLng=${activity.sourceLongitude}, destLat=${activity.destinationLatitude}, destLng=${activity.destinationLongitude}")
         }
 
         val destinationName = Preferences.get(activity, Preferences.KEY_DESTINATION_NAME)
         Preferences.get(activity, Preferences.KEY_SOURCE_NAME)
-        Log.d("DriverHelper", "openFindADriverScreen: isFrom='$isFrom', destinationName='$destinationName', current destinationSearchText='${activity.destinationSearchText}'")
+        logger.d("openFindADriverScreen: isFrom='$isFrom', destinationName='$destinationName', current destinationSearchText='${activity.destinationSearchText}'")
         if (isFrom.equals("HOMEADAPTER", ignoreCase = true)) {
             val displayName = Preferences.get(activity, Preferences.KEY_DESTINATION_NAME_DISPLAY)
             activity.binding!!.includeFindDriver.textViewDestSearchNew!!.text = displayName
@@ -149,7 +150,7 @@ class DriverHelper(private val activity: HomeActivity) {
             if (!destinationName.isNullOrEmpty()) {
                 activity.destinationSearchText = destinationName
             }
-            Log.d("DriverHelper", "openFindADriverScreen: final destinationSearchText='${activity.destinationSearchText}'")
+            logger.d("openFindADriverScreen: final destinationSearchText='${activity.destinationSearchText}'")
         }
         if (activity.binding!!.includeFindDriver.relativeFindDriver!!.visibility == View.VISIBLE) {
             activity.callApiGetRegionFare()
@@ -171,16 +172,16 @@ class DriverHelper(private val activity: HomeActivity) {
             findDriverETATimerTaskETA = object : TimerTask() {
                 override fun run() {
                     try {
-                        Log.d("MarkerDebug", "Timer tick - rideTime='${activity.rideTime}', isFromDriver=${activity.isFromDriver}")
+                        logger.d("MarkerDebug Timer tick - rideTime='${activity.rideTime}', isFromDriver=${activity.isFromDriver}")
                         if (activity.rideTime == "") {
-                            Log.d("MarkerDebug", "Timer -> callApiWhereToDriverLookUpLoop")
+                            logger.d("MarkerDebug Timer -> callApiWhereToDriverLookUpLoop")
                             activity.runOnUiThread { callApiWhereToDriverLookUpLoop() }
                         } else {
                             if (!activity.isComposePlacePickerVisible()) {
-                                Log.d("MarkerDebug", "Timer -> callGetDriverLookUpLoop")
+                                logger.d("MarkerDebug Timer -> callGetDriverLookUpLoop")
                                 callGetDriverLookUpLoop()
                             } else {
-                                Log.d("MarkerDebug", "Timer -> SKIPPED (PlacePicker visible)")
+                                logger.d("MarkerDebug Timer -> SKIPPED (PlacePicker visible)")
                             }
                         }
                     } catch (e: Exception) {

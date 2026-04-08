@@ -45,12 +45,18 @@ import dagger.hilt.android.AndroidEntryPoint
 import com.inride.client.presentation.ridehistory.ui.ScheduleRideDetailsScreen
 import com.inride.client.presentation.ridehistory.ui.ScheduleRideDetailUiState
 
+import com.inride.client.core.util.AppLogger
+import com.inride.client.core.base.BaseActivity
+import android.location.Location
+
 /**
  * Compose version of ScheduleRideDetailsActivity.
  * Replaces XML layout with Compose UI, uses MapView instead of SupportMapFragment.
  */
 @AndroidEntryPoint
-class ScheduleRideDetailsActivity : AppCompatActivity() {
+class ScheduleRideDetailsActivity : BaseActivity() {
+
+    override val logger = AppLogger.create<ScheduleRideDetailsActivity>()
 
     private val viewModel: RideHistoryViewModel by viewModels()
 
@@ -334,5 +340,9 @@ class ScheduleRideDetailsActivity : AppCompatActivity() {
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
         finish()
+    }
+
+    override fun onLocationChanged(location: Location) {
+        super.onLocationChanged(location)
     }
 }

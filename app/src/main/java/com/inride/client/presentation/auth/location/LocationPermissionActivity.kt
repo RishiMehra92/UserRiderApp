@@ -9,7 +9,7 @@ import android.content.res.Resources
 import android.location.LocationManager
 import android.os.Build
 import android.os.Bundle
-import android.util.Log
+import com.inride.client.core.util.AppLogger
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import com.google.android.gms.location.FusedLocationProviderClient
@@ -44,12 +44,12 @@ class LocationPermissionActivity : BaseComposeActivity() {
     ) { permissions ->
         val allGranted = permissions.entries.all { it.value }
         if (allGranted) {
-            Log.d(TAG, "All location permissions granted")
+            logger.d("All location permissions granted")
             navigateToSplash()
         } else {
             permissions.entries.forEach { (permission, granted) ->
                 if (!granted) {
-                    Log.d(TAG, "Permission denied for: $permission")
+                    logger.d("Permission denied for: $permission")
                     permissionsRejected.add(permission)
                 }
             }
@@ -103,7 +103,7 @@ class LocationPermissionActivity : BaseComposeActivity() {
             "ar"
         }
 
-        Log.e("current_deviceLanguage-", currentDeviceLanguage)
+        logger.e("current_deviceLanguage- $currentDeviceLanguage")
 
         if (currentDeviceLanguage == pastLanguage) {
             Preferences.save(this, Preferences.KEY_LANGUAGE, myLanguage)

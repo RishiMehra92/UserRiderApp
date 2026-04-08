@@ -6,7 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Handler
 import android.os.Looper
-import android.util.Log
+import com.inride.client.core.util.AppLogger
 import android.view.Gravity
 import android.view.ViewGroup
 import android.widget.FrameLayout
@@ -34,6 +34,7 @@ import com.inride.client.presentation.theme.PoppinsText
 import kotlinx.coroutines.delay
 
 class MyInternetReceiver : BroadcastReceiver {
+    private val logger = AppLogger.create<MyInternetReceiver>()
     var mActivity: Activity? = null
     var isInternetClose: Boolean = false
     var internetState: Internetchange? = null
@@ -50,7 +51,7 @@ class MyInternetReceiver : BroadcastReceiver {
 
             val status = getInstance().isOnline()
 
-            Log.e("SHUBHAMJAINNN--", status.toString() + "")
+            logger.e("Network Status: $status")
             if (status) {
                 if (isInternetClose) {
                     Handler(Looper.getMainLooper()).postDelayed({

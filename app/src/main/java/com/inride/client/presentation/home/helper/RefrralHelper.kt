@@ -2,7 +2,7 @@ package com.inride.client.presentation.home.helper
 
 import android.content.Intent
 import android.os.Handler
-import android.util.Log
+import com.inride.client.core.util.AppLogger
 import android.view.View
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import android.widget.Toast
@@ -29,6 +29,7 @@ import com.inride.client.presentation.adapters.ui.DialogUserChangeLocationBridge
 import com.inride.client.core.util.setSafeOnClickListener
 
 class RefrralHelper(private val activity: HomeActivity) {
+    private val logger = AppLogger.create<RefrralHelper>()
 
     fun checkReferralFromSignup() {
         if (activity.intent.getBooleanExtra("isFromSignup", false)) {
@@ -86,7 +87,7 @@ class RefrralHelper(private val activity: HomeActivity) {
             activity.behaviorConfirm?.state = BottomSheetBehavior.STATE_COLLAPSED
             // Skip shimmer — just update fares in-place after API response
             activity.callApiGetRegionFare(showShimmer = false)
-            Log.e("PromoBanner", "Applied promo: ${activity.appliedPromo}")
+            logger.e("PromoBanner applied promo: ${activity.appliedPromo}")
             Handler(android.os.Looper.getMainLooper()).postDelayed({
                 activity.hidePromoBanner()
                 activity.binding!!.includeFindDriver.tvEnterCode!!.text =
@@ -220,7 +221,7 @@ class RefrralHelper(private val activity: HomeActivity) {
                             isError = true,
                             errorMessage = activity.getString(R.string.something_went_wrong)
                         )
-                        e.printStackTrace()
+                        logger.e("Promo code response parsing failed", e)
                     }
                 }
 
@@ -230,7 +231,7 @@ class RefrralHelper(private val activity: HomeActivity) {
                         isError = true,
                         errorMessage = activity.getString(R.string.something_went_wrong)
                     )
-                    t.printStackTrace()
+                    logger.e("Promo code API failed", t)
                 }
             })
         } catch (e: Exception) {
@@ -239,7 +240,7 @@ class RefrralHelper(private val activity: HomeActivity) {
                 isError = true,
                 errorMessage = activity.getString(R.string.something_went_wrong)
             )
-            e.printStackTrace()
+            logger.e("applyPromoCode failed", e)
         }
     }
 }

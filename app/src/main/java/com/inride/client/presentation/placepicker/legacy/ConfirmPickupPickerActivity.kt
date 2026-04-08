@@ -7,7 +7,7 @@ import android.content.res.ColorStateList
 import android.location.Address
 import android.os.AsyncTask
 import android.os.Bundle
-import android.util.Log
+import com.inride.client.core.util.AppLogger
 import android.view.View
 import android.view.animation.OvershootInterpolator
 import android.widget.*
@@ -49,9 +49,7 @@ import kotlin.jvm.java
 
 class ConfirmPickupPickerActivity : BaseActivity(), OnMapReadyCallback {
 
-  companion object {
-    private const val TAG = "PlacePickerActivity"
-  }
+  override val logger = AppLogger.create<ConfirmPickupPickerActivity>()
 
   private lateinit var map: GoogleMap
   private lateinit var placeAutocomplete: AutocompleteSupportFragment
@@ -190,7 +188,7 @@ class ConfirmPickupPickerActivity : BaseActivity(), OnMapReadyCallback {
       }
 
       override fun onError(error: Status) {
-        Log.d(TAG, error.toString())
+        logger.d("Place selection error: $error")
       }
     })
   }
@@ -417,7 +415,7 @@ class ConfirmPickupPickerActivity : BaseActivity(), OnMapReadyCallback {
               tvPickupLocation.text = fullAddress
 
             } catch (e: java.lang.Exception) {
-              e.printStackTrace()
+              logger.e("Exception occurred", e)
             }
           }
 
@@ -430,7 +428,7 @@ class ConfirmPickupPickerActivity : BaseActivity(), OnMapReadyCallback {
           }
         })
       } catch (e: java.lang.Exception) {
-        e.printStackTrace()
+        logger.e("Exception occurred", e)
       }
     }
   }
@@ -475,7 +473,7 @@ class ConfirmPickupPickerActivity : BaseActivity(), OnMapReadyCallback {
 
 
         HomeUtil().putDefaultParams(params)
-        Log.i("FindADriver-Prams", "" + JSONObject(params as Map<*, *>?))
+        logger.i("FindADriver-Prams: ${JSONObject(params as Map<*, *>?).toString()}")
         val resultCall = apiInterface.requestARide(params)
         resultCall.enqueue(object : Callback<RequestRideModel> {
           override fun onResponse(
@@ -500,12 +498,12 @@ class ConfirmPickupPickerActivity : BaseActivity(), OnMapReadyCallback {
               }
 
             } catch (e: Exception) {
-              e.printStackTrace()
+              logger.e("Exception occurred", e)
             }
           }
 
           override fun onFailure(call: Call<RequestRideModel>, t: Throwable) {
-            t.printStackTrace()
+            logger.e("Throwable occurred", t)
             Toast.makeText(
               this@ConfirmPickupPickerActivity,
               getString(R.string.we_are_unable_to_process_your_request),
@@ -514,7 +512,7 @@ class ConfirmPickupPickerActivity : BaseActivity(), OnMapReadyCallback {
           }
         })
       } catch (e: Exception) {
-        e.printStackTrace()
+        logger.e("Exception occurred", e)
       }
     }
   }
@@ -546,10 +544,7 @@ class ConfirmPickupPickerActivity : BaseActivity(), OnMapReadyCallback {
               R.anim.left_out
             )
           } catch (e: java.lang.Exception) {
-            Log.i(
-              "excption logout",
-              e.toString()
-            )
+            logger.i("excption logout: ${e.message}")
           }
         }
         val alertDialog = builder.create()
@@ -559,7 +554,7 @@ class ConfirmPickupPickerActivity : BaseActivity(), OnMapReadyCallback {
       //TODO commented branch.io
 //            Branch.getInstance(cont).logout();
     } catch (e: java.lang.Exception) {
-      e.printStackTrace()
+      logger.e("Exception occurred", e)
     }
   }
 
@@ -579,10 +574,7 @@ class ConfirmPickupPickerActivity : BaseActivity(), OnMapReadyCallback {
             this.startActivity(intent)
             finish()
           } catch (e: java.lang.Exception) {
-            Log.i(
-              "excption logout",
-              e.toString()
-            )
+            logger.i("excption logout: ${e.message}")
           }
         }
         val alertDialog = builder.create()
@@ -592,7 +584,7 @@ class ConfirmPickupPickerActivity : BaseActivity(), OnMapReadyCallback {
       //TODO commented branch.io
 //            Branch.getInstance(cont).logout();
     } catch (e: java.lang.Exception) {
-      e.printStackTrace()
+      logger.e("Exception occurred", e)
     }
   }
 
@@ -613,10 +605,7 @@ class ConfirmPickupPickerActivity : BaseActivity(), OnMapReadyCallback {
             this.startActivity(intent)
             finish()
           } catch (e: java.lang.Exception) {
-            Log.i(
-              "excption logout",
-              e.toString()
-            )
+            logger.i("excption logout: ${e.message}")
           }
         }
         val alertDialog = builder.create()
@@ -626,7 +615,7 @@ class ConfirmPickupPickerActivity : BaseActivity(), OnMapReadyCallback {
       //TODO commented branch.io
 //            Branch.getInstance(cont).logout();
     } catch (e: java.lang.Exception) {
-      e.printStackTrace()
+      logger.e("Exception occurred", e)
     }
   }
 

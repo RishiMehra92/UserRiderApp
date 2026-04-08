@@ -19,6 +19,7 @@ import kotlinx.coroutines.launch
 import java.util.Locale
 import android.content.Context
 import com.inride.client.core.util.LocaleHelper
+import com.inride.client.core.util.AppLogger
 
 /**
  * Base class for all Compose-based activities.
@@ -26,6 +27,8 @@ import com.inride.client.core.util.LocaleHelper
  * Automatically wraps content with a "No internet connection" banner.
  */
 abstract class BaseComposeActivity : ComponentActivity() {
+
+    protected open val logger: AppLogger<out Any> = AppLogger.create<BaseComposeActivity>()
 
     override fun attachBaseContext(base: Context) {
         super.attachBaseContext(LocaleHelper.onAttach(base))

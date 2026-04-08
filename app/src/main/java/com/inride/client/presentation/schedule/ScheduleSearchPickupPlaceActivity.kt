@@ -5,7 +5,7 @@ import com.inride.client.core.network.retrofit.ApiClient
 import com.inride.client.core.network.retrofit.ApiInterface
 import com.inride.client.core.network.retrofit.Constants
 import android.os.Bundle
-import android.util.Log
+import com.inride.client.core.util.AppLogger
 import android.widget.Toast
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
@@ -53,9 +53,7 @@ import org.json.JSONObject
 @AndroidEntryPoint
 class ScheduleSearchPickupPlaceActivity : BaseActivity() {
 
-    companion object {
-        private const val TAG = "ScheduleSearchNew"
-    }
+    override val logger = AppLogger.create<ScheduleSearchPickupPlaceActivity>()
 
     private val viewModel: ScheduleViewModel by viewModels()
 
@@ -179,20 +177,20 @@ class ScheduleSearchPickupPlaceActivity : BaseActivity() {
                 local = local,
                 onFailure = {
                     // 2. Fallback to public Nominatim
-                    Log.w(TAG, "Primary geocode failed, attempting fallback to public Nominatim")
+                    logger.w("Primary geocode failed, attempting fallback to public Nominatim")
                     performInitialGeocode(
                         baseUrl = "https://nominatim.openstreetmap.org/reverse",
                         lat = latitude.toString(),
                         lon = longitude.toString(),
                         local = local,
                         onFailure = {
-                            Log.e(TAG, "All geocode attempts failed")
+                            logger.e("All geocode attempts failed")
                         }
                     )
                 }
             )
         } catch (e: Exception) {
-            Log.e(TAG, "ReverseGeocode error: ${e.message}")
+            logger.e("ReverseGeocode error", e)
         }
     }
 
@@ -208,7 +206,7 @@ class ScheduleSearchPickupPlaceActivity : BaseActivity() {
             val separator = if (baseUrl.contains("?")) "&" else "?"
             val finalUrl = "${baseUrl}${separator}lat=$lat&lon=$lon&zoom=18&format=jsonv2&accept-language=$local"
 
-            Log.d(TAG, "Requesting URL: $finalUrl")
+            logger.d("Requesting URL: $finalUrl")
 
             val resultCall = apiInterface.getGoogleDirection(finalUrl)
             resultCall.enqueue(object : retrofit2.Callback<com.google.gson.JsonObject?> {
@@ -225,7 +223,7 @@ class ScheduleSearchPickupPlaceActivity : BaseActivity() {
 
                         val mObj = org.json.JSONObject(body.toString())
                         if (mObj.has("error")) {
-                            Log.e(TAG, "Server returned error: ${mObj.optString("error")}")
+                            logger.e("Server returned error: ${mObj.optString("error")}")
                             onFailure()
                             return
                         }
@@ -237,18 +235,18 @@ class ScheduleSearchPickupPlaceActivity : BaseActivity() {
                         Preferences.save(this@ScheduleSearchPickupPlaceActivity, Preferences.KEY_SOURCE_NAME, add)
 
                     } catch (e: Exception) {
-                        Log.e(TAG, "ReverseGeocode parse error: ${e.message}")
+                        logger.e("ReverseGeocode parse error", e)
                         onFailure()
                     }
                 }
 
                 override fun onFailure(call: retrofit2.Call<com.google.gson.JsonObject?>, t: Throwable) {
-                    Log.e(TAG, "ReverseGeocode network failed: ${t.message}")
+                    logger.e("ReverseGeocode network failed", t)
                     onFailure()
                 }
             })
         } catch (e: Exception) {
-            Log.e(TAG, "Exception in performInitialGeocode: ${e.message}")
+            logger.e("Exception in performInitialGeocode", e)
             onFailure()
         }
     }
@@ -277,7 +275,7 @@ class ScheduleSearchPickupPlaceActivity : BaseActivity() {
         viewModel.placeDetailsState.observe(this) { result ->
             when (result) {
                 is BaseResult.Success -> handlePlaceDetailsResponse(result.data)
-                is BaseResult.Error -> Log.e(TAG, "Place details error: ${result.message}")
+                is BaseResult.Error -> logger.e("Place details error: ${result.message}")
                 is BaseResult.Loading -> { /* no-op */ }
             }
         }
@@ -312,7 +310,7 @@ class ScheduleSearchPickupPlaceActivity : BaseActivity() {
                 gson.fromJson(recentJson, object : TypeToken<List<com.inride.client.data.remote.response.RecentSearchModel>>() {}.type)
             // RecentPlaceAdapter setup if list is non-empty (matches old behavior — currently no-op)
         } catch (e: Exception) {
-            Log.e(TAG, "Recent list error: ${e.message}")
+            logger.e("Recent list error", e)
         }
     }
 
@@ -414,7 +412,7 @@ class ScheduleSearchPickupPlaceActivity : BaseActivity() {
             searchResultsRecyclerView?.adapter = adapter
             isSearching = false
         } catch (e: Exception) {
-            Log.e(TAG, "OpenPremises parse error: ${e.message}")
+            logger.e("OpenPremises parse error", e)
             callSearchAfterFail(position, modify, urlToCall, sourceType)
         }
     }
@@ -471,7 +469,7 @@ class ScheduleSearchPickupPlaceActivity : BaseActivity() {
             searchResultsRecyclerView?.adapter = adapter
             isSearching = false
         } catch (e: Exception) {
-            Log.e(TAG, "SelfServer parse error: ${e.message}")
+            logger.e("SelfServer parse error", e)
             callSearchAfterFail(position, modify, urlToCall, sourceType)
         }
     }
@@ -529,7 +527,7 @@ class ScheduleSearchPickupPlaceActivity : BaseActivity() {
             searchResultsRecyclerView?.adapter = adapter
             isSearching = false
         } catch (e: Exception) {
-            Log.e(TAG, "Google autocomplete parse error: ${e.message}")
+            logger.e("Google autocomplete parse error", e)
             callSearchAfterFail(position, modify, urlToCall, sourceType)
         }
     }
@@ -660,7 +658,7 @@ class ScheduleSearchPickupPlaceActivity : BaseActivity() {
                 estimateFire(placeDetails)
             }
         } catch (e: Exception) {
-            Log.e(TAG, "Place details parse error: ${e.message}")
+            logger.e("Place details parse error", e)
         }
     }
 
@@ -713,7 +711,7 @@ class ScheduleSearchPickupPlaceActivity : BaseActivity() {
                 }
             }
         } catch (e: Exception) {
-            Log.e(TAG, "Map picker result error: ${e.message}")
+            logger.e("Map picker result error", e)
         }
     }
 
@@ -740,7 +738,7 @@ class ScheduleSearchPickupPlaceActivity : BaseActivity() {
                 overridePendingTransition(R.anim.left_in, R.anim.left_out)
             }
         } catch (e: Exception) {
-            Log.e(TAG, "Logout error: ${e.message}")
+            logger.e("Logout error", e)
         }
     }
 }

@@ -1,6 +1,7 @@
 package com.inride.client.presentation.promotion
 
 import android.content.Context
+import com.inride.client.core.util.AppLogger
 import android.graphics.Color
 import android.view.ViewGroup
 import androidx.compose.ui.platform.ComposeView
@@ -16,8 +17,9 @@ import com.inride.client.presentation.composables.CashbackItem
 class PromotionCashbackAdapter(
     private val listArrayList: ArrayList<Cashbackey>,
     private val mcContext: Context,
-    private val font_color: String
+    private val fontColorStr: String? = null
 ) : RecyclerView.Adapter<PromotionCashbackAdapter.ViewHolder>() {
+    private val logger = AppLogger.create<PromotionCashbackAdapter>()
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
         val composeView = ComposeView(parent.context).apply {
@@ -36,12 +38,12 @@ class PromotionCashbackAdapter(
         val item = listArrayList[position]
         var textColor = ComposeColor.Black
 
-        if (font_color.isNotEmpty()) {
+        if (!fontColorStr.isNullOrEmpty()) {
             try {
-                val color = Color.parseColor(font_color)
+                val color = Color.parseColor(fontColorStr)
                 textColor = ComposeColor(color)
             } catch (e: Exception) {
-                e.printStackTrace()
+                logger.e("Color parsing failed", e)
             }
         }
 

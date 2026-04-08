@@ -24,7 +24,7 @@ import android.os.Handler
 import android.os.Looper
 import android.text.TextUtils
 import android.util.DisplayMetrics
-import android.util.Log
+import com.inride.client.core.util.AppLogger
 import android.util.TypedValue
 import android.view.View
 import android.widget.ImageView
@@ -169,6 +169,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
 
     // ─── MVVM ViewModel ─────────────────────────────────────────────────
     private val viewModel: ArrivingDriverViewModel by viewModels()
+    override val logger = AppLogger.create<ArrvingDriverActivity>()
 
     // ─── Place Picker (Set on Map) for updating pickup location ─────────
     val placePickerState = com.inride.client.presentation.home.ui.PlacePickerState()
@@ -329,16 +330,13 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
 
         // ────────────────────────────────────────────────────────────────
 
-        Log.e("BEEANIIIII", "dsdsds")
+        logger.e("BEEANIIIII test log")
 
         FirebaseMessaging.getInstance().getToken()
             .addOnCompleteListener { task ->
                 if (task.isSuccessful) {
                     if (task.isComplete) {
-                        Log.e(
-                            "DeviceToken===",
-                            "onComplete: new Token got: " + task.getResult()
-                        )
+                        logger.e("DeviceToken: onComplete: new Token got: ${task.result}")
                         Preferences.save(
                             mContext,
                             Preferences.KEY_DEVICE_TOKEN,
@@ -475,7 +473,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
             // minutes, and in seconds
             return difference_In_Minutes
         } catch (e: ParseException) {
-            e.printStackTrace()
+            logger.e("Error parsing date for ride", e)
         }
         return 0
     }
@@ -524,9 +522,9 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
     private val HOME_MARKER_ZINDEX = 2.0f
 
     fun generateImageToBitmap(markerUrl: String?) {
-        Log.e("markerCreate", "2")
+        logger.d("generateImageToBitmap started")
         if (!TextUtils.isEmpty(markerUrl)) {
-            Log.e("markerCreate", "3")
+            logger.d("markerUrl is not empty")
             Handler(Looper.getMainLooper()).postDelayed({
                 try {
                     Glide.with(mContext)
@@ -537,27 +535,23 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                                 resource11: Bitmap,
                                 transition: Transition<in Bitmap?>?
                             ) {
-                                Log.e("markerCreate", "310")
+                                logger.d("Glide onResourceReady")
                                 carImageIcon = resource11
                                 refreshMarkersAndPolyline() // Trigger refresh once icon is ready
-                                Log.e("onResourceReady", "fsdfdsfds")
+                                logger.d("onResourceReady: bitmap updated")
                             }
 
                             override fun onLoadCleared(placeholder: Drawable?) {
-                                Log.e("sdfdsfds", "fsdfdsfds")
-                                Log.e("markerCreate", "410")
+                                logger.d("Glide onLoadCleared")
                             }
 
                             override fun onLoadFailed(errorDrawable: Drawable?) {
-                                Log.e("sdfdsfds", "fsdfdsfds")
-                                Log.e("markerCreate", "EEEE")
+                                logger.e("Glide onLoadFailed")
                                 super.onLoadFailed(errorDrawable)
                             }
                         })
                 } catch (e: Exception) {
-                    Log.e("markerCreate", "30")
-                    Log.e("markerCreate", "6")
-                    Log.v("asfwqeds", e.message!!)
+                    logger.e("markerCreate error", e)
                     e.printStackTrace()
                 }
             }, 100)
@@ -565,14 +559,14 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
     }
 
     fun getAssignedDriverCarMarkerOptions(line: String, driverInfo: LatLng): Marker {
-        Log.e("markerCreate", line)
+        logger.d("getAssignedDriverCarMarkerOptions: $line")
         val markerOptions1 = MarkerOptions()
 
         markerOptions1.position(driverInfo)
         markerOptions1.anchor(0.5f, 0.5f)
         markerOptions1.zIndex(HOME_MARKER_ZINDEX)
         if (carImageIcon != null) {
-            Log.e("markerCreateNew", "10777")
+            logger.d("Using carImageIcon for marker")
             markerOptions1.icon(BitmapDescriptorFactory.fromBitmap(carImageIcon!!))
         } else {
             val bmp = BitmapFactory.decodeResource(
@@ -587,7 +581,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
 
 
     fun updateDriverCarMarkerOptions(b: Bitmap?) {
-        Log.e("driverLatitude", driverLatitude.toString() + "")
+        logger.d("updateDriverCarMarkerOptions: lat=$driverLatitude")
         if (sourceLatitude != driverLatitude) {
             val markerOptions1 = MarkerOptions()
             val driverInfo = LatLng(driverLatitude, driverLongitude)
@@ -595,7 +589,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
             markerOptions1.anchor(0.5f, 0.5f)
             markerOptions1.zIndex(HOME_MARKER_ZINDEX)
             if (b != null) {
-                Log.e("markerCreateNew", "updateDriverCarMarkerOptions2")
+                logger.d("Updating driver marker icon")
                 markerOptions1.icon(BitmapDescriptorFactory.fromBitmap(b))
             } else {
                 val bmp = BitmapFactory.decodeResource(
@@ -605,10 +599,10 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                 markerOptions1.icon(BitmapDescriptorFactory.fromBitmap(bmp))
             }
 
-            Log.e("markerCreateSize", markersCustomers!!.size.toString() + "")
+            logger.d("Current customer markers size: ${markersCustomers?.size ?: 0}")
 
-            if (markersCustomers.size > 0) {
-                for (i in markersCustomers.indices) {
+            if ((markersCustomers?.size ?: 0) > 0) {
+                for (i in markersCustomers!!.indices) {
                     if (markersCustomers[i].tag != null && markersCustomers[i].tag
                             .toString() == "driverMarker"
                     ) {
@@ -686,9 +680,9 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
             if (driverLongitude != 0.0) driverLongitude else (lastEngagementInfo?.currentLocationLongitude ?: 0.0)
         )
         
-        Log.d("ArrivingDriver", "refreshMarkersAndPolyline: driverLatLng=$driverLatLng, status=$currentStatus, source=($sourceLatitude,$sourceLongitude)")
+        logger.d("refreshMarkersAndPolyline: driverLatLng=$driverLatLng, status=$currentStatus, source=($sourceLatitude,$sourceLongitude)")
 
-        Log.e("markerCreateNew", "refreshMarkersAndPolyline status=$currentStatus, lat=$driverLatitude, lng=$driverLongitude")
+        logger.d("refreshMarkersAndPolyline status=$currentStatus, lat=$driverLatitude, lng=$driverLongitude")
 
         // ── 1. Clear old markers (keeping driver marker if it exists) ──
         clearCustomerMarkers(keepDriver = true)
@@ -778,7 +772,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                 driverLocationMarker?.rotation = fromLoc.bearingTo(toLoc)
             }
         } catch (e: Exception) {
-            Log.e("ArrivingDriver", "Error setting marker rotation", e)
+            logger.e("Error setting marker rotation", e)
         }
 
         // ── Zoom to fit markers on initial load ──
@@ -808,10 +802,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
 
         // ── Draw polyline (async — markers are already visible) ──
         val mapSequenceData = get(mContext, Preferences.KEY_MAP_SEQUANCE)
-        Log.d(
-            "PolylineDebug",
-            "Drawing polyline for status: $currentStatus, driverLatLng: $driverLatLng"
-        )
+        logger.d("Drawing polyline for status: $currentStatus, driverLatLng: $driverLatLng")
 
         when (currentStatus) {
             EngagementStatus.ACCEPTED.getOrdinal() -> {
@@ -1011,6 +1002,9 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                     },
                     onPlacePickerConfirm = {
                         // Logic handled by PlacePicker activity results
+                    },
+                    onBottomSheetHeightChanged = { height ->
+                        mMap?.setPadding(0, 0, 0, height)
                     }
                 )
             }
@@ -1147,7 +1141,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                                 callIntent.data = android.net.Uri.parse("tel:${event.phoneNumber}")
                                 startActivity(callIntent)
                             } catch (e: Exception) {
-                                Log.e("ArrivingDriver", "Failed to open dialer", e)
+                                logger.e("Failed to open dialer", e)
                             }
                         }
 
@@ -1279,7 +1273,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                 lottiChat?.visibility = View.GONE
             }
             currentStatus = info.status ?: 0
-            Log.e("onMessageReceivedStatus", currentStatus.toString() + "")
+            logger.d("onMessageReceivedStatus: $currentStatus")
 
             // Bottom sheet behavior based on status
             bottomSheetBehavior?.let { behavior ->
@@ -1439,7 +1433,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                 val locationModel = LocationModel(mContext)
                 if (locationModel.latLngArray.size > 0) {
                     val encodeddValue = PolyUtil.encode(locationModel.latLngArray)
-                    Log.e("encodeddValue", encodeddValue)
+                    logger.d("encodeddValue: $encodeddValue")
                     callApiPolyLineUpdate(encodeddValue)
                 }
 
@@ -1455,7 +1449,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                         d = df.parse(arrivedAtRaw)
                     }
                 } catch (e: ParseException) {
-                    e.printStackTrace()
+                    logger.e("Error parsing arrivedAt time", e)
                 }
 
                 if (d != null) {
@@ -1465,7 +1459,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                     val timeAfter5Min = df.format(cal.getTime())
 
                     save(mContext, Preferences.RIDE_ARRIVED_5_MINTIME, timeAfter5Min)
-                    Log.e("getTimeDifferencetime1", timeAfter5Min)
+                    logger.d("timeAfter5Min: $timeAfter5Min")
                 }
 
                 relCustomerWarningMessage?.visibility = View.GONE
@@ -1552,9 +1546,8 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
         val minute3ToMill = (mTimeSec * 60 * 1000).toLong()
         val totalTimeInMills = getTimeDifferenceInMillis(time1, time2)
         val finalRemainingTime = totalTimeInMills - minute3ToMill
-        Log.e("TimingCalculation=1=", time2 + "")
-        Log.e("TimingCalculation=2==", time1 + "")
-        Log.e("TimingCalculation=3==", finalRemainingTime.toString() + "")
+        logger.d("TimingCalculation start: $time2")
+        logger.d("TimingCalculation data: time1=$time1, remaining=$finalRemainingTime")
 
 
         if (finalRemainingTime > 0) {
@@ -1642,9 +1635,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
         val minute3ToMill = (mTimeSec * 60 * 1000).toLong()
         val totalTimeInMills = getTimeDifferenceInMillis(time1, time2)
         val finalRemainingTime = totalTimeInMills - minute3ToMill
-        Log.e("TimingCalculation=1=", time2 + "")
-        Log.e("TimingCalculation=2==", time1 + "")
-        Log.e("TimingCalculation=3==", finalRemainingTime.toString() + "")
+        logger.d("TimingCalculation: time2=$time2, time1=$time1, remaining=$finalRemainingTime")
 
 
         if (finalRemainingTime > 0) {
@@ -1727,7 +1718,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                     .show()
             }
         } catch (e: Exception) {
-            e.printStackTrace()
+            logger.e("WhatsApp error", e)
             Toast.makeText(this, getString(R.string.unable_to_open_whatsapp), Toast.LENGTH_SHORT).show()
         }
     }
@@ -1870,13 +1861,13 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                     }
                     handlePlacePickerGeocodeResult(mObj)
                 } catch (e: Exception) {
-                    Log.e("PlacePicker", "Geocode parse error", e)
+                    logger.e("PlacePicker Geocode parse error", e)
                     reverseGeocodeNominatim(lat, lng, local)
                 }
             }
 
             override fun onFailure(call: Call<JsonObject?>, t: Throwable) {
-                Log.e("PlacePicker", "Geocode network failure", t)
+                logger.e("PlacePicker Geocode network failure", t)
                 reverseGeocodeNominatim(lat, lng, local)
             }
         })
@@ -1906,13 +1897,13 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                     }
                     handlePlacePickerGeocodeResult(mObj)
                 } catch (e: Exception) {
-                    Log.e("PlacePicker", "Nominatim parse error", e)
+                    logger.e("PlacePicker Nominatim parse error", e)
                     placePickerState.isLoading = false
                 }
             }
 
             override fun onFailure(call: Call<JsonObject?>, t: Throwable) {
-                Log.e("PlacePicker", "Nominatim network failure", t)
+                logger.e("PlacePicker Nominatim network failure", t)
                 placePickerState.isLoading = false
             }
         })
@@ -1981,7 +1972,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                                                 R.anim.left_in,
                                                 R.anim.left_out);
                                     } catch (Exception e) {
-                                        Log.i("excption logout",
+                                        logger.i("Exception in logout processing")
                                                 e.toString());
                                     }
                                 }
@@ -2074,30 +2065,67 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                                 (String.format("%.6f", newLoc.latitude) != String.format("%.6f", prevLoc.latitude)) || 
                                 (String.format("%.6f", newLoc.longitude) != String.format("%.6f", prevLoc.longitude))
                         
-                        Log.d("ArrivingDriver", "observeUiState (DriverLoc): newLoc=$newLoc, prevLoc=$prevLoc, changed=$locationChanged")
+                        logger.d("observeUiState (DriverLoc): newLoc=$newLoc, prevLoc=$prevLoc, changed=$locationChanged")
 
                         driverLatitude = newLoc.latitude
                         driverLongitude = newLoc.longitude
 
                         // Map marker management
                         if (mMap != null) {
-                            if (driverLocationMarker == null || statusChanged || etaChanged || destinationChanged || pickupChanged || locationChanged) {
-                                Log.d("ArrivingDriver", "observeUiState: Triggering refreshMarkersAndPolyline (locationChanged=$locationChanged)")
+                            val fullRefreshNeeded = driverLocationMarker == null || statusChanged || destinationChanged || pickupChanged
+                            
+                            if (fullRefreshNeeded) {
+                                logger.d("observeUiState: Full refresh needed (status/dest/pickup changed or marker null)")
                                 refreshMarkersAndPolyline()
-                            }
-
-                            // Also animate movement for smooth transition if we have a previous location
-                            if (prevLoc != null && locationChanged && driverLocationMarker != null) {
-                                Log.d("ArrivingDriver", "observeUiState: Animating marker from $prevLoc to $newLoc")
-                                AnimationCarUtils.updateBusLocation(
-                                    prevLoc,
+                            } else if (locationChanged || etaChanged) {
+                                logger.d("observeUiState: Smooth update (location/eta changed)")
+                                
+                                // 1. Update polyline (asynchronously)
+                                filterPolylineData(
+                                    if (currentStatus == EngagementStatus.ACCEPTED.getOrdinal()) "1" else "3",
                                     newLoc,
-                                    driverLocationMarker!!
+                                    LatLng(sourceLatitude, sourceLongitude),
+                                    LatLng(destinationLatitude, destinationLongitude),
+                                    false
                                 )
+
+                                // 2. Trigger car animation
+                                if (prevLoc != null && driverLocationMarker != null) {
+                                    logger.d("observeUiState: Animating marker from $prevLoc to $newLoc")
+                                    AnimationCarUtils.updateBusLocation(
+                                        prevLoc,
+                                        newLoc,
+                                        driverLocationMarker!!
+                                    )
+                                }
+                                
+                                // 3. Set driver marker rotation
+                                try {
+                                    val fromLoc = android.location.Location("provider").apply {
+                                        latitude = newLoc.latitude
+                                        longitude = newLoc.longitude
+                                    }
+                                    val targetLat: Double
+                                    val targetLng: Double
+                                    if (currentStatus == EngagementStatus.ACCEPTED.getOrdinal() || currentStatus == EngagementStatus.ARRIVED.getOrdinal()) {
+                                        targetLat = sourceLatitude
+                                        targetLng = sourceLongitude
+                                    } else {
+                                        targetLat = destinationLatitude
+                                        targetLng = destinationLongitude
+                                    }
+                                    val toLoc = android.location.Location("provider").apply {
+                                        latitude = targetLat
+                                        longitude = targetLng
+                                    }
+                                    if (targetLat != 0.0) {
+                                        driverLocationMarker?.rotation = fromLoc.bearingTo(toLoc)
+                                    }
+                                } catch (e: Exception) {}
                             }
                         }
                     } else if (statusChanged || destinationChanged || pickupChanged || etaChanged) {
-                        Log.d("ArrivingDriver", "observeUiState: Triggering refreshMarkersAndPolyline (location null but status/dest changed)")
+                        logger.d("observeUiState: Location null but state changed - full refresh")
                         if (mMap != null) {
                             refreshMarkersAndPolyline()
                         }
@@ -2155,7 +2183,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
 
     private fun animateCamera(latLng: LatLng) {
         val cameraPosition = CameraPosition.Builder().target(latLng).zoom(15f).build()
-        Log.e("MapZoom-animate6", "20")
+        logger.d("MapZoom animateCamera")
         mMap!!.animateCamera(CameraUpdateFactory.newCameraPosition(cameraPosition))
     }
 
@@ -2172,7 +2200,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                 params["client_id"] = "EEBUOvQq7RRJBxJm"
                 HomeUtil.addDefaultParams(params)
 
-                Log.i("EmergencyAlert", "" + JSONObject(params as Map<*, *>))
+                logger.d("EmergencyAlert: ${JSONObject(params as Map<*, *>)}")
                 val apiInterface =
                     ApiClient.client.create<ApiInterface>(ApiInterface::class.java)
                 val resultCall = apiInterface.emergencyAlert(params)
@@ -2187,7 +2215,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
 
                             val gson = Gson()
                             val successResponse = gson.toJson(response.body())
-                            Log.i("EmergencyAlertResponse", "" + successResponse)
+                            logger.d("EmergencyAlertResponse: $successResponse")
                             if (jObj.has("flag")) {
                                 val flag = jObj.getInt("flag")
                                 val _msg = jObj.getString("message")
@@ -2236,7 +2264,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                 params["longitude"] = "" + get(mContext, Preferences.KEY_LONGITUDE)
                 params["client_id"] = "EEBUOvQq7RRJBxJm"
                 HomeUtil.addDefaultParams(params)
-                Log.i("EmergencyAlert", "" + JSONObject(params as Map<*, *>))
+                logger.d("EmergencyAlert: ${JSONObject(params as Map<*, *>)}")
                 val apiInterface =
                     ApiClient.client.create<ApiInterface>(ApiInterface::class.java)
                 val resultCall = apiInterface.emergencyAlertDisable(params)
@@ -2251,7 +2279,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
 
                             val gson = Gson()
                             val successResponse = gson.toJson(response.body())
-                            Log.i("EmergencyAlertResponse", "" + successResponse)
+                            logger.d("EmergencyAlertResponse: $successResponse")
                             if (jObj.has("flag")) {
                                 val flag = jObj.getInt("flag")
                                 val _msg = jObj.getString("message")
@@ -2308,7 +2336,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                 params["polygon_type"] = "ARRIVAL"
 
                 HomeUtil().putDefaultParams(params)
-                Log.i("UpdatePolyline-Prams", "" + JSONObject(params as Map<*, *>))
+                logger.d("UpdatePolyline API Params: ${JSONObject(params as Map<*, *>)}")
 
 
                 addTextToTextView("API PARAMS PolylineUpdate -" + JSONObject(params as Map<*, *>))
@@ -2341,7 +2369,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
 
                                 try{
                                     if(isMyServiceRunning(ForegroundLocationService.class)) {
-                                        Log.e("SERVICESTART","ALREADY RUNNING");
+                                        logger.d("SERVICESTART: ALREADY RUNNING")
                                     }else{
                                         context.startService(i);
                                     }
@@ -2387,7 +2415,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
 
     @Subscribe(threadMode = ThreadMode.MAIN)
     fun onEvent(data: MutableMap<*, *>?) {
-        Log.e("DheerajJi-Arr-", "" + data)
+        logger.d("onEvent push data: $data")
         if (data != null) {
             val message = data[NotificationConstant.Companion.KEY_MESSAGE].toString()
             try {
@@ -2428,7 +2456,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
     //aman check
     @Subscribe(threadMode = ThreadMode.MAIN)
     fun onEvent(data: CustomerArrivedSocket) {
-        Log.e("DheerajJi-ArrivingScreen", "" + data.message)
+        logger.d("onEvent CustomerArrivedSocket: ${data.message}")
         try {
             val jObj = JSONObject(data.message)
             val flag = jObj.getInt(NotificationConstant.Companion.KEY_FLAG)
@@ -2465,7 +2493,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                         somethingWentWrongDialog()
                     }
                 } else {
-                    Log.e("cancelETATime", "cancelETATime")
+                    logger.d("cancelETATime callback received")
                     cancelETATime()
                 }
             }
@@ -2476,11 +2504,11 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                 callApiLoginAccessToken(this, "")
             }
             if (PushFlags.DRIVER_ARRIVED.getOrdinal() == flag) {
-                Log.i("GCMIntentServices", "DRIVER_ARRIVED :")
+                logger.i("GCMIntentServices: DRIVER_ARRIVED received")
                 callApiLoginAccessToken(this, "")
             }
             if (PushFlags.RIDE_STARTED.getOrdinal() == flag) {
-                Log.i("GCMIntentServices", "RIDE_STARTED :")
+                logger.i("GCMIntentServices: RIDE_STARTED received")
                 callApiLoginAccessToken(this, "")
             }
             if (jObj.has(NotificationConstant.Companion.KEY_FLAG) && jObj.getInt(
@@ -2509,7 +2537,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                 }
             }
             if (PushFlags.RIDE_ENDED.getOrdinal() == flag) {
-                Log.i("GCMIntentServices", "RIDE_ENDED :" + jObj.get("total_fare"))
+                logger.i("GCMIntentServices: RIDE_ENDED received, total_fare=${jObj.get("total_fare")}")
                 save(this, Preferences.LAST_ENGAGEMENT_DATA, "")
                 callApiLoginAccessToken(this, "")
             }
@@ -2595,7 +2623,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                 params["engagement_id"] = ride_id.toString() + ""
 
                 HomeUtil().putDefaultParams(params)
-                Log.i("FindADriver-Prams", "" + JSONObject(params as Map<*, *>))
+                logger.d("FindADriver API Params (Accept): ${JSONObject(params as Map<*, *>)}")
 
                 val resultCall = apiInterface.acceptUpdatedFare(params)
                 resultCall.enqueue(object : Callback<JsonObject?> {
@@ -2656,7 +2684,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                 params["engagement_id"] = ride_id.toString() + ""
 
                 HomeUtil().putDefaultParams(params)
-                Log.i("FindADriver-Prams", "" + JSONObject(params as Map<*, *>))
+                logger.d("FindADriver API Params (Decline): ${JSONObject(params as Map<*, *>)}")
 
                 val resultCall = apiInterface.declinedUpdatedFare(params)
                 resultCall.enqueue(object : Callback<JsonObject?> {
@@ -2757,7 +2785,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                 params["engagement_id"] = engagementID + ""
 
                 HomeUtil().putDefaultParams(params)
-                Log.i("FindADriver-Prams", "" + JSONObject(params as Map<*, *>))
+                logger.d("FindADriver API Params (UpdateFare): ${JSONObject(params as Map<*, *>)}")
 
                 val resultCall = apiInterface.updatedMyFare(params)
                 resultCall.enqueue(object : Callback<JsonObject?> {
@@ -2813,10 +2841,10 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
         }
     }
 
-    private val markersCustomers: ArrayList<Marker>? = ArrayList<Marker>()
+    private val markersCustomers: ArrayList<Marker> = ArrayList<Marker>()
 
     private fun clearCustomerMarkers(keepDriver: Boolean = false) {
-        Log.e("ClearMarker", "clear keepDriver=$keepDriver")
+        logger.e("clearCustomerMarkers: keepDriver=$keepDriver")
         val iterator = markersCustomers!!.iterator()
         while (iterator.hasNext()) {
             val marker = iterator.next()
@@ -2831,7 +2859,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
 
 
     private fun clearOtherMarkers() {
-        Log.e("ClearMarker", "clear")
+        logger.e("clearOtherMarkers: clearing all non-driver markers")
         for (marker in markersCustomers!!) {
             if (marker.tag != null && marker.tag
                     .toString() != "driverMarker"
@@ -3171,7 +3199,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
         }
 
         if (srcLat == 0.0 && srcLng == 0.0) {
-            Log.e("PolylineDebug", "filterPolylineData (Arriving): source coords are 0,0 — skipping")
+            logger.e("filterPolylineData: source coords are 0,0 — skipping")
             return
         }
 
@@ -3185,8 +3213,8 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
         val primaryUrl = "$remoteUrl/$suffix"
         val fallbackFullUrl = "$fallbackUrl/routed-car/route/v1/driving/$suffix"
 
-        Log.d("PolylineDebug", "filterPolylineData (Arriving): primaryUrl=$primaryUrl")
-        Log.d("PolylineDebug", "filterPolylineData (Arriving): fallbackUrl=$fallbackFullUrl")
+        logger.d("filterPolylineData: primaryUrl=$primaryUrl")
+        logger.d("filterPolylineData: fallbackUrl=$fallbackFullUrl")
 
         callOrsPolyline(primaryUrl, fallbackFullUrl, srcLat, srcLng, dstLat, dstLng, isZoomPerform)
     }
@@ -3208,10 +3236,10 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
         if (!getInstance().isOnline()) return
         try {
             val apiInterface = ApiClient.client.create<ApiInterface>(ApiInterface::class.java)
-            Log.d("PolylineDebug", "callOrsPolyline (Arriving): calling primary=$primaryUrl")
+            logger.d("callOrsPolyline: calling primary=$primaryUrl")
             apiInterface.getGoogleDirection(primaryUrl).enqueue(object : Callback<JsonObject?> {
                 override fun onResponse(call: Call<JsonObject?>, response: Response<JsonObject?>) {
-                    Log.d("PolylineDebug", "callOrsPolyline (Arriving): primary response code=${response.code()}")
+                    logger.d("callOrsPolyline: primary response code=${response.code()}")
                     if (response.code() == 200 && response.body() != null) {
                         val latLngList = getLatLngListFromOSM(response.body().toString())
                         if (latLngList.isNotEmpty()) {
@@ -3220,16 +3248,16 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                         }
                     }
                     // Non-200 or empty → fall back to OSRM
-                    Log.d("PolylineDebug", "callOrsPolyline (Arriving): primary failed, falling back to $fallbackUrl")
+                    logger.d("callOrsPolyline: primary failed, falling back to $fallbackUrl")
                     callOsrmFallbackPolyline(fallbackUrl, isZoomPerform)
                 }
                 override fun onFailure(call: Call<JsonObject?>, t: Throwable) {
-                    Log.e("PolylineDebug", "callOrsPolyline (Arriving): primary onFailure: ${t.message}")
+                    logger.e("callOrsPolyline: primary onFailure: ${t.message}")
                     callOsrmFallbackPolyline(fallbackUrl, isZoomPerform)
                 }
             })
         } catch (e: Exception) {
-            Log.e("PolylineDebug", "callOrsPolyline (Arriving): exception: ${e.message}")
+            logger.e("callOrsPolyline: exception: ${e.message}")
             callOsrmFallbackPolyline(fallbackUrl, isZoomPerform)
         }
     }
@@ -3239,10 +3267,10 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
         if (!getInstance().isOnline()) return
         try {
             val apiInterface = ApiClient.client.create<ApiInterface>(ApiInterface::class.java)
-            Log.d("PolylineDebug", "callOsrmFallbackPolyline (Arriving): calling $fullUrl")
+            logger.d("callOsrmFallbackPolyline: calling $fullUrl")
             apiInterface.getGoogleDirection(fullUrl).enqueue(object : Callback<JsonObject?> {
                 override fun onResponse(call: Call<JsonObject?>, response: Response<JsonObject?>) {
-                    Log.d("PolylineDebug", "callOsrmFallbackPolyline (Arriving): response code=${response.code()}")
+                    logger.d("callOsrmFallbackPolyline: response code=${response.code()}")
                     if (response.code() == 200 && response.body() != null) {
                         val latLngList = getLatLngListFromOSM(response.body().toString())
                         if (latLngList.isNotEmpty()) {
@@ -3250,14 +3278,14 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                             return
                         }
                     }
-                    Log.e("PolylineDebug", "callOsrmFallbackPolyline (Arriving): fallback also failed, code=${response.code()}")
+                    logger.e("callOsrmFallbackPolyline: fallback also failed, code=${response.code()}")
                 }
                 override fun onFailure(call: Call<JsonObject?>, t: Throwable) {
-                    Log.e("PolylineDebug", "callOsrmFallbackPolyline (Arriving): onFailure: ${t.message}")
+                    logger.e("callOsrmFallbackPolyline: onFailure: ${t.message}")
                 }
             })
         } catch (e: Exception) {
-            Log.e("PolylineDebug", "callOsrmFallbackPolyline (Arriving): exception: ${e.message}")
+            logger.e("callOsrmFallbackPolyline: exception: ${e.message}")
         }
     }
 
@@ -3265,9 +3293,6 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
     private fun drawPolylineOnMap(latLngList: List<LatLng>, isZoomPerform: Boolean) {
         runOnUiThread {
             try {
-                if (pathToDropLocationPolyline != null) {
-                    pathToDropLocationPolyline!!.remove()
-                }
                 pathToDropLocationPolylineOptions = PolylineOptions()
                 val color = if (currentStatus == EngagementStatus.ARRIVED.getOrdinal()) {
                     ContextCompat.getColor(mContext, R.color.dark_blue)
@@ -3282,9 +3307,16 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                 for (point in latLngList) {
                     pathToDropLocationPolylineOptions!!.add(point)
                 }
+
                 if (mMap != null) {
-                    pathToDropLocationPolyline = mMap!!.addPolyline(pathToDropLocationPolylineOptions!!)
-                    Log.d("PolylineDebug", "drawPolylineOnMap (Arriving): polyline drawn, points=${latLngList.size}")
+                    val newPolyline = mMap!!.addPolyline(pathToDropLocationPolylineOptions!!)
+                    
+                    if (pathToDropLocationPolyline != null) {
+                        pathToDropLocationPolyline!!.remove()
+                    }
+                    pathToDropLocationPolyline = newPolyline
+                    
+                    logger.d("drawPolylineOnMap: polyline drawn, points=${latLngList.size}")
 
                     if (isZoomPerform) {
                         try {
@@ -3297,12 +3329,12 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                                 1000, null
                             )
                         } catch (e: Exception) {
-                            Log.e("PolylineDebug", "drawPolylineOnMap zoom error: ${e.message}")
+                            logger.e("drawPolylineOnMap zoom error: ${e.message}")
                         }
                     }
                 }
             } catch (e: Exception) {
-                Log.e("PolylineDebug", "drawPolylineOnMap (Arriving): exception: ${e.message}")
+                logger.e("drawPolylineOnMap: exception: ${e.message}")
             }
         }
     }
@@ -3321,16 +3353,16 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
     ) {
         val updatePosition = linePosition + 1
         if (updatePosition >= modify.size) {
-            Log.e("PolylineDebug", "callPolylineAterFail (Arriving): all providers exhausted")
+            logger.e("callPolylineAterFail: all providers exhausted")
             return
         }
         val mapName = modify[updatePosition]!!.mapName
-        Log.d("PolylineDebug", "callPolylineAterFail (Arriving): trying position=$updatePosition, mapName=$mapName")
+        logger.d("callPolylineAterFail: trying position=$updatePosition, mapName=$mapName")
 
         when {
             mapName.equals("GOOGLE", ignoreCase = true) -> {
                 // Skip Google — never used. Try next in sequence.
-                Log.d("PolylineDebug", "callPolylineAterFail (Arriving): skipping GOOGLE, trying next")
+                logger.d("callPolylineAterFail: skipping GOOGLE, trying next")
                 callPolylineAterFail(updatePosition, modify, type, driverLatLng, source, destination, isZoomPerform)
             }
             mapName.equals("OPENSTREET", ignoreCase = true) -> {
@@ -3340,7 +3372,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                 callSelfDirection1(updatePosition, modify, type, driverLatLng, source, destination, isZoomPerform)
             }
             else -> {
-                Log.e("PolylineDebug", "callPolylineAterFail (Arriving): unknown mapName=$mapName")
+                logger.e("callPolylineAterFail: unknown mapName=$mapName")
             }
         }
     }
@@ -3354,7 +3386,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
         destination: LatLng,
         isZoomPerform: Boolean
     ) {
-        Log.e("typetypetype", isZoomPerform.toString() + "")
+        logger.d("callApiOpenStreetPolyline: isZoomPerform=$isZoomPerform")
         if (getInstance().isOnline()) {
             try {
                 // Markers are now managed by refreshMarkersAndPolyline() —
@@ -3362,11 +3394,11 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                 val prevLoc = Location("service Provider")
                 prevLoc.latitude = destination.latitude
                 prevLoc.longitude = destination.longitude
-                Log.i("newDest", "" + prevLoc.toString())
+                logger.d("newDest: $prevLoc")
                 val newLoc = Location("service Provider")
                 newLoc.latitude = source.latitude
                 newLoc.longitude = source.longitude
-                Log.i("newSource", "" + newLoc.toString())
+                logger.d("newSource: $newLoc")
 
                 val rotation = prevLoc.bearingTo(newLoc)
                 driverLocationMarker?.rotation = rotation
@@ -3392,14 +3424,8 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                     polyDestinationLatitude = destination.latitude.toString() + ""
                     polyDestinationLongitude = destination.longitude.toString() + ""
                 }
-                Log.i(
-                    "polySourceLatlong",
-                    "" + driverLatLng.latitude + "," + driverLatLng.longitude + "-" + polyDestinationLatitude + "," + polyDestinationLongitude
-                )
-                Log.i(
-                    "polyDestinationLatlong",
-                    "" + polyDestinationLatitude + "," + polyDestinationLongitude
-                )
+                logger.d("polySourceLatlong: ${driverLatLng.latitude},${driverLatLng.longitude}-${polyDestinationLatitude},${polyDestinationLongitude}")
+                logger.d("polyDestinationLatlong: $polyDestinationLatitude,$polyDestinationLongitude")
 
                 val apiInterface = ApiClient.openStreetPolylineClient
                     .create<ApiInterface>(ApiInterface::class.java)
@@ -3508,7 +3534,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                                                     (screenHeight / 100.0f).toInt() * 15
 
                                                 //   mMap.setPadding(10, 0, 0, 400);
-                                                Log.e("Google-Animater", "12")
+                                                logger.d("Google-Animater animateCamera")
                                                 mMap!!.animateCamera(
                                                     CameraUpdateFactory.newLatLngBounds(
                                                         builder.build(),
@@ -3518,10 +3544,8 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
 
                                                 //                                                        LatLngBounds.Builder builder = new LatLngBounds.Builder();
                                                 //                                                        //builder.include(mLatLongListForPolyline.get(0)).include(mLatLongListForPolyline.get(mLatLongListForPolyline.size() - 1));
-                                                //                                                        Log.i("polyLineAman", "" + mLatLongListForPolyline.get(0));
                                                 //                                                        int bottom = 650;
                                                 //                                                        mMap.setPadding(150, 150, 150, bottom);
-                                                //                                                        Log.e("Google-Animater", "11");
                                                 //                                                        mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), 80), 300, null);
                                             }
                                         } catch (e: Exception) {
@@ -3600,11 +3624,11 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                 val prevLoc = Location("service Provider")
                 prevLoc.latitude = destination.latitude
                 prevLoc.longitude = destination.longitude
-                Log.i("newDest", "" + prevLoc.toString())
+                logger.d("newDest: $prevLoc")
                 val newLoc = Location("service Provider")
                 newLoc.latitude = source.latitude
                 newLoc.longitude = source.longitude
-                Log.i("newSource", "" + newLoc.toString())
+                logger.d("newSource: $newLoc")
 
                 val rotation = prevLoc.bearingTo(newLoc)
                 driverLocationMarker?.rotation = rotation
@@ -3630,14 +3654,8 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                     polyDestinationLatitude = destination.latitude.toString() + ""
                     polyDestinationLongitude = destination.longitude.toString() + ""
                 }
-                Log.i(
-                    "polySourceLatlong",
-                    "" + driverLatLng.latitude + "," + driverLatLng.longitude + "-" + polyDestinationLatitude + "," + polyDestinationLongitude
-                )
-                Log.i(
-                    "polyDestinationLatlong",
-                    "" + polyDestinationLatitude + "," + polyDestinationLongitude
-                )
+                logger.d("polySourceLatlong: ${driverLatLng.latitude},${driverLatLng.longitude}-${polyDestinationLatitude},${polyDestinationLongitude}")
+                logger.d("polyDestinationLatlong: $polyDestinationLatitude,$polyDestinationLongitude")
 
                 val google_key = get(mContext, Preferences.KEY_GOOGLE_MAP_KEY)
                 val urlTopass = makeURL(
@@ -3753,7 +3771,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                                                             (screenHeight / 100.0f).toInt() * 15
 
                                                         //   mMap.setPadding(10, 0, 0, 400);
-                                                        Log.e("Google-Animater", "12")
+                                                        logger.d("Google-Animater animateCamera")
                                                         mMap!!.animateCamera(
                                                             CameraUpdateFactory.newLatLngBounds(
                                                                 builder.build(),
@@ -3763,11 +3781,9 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
 
                                                         //                                                        LatLngBounds.Builder builder = new LatLngBounds.Builder();
                                                         //                                                        //builder.include(mLatLongListForPolyline.get(0)).include(mLatLongListForPolyline.get(mLatLongListForPolyline.size() - 1));
-                                                        //                                                        Log.i("polyLineAman", "" + mLatLongListForPolyline.get(0));
-                                                        //                                                        int bottom = 650;
+                                                                //                                                        int bottom = 650;
                                                         //                                                        mMap.setPadding(150, 150, 150, bottom);
-                                                        //                                                        Log.e("Google-Animater", "11");
-                                                        //                                                        mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), 80), 300, null);
+                                                                //                                                        mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), 80), 300, null);
                                                     }
                                                 } catch (e: Exception) {
                                                     e.printStackTrace()
@@ -3864,11 +3880,11 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                 val prevLoc = Location("service Provider")
                 prevLoc.latitude = destination.latitude
                 prevLoc.longitude = destination.longitude
-                Log.i("newDest", "" + prevLoc.toString())
+                logger.d("newDest: $prevLoc")
                 val newLoc = Location("service Provider")
                 newLoc.latitude = source.latitude
                 newLoc.longitude = source.longitude
-                Log.i("newSource", "" + newLoc.toString())
+                logger.d("newSource: $newLoc")
 
                 val rotation = prevLoc.bearingTo(newLoc)
                 driverLocationMarker?.rotation = rotation
@@ -3894,14 +3910,8 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                     polyDestinationLatitude = destination.latitude.toString() + ""
                     polyDestinationLongitude = destination.longitude.toString() + ""
                 }
-                Log.i(
-                    "polySourceLatlong",
-                    "" + driverLatLng.latitude + "," + driverLatLng.longitude + "-" + polyDestinationLatitude + "," + polyDestinationLongitude
-                )
-                Log.i(
-                    "polyDestinationLatlong",
-                    "" + polyDestinationLatitude + "," + polyDestinationLongitude
-                )
+                logger.d("polySourceLatlong: ${driverLatLng.latitude},${driverLatLng.longitude}-${polyDestinationLatitude},${polyDestinationLongitude}")
+                logger.d("polyDestinationLatlong: $polyDestinationLatitude,$polyDestinationLongitude")
                 val selfServerUrl = modify[linePosition]!!.info!!.url
 
                 val urlTopass = makeURLForSelf(
@@ -3924,7 +3934,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                         try {
                             val gsons = Gson()
                             val successResponses = gsons.toJson(response.body())
-                            Log.e("SelfServer", successResponses)
+                            logger.d("SelfServer Response: $successResponses")
                             if (response.code() == 400) {
                                 callPolylineAterFail(
                                     linePosition,
@@ -4009,7 +4019,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                                                                 (screenHeight / 100.0f).toInt() * 15
 
                                                             //   mMap.setPadding(10, 0, 0, 400);
-                                                            Log.e("Google-Animater", "12")
+                                                            logger.d("Google-Animater animateCamera (poly)")
                                                             mMap!!.animateCamera(
                                                                 CameraUpdateFactory.newLatLngBounds(
                                                                     builder.build(),
@@ -4021,11 +4031,9 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
 
                                                             //                                                        LatLngBounds.Builder builder = new LatLngBounds.Builder();
                                                             //                                                        //builder.include(mLatLongListForPolyline.get(0)).include(mLatLongListForPolyline.get(mLatLongListForPolyline.size() - 1));
-                                                            //                                                        Log.i("polyLineAman", "" + mLatLongListForPolyline.get(0));
-                                                            //                                                        int bottom = 650;
+                                                                        //                                                        int bottom = 650;
                                                             //                                                        mMap.setPadding(150, 150, 150, bottom);
-                                                            //                                                        Log.e("Google-Animater", "11");
-                                                            //                                                        mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), 80), 300, null);
+                                                                        //                                                        mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), 80), 300, null);
                                                         }
                                                     } catch (e: Exception) {
                                                         e.printStackTrace()
@@ -4147,7 +4155,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
         destination: LatLng,
         isZoomPerform: Boolean
     ) {
-        Log.e("AnimatefilterPolylineData", type)
+        logger.d("AnimatefilterPolylineData type: $type")
         val gson = Gson()
         val mapSequenceData = get(mContext, Preferences.KEY_MAP_SEQUANCE)
         if (!mapSequenceData.equals("", ignoreCase = true)) {
@@ -4278,7 +4286,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
         destination: LatLng,
         isZoomPerform: Boolean
     ) {
-        Log.e("typetypetype", driverLatLng.latitude.toString() + "")
+        logger.d("callSelfDirection1: lat=${driverLatLng.latitude}")
         if (getInstance().isOnline()) {
             try {
                 // Markers are now managed by refreshMarkersAndPolyline() —
@@ -4304,14 +4312,8 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                     polyDestinationLatitude = destination.latitude.toString() + ""
                     polyDestinationLongitude = destination.longitude.toString() + ""
                 }
-                Log.i(
-                    "polySourceLatlong",
-                    "" + driverLatLng.latitude + "," + driverLatLng.longitude + "-" + polyDestinationLatitude + "," + polyDestinationLongitude
-                )
-                Log.i(
-                    "polyDestinationLatlong",
-                    "" + polyDestinationLatitude + "," + polyDestinationLongitude
-                )
+                logger.d("polySourceLatlong: ${driverLatLng.latitude},${driverLatLng.longitude}-${polyDestinationLatitude},${polyDestinationLongitude}")
+                logger.d("polyDestinationLatlong: $polyDestinationLatitude,$polyDestinationLongitude")
 
                 val apiInterface = ApiClient.openStreetPolylineClient
                     .create<ApiInterface>(ApiInterface::class.java)
@@ -4423,7 +4425,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                                                     (screenHeight / 100.0f).toInt() * 15
 
                                                 //  mMap.setPadding(10, 0, 0, 400);
-                                                Log.e("Google-Animater", "15")
+                                                logger.d("Google-Animater animateCamera")
                                                 mMap!!.animateCamera(
                                                     CameraUpdateFactory.newLatLngBounds(
                                                         builder.build(),
@@ -4433,10 +4435,8 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
 
                                                 //                                                        LatLngBounds.Builder builder = new LatLngBounds.Builder();
                                                 //                                                        //builder.include(mLatLongListForPolyline.get(0)).include(mLatLongListForPolyline.get(mLatLongListForPolyline.size() - 1));
-                                                //                                                        Log.i("polyLineAman", "" + mLatLongListForPolyline.get(0));
                                                 //                                                        int bottom = 650;
                                                 //                                                        mMap.setPadding(150, 150, 150, bottom);
-                                                //                                                        Log.e("Google-Animater", "11");
                                                 //                                                        mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), 80), 300, null);
                                             }
                                         } catch (e: Exception) {
@@ -4554,14 +4554,8 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                     polyDestinationLatitude = destination.latitude.toString() + ""
                     polyDestinationLongitude = destination.longitude.toString() + ""
                 }
-                Log.i(
-                    "polySourceLatlong",
-                    "" + driverLatLng.latitude + "," + driverLatLng.longitude + "-" + polyDestinationLatitude + "," + polyDestinationLongitude
-                )
-                Log.i(
-                    "polyDestinationLatlong",
-                    "" + polyDestinationLatitude + "," + polyDestinationLongitude
-                )
+                logger.d("polySourceLatlong: ${driverLatLng.latitude},${driverLatLng.longitude}-${polyDestinationLatitude},${polyDestinationLongitude}")
+                logger.d("polyDestinationLatlong: $polyDestinationLatitude,$polyDestinationLongitude")
 
                 val google_key = get(mContext, Preferences.KEY_GOOGLE_MAP_KEY)
                 val urlTopass = makeURL(
@@ -4680,7 +4674,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                                                             (screenHeight / 100.0f).toInt() * 15
 
                                                         //  mMap.setPadding(10, 0, 0, 400);
-                                                        Log.e("Google-Animater", "15")
+                                                        logger.d("Google-Animater animateCamera")
                                                         mMap!!.animateCamera(
                                                             CameraUpdateFactory.newLatLngBounds(
                                                                 builder.build(),
@@ -4690,11 +4684,9 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
 
                                                         //                                                        LatLngBounds.Builder builder = new LatLngBounds.Builder();
                                                         //                                                        //builder.include(mLatLongListForPolyline.get(0)).include(mLatLongListForPolyline.get(mLatLongListForPolyline.size() - 1));
-                                                        //                                                        Log.i("polyLineAman", "" + mLatLongListForPolyline.get(0));
-                                                        //                                                        int bottom = 650;
+                                                                //                                                        int bottom = 650;
                                                         //                                                        mMap.setPadding(150, 150, 150, bottom);
-                                                        //                                                        Log.e("Google-Animater", "11");
-                                                        //                                                        mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), 80), 300, null);
+                                                                //                                                        mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), 80), 300, null);
                                                     }
                                                 } catch (e: Exception) {
                                                     e.printStackTrace()
@@ -4815,14 +4807,8 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                     polyDestinationLatitude = destination.latitude.toString() + ""
                     polyDestinationLongitude = destination.longitude.toString() + ""
                 }
-                Log.i(
-                    "polySourceLatlong",
-                    "" + driverLatLng.latitude + "," + driverLatLng.longitude + "-" + polyDestinationLatitude + "," + polyDestinationLongitude
-                )
-                Log.i(
-                    "polyDestinationLatlong",
-                    "" + polyDestinationLatitude + "," + polyDestinationLongitude
-                )
+                logger.d("polySourceLatlong: ${driverLatLng.latitude},${driverLatLng.longitude}-${polyDestinationLatitude},${polyDestinationLongitude}")
+                logger.d("polyDestinationLatlong: $polyDestinationLatitude,$polyDestinationLongitude")
 
                 val selfServerUrl = modify[linePosition]!!.info!!.url
                 val urlTopass = makeURLForSelf(
@@ -4845,7 +4831,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                         try {
                             val gsons = Gson()
                             val successResponses = gsons.toJson(response.body())
-                            Log.e("SelfServer", successResponses)
+                            logger.d("SelfServer Response: $successResponses")
                             if (response.code() == 400) {
                                 //for polyline
                                 callAnimatePolylineAterFail(
@@ -4933,7 +4919,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                                                                 (screenHeight / 100.0f).toInt() * 15
 
                                                             //  mMap.setPadding(10, 0, 0, 400);
-                                                            Log.e("Google-Animater", "15")
+                                                            logger.d("Google-Animater animateCamera")
                                                             mMap!!.animateCamera(
                                                                 CameraUpdateFactory.newLatLngBounds(
                                                                     builder.build(),
@@ -4945,11 +4931,9 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
 
                                                             //                                                        LatLngBounds.Builder builder = new LatLngBounds.Builder();
                                                             //                                                        //builder.include(mLatLongListForPolyline.get(0)).include(mLatLongListForPolyline.get(mLatLongListForPolyline.size() - 1));
-                                                            //                                                        Log.i("polyLineAman", "" + mLatLongListForPolyline.get(0));
-                                                            //                                                        int bottom = 650;
+                                                                        //                                                        int bottom = 650;
                                                             //                                                        mMap.setPadding(150, 150, 150, bottom);
-                                                            //                                                        Log.e("Google-Animater", "11");
-                                                            //                                                        mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), 80), 300, null);
+                                                                        //                                                        mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), 80), 300, null);
                                                         }
                                                     } catch (e: Exception) {
                                                         e.printStackTrace()
@@ -5132,7 +5116,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
         destination: LatLng,
         isZoomPerform: Boolean
     ) {
-        Log.e("typetypetype", isZoomPerform.toString() + "")
+        logger.d("callSelfDirection-last: isZoomPerform=$isZoomPerform")
         if (getInstance().isOnline()) {
             try {
                 // Markers are now managed by refreshMarkersAndPolyline() —
@@ -5140,11 +5124,11 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                 val prevLoc = Location("service Provider")
                 prevLoc.latitude = destination.latitude
                 prevLoc.longitude = destination.longitude
-                Log.i("newDest", "" + prevLoc.toString())
+                logger.d("newDest: $prevLoc")
                 val newLoc = Location("service Provider")
                 newLoc.latitude = source.latitude
                 newLoc.longitude = source.longitude
-                Log.i("newSource", "" + newLoc.toString())
+                logger.d("newSource: $newLoc")
 
                 val rotation = prevLoc.bearingTo(newLoc)
                 driverLocationMarker?.rotation = rotation
@@ -5170,31 +5154,16 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                     polyDestinationLatitude = destination.latitude.toString() + ""
                     polyDestinationLongitude = destination.longitude.toString() + ""
                 }
-                Log.i(
-                    "polySourceLatlong",
-                    "" + driverLatLng.latitude + "," + driverLatLng.longitude + "-" + polyDestinationLatitude + "," + polyDestinationLongitude
-                )
-                Log.i(
-                    "polyDestinationLatlong",
-                    "" + polyDestinationLatitude + "," + polyDestinationLongitude
-                )
+                logger.d("polySourceLatlong: ${driverLatLng.latitude},${driverLatLng.longitude}-${polyDestinationLatitude},${polyDestinationLongitude}")
+                logger.d("polyDestinationLatlong: $polyDestinationLatitude,$polyDestinationLongitude")
 
 
-                Log.i(
-                    "polySourceLatlong",
-                    "" + driverLatLng.latitude + "," + driverLatLng.longitude + "-" + polyDestinationLatitude + "," + polyDestinationLongitude
-                )
-                Log.i(
-                    "polyDestinationLatlong",
-                    "" + polyDestinationLatitude + "," + polyDestinationLongitude
-                )
+                logger.d("polySourceLatlong: ${driverLatLng.latitude},${driverLatLng.longitude}-${polyDestinationLatitude},${polyDestinationLongitude}")
+                logger.d("polyDestinationLatlong: $polyDestinationLatitude,$polyDestinationLongitude")
 
 
-                Log.i("MULTICOLOR===1", "" + polySourceLatitude + "," + polySourceLongitude)
-                Log.i(
-                    "MULTICOLOR===1",
-                    "" + polyDestinationLongitude + "," + polyDestinationLatitude
-                )
+                logger.d("MULTICOLOR===1: $polySourceLatitude,$polySourceLongitude")
+                logger.d("MULTICOLOR===1: $polyDestinationLongitude,$polyDestinationLatitude")
 
 
                 val apiInterface = ApiClient.openStreetPolylineClient
@@ -5272,14 +5241,8 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
 
                                             mMap!!.addPolyline(pathToDropLocationPolylineOptions)
 
-                                            Log.i(
-                                                "MULTICOLOR===2",
-                                                "" + destination.latitude + "," + destination.longitude
-                                            )
-                                            Log.i(
-                                                "MULTICOLOR===2",
-                                                "" + sourceLongitude + "," + sourceLatitude
-                                            )
+                                            logger.d("MULTICOLOR===2: ${destination.latitude},${destination.longitude}")
+                                            logger.d("MULTICOLOR===2: $sourceLongitude,$sourceLatitude")
 
 
                                             val resultCall2 = apiInterface.createPolyLine(
@@ -5370,7 +5333,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
 
                                                 val padding =
                                                     (screenHeight / 100.0f).toInt() * 15
-                                                Log.e("Google-Animater", "12")
+                                                logger.d("Google-Animater animateCamera")
                                                 mMap!!.animateCamera(
                                                     CameraUpdateFactory.newLatLngBounds(
                                                         builder.build(),
@@ -5440,7 +5403,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
 
     var driverTimerTaskETA: TimerTask? = null
         fun startTimerForLookingDriver() {
-            Log.e("startTimerForLookingDriver===", "calling")
+            logger.d("startTimerForLookingDriver called")
             progressLine?.max = 40
             timerDriver = Timer()
             driverTimerTaskETA = object : TimerTask() {
@@ -5448,7 +5411,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                     val finalProgress = sessionTimer - 1
                     sessionTimer = finalProgress
                     progressLine?.progress = sessionTimer
-                    Log.e("ssddsfdfds", finalProgress.toString() + "")
+                    logger.v("Progress: $finalProgress")
                     if (finalProgress < 0) {
                         callCancelRequest("TIMER_END")
                         cancelDriverTimer()
@@ -5501,7 +5464,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                     params["cancellation_reasons"] = "changed the plan"
 
                     HomeUtil().putDefaultParams(params)
-                    Log.i("OTPparams", "" + JSONObject(params as Map<*, *>))
+                    logger.d("OTPparams: ${JSONObject(params as Map<*, *>)}")
                     val apiInterface =
                         ApiClient.client.create<ApiInterface>(ApiInterface::class.java)
 
@@ -5577,7 +5540,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
 
                     //   params.put("reg_wallet_type", String.valueOf(linkedWallet));
                     HomeUtil().putDefaultParams(params)
-                    Log.i("OTPparams", "" + JSONObject(params as Map<*, *>))
+                    logger.d("OTPparams: ${JSONObject(params as Map<*, *>)}")
                     val apiInterface =
                         ApiClient.client.create<ApiInterface>(ApiInterface::class.java)
 
@@ -5598,7 +5561,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                                         bottomSheetBehavior?.isDraggable = true
                                         val gson = Gson()
                                         val successResponse = gson.toJson(response.body())
-                                        Log.i("ResponseLogin - ", successResponse)
+                                        logger.d("ResponseLogin: $successResponse")
 
                                         if (get(
                                                 mContext,
@@ -5625,26 +5588,16 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                                                         decryptedData,
                                                         Datum::class.java
                                                     )
-                                                    Log.d(
-                                                        "ArrvingDriverNew",
-                                                        "callApiLoginAccessToken: fallback decryption succeeded"
-                                                    )
+                                                    logger.d("callApiLoginAccessToken: fallback decryption succeeded")
                                                 }
                                             } catch (e: Exception) {
-                                                Log.e(
-                                                    "ArrvingDriverNew",
-                                                    "callApiLoginAccessToken: fallback decryption failed",
-                                                    e
-                                                )
+                                                logger.e("callApiLoginAccessToken: fallback decryption failed", e)
                                             }
                                         }
 
                                         val data = response.body()?.data
                                         if (data == null) {
-                                            Log.e(
-                                                "ArrvingDriverNew",
-                                                "callApiLoginAccessToken: data is null after decryption"
-                                            )
+                                            logger.e("callApiLoginAccessToken: data is null after decryption")
                                             return
                                         }
 
@@ -5680,7 +5633,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                                                 (data.mapPriority as ArrayList<MapPriority?>?)!!
                                             val gsonMap = Gson()
                                             val mapPrioritiesJson = gsonMap.toJson(mapPriorities)
-                                            Log.i("mapPrioritiesJson-", mapPrioritiesJson)
+                                            logger.i("mapPrioritiesJson: $mapPrioritiesJson")
                                             save(
                                                 mContext,
                                                 Preferences.KEY_MAP_SEQUANCE,
@@ -5853,7 +5806,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                 if (get(context, Preferences.ACCESS_TOKEN) != "") {
                     notificationIntent = Intent(context, SplashScreenActivity::class.java)
                 } else {
-                    Log.i("NTS_NEW", "GCMIntentService : notificationManager :2")
+                    logger.i("GCMIntentService: notificationManager case 2")
                     notificationIntent = Intent(context, ChooseLoginActivity::class.java)
                 }
                 notificationIntent.flags =
@@ -5884,7 +5837,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                 if (Build.VERSION.SDK_INT >= 16) {
                     builder.setPriority(Notification.COLOR_DEFAULT)
                 }
-                Log.i("NTS_NEW", "GCMIntentService : notificationManager :3")
+                logger.i("GCMIntentService: notificationManager case 3")
                 val notification = builder.build()
 
                 //hideSmallIcon(notification);
@@ -5893,7 +5846,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                 } else {
                     if (MyApplication.appActivity == "com.inride.client.activity.ArrvingDriverActivity") {
                     } else {
-                        Log.v("SHUBHAMmessage2222", "Inn")
+                        logger.v("notificationManager: app not in foreground activity")
                         notificationManager.notify(1, notification)
                     }
                 }
@@ -5903,8 +5856,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
         }
 
         override fun onLocationChanged(location: Location) {
-            Log.e("GettingCurrentLocation", "" + location.latitude)
-            Log.e("--", "shubhamjain" + location.latitude)
+            logger.d("onLocationChanged: lat=${location.latitude}")
             if (location != null) {
                 save(this, Preferences.KEY_LATITUDE, location.latitude.toString())
                 save(this, Preferences.KEY_LONGITUDE, location.longitude.toString())
@@ -5938,7 +5890,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
             var timerForUpdateETA: Timer? = null
             var timeTaskForUpdateEta: TimerTask? = null
             fun cancelETATime() {
-                Log.e("cancelETATime", "cancelETATime")
+                AppLogger.create<ArrvingDriverActivity>().d("cancelETATime called")
                 try {
                     if (timeTaskForUpdateEta != null) {
                         timeTaskForUpdateEta!!.cancel()

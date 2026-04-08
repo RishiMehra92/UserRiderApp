@@ -5,7 +5,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.net.ConnectivityManager
 import android.os.Bundle
-import android.util.Log
+import com.inride.client.core.util.AppLogger
 import android.widget.Toast
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -50,9 +50,7 @@ class NotificationCenterActivity : BaseComposeActivity() {
     private var loading = true
     private var hasMoreData = true
 
-    companion object {
-        private const val TAG = "NotificationCenterNew"
-    }
+    override val logger = AppLogger.create<NotificationCenterActivity>()
 
     // ─────────────────────────────────────────────────────────────
     // LIFECYCLE
@@ -117,7 +115,7 @@ class NotificationCenterActivity : BaseComposeActivity() {
                 put("page", "$pageSize")
                 HomeUtil().putDefaultParams(this)
             }
-            Log.i(TAG, "getNotificationInboxApi: params=$params")
+            logger.i("getNotificationInboxApi: params=$params")
 
             val apiInterface = ApiClient.client.create(ApiInterface::class.java)
             apiInterface.notificationInbox(params).enqueue(object : Callback<NotificationModel> {
@@ -125,7 +123,7 @@ class NotificationCenterActivity : BaseComposeActivity() {
                     try {
                         val body = response.body() ?: return
                         val successResponse = Gson().toJson(body)
-                        Log.i(TAG, "response: $successResponse")
+                        logger.i("response: $successResponse")
 
                         uiState = uiState.copy(isLoading = false, isLoadingMore = false)
 
@@ -162,12 +160,12 @@ class NotificationCenterActivity : BaseComposeActivity() {
                             }
                         }
                     } catch (e: Exception) {
-                        e.printStackTrace()
+                        logger.e("Response parsing failed", e)
                     }
                 }
 
                 override fun onFailure(call: Call<NotificationModel>, t: Throwable) {
-                    t.printStackTrace()
+                    logger.e("Notification inbox API failed", t)
                     loading = false
                     uiState = uiState.copy(isLoading = false, isLoadingMore = false)
                     Toast.makeText(
@@ -178,7 +176,7 @@ class NotificationCenterActivity : BaseComposeActivity() {
                 }
             })
         } catch (e: Exception) {
-            e.printStackTrace()
+            logger.e("getNotificationInboxApi failed", e)
             uiState = uiState.copy(isLoading = false, isLoadingMore = false)
         }
     }

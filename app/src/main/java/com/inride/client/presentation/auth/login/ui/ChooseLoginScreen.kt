@@ -162,7 +162,7 @@ data class CountryState(
 
         // ── Continue with Phone ─────────────────────────────────
         PoppinsText(
-            text = "Continue with Phone number",
+            text = stringResource(R.string.continue_with_phone_number),
             fontWeight = FontWeight.Bold,
             color = InRideColors.DarkBlue,
             textAlign = TextAlign.Center,
@@ -244,7 +244,7 @@ private fun AutoScrollBanner(urls: List<String>) {
     ) { index ->
         SubcomposeAsyncImage(
             model = urls[index],
-            contentDescription = "Banner",
+            contentDescription = stringResource(R.string.banner),
             contentScale = ContentScale.FillBounds,
             modifier = Modifier.fillMaxSize(),
             loading = { ShimmerBox() },
@@ -280,14 +280,14 @@ private fun PhoneRow(
         if (countryState.flagBitmap != null) {
             Image(
                 bitmap = countryState.flagBitmap.asImageBitmap(),
-                contentDescription = "Flag",
+                contentDescription = stringResource(R.string.flag),
                 modifier = Modifier.size(26.dp, 24.dp),
                 contentScale = ContentScale.FillBounds
             )
         } else if (countryState.flagResId != 0) {
             Image(
                 painter = painterResource(countryState.flagResId),
-                contentDescription = "Flag",
+                contentDescription = stringResource(R.string.flag),
                 modifier = Modifier.size(26.dp, 24.dp),
                 contentScale = ContentScale.FillBounds
             )
@@ -305,7 +305,7 @@ private fun PhoneRow(
 
         // Placeholder
         PoppinsText(
-            text = "Phone Number",
+            text =stringResource( R.string.phone_num),
             color = Color(0xFF595968)
         )
     }
@@ -326,7 +326,7 @@ private fun OrDivider(modifier: Modifier = Modifier) {
             thickness = 1.dp
         )
         PoppinsText(
-            text = "OR",
+            text = stringResource(R.string.or_caps),
             fontWeight = FontWeight.Medium,
             fontSize = 12.sp,
             color = Color(0xFF595968),
@@ -355,7 +355,7 @@ private fun GoogleSignInButton(onClick: () -> Unit) {
         // Google icon pinned to the start
         Image(
             painter = painterResource(R.drawable.google_login),
-            contentDescription = "Google",
+            contentDescription = stringResource(R.string.google),
             modifier = Modifier
                 .padding(start = 16.dp)
                 .size(20.dp)
@@ -364,7 +364,7 @@ private fun GoogleSignInButton(onClick: () -> Unit) {
 
         // Text centered across the full button width
         PoppinsText(
-            text = "Continue with Google",
+            text = stringResource(R.string.continue_with_google),
             fontWeight = FontWeight.Medium,
             color = InRideColors.DarkBlue,
             modifier = Modifier.align(Alignment.Center)
@@ -383,7 +383,7 @@ private fun TermsText(
         horizontalArrangement = Arrangement.Center
     ) {
         PoppinsText(
-            text = "If you are creating a new account, accept ",
+            text = stringResource(R.string.accept_terms_prefix),
             fontSize = 11.sp,
             color = Color(0xFF595968)
         )
@@ -393,19 +393,19 @@ private fun TermsText(
         horizontalArrangement = Arrangement.Center
     ) {
         PoppinsText(
-            text = "Terms & Conditions",
+            text = stringResource(R.string.terms_and_conditions),
             fontWeight = FontWeight.Medium,
             fontSize = 11.sp,
             color = InRideColors.DarkBlue,
             modifier = Modifier.singleClick { onTermsClick() }
         )
         PoppinsText(
-            text = " and ",
+            text = stringResource(R.string.and_with_spaces),
             fontSize = 11.sp,
             color = Color(0xFF595968)
         )
         PoppinsText(
-            text = "Privacy Policy",
+            text = stringResource(R.string.privacy_policy),
             fontWeight = FontWeight.Medium,
             fontSize = 11.sp,
             color = InRideColors.DarkBlue,

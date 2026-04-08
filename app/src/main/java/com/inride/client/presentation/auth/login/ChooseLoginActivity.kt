@@ -7,7 +7,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
 import android.telephony.TelephonyManager
-import android.util.Log
+import com.inride.client.core.util.AppLogger
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
@@ -40,7 +40,7 @@ import com.inride.client.core.base.BaseComposeActivity
 class ChooseLoginActivity : BaseComposeActivity() {
 
     private val viewModel: ChooseLoginViewModel by viewModels()
-
+ 
     private var baseUrls = mutableListOf<String>()
     private var defaultRetried = false
 
@@ -145,7 +145,7 @@ class ChooseLoginActivity : BaseComposeActivity() {
                     flagResId = matched.flag,
                     dialCode = matched.dialCode
                 )
-                Log.d(TAG, "Region detected: ${matched.name} (${matched.dialCode})")
+                logger.d("Region detected: ${matched.name} (${matched.dialCode})")
                 return
             }
         }
@@ -168,7 +168,7 @@ class ChooseLoginActivity : BaseComposeActivity() {
             val networkIso = tm?.networkCountryIso
             if (!networkIso.isNullOrEmpty()) return networkIso.uppercase()
         } catch (e: Exception) {
-            Log.e(TAG, "TelephonyManager error: ${e.message}")
+            logger.e("TelephonyManager error: ${e.message}")
         }
         val localeIso = resources.configuration.locales[0].country
         if (!localeIso.isNullOrEmpty()) return localeIso.uppercase()
@@ -204,7 +204,7 @@ class ChooseLoginActivity : BaseComposeActivity() {
                     call: retrofit2.Call<com.inride.client.domain.models.IPCountryCheckModel>,
                     t: Throwable
                 ) {
-                    Log.d(TAG, "IP country detection failed: ${t.message}")
+                    logger.d("IP country detection failed: ${t.message}")
                 }
             })
         } catch (_: Exception) { }
@@ -229,13 +229,13 @@ class ChooseLoginActivity : BaseComposeActivity() {
         try {
             val task = GoogleSignIn.getSignedInAccountFromIntent(result.data)
             val account = task.getResult(ApiException::class.java)
-            Log.d(TAG, "Google sign-in success: ${account.email}")
+            logger.d("Google sign-in success: ${account.email}")
 
             Preferences.save(this, PREF_GOOGLE_NAME, account.displayName ?: "")
             Preferences.save(this, PREF_GOOGLE_EMAIL, account.email ?: "")
 
             googleSignInClient.signOut().addOnCompleteListener {
-                Log.d(TAG, "Google account signed out after capturing data")
+                logger.d("Google account signed out after capturing data")
             }
 
             val intent = Intent(this, LoginMobileActivity::class.java)
@@ -245,7 +245,7 @@ class ChooseLoginActivity : BaseComposeActivity() {
             intent.putExtra("login_via", "google")
             startActivity(intent)
         } catch (e: ApiException) {
-            Log.e(TAG, "Google sign-in failed: ${e.statusCode}", e)
+            logger.e("Google sign-in failed: ${e.statusCode}", e)
         }
     }
 
@@ -276,7 +276,7 @@ class ChooseLoginActivity : BaseComposeActivity() {
         viewModel.operatorSettingsState.observe(this) { result ->
             when (result) {
                 is BaseResult.Loading -> {
-                    Log.d(TAG, "Fetching operator settings...")
+                    logger.d("Fetching operator settings...")
                 }
 
                 is BaseResult.Success -> {
@@ -285,7 +285,7 @@ class ChooseLoginActivity : BaseComposeActivity() {
                 }
 
                 is BaseResult.Error -> {
-                    Log.e(TAG, "Operator settings error: ${result.message}")
+                    logger.e("Operator settings error: ${result.message}")
                     onImageApiFailure()
                 }
             }
@@ -315,12 +315,12 @@ class ChooseLoginActivity : BaseComposeActivity() {
             com.inride.client.data.cache.ApiCacheManager.TTL_24_HOURS
         )
         if (cachedSettings != null) {
-            Log.d(TAG, "operator-settings: using 24h cached response, skipping API call")
+            logger.d("operator-settings: using 24h cached response, skipping API call")
             try {
                 val cachedJson = com.google.gson.JsonParser.parseString(cachedSettings).asJsonObject
                 handleOperatorSettingsSuccess(cachedJson)
             } catch (e: Exception) {
-                Log.e(TAG, "Cache parse error, fetching fresh", e)
+                logger.e("Cache parse error, fetching fresh", e)
                 fetchOperatorSettingsFromNetwork()
             }
             return
@@ -355,7 +355,7 @@ class ChooseLoginActivity : BaseComposeActivity() {
                 val cachedUrls: List<String> = Gson().fromJson(cachedJson, type)
                 if (cachedUrls.isNotEmpty()) {
                     bannerState = BannerState.Banners(cachedUrls)
-                    Log.d(TAG, "Loaded ${cachedUrls.size} cached banners")
+                    logger.d("Loaded ${cachedUrls.size} cached banners")
                 }
             }
 
@@ -365,7 +365,7 @@ class ChooseLoginActivity : BaseComposeActivity() {
             if (!cachedLabel.isNullOrEmpty()) operatorLabel = cachedLabel
             if (!cachedComment.isNullOrEmpty()) operatorComment = cachedComment
         } catch (e: Exception) {
-            Log.e(TAG, "loadCachedBanners error: ${e.message}")
+            logger.e("loadCachedBanners error: ${e.message}")
         }
     }
 
@@ -379,16 +379,16 @@ class ChooseLoginActivity : BaseComposeActivity() {
             Preferences.save(this, PREF_CACHED_BANNER_URLS, json)
             Preferences.save(this, PREF_CACHED_OPERATOR_LABEL, operatorLabel)
             Preferences.save(this, PREF_CACHED_OPERATOR_COMMENT, operatorComment)
-            Log.d(TAG, "Saved ${urls.size} banners to cache")
+            logger.d("Saved ${urls.size} banners to cache")
         } catch (e: Exception) {
-            Log.e(TAG, "saveBannersToCache error: ${e.message}")
+            logger.e("saveBannersToCache error: ${e.message}")
         }
     }
 
     private fun handleOperatorSettingsSuccess(jsonObject: com.google.gson.JsonObject) {
         try {
             val flag = jsonObject.get("flag")?.asInt ?: return
-            Log.d(TAG, "API response flag: $flag")
+            logger.d("API response flag: $flag")
 
             when {
                 flag == 143 -> {
@@ -435,7 +435,7 @@ class ChooseLoginActivity : BaseComposeActivity() {
                 }
             }
         } catch (e: Exception) {
-            Log.e(TAG, "handleOperatorSettingsSuccess error", e)
+            logger.e("handleOperatorSettingsSuccess error", e)
             bannerState = BannerState.Fallback
         }
     }
@@ -476,15 +476,15 @@ class ChooseLoginActivity : BaseComposeActivity() {
             val currentBanners = (bannerState as? BannerState.Banners)?.urls.orEmpty()
             if (urls != currentBanners) {
                 bannerState = BannerState.Banners(urls)
-                Log.d(TAG, "Banners updated from server (${urls.size} banners)")
+                logger.d("Banners updated from server (${urls.size} banners)")
             } else {
-                Log.d(TAG, "Banners unchanged, using cached version")
+                logger.d("Banners unchanged, using cached version")
             }
 
             // Always save latest to cache
             saveBannersToCache(urls)
         } catch (e: Exception) {
-            Log.e(TAG, "setupBanners error", e)
+            logger.e("setupBanners error", e)
             bannerState = BannerState.Fallback
         }
     }
@@ -547,7 +547,7 @@ class ChooseLoginActivity : BaseComposeActivity() {
     private fun showDefaultImageWithRetry() {
         // If cached banners are already showing, skip the error dialog
         if (bannerState is BannerState.Banners) {
-            Log.d(TAG, "API failed but cached banners are displayed, skipping error dialog")
+            logger.d("API failed but cached banners are displayed, skipping error dialog")
             return
         }
         bannerState = BannerState.Fallback

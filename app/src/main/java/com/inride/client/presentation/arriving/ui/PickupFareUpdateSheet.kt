@@ -17,6 +17,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
 import com.inride.client.R
 import com.inride.client.presentation.arriving.model.PickupUpdateData
 import com.inride.client.presentation.theme.InRideColors
@@ -82,7 +83,7 @@ fun PickupFareUpdateSheet(
                 )
                 Spacer(modifier = Modifier.width(12.dp))
                 PoppinsText(
-                    text = "Update pickup location",
+                    text = stringResource(R.string.update_pickup_location),
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color.Black
@@ -116,7 +117,7 @@ fun PickupFareUpdateSheet(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        PoppinsText(text = "Current Fare", fontSize = 12.sp, color = Color.Gray)
+                        PoppinsText(text = stringResource(R.string.current_fare), fontSize = 12.sp, color = Color.Gray)
                         PoppinsText(
                             text = data.oldFare,
                             fontSize = 18.sp,
@@ -133,7 +134,7 @@ fun PickupFareUpdateSheet(
                     )
 
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        PoppinsText(text = "New Fare", fontSize = 12.sp, color = Color.Gray)
+                        PoppinsText(text = stringResource(R.string.new_fare), fontSize = 12.sp, color = Color.Gray)
                         PoppinsText(
                             text = data.newFare,
                             fontSize = 18.sp,
@@ -152,7 +153,7 @@ fun PickupFareUpdateSheet(
                 horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 PoppinsButton(
-                    text = "Cancel",
+                    text = stringResource(R.string.cancel),
                     onClick = onDismiss,
                     backgroundColor = Color.White,
                     textColor = Color.Black,
@@ -161,7 +162,7 @@ fun PickupFareUpdateSheet(
                 )
 
                 PoppinsButton(
-                    text = "Confirm",
+                    text = stringResource(R.string.confirm),
                     onClick = {
                         onConfirm(data.lat, data.lng, data.address, data.newFare)
                     },

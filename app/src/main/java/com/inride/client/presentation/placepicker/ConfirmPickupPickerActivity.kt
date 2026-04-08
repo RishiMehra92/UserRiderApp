@@ -4,7 +4,7 @@ import android.app.AlertDialog
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.os.Bundle
-import android.util.Log
+import com.inride.client.core.util.AppLogger
 import android.view.View
 import android.view.animation.OvershootInterpolator
 import android.widget.Toast
@@ -47,9 +47,7 @@ import java.util.Arrays
 @AndroidEntryPoint
 class ConfirmPickupPickerActivity : BaseActivity(), OnMapReadyCallback {
 
-    companion object {
-        private const val TAG = "ConfirmPickupNew"
-    }
+    override val logger = AppLogger.create<ConfirmPickupPickerActivity>()
 
     private lateinit var binding: ActivityConfirmPickupPickerBinding
     private val viewModel: ConfirmPickupViewModel by viewModels()
@@ -175,7 +173,7 @@ class ConfirmPickupPickerActivity : BaseActivity(), OnMapReadyCallback {
             }
 
             override fun onError(error: Status) {
-                Log.d(TAG, error.toString())
+                logger.d("Place selection error: $error")
             }
         })
     }
@@ -392,7 +390,7 @@ class ConfirmPickupPickerActivity : BaseActivity(), OnMapReadyCallback {
             put("customer_fare_factor", "1.0")
             HomeUtil().putDefaultParams(this)
         }
-        Log.i("FindADriver-Prams", JSONObject(params as Map<*, *>).toString())
+        logger.i("FindADriver-Prams: ${JSONObject(params as Map<*, *>)}")
         viewModel.requestARide(params)
     }
 
@@ -414,7 +412,7 @@ class ConfirmPickupPickerActivity : BaseActivity(), OnMapReadyCallback {
                         binding.tvPickupLocation.text = fullAddress
                         setPlaceDetails(latitude, longitude, shortAddress, fullAddress)
                     } catch (e: Exception) {
-                        e.printStackTrace()
+                        logger.e("geoCodeState parse error", e)
                     }
                 }
                 is BaseResult.Error -> {
@@ -458,7 +456,7 @@ class ConfirmPickupPickerActivity : BaseActivity(), OnMapReadyCallback {
                 408 -> somethingWentWrongDialog()
             }
         } catch (e: Exception) {
-            e.printStackTrace()
+            logger.e("Exception occurred", e)
         }
     }
 
@@ -477,7 +475,7 @@ class ConfirmPickupPickerActivity : BaseActivity(), OnMapReadyCallback {
                 finish()
             }
         } catch (e: Exception) {
-            e.printStackTrace()
+            logger.e("Exception occurred", e)
         }
     }
 
@@ -497,7 +495,7 @@ class ConfirmPickupPickerActivity : BaseActivity(), OnMapReadyCallback {
                     .show()
             }
         } catch (e: Exception) {
-            e.printStackTrace()
+            logger.e("Exception occurred", e)
         }
     }
 
@@ -517,7 +515,7 @@ class ConfirmPickupPickerActivity : BaseActivity(), OnMapReadyCallback {
                     .show()
             }
         } catch (e: Exception) {
-            e.printStackTrace()
+            logger.e("Exception occurred", e)
         }
     }
 }

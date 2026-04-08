@@ -1,6 +1,6 @@
 package com.inride.client.presentation.savedplace
 
-import android.util.Log
+import com.inride.client.core.util.AppLogger
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.inride.client.data.repository.SavedPlaceSearchRepository
@@ -40,8 +40,9 @@ class AddSavedPlaceViewModel @Inject constructor(
         _saveResult.value = null
     }
 
+    private val logger = AppLogger.create<AddSavedPlaceViewModel>()
+
     companion object {
-        private const val TAG = "AddSavedPlaceVM"
         private const val DEBOUNCE_MS = 300L
     }
 
@@ -77,7 +78,7 @@ class AddSavedPlaceViewModel @Inject constructor(
             _isSearching.value = true
 
             try {
-                Log.d(TAG, "Searching: query='$query', seqJson.length=${searchSequenceJson.length}")
+                logger.d("Searching: query='$query', seqJson.length=${searchSequenceJson.length}")
                 val results = repository.searchAddress(
                     searchKey = query,
                     searchSequenceJson = searchSequenceJson,
@@ -86,10 +87,10 @@ class AddSavedPlaceViewModel @Inject constructor(
                     language = language,
                     googleMapKey = googleMapKey
                 )
-                Log.d(TAG, "Search returned ${results.size} results")
+                logger.d("Search returned ${results.size} results")
                 _searchResults.value = results
             } catch (e: Exception) {
-                Log.e(TAG, "Search failed", e)
+                logger.e("Search failed", e)
                 _searchResults.value = emptyList()
             } finally {
                 _isSearching.value = false

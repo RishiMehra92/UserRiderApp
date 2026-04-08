@@ -150,7 +150,7 @@ private fun LoginToolbar(
         ) {
             Icon(
                 painter = painterResource(R.drawable.ic_back_black_new),
-                contentDescription = "Back",
+                contentDescription = stringResource(R.string.back),
                 tint = Color.Unspecified,
                 modifier = Modifier.size(24.dp)
             )
@@ -206,14 +206,14 @@ private fun PhoneInputSection(
                 if (countryState.flagBitmap != null) {
                     Image(
                         bitmap = countryState.flagBitmap.asImageBitmap(),
-                        contentDescription = "Flag",
+                        contentDescription = stringResource(R.string.flag),
                         modifier = Modifier.size(26.dp, 24.dp),
                         contentScale = ContentScale.FillBounds
                     )
                 } else if (countryState.flagResId != 0) {
                     Image(
                         painter = painterResource(countryState.flagResId),
-                        contentDescription = "Flag",
+                        contentDescription = stringResource(R.string.flag),
                         modifier = Modifier.size(26.dp, 24.dp),
                         contentScale = ContentScale.FillBounds
                     )
@@ -224,7 +224,7 @@ private fun PhoneInputSection(
                 // Dropdown arrow
                 Icon(
                     painter = painterResource(R.drawable.ic_arrow_down_countrycode),
-                    contentDescription = "Select country",
+                    contentDescription = stringResource(R.string.select_country),
                     tint = Color.Unspecified,
                     modifier = Modifier.size(12.dp)
                 )
@@ -248,7 +248,7 @@ private fun PhoneInputSection(
             ) {
                 if (phoneNumber.isEmpty()) {
                     PoppinsText(
-                        text = "(598) 120-099",
+                        text = stringResource(R.string.sample_phone_number),
                         fontSize = 16.sp,
                         color = Color(0xFF595968)
                     )
@@ -305,7 +305,7 @@ private fun PhoneInputSection(
                 Spacer(modifier = Modifier.width(8.dp))
                 Icon(
                     painter = painterResource(R.drawable.ic_cross_internal),
-                    contentDescription = "Clear",
+                    contentDescription = stringResource(R.string.clear),
                     tint = Color.Unspecified,
                     modifier = Modifier
                         .size(20.dp)

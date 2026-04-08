@@ -54,8 +54,8 @@ data class OTPConfirmUiState(
     val isError: Boolean = false,
     val errorMessage: String = "",
     val isLoading: Boolean = false,
-    val resendText: String = "Resend Code",
-    val callMeText: String = "Call Me",
+    val resendText: String = "",
+    val callMeText: String = "",
     val isResendEnabled: Boolean = false,
     val isCallMeEnabled: Boolean = false
 )
@@ -202,7 +202,7 @@ private fun OTPToolbar(
         ) {
             Icon(
                 painter = painterResource(R.drawable.ic_back_black_new),
-                contentDescription = "Back",
+                contentDescription = stringResource(R.string.back),
                 tint = Color.Unspecified,
                 modifier = Modifier.size(24.dp)
             )

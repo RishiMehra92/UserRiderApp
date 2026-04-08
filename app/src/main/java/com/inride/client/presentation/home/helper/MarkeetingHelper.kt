@@ -7,7 +7,7 @@ import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import android.content.Intent
 import android.net.Uri
 import android.os.Handler
-import android.util.Log
+import com.inride.client.core.util.AppLogger
 import android.view.View
 import android.widget.ImageView
 import android.widget.RelativeLayout
@@ -41,6 +41,7 @@ import java.util.Locale
 import kotlin.text.equals
 
 class MarkeetingHelper {
+    private val logger = AppLogger.create<MarkeetingHelper>()
     fun getTimeDiffForMarketing(scheduleDate: String): Long {
         val currentdate = SimpleDateFormat("yyyy-mm-dd'T'HH:mm a", Locale.getDefault())
         val cdate = currentdate.format(Date())
@@ -129,7 +130,7 @@ class MarkeetingHelper {
             }
 
             dialog.setContentView(composeView)
-            Log.e("POPUP_URL", Preferences.get(mContext, Preferences.POPUP_URL))
+            logger.e("Marketing popup URL: ${Preferences.get(mContext, Preferences.POPUP_URL)}")
             dialog.show()
             // Set lifecycle owner on dialog's window so ComposeView can find it
             dialog.window?.decorView?.let { decorView ->

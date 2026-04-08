@@ -10,7 +10,7 @@ import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.os.Build
 import android.os.Bundle
-import android.util.Log
+import com.inride.client.core.util.AppLogger
 import android.widget.Toast
 import androidx.multidex.MultiDex
 import androidx.multidex.MultiDexApplication
@@ -43,6 +43,7 @@ import java.util.*
  * Created by socomo20 on 8/22/15.
  */
 open class MyApplication : MultiDexApplication(), Application.ActivityLifecycleCallbacks {
+    private val logger = AppLogger.create<MyApplication>()
 
     var mActivity: Activity? = null
     var currentActivity: Activity? = null
@@ -56,7 +57,7 @@ open class MyApplication : MultiDexApplication(), Application.ActivityLifecycleC
         val cachedUrl = Preferences.get(this, Preferences.REMOTE_BASE_URL)
         if (cachedUrl.isNotEmpty()) {
             com.inride.client.core.network.retrofit.Constants.updateBaseUrl(this, cachedUrl)
-            Log.d("MyApplication", "Early restored BASE_URL: ${com.inride.client.core.network.retrofit.Constants.BASE_URL}")
+            logger.d("Early restored BASE_URL: ${com.inride.client.core.network.retrofit.Constants.BASE_URL}")
         }
 
         // Restore dynamic polyline and geocode URLs
@@ -101,7 +102,7 @@ open class MyApplication : MultiDexApplication(), Application.ActivityLifecycleC
             FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
                 if (task.isSuccessful) {
                     val token = task.result
-                    Log.e("AppConstants", "onComplete: new Token got: $token")
+                    logger.e("onComplete: new Token got: $token")
                     Preferences.save(this, Preferences.KEY_DEVICE_TOKEN, token)
                 }
             }
@@ -114,12 +115,12 @@ open class MyApplication : MultiDexApplication(), Application.ActivityLifecycleC
             val currentVersion = appVersion()
             val savedVersion = Preferences.getInt(this, Preferences.KEY_VERSION_CODE)
             if (currentVersion > savedVersion) {
-                Log.w("MyApplication", "New build detected (v$currentVersion > v$savedVersion). Clearing cache.")
+                logger.w("New build detected (v$currentVersion > v$savedVersion). Clearing cache.")
                 Preferences.clearPreference(this)
                 Preferences.saveInt(this, Preferences.KEY_VERSION_CODE, currentVersion)
             }
         } catch (e: Exception) {
-            Log.e("MyApplication", "Failed to check version for cache clearing", e)
+            logger.e("Failed to check version for cache clearing", e)
         }
     }
 
@@ -151,7 +152,7 @@ open class MyApplication : MultiDexApplication(), Application.ActivityLifecycleC
                     params["access_token"] = Preferences.get(this, Preferences.ACCESS_TOKEN)
                     params["device_token"] = Preferences.get(this, Preferences.KEY_DEVICE_TOKEN)
                     HomeUtil().putDefaultParams(params)
-                    Log.i("callAddAddress-Prams", "" + JSONObject(params as Map<*, *>))
+                    logger.i("refreshDeviceToken params: ${JSONObject(params as Map<*, *>)}")
 
                     val resultCall = apiInterface.refreshDeviceToken(params)
                     resultCall.enqueue(object : Callback<JsonObject> {
@@ -175,12 +176,12 @@ open class MyApplication : MultiDexApplication(), Application.ActivityLifecycleC
     }
 
     fun getSocketManager(): SocketManager? {
-        Log.i(TAG, "getSocketManager5009_CONNECT: ${mSocketManager5009?.isSocketConnected()}")
+        logger.i("getSocketManager5009_CONNECT: ${mSocketManager5009?.isSocketConnected()}")
         return mSocketManager5009
     }
 
     fun getSocketRequestManager(): SocketRequestManager? {
-        Log.i(TAG, "getSocketManager5012_CONNECT: ${mSocketManager5012?.isSocketConnected()}")
+        logger.i("getSocketManager5012_CONNECT: ${mSocketManager5012?.isSocketConnected()}")
         return mSocketManager5012
     }
 
@@ -273,14 +274,13 @@ open class MyApplication : MultiDexApplication(), Application.ActivityLifecycleC
     override fun onActivityStarted(activity: Activity) {}
 
     override fun onActivityResumed(activity: Activity) {
-        Log.e("MyCurretnActvit onActivityResumed", "${activity.componentName.className}++$appMinimized")
+        logger.e("onActivityResumed: ${activity.componentName.className}, appMinimized=$appMinimized")
         appMinimized = false
         appActivity = activity.componentName.className
     }
 
     override fun onActivityPaused(activity: Activity) {
-        Log.e("MyCurretnActvit", "$appMinimized")
-        Log.e("MyCurretnActvit onActivityPaused", "${activity.componentName.className}++$appMinimized")
+        logger.e("onActivityPaused: ${activity.componentName.className}, appMinimized=$appMinimized")
         appMinimized = true
         appActivity = activity.componentName.className
     }
@@ -321,7 +321,6 @@ open class MyApplication : MultiDexApplication(), Application.ActivityLifecycleC
     }
 
     companion object {
-        val TAG: String = MyApplication::class.java.simpleName
         
         private var mInstance: MyApplication? = null
         

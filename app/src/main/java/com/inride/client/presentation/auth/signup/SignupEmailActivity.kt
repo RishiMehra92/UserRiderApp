@@ -4,7 +4,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.os.Bundle
 import android.text.TextUtils
-import android.util.Log
+import com.inride.client.core.util.AppLogger
 import android.util.Patterns
 import android.widget.Toast
 import androidx.activity.viewModels
@@ -45,6 +45,7 @@ import com.inride.client.core.base.BaseComposeActivity
 class SignupEmailActivity : BaseComposeActivity() {
 
     private val viewModel: SignupEmailViewModel by viewModels()
+    override val logger = AppLogger.create<SignupEmailActivity>()
     private lateinit var analytics: FirebaseAnalytics
 
     private var fullname = ""
@@ -171,7 +172,7 @@ class SignupEmailActivity : BaseComposeActivity() {
             if (task.isComplete) {
                 try {
                     val token = task.result
-                    Log.e("AppConstants", "onComplete: new Token got: $token")
+                    logger.e("onComplete: new Token got: $token")
                     Preferences.save(this, Preferences.KEY_DEVICE_TOKEN, token)
                 } catch (e: Exception) {
                     e.printStackTrace()
@@ -195,7 +196,7 @@ class SignupEmailActivity : BaseComposeActivity() {
         viewModel.signupState.observe(this) { result ->
             when (result) {
                 is BaseResult.Loading -> {
-                    Log.d(TAG, "Signing up...")
+                    logger.d("Signing up...")
                 }
 
                 is BaseResult.Success -> {
@@ -218,7 +219,7 @@ class SignupEmailActivity : BaseComposeActivity() {
     private fun handleSignupResponse(response: VerifyOTPResponse) {
         val gson = Gson()
         val successResponse = gson.toJson(response)
-        Log.i("successResponse", successResponse)
+        logger.i("successResponse - $successResponse")
 
         try {
             when {
@@ -414,7 +415,7 @@ class SignupEmailActivity : BaseComposeActivity() {
         viewModel.loginAccessTokenState.observe(this) { result ->
             when (result) {
                 is BaseResult.Loading -> {
-                    Log.d(TAG, "Logging in with access token...")
+                    logger.d("Logging in with access token...")
                 }
 
                 is BaseResult.Success -> {

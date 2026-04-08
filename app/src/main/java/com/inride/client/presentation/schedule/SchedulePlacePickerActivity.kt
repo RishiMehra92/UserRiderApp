@@ -7,7 +7,7 @@ import android.location.Address
 import android.os.AsyncTask
 import android.os.Build
 import android.os.Bundle
-import android.util.Log
+import com.inride.client.core.util.AppLogger
 import android.view.View
 import android.view.WindowManager
 import android.view.animation.OvershootInterpolator
@@ -53,11 +53,13 @@ import retrofit2.Response
 import java.util.Arrays
 
 
-class SchedulePlacePickerActivity : AppCompatActivity(), OnMapReadyCallback{
+import com.inride.client.core.base.BaseActivity
+import com.inride.client.core.location.IBaseLocationListener
+import android.location.Location
 
-    companion object {
-        private const val TAG = "PlacePickerActivity"
-    }
+class SchedulePlacePickerActivity : BaseActivity(), OnMapReadyCallback {
+
+    override val logger = AppLogger.create<SchedulePlacePickerActivity>()
 
     private lateinit var map: GoogleMap
     private lateinit var placeAutocomplete: AutocompleteSupportFragment
@@ -199,7 +201,7 @@ class SchedulePlacePickerActivity : AppCompatActivity(), OnMapReadyCallback{
             }
 
             override fun onError(error: Status) {
-                Log.d(TAG, error.toString())
+                logger.d("Place selection error: $error")
             }
         })
     }
@@ -341,7 +343,7 @@ class SchedulePlacePickerActivity : AppCompatActivity(), OnMapReadyCallback{
 
         map.setOnCameraMoveStartedListener {
             markerSadowImageView.visibility = View.VISIBLE
-            Log.e("MoveMarker","YESSS")
+            logger.d("MoveMarker: YESSS")
             if (markerImage.translationY == 0f && !disableMarkerAnimation) {
                 markerImage.animate()
                     .translationY(-75f)
@@ -354,7 +356,7 @@ class SchedulePlacePickerActivity : AppCompatActivity(), OnMapReadyCallback{
 
         map.setOnCameraIdleListener {
             markerSadowImageView.visibility = View.GONE
-            Log.e("MoveMarker","NOOO")
+            logger.d("MoveMarker: NOOO")
             if(!disableMarkerAnimation) {
                 markerImage.animate()
                     .translationY(0f)
@@ -447,7 +449,7 @@ class SchedulePlacePickerActivity : AppCompatActivity(), OnMapReadyCallback{
           }
         } catch (e: Exception) {
           //Time Out in getting address
-          e.message?.let { Log.e(TAG, it) }
+          e.message?.let { logger.e(TAG, it) }
           shortAddress = ""
           fullAddress = ""
           addresses = null
@@ -493,7 +495,7 @@ class SchedulePlacePickerActivity : AppCompatActivity(), OnMapReadyCallback{
                             setPlaceDetails(currentLatLng.latitude,currentLatLng.longitude,shortAddress,fullAddress)
 
                         } catch (e: java.lang.Exception) {
-                            e.printStackTrace()
+                            logger.e("Exception occurred", e)
                         }
                     }
 
@@ -506,7 +508,7 @@ class SchedulePlacePickerActivity : AppCompatActivity(), OnMapReadyCallback{
                     }
                 })
             } catch (e: java.lang.Exception) {
-                e.printStackTrace()
+                logger.e("Exception occurred", e)
             }
         }
     }
@@ -539,7 +541,7 @@ class SchedulePlacePickerActivity : AppCompatActivity(), OnMapReadyCallback{
                         params[ "to_long"] = "" + longitude.toString()
                     }
 
-                    Log.d("Params::::", JSONObject(params as Map<*, *>?).toString() + "")
+        logger.d("Params: ${JSONObject(params as Map<*, *>)}")
 
                     val apiInterface = ApiClient.client.create(
                         ApiInterface::class.java
@@ -577,7 +579,7 @@ class SchedulePlacePickerActivity : AppCompatActivity(), OnMapReadyCallback{
                                             placeNameTextView.text=address
                                         }
                                         catch (exception: Exception){
-                                            exception.printStackTrace()
+                                            logger.e("Exception occurred", exception)
                                         }
                                     }
                                     else{
@@ -587,7 +589,7 @@ class SchedulePlacePickerActivity : AppCompatActivity(), OnMapReadyCallback{
                                             fullAddress = address ?: ""
                                         }
                                         catch (exception: Exception){
-                                            exception.printStackTrace()
+                                            logger.e("Exception occurred", exception)
                                         }
                                     }
                                 }else if(response.body()?.flag == 151){
@@ -619,7 +621,7 @@ class SchedulePlacePickerActivity : AppCompatActivity(), OnMapReadyCallback{
                                 }
 
                             } catch (e: java.lang.Exception) {
-                                e.printStackTrace()
+                                logger.e("Exception occurred", e)
                                 ll_showLocationRegion.visibility = View.VISIBLE
                                 ll_Success.visibility = View.INVISIBLE
                                 placeProgressBar.visibility = View.GONE
@@ -645,13 +647,17 @@ class SchedulePlacePickerActivity : AppCompatActivity(), OnMapReadyCallback{
                         }
                     })
                 } catch (e: java.lang.Exception) {
-                    e.printStackTrace()
+                    logger.e("Exception occurred", e)
                 }
             }
 
         } catch (e: Exception) {
-            e.printStackTrace()
+            logger.e("Exception occurred", e)
          }
 
+    }
+
+    override fun onLocationChanged(location: Location) {
+        super.onLocationChanged(location)
     }
 }

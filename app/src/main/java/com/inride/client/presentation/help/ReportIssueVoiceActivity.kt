@@ -9,7 +9,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.util.Log
+import com.inride.client.core.util.AppLogger
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -58,6 +58,8 @@ class ReportIssueVoiceActivity : BaseComposeActivity() {
     private var supportID = ""
     private var issueHeading = ""
     private var rideDate = ""
+
+    override val logger = AppLogger.create<ReportIssueVoiceActivity>()
 
     private var mRecorder: MediaRecorder? = null
     private var mp: MediaPlayer? = null
@@ -142,7 +144,7 @@ class ReportIssueVoiceActivity : BaseComposeActivity() {
                 recordingState.value = recordingState.value.copy(isPlaying = true)
             }
         } catch (e: Exception) {
-            e.printStackTrace()
+            logger.e("Listen error", e)
         }
     }
 
@@ -163,7 +165,7 @@ class ReportIssueVoiceActivity : BaseComposeActivity() {
             outPath = makeRingtoneFilename()
             setOutputFile(outPath)
             setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
-            try { prepare() } catch (e: IOException) { Log.e("VoiceRecord", "prepare() failed") }
+            try { prepare() } catch (e: IOException) { logger.e("VoiceRecord: prepare() failed", e) }
             start()
         }
     }
@@ -173,7 +175,7 @@ class ReportIssueVoiceActivity : BaseComposeActivity() {
             mRecorder?.stop()
             mRecorder?.release()
             mRecorder = null
-        } catch (e: Exception) { e.printStackTrace() }
+        } catch (e: Exception) { logger.e("Stop recording error", e) }
     }
 
     private fun makeRingtoneFilename(): String {
@@ -226,11 +228,11 @@ class ReportIssueVoiceActivity : BaseComposeActivity() {
                             isSubmitting.value = false
                             Toast.makeText(this@ReportIssueVoiceActivity, getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show()
                         }
-                    } catch (e: Exception) {
-                        isSubmitting.value = false
-                        Toast.makeText(this@ReportIssueVoiceActivity, getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show()
-                        e.printStackTrace()
-                    }
+                        } catch (e: Exception) {
+                            isSubmitting.value = false
+                            Toast.makeText(this@ReportIssueVoiceActivity, getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show()
+                            logger.e("uploadVoiceNote parse error", e)
+                        }
                 }
 
                 override fun onFailure(call: Call<JsonObject>, t: Throwable) {
@@ -240,7 +242,7 @@ class ReportIssueVoiceActivity : BaseComposeActivity() {
             })
         } catch (e: Exception) {
             isSubmitting.value = false
-            e.printStackTrace()
+            logger.e("sendAudioToS3 error", e)
         }
     }
 
@@ -277,7 +279,7 @@ class ReportIssueVoiceActivity : BaseComposeActivity() {
                         }
                     } catch (e: Exception) {
                         isSubmitting.value = false
-                        e.printStackTrace()
+                        logger.e("sendIssue parse error", e)
                     }
                 }
 
@@ -288,7 +290,7 @@ class ReportIssueVoiceActivity : BaseComposeActivity() {
             })
         } catch (e: Exception) {
             isSubmitting.value = false
-            e.printStackTrace()
+            logger.e("sendIssue error", e)
         }
     }
 

@@ -2,7 +2,7 @@ package com.inride.client.presentation.home.helper
 
 import android.app.Activity
 import android.content.Intent
-import android.util.Log
+import com.inride.client.core.util.AppLogger
 import android.view.ViewGroup
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -36,6 +36,7 @@ import retrofit2.Response
  * Manages its own Compose state and overlay — just call [show].
  */
 class CancelRideHelper(private val activity: Activity) {
+    private val logger = AppLogger.create<CancelRideHelper>()
 
     private val apiInterface: ApiInterface =
         ApiClient.client.create(ApiInterface::class.java)
@@ -175,7 +176,7 @@ class CancelRideHelper(private val activity: Activity) {
             }
 
             HomeUtil().putDefaultParams(params)
-            Log.i("CancelRide", "params: ${JSONObject(params as Map<Any, Any>)}")
+            logger.i("CancelRide params: ${JSONObject(params as Map<Any, Any>)}")
 
             val resultCall = apiInterface.cancelRideByCustomer(params)
             resultCall.enqueue(object : Callback<SettleUserDebt> {

@@ -6,8 +6,10 @@ import android.database.sqlite.SQLiteDatabase
 import com.google.android.gms.maps.model.LatLng
 import java.text.SimpleDateFormat
 import java.util.Calendar
+import com.inride.client.core.util.AppLogger
 
 class LocationModel(context: Context?) {
+    private val logger = AppLogger.create<LocationModel>()
     //-- Database --
     var dbAdapter: DatabaseAdapter
     var db: SQLiteDatabase? = null
@@ -104,7 +106,7 @@ class LocationModel(context: Context?) {
     } else {
         return OutletListArray;
     }*/
-            println("SHUBHAM_SQL_QUERY---" + sql)
+            logger.d("SQL_QUERY: $sql")
 
             // Array for adding json value
             val cursor = db!!.rawQuery(sql, null)
@@ -127,7 +129,7 @@ class LocationModel(context: Context?) {
                     close()
                 }
 
-                println("SQL_RESPONSE---" + OutletListArray.size)
+                logger.d("SQL_RESPONSE size: ${OutletListArray.size}")
                 return OutletListArray
             }
             return OutletListArray

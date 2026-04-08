@@ -5,7 +5,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.net.ConnectivityManager
 import android.os.Bundle
-import android.util.Log
+import com.inride.client.core.util.AppLogger
 import android.widget.Toast
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -46,9 +46,7 @@ class PromotionActivity : BaseComposeActivity() {
     private var mReceiver: BroadcastReceiver? = null
     private lateinit var apiInterface: ApiInterface
 
-    companion object {
-        private const val TAG = "PromotionActivity"
-    }
+    override val logger = AppLogger.create<PromotionActivity>()
 
     // ─────────────────────────────────────────────────────────────
     // LIFECYCLE
@@ -118,7 +116,7 @@ class PromotionActivity : BaseComposeActivity() {
                 put("longitude", lng)
                 HomeUtil().putDefaultParams(this)
             }
-            Log.d(TAG, "getCouponsAndPromotions: params=$params")
+            logger.d("getCouponsAndPromotions: params=$params")
 
             apiInterface.getCouponsAndPromotions(params).enqueue(object : Callback<PromotionModel> {
                 override fun onResponse(call: Call<PromotionModel>, response: Response<PromotionModel>) {
@@ -180,19 +178,19 @@ class PromotionActivity : BaseComposeActivity() {
                             }
                         }
                     } catch (e: Exception) {
-                        e.printStackTrace()
+                        logger.e("getCouponsAndPromotions response parse error", e)
                         uiState = uiState.copy(showEmpty = true)
                     }
                 }
 
                 override fun onFailure(call: Call<PromotionModel>, t: Throwable) {
-                    t.printStackTrace()
+                    logger.e("getCouponsAndPromotions failure", t)
                     uiState = uiState.copy(isLoading = false, showEmpty = true)
                     showSomethingWentWrongToast()
                 }
             })
         } catch (e: Exception) {
-            e.printStackTrace()
+            logger.e("getCouponsAndPromotions exception", e)
             uiState = uiState.copy(isLoading = false, showEmpty = true)
             showSomethingWentWrongToast()
         }
@@ -272,7 +270,7 @@ class PromotionActivity : BaseComposeActivity() {
                 "$diffDays ${getString(R.string.day_left)}"
             }
         } catch (e: Exception) {
-            e.printStackTrace()
+            logger.e("calculateTimeLeft exception", e)
             ""
         }
     }

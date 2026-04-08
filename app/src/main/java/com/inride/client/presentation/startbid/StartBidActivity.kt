@@ -11,7 +11,7 @@ import android.net.ConnectivityManager
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.util.Log
+import com.inride.client.core.util.AppLogger
 import android.view.View
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
@@ -143,6 +143,7 @@ import java.util.TimerTask
 class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange {
 
     private val viewModel: StartBidViewModel by viewModels()
+    private val logger = AppLogger.create<StartBidActivity>()
 
     // ── Location client ──
     private lateinit var fusedLocationClient: FusedLocationProviderClient
@@ -492,7 +493,7 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
                     }
                 }
             } catch (e: Exception) {
-                Log.e("StartBidNew", "Parse messageJson", e)
+                logger.e("Parse messageJson error", e)
             }
         } else if (activeBid.isNotEmpty()) {
             for (bid in activeBid) {
@@ -506,7 +507,7 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
                         }
                     }
                 } catch (e: Exception) {
-                    Log.e("StartBidNew", "Parse activeBid", e)
+                    logger.e("Parse activeBid error", e)
                 }
             }
         }
@@ -593,7 +594,7 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
                             }
                         }
                     } catch (e: Exception) {
-                        Log.e("StartBidNew", "startBid parse", e)
+                        logger.e("startBid parse error", e)
                     }
                 }
 
@@ -683,7 +684,7 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
                             }
                         }
                     } catch (e: Exception) {
-                        Log.e("StartBidNew", "acceptDriver parse", e)
+                        logger.e("acceptDriver parse error", e)
                     }
                 }
 
@@ -762,7 +763,7 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
                         }
                     }
                 } catch (e: Exception) {
-                    Log.e("StartBidNew", "isInRide", e)
+                    logger.e("isInRide error", e)
                 }
             }
         }
@@ -770,10 +771,7 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
 
 
     override fun onMapReady(googleMap: GoogleMap) {
-        Log.d(
-            "StartBidNew",
-            "onMapReady called! googleMap=$googleMap, srcLat=$sourceLatitude, srcLng=$sourceLongitude"
-        )
+        logger.d("onMapReady called! googleMap=$googleMap, srcLat=$sourceLatitude, srcLng=$sourceLongitude")
         mMap = googleMap
         mMap?.setMapStyle(MapStyleOptions.loadRawResourceStyle(this, R.raw.map_style))
 
@@ -822,7 +820,7 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
 
     @Subscribe(threadMode = ThreadMode.MAIN)
     fun onEvent(data: CustomerRequestSocket) {
-        Log.d("StartBidNew-Socket", data.message ?: "")
+        logger.d("Socket message: ${data.message ?: ""}")
         try {
             val jObj = JSONObject(data.message ?: return)
 
@@ -887,14 +885,14 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
                 callApiLoginAccessToken()
             }
         } catch (e: Exception) {
-            Log.e("StartBidNew", "onEvent socket", e)
+            logger.e("onEvent socket error", e)
         }
     }
 
     @Suppress("UNCHECKED_CAST")
     @Subscribe(threadMode = ThreadMode.MAIN)
     fun onEvent(data: Map<*, *>) {
-        Log.d("StartBidNew-Map", "$data")
+        logger.d("onEvent map data: $data")
         try {
             val message = data[KEY_MESSAGE]?.toString() ?: return
             val jObj = JSONObject(message)
@@ -924,7 +922,7 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
                 }
             }
         } catch (e: Exception) {
-            Log.e("StartBidNew", "onEvent map", e)
+            logger.e("onEvent map error", e)
         }
     }
 
@@ -1110,7 +1108,7 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
 
             val currentLocation = LatLng(sourceLatitude, sourceLongitude)
             val map = mMap ?: return
-            Log.d("StartBidNew", "createRipple: loc=$currentLocation")
+            logger.d("createRipple: loc=$currentLocation")
 
             val baseColor = ContextCompat.getColor(this, R.color.light_blue)
 
@@ -1147,7 +1145,7 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
                 rippleAnimators.add(animator)
             }
         } catch (e: Exception) {
-            Log.e("StartBidNew", "createRipple", e)
+            logger.e("createRipple error", e)
         }
     }
 
@@ -1173,7 +1171,7 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
 
     private fun startLoopingZoomOut() {
         val map = mMap ?: run {
-            Log.w("StartBidNew", "startLoopingZoomOut: mMap is null, skipping")
+            logger.w("startLoopingZoomOut: mMap is null, skipping")
             return
         }
 
@@ -1186,10 +1184,7 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
         // Clamp ZOOM_START to max zoom available at this location (avoids grey tiles)
         val maxZoom = map.maxZoomLevel
         effectiveZoomStart = ZOOM_START.coerceAtMost(maxZoom)
-        Log.d(
-            "StartBidNew",
-            "startLoopingZoomOut: maxZoom=$maxZoom, effectiveStart=$effectiveZoomStart, end=$ZOOM_END at $location"
-        )
+        logger.d("startLoopingZoomOut: maxZoom=$maxZoom, effectiveStart=$effectiveZoomStart, end=$ZOOM_END at $location")
 
         // Focus camera on current location at max close-up zoom
         map.moveCamera(CameraUpdateFactory.newLatLngZoom(location, effectiveZoomStart))
@@ -1286,7 +1281,7 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
                     try {
                         callCheckStatus()
                     } catch (e: Exception) {
-                        Log.e("StartBidNew", "checkStatus", e)
+                        logger.e("checkStatus error", e)
                     }
                 }
             }
@@ -1466,7 +1461,7 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
     // ════════════════════════════════════════════════════════════════
     private fun handleUserStatusResponse(response: RideStatusResponse) {
         val gson = Gson()
-        Log.d("StartBidNew", "handleUserStatusResponse: flag=${response.flag}")
+        logger.d("handleUserStatusResponse: flag=${response.flag}")
 
         // Synchronize ride coordinates and session data from response
         val wasMissingCoordinates = sourceLatitude == 0.0
@@ -1523,7 +1518,7 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
 
         // Flag 402 — bidding session timed out / no drivers found → show "More Offers" dialog
         if (response.flag == 402) {
-            Log.d("StartBidNew", "Flag 402: showing more offers dialog")
+            logger.d("Flag 402: showing more offers dialog")
             if (!showMoreOffersDialog) {
                 // Only cancel countdown timer — keep zoom + ripple running behind dialog
                 cancelDriverETATimeOnly()
@@ -1540,10 +1535,7 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
             if (response.lastEngagementInfo != null) {
                 val lastEngagement = response.lastEngagementInfo?.getOrNull(0) ?: run {
                     // Empty list — still in bidding, stay on screen
-                    Log.d(
-                        "StartBidNew",
-                        "Flag 105: empty lastEngagementInfo, staying on bidding screen"
-                    )
+                    logger.d("Flag 105: empty lastEngagementInfo, staying on bidding screen")
                     return
                 }
                 if (EngagementStatus.ACCEPTED.getOrdinal() == lastEngagement.status ||
@@ -1563,15 +1555,12 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
                     return
                 } else {
                     // Engagement exists but not yet accepted — still bidding, stay on screen
-                    Log.d(
-                        "StartBidNew",
-                        "Flag 105: engagement status=${lastEngagement.status}, staying on bidding screen"
-                    )
+                    logger.d("Flag 105: engagement status=${lastEngagement.status}, staying on bidding screen")
                     return
                 }
             }
             // lastEngagementInfo is null — still in bidding, stay on screen
-            Log.d("StartBidNew", "Flag 105: null lastEngagementInfo, staying on bidding screen")
+            logger.d("Flag 105: null lastEngagementInfo, staying on bidding screen")
             return
         }
 
@@ -1633,7 +1622,7 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
             response.flag != 132 && response.flag != 5 &&
             response.flag != 107 && response.flag != 178
         ) {
-            Log.d("StartBidNew", "Unhandled flag=${response.flag}, navigating to home")
+            logger.d("Unhandled flag=${response.flag}, navigating to home")
             navigateToHome()
         }
     }
@@ -1699,7 +1688,7 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
             startActivity(intent)
             finish()
         } catch (e: Exception) {
-            Log.e("StartBidNew", "logoutUser", e)
+            logger.e("logoutUser error", e)
         }
     }
 
@@ -1891,7 +1880,7 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
                     uiSettings.isZoomGesturesEnabled = false
                 }
             } catch (e: Exception) {
-                Log.e("StartBidNew", "drawPolyline", e)
+                logger.e("drawPolyline error", e)
             }
         }
     }
@@ -1903,7 +1892,7 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
             // ── Google Map (SupportMapFragment via AndroidView) ──
             AndroidView(
                 factory = { ctx ->
-                    Log.d("StartBidNew", "AndroidView factory: creating FragmentContainerView")
+                    logger.d("AndroidView factory: creating FragmentContainerView")
                     val containerId = View.generateViewId()
                     FragmentContainerView(ctx).apply {
                         id = containerId
@@ -1921,7 +1910,7 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
                                 .replace(id, fragment)
                                 .commitNowAllowingStateLoss()
                             fragment.getMapAsync(this@StartBidActivity)
-                            Log.d("StartBidNew", "Map fragment committed, waiting for onMapReady")
+                            logger.d("Map fragment committed, waiting for onMapReady")
                         }
                     }
                 },

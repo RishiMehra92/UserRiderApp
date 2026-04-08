@@ -10,7 +10,7 @@ import android.content.pm.PackageManager
 import android.graphics.BitmapFactory
 import android.net.ConnectivityManager
 import android.os.Build
-import android.util.Log
+import com.inride.client.core.util.AppLogger
 import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationCompat
 import com.inride.client.R
@@ -24,6 +24,7 @@ import com.inride.client.core.network.socket.CustomerRequestSocket
 import org.json.JSONObject
 
 class NotificationHelper(private val activity: HomeActivity) {
+    private val logger = AppLogger.create<NotificationHelper>()
 
     fun requestNotificationPermission() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -42,7 +43,7 @@ class NotificationHelper(private val activity: HomeActivity) {
     }
 
     fun displayNotification(context: Context, title: String?, message: String?) {
-        Log.v("SHUBHAMmessage111", "Inn" + MyApplication.appMinimized)
+        logger.v("displayNotification: MyApplication.appMinimized=${MyApplication.appMinimized}")
 
         try {
             val `when` = System.currentTimeMillis()
@@ -81,22 +82,22 @@ class NotificationHelper(private val activity: HomeActivity) {
             if (Build.VERSION.SDK_INT >= 16) {
                 builder.setPriority(Notification.COLOR_DEFAULT)
             }
-            Log.i("NTS_NEW", "GCMIntentService : notificationManager :3")
+            logger.i("displayNotification: Building notification")
             val notification = builder.build()
 
             //hideSmallIcon(notification);
-            Log.v("SHUBHAMmessage111", "Inn" + MyApplication.appMinimized)
+            logger.v("displayNotification: MyApplication.appMinimized=${MyApplication.appMinimized}")
             if (MyApplication.appMinimized) {
                 if (notificationManager != null) {
-                    Log.v("SHUBHAMmessage111", "20902090")
+                    logger.v("displayNotification: notifying ID 2090")
                     notificationManager.notify(2090, notification)
                 }
             } else {
-                Log.v("SHUBHAMmessage1110", "Inn" + MyApplication.appActivity)
+                logger.v("displayNotification: MyApplication.appActivity=${MyApplication.appActivity}")
 
                 if (MyApplication.appActivity == "com.inride.client.presentation.arriving.ArrvingDriverActivity") {
                 } else {
-                    Log.v("SHUBHAMmessage2222", "Inn")
+                    logger.v("displayNotification: notifying ID 101")
                     if (notificationManager != null) {
                         notificationManager.notify(101, notification)
                     }
@@ -108,7 +109,7 @@ class NotificationHelper(private val activity: HomeActivity) {
     }
 
     fun handleSocketEvent(data: CustomerRequestSocket) {
-        Log.e("DheerajJi-HomeSocket", "" + data.message)
+        logger.e("HomeSocket message: ${data.message}")
         try {
             val jObj = JSONObject(data.message)
             if (jObj.has(NotificationConstant.KEY_FLAG) && jObj.getInt(NotificationConstant.KEY_FLAG) == 21) {

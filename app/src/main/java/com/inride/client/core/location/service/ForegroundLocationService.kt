@@ -8,7 +8,7 @@ import android.content.Intent
 import android.location.Location
 import android.os.Build
 import android.os.IBinder
-import android.util.Log
+import com.inride.client.core.util.AppLogger
 import androidx.core.app.NotificationCompat
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import com.inride.client.domain.models.EventCurrentLocation
@@ -22,6 +22,7 @@ import org.greenrobot.eventbus.Subscribe
 import java.util.*
 
 class ForegroundLocationService : Service() {
+    private val logger = AppLogger.create<ForegroundLocationService>()
 
     private val job = SupervisorJob()
     private val scope = CoroutineScope(Dispatchers.IO + job)
@@ -97,10 +98,7 @@ class ForegroundLocationService : Service() {
                     override fun onLocationChanged(location: Location?) {
                         mLocation = location
                         mLocation?.let {
-                            Log.d(
-                                "BackgroundLocationNerw",
-                                "Location Received! " + it.latitude + " " + it.longitude
-                            );
+                            logger.d("Location Received! ${it.latitude} ${it.longitude}");
 
                          //   startLocationService(""+it.latitude.toString()+","+it.longitude.toString())
 

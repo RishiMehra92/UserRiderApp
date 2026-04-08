@@ -4,7 +4,7 @@ import android.content.Intent
 import android.graphics.Color
 import android.net.Uri
 import android.text.TextUtils
-import android.util.Log
+import com.inride.client.core.util.AppLogger
 import android.view.View
 import androidx.core.view.GravityCompat
 import androidx.drawerlayout.widget.DrawerLayout
@@ -21,6 +21,7 @@ import com.inride.client.presentation.wallet.WalletBalanceActivity
 import com.inride.client.core.util.setSafeOnClickListener
 
 class SideDrawerHelper(private val activity: HomeActivity) {
+    private val logger = AppLogger.create<SideDrawerHelper>()
 
     fun setupDrawer() {
         activity.drawerLayout = activity.binding!!.drawerLayout
@@ -101,7 +102,7 @@ class SideDrawerHelper(private val activity: HomeActivity) {
                 }
                 activity.newMenu.add(item)
             }
-            Log.d("SideDrawerHelper", "setupMenuList: ${activity.newMenu.size} items loaded")
+            logger.d("setupMenuList: ${activity.newMenu.size} items loaded")
             // Set the adapter on Compose state — DrawerContent will render it
             activity.drawerMenuAdapter = MenuListAdapter(
                 activity.newMenu,

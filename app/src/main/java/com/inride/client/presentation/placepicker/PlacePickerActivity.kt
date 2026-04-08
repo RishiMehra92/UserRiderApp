@@ -7,7 +7,7 @@ import android.content.IntentFilter
 import android.graphics.Color
 import android.net.ConnectivityManager
 import android.os.Bundle
-import android.util.Log
+import com.inride.client.core.util.AppLogger
 import android.view.View
 import android.view.WindowManager
 import android.widget.ImageView
@@ -55,9 +55,9 @@ import org.json.JSONObject
 
 @AndroidEntryPoint
 class PlacePickerActivity : BaseActivity(), OnMapReadyCallback {
+    private val activityLogger = AppLogger.create<PlacePickerActivity>()
 
     companion object {
-        private const val TAG = "PlacePickerActivity"
         private const val REQUEST_SAVE_LOCATION = 2023
     }
 
@@ -255,7 +255,7 @@ class PlacePickerActivity : BaseActivity(), OnMapReadyCallback {
         customTitle = intent.getStringExtra("title")
         initLat = latitude
         initLng = longitude
-        Log.d(TAG, "getIntentData: isSavedLocation=$isSavedLocation, isSource=$isSource, addressId=$addressId, addressType=$addressType, customTitle=$customTitle")
+        activityLogger.d("getIntentData: isSavedLocation=$isSavedLocation, isSource=$isSource, addressId=$addressId, addressType=$addressType, customTitle=$customTitle")
     }
 
     // ─────────────────────────────────────────────────────────────
@@ -279,7 +279,7 @@ class PlacePickerActivity : BaseActivity(), OnMapReadyCallback {
 
 
     private fun onConfirmDestination() {
-        Log.d(TAG, "onConfirmDestination: lat=$latitude, lng=$longitude, fullAddress='$fullAddress', isSavedLocation=$isSavedLocation, isSource=$isSource")
+        activityLogger.d("onConfirmDestination: lat=$latitude, lng=$longitude, fullAddress='$fullAddress', isSavedLocation=$isSavedLocation, isSource=$isSource")
 
         if (isSource == 1 && uiState.isOutOfRange) {
             Toast.makeText(this, uiState.outOfRangeMessage, Toast.LENGTH_SHORT).show()
@@ -288,14 +288,14 @@ class PlacePickerActivity : BaseActivity(), OnMapReadyCallback {
 
         // Fallback: if fullAddress is still empty but UI has an address, use that
         if (fullAddress.isEmpty() && uiState.placeAddress.isNotEmpty()) {
-            Log.d(TAG, "onConfirmDestination: fullAddress was empty, using uiState.placeAddress='${uiState.placeAddress}'")
+            activityLogger.d("onConfirmDestination: fullAddress was empty, using uiState.placeAddress='${uiState.placeAddress}'")
             fullAddress = uiState.placeAddress
         }
 
         if (fullAddress.isNotEmpty()) {
             // ── Saved-location flow: open AddPlaceScreen directly ──
             if (isSavedLocation) {
-                Log.d(TAG, "onConfirmDestination: isSavedLocation=true → opening AddPlaceActivity")
+                activityLogger.d("onConfirmDestination: isSavedLocation=true → opening AddPlaceActivity")
                 val saveIntent = Intent(this, AddPlaceActivity::class.java).apply {
                     putExtra("latitude", latitude)
                     putExtra("longitude", longitude)
@@ -350,7 +350,7 @@ class PlacePickerActivity : BaseActivity(), OnMapReadyCallback {
                         Preferences.save(this, Preferences.KEY_DESTINATION_NAME, fullAddress)
                         startActivity(navIntent)
                     } catch (e: ClassNotFoundException) {
-                        Log.e(TAG, "FindADriverActivity not available yet", e)
+                        activityLogger.e("FindADriverActivity not available yet", e)
                         Toast.makeText(this, "Feature coming soon", Toast.LENGTH_SHORT).show()
                     }
                 }
@@ -366,7 +366,7 @@ class PlacePickerActivity : BaseActivity(), OnMapReadyCallback {
                 }
             }
         } else {
-            Log.w(TAG, "onConfirmDestination: fullAddress is EMPTY, isSavedLocation=$isSavedLocation — returning CANCELED")
+            activityLogger.w("onConfirmDestination: fullAddress is EMPTY, isSavedLocation=$isSavedLocation — returning CANCELED")
             val returnIntent = Intent().apply {
                 putExtra(Constants.ADDRESS_INTENT, "")
             }
@@ -436,7 +436,7 @@ class PlacePickerActivity : BaseActivity(), OnMapReadyCallback {
             override fun onMapReleased() {}
             override fun onMapUnsettled() {}
             override fun onMapSettled() {
-                Log.d(TAG, "Map settled")
+                activityLogger.d("Map settled")
             }
         }
 
@@ -492,14 +492,14 @@ class PlacePickerActivity : BaseActivity(), OnMapReadyCallback {
 
         // Wait for map tiles to fully render before fading out placeholder
         map.setOnMapLoadedCallback {
-            Log.d(TAG, "onMapLoaded — tiles rendered")
+            activityLogger.d("onMapLoaded — tiles rendered")
             fadeOutMapPlaceholderSafe()
         }
 
         // Safety fallback: if tiles take too long, fade out after 4 seconds
         Handler(Looper.getMainLooper()).postDelayed({
             if (mapPlaceholder?.visibility == View.VISIBLE) {
-                Log.d(TAG, "fallback fade-out triggered")
+                activityLogger.d("fallback fade-out triggered")
                 fadeOutMapPlaceholder()
             }
         }, 4000)
@@ -653,7 +653,7 @@ class PlacePickerActivity : BaseActivity(), OnMapReadyCallback {
 
                     // If city API returned empty address, fallback to reverse geocode
                     if (address.isEmpty()) {
-                        Log.d(TAG, "City API returned empty address, using AddressUtil fallback")
+                        activityLogger.d("City API returned empty address, using AddressUtil fallback")
                         AddressUtil.fetchAddress(latitude, longitude) { resolvedAddress ->
                             fullAddress = resolvedAddress
                             val short = generateFinalAddress(resolvedAddress).trim()

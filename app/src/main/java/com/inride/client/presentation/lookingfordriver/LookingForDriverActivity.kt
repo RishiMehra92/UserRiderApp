@@ -2,7 +2,7 @@ package com.inride.client.presentation.lookingfordriver
 
 import android.content.Intent
 import android.os.Bundle
-import android.util.Log
+import com.inride.client.core.util.AppLogger
 import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.compose.runtime.collectAsState
@@ -57,7 +57,7 @@ import com.inride.client.presentation.lookingfordriver.ui.CancelRideDialog
 @AndroidEntryPoint
 class LookingForDriverActivity : BaseActivity(), OnMapReadyCallback {
 
-    private val TAG = "LookingForDriverNew"
+    override val logger = AppLogger.create<LookingForDriverActivity>()
 
     private val viewModel: LookingForDriverViewModel by viewModels()
 
@@ -145,7 +145,7 @@ class LookingForDriverActivity : BaseActivity(), OnMapReadyCallback {
         try {
             mMap?.setMapStyle(MapStyleOptions.loadRawResourceStyle(this, R.raw.map_style))
         } catch (e: Exception) {
-            Log.w(TAG, "Map style not found, using default")
+            logger.w("Map style not found, using default")
         }
 
         val state = viewModel.uiState.value
@@ -206,14 +206,14 @@ class LookingForDriverActivity : BaseActivity(), OnMapReadyCallback {
                             }
                         }
                     } catch (e: Exception) {
-                        Log.e(TAG, "Polyline parse error", e)
+                        logger.e("Polyline parse error", e)
                     } finally {
                         viewModel.onPolylineLoaded()
                     }
                 }
 
                 override fun onFailure(call: Call<JsonObject>, t: Throwable) {
-                    Log.e(TAG, "Polyline API failure", t)
+                    logger.e("Polyline API failure", t)
                     val msg = when {
                         t.message?.contains("Failed to connect") == true ->
                             getString(R.string.some_error_occured)
@@ -224,7 +224,7 @@ class LookingForDriverActivity : BaseActivity(), OnMapReadyCallback {
                 }
             })
         } catch (e: Exception) {
-            Log.e(TAG, "callApiOpenStreetPolyline exception", e)
+            logger.e("callApiOpenStreetPolyline exception", e)
             viewModel.onPolylineLoaded()
         }
     }
@@ -250,7 +250,7 @@ class LookingForDriverActivity : BaseActivity(), OnMapReadyCallback {
                 val bounds = boundsBuilder.build()
                 mMap?.moveCamera(CameraUpdateFactory.newLatLngBounds(bounds, 300))
             } catch (e: Exception) {
-                Log.e(TAG, "drawPolyline error", e)
+                logger.e("drawPolyline error", e)
             }
         }
     }
@@ -277,7 +277,7 @@ class LookingForDriverActivity : BaseActivity(), OnMapReadyCallback {
                 overridePendingTransition(R.anim.left_in, R.anim.left_out)
             }
         } catch (e: Exception) {
-            Log.e(TAG, "logoutUser error", e)
+            logger.e("logoutUser error", e)
         }
     }
 

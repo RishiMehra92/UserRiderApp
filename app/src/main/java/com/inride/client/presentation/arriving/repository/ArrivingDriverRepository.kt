@@ -1,7 +1,7 @@
 package com.inride.client.presentation.arriving.repository
 
 import android.content.Context
-import android.util.Log
+import com.inride.client.core.util.AppLogger
 import com.google.gson.JsonObject
 import com.inride.client.core.common.Preferences
 import com.inride.client.core.network.retrofit.ApiClient
@@ -24,7 +24,7 @@ import javax.inject.Singleton
 class ArrivingDriverRepository @Inject constructor(
     @ApplicationContext private val context: Context
 ) {
-    private val TAG = "ArrivingDriverRepo"
+    private val logger = AppLogger.create<ArrivingDriverRepository>()
 
     private fun getApiService(): ApiInterface =
         ApiClient.client.create(ApiInterface::class.java)
@@ -143,11 +143,11 @@ class ArrivingDriverRepository @Inject constructor(
                 Result.success(json)
             } else {
                 val errorMsg = response.errorBody()?.string() ?: "Unknown error"
-                Log.e(TAG, "API error: ${response.code()} - $errorMsg")
+                logger.e("API error: ${response.code()} - $errorMsg")
                 Result.failure(Exception("API error: ${response.code()}"))
             }
         } catch (e: Exception) {
-            Log.e(TAG, "Network error: ${e.message}", e)
+            logger.e("Network error: ${e.message}", e)
             Result.failure(e)
         }
     }
@@ -170,11 +170,11 @@ class ArrivingDriverRepository @Inject constructor(
                 Result.success(response.body()!!)
             } else {
                 val errorMsg = response.errorBody()?.string() ?: "Unknown error"
-                Log.e(TAG, "API error: ${response.code()} - $errorMsg")
+                logger.e("API error: ${response.code()} - $errorMsg")
                 Result.failure(Exception("API error: ${response.code()}"))
             }
         } catch (e: Exception) {
-            Log.e(TAG, "Network error: ${e.message}", e)
+            logger.e("Network error: ${e.message}", e)
             Result.failure(e)
         }
     }
@@ -236,11 +236,11 @@ class ArrivingDriverRepository @Inject constructor(
                 Result.success(response.body()!!)
             } else {
                 val errorMsg = response.errorBody()?.string() ?: "Unknown error"
-                Log.e(TAG, "API error: ${response.code()} - $errorMsg")
+                logger.e("API error: ${response.code()} - $errorMsg")
                 Result.failure(Exception("API error: ${response.code()}"))
             }
         } catch (e: Exception) {
-            Log.e(TAG, "Network error: ${e.message}", e)
+            logger.e("Network error: ${e.message}", e)
             Result.failure(e)
         }
     }

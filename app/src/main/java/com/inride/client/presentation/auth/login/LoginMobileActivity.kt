@@ -12,7 +12,7 @@ import android.os.Bundle
 import android.telephony.TelephonyManager
 import android.text.TextUtils
 import android.util.Base64
-import android.util.Log
+import com.inride.client.core.util.AppLogger
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
@@ -45,6 +45,7 @@ import com.inride.client.core.base.BaseComposeActivity
 class LoginMobileActivity : BaseComposeActivity() {
 
     private val viewModel: LoginMobileViewModel by viewModels()
+    override val logger = AppLogger.create<LoginMobileActivity>()
     private lateinit var locationManager: LocationManager
 
     private val permissionsRejected = mutableListOf<String>()
@@ -220,7 +221,7 @@ class LoginMobileActivity : BaseComposeActivity() {
                         dialCode = matched.dialCode
                     )
                 )
-                Log.d(TAG, "Region detected: ${matched.name} (${matched.dialCode})")
+                logger.d("Region detected: ${matched.name} (${matched.dialCode})")
                 return
             }
         }
@@ -279,7 +280,7 @@ class LoginMobileActivity : BaseComposeActivity() {
                     call: retrofit2.Call<com.inride.client.domain.models.IPCountryCheckModel>,
                     t: Throwable
                 ) {
-                    Log.d(TAG, "IP country detection failed: ${t.message}")
+                    logger.d("IP country detection failed: ${t.message}")
                 }
             })
         } catch (_: Exception) { }
@@ -415,7 +416,7 @@ class LoginMobileActivity : BaseComposeActivity() {
         viewModel.otpState.observe(this) { result ->
             when (result) {
                 is BaseResult.Loading -> {
-                    Log.d(TAG, "Generating OTP...")
+                    logger.d("Generating OTP...")
                 }
 
                 is BaseResult.Success -> {
@@ -423,7 +424,7 @@ class LoginMobileActivity : BaseComposeActivity() {
                 }
 
                 is BaseResult.Error -> {
-                    Log.e(TAG, "OTP error: ${result.message}")
+                    logger.e("OTP error: ${result.message}")
                     uiState = uiState.copy(isLoading = false)
                     Toast.makeText(this, getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show()
                 }
@@ -501,7 +502,7 @@ class LoginMobileActivity : BaseComposeActivity() {
                 locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER) -> {
                     SingleShotLocationProvider.requestSingleUpdate(this, object : SingleShotLocationProvider.LocationCallback {
                         override fun onNewLocationAvailable(location: SingleShotLocationProvider.GPSCoordinates?) {
-                            Log.d(TAG, "Location: $location")
+                            logger.d("Location: $location")
                             handleLocation(location)
                         }
                     })
@@ -509,7 +510,7 @@ class LoginMobileActivity : BaseComposeActivity() {
                 locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER) -> {
                     SingleShotLocationProvider.requestSingleUpdate(this, object : SingleShotLocationProvider.LocationCallback {
                         override fun onNewLocationAvailable(location: SingleShotLocationProvider.GPSCoordinates?) {
-                            Log.d(TAG, "Location: $location")
+                            logger.d("Location: $location")
                             handleLocation(location)
                         }
                     })
@@ -542,24 +543,24 @@ class LoginMobileActivity : BaseComposeActivity() {
             val status = settingsResult.status
             when (status.statusCode) {
                 LocationSettingsStatusCodes.SUCCESS -> {
-                    Log.i(TAG, "All location settings satisfied.")
+                    logger.i("All location settings satisfied.")
                 }
                 LocationSettingsStatusCodes.RESOLUTION_REQUIRED -> {
                     try {
                         status.startResolutionForResult(this@LoginMobileActivity, REQUEST_LOCATION_SETTINGS)
                     } catch (e: IntentSender.SendIntentException) {
-                        Log.i(TAG, "PendingIntent unable to execute request.")
+                        logger.i("PendingIntent unable to execute request.")
                     }
                 }
                 LocationSettingsStatusCodes.SETTINGS_CHANGE_UNAVAILABLE -> {
-                    Log.i(TAG, "Location settings inadequate, cannot be fixed here.")
+                    logger.i("Location settings inadequate, cannot be fixed here.")
                 }
             }
         }
     }
 
     private fun handleLocation(location: SingleShotLocationProvider.GPSCoordinates?) {
-        Log.e(TAG, "lat: ${location?.latitude}")
+        logger.e("lat: ${location?.latitude}")
         if (location != null) {
             Preferences.save(this, Preferences.KEY_LATITUDE, location.latitude.toString())
             Preferences.save(this, Preferences.KEY_LONGITUDE, location.longitude.toString())

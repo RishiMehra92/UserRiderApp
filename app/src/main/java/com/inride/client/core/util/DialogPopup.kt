@@ -4,7 +4,7 @@ import android.app.Activity
 import android.app.ProgressDialog
 import android.content.Context
 import android.graphics.drawable.AnimationDrawable
-import android.util.Log
+import com.inride.client.core.util.AppLogger
 import android.view.View
 import android.view.WindowManager
 import android.widget.ImageView
@@ -13,6 +13,7 @@ import com.inride.client.R
 import com.inride.client.presentation.adapters.ui.DialogLoadingBoxBridge
 
 object DialogPopup {
+    private val logger = AppLogger.create<DialogPopup>()
     var progressDialog: ProgressDialog? = null
 
     fun showLoadingDialog(context: Context, message: String?) {
@@ -43,7 +44,7 @@ object DialogPopup {
                 progressDialog = null
             }
         } catch (e: Exception) {
-            Log.e("e", "=$e")
+            logger.e("Failed to dismiss loading dialog", e)
         }
     }
 

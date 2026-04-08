@@ -5,7 +5,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.util.DisplayMetrics
-import android.util.Log
+import com.inride.client.core.util.AppLogger
 import android.view.View
 import android.view.animation.TranslateAnimation
 import android.widget.Toast
@@ -56,9 +56,7 @@ import com.inride.client.core.util.setSafeOnClickListener
 @AndroidEntryPoint
 class ScheduleConfirmRequestActivity : BaseActivity(), OnMapReadyCallback {
 
-    companion object {
-        private const val TAG = "ScheduleConfirmNew"
-    }
+    override val logger = AppLogger.create<ScheduleConfirmRequestActivity>()
 
     private lateinit var binding: ActivityScheduleConfirmRequestBinding
     private val viewModel: ScheduleViewModel by viewModels()
@@ -161,7 +159,7 @@ class ScheduleConfirmRequestActivity : BaseActivity(), OnMapReadyCallback {
             when (result) {
                 is BaseResult.Success -> handlePolylineResponse(result.data)
                 is BaseResult.Error -> {
-                    Log.e(TAG, "Polyline error: ${result.message}")
+                    logger.e("Polyline error: ${result.message}")
                     if (result.message?.lowercase()?.contains("failed to connect") == true) {
                         Toast.makeText(this, getString(R.string.some_error_occured), Toast.LENGTH_SHORT).show()
                     } else {
@@ -243,7 +241,7 @@ class ScheduleConfirmRequestActivity : BaseActivity(), OnMapReadyCallback {
             "longitude" to sourceLongitude.toString()
         )
         HomeUtil().putDefaultParams(params)
-        Log.i("FindADriver-Prams", JSONObject(params as Map<*, *>).toString())
+        logger.i("FindADriver-Prams: ${JSONObject(params as Map<*, *>)}")
 
         viewModel.getFindADriver(params)
     }
@@ -270,7 +268,7 @@ class ScheduleConfirmRequestActivity : BaseActivity(), OnMapReadyCallback {
             "op_drop_longitude" to destinationLongitude.toString(),
             "locale" to locale
         )
-        Log.i("ScheduleRide-Prams", JSONObject(params as Map<*, *>).toString())
+        logger.i("ScheduleRide-Prams: ${JSONObject(params as Map<*, *>)}")
 
         viewModel.scheduleRide(params)
     }
@@ -323,16 +321,16 @@ class ScheduleConfirmRequestActivity : BaseActivity(), OnMapReadyCallback {
                                 val bounds = boundsBuilder.build()
                                 mMap?.moveCamera(CameraUpdateFactory.newLatLngBounds(bounds, 220))
                             } catch (e: Exception) {
-                                Log.e(TAG, "Camera bounds error: ${e.message}")
+                                logger.e("Camera bounds error", e)
                             }
                         }, 500)
                     } catch (e: Exception) {
-                        Log.e(TAG, "Polyline draw error: ${e.message}")
+                        logger.e("Polyline draw error", e)
                     }
                 }
             }
         } catch (e: Exception) {
-            Log.e(TAG, "Polyline parse error: ${e.message}")
+            logger.e("Polyline parse error", e)
         }
     }
 
@@ -359,7 +357,7 @@ class ScheduleConfirmRequestActivity : BaseActivity(), OnMapReadyCallback {
                 }
             }
         } catch (e: Exception) {
-            Log.e(TAG, "FindDriver response error: ${e.message}")
+            logger.e("FindDriver response error", e)
         }
     }
 
@@ -375,7 +373,7 @@ class ScheduleConfirmRequestActivity : BaseActivity(), OnMapReadyCallback {
                 Toast.makeText(this, getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show()
             }
         } catch (e: Exception) {
-            Log.e(TAG, "Schedule ride response error: ${e.message}")
+            logger.e("Schedule ride response error", e)
         }
     }
 

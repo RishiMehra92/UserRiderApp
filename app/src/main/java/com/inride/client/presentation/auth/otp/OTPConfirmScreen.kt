@@ -6,7 +6,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.util.Log
+import com.inride.client.core.util.AppLogger
 import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
@@ -102,7 +102,9 @@ class OTPConfirmScreen : BaseComposeActivity() {
 
         // Initialize UI state with formatted phone: (512) 346-789
         uiState = uiState.copy(
-            phoneDisplay = "$countryCode  ${formatPhoneNumber(mobNumber)}"
+            phoneDisplay = "$countryCode  ${formatPhoneNumber(mobNumber)}",
+            resendText = getString(R.string.send),
+            callMeText = getString(R.string.call_me)
         )
 
         handleDeepLinkOtp()
@@ -189,7 +191,7 @@ class OTPConfirmScreen : BaseComposeActivity() {
             if (task.isComplete) {
                 try {
                     val token = task.result
-                    Log.e("AppConstants", "onComplete: new Token got: $token")
+                    logger.e("onComplete: new Token got: $token")
                     cachedDeviceToken = token ?: ""
                     Preferences.save(this, Preferences.KEY_DEVICE_TOKEN, token)
                 } catch (e: Exception) {
@@ -259,7 +261,7 @@ class OTPConfirmScreen : BaseComposeActivity() {
         viewModel.verifyOtpState.observe(this) { result ->
             when (result) {
                 is BaseResult.Loading -> {
-                    Log.d(TAG, "Verifying OTP...")
+                    logger.d("Verifying OTP...")
                 }
 
                 is BaseResult.Success -> {
@@ -292,7 +294,7 @@ class OTPConfirmScreen : BaseComposeActivity() {
         viewModel.resendOtpState.observe(this) { result ->
             when (result) {
                 is BaseResult.Loading -> {
-                    Log.d(TAG, "Resending OTP...")
+                    logger.d("Resending OTP...")
                 }
 
                 is BaseResult.Success -> {
@@ -365,7 +367,7 @@ class OTPConfirmScreen : BaseComposeActivity() {
         lifecycleScope.launch(Dispatchers.IO) {
             try {
                 val gson = Gson()
-                Log.i("ResponseLogin - ", gson.toJson(response))
+                logger.i(gson.toJson(response))
 
                 handleEncryption(response, gson)
 
@@ -488,7 +490,7 @@ class OTPConfirmScreen : BaseComposeActivity() {
                 try {
                     MyApplication.eventManager = EventManager(this@OTPConfirmScreen, userid, userid, domain)
                 } catch (e: Exception) {
-                    Log.e(TAG, "EventManager init failed", e)
+                    logger.e("EventManager init failed", e)
                 }
 
                 withContext(Dispatchers.Main) {
@@ -506,7 +508,7 @@ class OTPConfirmScreen : BaseComposeActivity() {
                 }
 
             } catch (e: Exception) {
-                Log.e(TAG, "Error processing OTP response", e)
+                logger.e("Error processing OTP response", e)
                 withContext(Dispatchers.Main) {
                     uiState = uiState.copy(isLoading = false)
                     showSomethingWentWrongDialog()
@@ -577,7 +579,7 @@ class OTPConfirmScreen : BaseComposeActivity() {
                 }
             }
         } catch (e: Exception) {
-            Log.e(TAG, "handleEncryption failed", e)
+            logger.e("handleEncryption failed", e)
         }
     }
 

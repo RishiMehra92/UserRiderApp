@@ -1,6 +1,6 @@
 package com.inride.client.core.util
 
-import android.util.Log
+import com.inride.client.core.util.AppLogger
 import com.inride.client.core.network.retrofit.Constants
 import org.json.JSONObject
 import java.net.HttpURLConnection
@@ -21,7 +21,7 @@ import java.util.concurrent.TimeUnit
  */
 object AddressUtil {
 
-    private const val TAG = "AddressUtil"
+    private val logger = AppLogger.create<AddressUtil>()
 
     /**
      * Blocking reverse geocode — call from a background thread or use the latch internally.
@@ -42,7 +42,7 @@ object AddressUtil {
         Thread {
             for (url in urls) {
                 try {
-                    Log.d(TAG, "fetchAddressSync trying: $url")
+                    logger.d("fetchAddressSync trying: $url")
                     val connection = URL(url).openConnection() as HttpURLConnection
                     connection.connectTimeout = 4000
                     connection.readTimeout = 4000
@@ -55,13 +55,13 @@ object AddressUtil {
                         val displayName = json.optString("display_name", "")
                         if (displayName.isNotEmpty()) {
                             result = displayName
-                            Log.d(TAG, "fetchAddressSync success from: $url")
+                            logger.d("fetchAddressSync success from: $url")
                             break
                         }
                     }
                     connection.disconnect()
                 } catch (e: Exception) {
-                    Log.e(TAG, "fetchAddressSync failed for $url", e)
+                    logger.e("fetchAddressSync failed for $url", e)
                 }
             }
             latch.countDown()
@@ -70,7 +70,7 @@ object AddressUtil {
         try {
             latch.await(5, TimeUnit.SECONDS)
         } catch (_: InterruptedException) {
-            Log.e(TAG, "fetchAddressSync timed out")
+            logger.e("fetchAddressSync timed out")
         }
         return result
     }

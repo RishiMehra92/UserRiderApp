@@ -3,7 +3,7 @@ package com.inride.client.presentation.home.helper
 import android.content.Intent
 import android.os.Handler
 import android.os.Looper
-import android.util.Log
+import com.inride.client.core.util.AppLogger
 import android.view.View
 import android.view.ViewGroup
 import androidx.compose.ui.platform.ComposeView
@@ -67,6 +67,7 @@ import java.util.Locale
 import java.util.TimeZone
 
 class ApiHelper(private val activity: HomeActivity) {
+    private val logger = AppLogger.create<ApiHelper>()
 
     /**
      * Returns latitude/longitude as non-zero String, falling back to Preferences if the
@@ -96,7 +97,7 @@ class ApiHelper(private val activity: HomeActivity) {
     }
 
     fun callFetchAddress(type: String) {
-        Log.e("testestest", type)
+        logger.d("callFetchAddress type: $type")
         if (MyApplication.getInstance().isOnline()) {
             try {
                 val apiInterface =
@@ -109,7 +110,7 @@ class ApiHelper(private val activity: HomeActivity) {
                 params["longitude"] = Preferences.get(activity.mContext, Preferences.KEY_LONGITUDE)
                 HomeUtil().putDefaultParams(params)
                 @Suppress("UNCHECKED_CAST")
-                Log.i("CallFetchAddeess-Req", "" + JSONObject(params as Map<Any, Any>))
+                logger.i("CallFetchAddress Request: ${JSONObject(params as Map<Any, Any>)}")
 
                 val resultCall = apiInterface.fetchUserAddressNew(params)
                 resultCall.enqueue(object : Callback<FetchAddress?> {
@@ -118,7 +119,7 @@ class ApiHelper(private val activity: HomeActivity) {
                         response: Response<FetchAddress?>
                     ) {
                         try {
-                            Log.i("CallFetchAddeess-Res", "" + response.body().toString())
+                            logger.i("CallFetchAddress Response: ${response.body()}")
                             if (response.body()!!.flag == 401 || response.body()!!.flag == 101) {
                                 activity.logoutUser()
                             } else {
@@ -131,7 +132,7 @@ class ApiHelper(private val activity: HomeActivity) {
                                         Preferences.KEY_LAST_SYNC_DATE,
                                         currentDate
                                     )
-                                    Log.d("rajuuuuu", currentDate)
+                                    logger.d("Last sync date saved: $currentDate")
 
                                     activity.homeTabListModel!!.clear()
                                     Preferences.save(activity.mContext, Preferences.KEY_HOME_TAB_LIST, "")
@@ -150,19 +151,19 @@ class ApiHelper(private val activity: HomeActivity) {
                                 }
                             }
                         } catch (e: Exception) {
-                            e.printStackTrace()
+                            logger.e("Exception occurred", e)
                         }
                     }
 
                     override fun onFailure(call: Call<FetchAddress?>, t: Throwable) {
-                        t.printStackTrace()
+                        logger.e("Throwable occurred", t)
                         if (!activity.isDialodShow()) {
                             activity.somethingWentWrongDialog()
                         }
                     }
                 })
             } catch (e: Exception) {
-                e.printStackTrace()
+                logger.e("Exception occurred", e)
             }
         }
     }
@@ -181,7 +182,7 @@ class ApiHelper(private val activity: HomeActivity) {
                 params["longitude"] = Preferences.get(activity.mContext, Preferences.KEY_LONGITUDE)
                 HomeUtil().putDefaultParams(params)
                 @Suppress("UNCHECKED_CAST")
-                Log.i("FindADriver-Prams", "" + JSONObject(params as Map<Any, Any>))
+                logger.i("FindADriver Params: ${JSONObject(params as Map<Any, Any>)}")
 
                 val resultCall = apiInterface.callHomeTabList(params)
                 resultCall.enqueue(object : Callback<HomeTabListModel?> {
@@ -268,19 +269,19 @@ class ApiHelper(private val activity: HomeActivity) {
                                 }
                             }
                         } catch (e: Exception) {
-                            e.printStackTrace()
+                            logger.e("Exception occurred", e)
                         }
                     }
 
                     override fun onFailure(call: Call<HomeTabListModel?>, t: Throwable) {
-                        t.printStackTrace()
+                        logger.e("Throwable occurred", t)
                         if (!activity.isDialodShow()) {
                             activity.somethingWentWrongDialog()
                         }
                     }
                 })
             } catch (e: Exception) {
-                e.printStackTrace()
+                logger.e("Exception occurred", e)
             }
         }
     }
@@ -296,7 +297,7 @@ class ApiHelper(private val activity: HomeActivity) {
                 params["longitude"] = Preferences.get(activity.mContext, Preferences.KEY_LONGITUDE)
                 HomeUtil().putDefaultParams(params)
                 @Suppress("UNCHECKED_CAST")
-                Log.i("callGetSetting-params", "" + JSONObject(params as Map<Any, Any>))
+                logger.i("callGetSetting Params: ${JSONObject(params as Map<Any, Any>)}")
 
                 val resultCall = apiInterface.getSetting(params)
                 resultCall.enqueue(object : Callback<SettingResponse?> {
@@ -313,7 +314,7 @@ class ApiHelper(private val activity: HomeActivity) {
                                         decryptedData,
                                         com.inride.client.domain.models.settingModel.Data::class.java
                                     )
-                                    Log.e("EVIPP===", decryptedData + "")
+                                    logger.d("Decrypted Setting Data: $decryptedData")
                                     response.body()!!.data = settingResponse
                                 } else if (response.body()!!.data == null && !response.body()!!.encryptData.isNullOrEmpty()) {
                                     // Fallback: server sent encrypted data but ENCRYPTION_URLS doesn't list get_settings
@@ -325,10 +326,10 @@ class ApiHelper(private val activity: HomeActivity) {
                                                 com.inride.client.domain.models.settingModel.Data::class.java
                                             )
                                             response.body()!!.data = settingResponse
-                                            Log.d("ApiHelper", "get_settings: fallback decryption succeeded")
+                                            logger.d("get_settings: fallback decryption succeeded")
                                         }
                                     } catch (e: Exception) {
-                                        Log.e("ApiHelper", "get_settings: fallback decryption failed", e)
+                                        logger.e("get_settings: fallback decryption failed", e)
                                     }
                                 }
 
@@ -340,7 +341,7 @@ class ApiHelper(private val activity: HomeActivity) {
 
                                 val g_son = GsonBuilder().create()
                                 val myJson = g_son.toJson(response.body())
-                                Log.i("RegionCarResponse", "" + myJson)
+                                logger.i("RegionCarResponse: $myJson")
                                 activity.regionImages = response.body()!!.data?.regionImages?.toMutableList() ?: mutableListOf()
 
                                 var last_message: String? = ""
@@ -356,7 +357,7 @@ class ApiHelper(private val activity: HomeActivity) {
                                 Preferences.save(activity.mContext, Preferences.LAST_MESSAGE, last_message ?: "")
 
                                 // Delegate menu list setup to SideDrawerHelper
-                                Log.d("ApiHelper", "get_settings: data=${response.body()!!.data != null}, encryptData=${response.body()!!.encryptData?.take(30)}, sideMenus=${response.body()!!.data?.sideMenus?.size}")
+                                logger.d("get_settings: data=${response.body()!!.data != null}, encryptData=${response.body()!!.encryptData?.take(30)}, sideMenus=${response.body()!!.data?.sideMenus?.size}")
                                 val sideMenus = response.body()!!.data?.sideMenus
                                 if (sideMenus != null) {
                                     activity.sideDrawerHelper.setupMenuList(sideMenus, un_read_message_count)
@@ -400,16 +401,16 @@ class ApiHelper(private val activity: HomeActivity) {
                                 // Promo settings are read from Preferences.KEY_PROMO_SETTING elsewhere
                             }
                         } catch (e: Exception) {
-                            e.printStackTrace()
+                            logger.e("Exception occurred", e)
                         }
                     }
 
                     override fun onFailure(call: Call<SettingResponse?>, t: Throwable) {
-                        t.printStackTrace()
+                        logger.e("Throwable occurred", t)
                     }
                 })
             } catch (e: Exception) {
-                e.printStackTrace()
+                logger.e("Exception occurred", e)
             }
         }
     }
@@ -444,7 +445,7 @@ class ApiHelper(private val activity: HomeActivity) {
                             val mObj = JSONObject(response.body().toString())
                             val g_son = GsonBuilder().create()
                             val myJson = g_son.toJson(mObj.toString())
-                            Log.i("SearchResponse", "" + myJson)
+                            logger.i("Search Response: $myJson")
                             val placesAutocompleteResponse = GsonBuilder().create().fromJson<PlacesAutocompleteResponse>(
                                 mObj.toString(),
                                 PlacesAutocompleteResponse::class.java
@@ -462,19 +463,19 @@ class ApiHelper(private val activity: HomeActivity) {
                                 googleMapAutocompleteAdapter
                             )
                         } catch (e: Exception) {
-                            e.printStackTrace()
+                            logger.e("Exception occurred", e)
                         }
                     }
 
                     override fun onFailure(call: Call<JsonObject?>, t: Throwable) {
-                        t.printStackTrace()
+                        logger.e("Throwable occurred", t)
                         if (!activity.isDialodShow()) {
                             activity.somethingWentWrongDialog()
                         }
                     }
                 })
             } catch (e: Exception) {
-                e.printStackTrace()
+                logger.e("Exception occurred", e)
             }
         }
     }
@@ -498,7 +499,7 @@ class ApiHelper(private val activity: HomeActivity) {
                 activity.binding!!.includeHomeInitial.editTextSearchDestInitial.requestFocus()
             },
             onFailure = {
-                Log.e("ApiHelper", "All geocode attempts failed for callCurrentLocation")
+                logger.e("All geocode attempts failed for callCurrentLocation")
             }
         )
     }
@@ -519,7 +520,7 @@ class ApiHelper(private val activity: HomeActivity) {
             onSuccess = onSuccess,
             onFailure = {
                 // 2. Fallback to public Nominatim
-                Log.w("ApiHelper", "Primary geocode failed, attempting fallback to public Nominatim")
+                logger.w("Primary geocode failed, attempting fallback to public Nominatim")
                 performGeocodeRequest(
                     baseUrl = "https://nominatim.openstreetmap.org/reverse",
                     lat = lat ?: "",
@@ -545,7 +546,7 @@ class ApiHelper(private val activity: HomeActivity) {
             val separator = if (baseUrl.contains("?")) "&" else "?"
             val finalUrl = "${baseUrl}${separator}lat=$lat&lon=$longt&zoom=18&format=jsonv2&accept-language=$local"
 
-            Log.d("GeoCodeAPI", "Requesting URL: $finalUrl")
+            logger.d("Requesting Geocode URL: $finalUrl")
 
             val resultCall = apiInterface.getGoogleDirection(finalUrl)
             resultCall.enqueue(object : Callback<JsonObject?> {
@@ -570,18 +571,18 @@ class ApiHelper(private val activity: HomeActivity) {
                             onFailure()
                         }
                     } catch (e: Exception) {
-                        Log.e("GeoCodeAPI", "Parse error", e)
+                        logger.e("GeoCodeAPI parse error", e)
                         onFailure()
                     }
                 }
 
                 override fun onFailure(call: Call<JsonObject?>, t: Throwable) {
-                    Log.e("GeoCodeAPI", "Network failure", t)
+                    logger.e("GeoCodeAPI network failure", t)
                     onFailure()
                 }
             })
         } catch (e: Exception) {
-            Log.e("GeoCodeAPI", "Exception in performGeocodeRequest", e)
+            logger.e("Exception in performGeocodeRequest", e)
             onFailure()
         }
     }
@@ -591,7 +592,7 @@ class ApiHelper(private val activity: HomeActivity) {
     }
 
     fun callApiOpenStreetPolyline(linePosition: Int, modify: ArrayList<MapPriority?>) {
-        Log.e("callApiOpenStreetPolyline", "callApiOpenStreetPolyline")
+        logger.d("callApiOpenStreetPolyline started")
         if (MyApplication.getInstance().isOnline()) {
             try {
                 // Always use default OSRM URL for OpenStreet fallback
@@ -601,19 +602,19 @@ class ApiHelper(private val activity: HomeActivity) {
                     "${activity.sourceLongitude},${activity.sourceLatitude}" +
                     ";${activity.destinationLongitude},${activity.destinationLatitude}" +
                     "?overview=false&geometries=polyline&steps=true"
-                Log.d("PolylineDebug", "OpenStreet OSRM fullUrl=$fullUrl")
+                logger.d("OpenStreet OSRM fullUrl=$fullUrl")
 
                 val apiInterface = ApiClient.client
                     .create<ApiInterface>(ApiInterface::class.java)
                 LocaleHelper.getLanguage(MyApplication.getInstance())
-                Log.e("ForPolyLine", "Open street")
+                logger.d("Requesting OpenStreet Polyline")
                 val resultCall = apiInterface.getGoogleDirection(fullUrl)
                 resultCall.enqueue(object : Callback<JsonObject?> {
                     override fun onResponse(
                         call: Call<JsonObject?>,
                         response: Response<JsonObject?>
                     ) {
-                        Log.d("PolylineDebug", "OpenStreet onResponse: code=${response.code()}, url=${call.request().url}, isFromDriver=${activity.isFromDriver}, isToLong=${activity.isToLong}")
+                        logger.d("OpenStreet onResponse: code=${response.code()}, url=${call.request().url}, isFromDriver=${activity.isFromDriver}, isToLong=${activity.isToLong}")
                         try {
                             if (!activity.isToLong) {
                                 if (response.code() == 400) {
@@ -636,12 +637,12 @@ class ApiHelper(private val activity: HomeActivity) {
                                         if (mObj.has("routes")) {
                                             mObj.getJSONArray("routes").getJSONObject(0)
                                             mLatLongListForPolyline = Utils.getLatLngListFromOSM(responseBody)
-                                            Log.d("PolylineDebug", "OpenStreet parsed as OSRM format, points=${mLatLongListForPolyline.size}")
+                                            logger.d("OpenStreet parsed as OSRM format, points=${mLatLongListForPolyline.size}")
                                         } else if (mObj.has("features")) {
                                             mLatLongListForPolyline = Utils.extractLatLngFromSelfServer(responseBody)
-                                            Log.d("PolylineDebug", "OpenStreet parsed as GeoJSON/ORS format, points=${mLatLongListForPolyline.size}")
+                                            logger.d("OpenStreet parsed as GeoJSON/ORS format, points=${mLatLongListForPolyline.size}")
                                         } else {
-                                            Log.e("PolylineDebug", "OpenStreet unknown response format: ${responseBody.take(200)}")
+                                            logger.e("OpenStreet unknown response format: ${responseBody.take(200)}")
                                             activity.callPolylineAterFail(linePosition, modify)
                                             return
                                         }
@@ -678,7 +679,7 @@ class ApiHelper(private val activity: HomeActivity) {
                                                         activity.setupGoogleMap(800)
                                                     } catch (e: Exception) {
                                                         activity.callPolylineAterFail(linePosition, modify)
-                                                        e.printStackTrace()
+                                                        logger.e("Exception occurred", e)
                                                     }
                                                 }
                                             })
@@ -689,13 +690,13 @@ class ApiHelper(private val activity: HomeActivity) {
                                 }
                             }
                         } catch (e: Exception) {
-                            e.printStackTrace()
+                            logger.e("Exception occurred", e)
                             activity.callPolylineAterFail(linePosition, modify)
                         }
                     }
 
                     override fun onFailure(call: Call<JsonObject?>, t: Throwable) {
-                        Log.e("PolylineDebug", "OpenStreet onFailure: url=${call.request().url}, error=${t.message}")
+                        logger.e("OpenStreet onFailure: url=${call.request().url}, error=${t.message}")
                         activity.callPolylineAterFail(linePosition, modify)
                         if (t.message!!.lowercase(java.util.Locale.getDefault()).contains("failed to connect")) {
                             Toast.makeText(activity.mContext, activity.getString(R.string.some_error_occured), Toast.LENGTH_SHORT).show()
@@ -705,7 +706,7 @@ class ApiHelper(private val activity: HomeActivity) {
                     }
                 })
             } catch (e: Exception) {
-                e.printStackTrace()
+                logger.e("Exception occurred", e)
                 activity.callPolylineAterFail(linePosition, modify)
             }
         }
@@ -717,7 +718,7 @@ class ApiHelper(private val activity: HomeActivity) {
                 activity.binding!!.includeFindDriver.RRLoader.visibility = View.VISIBLE
                 activity.binding!!.includeFindDriver.buttonConfirmSchedule.isClickable = false
                 activity.binding!!.includeFindDriver.buttonConfirmSchedule.isEnabled = false
-                Log.i("scheduleDateTime", "" + activity.scheduleDateTimeFormate)
+                logger.i("Schedule Ride pickup time (Formate): ${activity.scheduleDateTimeFormate}")
 
                 val utcScheduleDateTime = ConvertInUtc(activity.scheduleDateTimeFormate)
                 val apiInterface = ApiClient.client.create<ApiInterface>(ApiInterface::class.java)
@@ -741,7 +742,7 @@ class ApiHelper(private val activity: HomeActivity) {
 
                 HomeUtil().putDefaultParams(params)
                 @Suppress("UNCHECKED_CAST")
-                Log.i("FindADriver-ScheduleRide", "" + JSONObject(params as Map<Any, Any>))
+                logger.i("ScheduleRide Request Params: ${JSONObject(params as Map<Any, Any>)}")
 
                 val resultCall = apiInterface.scheduleNewRide(params)
                 resultCall.enqueue(object : Callback<ScheduleNewModel?> {
@@ -751,7 +752,7 @@ class ApiHelper(private val activity: HomeActivity) {
                     ) {
                         val gson = Gson()
                         val selectedRegionData = gson.toJson(response.body())
-                        Log.i("INsretSchedule-Response", "" + selectedRegionData)
+                        logger.i("ScheduleRide Response: $selectedRegionData")
                         if (response.body()!!.flag == 143) {
                             activity.isScheduleON = false
                             activity.ConfirmScheduleDialog(response)
@@ -783,7 +784,7 @@ class ApiHelper(private val activity: HomeActivity) {
                         activity.binding!!.includeFindDriver.RRLoader.visibility = View.GONE
                         activity.binding!!.includeFindDriver.buttonConfirmSchedule.isClickable = true
                         activity.binding!!.includeFindDriver.buttonConfirmSchedule.isEnabled = true
-                        t.printStackTrace()
+                        logger.e("Throwable occurred", t)
                         if (!activity.isDialodShow()) {
                             activity.somethingWentWrongDialog()
                         }
@@ -791,13 +792,13 @@ class ApiHelper(private val activity: HomeActivity) {
                 })
             } catch (e: Exception) {
                 Constants.BASE_URL = Preferences.get(activity.mContext, Preferences.REMOTE_BASE_URL)
-                e.printStackTrace()
+                logger.e("Exception occurred", e)
             }
         }
     }
 
     fun callApiWhereToNearMe() {
-        Log.w("IMRAN", "callApiWhereToNearMeaa")
+        logger.w("callApiWhereToNearMe internal debug")
         activity.mMap!!.clear()
         activity.pathToDropLocationPolyline = null
         MarkerHelper().clearCustomerMarkers(activity.markersCustomers)
@@ -822,7 +823,7 @@ class ApiHelper(private val activity: HomeActivity) {
 
                 HomeUtil().putDefaultParams(params)
                 @Suppress("UNCHECKED_CAST")
-                Log.i("FindADriver-callApiWhereToNearMe", "" + JSONObject(params as Map<Any, Any>))
+                logger.i("FindADriver-callApiWhereToNearMe Params: ${JSONObject(params as Map<Any, Any>)}")
 
                 val resultCall = apiInterface.getRegionFare(params)
                 resultCall.enqueue(object : Callback<RegionFareModel?> {
@@ -836,17 +837,17 @@ class ApiHelper(private val activity: HomeActivity) {
                                     val zoomLevel = activity.mMap!!.cameraPosition.zoom.toInt()
                                 }
                             } catch (e: Exception) {
-                                e.printStackTrace()
+                                logger.e("Exception occurred", e)
                             }
                         }
                     }
 
                     override fun onFailure(call: Call<RegionFareModel?>, t: Throwable) {
-                        t.printStackTrace()
+                        logger.e("Throwable occurred", t)
                     }
                 })
             } catch (e: Exception) {
-                e.printStackTrace()
+                logger.e("Exception occurred", e)
             }
         }
     }
@@ -872,7 +873,7 @@ class ApiHelper(private val activity: HomeActivity) {
                 params["longitude"] = activity.currentLongitude.toString() + ""
                 HomeUtil().putDefaultParams(params)
                 @Suppress("UNCHECKED_CAST")
-                Log.i("FindADriver-callApiWhereToNearMeLoop", "" + JSONObject(params as Map<Any, Any>))
+                logger.i("FindADriver-callApiWhereToNearMeLoop Params: ${JSONObject(params as Map<Any, Any>)}")
 
                 val resultCall = apiInterface.getDriverLookUp(params)
                 resultCall.enqueue(object : Callback<com.inride.client.data.remote.response.driverLook.DriverLookUpModel?> {
@@ -889,7 +890,7 @@ class ApiHelper(private val activity: HomeActivity) {
                             if (activity.isFromDriver) {
                                 // On find-driver screen: update busy status from activeRegions
                                 val activeRegions = responseBody.data?.activeRegions
-                                Log.d("MarkerDebug", "WhereToLoop isFromDriver=true, activeRegions=${activeRegions?.size}, drivers=${responseBody.data?.drivers?.size}")
+                                logger.d("WhereToLoop isFromDriver=true, activeRegions=${activeRegions?.size}, drivers=${responseBody.data?.drivers?.size}")
                                 if (activeRegions != null && activeRegions.size > 0) {
                                     // Update regions busy status
                                     if (activity.regions.isNotEmpty()) {
@@ -1052,7 +1053,7 @@ class ApiHelper(private val activity: HomeActivity) {
                                 }
                             }
                         } catch (e: Exception) {
-                            e.printStackTrace()
+                            logger.e("Exception occurred", e)
                         }
                     }
 
@@ -1060,11 +1061,11 @@ class ApiHelper(private val activity: HomeActivity) {
                         call: Call<com.inride.client.data.remote.response.driverLook.DriverLookUpModel?>,
                         t: Throwable
                     ) {
-                        t.printStackTrace()
+                        logger.e("Throwable occurred", t)
                     }
                 })
             } catch (e: Exception) {
-                e.printStackTrace()
+                logger.e("Exception occurred", e)
             }
         }
     }
@@ -1105,7 +1106,7 @@ class ApiHelper(private val activity: HomeActivity) {
                 params["pickup_location_address"] = safePickupAddress()
                 params["op_drop_longitude"] = safeLatitude(activity.destinationLongitude, Preferences.KEY_DESTINATION_LONG)
                 params["longitude"] = safeLatitude(activity.sourceLongitude, Preferences.KEY_SOURCE_LONG)
-                Log.d("RegionFareAPI", "op_drop_lat=${params["op_drop_latitude"]}, op_drop_lng=${params["op_drop_longitude"]}")
+                logger.d("RegionFareAPI params: op_drop_lat=${params["op_drop_latitude"]}, op_drop_lng=${params["op_drop_longitude"]}")
                 params["ride_time"] = "0"
                 params["requestType"] = "SEARCH"
 
@@ -1125,7 +1126,7 @@ class ApiHelper(private val activity: HomeActivity) {
 
                 HomeUtil().putDefaultParams(params)
                 @Suppress("UNCHECKED_CAST")
-                Log.i("FindADriver-callApiGetRegionFare", "" + JSONObject(params as Map<Any, Any>))
+                logger.i("FindADriver-callApiGetRegionFare Params: ${JSONObject(params as Map<Any, Any>)}")
 
                 val resultCall = apiInterface.getRegionFare(params)
                 resultCall.enqueue(object : Callback<RegionFareModel?> {
@@ -1135,7 +1136,7 @@ class ApiHelper(private val activity: HomeActivity) {
                     ) {
                         val gson = Gson()
                         val selectedRegionData = gson.toJson(response.body())
-                        Log.i("FindADriver-Response", "" + selectedRegionData)
+                        logger.i("FindADriver-Response: $selectedRegionData")
 
                         if (activity.isFromDriver) {
                             activity.shimmerLayout?.stopShimmer()
@@ -1149,7 +1150,7 @@ class ApiHelper(private val activity: HomeActivity) {
                             activity.isRegionFareLoading = false
                             val gsons = Gson()
                             val successResponses = gsons.toJson(response.body())
-                            Log.i("ResionFare", successResponses)
+                            logger.i("RegionFare Result: $successResponses")
 
                             try {
                                 if (response.body()!!.flag == 200) {
@@ -1407,7 +1408,7 @@ class ApiHelper(private val activity: HomeActivity) {
                                     // Map updates — update markers exactly ONCE to avoid
                                     // double source/destination markers on the map.
                                     val zoomLevel = activity.mMap!!.cameraPosition.zoom.toInt()
-                                    Log.i("mDriverListSize", "" + (activity.mDriverList?.size ?: 0))
+                                    logger.i("mDriverListSize: ${activity.mDriverList?.size ?: 0}")
 
                                     if (response.body()!!.drivers != null) {
                                         // Always refresh driver list and markers to ensure drivers appearing online are shown
@@ -1455,7 +1456,7 @@ class ApiHelper(private val activity: HomeActivity) {
                                         val sydney2 = LatLng(activity.destinationLatitude, activity.destinationLongitude)
                                         activity.showCurvedPolyline(sydney1, sydney2, 5.0)
                                     } else {
-                                        Log.d("RegionFareAPI", "NoRegionDriver dialog already visible — skipping duplicate show")
+                                        logger.d("NoRegionDriver dialog already visible — skipping duplicate show")
                                     }
                                 } else if (response.body()!!.flag == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()) {
                                     if (!activity.isDialodShow()) {
@@ -1463,7 +1464,7 @@ class ApiHelper(private val activity: HomeActivity) {
                                     }
                                 }
                             } catch (e: Exception) {
-                                e.printStackTrace()
+                                logger.e("Exception occurred", e)
                             }
                         }
                     }
@@ -1476,7 +1477,7 @@ class ApiHelper(private val activity: HomeActivity) {
                         activity.binding!!.includeFindDriver.shimmerViewContainerCarList.visibility = View.GONE
                         activity.shimmer_view_dialogFindDriverConfirm?.visibility = View.GONE
                         activity.isRegionFareLoading = false
-                        t.printStackTrace()
+                        logger.e("Throwable occurred", t)
                         if (!activity.isDialodShow()) {
                             activity.somethingWentWrongDialog()
                         }
@@ -1485,7 +1486,7 @@ class ApiHelper(private val activity: HomeActivity) {
             } catch (e: Exception) {
                 activity.isRegionFareLoading = false
                 Constants.BASE_URL = Preferences.get(activity.mContext, Preferences.REMOTE_BASE_URL)
-                e.printStackTrace()
+                logger.e("Exception occurred", e)
             }
         }
     }
@@ -1540,7 +1541,7 @@ class ApiHelper(private val activity: HomeActivity) {
 
                 HomeUtil().putDefaultParams(params)
                 @Suppress("UNCHECKED_CAST")
-                Log.i("FindADriver-callApiGetRegionFare", "" + JSONObject(params as Map<Any, Any>))
+                logger.i("FindADriver-callApiGetRegionFare Params: ${JSONObject(params as Map<Any, Any>)}")
 
                 val resultCall = apiInterface.getRegionFare(params)
                 resultCall.enqueue(object : Callback<RegionFareModel?> {
@@ -1550,7 +1551,7 @@ class ApiHelper(private val activity: HomeActivity) {
                     ) {
                         val gson = Gson()
                         val selectedRegionData = gson.toJson(response.body())
-                        Log.i("FindADriver-Response", "" + selectedRegionData)
+                        logger.i("FindADriver-Response: $selectedRegionData")
 
                         if (activity.isFromDriver) {
                             activity.shimmerLayout?.stopShimmer()
@@ -1563,7 +1564,7 @@ class ApiHelper(private val activity: HomeActivity) {
                             activity.isRegionFareLoading = false
                             val gsons = Gson()
                             val successResponses = gsons.toJson(response.body())
-                            Log.i("ResionFare", successResponses)
+                            logger.i("RegionFare Result: $successResponses")
 
                             try {
                                 if (response.body()!!.flag == 200) {
@@ -1734,7 +1735,7 @@ class ApiHelper(private val activity: HomeActivity) {
                                     }
                                 }
                             } catch (e: Exception) {
-                                e.printStackTrace()
+                                logger.e("Exception occurred", e)
                             }
                         }
                     }
@@ -1747,19 +1748,19 @@ class ApiHelper(private val activity: HomeActivity) {
                         activity.binding!!.includeFindDriver.shimmerViewContainerCarList.visibility = View.GONE
                         activity.shimmer_view_dialogFindDriverConfirm?.visibility = View.GONE
                         activity.isRegionFareLoading = false
-                        t.printStackTrace()
+                        logger.e("Throwable occurred", t)
                     }
                 })
             } catch (e: Exception) {
                 activity.isRegionFareLoading = false
                 Constants.BASE_URL = Preferences.get(activity.mContext, Preferences.REMOTE_BASE_URL)
-                e.printStackTrace()
+                logger.e("Exception occurred", e)
             }
         }
     }
 
     fun callGetDriverLookUpLoop() {
-        Log.w("IMRAN", "callGetRegionFareLoop")
+        logger.w("callGetRegionFareLoop (internal debug)")
 
         if (MyApplication.getInstance().isOnline()) {
             try {
@@ -1795,7 +1796,7 @@ class ApiHelper(private val activity: HomeActivity) {
 
                 HomeUtil().putDefaultParams(params)
                 @Suppress("UNCHECKED_CAST")
-                Log.i("FindADriver-Prams-Aman", "" + JSONObject(params as Map<Any, Any>))
+                logger.i("FindADriver-Prams (Loop): ${JSONObject(params as Map<Any, Any>)}")
 
                 val resultCall = apiInterface.getDriverLookUp(params)
                 resultCall.enqueue(object : Callback<com.inride.client.data.remote.response.driverLook.DriverLookUpModel?> {
@@ -1805,13 +1806,13 @@ class ApiHelper(private val activity: HomeActivity) {
                     ) {
                         val gson = Gson()
                         val selectedRegionData = gson.toJson(response.body())
-                        Log.i("FindADriver-Response-Aman", "" + selectedRegionData)
+                        logger.i("FindADriver-Response (Loop): $selectedRegionData")
                         if (activity.isFromDriver) {
                             try {
                                     val responseBody = response.body()
                                     if (responseBody?.flag == 200) {
                                         val data = responseBody.data
-                                        Log.d("MarkerDebug", "GetDriverLookUpLoop: activeRegions=${data?.activeRegions?.size}, drivers=${data?.drivers?.size}")
+                                        logger.d("GetDriverLookUpLoop: activeRegions=${data?.activeRegions?.size}, drivers=${data?.drivers?.size}")
                                         val activeRegionsList = data?.activeRegions
                                         if (activeRegionsList != null && activeRegionsList.size > 0) {
                                             if (activity.regions.size > 0) {
@@ -1935,9 +1936,9 @@ class ApiHelper(private val activity: HomeActivity) {
                                     }
 
                                     if (activity.pathToDropLocationPolyline != null && activity.pathToDropLocationPolyline!!.isVisible) {
-                                        Log.e("pathToDropLocationPolyline", "1")
+                                        logger.i("pathToDropLocationPolyline state is 1")
                                     } else {
-                                        Log.e("pathToDropLocationPolyline", "4")
+                                        logger.i("pathToDropLocationPolyline state is 4")
                                     }
 
                                     val zoomLevel = activity.mMap!!.cameraPosition.zoom.toInt()
@@ -1981,7 +1982,7 @@ class ApiHelper(private val activity: HomeActivity) {
                                     }
                                 }
                             } catch (e: Exception) {
-                                e.printStackTrace()
+                                logger.e("Exception occurred", e)
                             }
                         }
                     }
@@ -1990,17 +1991,17 @@ class ApiHelper(private val activity: HomeActivity) {
                         call: Call<com.inride.client.data.remote.response.driverLook.DriverLookUpModel?>,
                         t: Throwable
                     ) {
-                        t.printStackTrace()
+                        logger.e("Throwable occurred", t)
                     }
                 })
             } catch (e: Exception) {
-                e.printStackTrace()
+                logger.e("Exception occurred", e)
             }
         }
     }
 
     fun callCheckStatus() {
-        Log.w("callCheckStatusAPI", "callCheckStatus")
+        logger.w("callCheckStatus triggered")
 
         if (MyApplication.getInstance().isOnline()) {
             try {
@@ -2015,7 +2016,7 @@ class ApiHelper(private val activity: HomeActivity) {
 
                 HomeUtil().putDefaultParams(params)
                 @Suppress("UNCHECKED_CAST")
-                Log.i("FindADriver-Prams", "" + JSONObject(params as Map<Any, Any>))
+                logger.i("FindADriver Params: ${JSONObject(params as Map<Any, Any>)}")
 
                 val resultCall = apiInterface.isInRide(params)
                 resultCall.enqueue(object : Callback<IsInRideModel?> {
@@ -2039,19 +2040,19 @@ class ApiHelper(private val activity: HomeActivity) {
                                 }
                             }
                         } catch (e: Exception) {
-                            e.printStackTrace()
+                            logger.e("Exception occurred", e)
                         }
                     }
 
                     override fun onFailure(call: Call<IsInRideModel?>, t: Throwable) {
-                        t.printStackTrace()
+                        logger.e("Throwable occurred", t)
                         if (!activity.isDialodShow()) {
                             activity.somethingWentWrongDialog()
                         }
                     }
                 })
             } catch (e: Exception) {
-                e.printStackTrace()
+                logger.e("Exception occurred", e)
             }
         }
     }
@@ -2072,7 +2073,7 @@ class ApiHelper(private val activity: HomeActivity) {
 
                 HomeUtil().putDefaultParams(params)
                 @Suppress("UNCHECKED_CAST")
-                Log.i("OTPparams", "" + JSONObject(params as Map<Any, Any>))
+                logger.i("OTP Params: ${JSONObject(params as Map<Any, Any>)}")
                 val apiInterface = ApiClient.client.create<ApiInterface>(ApiInterface::class.java)
 
                 val resultCall = apiInterface.getUserCurrentStatus(params)
@@ -2141,7 +2142,7 @@ class ApiHelper(private val activity: HomeActivity) {
                             if (Preferences.get(activity.mContext, Preferences.ENCRYPTION_URLS).orEmpty().contains("get_current_user_status")) {
                                 val decryptedData = EncryptionUtils.decrypt(encryptData)
                                 val mDataResponse = gson.fromJson<RideStatusResponse>(decryptedData, RideStatusResponse::class.java)
-                                Log.e("EVI===", decryptedData + "")
+                                logger.d("Decrypted check-status data: $decryptedData")
                                 activity.decryptedDataGetCurrentUserStatus(mDataResponse)
                             } else if (encryptData.isNotEmpty()) {
                                 // Fallback: server sent encrypted data but ENCRYPTION_URLS doesn't list it
@@ -2150,10 +2151,10 @@ class ApiHelper(private val activity: HomeActivity) {
                                     if (!decryptedData.isNullOrEmpty()) {
                                         val mDataResponse = gson.fromJson<RideStatusResponse>(decryptedData, RideStatusResponse::class.java)
                                         activity.decryptedDataGetCurrentUserStatus(mDataResponse)
-                                        Log.d("ApiHelper", "get_current_user_status: fallback decryption succeeded")
+                                        logger.d("get_current_user_status: fallback decryption succeeded")
                                     }
                                 } catch (e: Exception) {
-                                    Log.e("ApiHelper", "get_current_user_status: fallback decryption failed", e)
+                                    logger.e("get_current_user_status: fallback decryption failed", e)
                                 }
                             }
                         } else if (response.body() != null && response.body()!!.flag == 134) {
@@ -2180,11 +2181,11 @@ class ApiHelper(private val activity: HomeActivity) {
                     }
 
                     override fun onFailure(call: Call<RideStatusResponse?>, t: Throwable) {
-                        t.printStackTrace()
+                        logger.e("Throwable occurred", t)
                     }
                 })
             } catch (e: Exception) {
-                e.printStackTrace()
+                logger.e("Exception occurred", e)
             }
         }
     }
@@ -2231,7 +2232,7 @@ class ApiHelper(private val activity: HomeActivity) {
                                 selfServerSearchList
                             )
                         } catch (e: Exception) {
-                            e.printStackTrace()
+                            logger.e("Exception occurred", e)
                             callSearchAfterFail(position, modify, urlToCall, sourceType)
                         }
                     }
@@ -2246,7 +2247,7 @@ class ApiHelper(private val activity: HomeActivity) {
                     }
                 })
             } catch (e: Exception) {
-                e.printStackTrace()
+                logger.e("Exception occurred", e)
                 callSearchAfterFail(position, modify, urlToCall, sourceType)
             }
         }
@@ -2295,13 +2296,13 @@ class ApiHelper(private val activity: HomeActivity) {
                                 selfServerSearchList
                             )
                         } catch (e: Exception) {
-                            e.printStackTrace()
+                            logger.e("Exception occurred", e)
                             callSearchAfterFail(position, modify, urlToCall, sourceType)
                         }
                     }
 
                     override fun onFailure(call: Call<JsonObject?>, t: Throwable) {
-                        t.printStackTrace()
+                        logger.e("Throwable occurred", t)
                         Toast.makeText(
                             activity.mContext,
                             activity.getString(R.string.we_are_unable_to_process_your_request),
@@ -2311,7 +2312,7 @@ class ApiHelper(private val activity: HomeActivity) {
                     }
                 })
             } catch (e: Exception) {
-                e.printStackTrace()
+                logger.e("Exception occurred", e)
                 callSearchAfterFail(position, modify, urlToCall, sourceType)
             }
         }
@@ -2325,18 +2326,18 @@ class ApiHelper(private val activity: HomeActivity) {
     ) {
         val updatePosition = linePosition + 1
         if (updatePosition >= modify.size) {
-            println("Position is greater than the list size.")
+            logger.w("Search fail position $updatePosition is greater than the list size.")
         } else {
             val mapName = modify.get(updatePosition)!!.mapName
             if (mapName.equals("ONPREMISES", ignoreCase = true)) {
-                Log.e("filterSearch", "ONPREMISES")
+                logger.d("filterSearch: transition to ONPREMISES")
                 callSearchOpenPremises(updatePosition, modify, urlToCall, sourceType)
             } else if (mapName.equals("GOOGLE", ignoreCase = true)) {
-                Log.e("filterSearch", "GoogleAPI")
+                logger.d("filterSearch: transition to GoogleAPI")
                 callGoogleMapAutoComplete(linePosition, modify, urlToCall, sourceType)
             } else if (mapName.equals("SELFSERVER", ignoreCase = true)) {
                 callSearchSelfServer(updatePosition, modify, urlToCall, sourceType)
-                Log.e("filterSearch", "SELFAPI")
+                logger.d("filterSearch: transition to SELFAPI")
             }
         }
     }
@@ -2395,15 +2396,15 @@ class ApiHelper(private val activity: HomeActivity) {
                                 }
                             }
                         } catch (e: Exception) {
-                            e.printStackTrace()
+                            logger.e("Exception occurred", e)
                         }
                     }
                     override fun onFailure(call: Call<JsonObject?>, t: Throwable) {
-                        t.printStackTrace()
+                        logger.e("Throwable occurred", t)
                     }
                 })
             } catch (e: Exception) {
-                e.printStackTrace()
+                logger.e("Exception occurred", e)
             }
         }
     }
@@ -2432,15 +2433,15 @@ class ApiHelper(private val activity: HomeActivity) {
                                 onResult(lat, lng)
                             }
                         } catch (e: Exception) {
-                            e.printStackTrace()
+                            logger.e("Exception occurred", e)
                         }
                     }
                     override fun onFailure(call: Call<JsonObject?>, t: Throwable) {
-                        t.printStackTrace()
+                        logger.e("Throwable occurred", t)
                     }
                 })
             } catch (e: Exception) {
-                e.printStackTrace()
+                logger.e("Exception occurred", e)
             }
         }
     }
@@ -2464,7 +2465,7 @@ class ApiHelper(private val activity: HomeActivity) {
                             val mObj = JSONObject(response.body().toString())
                             val g_son = GsonBuilder().create()
                             val myJson = g_son.toJson(mObj.toString())
-                            Log.i("SearchResponse", "" + myJson)
+                            logger.i("Search Response: $myJson")
                             val placesAutocompleteResponse = GsonBuilder().create().fromJson<PlacesAutocompleteResponse>(
                                 mObj.toString(),
                                 PlacesAutocompleteResponse::class.java
@@ -2484,18 +2485,18 @@ class ApiHelper(private val activity: HomeActivity) {
                             )
                         } catch (e: Exception) {
                             callSearchAfterFail(linePosition, modify, urlToCall, sourceType)
-                            e.printStackTrace()
+                            logger.e("Exception occurred", e)
                         }
                     }
 
                     override fun onFailure(call: Call<JsonObject?>, t: Throwable) {
-                        t.printStackTrace()
+                        logger.e("Throwable occurred", t)
                         callSearchAfterFail(linePosition, modify, urlToCall, sourceType)
                     }
                 })
             } catch (e: Exception) {
                 callSearchAfterFail(linePosition, modify, urlToCall, sourceType)
-                e.printStackTrace()
+                logger.e("Exception occurred", e)
             }
         }
     }
@@ -2517,7 +2518,7 @@ class ApiHelper(private val activity: HomeActivity) {
                 params["code"] = mCode ?: ""
                 HomeUtil().putDefaultParams(params)
                 @Suppress("UNCHECKED_CAST")
-                Log.i("OTPparams", "" + JSONObject(params as Map<Any, Any>))
+                logger.i("OTP Params: ${JSONObject(params as Map<Any, Any>)}")
                 val apiInterface = ApiClient.client.create<ApiInterface>(ApiInterface::class.java)
 
                 val resultCall = apiInterface.enterPromoCode(params)
@@ -2557,18 +2558,18 @@ class ApiHelper(private val activity: HomeActivity) {
                                 activity.mContext.startActivity(intent)
                             }
                         } catch (e: Exception) {
-                            e.printStackTrace()
+                            logger.e("Exception occurred", e)
                         }
                     }
 
                     override fun onFailure(call: Call<JsonObject?>, t: Throwable) {
                         progressBar.visibility = View.GONE
                         btnApplyCode.visibility = View.VISIBLE
-                        t.printStackTrace()
+                        logger.e("Throwable occurred", t)
                     }
                 })
             } catch (e: Exception) {
-                e.printStackTrace()
+                logger.e("Exception occurred", e)
             }
         }
     }
@@ -2624,7 +2625,7 @@ class ApiHelper(private val activity: HomeActivity) {
 
                 HomeUtil().putDefaultParams(params)
                 @Suppress("UNCHECKED_CAST")
-                Log.i("FindADriver-Prams", "" + JSONObject(params as Map<Any, Any>))
+                logger.i("FindADriver Params: ${JSONObject(params as Map<Any, Any>)}")
 
                 val resultCall = apiInterface.startBid(params)
                 resultCall.enqueue(object : Callback<JsonObject?> {
@@ -2686,14 +2687,14 @@ class ApiHelper(private val activity: HomeActivity) {
                                 }
                             }
                         } catch (e: Exception) {
-                            e.printStackTrace()
+                            logger.e("Exception occurred", e)
                         }
                     }
 
                     override fun onFailure(call: Call<JsonObject?>, t: Throwable) {
                         buttonConfirmRequest.visibility = View.VISIBLE
                         Constants.BASE_URL = Preferences.get(activity.mContext, Preferences.REMOTE_BASE_URL)
-                        t.printStackTrace()
+                        logger.e("Throwable occurred", t)
                         if (!activity.isDialodShow()) {
                             activity.somethingWentWrongDialog()
                         }
@@ -2701,7 +2702,7 @@ class ApiHelper(private val activity: HomeActivity) {
                 })
             } catch (e: Exception) {
                 buttonConfirmRequest.visibility = View.VISIBLE
-                e.printStackTrace()
+                logger.e("Exception occurred", e)
                 if (!activity.isDialodShow()) {
                     activity.somethingWentWrongDialog()
                 }
@@ -2754,7 +2755,7 @@ class ApiHelper(private val activity: HomeActivity) {
 
                 HomeUtil().putDefaultParams(params)
                 @Suppress("UNCHECKED_CAST")
-                Log.i("FindADriver-Prams", "" + JSONObject(params as Map<Any, Any>))
+                logger.i("FindADriver Params: ${JSONObject(params as Map<Any, Any>)}")
 
                 val resultCall = apiInterface.startBid(params)
                 resultCall.enqueue(object : Callback<JsonObject?> {
@@ -2814,14 +2815,14 @@ class ApiHelper(private val activity: HomeActivity) {
                                 }
                             }
                         } catch (e: Exception) {
-                            e.printStackTrace()
+                            logger.e("Exception occurred", e)
                         }
                     }
 
                     override fun onFailure(call: Call<JsonObject?>, t: Throwable) {
                         buttonConfirmRequest.visibility = View.VISIBLE
                         Constants.BASE_URL = Preferences.get(activity.mContext, Preferences.REMOTE_BASE_URL)
-                        t.printStackTrace()
+                        logger.e("Throwable occurred", t)
                         if (!activity.isDialodShow()) {
                             activity.somethingWentWrongDialog()
                         }
@@ -2829,7 +2830,7 @@ class ApiHelper(private val activity: HomeActivity) {
                 })
             } catch (e: Exception) {
                 buttonConfirmRequest.visibility = View.VISIBLE
-                e.printStackTrace()
+                logger.e("Exception occurred", e)
                 if (!activity.isDialodShow()) {
                     activity.somethingWentWrongDialog()
                 }
@@ -2879,7 +2880,7 @@ class ApiHelper(private val activity: HomeActivity) {
                                 )
                         }
                     } catch (exception: Exception) {
-                        exception.printStackTrace()
+                        logger.e("Exception occurred", exception)
                     }
                 }
 
@@ -2908,7 +2909,7 @@ class ApiHelper(private val activity: HomeActivity) {
             val outputDateString = outputDateFormat.format(date)
             return outputDateString
         } catch (e: ParseException) {
-            e.printStackTrace()
+            logger.e("Exception occurred", e)
         }
         return ""
     }
@@ -2937,7 +2938,7 @@ class ApiHelper(private val activity: HomeActivity) {
             }
             parent.addView(composeView, index, layoutParams)
         } catch (e: Exception) {
-            android.util.Log.w("ApiHelper", "replaceRecyclerWithCompose skipped: ${e.message}")
+            logger.w("replaceRecyclerWithCompose skipped: ${e.message}")
         }
     }
 
@@ -2966,7 +2967,7 @@ class ApiHelper(private val activity: HomeActivity) {
             }
             parent.addView(composeView, index, layoutParams)
         } catch (e: Exception) {
-            android.util.Log.w("ApiHelper", "replaceRecyclerWithComposeSelf skipped: ${e.message}")
+            logger.w("replaceRecyclerWithComposeSelf skipped: ${e.message}")
         }
     }
 

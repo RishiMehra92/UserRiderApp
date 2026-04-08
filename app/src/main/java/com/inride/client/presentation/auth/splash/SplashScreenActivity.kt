@@ -13,7 +13,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
-import android.util.Log
+import com.inride.client.core.util.AppLogger
 import android.view.View
 import android.view.WindowManager
 import androidx.activity.viewModels
@@ -75,6 +75,7 @@ sealed class SplashDialogState {
 class SplashScreenActivity : BaseComposeActivity() {
 
     private val viewModel: SplashViewModel by viewModels()
+    override val logger = AppLogger.create<SplashScreenActivity>()
 
     // Phase 1C: HomeRepository for prefetching Home data before navigation
     @javax.inject.Inject
@@ -240,8 +241,8 @@ class SplashScreenActivity : BaseComposeActivity() {
         if (!cachedUrl.isNullOrEmpty() && accessToken.isNotEmpty()) {
             fastPathUrl = cachedUrl  // remember which URL fast path used
             Constants.BASE_URL = cachedUrl
-            Log.d(TAG, "Fast-path login starting with URL: $cachedUrl")
-            Log.d(TAG, "ENCRYPTION_URLS at fast-path: ${Preferences.get(this, Preferences.ENCRYPTION_URLS)}")
+            logger.d("Fast-path login starting with URL: $cachedUrl")
+            logger.d("ENCRYPTION_URLS at fast-path: ${Preferences.get(this, Preferences.ENCRYPTION_URLS)}")
             observeLoginState()
             val lat = Preferences.get(this, Preferences.KEY_LATITUDE).orEmpty()
             val lng = Preferences.get(this, Preferences.KEY_LONGITUDE).orEmpty()
@@ -292,7 +293,7 @@ class SplashScreenActivity : BaseComposeActivity() {
                             fastPathBaseUrl != remoteConfigFirstUrl
 
                         if (isUrlMismatch && freshUrls) {
-                            Log.w(TAG, "401 on fast-path URL ($fastPathBaseUrl) vs RC URL ($remoteConfigFirstUrl) — retrying with RC URL")
+                            logger.w("401 on fast-path URL ($fastPathBaseUrl) vs RC URL ($remoteConfigFirstUrl) — retrying with RC URL")
                             val accessToken = Preferences.get(this, Preferences.ACCESS_TOKEN).orEmpty()
                             val lat = Preferences.get(this, Preferences.KEY_LATITUDE).orEmpty()
                             val lng = Preferences.get(this, Preferences.KEY_LONGITUDE).orEmpty()
@@ -302,10 +303,10 @@ class SplashScreenActivity : BaseComposeActivity() {
                             viewModel.loginWithAccessToken(accessToken, lat, lng, deviceToken)
                         } else if (!isRemoteConfigDone && fastPathUrl != null) {
                             // Remote Config not yet done — wait; applyConfig() will retry login
-                            Log.w(TAG, "401 on fast-path, Remote Config still loading — will retry after RC completes")
+                            logger.w("401 on fast-path, Remote Config still loading — will retry after RC completes")
                         } else {
                             // Genuine 401: token is invalid/expired, redirect to login
-                            Log.w(TAG, "Genuine 401 — logging out user")
+                            logger.w("Genuine 401 — logging out user")
                             logoutUser()
                         }
                     } else {
@@ -371,13 +372,13 @@ class SplashScreenActivity : BaseComposeActivity() {
     private fun applyConfig() {
         try {
             //Change the LIVE_BASE_URL in constant file as well if changing config file
-            //  val jsonString = mFirebaseRemoteConfig?.getString("customer_config_url_live").orEmpty()
-               val jsonString = mFirebaseRemoteConfig?.getString("url_config").orEmpty()
-            Log.d("applyConfig_key", " $jsonString")
+              val jsonString = mFirebaseRemoteConfig?.getString("customer_config_url_live").orEmpty()
+            //  val jsonString = mFirebaseRemoteConfig?.getString("url_config").orEmpty()
+            logger.d("applyConfig_key - $jsonString")
 
             // If config key is empty/missing, fall back to cached URL and proceed
             if (jsonString.isEmpty()) {
-                Log.w(TAG, "customer_config_url_live is empty — using cached URL")
+                logger.w("customer_config_url_live is empty — using cached URL")
                 val cachedUrl = Preferences.get(this, Preferences.REMOTE_BASE_URL)
                 if (!cachedUrl.isNullOrEmpty()) {
                     Constants.updateBaseUrl(this, cachedUrl)
@@ -393,7 +394,7 @@ class SplashScreenActivity : BaseComposeActivity() {
                 return
             }
 
-            Log.e("url_config_test", jsonString)
+            logger.e("url_config_test - $jsonString")
             val jsonConfig = JSONObject(jsonString)
             val urlCountFromConfig = jsonConfig.optString("url_iterator-value", "3").toIntOrNull() ?: 3
             maxUrlRetries = if (urlCountFromConfig > 0) urlCountFromConfig else 3
@@ -415,7 +416,7 @@ class SplashScreenActivity : BaseComposeActivity() {
                 // If URL changed, invalidate all API caches so Home fetches fresh data from new server
                 val newUrl = Constants.ensureTrailingSlash(baseUrls[0])
                 if (!previousUrl.isNullOrEmpty() && previousUrl != newUrl) {
-                    Log.w(TAG, "URL changed ($previousUrl → $newUrl) — invalidating all API caches")
+                    logger.w("URL changed ($previousUrl → $newUrl) — invalidating all API caches")
                     com.inride.client.data.cache.ApiCacheManager.invalidate(this,
                         com.inride.client.data.cache.ApiCacheManager.KEY_SETTINGS_CACHE,
                         com.inride.client.data.cache.ApiCacheManager.KEY_SETTINGS_TIMESTAMP)
@@ -434,7 +435,7 @@ class SplashScreenActivity : BaseComposeActivity() {
             // Reset retry state for fresh config
             urlRetryIndex = 0
             urlRetryCount = 0
-            Log.d(TAG, "Base URL set from Remote Config: ${Constants.BASE_URL}, total URLs: ${baseUrls.size}")
+            logger.d("Base URL set from Remote Config: ${Constants.BASE_URL}, total URLs: ${baseUrls.size}")
 
             // WebSocket/Socket URLs
             val wssPUD = jsonConfig.optString("prod_url_driver3", "")
@@ -463,7 +464,7 @@ class SplashScreenActivity : BaseComposeActivity() {
                 ?.let { SocketConstant.CHAT_SOCKET_PATH = it }
             jsonConfig.optString("rides_socket_path", "").takeIf { it.isNotEmpty() }
                 ?.let { SocketConstant.RIDES_SOCKET_PATH = it }
-            Log.d(TAG, "Socket paths — chat: ${SocketConstant.CHAT_SOCKET_PATH}, rides: ${SocketConstant.RIDES_SOCKET_PATH}")
+            logger.d("Socket paths — chat: ${SocketConstant.CHAT_SOCKET_PATH}, rides: ${SocketConstant.RIDES_SOCKET_PATH}")
 
             jsonConfig.optString("payout_url", "").takeIf { it.isNotEmpty() }
                 ?.let { Preferences.save(this, Preferences.PAYOUT_BASE_URL, it) }
@@ -480,7 +481,7 @@ class SplashScreenActivity : BaseComposeActivity() {
                 ?.let {
                     Constants.REVERSE_GEOCODE_URL = it
                     Preferences.save(this, Preferences.REMOTE_REVERSE_GEOCODE_URL, it)
-                    Log.d(TAG, "REVERSE_GEOCODE_URL set from remote config: $it")
+                    logger.d("REVERSE_GEOCODE_URL set from remote config: $it")
                 }
 
             // Connect socket in background
@@ -495,7 +496,7 @@ class SplashScreenActivity : BaseComposeActivity() {
                 if (newUrl != null) {
                     Constants.updateBaseUrl(this, newUrl)
                     if (!isLoginSuccess) {
-                        Log.d(TAG, "Remote config ready, login not done — retrying with URL: $newUrl")
+                        logger.d("Remote config ready, login not done — retrying with URL: $newUrl")
                         dialogState = SplashDialogState.None
                         resetRetryState()
                         // Update fastPathUrl so the 401 observer knows this retry used the RC URL
@@ -516,11 +517,11 @@ class SplashScreenActivity : BaseComposeActivity() {
                 proceedAfterConfig()
             }
         } catch (e: Exception) {
-             Log.e(TAG, "applyConfig failed: ${e.message}", e)
+             logger.e("applyConfig failed: ${e.message}", e)
             // Try cached URL before showing error
             val cachedUrl = Preferences.get(this, Preferences.REMOTE_BASE_URL)
             if (!cachedUrl.isNullOrEmpty()) {
-                Log.w(TAG, "applyConfig failed — proceeding with cached URL: $cachedUrl")
+                logger.w("applyConfig failed — proceeding with cached URL: $cachedUrl")
                 Constants.updateBaseUrl(this, cachedUrl)
                 // Restore cached dynamic URLs
                 Preferences.get(this, Preferences.REMOTE_POLYLINE_URL).takeIf { it.isNotEmpty() }
@@ -581,7 +582,7 @@ class SplashScreenActivity : BaseComposeActivity() {
             rcUpdateTitle = customerAndroid.optString("title", "")
             rcUpdateText = customerAndroid.optString("text", "")
         } catch (e: Exception) {
-            Log.e(TAG, "Error parsing app_update config", e)
+            logger.e("Error parsing app_update config", e)
         }
     }
 
@@ -785,7 +786,7 @@ class SplashScreenActivity : BaseComposeActivity() {
                     response.data = datum
                 }
             } catch (e: Exception) {
-                Log.e(TAG, "processSuccessResponse: decryption failed", e)
+                logger.e("processSuccessResponse: decryption failed", e)
             }
         }
 
@@ -797,7 +798,7 @@ class SplashScreenActivity : BaseComposeActivity() {
                     response.data = datum
                 }
             } catch (e: Exception) {
-                Log.e(TAG, "processSuccessResponse: fallback decryption failed", e)
+                logger.e("processSuccessResponse: fallback decryption failed", e)
             }
         }
 

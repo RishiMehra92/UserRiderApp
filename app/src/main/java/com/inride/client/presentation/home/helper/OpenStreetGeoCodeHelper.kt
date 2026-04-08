@@ -1,6 +1,6 @@
 package com.inride.client.presentation.home.helper
 
-import android.util.Log
+import com.inride.client.core.util.AppLogger
 import com.google.gson.JsonObject
 import com.inride.client.core.util.LocaleHelper
 import com.inride.client.R
@@ -17,6 +17,7 @@ import retrofit2.Response
 import java.util.concurrent.atomic.AtomicInteger
 
 class OpenStreetGeoCodeHelper(private val activity: HomeActivity) {
+    private val logger = AppLogger.create<OpenStreetGeoCodeHelper>()
 
     /**
      * Request counter to prevent stale geocode responses from overwriting fresh ones.
@@ -62,7 +63,7 @@ class OpenStreetGeoCodeHelper(private val activity: HomeActivity) {
 
         // Increment request counter — any older in-flight responses will be discarded
         val currentRequestId = requestCounter.incrementAndGet()
-        Log.d("GeoCodeAPI", "New geocode request #$currentRequestId for lat=$lat, lon=$longt")
+        logger.d("New geocode request #$currentRequestId for lat=$lat, lon=$longt")
 
         // 1. Try primary REVERSE_GEOCODE_URL
         performGeocodeRequest(
@@ -72,7 +73,7 @@ class OpenStreetGeoCodeHelper(private val activity: HomeActivity) {
             requestId = currentRequestId,
             onFailure = {
                 // 2. Fallback to public Nominatim
-                Log.w("GeoCodeAPI", "Primary REVERSE_GEOCODE_URL failed, trying public Nominatim (request #$currentRequestId)")
+                logger.w("Primary REVERSE_GEOCODE_URL failed, trying public Nominatim (request #$currentRequestId)")
                 performGeocodeRequest(
                     baseUrl = "https://nominatim.openstreetmap.org/reverse",
                     lat = lat, longt = longt, local = local,
@@ -80,7 +81,7 @@ class OpenStreetGeoCodeHelper(private val activity: HomeActivity) {
                     requestId = currentRequestId,
                     onFailure = {
                         // All attempts failed
-                        Log.e("GeoCodeAPI", "Both REVERSE_GEOCODE_URL and Nominatim failed (request #$currentRequestId)")
+                        logger.e("Both REVERSE_GEOCODE_URL and Nominatim failed (request #$currentRequestId)")
                         if (isFromSetOnMap) {
                             activity.placePickerState.isLoading = false
                         }
@@ -101,34 +102,34 @@ class OpenStreetGeoCodeHelper(private val activity: HomeActivity) {
             val apiInterface = ApiClient.openStreetClient.create(ApiInterface::class.java)
             val separator = if (baseUrl.contains("?")) "&" else "?"
             val finalUrl = "${baseUrl}${separator}lat=$lat&lon=$longt&zoom=18&format=json&accept-language=$local"
-            Log.d("GeoCodeAPI", "Requesting (#$requestId): $finalUrl")
+            logger.d("Requesting (#$requestId): $finalUrl")
 
             val resultCall = apiInterface.getGoogleDirection(finalUrl)
             resultCall.enqueue(object : Callback<JsonObject?> {
                 override fun onResponse(call: Call<JsonObject?>, response: Response<JsonObject?>) {
                     // Check if this response is still relevant (not stale)
                     if (requestId != requestCounter.get()) {
-                        Log.w("GeoCodeAPI", "Discarding stale response #$requestId (current is #${requestCounter.get()})")
+                        logger.w("Discarding stale response #$requestId (current is #${requestCounter.get()})")
                         return
                     }
 
                     try {
                         val body = response.body()
                         if (!response.isSuccessful || body == null) {
-                            Log.e("GeoCodeAPI", "Request failed: code=${response.code()}")
+                            logger.e("Request failed: code=${response.code()}")
                             onFailure()
                             return
                         }
                         val mObj = JSONObject(body.toString())
                         if (mObj.has("error")) {
-                            Log.e("GeoCodeAPI", "Server error: ${mObj.getString("error")}")
+                            logger.e("Server error: ${mObj.getString("error")}")
                             onFailure()
                             return
                         }
 
                         handleGeocodeResult(mObj, isFromResume, isFromSetOnMap)
                     } catch (e: Exception) {
-                        Log.e("GeoCodeAPI", "Parse error", e)
+                        logger.e("GeoCodeAPI parse error", e)
                         onFailure()
                     }
                 }
@@ -136,15 +137,15 @@ class OpenStreetGeoCodeHelper(private val activity: HomeActivity) {
                 override fun onFailure(call: Call<JsonObject?>, t: Throwable) {
                     // Check if this response is still relevant
                     if (requestId != requestCounter.get()) {
-                        Log.w("GeoCodeAPI", "Discarding stale failure #$requestId")
+                        logger.w("Discarding stale failure #$requestId")
                         return
                     }
-                    Log.e("GeoCodeAPI", "Network failure", t)
+                    logger.e("GeoCodeAPI network failure", t)
                     onFailure()
                 }
             })
         } catch (e: Exception) {
-            Log.e("GeoCodeAPI", "Exception in performGeocodeRequest", e)
+            logger.e("Exception in performGeocodeRequest", e)
             onFailure()
         }
     }
@@ -156,7 +157,7 @@ class OpenStreetGeoCodeHelper(private val activity: HomeActivity) {
     private fun handleGeocodeResult(mObj: JSONObject, isFromResume: Boolean, isFromSetOnMap: Boolean) {
         val splitName = mObj.optString("display_name", "")
         if (splitName.isEmpty()) {
-            Log.w("GeoCodeAPI", "Success but display_name is empty")
+            logger.w("Success but display_name is empty")
             return
         }
 
@@ -164,7 +165,7 @@ class OpenStreetGeoCodeHelper(private val activity: HomeActivity) {
         val addressObj = mObj.optJSONObject("address")
         val shortName = buildShortName(splitName, nameOnly, addressObj)
 
-        Log.d("GeoCodeAPI", "handleGeocodeResult: currentEditFocus=${activity.currentEditFocus}, splitName='$splitName', shortName='$shortName'")
+        logger.d("handleGeocodeResult: currentEditFocus=${activity.currentEditFocus}, splitName='$splitName', shortName='$shortName'")
 
         if (isFromResume) {
             Preferences.save(activity.mContext, Preferences.KEY_CURRENT_LOCATION, splitName)

@@ -5,7 +5,7 @@ import android.content.Context
 import android.content.IntentFilter
 import android.net.ConnectivityManager
 import android.os.Bundle
-import android.util.Log
+import com.inride.client.core.util.AppLogger
 import android.view.View
 import android.widget.Toast
 import com.inride.client.R
@@ -29,6 +29,7 @@ import retrofit2.Callback
 import retrofit2.Response
 
 class EnterPromocodeActivity : BaseActivity() {
+    override val logger = AppLogger.create<EnterPromocodeActivity>()
     var CurrentMail: String = ""
     private var apiInterface: ApiInterface? = null
     var mContext: Context = this
@@ -86,7 +87,7 @@ class EnterPromocodeActivity : BaseActivity() {
                 ) {
                     logoutUser(mContext, this@EnterPromocodeActivity)
                 } else {
-                    Log.d("promoresponse", response.message())
+                    logger.d("promoresponse: ${response.message()}")
 
                     if (response.body()!!.message == "referrals.code_unvalid") {
                         screenState!!.resultMessage = "Invalid Promo code"
@@ -100,7 +101,7 @@ class EnterPromocodeActivity : BaseActivity() {
             }
 
             override fun onFailure(call: Call<PromocodeResponse?>, t: Throwable) {
-                Log.d("promoresponse", t.message!!)
+                logger.d("promoresponse error: ${t.message}")
                 Toast.makeText(
                     this@EnterPromocodeActivity,
                     getString(R.string.some_error_occured),

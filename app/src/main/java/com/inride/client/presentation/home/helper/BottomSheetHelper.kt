@@ -3,7 +3,7 @@ package com.inride.client.presentation.home.helper
 import android.annotation.SuppressLint
 import android.graphics.Rect
 import android.os.Handler
-import android.util.Log
+import com.inride.client.core.util.AppLogger
 import android.view.MotionEvent
 import android.view.View
 import android.transition.AutoTransition
@@ -19,6 +19,7 @@ import com.inride.client.core.util.Utils
 import com.inride.client.presentation.home.HomeActivity
 
 class BottomSheetHelper(private val activity: HomeActivity) {
+    private val logger = AppLogger.create<BottomSheetHelper>()
 
     // Shared base zoom for map zoom calculations across slide and state changes
     private var baseZoom: Float = -1f
@@ -199,7 +200,7 @@ class BottomSheetHelper(private val activity: HomeActivity) {
 
         activity.topBehaviour!!.setTopSheetCallback(object : TopSheetCallback() {
             override fun onStateChanged(bottomSheet: View, newState: Int) {
-                Log.d("TopBehavioue", newState.toString() + "")
+                logger.d("TopBehavioue ${newState}")
             }
 
             override fun onSlide(bottomSheet: View, slideOffset: Float) {
@@ -213,7 +214,7 @@ class BottomSheetHelper(private val activity: HomeActivity) {
                     activity.topBehaviour!!.setState(TopSheetBehavior.STATE_COLLAPSED)
                 }, 100)
             } catch (e12: Exception) {
-                e12.printStackTrace()
+                logger.e("Error setting initial state from rating screen", e12)
             }
         }
 
@@ -222,7 +223,7 @@ class BottomSheetHelper(private val activity: HomeActivity) {
                 val isComposeActive = activity.isComposeWhereToActive()
 
                 if (newState == BottomSheetBehavior.STATE_COLLAPSED) {
-                    Log.e("BottomSheetBehavior", "STATE_COLLAPSED")
+                    logger.e("BottomSheetBehavior STATE_COLLAPSED")
                     activity.updateWhereToSlideOffset(0f)
                     activity.showInAppBannerIfNeeded()
                     activity.fromDriver = false
@@ -285,7 +286,7 @@ class BottomSheetHelper(private val activity: HomeActivity) {
                     activity.binding!!.includeHomeInitial.rrWhereTOBackground.background =
                         activity.getDrawable(R.drawable.rounded_dialog)
                 } else if (newState == BottomSheetBehavior.STATE_EXPANDED) {
-                    Log.e("BottomSheetBehavior", "STATE_EXPANDED")
+                    logger.e("BottomSheetBehavior STATE_EXPANDED")
                     activity.updateWhereToSlideOffset(1f)
                     activity.hideInAppBanner()
 
@@ -476,7 +477,7 @@ class BottomSheetHelper(private val activity: HomeActivity) {
                     activity.binding!!.includeHomeInitial.llWhereSourceForBottoms.visibility = View.GONE
                     activity.binding!!.includeHomeInitial.llWhereDestinationForBottoms.visibility = View.GONE
                     activity.binding!!.includeHomeInitial.editTextSearchDestInitial.clearFocus()
-                    Log.e("editTextSearchDestInitial2 KeyboardFocus", "clear")
+                    logger.e("editTextSearchDestInitial2 KeyboardFocus: clear")
                     activity.binding!!.includeHomeInitial.editTextSearchDestInitial.setText("")
 
                     TransitionManager.beginDelayedTransition(
@@ -674,7 +675,7 @@ class BottomSheetHelper(private val activity: HomeActivity) {
             }
 
             Handler().post {
-                Log.e("AmanRajhans", "llWhereTo")
+                logger.e("llWhereTo measuredHeight=${activity.binding!!.includeHomeInitial.topBarAnimation.measuredHeight}")
                 activity.topBehaviour!!.setPeekHeight(activity.binding!!.includeHomeInitial.topBarAnimation.measuredHeight)
                 activity.binding!!.includeHomeInitial.topBarAnimation.requestLayout()
 
@@ -684,7 +685,7 @@ class BottomSheetHelper(private val activity: HomeActivity) {
                 }
             }
         } catch (e12: Exception) {
-            e12.printStackTrace()
+            logger.e("Error opening Where To bottom sheet", e12)
         }
     }
 
@@ -698,7 +699,7 @@ class BottomSheetHelper(private val activity: HomeActivity) {
                 val mVal = activity.binding!!.includeHomeInitial.topBarAnimation.measuredHeight - finalDefaultHgt
                 val calcualtePerce = ((activity.screenHeight / 100.0f) * 22).toDouble()
                 val mValWithPlus = mVal + calcualtePerce
-                Log.d("MMMMMM", mValWithPlus.toString() + "")
+                logger.d("PeekHeight Calculation: mValWithPlus=$mValWithPlus")
                 activity.topBehaviour!!.setPeekHeight(0)
 
                 HomeActivity.behaviorInitial!!.peekHeight = totalPeekHeight

@@ -7,7 +7,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.net.ConnectivityManager
 import android.os.Bundle
-import android.util.Log
+import com.inride.client.core.util.AppLogger
 import android.widget.Toast
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -56,7 +57,7 @@ import retrofit2.Response
 
 class RideCancellationActivity : BaseActivity() {
 
-    private val TAG = RideCancellationActivity::class.java.simpleName
+    override val logger = AppLogger.create<RideCancellationActivity>()
 
     private var isROR = false
     private lateinit var apiInterface: ApiInterface
@@ -95,18 +96,18 @@ class RideCancellationActivity : BaseActivity() {
                 }
             }
         } catch (e: Exception) {
-            options.add(CancelOption("Driver is late"))
-            options.add(CancelOption("Driver denied duty"))
-            options.add(CancelOption("Changed my mind"))
-            options.add(CancelOption("Booked another auto"))
+            options.add(CancelOption(getString(R.string.driver_is_late)))
+            options.add(CancelOption(getString(R.string.driver_denied_duty)))
+            options.add(CancelOption(getString(R.string.changed_my_mind)))
+            options.add(CancelOption(getString(R.string.booked_another_auto)))
             e.printStackTrace()
         }
 
         if (options.isEmpty()) {
-            options.add(CancelOption("Driver is late"))
-            options.add(CancelOption("Driver denied duty"))
-            options.add(CancelOption("Changed my mind"))
-            options.add(CancelOption("Booked another auto"))
+            options.add(CancelOption(getString(R.string.driver_is_late)))
+            options.add(CancelOption(getString(R.string.driver_denied_duty)))
+            options.add(CancelOption(getString(R.string.changed_my_mind)))
+            options.add(CancelOption(getString(R.string.booked_another_auto)))
         }
 
         setCancellationOptions()
@@ -215,19 +216,19 @@ class RideCancellationActivity : BaseActivity() {
                     params["is_ror"] = "1"
                 }
                 HomeUtil().putDefaultParams(params)
-                Log.i("OTPparams", JSONObject(params as Map<*, *>).toString())
+                logger.i("CancelRide request params: ${JSONObject(params as Map<*, *>)}")
                 
                 apiInterface.cancelRideByCustomer(params).enqueue(object : Callback<SettleUserDebt> {
                     override fun onResponse(call: Call<SettleUserDebt>, response: Response<SettleUserDebt>) {
                         val body = response.body() ?: return
                         val successResponse = Gson().toJson(body)
-                        Log.i("OTPparams", successResponse)
+                        logger.i("CancelRide success response: $successResponse")
                         
                         try {
                             val flag = body.flag
                             if (ApiResponseFlags.ACTION_FAILED.getOrdinal() == flag) {
                                 isLoadingState = false
-                                Toast.makeText(activity, body.error ?: "Action Failed", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(activity, body.error ?: getString(R.string.action_failed), Toast.LENGTH_SHORT).show()
                             } else if (ApiResponseFlags.RIDE_CANCELLED_BY_CUSTOMER.getOrdinal() == flag) {
                                 val intent = Intent(mContext, HomeActivity::class.java).apply {
                                     putExtra("RideCancel", "Yes")
@@ -252,7 +253,7 @@ class RideCancellationActivity : BaseActivity() {
                                 isLoadingState = false
                             }
                         } catch (e: Exception) {
-                            e.printStackTrace()
+                            logger.e("CancelRide response parse error", e)
                             isLoadingState = false
                         }
                     }
@@ -263,7 +264,7 @@ class RideCancellationActivity : BaseActivity() {
                     }
                 })
             } catch (e: Exception) {
-                e.printStackTrace()
+                logger.e("CancelRide error", e)
                 isLoadingState = false
                 Toast.makeText(mContext, "Exception", Toast.LENGTH_SHORT).show()
             }
@@ -296,11 +297,11 @@ private fun CancelRideScreen(
                 IconButton(onClick = onBackClick) {
                     androidx.compose.material3.Icon(
                         imageVector = Icons.Default.ArrowBack,
-                        contentDescription = "Back"
+                        contentDescription = stringResource(R.string.back)
                     )
                 }
                 Text(
-                    text = "Oh no! What went wrong?",
+                    text = stringResource(R.string.oh_no_what_went_wrong_title),
                     modifier = Modifier.weight(1f),
                     style = MaterialTheme.typography.titleMedium
                 )
@@ -342,7 +343,7 @@ private fun CancelRideScreen(
                             color = MaterialTheme.colorScheme.onPrimary
                         )
                     } else {
-                        Text("Cancel Ride")
+                        Text(stringResource(R.string.cancel_ride))
                     }
                 }
             }

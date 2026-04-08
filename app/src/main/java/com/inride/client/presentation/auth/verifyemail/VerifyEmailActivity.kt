@@ -4,7 +4,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.text.TextUtils
-import android.util.Log
+import com.inride.client.core.util.AppLogger
 import android.util.Patterns
 import android.widget.Toast
 import androidx.activity.viewModels
@@ -219,14 +219,14 @@ class VerifyEmailActivity : BaseComposeActivity() {
         viewModel.verifyEmailState.observe(this) { result ->
             when (result) {
                 is BaseResult.Loading -> {
-                    Log.d(TAG, "Sending verification email...")
+                    logger.d("Sending verification email...")
                 }
 
                 is BaseResult.Success -> {
                     uiState = uiState.copy(isLoading = false)
 
                     val response = result.data
-                    Log.i(TAG, "Verify response: flag=${response.flag}, message=${response.message}")
+                    logger.i("Verify response: flag=${response.flag}, message=${response.message}")
 
                     Preferences.save(this, Preferences.EmailVerify, "0")
 

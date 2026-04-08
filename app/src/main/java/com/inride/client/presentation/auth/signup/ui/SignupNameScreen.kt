@@ -142,7 +142,7 @@ private fun SignupToolbar(
         ) {
             Icon(
                 painter = painterResource(R.drawable.ic_back_black_new),
-                contentDescription = "Back",
+                contentDescription = stringResource(R.string.back),
                 tint = Color.Unspecified,
                 modifier = Modifier.size(24.dp)
             )
@@ -204,7 +204,7 @@ private fun NameInputField(
             Spacer(modifier = Modifier.width(8.dp))
             Icon(
                 painter = painterResource(R.drawable.ic_cross_internal),
-                contentDescription = "Clear",
+                contentDescription = stringResource(R.string.clear),
                 tint = Color.Unspecified,
                 modifier = Modifier
                     .size(20.dp)
@@ -227,7 +227,7 @@ private fun GenderDropdown(
     val displayText = if (selectedIndex > 0 && selectedIndex < genderOptions.size) {
         genderOptions[selectedIndex]
     } else {
-        genderOptions.getOrElse(0) { "Select Gender" }
+        genderOptions.getOrElse(0) { stringResource(R.string.select_gender) }
     }
     val textColor = if (selectedIndex > 0) InRideColors.Black else InRideColors.GreyIcon
 
@@ -254,7 +254,7 @@ private fun GenderDropdown(
 
             Icon(
                 painter = painterResource(R.drawable.ic_arrow_down_countrycode),
-                contentDescription = "Expand",
+                contentDescription = stringResource(R.string.expand),
                 tint = Color.Unspecified,
                 modifier = Modifier.size(12.dp)
             )

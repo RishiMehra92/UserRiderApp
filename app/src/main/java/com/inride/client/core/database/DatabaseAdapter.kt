@@ -6,9 +6,10 @@ import android.database.MatrixCursor
 import android.database.SQLException
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
-import android.util.Log
+import com.inride.client.core.util.AppLogger
 
 class DatabaseAdapter(context: Context?) {
+    private val logger = AppLogger.create<DatabaseAdapter>()
     var context: Context? = null
     private var dbh: DatabaseHelper? = null
     private var db: SQLiteDatabase? = null
@@ -73,13 +74,13 @@ class DatabaseAdapter(context: Context?) {
             }
             return alc
         } catch (sqlEx: SQLException) {
-            Log.d("printing exception", sqlEx.message!!)
+            logger.e("Database query exception: ${sqlEx.message}", sqlEx)
             //if any exceptions are triggered save the error message to cursor an return the arraylist
             Cursor2.addRow(arrayOf<Any>("" + sqlEx.message))
             alc.set(1, Cursor2)
             return alc
         } catch (ex: Exception) {
-            Log.d("printing exception", ex.message!!)
+            logger.e("General exception in query: ${ex.message}", ex)
 
             //if any exceptions are triggered save the error message to cursor an return the arraylist
             Cursor2.addRow(arrayOf<Any>("" + ex.message))

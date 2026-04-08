@@ -107,7 +107,7 @@ fun EditAccountScreen(
             ) {
                 Icon(
                     painter = painterResource(R.drawable.ic_back_black_new),
-                    contentDescription = "Back",
+                    contentDescription = stringResource(R.string.back),
                     tint = Color.Unspecified,
                     modifier = Modifier.size(24.dp)
                 )
@@ -138,7 +138,7 @@ fun EditAccountScreen(
                 if (uiState.profileImageBitmap != null) {
                     Image(
                         bitmap = uiState.profileImageBitmap.asImageBitmap(),
-                        contentDescription = "Profile",
+                        contentDescription = stringResource(R.string.profile),
                         modifier = Modifier
                             .size(60.dp)
                             .clip(CircleShape),
@@ -147,7 +147,7 @@ fun EditAccountScreen(
                 } else if (uiState.profileImageUrl.isNotEmpty()) {
                     AsyncImage(
                         model = uiState.profileImageUrl,
-                        contentDescription = "Profile",
+                        contentDescription = stringResource(R.string.profile),
                         placeholder = painterResource(R.drawable.ic_driver),
                         error = painterResource(R.drawable.ic_driver),
                         modifier = Modifier
@@ -158,18 +158,18 @@ fun EditAccountScreen(
                 } else {
                     Image(
                         painter = painterResource(R.drawable.ic_profile),
-                        contentDescription = "Profile",
+                        contentDescription = stringResource(R.string.profile),
                         modifier = Modifier
                             .size(60.dp)
                             .clip(CircleShape),
-                        contentScale = ContentScale.Crop
-                    )
+                            contentScale = ContentScale.Crop
+                        )
                 }
 
                 // Edit pencil icon
                 Image(
                     painter = painterResource(R.drawable.editpencil),
-                    contentDescription = "Edit",
+                    contentDescription = stringResource(R.string.edit),
                     modifier = Modifier.size(22.dp)
                 )
             }
@@ -220,7 +220,7 @@ fun EditAccountScreen(
                     Spacer(modifier = Modifier.width(8.dp))
                     Icon(
                         painter = painterResource(R.drawable.ic_cross_internal),
-                        contentDescription = "Clear",
+                        contentDescription = stringResource(R.string.clear),
                         tint = Color.Unspecified,
                         modifier = Modifier
                             .size(18.dp)
@@ -265,7 +265,7 @@ fun EditAccountScreen(
 
             // ── Info Message ─────────────────────────────────
             PoppinsText(
-                text = "Your phone number can't be changed. if you want to link your account to another phone number ,please contact customer support.",
+                text = stringResource(R.string.phone_not_editable_info),
                 fontSize = 12.sp,
                 color = IconTint,
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp)
@@ -349,7 +349,7 @@ private fun GenderDropdownField(
 
             Icon(
                 painter = painterResource(R.drawable.ic_arrow_down_countrycode),
-                contentDescription = "Expand",
+                contentDescription = stringResource(R.string.expand),
                 tint = Color.Unspecified,
                 modifier = Modifier.size(12.dp)
             )

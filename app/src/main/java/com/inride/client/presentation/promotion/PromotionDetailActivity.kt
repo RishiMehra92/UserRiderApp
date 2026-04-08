@@ -8,7 +8,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.net.ConnectivityManager
 import android.os.Bundle
-import android.util.Log
+import com.inride.client.core.util.AppLogger
 import android.widget.Toast
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -51,9 +51,7 @@ class PromotionDetailActivity : BaseComposeActivity() {
     private lateinit var apiInterface: ApiInterface
     private var copiedToastJob: Job? = null
 
-    companion object {
-        private const val TAG = "PromotionDetailNew"
-    }
+    override val logger = AppLogger.create<PromotionDetailActivity>()
 
     // ─────────────────────────────────────────────────────────────
     // LIFECYCLE
@@ -113,7 +111,7 @@ class PromotionDetailActivity : BaseComposeActivity() {
                 put("longitude", lng)
                 HomeUtil().putDefaultParams(this)
             }
-            Log.d(TAG, "params=${JSONObject(params as Map<*, *>)}")
+            logger.d("params=${JSONObject(params as Map<*, *>)}")
 
             apiInterface.getCouponsAndPromotions(params).enqueue(object : Callback<PromotionModel> {
                 override fun onResponse(
@@ -196,18 +194,18 @@ class PromotionDetailActivity : BaseComposeActivity() {
                             }
                         }
                     } catch (e: Exception) {
-                        e.printStackTrace()
+                        logger.e("getCouponsAndPromotions response parse error", e)
                     }
                 }
 
                 override fun onFailure(call: Call<PromotionModel>, t: Throwable) {
-                    t.printStackTrace()
+                    logger.e("getCouponsAndPromotions failure", t)
                     uiState = uiState.copy(isLoading = false)
                     showSomethingWentWrongToast()
                 }
             })
         } catch (e: Exception) {
-            e.printStackTrace()
+            logger.e("getCouponsAndPromotions exception", e)
             uiState = uiState.copy(isLoading = false)
             showSomethingWentWrongToast()
         }

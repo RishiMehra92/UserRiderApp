@@ -1,7 +1,7 @@
 package com.inride.client.presentation.home.helper
 
 import android.content.Intent
-import android.util.Log
+import com.inride.client.core.util.AppLogger
 import android.view.View
 import androidx.compose.ui.platform.ComposeView
 import androidx.lifecycle.setViewTreeLifecycleOwner
@@ -27,6 +27,7 @@ import java.util.Date
 import java.util.Locale
 
 class ScheduleHelper(private val activity: HomeActivity) {
+    private val logger = AppLogger.create<ScheduleHelper>()
 
     fun setupScheduleClickListeners() {
         //aman schedule
@@ -127,7 +128,7 @@ class ScheduleHelper(private val activity: HomeActivity) {
     private fun handleScheduleConfirm(result: SchedulePickerResult, isFromFindDriver: Boolean) {
         activity.scheduleDateTime = result.displayText
         activity.scheduleDateTimeFormate = result.formattedDateTime
-        Log.i("SchedulePicker", "display=${result.displayText} formatted=${result.formattedDateTime}")
+        logger.i("SchedulePicker display=${result.displayText} formatted=${result.formattedDateTime}")
 
         if (isFromFindDriver) {
             activity.binding!!.includeFindDriver.llNowFindDSchedule!!.visibility = View.GONE

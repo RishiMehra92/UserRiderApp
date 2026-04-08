@@ -5,7 +5,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.net.ConnectivityManager
 import android.os.Bundle
-import android.util.Log
+import com.inride.client.core.util.AppLogger
 import android.widget.Toast
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -50,9 +50,10 @@ class RideTransactionsActivity : BaseComposeActivity() {
     private var recentLoading = false
 
     companion object {
-        private const val TAG = "RideTransactionsNew"
         private const val REQUEST_SCHEDULE_DETAIL = 2001
     }
+
+    override val logger = AppLogger.create<RideTransactionsActivity>()
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -281,7 +282,7 @@ class RideTransactionsActivity : BaseComposeActivity() {
                     response: Response<UpcomingRideResponse>
                 ) {
                     try {
-                        Log.e(TAG, "ScheduleRides: HTTP code=${response.code()}")
+                        logger.e("ScheduleRides: HTTP code=${response.code()}")
 
                         if (response.code() == 401 || response.code() == 101) {
                             logoutUser()
@@ -289,16 +290,16 @@ class RideTransactionsActivity : BaseComposeActivity() {
                         }
 
                         val body = response.body()
-                        Log.e(TAG, "ScheduleRides: body null=${body == null}")
+                        logger.e("ScheduleRides: body null=${body == null}")
                         if (body != null) {
                             val gson = com.google.gson.Gson()
-                            Log.e(TAG, "ScheduleRides: parsed JSON=${gson.toJson(body)}")
+                            logger.e("ScheduleRides: parsed JSON=${gson.toJson(body)}")
                         }
 
                         if (body == null) {
                             // Try to read error body for debugging
                             val errorBody = response.errorBody()?.string()
-                            Log.e(TAG, "ScheduleRides: errorBody=$errorBody")
+                            logger.e("ScheduleRides: errorBody=$errorBody")
                             uiState = uiState.copy(
                                 scheduleShowShimmer = false,
                                 scheduleShowEmpty = true
@@ -308,7 +309,7 @@ class RideTransactionsActivity : BaseComposeActivity() {
 
                         val flag = body.flag
                         val list = body.list
-                        Log.e(TAG, "ScheduleRides: flag=$flag, list null=${list == null}, list size=${list?.size ?: 0}")
+                        logger.e("ScheduleRides: flag=$flag, list null=${list == null}, list size=${list?.size ?: 0}")
 
                         when {
                             flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
@@ -319,15 +320,15 @@ class RideTransactionsActivity : BaseComposeActivity() {
                                 // Show data if list is available, regardless of flag value
                                 if (!list.isNullOrEmpty()) {
                                     val items = mapScheduleRides(list)
-                                    Log.e(TAG, "ScheduleRides: mapped ${items.size} items, updating UI state")
+                                    logger.e("ScheduleRides: mapped ${items.size} items, updating UI state")
                                     uiState = uiState.copy(
                                         scheduleShowShimmer = false,
                                         scheduleRides = items,
                                         scheduleShowEmpty = false
                                     )
-                                    Log.e(TAG, "ScheduleRides: uiState updated - shimmer=${uiState.scheduleShowShimmer}, empty=${uiState.scheduleShowEmpty}, rides=${uiState.scheduleRides.size}")
+                                    logger.e("ScheduleRides: uiState updated - shimmer=${uiState.scheduleShowShimmer}, empty=${uiState.scheduleShowEmpty}, rides=${uiState.scheduleRides.size}")
                                 } else {
-                                    Log.e(TAG, "ScheduleRides: list is null or empty, showing empty state")
+                                    logger.e("ScheduleRides: list is null or empty, showing empty state")
                                     uiState = uiState.copy(
                                         scheduleShowShimmer = false,
                                         scheduleShowEmpty = true
@@ -336,7 +337,7 @@ class RideTransactionsActivity : BaseComposeActivity() {
                             }
                         }
                     } catch (e: Exception) {
-                        Log.e(TAG, "ScheduleRides: EXCEPTION in onResponse", e)
+                        logger.e("ScheduleRides: EXCEPTION in onResponse", e)
                         e.printStackTrace()
                         uiState = uiState.copy(
                             scheduleShowShimmer = false,

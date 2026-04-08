@@ -1,6 +1,6 @@
 package com.inride.client.presentation.changelocation
 
-import android.util.Log
+import com.inride.client.core.util.AppLogger
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.gson.Gson
@@ -34,9 +34,10 @@ class EditLocationSearchPickupViewModel @Inject constructor(
 ) : ViewModel() {
 
     companion object {
-        private const val TAG = "EditLocSearchVM"
         private const val SEARCH_DEBOUNCE_MS = 300L
     }
+    
+    private val logger = AppLogger.create<EditLocationSearchPickupViewModel>()
 
     // ─── Search State ────────────────────────────────────
     private val _searchResults = MutableStateFlow<List<ChangeLocationSearchAdapter.SearchResultItem>>(emptyList())
@@ -90,7 +91,7 @@ class EditLocationSearchPickupViewModel @Inject constructor(
                 val results = executeSearch(query, searchSequenceJson, lat, lng, language, googleMapKey)
                 _searchResults.value = results
             } catch (e: Exception) {
-                Log.e(TAG, "Search error", e)
+                logger.e("Search error", e)
                 _searchResults.value = emptyList()
             } finally {
                 _isSearching.value = false
@@ -147,7 +148,7 @@ class EditLocationSearchPickupViewModel @Inject constructor(
 
                 if (results.isNotEmpty()) return results
             } catch (e: Exception) {
-                Log.e(TAG, "Provider $mapName failed, trying next", e)
+                logger.w("Provider $mapName failed, trying next", e)
                 continue
             }
         }
@@ -245,7 +246,7 @@ class EditLocationSearchPickupViewModel @Inject constructor(
                 }
                 _placeDetailsResult.emit(PlaceDetailsResult.Error("Unable to resolve place details"))
             } catch (e: Exception) {
-                Log.e(TAG, "Place details error", e)
+                logger.e("Place details error", e)
                 _placeDetailsResult.emit(PlaceDetailsResult.Error(e.message ?: "Unknown error"))
             }
         }
@@ -279,7 +280,7 @@ class EditLocationSearchPickupViewModel @Inject constructor(
                     is BaseResult.Loading -> { /* no-op */ }
                 }
             } catch (e: Exception) {
-                Log.e(TAG, "Fare estimate error", e)
+                logger.e("Fare estimate error", e)
                 _fareEstimateResult.emit(FareEstimateResult.Error(e.message ?: "Unknown error"))
             }
         }
@@ -308,7 +309,7 @@ class EditLocationSearchPickupViewModel @Inject constructor(
                     is BaseResult.Loading -> { /* no-op */ }
                 }
             } catch (e: Exception) {
-                Log.e(TAG, "Drop location error", e)
+                logger.e("Drop location error", e)
                 _dropLocationResult.emit(DropLocationResult.Error(e.message ?: "Unknown error"))
             }
         }

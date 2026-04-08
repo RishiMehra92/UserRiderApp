@@ -14,6 +14,6 @@ abstract class BaseViewModel : ViewModel() {
      * Subclasses can override this for custom error handling.
      */
     protected val exceptionHandler = CoroutineExceptionHandler { _, throwable ->
-        android.util.Log.e("BaseViewModel", "Coroutine exception: ${throwable.localizedMessage}", throwable)
+        com.inride.client.core.util.AppLogger.create(this::class.java).e("Coroutine exception: ${throwable.localizedMessage}", throwable)
     }
 }

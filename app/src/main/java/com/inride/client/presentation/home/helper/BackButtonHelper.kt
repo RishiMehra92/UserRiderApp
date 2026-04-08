@@ -1,7 +1,7 @@
 package com.inride.client.presentation.home.helper
 
 import android.os.Handler
-import android.util.Log
+import com.inride.client.core.util.AppLogger
 import android.view.View
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.inride.client.core.util.Utils
@@ -10,6 +10,7 @@ import com.inride.client.core.common.TopSheetBehavior
 import com.inride.client.presentation.home.HomeActivity
 
 class BackButtonHelper(private val activity: HomeActivity) {
+    private val logger = AppLogger.create<BackButtonHelper>()
 
     fun handleBackPressedWithResult(): Boolean {
         if (activity.isOfferFareShow) {
@@ -142,7 +143,7 @@ class BackButtonHelper(private val activity: HomeActivity) {
                 activity.binding!!.includeMapIcon.googleLogo.visibility = View.GONE
             }
 
-            Log.e("editTextSearchDestInitial3 KeyboardFocus", "clear")
+            logger.e("editTextSearchDestInitial3 KeyboardFocus: clear")
             if (HomeActivity.behaviorInitial!!.getState() == BottomSheetBehavior.STATE_EXPANDED || activity.topBehaviour!!.getState() == TopSheetBehavior.STATE_EXPANDED) {
                 backFromSearchToInitial()
                 return false
@@ -160,7 +161,7 @@ class BackButtonHelper(private val activity: HomeActivity) {
                 activity.binding!!.includeHomeInitial.linearRecentView.visibility = View.GONE
             }, 100)
         } catch (e: Exception) {
-            e.printStackTrace()
+            logger.e("Error during backFromSearchToInitial", e)
         }
     }
 }

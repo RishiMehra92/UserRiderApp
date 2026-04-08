@@ -6,7 +6,7 @@ import android.content.DialogInterface
 import android.database.Cursor
 import android.graphics.Color
 import android.os.Bundle
-import android.util.Log
+import com.inride.client.core.util.AppLogger
 import android.view.View
 import android.view.ViewGroup
 import android.widget.AdapterView
@@ -29,6 +29,7 @@ import java.util.LinkedList
 //add your package name here example: package com.example.dbm;
 //all required import files
 class AndroidDatabaseManager : BaseActivity(), AdapterView.OnItemClickListener {
+    override val logger = AppLogger.create<AndroidDatabaseManager>()
     // all global variables
     //in the below line Change the text 'yourCustomSqlHelper' with your custom sqlitehelper class name.
     //Do not change the variable name dbm
@@ -189,7 +190,7 @@ class AndroidDatabaseManager : BaseActivity(), AdapterView.OnItemClickListener {
 
                 val alc2: ArrayList<Cursor?>
                 val Query10 = customquerytext.getText().toString()
-                Log.d("query", Query10)
+                logger.d("query: $Query10")
                 //pass the query to getdata method and get results
                 alc2 = dbm!!.getData(Query10)
                 val c4: Cursor? = alc2.get(0)
@@ -313,7 +314,7 @@ class AndroidDatabaseManager : BaseActivity(), AdapterView.OnItemClickListener {
                     c!!.moveToPosition(pos - 1)
                     indexInfo.cursorpostion = pos - 1
                     //displaying the content of the table which is selected in the select_table spinner
-                    Log.d("selected table name is", "" + c.getString(0))
+                    logger.d("selected table name is: ${c.getString(0)}")
                     indexInfo.table_name = c.getString(0)
                     tvmessage!!.setText("Error Messages will be displayed here")
                     tvmessage!!.setBackgroundColor(Color.WHITE)
@@ -367,7 +368,7 @@ class AndroidDatabaseManager : BaseActivity(), AdapterView.OnItemClickListener {
                     adapter.setDropDownViewResource(R.layout.simple_spinner_dropdown_item)
                     spinnertable.setAdapter(adapter)
                     val Query2 = "select * from " + c.getString(0)
-                    Log.d("", "" + Query2)
+                    logger.d("Query2: $Query2")
 
                     //getting contents of the table which user selected from the select_table spinner
                     val alc2 = dbm!!.getData(Query2)
@@ -379,7 +380,7 @@ class AndroidDatabaseManager : BaseActivity(), AdapterView.OnItemClickListener {
                     if (c2 != null) {
                         val counts = c2.getCount()
                         indexInfo.isEmpty = false
-                        Log.d("counts", "" + counts)
+                        logger.d("counts: $counts")
                         tv!!.setText("" + counts)
 
 
@@ -424,10 +425,7 @@ class AndroidDatabaseManager : BaseActivity(), AdapterView.OnItemClickListener {
                                                                 val aldropt = dbm!!.getData(Query6)
                                                                 val tempc: Cursor? = aldropt.get(1)
                                                                 tempc!!.moveToLast()
-                                                                Log.d(
-                                                                    "Drop table Mesage",
-                                                                    tempc!!.getString(0)
-                                                                )
+                                                                logger.d("Drop table Mesage: ${tempc!!.getString(0)}")
                                                                 if (tempc!!.getString(0).equals(
                                                                         "Success",
                                                                         ignoreCase = true
@@ -487,15 +485,12 @@ class AndroidDatabaseManager : BaseActivity(), AdapterView.OnItemClickListener {
                                                             ) {
                                                                 val Query7 =
                                                                     "Delete  from " + indexInfo.table_name
-                                                                Log.d("delete table query", Query7)
+                                                                logger.d("delete table query: $Query7")
                                                                 val aldeletet =
                                                                     dbm!!.getData(Query7)
                                                                 val tempc: Cursor? = aldeletet.get(1)
                                                                 tempc!!.moveToLast()
-                                                                Log.d(
-                                                                    "Delete table Mesage",
-                                                                    tempc!!.getString(0)
-                                                                )
+                                                                logger.d("Delete table Mesage: ${tempc!!.getString(0)}")
                                                                 if (tempc!!.getString(0).equals(
                                                                         "Success",
                                                                         ignoreCase = true
@@ -598,7 +593,7 @@ class AndroidDatabaseManager : BaseActivity(), AdapterView.OnItemClickListener {
                                         ll.addView(et, tvl)
                                         ll.setId(lid)
 
-                                        Log.d("Edit Text Value", "" + et.getText().toString())
+                                        logger.d("Edit Text Value: ${et.getText().toString()}")
 
                                         val rll = RelativeLayout.LayoutParams(
                                             RelativeLayout.LayoutParams.MATCH_PARENT,
@@ -610,7 +605,7 @@ class AndroidDatabaseManager : BaseActivity(), AdapterView.OnItemClickListener {
                                     }
                                     addnewlayout.setBackgroundColor(Color.WHITE)
                                     addrowsv.addView(addnewlayout)
-                                    Log.d("Button Clicked", "")
+                                    logger.d("Button Clicked")
                                     //the above form layout which we have created above will be displayed in an alert dialog
                                     runOnUiThread(object : Runnable {
                                         override fun run() {
@@ -658,14 +653,11 @@ class AndroidDatabaseManager : BaseActivity(), AdapterView.OnItemClickListener {
                                                             }
                                                         }
                                                         //this is the insert query which has been generated
-                                                        Log.d("Insert Query", Query4)
+                                                        logger.d("Insert Query: $Query4")
                                                         val altc = dbm!!.getData(Query4)
                                                         val tempc: Cursor? = altc.get(1)
                                                         tempc!!.moveToLast()
-                                                        Log.d(
-                                                            "Add New Row",
-                                                            tempc!!.getString(0)
-                                                        )
+                                                        logger.d("Add New Row: ${tempc!!.getString(0)}")
                                                         if (tempc!!.getString(0).equals(
                                                                 "Success",
                                                                 ignoreCase = true
@@ -894,7 +886,7 @@ class AndroidDatabaseManager : BaseActivity(), AdapterView.OnItemClickListener {
 
             et.setTextColor(Color.parseColor("#000000"))
             et.setId(k)
-            Log.d("text View Value", "" + tv.getText().toString())
+            logger.d("text View Value: ${tv.getText().toString()}")
             val ll = LinearLayout(this@AndroidDatabaseManager)
             ll.setBackgroundColor(Color.parseColor("#FFFFFF"))
             ll.setId(lid)
@@ -905,7 +897,7 @@ class AndroidDatabaseManager : BaseActivity(), AdapterView.OnItemClickListener {
             ll.addView(tv)
             ll.addView(et)
 
-            Log.d("Edit Text Value", "" + et.getText().toString())
+            logger.d("Edit Text Value: ${et.getText().toString()}")
 
             val rll = RelativeLayout.LayoutParams(
                 RelativeLayout.LayoutParams.MATCH_PARENT,
@@ -976,12 +968,12 @@ class AndroidDatabaseManager : BaseActivity(), AdapterView.OnItemClickListener {
                                                 }
                                             }
                                         }
-                                        Log.d("Update Query", Query3)
+                                        logger.d("Update Query: $Query3")
                                         //dbm.getData(Query3);
                                         val aluc = dbm!!.getData(Query3)
                                         val tempc: Cursor? = aluc.get(1)
                                         tempc!!.moveToLast()
-                                        Log.d("Update Mesage", tempc!!.getString(0))
+                                        logger.i("Update Message: ${tempc!!.getString(0)}")
 
                                         if (tempc!!.getString(0)
                                                 .equals("Success", ignoreCase = true)
@@ -1020,14 +1012,14 @@ class AndroidDatabaseManager : BaseActivity(), AdapterView.OnItemClickListener {
                                                 }
                                             }
                                         }
-                                        Log.d("Delete Query", Query5)
+                                        logger.d("Delete Query: $Query5")
 
                                         dbm!!.getData(Query5)
 
                                         val aldc = dbm!!.getData(Query5)
                                         val tempc: Cursor? = aldc.get(1)
                                         tempc!!.moveToLast()
-                                        Log.d("Update Mesage", tempc!!.getString(0))
+                                        logger.i("Delete Message: ${tempc!!.getString(0)}")
 
                                         if (tempc!!.getString(0)
                                                 .equals("Success", ignoreCase = true)
@@ -1076,7 +1068,7 @@ class AndroidDatabaseManager : BaseActivity(), AdapterView.OnItemClickListener {
         if (c3 != null) {
             val counts = c3!!.getCount()
 
-            Log.d("counts", "" + counts)
+            logger.d("counts: $counts")
             tv!!.setText("" + counts)
             val tableheader = TableRow(getApplicationContext())
 
@@ -1217,7 +1209,7 @@ class AndroidDatabaseManager : BaseActivity(), AdapterView.OnItemClickListener {
 
                     indexInfo.index = tobestartindex
 
-                    Log.d("index =", "" + indexInfo.index)
+                    logger.d("index = ${indexInfo.index}")
                 }
             }
         })

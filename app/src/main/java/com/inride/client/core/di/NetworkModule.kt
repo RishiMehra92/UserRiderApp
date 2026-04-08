@@ -110,11 +110,11 @@ object NetworkModule {
                             .build()
                         val newRequest = original.newBuilder().url(newUrl).build()
                         if (BuildConfig.DEBUG) {
-                            android.util.Log.d("NEW_API_URL", newRequest.url.toString())
+                            com.inride.client.core.util.AppLogger.create(NetworkModule::class.java).d("NEW_API_URL: ${newRequest.url}")
                         }
                         chain.proceed(newRequest)
                     } catch (e: IllegalArgumentException) {
-                        android.util.Log.e("NEW_API_URL", "Invalid BASE_URL: $currentBaseUrl", e)
+                        com.inride.client.core.util.AppLogger.create(NetworkModule::class.java).e("Invalid BASE_URL: $currentBaseUrl", e)
                         chain.proceed(original)
                     }
                 } else {

@@ -9,7 +9,7 @@ import com.inride.client.data.remote.ApiServiceNew
 import com.inride.client.data.remote.GoogleMapsApiService
 import com.inride.client.data.remote.response.autocompleteResponse.PlacesAutocompleteResponse
 import com.inride.client.data.remote.response.autocompleteResponse.Prediction
-import android.util.Log
+import com.inride.client.core.util.AppLogger
 import org.json.JSONArray
 import org.json.JSONObject
 import javax.inject.Inject
@@ -24,9 +24,7 @@ class SavedPlaceSearchRepository @Inject constructor(
     private val apiServiceNew: ApiServiceNew,
     private val googleMapsApiService: GoogleMapsApiService
 ) {
-    companion object {
-        private const val TAG = "SavedPlaceSearchRepo"
-    }
+    private val logger = AppLogger.create<SavedPlaceSearchRepository>()
 
     /**
      * Sealed class representing a search result item (unified for all providers).
@@ -60,14 +58,14 @@ class SavedPlaceSearchRepository @Inject constructor(
 
         if (priorities.isEmpty()) return emptyList()
 
-        Log.d(TAG, "searchAddress: key='$searchKey', priorities=${priorities.size}")
+        logger.d("searchAddress: key='$searchKey', priorities=${priorities.size}")
 
         // Try each provider in priority order, fallback on failure
         for (priority in priorities) {
             val mapName = priority.mapName ?: continue
             val baseUrl = priority.info?.url ?: continue
 
-            Log.d(TAG, "Trying provider: $mapName, baseUrl=$baseUrl")
+            logger.d("Trying provider: $mapName, baseUrl=$baseUrl")
 
             try {
                 val results = when {
@@ -96,10 +94,10 @@ class SavedPlaceSearchRepository @Inject constructor(
     }
 
     private suspend fun searchOpenPremises(url: String): List<SearchResult> {
-        Log.d(TAG, "searchOpenPremises: url=$url")
+        logger.d("searchOpenPremises: url=$url")
         val response = apiServiceNew.searchAutoCompleteOpenPremises(url)
         if (!response.isSuccessful || response.body() == null) {
-            Log.e(TAG, "searchOpenPremises failed: code=${response.code()}")
+            logger.e("searchOpenPremises failed: code=${response.code()}")
             return emptyList()
         }
 
@@ -124,11 +122,11 @@ class SavedPlaceSearchRepository @Inject constructor(
      * Returns Pair(lat, lng) or null on failure.
      */
     suspend fun resolveGooglePlaceDetails(placeId: String, googleMapKey: String): Pair<Double, Double>? {
-        Log.d(TAG, "resolveGooglePlaceDetails: placeId=$placeId")
+        logger.d("resolveGooglePlaceDetails: placeId=$placeId")
         return try {
             val response = googleMapsApiService.getGooglePlaceApi(placeId, googleMapKey)
             if (!response.isSuccessful || response.body() == null) {
-                Log.e(TAG, "resolveGooglePlaceDetails failed: code=${response.code()}")
+                logger.e("resolveGooglePlaceDetails failed: code=${response.code()}")
                 return null
             }
 
@@ -146,10 +144,10 @@ class SavedPlaceSearchRepository @Inject constructor(
     }
 
     private suspend fun searchGoogle(url: String): List<SearchResult> {
-        Log.d(TAG, "searchGoogle: url=$url")
+        logger.d("searchGoogle: url=$url")
         val response = apiServiceNew.searchAutoComplete(url)
         if (!response.isSuccessful || response.body() == null) {
-            Log.e(TAG, "searchGoogle failed: code=${response.code()}")
+            logger.e("searchGoogle failed: code=${response.code()}")
             return emptyList()
         }
 
@@ -160,15 +158,15 @@ class SavedPlaceSearchRepository @Inject constructor(
         val results = placesResponse.predictions?.map { prediction ->
             SearchResult.GoogleResult(prediction)
         } ?: emptyList()
-        Log.d(TAG, "searchGoogle: found ${results.size} results")
+        logger.d("searchGoogle: found ${results.size} results")
         return results
     }
 
     private suspend fun searchSelfServer(url: String): List<SearchResult> {
-        Log.d(TAG, "searchSelfServer: url=$url")
+        logger.d("searchSelfServer: url=$url")
         val response = apiServiceNew.searchAutoComplete(url)
         if (!response.isSuccessful || response.body() == null) {
-            Log.e(TAG, "searchSelfServer failed: code=${response.code()}")
+            logger.e("searchSelfServer failed: code=${response.code()}")
             return emptyList()
         }
 

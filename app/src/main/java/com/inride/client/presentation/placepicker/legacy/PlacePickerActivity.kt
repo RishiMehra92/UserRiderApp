@@ -12,7 +12,7 @@ import android.os.AsyncTask
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
-import android.util.Log
+import com.inride.client.core.util.AppLogger
 import android.view.View
 import android.view.WindowManager
 import android.view.animation.AnimationUtils
@@ -57,9 +57,7 @@ import java.util.*
 
 class PlacePickerActivity : BaseActivity(), OnMapReadyCallback{
 
-  companion object {
-    private const val TAG = "PlacePickerActivity"
-  }
+  override val logger = AppLogger.create<PlacePickerActivity>()
 
   private lateinit var map: GoogleMap
   private lateinit var placeAutocomplete: AutocompleteSupportFragment
@@ -223,7 +221,7 @@ class PlacePickerActivity : BaseActivity(), OnMapReadyCallback{
       }
 
       override fun onError(error: Status) {
-        Log.d(TAG, error.toString())
+        logger.d("Place selection error: $error")
       }
     })
   }
@@ -397,7 +395,7 @@ class PlacePickerActivity : BaseActivity(), OnMapReadyCallback{
 
     map.setOnCameraMoveStartedListener {
       markerSadowImageView.visibility = View.VISIBLE
-      Log.e("MoveMarker","YESSS")
+      logger.d("Map camera move started")
       if (markerImage.translationY == 0f && !disableMarkerAnimation) {
         markerImage.animate()
           .translationY(-25f)
@@ -430,7 +428,7 @@ class PlacePickerActivity : BaseActivity(), OnMapReadyCallback{
           map.cameraPosition.target.latitude,
           map.cameraPosition.target.longitude
         )
-        Log.e("cameramoveeee", "testset$dis")
+        logger.v("Map settled. Distance from current: $dis km")
         if (dis > 10) {
           myLocationFab.setVisibility(View.VISIBLE)
         } else {
@@ -442,7 +440,7 @@ class PlacePickerActivity : BaseActivity(), OnMapReadyCallback{
 
     map.setOnCameraIdleListener {
       markerSadowImageView.visibility = View.GONE
-      Log.e("MoveMarker","NOOO")
+      logger.d("Map camera idle")
       if(!disableMarkerAnimation) {
         markerImage.animate()
           .translationY(0f)
@@ -555,7 +553,7 @@ class PlacePickerActivity : BaseActivity(), OnMapReadyCallback{
       }
     } catch (e: Exception) {
       //Time Out in getting address
-      e.message?.let { Log.e(TAG, it) }
+      e.message?.let { logger.e(it, e) }
       shortAddress = ""
       fullAddress = ""
       addresses = null
@@ -597,7 +595,7 @@ class PlacePickerActivity : BaseActivity(), OnMapReadyCallback{
               setPlaceDetails(currentLatLng.latitude,currentLatLng.longitude,shortAddress,fullAddress)
 
             } catch (e: java.lang.Exception) {
-              e.printStackTrace()
+              logger.e("geoCodeNew response parse error", e)
             }
           }
 
@@ -610,7 +608,7 @@ class PlacePickerActivity : BaseActivity(), OnMapReadyCallback{
           }
         })
       } catch (e: java.lang.Exception) {
-        e.printStackTrace()
+        logger.e("callApiOpenStreetGeoCode exception", e)
       }
     } else {
       Toast.makeText(
@@ -651,7 +649,7 @@ class PlacePickerActivity : BaseActivity(), OnMapReadyCallback{
             params[ "to_long"] = "" + longitude.toString()
           }
 
-          Log.d("Params::::", JSONObject(params as Map<*, *>?).toString() + "")
+          logger.d("getCurrentCity params: ${JSONObject(params as Map<*, *>?)}")
 
           val apiInterface = ApiClient.client.create(
             ApiInterface::class.java
@@ -686,7 +684,7 @@ class PlacePickerActivity : BaseActivity(), OnMapReadyCallback{
                        placeNameTextView.text=address
                      }
                      catch (exception: Exception){
-                       exception.printStackTrace()
+                       logger.e("getCurrentCity fromAddressName parse error", exception)
                      }
                    }
                      if (isSource == 1){
@@ -696,7 +694,7 @@ class PlacePickerActivity : BaseActivity(), OnMapReadyCallback{
                          fullAddress = address ?: ""
                        }
                        catch (exception: Exception){
-                         exception.printStackTrace()
+                         logger.e("toAddressName parse error", exception)
                        }
                      }
                    else{
@@ -706,7 +704,7 @@ class PlacePickerActivity : BaseActivity(), OnMapReadyCallback{
                          fullAddress = address ?: ""
                        }
                        catch (exception: Exception){
-                         exception.printStackTrace()
+                         logger.e("toAddressName parse error", exception)
                        }
                    }
                  }else if(response.body()?.flag == 151){
@@ -737,7 +735,7 @@ class PlacePickerActivity : BaseActivity(), OnMapReadyCallback{
                  }
 
               } catch (e: java.lang.Exception) {
-                e.printStackTrace()
+                logger.e("getCurrentCity result parse error", e)
                 ll_showLocationRegion.visibility = View.VISIBLE
                 ll_Success.visibility = View.INVISIBLE
                 placeProgressBar.visibility = View.GONE
@@ -754,6 +752,7 @@ class PlacePickerActivity : BaseActivity(), OnMapReadyCallback{
             }
 
             override fun onFailure(call: Call<GetCurrenCityModel>, t: Throwable) {
+              logger.e("getCurrentCity failure", t)
               placeProgressBar.visibility = View.GONE
               Toast.makeText(
                 this@PlacePickerActivity,
@@ -763,12 +762,12 @@ class PlacePickerActivity : BaseActivity(), OnMapReadyCallback{
             }
           })
         } catch (e: java.lang.Exception) {
-          e.printStackTrace()
+          logger.e("getCurrentCity exception", e)
         }
       }
 
     } catch (e: Exception) {
-      e.printStackTrace()
+      logger.e("getCurrentCity outer exception", e)
       // DialogPopup.dismissLoadingDialog()
     }
 

@@ -15,7 +15,7 @@ import android.location.LocationManager
 import android.os.Handler
 import android.os.SystemClock
 import android.provider.Settings
-import android.util.Log
+import com.inride.client.core.util.AppLogger
 import android.util.TypedValue
 import android.view.View
 import android.view.animation.BounceInterpolator
@@ -70,6 +70,7 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 
 class MapHelper(val activity: HomeActivity) {
+    private val logger = AppLogger.create<MapHelper>()
 
     // Debounce handler for place picker geocode calls on camera idle
     private val geocodeDebounceHandler = Handler(android.os.Looper.getMainLooper())
@@ -196,19 +197,19 @@ class MapHelper(val activity: HomeActivity) {
 
         // Validate coordinates before making polyline API calls
         if (activity.sourceLatitude == 0.0 && activity.sourceLongitude == 0.0) {
-            Log.e("PolylineDebug", "filterPolylineData: source coordinates are 0,0 — skipping polyline")
+            logger.e("filterPolylineData: source coordinates are 0,0 — skipping polyline")
             return
         }
         if (activity.destinationLatitude == 0.0 && activity.destinationLongitude == 0.0) {
-            Log.e("PolylineDebug", "filterPolylineData: destination coordinates are 0,0 — skipping polyline")
+            logger.e("filterPolylineData: destination coordinates are 0,0 — skipping polyline")
             return
         }
-        Log.d("PolylineDebug", "filterPolylineData: src=(${activity.sourceLatitude},${activity.sourceLongitude}), dst=(${activity.destinationLatitude},${activity.destinationLongitude})")
+        logger.d("filterPolylineData: src=(${activity.sourceLatitude},${activity.sourceLongitude}), dst=(${activity.destinationLatitude},${activity.destinationLongitude})")
 
         val gson = Gson()
         val mapSequenceData = Preferences.get(activity.mContext, Preferences.KEY_MAP_SEQUANCE)
         if (mapSequenceData.isBlank()) {
-            Log.e("PolylineDebug", "filterPolylineData: MAP_SEQUANCE is empty — cannot draw polyline")
+            logger.e("filterPolylineData: MAP_SEQUANCE is empty — cannot draw polyline")
             return
         }
         if (mapSequenceData.isNotBlank()) {
@@ -229,13 +230,13 @@ class MapHelper(val activity: HomeActivity) {
                 // always try OpenStreet (remote config URL) first, regardless of MAP_SEQUENCE
                 val hasRemotePolylineUrl = Constants.POLYLINE_URL.isNotBlank() &&
                     Constants.POLYLINE_URL != Constants.OPEN_STREET_POLYLINE_URL
-                Log.d("PolylineDebug", "filterPolylineData: hasRemotePolylineUrl=$hasRemotePolylineUrl, POLYLINE_URL=${Constants.POLYLINE_URL}")
+                logger.d("filterPolylineData: hasRemotePolylineUrl=$hasRemotePolylineUrl, POLYLINE_URL=${Constants.POLYLINE_URL}")
 
                 if (hasRemotePolylineUrl) {
                     // Remote config POLYLINE_URL (ORS) — try it first (works in Saudi)
                     // On failure, fallback starts from MAP_SEQUENCE[0] (linePosition = -1)
                     // so India uses the full GOOGLE → OPENSTREET → SELFSERVER chain
-                    Log.d("PolylineDebug", "filterPolylineData: using remote config POLYLINE_URL first")
+                    logger.d("filterPolylineData: using remote config POLYLINE_URL first")
                     val cleanUrl = Constants.POLYLINE_URL.trimEnd('/')
                     val urlTopass = com.inride.client.core.util.Utils.makeURLForSelf(
                         cleanUrl,
@@ -244,13 +245,13 @@ class MapHelper(val activity: HomeActivity) {
                         activity.destinationLatitude,
                         activity.destinationLongitude
                     )
-                    Log.d("PolylineDebug", "filterPolylineData: ORS fullUrl=$urlTopass")
+                    logger.d("filterPolylineData: ORS fullUrl=$urlTopass")
                     // linePosition = -1 so callPolylineAterFail increments to 0 → tries modify[0] first
                     callSelfDirection(urlTopass, -1, modify)
                 } else {
                     // No remote config override — follow MAP_SEQUENCE priority
                     val mapName = modify[0]!!.mapName
-                    Log.d("PolylineDebug", "filterPolylineData: first priority mapName=$mapName")
+                    logger.d("filterPolylineData: first priority mapName=$mapName")
                     if (mapName.equals("GOOGLE", ignoreCase = true)) {
                         val google_key = Preferences.get(activity.mContext, Preferences.KEY_GOOGLE_MAP_KEY)
                         val urlTopass = com.inride.client.core.util.Utils.makeURL(
@@ -261,7 +262,7 @@ class MapHelper(val activity: HomeActivity) {
                             activity.destinationLongitude
                         )
                         callGoogleDirection(urlTopass, linePosition, modify)
-                        Log.e("GoogleAPIURL", "-" + urlTopass)
+                        logger.i("GoogleAPIURL: $urlTopass")
                     } else if (mapName.equals("OPENSTREET", ignoreCase = true)) {
                         callApiOpenStreetPolyline(linePosition, modify)
                     } else if (mapName.equals("SELFSERVER", ignoreCase = true)) {
@@ -274,7 +275,7 @@ class MapHelper(val activity: HomeActivity) {
                             activity.destinationLongitude
                         )
                         callSelfDirection(urlTopass, linePosition, modify)
-                        Log.e("SelfAPIURL", "-" + urlTopass)
+                        logger.i("SelfAPIURL: $urlTopass")
                     }
                 }
             }
@@ -284,10 +285,10 @@ class MapHelper(val activity: HomeActivity) {
     fun callPolylineAterFail(linePosition: Int, modify: ArrayList<MapPriority?>) {
         val updatePosition = linePosition + 1
         if (updatePosition >= modify.size) {
-            Log.e("PolylineDebug", "callPolylineAterFail: all providers exhausted (position=$updatePosition, size=${modify.size})")
+            logger.e("callPolylineAterFail: all providers exhausted (position=$updatePosition, size=${modify.size})")
         } else {
             val mapName = modify[updatePosition]!!.mapName
-            Log.d("PolylineDebug", "callPolylineAterFail: trying next provider at position=$updatePosition, mapName=$mapName")
+            logger.d("callPolylineAterFail: trying next provider at position=$updatePosition, mapName=$mapName")
             if (mapName.equals("GOOGLE", ignoreCase = true)) {
                 val google_key = Preferences.get(activity.mContext, Preferences.KEY_GOOGLE_MAP_KEY)
                 val urlTopass = com.inride.client.core.util.Utils.makeURL(
@@ -298,7 +299,7 @@ class MapHelper(val activity: HomeActivity) {
                     activity.destinationLongitude
                 )
                 callGoogleDirection(urlTopass, updatePosition, modify)
-                Log.e("GoogleAPIURL", "-" + urlTopass)
+                logger.i("GoogleAPIURL: $urlTopass")
             } else if (mapName.equals("OPENSTREET", ignoreCase = true)) {
                 callApiOpenStreetPolyline(updatePosition, modify)
             } else if (mapName.equals("SELFSERVER", ignoreCase = true)) {
@@ -311,7 +312,7 @@ class MapHelper(val activity: HomeActivity) {
                     activity.destinationLongitude
                 )
                 callSelfDirection(urlTopass, updatePosition, modify)
-                Log.e("SelfAPIURL", "-" + urlTopass)
+                logger.i("SelfAPIURL: $urlTopass")
             }
         }
     }
@@ -395,7 +396,7 @@ class MapHelper(val activity: HomeActivity) {
     }
 
     fun setOnMapSourceClick() {
-        Log.e("MapPadding", "4")
+        logger.d("MapPadding: 4")
         activity.mMap!!.setPadding(0, 0, 0, 0)
 
         if (activity.pathToDropLocationPolyline != null) {
@@ -414,7 +415,7 @@ class MapHelper(val activity: HomeActivity) {
     }
 
     fun setOnMapDestinationClick() {
-        Log.e("MapPadding", "5")
+        logger.d("MapPadding: 5")
         activity.mMap!!.setPadding(0, 0, 0, 0)
 
         if (activity.pathToDropLocationPolyline != null) {
@@ -484,10 +485,10 @@ class MapHelper(val activity: HomeActivity) {
         val builder = LatLngBounds.Builder()
         builder.include(p1).include(p2)
         val bottom = 650
-        Log.e("MapPadding", "8")
+        logger.d("MapPadding: 8")
         activity.mMap!!.setPadding(150, 150, 150, bottom)
 
-        Log.e("Google-Animater", "11")
+        logger.d("Google-Animater: 11")
         activity.mMap!!.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), 80), 300, null)
         activity.mMap!!.addPolyline(
             options.width(10f).color(activity.getColor(R.color.dark_blue)).geodesic(false).pattern(pattern)
@@ -707,7 +708,7 @@ class MapHelper(val activity: HomeActivity) {
         if (activity.pathToDropLocationPolyline != null) {
             activity.pathToDropLocationPolyline!!.isVisible = false
         }
-        Log.e("MapPadding", "9")
+        logger.d("MapPadding: 9")
         activity.mMap!!.setPadding(0, 0, 0, 0)
 
         activity.binding!!.includeHomeInitial.whereToLayout.setVisibility(View.GONE)
@@ -760,10 +761,10 @@ class MapHelper(val activity: HomeActivity) {
             activity.pathToDropLocationPolyline!!.isVisible = false
         }
 
-        Log.e("MapPadding", "10")
+        logger.d("MapPadding: 10")
         activity.mMap!!.setPadding(0, 0, 0, 0)
 
-        Log.e("longtitude", activity.destinationLatitude.toString() + "")
+        logger.d("longitude: ${activity.destinationLatitude}")
         activity.binding!!.includeHomeInitial.whereToLayout!!.setVisibility(View.GONE)
         activity.binding!!.includeMapIcon.imgCurrentLocation.visibility = View.GONE
         activity.binding!!.includeMapIcon.googleLogo.visibility = View.GONE
@@ -820,7 +821,7 @@ class MapHelper(val activity: HomeActivity) {
 
     fun onMapReady(p0: GoogleMap) {
         activity.mMap = p0
-        Log.e("screenHeight==", activity.screenHeight.toString() + "")
+        logger.e("screenHeight== ${activity.screenHeight}")
         val padding = (activity.screenHeight / 100.0f).toInt() * 42
         activity.mMap!!.setPadding(0, 0, 0, padding)
         activity.mMap!!.setOnMarkerClickListener(activity)
@@ -873,7 +874,7 @@ class MapHelper(val activity: HomeActivity) {
                     activity.mMap!!.cameraPosition.target.latitude,
                     activity.mMap!!.cameraPosition.target.longitude
                 )
-                Log.e("cameramoveeee", "testset" + dis)
+                logger.e("cameramoveeee testset$dis")
                 if (dis > 200) {
                 } else {
                 }
@@ -916,7 +917,7 @@ class MapHelper(val activity: HomeActivity) {
             activity.mMap!!.uiSettings.isScrollGesturesEnabledDuringRotateOrZoom = true
 
             val zoomLevel = activity.mMap!!.cameraPosition.zoom.toInt()
-            Log.e("shubham-zoomLevel-onCameraIdle", zoomLevel.toString() + "")
+            logger.e("shubham-zoomLevel-onCameraIdle $zoomLevel")
 
             if (activity.mDriverList != null && activity.mDriverList!!.isNotEmpty()) {
                 if (activity.binding!!.includeFindDriver.relativeFindDriver!!.visibility == View.VISIBLE && activity.vehiclesRegionAdapter != null && activity.vehiclesRegionAdapter!!.selectedRegion != null) {
@@ -949,7 +950,7 @@ class MapHelper(val activity: HomeActivity) {
                         }
                     }
                 } else {
-                    Log.e("mDriverList--", activity.mDriverList!!.size.toString() + "")
+                    logger.e("mDriverList-- ${activity.mDriverList!!.size}")
                     if (activity.mDriverList != null) {
                         for (i in activity.mDriverList!!.indices) {
                             val driver = activity.mDriverList!![i] ?: continue
@@ -1156,14 +1157,14 @@ class MapHelper(val activity: HomeActivity) {
             try {
                 val apiInterface =
                     ApiClient.client.create<ApiInterface>(ApiInterface::class.java)
-                Log.e("ForPolyLine", "Google")
+                logger.e("ForPolyLine Google")
                 val resultCall = apiInterface.getGoogleDirection(url)
                 resultCall.enqueue(object : Callback<JsonObject?> {
                     override fun onResponse(
                         call: Call<JsonObject?>,
                         response: Response<JsonObject?>
                     ) {
-                        Log.d("PolylineDebug", "Google onResponse: code=${response.code()}, isFromDriver=${activity.isFromDriver}, isToLong=${activity.isToLong}")
+                        logger.d("PolylineDebug Google onResponse: code=${response.code()}, isFromDriver=${activity.isFromDriver}, isToLong=${activity.isToLong}")
                         try {
                             if (!activity.isToLong) {
                                 if (response.code() == 400) {
@@ -1270,12 +1271,12 @@ class MapHelper(val activity: HomeActivity) {
                     }
 
                     override fun onFailure(_call: Call<JsonObject?>, _t: Throwable) {
-                        Log.e("PolylineDebug", "Google onFailure: ${_t.message}")
+                        logger.e("PolylineDebug Google onFailure: ${_t.message}")
                         callPolylineAterFail(linePosition, modify)
                     }
                 })
             } catch (e: Exception) {
-                Log.e("PolylineDebug", "Google exception: ${e.message}")
+                logger.e("PolylineDebug Google exception: ${e.message}")
                 callPolylineAterFail(linePosition, modify)
             }
         }
@@ -1291,7 +1292,7 @@ class MapHelper(val activity: HomeActivity) {
                 val apiInterface =
                     ApiClient.client.create<ApiInterface>(ApiInterface::class.java)
                 val resultCall = apiInterface.getGoogleDirection(url)
-                Log.e("ForPolyLine", "Self Server")
+                logger.e("ForPolyLine Self Server")
 
                 resultCall.enqueue(object : Callback<JsonObject?> {
                     override fun onResponse(
@@ -1301,7 +1302,7 @@ class MapHelper(val activity: HomeActivity) {
                         try {
                             val gsons = Gson()
                             val successResponses = gsons.toJson(response.body())
-                            Log.e("SelfServer", successResponses)
+                            logger.e("SelfServer $successResponses")
                             if (!activity.isToLong) {
                                 if (response.code() == 400) {
                                         callPolylineAterFail(linePosition, modify)
@@ -1401,13 +1402,13 @@ class MapHelper(val activity: HomeActivity) {
 
                     override fun onFailure(_call: Call<JsonObject?>, t: Throwable) {
                         t.printStackTrace()
-                        Log.e("Fail_poliline", "Fail")
+                        logger.e("Fail_poliline Fail")
                         callPolylineAterFail(linePosition, modify)
                     }
                 })
             } catch (e: Exception) {
                 e.printStackTrace()
-                Log.e("Fail_poliline", "Fail")
+                logger.e("Fail_poliline Fail")
                 callPolylineAterFail(linePosition, modify)
             }
         }

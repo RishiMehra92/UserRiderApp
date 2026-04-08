@@ -1,5 +1,7 @@
 package com.inride.client.presentation.auth.otp
 
+import com.inride.client.core.util.AppLogger
+
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
@@ -26,6 +28,8 @@ class OTPConfirmViewModel @Inject constructor(
     private val otpConfirmRepository: OTPConfirmRepository
 ) : BaseViewModel() {
 
+    private val logger = AppLogger.create<OTPConfirmViewModel>()
+
     private val _resendOtpState = MutableLiveData<BaseResult<LoginResponse>>()
     val resendOtpState: LiveData<BaseResult<LoginResponse>> = _resendOtpState
 
@@ -50,7 +54,7 @@ class OTPConfirmViewModel @Inject constructor(
                 val result = otpConfirmRepository.resendLoginOtp(params)
                 _resendOtpState.postValue(result)
             } catch (e: Exception) {
-                android.util.Log.e("OTPConfirmVM", "resendLoginOtp failed", e)
+                logger.e("resendLoginOtp failed", e)
                 _resendOtpState.postValue(BaseResult.Error(e.localizedMessage ?: "Resend OTP failed"))
             }
         }
@@ -80,7 +84,7 @@ class OTPConfirmViewModel @Inject constructor(
                 val result = otpConfirmRepository.verifyOtp(params)
                 _verifyOtpState.postValue(result)
             } catch (e: Exception) {
-                android.util.Log.e("OTPConfirmVM", "verifyOtp failed", e)
+                logger.e("verifyOtp failed", e)
                 _verifyOtpState.postValue(BaseResult.Error(e.localizedMessage ?: "OTP verification failed"))
             }
         }
