@@ -135,6 +135,7 @@
         <activity
             android:name=".presentation.ticket.TicketActivity"
             android:exported="true"
+            android:theme="@style/Theme.Bee.Auth"
             android:screenOrientation="portrait" />
 
         <activity
@@ -284,6 +285,7 @@
             android:clearTaskOnLaunch="true"
             android:exported="true"
             android:screenOrientation="portrait"
+            android:theme="@style/Theme.Bee.Auth"
             android:windowSoftInputMode="stateVisible|adjustResize" />
 
         <activity
@@ -416,23 +418,28 @@
             android:name=".presentation.wallet.WalletBalanceActivity"
             android:exported="false"
             android:screenOrientation="portrait"
+            android:theme="@style/Theme.Bee.Auth"
             android:windowSoftInputMode="stateHidden|adjustResize" />
         <activity
             android:name=".presentation.wallet.RechargeWalletActivity"
             android:exported="false"
             android:screenOrientation="portrait"
+            android:theme="@style/Theme.Bee.Auth"
             android:windowSoftInputMode="stateVisible|adjustResize" />
         <activity
             android:name=".presentation.wallet.SendCreditActivity"
             android:exported="false"
             android:screenOrientation="portrait"
+            android:theme="@style/Theme.Bee.Auth"
             android:windowSoftInputMode="stateVisible|adjustResize" />
         <activity
             android:name=".presentation.wallet.WalletTransactionActivity"
+            android:theme="@style/Theme.Bee.Auth"
             android:exported="false"
             android:screenOrientation="portrait" />
         <activity
             android:name=".presentation.wallet.TransferHistoryActivity"
+            android:theme="@style/Theme.Bee.Auth"
             android:exported="false"
             android:screenOrientation="portrait" />
         <activity
@@ -466,19 +473,23 @@
             android:screenOrientation="portrait" />
         <activity
             android:name=".presentation.wallet.PayoutHistoryActivity"
+            android:theme="@style/Theme.Bee.Auth"
             android:exported="false"
             android:screenOrientation="portrait" />
         <activity
             android:name=".presentation.wallet.RequestPayoutActivity"
+            android:theme="@style/Theme.Bee.Auth"
             android:exported="false"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="stateVisible|adjustResize" />
         <activity
             android:name=".presentation.wallet.BankWithdrawalActivity"
+            android:theme="@style/Theme.Bee.Auth"
             android:exported="false"
             android:screenOrientation="portrait" />
         <activity
             android:name=".presentation.wallet.AddFundsActivity"
+            android:theme="@style/Theme.Bee.Auth"
             android:exported="false"
             android:screenOrientation="portrait" />
 
@@ -488,12 +499,14 @@
             android:clearTaskOnLaunch="true"
             android:exported="false"
             android:screenOrientation="portrait"
+            android:theme="@style/Theme.Bee.Auth"
             android:windowSoftInputMode="stateVisible|adjustResize" />
         <activity
             android:name=".presentation.savedplace.AddSavedPlaceActivity"
             android:clearTaskOnLaunch="true"
             android:exported="false"
             android:screenOrientation="portrait"
+            android:theme="@style/Theme.Bee.Auth"
             android:windowSoftInputMode="stateVisible|adjustResize" />
 
         <activity
