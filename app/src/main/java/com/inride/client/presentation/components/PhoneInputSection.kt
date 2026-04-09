@@ -11,7 +11,10 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -24,6 +27,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.*
@@ -56,6 +60,17 @@ fun PhoneInputSection(
     onDone: () -> Unit = {}
 ) {
     val localFocusRequester = focusRequester ?: rememberAutoFocusRequester()
+
+    // Use TextFieldValue to control cursor position — 
+    // ensures cursor is at the end when data exists or changes
+    var textFieldValue by remember(phoneNumber) {
+        mutableStateOf(
+            TextFieldValue(
+                text = phoneNumber,
+                selection = TextRange(phoneNumber.length)
+            )
+        )
+    }
 
     Column(modifier = Modifier.fillMaxWidth()) {
         // Phone input row
@@ -130,12 +145,15 @@ fun PhoneInputSection(
                 }
                 
                 BasicTextField(
-                    value = phoneNumber,
+                    value = textFieldValue,
                     onValueChange = { newValue ->
                         // Strip everything except digits, enforce max 10
-                        val digitsOnly = newValue.replace("[^\\d]".toRegex(), "").take(10)
+                        val digitsOnly = newValue.text.replace("[^\\d]".toRegex(), "").take(10)
                         if (digitsOnly != phoneNumber) {
                             onPhoneChange(digitsOnly)
+                        } else {
+                            // Even if text didn't change (e.g. cursor movement), update internal state
+                            textFieldValue = newValue
                         }
                     },
                     textStyle = TextStyle(

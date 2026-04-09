@@ -176,7 +176,7 @@ fun RideDetailScreen(
                     // Source icon + vertical line
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Image(
-                            painter = painterResource(R.drawable.cash_selected),
+                            painter = painterResource(R.drawable.ic_current_location),
                             contentDescription = "Pickup",
                             modifier = Modifier.size(22.dp)
                         )
@@ -185,7 +185,7 @@ fun RideDetailScreen(
                             modifier = Modifier
                                 .width(2.dp)
                                 .height(40.dp)
-                                .background(InRideColors.DarkBlue)
+                                .background(InRideColors.BlueLight)
                         )
                     }
 
@@ -195,7 +195,7 @@ fun RideDetailScreen(
                         text = uiState.pickupAddress,
                         fontWeight = FontWeight.Medium,
                         fontSize = 15.sp,
-                        maxLines = 3,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.padding(top = 0.dp)
                     )
@@ -209,7 +209,7 @@ fun RideDetailScreen(
                     verticalAlignment = Alignment.Top
                 ) {
                     Image(
-                        painter = painterResource(R.drawable.un_cash_selected),
+                        painter = painterResource(R.drawable.ic_search_place),
                         contentDescription = "Drop",
                         modifier = Modifier.size(22.dp)
                     )
@@ -220,7 +220,7 @@ fun RideDetailScreen(
                         text = uiState.dropAddress,
                         fontWeight = FontWeight.Medium,
                         fontSize = 15.sp,
-                        maxLines = 3,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
                 }

@@ -1,5 +1,6 @@
 package com.inride.client.presentation.ridehistory.ui
 
+import android.util.Log
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
@@ -504,6 +505,7 @@ private fun ScheduleRideRow(
             .clickable { onClick() }
             .padding(horizontal = 16.dp, vertical = 0.dp)
     ) {
+        Log.d("ride.scheduledIconUrl ",ride.scheduledIconUrl)
         Column(
             modifier = Modifier
                 .fillMaxWidth()

@@ -101,6 +101,18 @@ object ApiCacheManager {
         invalidate(context, KEY_CITY_ADDRESS_CACHE, KEY_CITY_ADDRESS_TIMESTAMP)
         invalidate(context, KEY_SETTINGS_CACHE, KEY_SETTINGS_TIMESTAMP)
         invalidate(context, KEY_PREFETCH_ADDRESS_CACHE, KEY_PREFETCH_ADDRESS_TIMESTAMP)
-        logger.i("All API caches invalidated")
+
+        // Clear localized data stored directly in preferences
+        Preferences.save(context, Preferences.KEY_HOME_TAB_LIST, "")
+        Preferences.save(context, Preferences.BID_MESAGE, "")
+        Preferences.save(context, Preferences.CANCELATION_REASON, "")
+        Preferences.save(context, Preferences.HOURLY_LIST, "")
+        Preferences.save(context, Preferences.LAST_MESSAGE, "")
+
+        // Reset sync markers to force HomeActivity to re-fetch all address data immediately
+        Preferences.save(context, Preferences.KEY_LAST_SYNC_DATE, "")
+        Preferences.save(context, Preferences.KEY_LAST_SYNC_TIME, "")
+
+        logger.i("All API caches and localized preference data invalidated")
     }
 }

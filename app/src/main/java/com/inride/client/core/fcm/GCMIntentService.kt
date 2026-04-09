@@ -136,7 +136,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
         }
     }
 
-    private fun notificationOfferByDriver(context: Context, message: String) {
+    private fun notificationOfferByDriver(context: Context, message: String, ringType: Int = 0) {
         try {
             val whenTime = System.currentTimeMillis()
             val notificationManager = getNotificationManager(this, NOTIF_CHANNEL_DEFAULT)
@@ -186,11 +186,9 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
 
             if (MyApplication.appMinimized) {
                 notificationManager.notify(2090, notification)
+                if (ringType > 0) startRing(context, ringType)
             } else {
-                // Don't show notification when user is already on the bid screen (foreground)
-                if (MyApplication.appActivity != "com.inride.client.presentation.startbid.StartBidActivity") {
-                    notificationManager.notify(NOTIFICATION_ID, notification)
-                }
+                logger.d("notificationOfferByDriver: skipped — app is in foreground (${MyApplication.appActivity})")
             }
         } catch (e: Exception) {
             e.printStackTrace()
@@ -242,12 +240,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             if (MyApplication.appMinimized) {
                 notificationManager.notify(2090, notification)
             } else {
-                val currentActivity = MyApplication.appActivity
-                // Don't show notification when user is already on the relevant screen
-                if (currentActivity != "com.inride.client.presentation.arriving.ArrvingDriverActivity" &&
-                    currentActivity != "com.inride.client.presentation.startbid.StartBidActivity") {
-                    notificationManager.notify(NOTIFICATION_ID, notification)
-                }
+                logger.d("supportChatNotification: skipped — app is in foreground (${MyApplication.appActivity})")
             }
         } catch (e: Exception) {
             e.printStackTrace()
@@ -290,19 +283,14 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             if (MyApplication.appMinimized) {
                 notificationManager.notify(2090, notification)
             } else {
-                val currentActivity = MyApplication.appActivity
-                // Don't show notification when user is already on the relevant screen
-                if (currentActivity != "com.inride.client.presentation.arriving.ArrvingDriverActivity" &&
-                    currentActivity != "com.inride.client.presentation.startbid.StartBidActivity") {
-                    notificationManager.notify(NOTIFICATION_ID, notification)
-                }
+                logger.d("displayNotification: skipped — app is in foreground (${MyApplication.appActivity})")
             }
         } catch (e: Exception) {
             e.printStackTrace()
         }
     }
 
-    private fun notificationManager(context: Context, title: String, message: String, playSound: Int, flag: Int) {
+    private fun notificationManager(context: Context, title: String, message: String, playSound: Int, flag: Int, ringType: Int = 0) {
         clearNotifications(context)
         try {
             val whenTime = System.currentTimeMillis()
@@ -348,13 +336,9 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
 
             if (MyApplication.appMinimized) {
                 notificationManager.notify(2090, notification)
+                if (ringType > 0) startRing(context, ringType)
             } else {
-                val currentActivity = MyApplication.appActivity
-                // Don't show notification when user is already on the relevant screen
-                if (currentActivity != "com.inride.client.presentation.arriving.ArrvingDriverActivity" &&
-                    currentActivity != "com.inride.client.presentation.startbid.StartBidActivity") {
-                    notificationManager.notify(NOTIFICATION_ID, notification)
-                }
+                logger.d("notificationManager: skipped — app is in foreground (${MyApplication.appActivity})")
             }
         } catch (e: Exception) {
             e.printStackTrace()
@@ -402,22 +386,18 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                         PushFlags.OFFER_RECEVIED_BY_DRIVER.getOrdinal() -> {
                             logger.i("OFFER_RECEVIED_BY_DRIVER")
                             logger.i("DRIVER_ARRIVED")
-                            startRing(this, 1)
-                            notificationOfferByDriver(this, messageStr)
+                            notificationOfferByDriver(this, messageStr, 1)
                         }
                         PushFlags.RIDE_ACCEPTED.getOrdinal() -> {
-                            if (jObj.optInt("request_from_cron") == 1) {
-                                startRing(this, 1)
-                            }
+                            val ring = if (jObj.optInt("request_from_cron") == 1) 1 else 0
                             logger.i("RIDE_ACCEPTED")
                             callApiLoginAccessToken(this)
-                            notificationManager(this, title, message1, playSound, flag)
+                            notificationManager(this, title, message1, playSound, flag, ring)
                         }
                         PushFlags.FLAG_REQUEST_DIRECTLY.getOrdinal() -> {
                             logger.i("FLAG_REQUEST_DIRECTLY")
-                            notificationManager(this, title, message1, playSound, flag)
+                            notificationManager(this, title, message1, playSound, flag, 1)
                             callApiLoginAccessToken(this)
-                            startRing(this, 1)
                         }
                         PushFlags.ACCEPTED_RIDE_OF_RIDE.getOrdinal() -> {
                             logger.i("ACCEPTED_RIDE_OF_RIDE")
@@ -793,12 +773,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             if (MyApplication.appMinimized) {
                 notificationManager.notify(2090, notification)
             } else {
-                val currentActivity = MyApplication.appActivity
-                // Don't show notification when user is already on the relevant screen
-                if (currentActivity != "com.inride.client.presentation.arriving.ArrvingDriverActivity" &&
-                    currentActivity != "com.inride.client.presentation.startbid.StartBidActivity") {
-                    notificationManager.notify(NOTIFICATION_ID, notification)
-                }
+                logger.d("notificatioSoundRideAccepte: skipped — app is in foreground (${MyApplication.appActivity})")
             }
         } catch (e: Exception) {
             e.printStackTrace()
@@ -866,8 +841,12 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             }
 
             if (!(showDialog == 1 && showPush == 0)) {
-                val notification = builder.build()
-                notificationManager.notify(notificationId, notification)
+                if (MyApplication.appMinimized) {
+                    val notification = builder.build()
+                    notificationManager.notify(notificationId, notification)
+                } else {
+                    logger.d("notificationManagerCustomID: skipped — app is in foreground")
+                }
             }
         } catch (e: Exception) {
             e.printStackTrace()
@@ -975,9 +954,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                 if (MyApplication.appMinimized) {
                     notificationManager.notify(2090, notification)
                 } else {
-                    if (MyApplication.appActivity != "com.inride.client.presentation.activity.ChatActivity") {
-                        notificationManager.notify(2090, notification)
-                    }
+                    logger.d("notificationManagerResumeAction: skipped — app is in foreground")
                 }
 
                 @Suppress("DEPRECATION")

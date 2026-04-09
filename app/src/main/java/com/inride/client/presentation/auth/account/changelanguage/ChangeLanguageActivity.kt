@@ -26,6 +26,7 @@ import com.inride.client.core.util.Utils
 import com.inride.client.data.remote.response.changelangugage.ChangeLanguageModel
 import com.inride.client.domain.models.verifyOTP.VerifyOTPResponse
 import com.inride.client.presentation.auth.splash.SplashScreenActivity
+import com.inride.client.data.cache.ApiCacheManager
 
 
 @AndroidEntryPoint
@@ -185,6 +186,7 @@ class ChangeLanguageActivity : BaseComposeActivity() {
 
         when {
             data.flag == 200 -> {
+                ApiCacheManager.invalidateAll(this)
                 LocaleHelper.setLocale(this, selectedLanguage)
                 val intent = Intent(this, SplashScreenActivity::class.java).apply {
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)

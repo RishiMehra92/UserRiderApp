@@ -29,6 +29,7 @@ import com.google.gson.Gson
 import com.inride.client.domain.models.ridedetails.RideHistoryDetails
 import com.inride.client.R
 import com.inride.client.core.util.MyApplication
+import com.inride.client.core.util.AddressUtil
 import com.inride.client.presentation.wallet.Transaction.Tmodel.RequestTransactionHistoryModel
 import com.inride.client.core.base.BaseActivity
 import com.inride.client.core.common.Preferences
@@ -292,6 +293,25 @@ class RideDetailActivity : BaseActivity(), OnMapReadyCallback {
                 showInvoice = status == "3"
             )
 
+            // Trigger reverse geocoding if addresses are placeholders
+            if (isServerPlaceholder(pickupAdd) && sourceLatitude != null && sourceLongitude != null) {
+                AddressUtil.fetchAddress(sourceLatitude!!, sourceLongitude!!) { resolved ->
+                    if (resolved.isNotBlank()) {
+                        uiState = uiState.copy(pickupAddress = resolved)
+                        Preferences.save(this, Preferences.KEY_SOURCE_NAME, resolved)
+                    }
+                }
+            }
+
+            if (isServerPlaceholder(dropAdd) && dropLatitude != null && dropLongitude != null && dropLatitude != 0.0) {
+                AddressUtil.fetchAddress(dropLatitude!!, dropLongitude!!) { resolved ->
+                    if (resolved.isNotBlank()) {
+                        uiState = uiState.copy(dropAddress = resolved)
+                        Preferences.save(this, Preferences.KEY_DESTINATION_NAME, resolved)
+                    }
+                }
+            }
+
             // Map markers
             val mapData = MapData(
                 data.pickupLatitude ?: 0.0,
@@ -308,6 +328,22 @@ class RideDetailActivity : BaseActivity(), OnMapReadyCallback {
         } catch (e: Exception) {
             e.printStackTrace()
         }
+    }
+
+
+    /**
+     * Checks for exact server placeholder strings only.
+     * These are specific patterns the backend sends when no address is set.
+     */
+    private fun isServerPlaceholder(address: String): Boolean {
+        val upper = address.trim().uppercase()
+        return address.isBlank() ||
+                upper == "NULL" ||
+                upper == "NO_PICKUP_ADDRESS" ||
+                upper == "NO_DROP_ADDRESS" ||
+                upper == "NO_DESTINATION_ADDRESS" ||
+                upper == "NOT_AVAILABLE" ||
+                upper == "N/A"
     }
 
 
