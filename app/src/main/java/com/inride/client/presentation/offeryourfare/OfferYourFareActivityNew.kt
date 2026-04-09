@@ -70,6 +70,7 @@ import com.inride.client.core.receiver.MyInternetReceiver
 import com.inride.client.core.network.retrofit.ApiClient
 import com.inride.client.core.network.retrofit.ApiInterface
 import com.inride.client.core.network.retrofit.ApiResponseFlags
+import com.inride.client.core.util.Utils
 import com.inride.client.presentation.arriving.ArrvingDriverActivity
 import com.inride.client.presentation.home.HomeActivity
 import dagger.hilt.android.AndroidEntryPoint
@@ -82,6 +83,7 @@ import java.util.TimerTask
 import com.inride.client.presentation.offeryourfare.ui.FareInputField
 import com.inride.client.presentation.offeryourfare.ui.FareMessageSection
 import com.inride.client.presentation.offeryourfare.ui.FareSlider
+import kotlin.math.ceil
 
 /**
  * Compose-based replacement for OfferYourFareActivity.
@@ -233,7 +235,7 @@ class OfferYourFareActivityNew : AppCompatActivity(), Internetchange {
         val region = regionObj ?: return
         val bidText = biddingText ?: return
 
-        com.inride.client.core.util.Utils.hideKeyboard(this)
+         Utils.hideKeyboard(this)
         isLoading = true
 
         val regionMinFare = region.minFare ?: 0.0
@@ -270,7 +272,7 @@ class OfferYourFareActivityNew : AppCompatActivity(), Internetchange {
                         callApiStartBid(region, enteredFare)
                     } else {
                         isLoading = false
-                        val amountToAdd = Math.ceil(enteredFare - walletBalance).toInt()
+                        val amountToAdd = ceil(enteredFare - walletBalance).toInt()
                         navigateToAddWallet(region, enteredFare, amountToAdd)
                     }
                 } else {

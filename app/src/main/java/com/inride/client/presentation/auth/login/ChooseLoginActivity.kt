@@ -32,8 +32,8 @@ import com.inride.client.presentation.webview.TermaConditionActivity
 import dagger.hilt.android.AndroidEntryPoint
 import com.inride.client.presentation.auth.login.ui.ChooseLoginScreen
 import com.inride.client.presentation.auth.login.ui.BannerState
-import com.inride.client.presentation.auth.login.ui.CountryState
-import com.inride.client.core.base.BaseComposeActivity
+ import com.inride.client.core.base.BaseComposeActivity
+import com.inride.client.presentation.components.CountryState
 
 
 @AndroidEntryPoint

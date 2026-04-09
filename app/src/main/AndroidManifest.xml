@@ -470,7 +470,8 @@
         <activity
             android:name=".presentation.wallet.AddDifferenceWalletActivity"
             android:exported="false"
-            android:screenOrientation="portrait" />
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="stateHidden|adjustResize" />
         <activity
             android:name=".presentation.wallet.PayoutHistoryActivity"
             android:theme="@style/Theme.Bee.Auth"

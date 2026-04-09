@@ -16,10 +16,13 @@ import com.inride.client.core.common.Preferences
 import com.inride.client.core.base.BaseResult
 import com.inride.client.core.network.retrofit.ApiResponseFlags
 import com.inride.client.core.util.Utils
-import dagger.hilt.android.AndroidEntryPoint
-import org.json.JSONObject
 import java.util.Locale
 import com.inride.client.core.base.BaseComposeActivity
+import androidx.activity.result.contract.ActivityResultContracts
+import com.inride.client.presentation.activity.SelectCountryActivity
+import com.inride.client.presentation.components.CountryState
+import dagger.hilt.android.AndroidEntryPoint
+import org.json.JSONObject
 
 @AndroidEntryPoint
 class RechargeWalletActivity : BaseComposeActivity() {
@@ -29,6 +32,27 @@ class RechargeWalletActivity : BaseComposeActivity() {
 
     private var isCardPay = true
     private var minRecharge = 0
+    private var mFullPhone: String = ""
+
+    // ── Country Picker Launcher ──────────────────────────────
+    private val countryPickerLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.data != null) {
+            val returnValue = result.data?.getStringExtra("countryCode")
+            val flag = result.data?.getIntExtra("flag", 0) ?: 0
+            
+            val newCountryState = uiState.countryState.copy(
+                dialCode = returnValue ?: uiState.countryState.dialCode,
+                flagResId = if (flag != 0) flag else uiState.countryState.flagResId
+            )
+            uiState = uiState.copy(countryState = newCountryState)
+            
+            if (returnValue != null) {
+                Preferences.save(this, Preferences.COUNTRY_CODE, returnValue)
+            }
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -41,7 +65,13 @@ class RechargeWalletActivity : BaseComposeActivity() {
 
         uiState = uiState.copy(
             currency = currency,
-            countryCode = countryCode
+            countryState = CountryState(
+                dialCode = if (countryCode.isEmpty()) "+966" else countryCode,
+                flagResId = if (countryCode == "+966" || countryCode.isEmpty()) 
+                    com.mukesh.countrypicker.R.drawable.flag_sa 
+                else 
+                    0
+            )
         )
 
         // Pre-fill amount from intent
@@ -80,6 +110,10 @@ class RechargeWalletActivity : BaseComposeActivity() {
                     onPhoneChange = { onPhoneChanged(it) },
                     onClearPhone = {
                         uiState = uiState.copy(phoneNumber = "", phoneError = "")
+                    },
+                    onCountryCodeClick = {
+                        val intent = Intent(this, SelectCountryActivity::class.java)
+                        countryPickerLauncher.launch(intent)
                     },
                     onPayClick = { validateAndPay() }
                 )
@@ -142,19 +176,21 @@ class RechargeWalletActivity : BaseComposeActivity() {
                             uiState = uiState.copy(phoneError = getString(R.string.incorrect_number))
                             return
                         }
-                        val fullPhone = (Preferences.get(this, Preferences.COUNTRY_CODE) ?: "") + formatted
-                        callApiGetTransactionID(amountStr, fullPhone)
+                        val countryCodeDigits = uiState.countryState.dialCode.replace("[^0-9]".toRegex(), "")
+                        val fullPhoneDigits = countryCodeDigits + formatted
+                        callApiGetTransactionID(amountStr, fullPhoneDigits)
                     }
                 }
             }
         } else {
-            val phoneNumber = Preferences.get(this, Preferences.USER_PHONE) ?: ""
+            val phoneNumber = (Preferences.get(this, Preferences.USER_PHONE) ?: "").replace("[^0-9]".toRegex(), "")
             callApiGetTransactionID(amountStr, phoneNumber)
         }
     }
 
     private fun callApiGetTransactionID(amt: String, mob: String) {
         if (!MyApplication.getInstance().isOnline()) return
+        this.mFullPhone = mob
 
         val params = HashMap<String, String>()
         params["client_id"] = "EEBUOvQq7RRJBxJm"
@@ -188,17 +224,14 @@ class RechargeWalletActivity : BaseComposeActivity() {
                                 intent.putExtra("isCard", isCardPay)
                                 intent.putExtra("tnx_id", tnxId)
                                 intent.putExtra("amount", uiState.amountText)
-                                intent.putExtra(
-                                    "mobile",
-                                    uiState.phoneNumber.replace(Regex("[^0-9]"), "")
-                                )
+                                intent.putExtra("mobile", mFullPhone)
                                 startActivity(intent)
                                 finish()
                             }
                         } else if (flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                             flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()
                         ) {
-                            com.inride.client.core.util.Utils.logoutUser(this, this)
+                             Utils.logoutUser(this, this)
                         } else {
                             Toast.makeText(
                                 this,

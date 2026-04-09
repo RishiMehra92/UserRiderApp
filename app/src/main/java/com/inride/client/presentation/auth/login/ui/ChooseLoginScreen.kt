@@ -54,6 +54,7 @@ import coil.compose.SubcomposeAsyncImage
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsText
+import com.inride.client.presentation.components.CountryState
 import kotlinx.coroutines.delay
 
 // ─── Banner State ───────────────────────────────────────────────
@@ -63,12 +64,6 @@ sealed class BannerState {
     object Fallback : BannerState()
 }
 
-// ─── Country State ──────────────────────────────────────────────
-data class CountryState(
-    val flagBitmap: Bitmap? = null,
-    val flagResId: Int = 0,
-    val dialCode: String = "+966"
-)
 
 @Composable
     fun ChooseLoginScreen(

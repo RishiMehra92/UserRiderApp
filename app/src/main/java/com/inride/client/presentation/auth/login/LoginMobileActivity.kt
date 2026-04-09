@@ -38,8 +38,8 @@ import com.inride.client.core.network.retrofit.Constants
 import dagger.hilt.android.AndroidEntryPoint
 import com.inride.client.presentation.auth.login.ui.LoginMobileScreen
 import com.inride.client.presentation.auth.login.ui.LoginMobileUiState
-import com.inride.client.presentation.auth.login.ui.CountryState
 import com.inride.client.core.base.BaseComposeActivity
+import com.inride.client.presentation.components.CountryState
 
 @AndroidEntryPoint
 class LoginMobileActivity : BaseComposeActivity() {

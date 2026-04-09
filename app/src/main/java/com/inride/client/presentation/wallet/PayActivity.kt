@@ -157,7 +157,7 @@ class PayActivity : BaseComposeActivity(), CallbackPaymentInterface {
                 .setAlternativePaymentMethods(alternativePaymentMethods)
                 .setMerchantIcon(resources.getDrawable(R.mipmap.ic_launcher_round))
                 .setScreenTitle(screenTitle)
-                .isDigitalProduct(true)
+                .isDigitalProduct(false) // Changed to false for better APM stability
                 .hideCardScanner(true)
                 .showBillingInfo(false)
                 .showShippingInfo(false)
@@ -204,6 +204,7 @@ class PayActivity : BaseComposeActivity(), CallbackPaymentInterface {
                 amount.toString(), tnxId.toString(), failResponse, "FAIL", ""
             )
         } catch (e: Exception) {
+            Log.e("PayActivity", "PayTabs Error: ${paymentSdkError.msg}")
             e.printStackTrace()
         }
     }

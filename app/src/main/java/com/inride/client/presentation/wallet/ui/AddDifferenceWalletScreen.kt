@@ -1,7 +1,9 @@
 package com.inride.client.presentation.wallet.ui
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,7 +34,19 @@ import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsButton
 import com.inride.client.presentation.theme.PoppinsText
 import com.inride.client.presentation.theme.noRippleClickable
-
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.TextStyle
+import com.inride.client.presentation.theme.PoppinsFamily
+import com.inride.client.presentation.components.CountryState
+import com.inride.client.presentation.components.PhoneInputSection
+ 
 // ─────────────────────────────────────────────────────────────
 // UI State
 // ─────────────────────────────────────────────────────────────
@@ -40,7 +54,11 @@ import com.inride.client.presentation.theme.noRippleClickable
 data class AddDifferenceWalletUiState(
     val amount: String = "",
     val currency: String = "SAR",
-    val isCardPayment: Boolean = true,
+    val isCardPay: Boolean = true,
+    val phoneNumber: String = "",
+    val countryState: CountryState = CountryState(),
+    val showPhoneInput: Boolean = false,
+    val phoneError: String = "",
     val isLoading: Boolean = false,
     val errorMessage: String = ""
 )
@@ -55,8 +73,20 @@ fun AddDifferenceWalletScreen(
     onBackClick: () -> Unit,
     onCardPaySelected: () -> Unit,
     onStcPaySelected: () -> Unit,
+    onPhoneChange: (String) -> Unit,
+    onClearPhone: () -> Unit,
+    onCountryCodeClick: () -> Unit,
     onPayClick: () -> Unit
 ) {
+    val phoneFocusRequester = androidx.compose.runtime.remember { androidx.compose.ui.focus.FocusRequester() }
+
+    // Auto-focus phone field when STC Pay is selected
+    androidx.compose.runtime.LaunchedEffect(uiState.isCardPay) {
+        if (!uiState.isCardPay) {
+            phoneFocusRequester.requestFocus()
+        }
+    }
+
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -69,13 +99,19 @@ fun AddDifferenceWalletScreen(
             // ── Toolbar ──
             DifferenceToolbar(onBackClick = onBackClick)
 
-            // ── Amount Section ──
+            // ── Scrollable Content ──
             Column(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 4.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
+                    .weight(1f)
+                    .verticalScroll(androidx.compose.foundation.rememberScrollState())
+             ) {
+                // ── Amount Section ──
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 4.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -139,7 +175,7 @@ fun AddDifferenceWalletScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Image(
-                    painter = painterResource(R.drawable.add_fund),
+                    painter = painterResource(R.drawable.add_fund_new),
                     contentDescription = "Add fund",
                     modifier = Modifier.size(25.dp)
                 )
@@ -149,7 +185,7 @@ fun AddDifferenceWalletScreen(
                 PoppinsText(
                     text = stringResource(R.string.add_funds_from),
                     fontWeight = FontWeight.Bold,
-                    fontSize = 18.sp
+
                 )
             }
 
@@ -157,7 +193,7 @@ fun AddDifferenceWalletScreen(
             PaymentMethodRow(
                 iconRes = R.drawable.pay_with_card,
                 label = stringResource(R.string.pay_with_card),
-                isSelected = uiState.isCardPayment,
+                isSelected = uiState.isCardPay,
                 onClick = onCardPaySelected
             )
 
@@ -173,9 +209,25 @@ fun AddDifferenceWalletScreen(
             PaymentMethodRow(
                 iconRes = R.drawable.stcpay,
                 label = "STC Pay",
-                isSelected = !uiState.isCardPayment,
+                isSelected = !uiState.isCardPay,
                 onClick = onStcPaySelected
             )
+
+            // ── Phone Number Input (STC only) ──
+
+            // ── STC Pay Mobile Input Area ──
+            AnimatedVisibility(visible = uiState.showPhoneInput) {
+                PhoneInputSection(
+                    phoneNumber = uiState.phoneNumber,
+                    countryState = uiState.countryState,
+                    isError = uiState.phoneError.isNotEmpty(),
+                    onPhoneChange = onPhoneChange,
+                    onClearPhone = onClearPhone,
+                    onCountryCodeClick = onCountryCodeClick,
+                    focusRequester = phoneFocusRequester,
+                    onDone = onPayClick
+                )
+            }
 
             // Divider
             Box(
@@ -185,7 +237,7 @@ fun AddDifferenceWalletScreen(
                     .background(Color(0xFFEEEEEE))
             )
 
-            Spacer(modifier = Modifier.weight(1f))
+            }
 
             // ── Pay Button ──
             PoppinsButton(
@@ -195,7 +247,6 @@ fun AddDifferenceWalletScreen(
                     .fillMaxWidth()
                     .padding(horizontal = 25.dp)
                     .padding(bottom = 25.dp),
-                height = 55.dp,
                 fontWeight = FontWeight.Medium,
                 isEnabled = !uiState.isLoading,
                 isLoading = uiState.isLoading
@@ -271,20 +322,14 @@ private fun PaymentMethodRow(
 
         PoppinsText(
             text = label,
-            fontSize = 18.sp,
             modifier = Modifier.weight(1f),
             maxLines = 1
         )
 
-        Image(
-            painter = painterResource(
-                if (isSelected) R.drawable.ic_selected_radio
-                else R.drawable.ic_radio_button
-            ),
-            contentDescription = if (isSelected) "Selected" else "Not selected",
-            modifier = Modifier
-                .size(25.dp)
-                .padding(end = 10.dp)
+        com.inride.client.presentation.components.InRideRadioButton(
+            isSelected = isSelected,
+            onClick = { }
         )
     }
 }
+

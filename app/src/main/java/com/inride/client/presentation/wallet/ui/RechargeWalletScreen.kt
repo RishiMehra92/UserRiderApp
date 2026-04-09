@@ -36,6 +36,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
@@ -46,12 +47,14 @@ import androidx.compose.ui.unit.sp
 import com.inride.client.R
 import com.inride.client.presentation.components.CurrencyAmountInput
 import com.inride.client.presentation.components.InRideRadioButton
+import com.inride.client.presentation.components.PhoneInputSection
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsButton
 import com.inride.client.presentation.theme.PoppinsFamily
 import com.inride.client.presentation.theme.PoppinsText
 import com.inride.client.presentation.theme.rememberAutoFocusRequester
 import com.inride.client.presentation.theme.noRippleClickable
+import com.inride.client.presentation.components.CountryState
 
 // ─────────────────────────────────────────────────────────────
 // UI State
@@ -62,7 +65,7 @@ data class RechargeWalletUiState(
     val currency: String = "SAR",
     val isCardPayment: Boolean = true,
     val phoneNumber: String = "",
-    val countryCode: String = "",
+    val countryState: CountryState = CountryState(),
     val showPhoneInput: Boolean = false,
     val amountError: String = "",
     val phoneError: String = "",
@@ -83,6 +86,7 @@ fun RechargeWalletScreen(
     onStcPaySelected: () -> Unit,
     onPhoneChange: (String) -> Unit,
     onClearPhone: () -> Unit,
+    onCountryCodeClick: () -> Unit,
     onPayClick: () -> Unit
 ) {
     val focusRequester = rememberAutoFocusRequester()
@@ -214,77 +218,18 @@ fun RechargeWalletScreen(
 
                 // ── Phone Number Input (STC only) ──
                 AnimatedVisibility(visible = uiState.showPhoneInput) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 20.dp, vertical = 20.dp)
-                    ) {
-                        val borderColor = if (uiState.phoneError.isNotEmpty())
-                            Color(0xFFE00000)
-                        else
-                            Color(0xFFDDDDDD)
-
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(55.dp)
-                                .border(1.5.dp, borderColor, RoundedCornerShape(8.dp))
-                                .padding(horizontal = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            // Country code
-                            PoppinsText(
-                                text = uiState.countryCode,
-                                fontSize = 18.sp
-                            )
-
-                            Spacer(modifier = Modifier.width(8.dp))
-
-                            // Phone number input
-                            BasicTextField(
-                                value = uiState.phoneNumber,
-                                onValueChange = { newValue ->
-                                    if (newValue.length <= 13) {
-                                        onPhoneChange(newValue)
-                                    }
-                                },
-                                textStyle = TextStyle(
-                                    fontFamily = PoppinsFamily,
-                                    fontWeight = FontWeight.Normal,
-                                    fontSize = 18.sp,
-                                    color = InRideColors.Black
-                                ),
-                                singleLine = true,
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
-                                cursorBrush = SolidColor(InRideColors.DarkBlue),
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .focusRequester(phoneFocusRequester)
-                            )
-
-                            // Clear button
-                            if (uiState.phoneNumber.isNotEmpty()) {
-                                Image(
-                                    painter = painterResource(R.drawable.ic_cross_internal),
-                                    contentDescription = "Clear",
-                                    modifier = Modifier
-                                        .size(24.dp)
-                                        .clickable { onClearPhone() }
-                                )
-                            }
-                        }
-
-                        // Phone error
-                        AnimatedVisibility(visible = uiState.phoneError.isNotEmpty()) {
-                            PoppinsText(
-                                text = uiState.phoneError,
-                                fontSize = 14.sp,
-                                color = Color(0xFFE00000),
-                                modifier = Modifier.padding(top = 5.dp)
-                            )
-                        }
-                    }
+                    PhoneInputSection(
+                        phoneNumber = uiState.phoneNumber,
+                        countryState = uiState.countryState,
+                        isError = uiState.phoneError.isNotEmpty(),
+                        onPhoneChange = onPhoneChange,
+                        onClearPhone = onClearPhone,
+                        onCountryCodeClick = onCountryCodeClick,
+                        focusRequester = phoneFocusRequester,
+                        onDone = onPayClick
+                    )
                 }
+
             }
 
             // ── Pay Button ──
