@@ -65,6 +65,7 @@ import com.google.firebase.messaging.FirebaseMessaging
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
 import com.google.gson.JsonObject
+import com.google.gson.JsonParser
 import com.google.gson.reflect.TypeToken
 import com.google.maps.android.PolyUtil
 import com.inride.client.R
@@ -2453,48 +2454,26 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
         addTextToTextView("Current location: " + eventCurrentLocation.currentLatitude + "," + eventCurrentLocation.currentLongitude)
     }
 
-    //aman check
+
     @Subscribe(threadMode = ThreadMode.MAIN)
     fun onEvent(data: CustomerArrivedSocket) {
         logger.d("onEvent CustomerArrivedSocket: ${data.message}")
         try {
+            // 1. Centralized parsing via ViewModel (GSON-based)
+            val jsonObject = JsonParser.parseString(data.message).asJsonObject
+            viewModel.parseEtaResponse(jsonObject)
+
+            // 2. Legacy flag handling for special events
             val jObj = JSONObject(data.message)
-            val flag = jObj.getInt(NotificationConstant.Companion.KEY_FLAG)
-            if (jObj.has(NotificationConstant.Companion.KEY_FLAG) && jObj.getInt(
-                    NotificationConstant.Companion.KEY_FLAG
-                ) == 143
+            val flag = jObj.optInt(NotificationConstant.Companion.KEY_FLAG, 0)
+
+            if (flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()
             ) {
-                if (ApiResponseFlags.ACTION_RIDE.getOrdinal() == flag) {
-                    try {
-                        val mDataObj = jObj.getJSONObject("data")
-                        val rawTotal = ceil(mDataObj.getDouble("ride_time")).toInt()
-                        val total = if (rawTotal <= 0) 1 else rawTotal
-                        
-                        val lat = mDataObj.getDouble("start_latitude")
-                        val lngg = mDataObj.getDouble("start_longitude")
-                        val status = mDataObj.optInt("status", -1)
-
-                        // Sync to ViewModel — this triggers observeUiState for reactive UI/Map updates
-                        viewModel.handleDriverLocationUpdate(lat, lngg, total.toString())
-
-                        // If status changed, refresh session to sync everything
-                        if (status != -1 && status != currentStatus) {
-                            callApiLoginAccessToken(mContext, "")
-                        }
-                    } catch (e: Exception) {
-                        e.printStackTrace()
-                    }
-                } else if (flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
-                    flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()
-                ) {
-                    logoutUser(mContext, this@ArrvingDriverActivity)
-                } else if (flag == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()) {
-                    if (!isDialodShow()) {
-                        somethingWentWrongDialog()
-                    }
-                } else {
-                    logger.d("cancelETATime callback received")
-                    cancelETATime()
+                logoutUser(mContext, this@ArrvingDriverActivity)
+            } else if (flag == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()) {
+                if (!isDialodShow()) {
+                    somethingWentWrongDialog()
                 }
             }
             if (jObj.has(NotificationConstant.Companion.KEY_FLAG) && jObj.getInt(

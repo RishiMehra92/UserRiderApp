@@ -36,7 +36,7 @@ class SocketRequestManager {
     }
 
     val onConnected = Emitter.Listener { args ->
-        logger.w("onConnected")
+        logger.w("SOCKET_REQUEST_DEBUG: onConnected")
     }
 
     val onPing = Emitter.Listener { args ->
@@ -48,11 +48,15 @@ class SocketRequestManager {
     }
 
     val onDisconnect = Emitter.Listener { args ->
-        logger.w("onDisconnect")
+        logger.w("SOCKET_REQUEST_DEBUG: onDisconnect")
     }
 
     val onConnectError = Emitter.Listener { args ->
-        // Intentionally empty based on original Java code
+        val error = if (args.isNotEmpty()) args[0] else "Unknown error"
+        logger.w("SOCKET_REQUEST_DEBUG: onConnectError detail: $error")
+        if (error is Exception) {
+            error.printStackTrace()
+        }
     }
 
     val onSocketWelcome = Emitter.Listener { args ->
@@ -65,7 +69,7 @@ class SocketRequestManager {
 
     val onSocketNotification = Emitter.Listener { args ->
         try {
-            logger.w("onSocketNotification: ${JSONObject(args[0].toString())}")
+            logger.w("SOCKET_REQUEST_DEBUG: onSocketNotification: ${JSONObject(args[0].toString())}")
             CustomerRequestSocket().apply {
                 message = JSONObject(args[0].toString()).toString()
                 EventBus.getDefault().post(this)
@@ -82,7 +86,7 @@ class SocketRequestManager {
 
     val onSocketSupportReply = Emitter.Listener { args ->
         try {
-            logger.w("onSocketSupportReply: ${JSONObject(args[0].toString())}")
+            logger.w("SOCKET_REQUEST_DEBUG: onSocketSupportReply: ${JSONObject(args[0].toString())}")
 
             val mJsonObj = JSONObject(args[0].toString())
             val mData = mJsonObj.getJSONObject("data")
@@ -103,7 +107,6 @@ class SocketRequestManager {
         if (mSocket != null && mSocket!!.connected()) return mSocket
 
         try {
-            logger.w("NOOconnectSocket")
             val httpLoggingInterceptor = HttpLoggingInterceptor().apply {
                 setLevel(HttpLoggingInterceptor.Level.BODY)
             }
@@ -117,15 +120,18 @@ class SocketRequestManager {
                 callFactory = okHttpClient
                 webSocketFactory = okHttpClient
                 reconnection = true
+                // Force websocket to avoid handshake issues on some restricted networks
+                transports = arrayOf("websocket")
                 query = "user_id=${Preferences.get(mContext, Preferences.KEY_USER_ID)}&user_type=0&access_token=${Preferences.get(mContext, Preferences.ACCESS_TOKEN)}"
             }
+
+            val fullUrl = SocketConstant.SERVER_URL_REQUEST
+            val path = SocketConstant.CHAT_SOCKET_PATH ?: "/socket.io/"
+            logger.w("SOCKET_REQUEST_DEBUG: Connecting to $fullUrl with path '$path' and query: ${options.query}")
 
             // Use chat socket path from remote config
             if (!SocketConstant.CHAT_SOCKET_PATH.isNullOrEmpty()) {
                 options.path = SocketConstant.CHAT_SOCKET_PATH
-                logger.d("Chat socket path APPLIED: ${options.path}, SERVER_URL_REQUEST: '${SocketConstant.SERVER_URL_REQUEST}'")
-            } else {
-                logger.d("Chat socket path is NULL — using default /socket.io/, SERVER_URL_REQUEST: '${SocketConstant.SERVER_URL_REQUEST}'")
             }
 
             Logger.getLogger(javaClass.name).level = Level.ALL
@@ -134,6 +140,7 @@ class SocketRequestManager {
 
             mSocket?.apply {
                 on("onConnected", onConnected)
+                on(Socket.EVENT_CONNECT, onConnected)
                 on(Socket.EVENT_PING, onPing)
                 on(Socket.EVENT_CONNECTING, onConnecting)
                 on(Socket.EVENT_DISCONNECT, onDisconnect)

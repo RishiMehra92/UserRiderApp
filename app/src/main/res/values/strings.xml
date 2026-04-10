@@ -1789,4 +1789,5 @@
     <string name="viewing_your_request">%1$d %2$s viewing your request</string>
     <string name="max">Max</string>
     <string name="drivers">drivers</string>
+    <string name="arrived_for_pickup">Arrived for pickup</string>
 </resources>

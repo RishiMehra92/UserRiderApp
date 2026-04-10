@@ -405,7 +405,7 @@ class ArrivingDriverViewModel @Inject constructor(
             }
     }
 
-    private fun parseEtaResponse(json: JsonObject) {
+      fun parseEtaResponse(json: JsonObject) {
         try {
             // Check for nested "data" object (as seen in arriving.java)
             val data = json.getAsJsonObject("data") ?: json
