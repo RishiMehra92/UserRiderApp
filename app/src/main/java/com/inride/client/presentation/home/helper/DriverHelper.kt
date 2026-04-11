@@ -112,17 +112,26 @@ class DriverHelper(private val activity: HomeActivity) {
         activity.shimmer_view_dialogFindDriverConfirm?.visibility = View.VISIBLE
 
         if (isFrom.equals("BOOK_AGAIN", ignoreCase = true)) {
-            activity.sourceLatitude =
-                Preferences.get(activity, Preferences.KEY_SOURCE_LAT).toDouble()
-            activity.sourceLongitude =
-                Preferences.get(activity, Preferences.KEY_SOURCE_LONG).toDouble()
+            val intentSrcLat = activity.intent.getDoubleExtra("pickupLatitude", 0.0)
+            val intentSrcLng = activity.intent.getDoubleExtra("pickupLongitude", 0.0)
+            
+            if (intentSrcLat != 0.0) {
+                activity.sourceLatitude = intentSrcLat
+                activity.sourceLongitude = intentSrcLng
+            } else {
+                activity.sourceLatitude =
+                    Preferences.get(activity, Preferences.KEY_SOURCE_LAT).toDoubleOrNull() ?: 0.0
+                activity.sourceLongitude =
+                    Preferences.get(activity, Preferences.KEY_SOURCE_LONG).toDoubleOrNull() ?: 0.0
+            }
+            
             activity.destinationLatitude = activity.intent.getDoubleExtra(
                 "dropLatitude",
-                Preferences.get(activity, Preferences.KEY_SOURCE_LAT).toDouble()
+                Preferences.get(activity, Preferences.KEY_DESTINATION_LAT).toDoubleOrNull() ?: 0.0
             )
             activity.destinationLongitude = activity.intent.getDoubleExtra(
                 "dropLongitude",
-                Preferences.get(activity, Preferences.KEY_SOURCE_LONG).toDouble()
+                Preferences.get(activity, Preferences.KEY_DESTINATION_LONG).toDoubleOrNull() ?: 0.0
             )
         } else {
             activity.sourceLatitude =

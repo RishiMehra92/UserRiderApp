@@ -96,6 +96,8 @@ data class RecentRideItemUi(
     val currency: String = "",
     val historyIconUrl: String = "",
     val status: Int = 0,
+    val pickupLatitude: Double = 0.0,
+    val pickupLongitude: Double = 0.0,
     val dropLatitude: Double = 0.0,
     val dropLongitude: Double = 0.0,
     val opDropLatitude: Double = 0.0,

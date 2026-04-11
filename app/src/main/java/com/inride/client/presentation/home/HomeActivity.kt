@@ -2337,6 +2337,9 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
     private var lastWhereToItemClickTime = 0L
 
     private fun handleWhereToItemClick(item: com.inride.client.domain.models.hometab.List, tabName: String) {
+        // Log current addresses before processing the click
+        logger.d("WhereToItemClick: Current Source='${whereToState.sourceText}', Destination='${whereToState.destinationText}'")
+
         // Debounce: prevent rapid double-taps from triggering multiple openFindADriverScreen calls
         val now = System.currentTimeMillis()
         if (now - lastWhereToItemClickTime < 800) return
@@ -2537,6 +2540,8 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
     }
 
     private fun handleCurrentLocationClick() {
+        // Log current addresses before processing the current location click
+        logger.d("CurrentLocationClick: Current Source='${whereToState.sourceText}', Destination='${whereToState.destinationText}'")
         skipNextSearchTrigger = true
         if (Preferences.get(mContext, Preferences.KEY_LATITUDE) != "") {
             currentLatitude = Preferences.get(mContext, Preferences.KEY_LATITUDE).toDouble()
@@ -2589,6 +2594,9 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
     }
 
     private fun handleSearchResultClick(result: SearchResultItem) {
+        // Log current addresses before processing the search result click
+        logger.d("SearchResultClick: Current Source='${whereToState.sourceText}', Destination='${whereToState.destinationText}'")
+
         // Skip search trigger on programmatic text changes caused by setting the selected address
         skipNextSearchTrigger = true
 

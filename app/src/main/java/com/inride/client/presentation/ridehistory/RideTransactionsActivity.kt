@@ -382,6 +382,8 @@ class RideTransactionsActivity : BaseComposeActivity() {
                     currency = rideInfo.currency ?: "",
                     historyIconUrl = rideInfo.historyIcon ?: "",
                     status = rideInfo.status ?: 0,
+                    pickupLatitude = rideInfo.pickupLatitude ?: 0.0,
+                    pickupLongitude = rideInfo.pickupLongitude ?: 0.0,
                     dropLatitude = rideInfo.dropLatitude ?: 0.0,
                     dropLongitude = rideInfo.dropLongitude ?: 0.0,
                     opDropLatitude = rideInfo.op_drop_latitude ?: 0.0,
@@ -438,18 +440,29 @@ class RideTransactionsActivity : BaseComposeActivity() {
     }
 
     private fun handleBookAgain(ride: RecentRideItemUi) {
+        // Save both names and coordinates to Preferences so DriverHelper can read them
         Preferences.save(this, Preferences.KEY_DESTINATION_NAME, ride.dropAddress)
         Preferences.save(this, Preferences.KEY_SOURCE_NAME, ride.pickupAddress)
 
-        val intent = Intent(this,  HomeActivity::class.java).apply {
+        val pickupLat = ride.pickupLatitude.toString()
+        val pickupLong = ride.pickupLongitude.toString()
+        val dropLat = (if (ride.dropLatitude != 0.0) ride.dropLatitude else ride.opDropLatitude).toString()
+        val dropLong = (if (ride.dropLongitude != 0.0) ride.dropLongitude else ride.opDropLongitude).toString()
+
+        Preferences.save(this, Preferences.KEY_SOURCE_LAT, pickupLat)
+        Preferences.save(this, Preferences.KEY_SOURCE_LONG, pickupLong)
+        Preferences.save(this, Preferences.KEY_DESTINATION_LAT, dropLat)
+        Preferences.save(this, Preferences.KEY_DESTINATION_LONG, dropLong)
+
+        // Mark as custom source so HomeActivity doesn't overwrite it with current location
+        Preferences.save(this, Preferences.KEY_SOURCE_IS_CUSTOM, "true")
+
+        val intent = Intent(this, HomeActivity::class.java).apply {
             putExtra("isFromBookAgain", true)
-            if (ride.dropLatitude != 0.0) {
-                putExtra("dropLatitude", ride.dropLatitude)
-                putExtra("dropLongitude", ride.dropLongitude)
-            } else {
-                putExtra("dropLatitude", ride.opDropLatitude)
-                putExtra("dropLongitude", ride.opDropLongitude)
-            }
+            putExtra("dropLatitude", dropLat.toDouble())
+            putExtra("dropLongitude", dropLong.toDouble())
+            putExtra("pickupLatitude", pickupLat.toDouble())
+            putExtra("pickupLongitude", pickupLong.toDouble())
         }
         startActivity(intent)
     }
