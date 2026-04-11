@@ -70,6 +70,7 @@ import com.inride.client.core.receiver.MyInternetReceiver
 import com.inride.client.core.network.retrofit.ApiClient
 import com.inride.client.core.network.retrofit.ApiInterface
 import com.inride.client.core.network.retrofit.ApiResponseFlags
+import com.inride.client.core.util.AddressUtil
 import com.inride.client.core.util.Utils
 import com.inride.client.presentation.arriving.ArrvingDriverActivity
 import com.inride.client.presentation.home.HomeActivity
@@ -333,11 +334,11 @@ class OfferYourFareActivityNew : AppCompatActivity(), Internetchange {
                 put("client_id", "EEBUOvQq7RRJBxJm")
                 put("access_token", Preferences.get(this@OfferYourFareActivityNew, Preferences.ACCESS_TOKEN))
                 put("operator_token", "249469694e7e17f335cf23e203dd64ba")
-                put("drop_location_address", Preferences.get(this@OfferYourFareActivityNew, Preferences.KEY_DESTINATION_NAME) ?: "")
+                put("drop_location_address", AddressUtil.safeAddress(Preferences.get(this@OfferYourFareActivityNew, Preferences.KEY_DESTINATION_NAME) ?: "", ""))
                 put("ride_distance", "${region.rideDistance}")
                 put("latitude", "$sourceLatitude")
                 put("op_drop_latitude", "$destinationLatitude")
-                put("pickup_location_address", Preferences.get(this@OfferYourFareActivityNew, Preferences.KEY_SOURCE_NAME) ?: "")
+                put("pickup_location_address", AddressUtil.safeAddress(Preferences.get(this@OfferYourFareActivityNew, Preferences.KEY_SOURCE_NAME) ?: "", ""))
                 put("promo_to_apply", "-1")
                 put("ride_time", "20")
                 put("op_drop_longitude", "$destinationLongitude")
@@ -428,11 +429,17 @@ class OfferYourFareActivityNew : AppCompatActivity(), Internetchange {
         Intent(this, StartBidActivity::class.java).apply {
             putExtra("isFromFindDriver", true)
             putExtra("sessionId", sessionId)
-            putExtra("drop_location_address", Preferences.get(this@OfferYourFareActivityNew, Preferences.KEY_DESTINATION_NAME) ?: "")
+            
+            val dropAdd = Preferences.get(this@OfferYourFareActivityNew, Preferences.KEY_DESTINATION_NAME) ?: ""
+            putExtra("drop_location_address", AddressUtil.safeAddress(dropAdd, ""))
+            
             putExtra("ride_distance", "${region.rideDistance}")
             putExtra("latitude", sourceLatitude)
             putExtra("op_drop_latitude", destinationLatitude)
-            putExtra("pickup_location_address", Preferences.get(this@OfferYourFareActivityNew, Preferences.KEY_SOURCE_NAME) ?: "")
+            
+            val pickupAdd = Preferences.get(this@OfferYourFareActivityNew, Preferences.KEY_SOURCE_NAME) ?: ""
+            putExtra("pickup_location_address", AddressUtil.safeAddress(pickupAdd, ""))
+            
             putExtra("promo_to_apply", "-1")
             putExtra("ride_time", "${region.rideTime}")
             putExtra("driver_eta_time", "${region.nearestDriverEta}")

@@ -294,7 +294,7 @@ class RideDetailActivity : BaseActivity(), OnMapReadyCallback {
             )
 
             // Trigger reverse geocoding if addresses are placeholders
-            if (isServerPlaceholder(pickupAdd) && sourceLatitude != null && sourceLongitude != null) {
+            if (AddressUtil.isServerPlaceholder(pickupAdd) && sourceLatitude != null && sourceLongitude != null) {
                 AddressUtil.fetchAddress(sourceLatitude!!, sourceLongitude!!) { resolved ->
                     if (resolved.isNotBlank()) {
                         uiState = uiState.copy(pickupAddress = resolved)
@@ -303,7 +303,7 @@ class RideDetailActivity : BaseActivity(), OnMapReadyCallback {
                 }
             }
 
-            if (isServerPlaceholder(dropAdd) && dropLatitude != null && dropLongitude != null && dropLatitude != 0.0) {
+            if (AddressUtil.isServerPlaceholder(dropAdd) && dropLatitude != null && dropLongitude != null && dropLatitude != 0.0) {
                 AddressUtil.fetchAddress(dropLatitude!!, dropLongitude!!) { resolved ->
                     if (resolved.isNotBlank()) {
                         uiState = uiState.copy(dropAddress = resolved)
@@ -331,20 +331,7 @@ class RideDetailActivity : BaseActivity(), OnMapReadyCallback {
     }
 
 
-    /**
-     * Checks for exact server placeholder strings only.
-     * These are specific patterns the backend sends when no address is set.
-     */
-    private fun isServerPlaceholder(address: String): Boolean {
-        val upper = address.trim().uppercase()
-        return address.isBlank() ||
-                upper == "NULL" ||
-                upper == "NO_PICKUP_ADDRESS" ||
-                upper == "NO_DROP_ADDRESS" ||
-                upper == "NO_DESTINATION_ADDRESS" ||
-                upper == "NOT_AVAILABLE" ||
-                upper == "N/A"
-    }
+
 
 
     private fun setupMapMarkers(

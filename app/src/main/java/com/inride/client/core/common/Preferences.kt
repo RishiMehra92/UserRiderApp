@@ -2,6 +2,7 @@ package com.inride.client.core.common
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.inride.client.core.util.AddressUtil
 
 object Preferences {
 
@@ -120,6 +121,11 @@ object Preferences {
 
     @JvmStatic
     fun save(context: Context, key: String, value: String) {
+        try {
+            if (AddressUtil.shouldFilterSave(key, value)) return
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
         sp = context.getSharedPreferences(APP_PREF, 0)
         sp!!.edit().putString(key, value).apply()
     }
@@ -142,6 +148,11 @@ object Preferences {
      */
     @JvmStatic
     fun saveSync(context: Context, key: String, value: String) {
+        try {
+            if (AddressUtil.shouldFilterSave(key, value)) return
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
         sp = context.getSharedPreferences(APP_PREF, 0)
         sp!!.edit().putString(key, value).commit()
     }

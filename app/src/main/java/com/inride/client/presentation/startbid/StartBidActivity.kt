@@ -115,6 +115,7 @@ import com.inride.client.core.interfaces.Internetchange
 import com.inride.client.core.network.retrofit.ApiResponseFlags
 import com.inride.client.core.network.socket.CustomerRequestSocket
 import com.inride.client.core.receiver.MyInternetReceiver
+import com.inride.client.core.util.AddressUtil
 import com.inride.client.core.util.EncryptionUtils
 import com.inride.client.core.util.HomeUtil
 import com.inride.client.core.util.MyApplication
@@ -319,8 +320,8 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
             sourceLongitude = intent.getDoubleExtra("longitude", 0.0)
             destinationLatitude = intent.getDoubleExtra("op_drop_latitude", 0.0)
             destinationLongitude = intent.getDoubleExtra("op_drop_longitude", 0.0)
-            destinationName = intent.getStringExtra("drop_location_address") ?: ""
-            sourceName = intent.getStringExtra("pickup_location_address") ?: ""
+            destinationName = AddressUtil.safeAddress(intent.getStringExtra("drop_location_address"), "")
+            sourceName = AddressUtil.safeAddress(intent.getStringExtra("pickup_location_address"), "")
             distanceValue = intent.getStringExtra("ride_distance") ?: ""
             currency = intent.getStringExtra("currency") ?: ""
             enteredAmount = intent.getDoubleExtra("enteredAmount", 0.0)
@@ -427,8 +428,8 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
                 sourceLongitude = intent.getDoubleExtra("longitude", 0.0)
                 destinationLatitude = intent.getDoubleExtra("op_drop_latitude", 0.0)
                 destinationLongitude = intent.getDoubleExtra("op_drop_longitude", 0.0)
-                destinationName = intent.getStringExtra("drop_location_address") ?: ""
-                sourceName = intent.getStringExtra("pickup_location_address") ?: ""
+                destinationName = AddressUtil.safeAddress(intent.getStringExtra("drop_location_address"), "")
+                sourceName = AddressUtil.safeAddress(intent.getStringExtra("pickup_location_address"), "")
                 distanceValue = intent.getStringExtra("ride_distance") ?: ""
                 currency = intent.getStringExtra("currency") ?: ""
                 enteredAmount = intent.getDoubleExtra("enteredAmount", 0.0)
@@ -1319,7 +1320,7 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
         params["ride_distance"] = distanceValue
         params["latitude"] = "$sourceLatitude"
         params["op_drop_latitude"] = "$destinationLatitude"
-        params["pickup_location_address"] = sourceName
+        params["pickup_location_address"] = AddressUtil.safeAddress(sourceName, "")
         params["promo_to_apply"] = promoToApply
         params["promo_applied"] = promoApplied
         params["ride_time"] = "20"
@@ -1355,6 +1356,10 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
         clearAllNotifications()
         showMoreOffersDialog = false
         if (!MyApplication.getInstance().isOnline()) return
+        
+        // Join engagement room immediately for real-time updates
+        MyApplication.getInstance().getSocketManager()?.joinEngagement(sessionId)
+
         val params = buildCommonBidParams()
         params["fare"] = "$fare"
         params["driver_id"] = "$driverId"
@@ -1438,11 +1443,11 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
         params["client_id"] = "EEBUOvQq7RRJBxJm"
         params["access_token"] = Preferences.get(this, Preferences.ACCESS_TOKEN) ?: ""
         params["operator_token"] = "249469694e7e17f335cf23e203dd64ba"
-        params["drop_location_address"] = destinationName
+        params["drop_location_address"] = AddressUtil.safeAddress(destinationName, "")
         params["ride_distance"] = distanceValue
         params["latitude"] = "$sourceLatitude"
         params["op_drop_latitude"] = "$destinationLatitude"
-        params["pickup_location_address"] = sourceName
+        params["pickup_location_address"] = AddressUtil.safeAddress(sourceName, "")
         params["promo_to_apply"] = promoToApply
         params["promo_applied"] = promoApplied
         params["ride_time"] = "20"
@@ -1470,8 +1475,8 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
         sourceLongitude = response.longitude ?: sourceLongitude
         destinationLatitude = response.opDropLatitude ?: destinationLatitude
         destinationLongitude = response.opDropLongitude ?: destinationLongitude
-        destinationName = response.dropLocationAddress ?: destinationName
-        sourceName = response.pickupLocationAddress ?: sourceName
+        destinationName = AddressUtil.safeAddress(response.dropLocationAddress, destinationName)
+        sourceName = AddressUtil.safeAddress(response.pickupLocationAddress, sourceName)
         sessionId = response.sessionId ?: sessionId
         currency = response.currency ?: currency
         enteredAmount = response.finalSettledFare ?: enteredAmount
@@ -2205,6 +2210,10 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
                             else 1f,
                             onClick = {
                                 driver.isAcceptclick = true
+                                // Immediately join the engagement room using sessionId to be ready for ETA updates
+                                if (sessionId != 0) {
+                                    MyApplication.REF_SMART_APPLICATION?.getSocketManager()?.joinEngagement(sessionId)
+                                }
                                 callAcceptRide(driver.driverID, driver.driverFare)
                                 // Force recompose
                                 val snapshot = ArrayList(driverList)

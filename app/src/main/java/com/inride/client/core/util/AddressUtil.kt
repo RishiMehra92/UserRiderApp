@@ -87,4 +87,46 @@ object AddressUtil {
             }
         }.start()
     }
+
+    /**
+     * Checks for exact server placeholder strings.
+     * These are specific patterns the backend sends when no address is set.
+     */
+    fun isServerPlaceholder(address: String?): Boolean {
+        if (address.isNullOrBlank()) return true
+        val upper = address.trim().uppercase()
+        return upper == "NULL" ||
+                upper == "NO_PICKUP_ADDRESS" ||
+                upper == "NO_DROP_ADDRESS" ||
+                upper == "NO_DESTINATION_ADDRESS" ||
+                upper == "NOT_AVAILABLE" ||
+                upper == "N/A"
+    }
+
+    /**
+     * Returns the address if it's valid, otherwise returns a fallback.
+     */
+    fun safeAddress(address: String?, fallback: String): String {
+        return if (isServerPlaceholder(address)) fallback else address!!
+    }
+
+    /**
+     * Set of keys in Preferences that represent address names.
+     */
+    private val ADDRESS_KEYS = setOf(
+        Constants.KEY_PICKUP_LOCATION_ADDRESS,
+        "KEY_SOURCE_NAME",
+        "KEY_DESTINATION_NAME",
+        "KEY_DESTINATION_NAME_DISPLAY",
+        "KEY_DESTINATION_NAME_SHORT",
+        "KEY_SOURCE_NAME_SHORT"
+    )
+
+    /**
+     * Checks if a value should be filtered out before being saved to Preferences.
+     */
+    fun shouldFilterSave(key: String, value: String): Boolean {
+        if (!ADDRESS_KEYS.contains(key)) return false
+        return isServerPlaceholder(value)
+    }
 }

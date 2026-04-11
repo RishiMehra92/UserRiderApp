@@ -20,6 +20,7 @@ import com.inride.client.core.network.retrofit.ApiClient
 import com.inride.client.core.network.retrofit.ApiInterface
 import com.inride.client.core.network.retrofit.ApiResponseFlags
 import com.inride.client.core.network.retrofit.Constants
+import com.inride.client.core.util.AddressUtil
 import com.payment.paymentsdk.PaymentSdkActivity
 import com.payment.paymentsdk.PaymentSdkConfigBuilder
 import com.payment.paymentsdk.integrationmodels.PaymentSdkApms
@@ -350,11 +351,11 @@ class PayActivity : BaseComposeActivity(), CallbackPaymentInterface {
             params["client_id"] = "EEBUOvQq7RRJBxJm"
             params["access_token"] = Preferences.get(this, Preferences.ACCESS_TOKEN) ?: ""
             params["operator_token"] = "249469694e7e17f335cf23e203dd64ba"
-            params["drop_location_address"] = Preferences.get(this, Preferences.KEY_DESTINATION_NAME) ?: ""
+            params["drop_location_address"] = AddressUtil.safeAddress(Preferences.get(this, Preferences.KEY_DESTINATION_NAME) ?: "", "")
             params["ride_distance"] = rideDistance
             params["latitude"] = sourceLatitude
             params["op_drop_latitude"] = destinationLatitude
-            params["pickup_location_address"] = Preferences.get(this, Preferences.KEY_SOURCE_NAME) ?: ""
+            params["pickup_location_address"] = AddressUtil.safeAddress(Preferences.get(this, Preferences.KEY_SOURCE_NAME) ?: "", "")
 
             if (appliedPromo != 0) {
                 params["promo_to_apply"] = "$appliedPromo"
@@ -380,14 +381,14 @@ class PayActivity : BaseComposeActivity(), CallbackPaymentInterface {
             }
 
             val shortPickup = Preferences.get(this, Preferences.KEY_SOURCE_NAME_SHORT) ?: ""
-            params["short_picup_address"] = shortPickup.ifEmpty {
+            params["short_picup_address"] = AddressUtil.safeAddress(shortPickup.ifEmpty {
                 Preferences.get(this, Preferences.KEY_SOURCE_NAME) ?: ""
-            }
+            }, "")
 
             val shortDrop = Preferences.get(this, Preferences.KEY_DESTINATION_NAME_SHORT) ?: ""
-            params["short_drop_address"] = shortDrop.ifEmpty {
+            params["short_drop_address"] = AddressUtil.safeAddress(shortDrop.ifEmpty {
                 Preferences.get(this, Preferences.KEY_DESTINATION_NAME) ?: ""
-            }
+            }, "")
 
             HomeUtil().putDefaultParams(params)
 
@@ -408,11 +409,11 @@ class PayActivity : BaseComposeActivity(), CallbackPaymentInterface {
                             val i = Intent(this@PayActivity, StartBidActivity::class.java)
                             i.putExtra("isFromFindDriver", true)
                             i.putExtra("sessionId", sessionId)
-                            i.putExtra("drop_location_address", Preferences.get(this@PayActivity, Preferences.KEY_DESTINATION_NAME) ?: "")
+                            i.putExtra("drop_location_address", AddressUtil.safeAddress(Preferences.get(this@PayActivity, Preferences.KEY_DESTINATION_NAME) ?: "", ""))
                             i.putExtra("ride_distance", rideDistance)
                             i.putExtra("latitude", sourceLatitude.toDoubleOrNull() ?: 0.0)
                             i.putExtra("op_drop_latitude", destinationLatitude.toDoubleOrNull() ?: 0.0)
-                            i.putExtra("pickup_location_address", Preferences.get(this@PayActivity, Preferences.KEY_SOURCE_NAME) ?: "")
+                            i.putExtra("pickup_location_address", AddressUtil.safeAddress(Preferences.get(this@PayActivity, Preferences.KEY_SOURCE_NAME) ?: "", ""))
 
                             i.putExtra("promo_to_apply", if (appliedPromo != 0) "$appliedPromo" else "-1")
                             i.putExtra("customer_vat", vehicleTax.toIntOrNull() ?: 0)

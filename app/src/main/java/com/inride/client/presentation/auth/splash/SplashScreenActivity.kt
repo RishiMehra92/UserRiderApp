@@ -252,6 +252,13 @@ class SplashScreenActivity : BaseComposeActivity() {
 
         // Remote Config fetches in parallel — updates URL/socket/config silently
         fetchRemoteConfig()
+
+        // Connect SocketManager early if user is already logged in (fast path)
+        if (!accessToken.isNullOrEmpty()) {
+            Thread {
+                MyApplication.REF_SMART_APPLICATION?.getSocketManager()?.connectSocket(this)
+            }.start()
+        }
     }
 
     // ─────────────────────────────────────────────────────────────
@@ -932,6 +939,12 @@ class SplashScreenActivity : BaseComposeActivity() {
                         status == EngagementStatus.ARRIVED.getOrdinal()
                     ) {
                         Preferences.save(this, Preferences.LAST_ENGAGEMENT_DATA, engagementJson)
+
+                        // Immediately join the engagement room to start listening for ETA
+                        lastEngagement.engagementId?.let { id ->
+                            MyApplication.REF_SMART_APPLICATION?.getSocketManager()?.joinEngagement(id.toInt())
+                        }
+
                         navigateWhenReady {
                             startActivity(Intent(this, ArrvingDriverActivity::class.java))
                             finishAffinity()

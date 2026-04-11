@@ -21,6 +21,7 @@ import java.util.logging.Logger
 class SocketManager {
     private val logger = AppLogger.create<SocketManager>()
     private var mSocket: Socket? = null
+    private var currentSocketUrl: String? = null
 
     private var emitSuccessCallback_SendMessage: EmitSuccessCallback_SendMessage? = null
     private var emitSuccessCallback_ChatList: EmitSuccessCallback_ChatList? = null
@@ -58,14 +59,14 @@ class SocketManager {
             val responseData = args[0].toString()
             logger.w("SOCKET_DEBUG: onGetDriverETA data: $responseData")
             
-            if (Preferences.getBool(MyApplication.getInstance(), Preferences.KEY_IS_SOCKET)) {
+          //  if (Preferences.getBool(MyApplication.getInstance(), Preferences.KEY_IS_SOCKET)) {
                 CustomerArrivedSocket().apply {
                     message = responseData
                     EventBus.getDefault().post(this)
                 }
-            } else {
-                logger.w("SOCKET_DEBUG: KEY_IS_SOCKET is false, but keeping listener active for status updates.")
-            }
+//            } else {
+//                logger.w("SOCKET_DEBUG: KEY_IS_SOCKET is false, but keeping listener active for status updates.")
+//            }
         } catch (e: Exception) {
             logger.e("SOCKET_DEBUG: Error in onGetDriverETA", e)
             e.printStackTrace()
@@ -92,14 +93,20 @@ class SocketManager {
     }
 
     fun connectSocket(mContext: Context): Socket? {
-        logger.w("connectSocket")
-        if (mSocket != null && mSocket!!.connected()) return mSocket
+        val userId = Preferences.get(mContext, Preferences.KEY_USER_ID)
+        val accessToken = Preferences.get(mContext, Preferences.ACCESS_TOKEN)
+        
+        logger.w("connectSocket: userId=$userId, hasToken=${!accessToken.isNullOrEmpty()}")
+        
+        if (mSocket != null && mSocket!!.connected()) {
+            logger.i("connectSocket: Already connected, returning existing socket.")
+            return mSocket
+        }
 
         try {
             val httpLoggingInterceptor = HttpLoggingInterceptor().apply {
                 setLevel(HttpLoggingInterceptor.Level.BODY)
             }
-            logger.w("okhttp3 interceptor: $httpLoggingInterceptor")
 
             val okHttpClient = OkHttpClient.Builder()
                 .addInterceptor(httpLoggingInterceptor)
@@ -109,25 +116,42 @@ class SocketManager {
                 callFactory = okHttpClient
                 webSocketFactory = okHttpClient
                 reconnection = true
-                // Force websocket to avoid handshake issues on some restricted networks
                 transports = arrayOf("websocket")
-                query = "user_id=${Preferences.get(mContext, Preferences.KEY_USER_ID)}&user_type=0&access_token=${Preferences.get(mContext, Preferences.ACCESS_TOKEN)}"
+                query = "user_id=$userId&user_type=0&access_token=$accessToken"
             }
 
             val fullUrl = SocketConstant.SERVER_URL
             val path = SocketConstant.RIDES_SOCKET_PATH ?: "/socket.io/"
             logger.w("SOCKET_DEBUG: Connecting to $fullUrl with path '$path' and query: ${options.query}")
 
-            // Use rides socket path from remote config
             if (!SocketConstant.RIDES_SOCKET_PATH.isNullOrEmpty()) {
                 options.path = SocketConstant.RIDES_SOCKET_PATH
             }
 
             Logger.getLogger(javaClass.name).level = Level.ALL
 
-            mSocket = IO.socket(SocketConstant.SERVER_URL, options)
+            // Re-create socket if URL changed or if it doesn't exist
+            if (mSocket == null || currentSocketUrl != SocketConstant.SERVER_URL) {
+                logger.w("SOCKET_DEBUG: Creating new socket instance (URL change or first init). Old: $currentSocketUrl, New: ${SocketConstant.SERVER_URL}")
+                mSocket?.disconnect()
+                mSocket = IO.socket(SocketConstant.SERVER_URL, options)
+                currentSocketUrl = SocketConstant.SERVER_URL
+            }
 
             mSocket?.apply {
+                // Remove existing listeners to avoid duplicates if connectSocket is called multiple times
+                off("onConnected", onConnected)
+                off(Socket.EVENT_CONNECT, onConnected)
+                off(Socket.EVENT_RECONNECT, onConnected)
+                off(Socket.EVENT_PING, onPing)
+                off(Socket.EVENT_CONNECTING, onConnecting)
+                off(Socket.EVENT_DISCONNECT, onDisconnect)
+                off(Socket.EVENT_CONNECT_ERROR, onConnectError)
+                off(Socket.EVENT_CONNECT_TIMEOUT, onConnectError)
+                off("get_driver_eta_response", onGetDriverETA)
+                off("welcome2", onSocketWelcome)
+
+                // Re-add listeners
                 on("onConnected", onConnected)
                 on(Socket.EVENT_CONNECT, onConnected)
                 on(Socket.EVENT_RECONNECT, onConnected)
@@ -138,13 +162,15 @@ class SocketManager {
                 on(Socket.EVENT_CONNECT_TIMEOUT, onConnectError)
                 on("get_driver_eta_response", onGetDriverETA)
                 on("welcome2", onSocketWelcome)
+                
                 connect()
             }
         } catch (e: Exception) {
+            logger.e("SOCKET_DEBUG: connectSocket failed", e)
             e.printStackTrace()
         }
 
-        logger.i("connectSocket: mSocket ${mSocket?.id()}")
+        logger.i("connectSocket trace: mSocket ID ${mSocket?.id()} isConnected=${mSocket?.connected()}")
         return mSocket
     }
 
@@ -167,6 +193,16 @@ class SocketManager {
         } else {
             logger.w("SOCKET_DEBUG: Cannot join room yet — socket not connected. activeEngagementId is set to $engagementId and will join upon connection.")
         }
+    }
+
+    fun setupEtaListener() {
+        mSocket?.off("get_driver_eta_response", onGetDriverETA) // ensure no duplicates
+        mSocket?.on("get_driver_eta_response", onGetDriverETA)
+    }
+
+    fun removeEtaListener() {
+        mSocket?.off("get_driver_eta_response", onGetDriverETA)
+        activeEngagementId = null
     }
 
     fun isSocketConnected(): Boolean {

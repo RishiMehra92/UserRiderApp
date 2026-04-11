@@ -7,6 +7,9 @@ import com.google.android.gms.maps.model.LatLng
 import com.google.gson.Gson
 import com.google.gson.JsonObject
 import com.inride.client.core.common.Preferences
+import com.inride.client.core.common.PushFlags
+import com.inride.client.core.util.AddressUtil
+import com.inride.client.domain.models.EngagementStatus
 import com.inride.client.domain.models.LoginOtp.LastEngagementInfo
 import com.inride.client.domain.models.verifyOTP.VerifyOTPResponse
 import com.inride.client.presentation.arriving.model.*
@@ -232,34 +235,20 @@ class ArrivingDriverViewModel @Inject constructor(
      */
     private fun resolveAddress(apiAddress: String?, prefsKey: String?): String {
         // 1. Use API address if non-blank and not a server placeholder
-        if (!apiAddress.isNullOrBlank() && apiAddress != "null" && !isServerPlaceholder(apiAddress)) {
+        if (!apiAddress.isNullOrBlank() && apiAddress != "null" && !AddressUtil.isServerPlaceholder(apiAddress)) {
             return apiAddress
         }
 
         // 2. Fallback to SharedPreferences
         if (prefsKey != null) {
             val fromPrefs = repository.getPreference(prefsKey)
-            if (fromPrefs.isNotBlank() && fromPrefs != "null" && !isServerPlaceholder(fromPrefs)) {
+            if (fromPrefs.isNotBlank() && fromPrefs != "null" && !AddressUtil.isServerPlaceholder(fromPrefs)) {
                 return fromPrefs
             }
         }
 
         // 3. Return empty — caller will trigger reverse geocode if coordinates exist
         return ""
-    }
-
-    /**
-     * Checks for exact server placeholder strings only.
-     * These are specific patterns the backend sends when no address is set.
-     * Intentionally narrow to avoid rejecting real addresses.
-     */
-    private fun isServerPlaceholder(address: String): Boolean {
-        val upper = address.trim().uppercase()
-        return upper == "NO_PICKUP_ADDRESS" ||
-                upper == "NO_DROP_ADDRESS" ||
-                upper == "NO_DESTINATION_ADDRESS" ||
-                upper == "NOT_AVAILABLE" ||
-                upper == "N/A"
     }
 
     /**
@@ -375,20 +364,35 @@ class ArrivingDriverViewModel @Inject constructor(
 
     fun startEtaPolling() {
         stopEtaPolling()
+        
+        // No longer polling per API deprecation. Delegate to sockets instead.
+        val engagementIdInt = _uiState.value.engagementId.toIntOrNull()
+        if (engagementIdInt != null) {
+            com.inride.client.core.util.MyApplication.REF_SMART_APPLICATION?.getSocketManager()?.joinEngagement(engagementIdInt)
+            com.inride.client.core.util.MyApplication.REF_SMART_APPLICATION?.getSocketManager()?.setupEtaListener()
+        }
+        
+        /*
         etaPollingJob = viewModelScope.launch {
             while (isActive) {
                 fetchDriverETA()
                 delay(ETA_POLL_INTERVAL)
             }
         }
+        */
     }
 
     fun stopEtaPolling() {
+        /*
         etaPollingJob?.cancel()
         etaPollingJob = null
+        */
+        
+        com.inride.client.core.util.MyApplication.REF_SMART_APPLICATION?.getSocketManager()?.removeEtaListener()
     }
 
     private suspend fun fetchDriverETA() {
+        /*
         val state = _uiState.value
         if (state.engagementId.isBlank()) return
 
@@ -403,6 +407,7 @@ class ArrivingDriverViewModel @Inject constructor(
             .onFailure { e ->
                 Log.e(TAG, "ETA fetch failed: ${e.message}")
             }
+        */    
     }
 
       fun parseEtaResponse(json: JsonObject) {
@@ -649,9 +654,24 @@ class ArrivingDriverViewModel @Inject constructor(
                         val verifyEngagement = userStatus.lastEngagementInfo?.firstOrNull()
                         if (verifyEngagement != null) {
                             val engagementJson = gson.toJson(verifyEngagement)
-                            repository.savePreference(Preferences.LAST_ENGAGEMENT_DATA, engagementJson)
                             val engagement = gson.fromJson(engagementJson, LastEngagementInfo::class.java)
-                            applyEngagementData(engagement)
+                            
+                            if (engagement.status == EngagementStatus.ENDED.getOrdinal()) {
+                                Log.i(TAG, "Ride is ENDED (status 3) under Flag 132. Checking for rating data.")
+                                if (userStatus.lastRide != null) {
+                                    Log.i(TAG, "Rating data found for status 3. Navigating to Rating Screen.")
+                                    val lastRideJson = gson.toJson(userStatus.lastRide)
+                                    repository.savePreference(Preferences.LAST_RIDE_DATA, lastRideJson)
+                                    repository.savePreference(Preferences.LAST_ENGAGEMENT_DATA, "")
+                                    stopEtaPolling()
+                                    _uiEvents.emit(ArrivingUiEvent.NavigateToRating(lastRideJson))
+                                } else {
+                                    Log.i(TAG, "Rating data (lastRide) missing for status 3. Falling back to Home or wait for next manual refresh.")
+                                }
+                            } else {
+                                repository.savePreference(Preferences.LAST_ENGAGEMENT_DATA, engagementJson)
+                                applyEngagementData(engagement)
+                            }
                         }
                     }
                     userStatus != null && (userStatus.flag == 402 || userStatus.flag == 105) -> {
@@ -665,7 +685,8 @@ class ArrivingDriverViewModel @Inject constructor(
                         }
                     }
                     userStatus != null && userStatus.flag == 134 -> {
-                        // Ride complete → rating
+                        // Ride complete → navigate to rating
+                        Log.i(TAG, "Ride complete detected (Flag 134). Navigating to Rating Screen.")
                         val lastRideJson = gson.toJson(userStatus.lastRide)
                         repository.savePreference(Preferences.LAST_RIDE_DATA, lastRideJson)
                         repository.savePreference(Preferences.LAST_ENGAGEMENT_DATA, "")
@@ -714,8 +735,15 @@ class ArrivingDriverViewModel @Inject constructor(
                     // Session expired or error → refresh
                     refreshSession()
                 }
-                2 -> {
+                PushFlags.RIDE_ENDED.getOrdinal() -> {
+                    Log.i(TAG, "RIDE_ENDED received via socket/push. Refreshing session to get final fare.")
+                    // Clear engagement data early to prevent looping, then refresh
+                    repository.savePreference(Preferences.LAST_ENGAGEMENT_DATA, "")
+                    refreshSession()
+                }
+                PushFlags.RIDE_REJECTED_BY_DRIVER.getOrdinal() -> {
                     // Driver rejected → refresh and go home
+                    Log.i(TAG, "RIDE_REJECTED_BY_DRIVER received. Going home.")
                     refreshSession()
                 }
             }
@@ -830,10 +858,11 @@ class ArrivingDriverViewModel @Inject constructor(
     // ─── Internal Helpers ───────────────────────────────────────────────
 
     private fun mapStatusToPhase(status: Int): RidePhase = when (status) {
-        1 -> RidePhase.ACCEPTED      // Driver accepted, heading to pickup
-        14 -> RidePhase.ARRIVED      // Driver at pickup, waiting for customer
-        2 -> RidePhase.STARTED       // Ride in progress
-        20 -> RidePhase.RIDE_ON_RIDE // Current ride done, next pickup queued
+        EngagementStatus.ACCEPTED.getOrdinal() -> RidePhase.ACCEPTED      // 1: Driver heading to pickup
+        EngagementStatus.ARRIVED.getOrdinal() -> RidePhase.ARRIVED       // 14: Driver at pickup
+        EngagementStatus.STARTED.getOrdinal() -> RidePhase.STARTED       // 2: Ride in progress
+        EngagementStatus.RIDE_ON_RIDE.getOrdinal() -> RidePhase.RIDE_ON_RIDE // 20: Next pickup queued
+        EngagementStatus.ENDED.getOrdinal() -> RidePhase.UNKNOWN          // 3: Ended, status change will trigger refresh
         else -> RidePhase.UNKNOWN
     }
 
@@ -880,10 +909,12 @@ class ArrivingDriverViewModel @Inject constructor(
             dropLocation = LatLng(lat, lng)
         ) }
         
-        // Immediate ETA fetch for the new destination
+        // Immediate ETA fetch for the new destination via Socket (API Polling deprecated)
+        /*
         viewModelScope.launch {
             fetchDriverETA()
         }
+        */
     }
 
     private fun buildShareText(state: ArrivingUiState): String {

@@ -53,6 +53,7 @@ import com.inride.client.core.network.retrofit.ApiResponseFlags
 import com.inride.client.core.network.retrofit.Constants
 import com.inride.client.presentation.auth.login.ChooseLoginActivity
 import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.inride.client.core.util.AddressUtil
 import com.inride.client.presentation.arriving.ArrvingDriverActivity
 import com.inride.client.presentation.home.HomeActivity
 
@@ -85,15 +86,16 @@ class ApiHelper(private val activity: HomeActivity) {
      * returns the real geocoded address from KEY_CURRENT_LOCATION instead.
      * Never returns the literal "Current Location" label to the API.
      */
-    private fun safePickupAddress(): String {
-        val sourceName = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME) ?: ""
-        val currentLocLabel = activity.getString(R.string.current_location)
-        return if (sourceName.isEmpty() || sourceName == currentLocLabel) {
-            // Source is "Current Location" label or empty — use actual geocoded address
+    /**
+     * Retrieves the pickup address from preferences, ensuring it's not a server-side placeholder.
+     * If a placeholder (like "NO_PICKUP_ADDRESS") is found, it falls back to the geocoded current location.
+     */
+    fun safePickupAddress(): String {
+        val address = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME) ?: ""
+        return AddressUtil.safeAddress(
+            address,
             Preferences.get(activity.mContext, Preferences.KEY_CURRENT_LOCATION) ?: ""
-        } else {
-            sourceName
-        }
+        )
     }
 
     fun callFetchAddress(type: String) {

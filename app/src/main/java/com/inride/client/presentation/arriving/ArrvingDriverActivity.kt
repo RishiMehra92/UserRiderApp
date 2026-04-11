@@ -2463,9 +2463,14 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
             val jsonObject = JsonParser.parseString(data.message).asJsonObject
             viewModel.parseEtaResponse(jsonObject)
 
-            // 2. Legacy flag handling for special events
+            // 2. Delegate to ViewModel for state/navigation updates
             val jObj = JSONObject(data.message)
             val flag = jObj.optInt(NotificationConstant.Companion.KEY_FLAG, 0)
+            val dataMap = mutableMapOf<String, Any>()
+            jObj.keys().forEach { key -> dataMap[key] = jObj.get(key) }
+            viewModel.handlePushEvent(flag, dataMap)
+
+            // 3. Legacy flag handling for special events
 
             if (flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                 flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()
@@ -2488,6 +2493,14 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
             }
             if (PushFlags.RIDE_STARTED.getOrdinal() == flag) {
                 logger.i("GCMIntentServices: RIDE_STARTED received")
+                callApiLoginAccessToken(this, "")
+            }
+            if (PushFlags.RIDE_ENDED.getOrdinal() == flag) {
+                logger.i("GCMIntentServices: RIDE_ENDED received")
+                callApiLoginAccessToken(this, "")
+            }
+            if (PushFlags.STATUS_CHANGED.getOrdinal() == flag) {
+                logger.i("GCMIntentServices: STATUS_CHANGED received")
                 callApiLoginAccessToken(this, "")
             }
             if (jObj.has(NotificationConstant.Companion.KEY_FLAG) && jObj.getInt(
@@ -5637,7 +5650,12 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                                                 data.userCurrentStatus!!.lastEngagementInfo!![0]
                                             val mLastEngagmentData = gson.toJson(lastEngagementInfo)
 
-                                            if (EngagementStatus.ACCEPTED.getOrdinal() == lastEngagementInfo.status || EngagementStatus.STARTED.getOrdinal() == lastEngagementInfo.status || EngagementStatus.RIDE_ON_RIDE.getOrdinal() == lastEngagementInfo.status || EngagementStatus.ARRIVED.getOrdinal() == lastEngagementInfo.status) {
+                                            if (EngagementStatus.ACCEPTED.getOrdinal() == lastEngagementInfo.status ||
+                                                EngagementStatus.STARTED.getOrdinal() == lastEngagementInfo.status ||
+                                                EngagementStatus.RIDE_ON_RIDE.getOrdinal() == lastEngagementInfo.status ||
+                                                EngagementStatus.ARRIVED.getOrdinal() == lastEngagementInfo.status ||
+                                                EngagementStatus.ENDED.getOrdinal() == lastEngagementInfo.status
+                                            ) {
                                                 save(
                                                     mContext,
                                                     Preferences.LAST_ENGAGEMENT_DATA,
@@ -5678,23 +5696,18 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                                         } else if (data.userCurrentStatus != null &&
                                             data.userCurrentStatus!!.flag == 134
                                         ) {
+                                            logger.i("callApiLoginAccessToken: Ride Ended (Flag 134). Syncing with ViewModel.")
+                                            // Sync with ViewModel so it emits NavigateToRating UI event
+                                            viewModel.handleLoginResponse(response.body()!!)
+                                            
+                                            /* Manual navigation fallback - kept commented out to avoid double navigation 
                                             save(mContext, Preferences.LAST_ENGAGEMENT_DATA, "")
-                                            val lastRide =
-                                                data.userCurrentStatus!!.lastRide
-                                            val mLastRideData = gson.toJson(lastRide)
-                                            save(
-                                                mContext,
-                                                Preferences.LAST_RIDE_DATA,
-                                                mLastRideData
-                                            )
+                                            val lastRide = data.userCurrentStatus!!.lastRide
+                                            save(mContext, Preferences.LAST_RIDE_DATA, gson.toJson(lastRide))
                                             cancelETATime()
-                                            val intent =
-                                                Intent(
-                                                    mContext,
-                                                    RatingScreenActivity::class.java
-                                                )
-                                            startActivity(intent)
-                                            finishAffinity()
+                                            startActivity(Intent(mContext, RatingScreenActivity::class.java))
+                                            finishAffinity() 
+                                            */
                                         } else {
                                             save(mContext, Preferences.LAST_ENGAGEMENT_DATA, "")
                                             Handler(Looper.getMainLooper()).postDelayed(Runnable {
