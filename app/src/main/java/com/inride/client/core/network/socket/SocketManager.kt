@@ -29,10 +29,10 @@ class SocketManager {
     private var emitSuccessCallback_ListOfMessages: EmitSuccessCallback_ListOfMessages? = null
     private var activeEngagementId: Int? = null
 
-    val onConnected = Emitter.Listener { args ->
-        logger.w("SOCKET_DEBUG: onConnected/reconnected event received")
+    private val onConnected = Emitter.Listener { args ->
+        logger.w("SOCKET_DEBUG: EVENT_CONNECT received. ID: ${mSocket?.id()}")
         activeEngagementId?.let { id ->
-            logger.d("SOCKET_DEBUG: Re-joining engagement room: $id")
+            logger.d("SOCKET_DEBUG: Re-joining engagement room after connection: $id")
             joinEngagement(id)
         }
     }
@@ -45,9 +45,12 @@ class SocketManager {
     val onDisconnect = Emitter.Listener { args ->
         logger.w("SOCKET_DEBUG: onDisconnect")
     }
-    val onConnectError = Emitter.Listener { args ->
+    private val onConnectError = Emitter.Listener { args ->
         val error = if (args.isNotEmpty()) args[0] else "Unknown error"
-        logger.w("SOCKET_DEBUG: onConnectError detail: $error")
+        logger.w("SOCKET_DEBUG: EVENT_CONNECT_ERROR detail: $error")
+        if (error is JSONObject) {
+            logger.w("SOCKET_DEBUG: Error JSON: $error")
+        }
         if (error is Exception) {
             error.printStackTrace()
         }
@@ -116,31 +119,31 @@ class SocketManager {
                 callFactory = okHttpClient
                 webSocketFactory = okHttpClient
                 reconnection = true
-                transports = arrayOf("websocket")
+                // Start with polling and upgrade to websocket for maximum compatibility and stability
+                transports = arrayOf("polling", "websocket")
                 query = "user_id=$userId&user_type=0&access_token=$accessToken"
             }
 
             val fullUrl = SocketConstant.SERVER_URL
             val path = SocketConstant.RIDES_SOCKET_PATH ?: "/socket.io/"
-            logger.w("SOCKET_DEBUG: Connecting to $fullUrl with path '$path' and query: ${options.query}")
+            logger.w("SOCKET_DEBUG: Preparing connection to $fullUrl with path '$path'")
 
             if (!SocketConstant.RIDES_SOCKET_PATH.isNullOrEmpty()) {
                 options.path = SocketConstant.RIDES_SOCKET_PATH
             }
 
-            Logger.getLogger(javaClass.name).level = Level.ALL
+            Logger.getLogger(IO::class.java.name).level = Level.ALL
 
             // Re-create socket if URL changed or if it doesn't exist
             if (mSocket == null || currentSocketUrl != SocketConstant.SERVER_URL) {
-                logger.w("SOCKET_DEBUG: Creating new socket instance (URL change or first init). Old: $currentSocketUrl, New: ${SocketConstant.SERVER_URL}")
+                logger.w("SOCKET_DEBUG: Initializing new socket instance. URL: ${SocketConstant.SERVER_URL}")
                 mSocket?.disconnect()
                 mSocket = IO.socket(SocketConstant.SERVER_URL, options)
                 currentSocketUrl = SocketConstant.SERVER_URL
             }
 
             mSocket?.apply {
-                // Remove existing listeners to avoid duplicates if connectSocket is called multiple times
-                off("onConnected", onConnected)
+                // Remove existing listeners to avoid duplicates
                 off(Socket.EVENT_CONNECT, onConnected)
                 off(Socket.EVENT_RECONNECT, onConnected)
                 off(Socket.EVENT_PING, onPing)
@@ -151,8 +154,7 @@ class SocketManager {
                 off("get_driver_eta_response", onGetDriverETA)
                 off("welcome2", onSocketWelcome)
 
-                // Re-add listeners
-                on("onConnected", onConnected)
+                // Re-add listeners (using standard EVENT_CONNECT only)
                 on(Socket.EVENT_CONNECT, onConnected)
                 on(Socket.EVENT_RECONNECT, onConnected)
                 on(Socket.EVENT_PING, onPing)
@@ -163,6 +165,7 @@ class SocketManager {
                 on("get_driver_eta_response", onGetDriverETA)
                 on("welcome2", onSocketWelcome)
                 
+                logger.w("SOCKET_DEBUG: Invoking connect(). Current state: connected=${connected()}")
                 connect()
             }
         } catch (e: Exception) {

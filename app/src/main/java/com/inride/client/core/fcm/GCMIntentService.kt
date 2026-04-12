@@ -61,6 +61,7 @@ import org.json.JSONObject
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
+import com.inride.client.core.util.Foreground
 
 class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
 
@@ -368,6 +369,16 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
         try {
             val data = remoteMessage.data
             logger.e("onMessageReceived data=$data")
+
+            val isSocketConnected = MyApplication.getInstance().getSocketRequestManager()?.isSocketConnected() == true
+            // App is in foreground only if maximized AND Foreground utility says so
+            val isAppInForeground = !MyApplication.appMinimized && Foreground.get(this).isForeground
+
+            if (isAppInForeground && isSocketConnected) {
+                logger.d("onMessageReceived: skipping FCM processing — app is in foreground and socket 5013 is connected")
+                return
+            }
+
             EventBus.getDefault().post(data)
 
             val messageStr = data[KEY_MESSAGE]

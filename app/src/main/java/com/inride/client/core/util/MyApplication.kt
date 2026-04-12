@@ -330,7 +330,7 @@ open class MyApplication : MultiDexApplication(), Application.ActivityLifecycleC
         var REF_SMART_APPLICATION: MyApplication? = null
         
         @JvmField
-        var appMinimized = false
+        var appMinimized = true
         @JvmField
         var appActivity = ""
         

@@ -21,6 +21,7 @@ import com.inride.client.core.fcm.NotificationConstant
 import com.inride.client.presentation.auth.login.ChooseLoginActivity
 import com.inride.client.presentation.home.HomeActivity
 import com.inride.client.core.network.socket.CustomerRequestSocket
+import com.inride.client.core.util.Foreground
 import org.json.JSONObject
 
 class NotificationHelper(private val activity: HomeActivity) {
@@ -86,22 +87,18 @@ class NotificationHelper(private val activity: HomeActivity) {
             val notification = builder.build()
 
             //hideSmallIcon(notification);
-            logger.v("displayNotification: MyApplication.appMinimized=${MyApplication.appMinimized}")
-            if (MyApplication.appMinimized) {
+            // Phase 2: Suppress system notification UI if app is in foreground.
+            // We consider the app in background if appMinimized is true OR Foreground.isBackground is true.
+            val isBackground = MyApplication.appMinimized || Foreground.get(activity.mContext).isBackground
+            logger.v("displayNotification: appMinimized=${MyApplication.appMinimized}, isBackground=$isBackground")
+
+            if (isBackground) {
                 if (notificationManager != null) {
                     logger.v("displayNotification: notifying ID 2090")
                     notificationManager.notify(2090, notification)
                 }
             } else {
-                logger.v("displayNotification: MyApplication.appActivity=${MyApplication.appActivity}")
-
-                if (MyApplication.appActivity == "com.inride.client.presentation.arriving.ArrvingDriverActivity") {
-                } else {
-                    logger.v("displayNotification: notifying ID 101")
-                    if (notificationManager != null) {
-                        notificationManager.notify(101, notification)
-                    }
-                }
+                logger.v("displayNotification: skipped — app is in foreground (${MyApplication.appActivity})")
             }
         } catch (e: Exception) {
             e.printStackTrace()

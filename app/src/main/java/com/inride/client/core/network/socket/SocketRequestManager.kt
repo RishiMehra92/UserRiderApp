@@ -120,26 +120,37 @@ class SocketRequestManager {
                 callFactory = okHttpClient
                 webSocketFactory = okHttpClient
                 reconnection = true
-                // Force websocket to avoid handshake issues on some restricted networks
-                transports = arrayOf("websocket")
+                // Start with polling and upgrade to websocket for maximum compatibility and stability
+                transports = arrayOf("polling", "websocket")
                 query = "user_id=${Preferences.get(mContext, Preferences.KEY_USER_ID)}&user_type=0&access_token=${Preferences.get(mContext, Preferences.ACCESS_TOKEN)}"
             }
 
             val fullUrl = SocketConstant.SERVER_URL_REQUEST
             val path = SocketConstant.CHAT_SOCKET_PATH ?: "/socket.io/"
-            logger.w("SOCKET_REQUEST_DEBUG: Connecting to $fullUrl with path '$path' and query: ${options.query}")
+            logger.w("SOCKET_REQUEST_DEBUG: Preparing connection to $fullUrl with path '$path'")
 
             // Use chat socket path from remote config
             if (!SocketConstant.CHAT_SOCKET_PATH.isNullOrEmpty()) {
                 options.path = SocketConstant.CHAT_SOCKET_PATH
             }
 
-            Logger.getLogger(javaClass.name).level = Level.ALL
+            Logger.getLogger(IO::class.java.name).level = Level.ALL
 
             mSocket = IO.socket(SocketConstant.SERVER_URL_REQUEST, options)
 
             mSocket?.apply {
-                on("onConnected", onConnected)
+                // Remove existing listeners to avoid duplicates
+                off(Socket.EVENT_CONNECT, onConnected)
+                off(Socket.EVENT_PING, onPing)
+                off(Socket.EVENT_CONNECTING, onConnecting)
+                off(Socket.EVENT_DISCONNECT, onDisconnect)
+                off(Socket.EVENT_CONNECT_ERROR, onConnectError)
+                off(Socket.EVENT_CONNECT_TIMEOUT, onConnectError)
+                off("welcome", onSocketWelcome)
+                off("notification", onSocketNotification)
+                off("newEngagementChatMessage", onSocketSupportReply)
+
+                // Re-add listeners
                 on(Socket.EVENT_CONNECT, onConnected)
                 on(Socket.EVENT_PING, onPing)
                 on(Socket.EVENT_CONNECTING, onConnecting)
@@ -149,6 +160,8 @@ class SocketRequestManager {
                 on("welcome", onSocketWelcome)
                 on("notification", onSocketNotification)
                 on("newEngagementChatMessage", onSocketSupportReply)
+                
+                logger.w("SOCKET_REQUEST_DEBUG: Invoking connect(). Current state: connected=${connected()}")
                 connect()
             }
         } catch (e: Exception) {
