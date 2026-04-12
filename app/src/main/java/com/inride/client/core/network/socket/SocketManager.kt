@@ -30,7 +30,7 @@ class SocketManager {
     private var activeEngagementId: Int? = null
 
     private val onConnected = Emitter.Listener { args ->
-        logger.w("SOCKET_DEBUG: EVENT_CONNECT received. ID: ${mSocket?.id()}")
+        logger.w("SOCKET_DEBUG: >>> RIDES SOCKET (5009) CONNECTED SUCCESSFULLY <<< ID: ${mSocket?.id()}")
         activeEngagementId?.let { id ->
             logger.d("SOCKET_DEBUG: Re-joining engagement room after connection: $id")
             joinEngagement(id)
@@ -43,11 +43,11 @@ class SocketManager {
         logger.w("onConnecting")
     }
     val onDisconnect = Emitter.Listener { args ->
-        logger.w("SOCKET_DEBUG: onDisconnect")
+        logger.w("SOCKET_DEBUG: <<< RIDES SOCKET (5009) DISCONNECTED >>> Reason: ${args.contentToString()}")
     }
     private val onConnectError = Emitter.Listener { args ->
         val error = if (args.isNotEmpty()) args[0] else "Unknown error"
-        logger.w("SOCKET_DEBUG: EVENT_CONNECT_ERROR detail: $error")
+        logger.w("SOCKET_DEBUG: !!! RIDES SOCKET (5009) CONNECTION ERROR !!! Detail: $error")
         if (error is JSONObject) {
             logger.w("SOCKET_DEBUG: Error JSON: $error")
         }
@@ -144,6 +144,7 @@ class SocketManager {
 
             mSocket?.apply {
                 // Remove existing listeners to avoid duplicates
+                off("onConnected", onConnected)
                 off(Socket.EVENT_CONNECT, onConnected)
                 off(Socket.EVENT_RECONNECT, onConnected)
                 off(Socket.EVENT_PING, onPing)
@@ -154,7 +155,8 @@ class SocketManager {
                 off("get_driver_eta_response", onGetDriverETA)
                 off("welcome2", onSocketWelcome)
 
-                // Re-add listeners (using standard EVENT_CONNECT only)
+                // Re-add listeners (including custom 'onConnected' just in case)
+                on("onConnected", onConnected)
                 on(Socket.EVENT_CONNECT, onConnected)
                 on(Socket.EVENT_RECONNECT, onConnected)
                 on(Socket.EVENT_PING, onPing)
@@ -185,16 +187,19 @@ class SocketManager {
             put("engagement_id", engagementId)
         }
 
-        if (mSocket != null && mSocket!!.connected()) {
+        val isConnected = mSocket != null && mSocket!!.connected()
+        logger.d("SOCKET_DEBUG: joinEngagement($engagementId) called. Socket Connected: $isConnected")
+
+        if (isConnected) {
             logger.d("SOCKET_DEBUG: Emitting 'join_engagement_room' for engagementId: $engagementId")
             mSocket?.emit("join_engagement_room", json, object : Ack {
                 override fun call(vararg args: Any) {
-                    logger.d("SOCKET_DEBUG: 'join_engagement_room' ACK received: ${args.contentToString()}")
+                    logger.d("SOCKET_DEBUG: 'join_engagement_room' ACK received for $engagementId: ${args.contentToString()}")
                 }
             })
             logger.d("Subscribed to room: engagement_$engagementId")
         } else {
-            logger.w("SOCKET_DEBUG: Cannot join room yet — socket not connected. activeEngagementId is set to $engagementId and will join upon connection.")
+            logger.w("SOCKET_DEBUG: Cannot join room $engagementId yet — socket NOT connected. Room will be joined automatically upon connection.")
         }
     }
 

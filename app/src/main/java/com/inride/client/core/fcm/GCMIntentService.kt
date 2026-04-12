@@ -374,18 +374,22 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             // App is in foreground only if maximized AND Foreground utility says so
             val isAppInForeground = !MyApplication.appMinimized && Foreground.get(this).isForeground
 
-            if (isAppInForeground && isSocketConnected) {
-                logger.d("onMessageReceived: skipping FCM processing — app is in foreground and socket 5013 is connected")
+            val messageStr = data[KEY_MESSAGE]
+            val jObj = if (!messageStr.isNullOrEmpty()) JSONObject(messageStr) else null
+            val flag = jObj?.optInt(NotificationConstant.Companion.KEY_FLAG, 0) ?: 0
+
+            // Exclude critical flags from FCM skip. We want redundancy for transitions like RIDE_ENDED (3).
+            val isCriticalFlag = flag == 3 || flag == 5 || flag == 20 || flag == 134 || flag == 2
+
+            if (isAppInForeground && isSocketConnected && !isCriticalFlag) {
+                logger.d("onMessageReceived: skipping non-critical FCM processing (handled by socket 5013). Flag=$flag")
                 return
             }
 
             EventBus.getDefault().post(data)
 
-            val messageStr = data[KEY_MESSAGE]
-            if (!messageStr.isNullOrEmpty()) {
+            if (!messageStr.isNullOrEmpty() && jObj != null) {
                 try {
-                    val jObj = JSONObject(messageStr)
-                    val flag = jObj.getInt(KEY_FLAG)
                     val rawTitle = jObj.optString(KEY_TITLE, "")
                     val title = if (rawTitle.equals("InRide", ignoreCase = true)) "" else rawTitle
                     val _deepindex = jObj.optInt(KEY_DEEPINDEX, -1)

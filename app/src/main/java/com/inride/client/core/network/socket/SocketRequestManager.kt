@@ -36,7 +36,7 @@ class SocketRequestManager {
     }
 
     val onConnected = Emitter.Listener { args ->
-        logger.w("SOCKET_REQUEST_DEBUG: onConnected")
+        logger.w("SOCKET_REQUEST_DEBUG: >>> NOTIFICATION SOCKET (5013) CONNECTED SUCCESSFULLY <<< ID: ${mSocket?.id()}")
     }
 
     val onPing = Emitter.Listener { args ->
@@ -48,12 +48,12 @@ class SocketRequestManager {
     }
 
     val onDisconnect = Emitter.Listener { args ->
-        logger.w("SOCKET_REQUEST_DEBUG: onDisconnect")
+        logger.w("SOCKET_REQUEST_DEBUG: <<< NOTIFICATION SOCKET (5013) DISCONNECTED >>> Reason: ${args.contentToString()}")
     }
 
     val onConnectError = Emitter.Listener { args ->
         val error = if (args.isNotEmpty()) args[0] else "Unknown error"
-        logger.w("SOCKET_REQUEST_DEBUG: onConnectError detail: $error")
+        logger.w("SOCKET_REQUEST_DEBUG: !!! NOTIFICATION SOCKET (5013) CONNECTION ERROR !!! Detail: $error")
         if (error is Exception) {
             error.printStackTrace()
         }
