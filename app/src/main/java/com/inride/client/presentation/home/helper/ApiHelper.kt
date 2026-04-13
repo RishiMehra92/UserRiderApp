@@ -751,7 +751,7 @@ class ApiHelper(private val activity: HomeActivity) {
                 if (utcScheduleDateTime.isBlank()) {
                     logger.e("ScheduleRide error: pickup_time is empty (failed to convert ${activity.scheduleDateTimeFormate})")
                     activity.errorDialog("Fail", "Invalid pickup time format")
-                    return@launch
+                    return
                 }
 
                 HomeUtil().putDefaultParams(params)
