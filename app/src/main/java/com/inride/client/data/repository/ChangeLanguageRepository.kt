@@ -3,7 +3,7 @@ package com.inride.client.data.repository
 import com.inride.client.domain.models.verifyOTP.VerifyOTPResponse
 import com.inride.client.core.base.BaseRepository
 import com.inride.client.core.base.BaseResult
-import com.inride.client.data.remote.ApiServiceNew
+import com.inride.client.core.network.retrofit.ApiInterface
 import com.inride.client.data.remote.response.changelangugage.ChangeLanguageModel
 import javax.inject.Inject
 
@@ -12,7 +12,7 @@ import javax.inject.Inject
  * Mirrors old ChangeLanguageActivity network logic.
  */
 class ChangeLanguageRepository @Inject constructor(
-    private val apiServiceNew: ApiServiceNew
+    private val apiServiceNew: ApiInterface
 ) : BaseRepository() {
 
     /** Fetches available languages from /fetch_active_locales */

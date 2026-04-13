@@ -3,7 +3,7 @@ package com.inride.client.data.repository
 import com.inride.client.domain.models.LoginResponse
 import com.inride.client.core.base.BaseRepository
 import com.inride.client.core.base.BaseResult
-import com.inride.client.data.remote.ApiServiceNew
+import com.inride.client.core.network.retrofit.ApiInterface
 import javax.inject.Inject
 
 /**
@@ -11,7 +11,7 @@ import javax.inject.Inject
  * Handles generate OTP API call via coroutines.
  */
 class LoginMobileRepository @Inject constructor(
-    private val apiServiceNew: ApiServiceNew
+    private val apiServiceNew: ApiInterface
 ) : BaseRepository() {
 
     /**

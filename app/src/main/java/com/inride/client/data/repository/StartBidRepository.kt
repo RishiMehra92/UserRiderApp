@@ -5,7 +5,7 @@ import com.inride.client.domain.models.RideResponse.RideStatusResponse
 import com.inride.client.domain.models.isInRide.IsInRideModel
 import com.inride.client.core.base.BaseRepository
 import com.inride.client.core.base.BaseResult
-import com.inride.client.data.remote.ApiServiceNew
+import com.inride.client.core.network.retrofit.ApiInterface
 import com.inride.client.data.remote.OpenStreetApiService
 import com.inride.client.data.remote.PolylineApiService
 import com.inride.client.core.network.retrofit.Constants
@@ -17,7 +17,7 @@ import javax.inject.Inject
  * Old ApiInterface/ApiClient remain UNTOUCHED.
  */
 class StartBidRepository @Inject constructor(
-    private val apiServiceNew: ApiServiceNew,
+    private val apiServiceNew: ApiInterface,
     private val openStreetApiService: OpenStreetApiService,
     private val polylineApiService: PolylineApiService
 ) : BaseRepository() {

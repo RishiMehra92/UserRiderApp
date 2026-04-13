@@ -185,6 +185,7 @@ import com.inride.client.presentation.addplace.AddPlaceActivity
 import com.inride.client.presentation.auth.account.AccountActivity
 import com.inride.client.core.util.setOnSingleClickListener
 import com.inride.client.core.util.setSafeOnClickListener
+import com.inride.client.core.network.retrofit.ApiInterface
 
 @AndroidEntryPoint
 class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLocationListener,
@@ -573,17 +574,9 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             override fun onLocationResult(locationResult: LocationResult) {
                 for (location in locationResult.locations) {
                     if (location != null) {
-                        if (Preferences.get(mContext, Preferences.KEY_LATITUDE) != "") {
-                            currentLatitude =
-                                Preferences.get(mContext, Preferences.KEY_LATITUDE).toDouble()
-                            currentLongitude =
-                                Preferences.get(mContext, Preferences.KEY_LONGITUDE).toDouble()
-                        }
-                        LatLng(currentLatitude, currentLongitude)
-
-                        MarkerHelper().clearCurrentLocationMarker(markersCurrentLocation)
-
-
+                        logger.d("LocationUpdate: Received new location from FusedProvider: ${location.latitude}, ${location.longitude}")
+                        // Correct logic: Use the NEW location instead of reading stale Preferences
+                        locationDataHelper.onLocationChanged(location)
                     }
                 }
             }
@@ -2378,7 +2371,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                     val srcDisplayText = if (resolvedSrc.isNotEmpty()) resolvedSrc else getString(R.string.current_location)
                     Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, currentLatitude.toString())
                     Preferences.save(mContext, Preferences.KEY_SOURCE_LONG, currentLongitude.toString())
-                    Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, resolvedSrc)
+                    Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, resolvedSrc.ifEmpty { getString(R.string.current_location) })
                     sourceLatitude = currentLatitude
                     sourceLongitude = currentLongitude
                     whereToState = whereToState.copy(sourceText = srcDisplayText)
@@ -2486,7 +2479,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
     private fun callDeleteSavedAddress(item: List) {
         try {
             val apiInterface = com.inride.client.core.network.retrofit.ApiClient.client
-                .create(com.inride.client.core.network.retrofit.ApiInterface::class.java)
+                .create(ApiInterface::class.java)
 
             val currentLat = Preferences.get(mContext, Preferences.KEY_LATITUDE)
             val currentLng = Preferences.get(mContext, Preferences.KEY_LONGITUDE)

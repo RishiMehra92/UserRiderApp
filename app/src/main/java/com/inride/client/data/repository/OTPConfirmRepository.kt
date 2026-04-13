@@ -4,7 +4,7 @@ import com.inride.client.domain.models.LoginResponse
 import com.inride.client.domain.models.verifyOTP.VerifyOTPResponse
 import com.inride.client.core.base.BaseRepository
 import com.inride.client.core.base.BaseResult
-import com.inride.client.data.remote.ApiServiceNew
+import com.inride.client.core.network.retrofit.ApiInterface
 import javax.inject.Inject
 
 /**
@@ -13,7 +13,7 @@ import javax.inject.Inject
  * Old OTPConfirmScreen.java is NOT modified or deleted.
  */
 class OTPConfirmRepository @Inject constructor(
-    private val apiServiceNew: ApiServiceNew
+    private val apiServiceNew: ApiInterface
 ) : BaseRepository() {
 
     /**

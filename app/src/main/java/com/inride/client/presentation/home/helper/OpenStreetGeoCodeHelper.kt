@@ -10,6 +10,7 @@ import com.inride.client.presentation.home.HomeActivity
 import com.inride.client.core.network.retrofit.ApiClient
 import com.inride.client.core.network.retrofit.ApiInterface
 import com.inride.client.core.network.retrofit.Constants
+import com.inride.client.core.util.AddressUtil
 import org.json.JSONObject
 import retrofit2.Call
 import retrofit2.Callback
@@ -168,8 +169,7 @@ class OpenStreetGeoCodeHelper(private val activity: HomeActivity) {
         logger.d("handleGeocodeResult: currentEditFocus=${activity.currentEditFocus}, splitName='$splitName', shortName='$shortName'")
 
         if (isFromResume) {
-            Preferences.save(activity.mContext, Preferences.KEY_CURRENT_LOCATION, splitName)
-            Preferences.save(activity.mContext, Preferences.KEY_SOURCE_NAME, splitName)
+            AddressUtil.syncPickupAddress(activity.mContext, splitName)
         } else if (isFromSetOnMap) {
             activity.placePickerState.isLoading = false
             activity.selectedPlaceSetOnMap = splitName
@@ -177,8 +177,7 @@ class OpenStreetGeoCodeHelper(private val activity: HomeActivity) {
             if (activity.currentEditFocus) {
                 // currentEditFocus == true → SOURCE
                 activity.whereToState = activity.whereToState.copy(sourceText = splitName)
-                Preferences.save(activity.mContext, Preferences.KEY_SOURCE_NAME, splitName)
-                Preferences.save(activity.mContext, Preferences.KEY_SOURCE_NAME_SHORT, shortName)
+                AddressUtil.syncPickupAddress(activity.mContext, splitName)
             } else {
                 // currentEditFocus == false → DESTINATION
                 activity.binding?.includeFindDriver?.textViewDestSearchNew?.text = splitName
@@ -196,7 +195,7 @@ class OpenStreetGeoCodeHelper(private val activity: HomeActivity) {
                 else activity.mContext.getString(R.string.destination)
             )
         } else {
-            Preferences.save(activity.mContext, Preferences.KEY_CURRENT_LOCATION, splitName)
+            AddressUtil.syncPickupAddress(activity.mContext, splitName)
             activity.binding!!.includeHomeInitial.editTextSearchInitial!!.setText(
                 activity.getString(R.string.current_location)
             )

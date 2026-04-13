@@ -334,11 +334,12 @@ class OfferYourFareActivityNew : AppCompatActivity(), Internetchange {
                 put("client_id", "EEBUOvQq7RRJBxJm")
                 put("access_token", Preferences.get(this@OfferYourFareActivityNew, Preferences.ACCESS_TOKEN))
                 put("operator_token", "249469694e7e17f335cf23e203dd64ba")
-                put("drop_location_address", AddressUtil.safeAddress(Preferences.get(this@OfferYourFareActivityNew, Preferences.KEY_DESTINATION_NAME) ?: "", ""))
+                put("drop_location_address", AddressUtil.getActualDropAddress(this@OfferYourFareActivityNew))
                 put("ride_distance", "${region.rideDistance}")
                 put("latitude", "$sourceLatitude")
                 put("op_drop_latitude", "$destinationLatitude")
-                put("pickup_location_address", AddressUtil.safeAddress(Preferences.get(this@OfferYourFareActivityNew, Preferences.KEY_SOURCE_NAME) ?: "", ""))
+                
+                put("pickup_location_address", AddressUtil.getActualPickupAddress(this@OfferYourFareActivityNew))
                 put("promo_to_apply", "-1")
                 put("ride_time", "20")
                 put("op_drop_longitude", "$destinationLongitude")
@@ -370,7 +371,7 @@ class OfferYourFareActivityNew : AppCompatActivity(), Internetchange {
             @Suppress("UNCHECKED_CAST")
             Log.i("OfferFare-Params", "${JSONObject(params as Map<Any?, Any?>)}")
 
-            apiInterface.startBid(params).enqueue(object : Callback<JsonObject> {
+            apiInterface.startBidCallback(params).enqueue(object : Callback<JsonObject> {
                 override fun onResponse(call: Call<JsonObject>, response: Response<JsonObject>) {
                     try {
                         val jObj = JSONObject(response.body().toString())
@@ -437,8 +438,7 @@ class OfferYourFareActivityNew : AppCompatActivity(), Internetchange {
             putExtra("latitude", sourceLatitude)
             putExtra("op_drop_latitude", destinationLatitude)
             
-            val pickupAdd = Preferences.get(this@OfferYourFareActivityNew, Preferences.KEY_SOURCE_NAME) ?: ""
-            putExtra("pickup_location_address", AddressUtil.safeAddress(pickupAdd, ""))
+            putExtra("pickup_location_address", AddressUtil.getActualPickupAddress(this@OfferYourFareActivityNew))
             
             putExtra("promo_to_apply", "-1")
             putExtra("ride_time", "${region.rideTime}")
@@ -531,7 +531,7 @@ class OfferYourFareActivityNew : AppCompatActivity(), Internetchange {
             }
             HomeUtil().putDefaultParams(params)
 
-            apiInterface.isInRide(params).enqueue(object : Callback<IsInRideModel> {
+            apiInterface.isInRideCallback(params).enqueue(object : Callback<IsInRideModel> {
                 override fun onResponse(call: Call<IsInRideModel>, response: Response<IsInRideModel>) {
                     try {
                         val body = response.body() ?: return
@@ -563,11 +563,20 @@ class OfferYourFareActivityNew : AppCompatActivity(), Internetchange {
                 put("latitude", Preferences.get(this@OfferYourFareActivityNew, Preferences.KEY_LATITUDE) ?: "")
                 put("longitude", Preferences.get(this@OfferYourFareActivityNew, Preferences.KEY_LONGITUDE) ?: "")
                 put("login_type", "0")
+
+                val pickupAdd = Preferences.get(this@OfferYourFareActivityNew, Preferences.KEY_SOURCE_NAME) ?: ""
+                val geocodedAdd = Preferences.get(this@OfferYourFareActivityNew, Preferences.KEY_CURRENT_LOCATION) ?: ""
+                val resolvedPickup = if (AddressUtil.isPlaceHolderLabel(pickupAdd, this@OfferYourFareActivityNew)) {
+                    if (AddressUtil.isPlaceHolderLabel(geocodedAdd, this@OfferYourFareActivityNew)) "" else geocodedAdd
+                } else {
+                    pickupAdd
+                }
+                put("pickup_location_address", resolvedPickup.ifEmpty { pickupAdd })
             }
             HomeUtil().putDefaultParams(params)
 
             val apiInterface = ApiClient.client.create(ApiInterface::class.java)
-            apiInterface.getUserCurrentStatus(params).enqueue(object : Callback<RideStatusResponse> {
+            apiInterface.getUserCurrentStatusCallback(params).enqueue(object : Callback<RideStatusResponse> {
                 override fun onResponse(call: Call<RideStatusResponse>, response: Response<RideStatusResponse>) {
                     val body = response.body() ?: return
                     handleRideStatusResponse(body)
@@ -661,7 +670,7 @@ class OfferYourFareActivityNew : AppCompatActivity(), Internetchange {
         }
         HomeUtil().putDefaultParams(params)
 
-        apiInterface.fetchWalletBalance(params).enqueue(object : Callback<JsonObject> {
+        apiInterface.fetchWalletBalanceCallback(params).enqueue(object : Callback<JsonObject> {
             override fun onResponse(call: Call<JsonObject>, response: Response<JsonObject>) {
                 try {
                     val jObj = JSONObject(response.body().toString())

@@ -14,12 +14,12 @@ class LocationDataHelper(private val activity: HomeActivity) {
         if (location != null) {
             Preferences.save(activity, Preferences.KEY_LATITUDE, location.latitude.toString())
             Preferences.save(activity, Preferences.KEY_LONGITUDE, location.longitude.toString())
+            
+            // Update HomeActivity variables directly from the fresh location object
+            activity.currentLatitude = location.latitude
+            activity.currentLongitude = location.longitude
+            
             activity.filterReverseGeoCodeData(false, false)
-
-            if (Preferences.get(activity.mContext, Preferences.KEY_LATITUDE) != "") {
-                activity.currentLatitude = Preferences.get(activity.mContext, Preferences.KEY_LATITUDE).toDouble()
-                activity.currentLongitude = Preferences.get(activity.mContext, Preferences.KEY_LONGITUDE).toDouble()
-            }
             LatLng(activity.currentLatitude, activity.currentLongitude)
 
             MarkerHelper().clearCurrentLocationMarker(activity.markersCurrentLocation)

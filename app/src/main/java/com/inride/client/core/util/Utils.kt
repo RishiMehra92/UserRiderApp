@@ -20,6 +20,7 @@ import com.google.gson.reflect.TypeToken
 import com.inride.client.domain.models.hometab.Datum
 import com.inride.client.domain.models.searchSelf.SelfServerSearchModel
 import com.inride.client.core.common.Preferences
+import com.inride.client.core.network.retrofit.ApiInterface
 import com.inride.client.presentation.picker.Country
 import com.inride.client.presentation.picker.CountryPicker
 import com.inride.client.presentation.auth.login.ChooseLoginActivity
@@ -626,8 +627,8 @@ object Utils {
     fun saveAddress(context: Context, params: HashMap<String, String>, onPlaceUpdated: (() -> Unit)? = null) {
         if (!MyApplication.getInstance().isOnline()) return
         try {
-            val apiInterface = com.inride.client.core.network.retrofit.ApiClient.client.create(com.inride.client.core.network.retrofit.ApiInterface::class.java)
-            val resultCall = apiInterface.addSavedLocation(params)
+            val apiInterface = com.inride.client.core.network.retrofit.ApiClient.client.create( ApiInterface::class.java)
+            val resultCall = apiInterface.addSavedLocationCallback(params)
             resultCall.enqueue(object : retrofit2.Callback<com.google.gson.JsonObject> {
                 override fun onResponse(call: retrofit2.Call<com.google.gson.JsonObject>, response: retrofit2.Response<com.google.gson.JsonObject>) {
                     try {

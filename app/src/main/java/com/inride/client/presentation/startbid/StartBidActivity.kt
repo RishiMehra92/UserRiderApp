@@ -11,6 +11,7 @@ import android.net.ConnectivityManager
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import com.inride.client.core.util.AppLogger
 import android.view.View
 import android.widget.Toast
@@ -321,7 +322,12 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
             destinationLatitude = intent.getDoubleExtra("op_drop_latitude", 0.0)
             destinationLongitude = intent.getDoubleExtra("op_drop_longitude", 0.0)
             destinationName = AddressUtil.safeAddress(intent.getStringExtra("drop_location_address"), "")
-            sourceName = AddressUtil.safeAddress(intent.getStringExtra("pickup_location_address"), "")
+            val intentPickup = intent.getStringExtra("pickup_location_address")
+            sourceName = if (intentPickup.isNullOrBlank() || AddressUtil.isPlaceHolderLabel(intentPickup, this)) {
+                AddressUtil.getActualPickupAddress(this)
+            } else {
+                AddressUtil.safeAddress(intentPickup, "")
+            }
             distanceValue = intent.getStringExtra("ride_distance") ?: ""
             currency = intent.getStringExtra("currency") ?: ""
             enteredAmount = intent.getDoubleExtra("enteredAmount", 0.0)
@@ -429,7 +435,12 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
                 destinationLatitude = intent.getDoubleExtra("op_drop_latitude", 0.0)
                 destinationLongitude = intent.getDoubleExtra("op_drop_longitude", 0.0)
                 destinationName = AddressUtil.safeAddress(intent.getStringExtra("drop_location_address"), "")
-                sourceName = AddressUtil.safeAddress(intent.getStringExtra("pickup_location_address"), "")
+                val intentPickup = intent.getStringExtra("pickup_location_address")
+            sourceName = if (intentPickup.isNullOrBlank() || AddressUtil.isPlaceHolderLabel(intentPickup, this)) {
+                AddressUtil.getActualPickupAddress(this)
+            } else {
+                AddressUtil.safeAddress(intentPickup, "")
+            }
                 distanceValue = intent.getStringExtra("ride_distance") ?: ""
                 currency = intent.getStringExtra("currency") ?: ""
                 enteredAmount = intent.getDoubleExtra("enteredAmount", 0.0)
@@ -738,7 +749,7 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
             }
         }
 
-        // ── User Status (getUserCurrentStatus) ──
+
         viewModel.userStatusState.observe(this) { result ->
             if (result is BaseResult.Success) {
                 handleUserStatusResponse(result.data)
@@ -904,7 +915,6 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
                 val driverId = jObj.optInt("driver_id", -1)
                 val alreadyExists = driverList.any { it.driverID == driverId.toLong() }
                 if (!alreadyExists) {
-                    GCMIntentService.startRing(this, 1)
                     val driver = parseDriverFromJson(jObj)
                     driverList.add(driver)
 
@@ -1423,6 +1433,7 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
         params["longitude"] = Preferences.get(this, Preferences.KEY_LONGITUDE) ?: ""
         params["login_type"] = "0"
         HomeUtil().putDefaultParams(params)
+        Log.d("sdhfjshdfjh ",params.toList().toString())
         viewModel.getUserCurrentStatus(params)
     }
 
@@ -1443,11 +1454,12 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
         params["client_id"] = "EEBUOvQq7RRJBxJm"
         params["access_token"] = Preferences.get(this, Preferences.ACCESS_TOKEN) ?: ""
         params["operator_token"] = "249469694e7e17f335cf23e203dd64ba"
-        params["drop_location_address"] = AddressUtil.safeAddress(destinationName, "")
+        params["drop_location_address"] = AddressUtil.getActualDropAddress(this)
         params["ride_distance"] = distanceValue
         params["latitude"] = "$sourceLatitude"
         params["op_drop_latitude"] = "$destinationLatitude"
-        params["pickup_location_address"] = AddressUtil.safeAddress(sourceName, "")
+        
+        params["pickup_location_address"] = AddressUtil.getActualPickupAddress(this)
         params["promo_to_apply"] = promoToApply
         params["promo_applied"] = promoApplied
         params["ride_time"] = "20"
@@ -1461,9 +1473,7 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
         return params
     }
 
-    // ════════════════════════════════════════════════════════════════
-    // Handle getUserCurrentStatus response
-    // ════════════════════════════════════════════════════════════════
+
     private fun handleUserStatusResponse(response: RideStatusResponse) {
         val gson = Gson()
         logger.d("handleUserStatusResponse: flag=${response.flag}")
@@ -1476,7 +1486,14 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
         destinationLatitude = response.opDropLatitude ?: destinationLatitude
         destinationLongitude = response.opDropLongitude ?: destinationLongitude
         destinationName = AddressUtil.safeAddress(response.dropLocationAddress, destinationName)
-        sourceName = AddressUtil.safeAddress(response.pickupLocationAddress, sourceName)
+        
+        val newSource = response.pickupLocationAddress ?: ""
+        val geocoded = Preferences.get(this, Preferences.KEY_CURRENT_LOCATION) ?: ""
+        sourceName = if (AddressUtil.isPlaceHolderLabel(newSource, this)) {
+            if (AddressUtil.isPlaceHolderLabel(geocoded, this)) sourceName else geocoded
+        } else {
+            newSource
+        }
         sessionId = response.sessionId ?: sessionId
         currency = response.currency ?: currency
         enteredAmount = response.finalSettledFare ?: enteredAmount

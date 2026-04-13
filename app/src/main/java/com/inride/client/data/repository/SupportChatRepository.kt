@@ -5,7 +5,7 @@ import com.inride.client.domain.models.SettleUserDebt
 import com.inride.client.domain.models.supportchat.SupportHistoryModel
 import com.inride.client.core.base.BaseRepository
 import com.inride.client.core.base.BaseResult
-import com.inride.client.data.remote.ApiServiceNew
+import com.inride.client.core.network.retrofit.ApiInterface
 import okhttp3.MultipartBody
 import okhttp3.RequestBody
 import javax.inject.Inject
@@ -16,7 +16,7 @@ import javax.inject.Inject
  * Old ApiInterface/ApiClient remain UNTOUCHED.
  */
 class SupportChatRepository @Inject constructor(
-    private val apiServiceNew: ApiServiceNew
+    private val apiServiceNew: ApiInterface
 ) : BaseRepository() {
 
     suspend fun generateSupportTicket(params: Map<String, String>): BaseResult<SettleUserDebt> =

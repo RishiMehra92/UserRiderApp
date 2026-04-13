@@ -8,7 +8,7 @@ import com.inride.client.domain.models.fetchaddress.FetchAddress
 import com.inride.client.presentation.placepicker.legacy.CurrentModel.GetCurrenCityModel
 import com.inride.client.core.base.BaseRepository
 import com.inride.client.core.base.BaseResult
-import com.inride.client.data.remote.ApiServiceNew
+import com.inride.client.core.network.retrofit.ApiInterface
 import com.inride.client.data.remote.GoogleMapsApiService
 import com.inride.client.data.remote.OpenStreetApiService
 import javax.inject.Inject
@@ -19,13 +19,13 @@ import javax.inject.Inject
  * Old API calls remain UNTOUCHED.
  */
 class ChangeLocationRepository @Inject constructor(
-    private val apiServiceNew: ApiServiceNew,
+    private val apiServiceNew: ApiInterface,
     private val googleMapsApiService: GoogleMapsApiService,
     private val openStreetApiService: OpenStreetApiService
 ) : BaseRepository() {
 
     // ─────────────────────────────────────────────────────────────
-    // Main API (ApiServiceNew)
+    // Main API (ApiInterface)
     // ─────────────────────────────────────────────────────────────
 
     suspend fun updateLocation(params: Map<String, String>): BaseResult<JsonObject> =

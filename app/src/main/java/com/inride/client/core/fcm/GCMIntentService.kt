@@ -7,8 +7,10 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Color
+import android.media.AudioAttributes
 import android.media.AudioManager
 import android.media.MediaPlayer
+import android.media.RingtoneManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -49,8 +51,7 @@ import com.inride.client.presentation.rating.RatingScreenActivity
 import com.inride.client.presentation.startbid.StartBidActivity
 import com.inride.client.presentation.wallet.WalletBalanceActivity
 import com.inride.client.core.network.retrofit.ApiClient
-import com.inride.client.core.network.retrofit.ApiInterface
-import com.inride.client.core.network.retrofit.ApiResponseFlags
+ import com.inride.client.core.network.retrofit.ApiResponseFlags
 import com.inride.client.presentation.arriving.ArrvingDriverActivity
 import com.inride.client.presentation.supportchat.SupportChatActivity
 import com.sip.app.EventManager
@@ -62,6 +63,7 @@ import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
 import com.inride.client.core.util.Foreground
+import com.inride.client.core.network.retrofit.ApiInterface
 
 class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
 
@@ -178,6 +180,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             builder.setWhen(whenTime)
             builder.setLargeIcon(BitmapFactory.decodeResource(resources, R.drawable.new_notification_ic))
             builder.setSmallIcon(R.drawable.notification_small_ic)
+            setPlaySound(builder, 1, ringType > 0)
             builder.setContentIntent(intent)
             if (Build.VERSION.SDK_INT >= 16) {
                 builder.priority = NotificationCompat.PRIORITY_HIGH
@@ -187,9 +190,16 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
 
             if (MyApplication.appMinimized) {
                 notificationManager.notify(2090, notification)
-                if (ringType > 0) startRing(context, ringType)
+                if (ringType > 0) {
+                    Handler(Looper.getMainLooper()).postDelayed({
+                        startRing(context, ringType)
+                    }, 200)
+                }
             } else {
                 logger.d("notificationOfferByDriver: skipped — app is in foreground (${MyApplication.appActivity})")
+                // Even in foreground, we might want the sound if the Activity doesn't handle it.
+                // But for now, we follow the pattern of skipping FCM sound in foreground 
+                // and letting the EventBus/Socket handler in the Activity play it.
             }
         } catch (e: Exception) {
             e.printStackTrace()
@@ -228,7 +238,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             builder.setContentText(message)
             builder.setTicker(message)
             builder.setChannelId(NOTIF_CHANNEL_DEFAULT)
-            setPlaySound(builder, playSound)
+            setPlaySound(builder, playSound, false)
             builder.setWhen(whenTime)
             builder.setLargeIcon(BitmapFactory.decodeResource(resources, R.mipmap.ic_launcher))
             builder.setSmallIcon(R.mipmap.new_notification_ic)
@@ -271,7 +281,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             builder.setContentText(message)
             builder.setTicker(message)
             builder.setChannelId(NOTIF_CHANNEL_DEFAULT)
-            setPlaySound(builder, playSound)
+            setPlaySound(builder, playSound, false)
             builder.setWhen(whenTime)
             builder.setLargeIcon(BitmapFactory.decodeResource(resources, R.mipmap.ic_launcher))
             builder.setSmallIcon(R.mipmap.new_notification_ic)
@@ -325,19 +335,32 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             builder.setContentText(message)
             builder.setTicker(message)
             builder.setChannelId(NOTIF_CHANNEL_DEFAULT)
-            setPlaySound(builder, playSound)
+            setPlaySound(builder, playSound, ringType > 0)
             builder.setWhen(whenTime)
             builder.setLargeIcon(BitmapFactory.decodeResource(resources, R.mipmap.ic_launcher))
             builder.setSmallIcon(R.mipmap.new_notification_ic)
             builder.setContentIntent(intent)
             if (Build.VERSION.SDK_INT >= 16) {
-                builder.priority = NotificationCompat.PRIORITY_DEFAULT
+                // Set high priority for critical ride transitions to ensure heads-up notification behavior
+                val isHighPriorityFlag = when (flag) {
+                    PushFlags.RIDE_ACCEPTED.getOrdinal(),
+                    PushFlags.DRIVER_ARRIVED.getOrdinal(),
+                    PushFlags.RIDE_STARTED.getOrdinal(),
+                    PushFlags.RIDE_ENDED.getOrdinal(),
+                    PushFlags.ACCEPTED_RIDE_OF_RIDE.getOrdinal() -> true
+                    else -> false
+                }
+                builder.priority = if (isHighPriorityFlag) NotificationCompat.PRIORITY_HIGH else NotificationCompat.PRIORITY_DEFAULT
             }
             val notification = builder.build()
 
             if (MyApplication.appMinimized) {
                 notificationManager.notify(2090, notification)
-                if (ringType > 0) startRing(context, ringType)
+                if (ringType > 0) {
+                    Handler(Looper.getMainLooper()).postDelayed({
+                        startRing(context, ringType)
+                    }, 200)
+                }
             } else {
                 logger.d("notificationManager: skipped — app is in foreground (${MyApplication.appActivity})")
             }
@@ -346,7 +369,11 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
         }
     }
 
-    private fun setPlaySound(builder: NotificationCompat.Builder, playSound: Int) {
+    private fun setPlaySound(builder: NotificationCompat.Builder, playSound: Int, silent: Boolean = false) {
+        if (silent) {
+            builder.setDefaults(Notification.DEFAULT_LIGHTS)
+            return
+        }
         if (playSound == 1) {
             builder.setDefaults(Notification.DEFAULT_ALL)
         } else {
@@ -381,9 +408,18 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             // Exclude critical flags from FCM skip. We want redundancy for transitions like RIDE_ENDED (3).
             val isCriticalFlag = flag == 3 || flag == 5 || flag == 20 || flag == 134 || flag == 2
 
-            if (isAppInForeground && isSocketConnected && !isCriticalFlag) {
-                logger.d("onMessageReceived: skipping non-critical FCM processing (handled by socket 5013). Flag=$flag")
-                return
+            if (isAppInForeground && isSocketConnected) {
+                // Critical flags (3=RIDE_ENDED, 134=Rating) are handled by the socket/activity UI logic
+                // if we are in the foreground. FCM is kept as backup for background.
+                if (flag == 3 || flag == 134) {
+                    logger.d("onMessageReceived: skipping critical flag $flag in foreground (handled via socket).")
+                    return
+                }
+                
+                if (!isCriticalFlag) {
+                    logger.d("onMessageReceived: skipping non-critical FCM processing (handled by socket). Flag=$flag")
+                    return
+                }
             }
 
             EventBus.getDefault().post(data)
@@ -436,6 +472,9 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                         PushFlags.RIDE_ENDED.getOrdinal() -> {
                             logger.i("RIDE_ENDED: " + jObj.opt("total_fare"))
                             Preferences.save(this, Preferences.LAST_ENGAGEMENT_DATA, "")
+                            // Clear persisted engagement ID as ride is over
+                            MyApplication.mSocketManager5009?.clearEngagement()
+                            
                             notificationManager(this, title, message1, playSound, flag)
                             callApiLoginAccessToken(this)
                         }
@@ -544,7 +583,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                 HomeUtil().putDefaultParams(params)
                 val apiInterface = ApiClient.client.create(ApiInterface::class.java)
 
-                val resultCall = apiInterface.getUserCurrentStatus(params)
+                val resultCall = apiInterface.getUserCurrentStatusCallback(params)
                 resultCall.enqueue(object : Callback<RideStatusResponse?> {
                     override fun onResponse(call: Call<RideStatusResponse?>, response: Response<RideStatusResponse?>) {
                         val body = response.body() ?: return
@@ -582,6 +621,9 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                                 Preferences.save(mContext, Preferences.LAST_RIDE_DATA, mLastRideData)
 
                                 ArrvingDriverActivity.cancelETATime()
+                                // Clear persisted engagement ID as we are moving to rating
+                                MyApplication.mSocketManager5009?.clearEngagement()
+                                
                                 val intent = Intent(mContext, RatingScreenActivity::class.java)
                                 intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
                                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -774,13 +816,14 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             builder.setContentText(message)
             builder.setTicker(message)
             builder.setChannelId(NOTIF_CHANNEL_DEFAULT)
-            setPlaySound(builder, playSound)
+            setPlaySound(builder, playSound, false)
             builder.setWhen(whenTime)
             builder.setLargeIcon(BitmapFactory.decodeResource(resources, R.mipmap.ic_launcher))
             builder.setSmallIcon(R.mipmap.new_notification_ic)
             builder.setContentIntent(intent)
             if (Build.VERSION.SDK_INT >= 16) {
-                builder.priority = NotificationCompat.PRIORITY_DEFAULT
+                // Set high priority for ride acceptance notification
+                builder.priority = NotificationCompat.PRIORITY_HIGH
             }
             logger.i("GCMIntentService : notificationManager :3")
             val notification = builder.build()
@@ -846,7 +889,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
 
             builder.setContentText(message)
             builder.setTicker(message)
-            setPlaySound(builder, playSound)
+            setPlaySound(builder, playSound, false)
             builder.setWhen(whenTime)
             builder.setLargeIcon(BitmapFactory.decodeResource(resources, R.mipmap.ic_launcher))
             builder.setSmallIcon(R.mipmap.new_notification_ic)
@@ -1043,6 +1086,20 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                 val importance = NotificationManager.IMPORTANCE_HIGH
                 val mChannel = NotificationChannel(channel, name, importance)
                 mChannel.description = description
+                
+                // Set sound and vibration on the channel (Required for Android 8.0+)
+                val soundUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+                val audioAttributes = AudioAttributes.Builder()
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                    .build()
+                
+                mChannel.setSound(soundUri, audioAttributes)
+                mChannel.enableVibration(true)
+                mChannel.enableLights(true)
+                mChannel.lightColor = Color.GREEN
+                mChannel.lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+                
                 notificationManager.createNotificationChannel(mChannel)
             }
             return notificationManager

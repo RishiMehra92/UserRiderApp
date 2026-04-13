@@ -271,7 +271,7 @@ class PayActivity : BaseComposeActivity(), CallbackPaymentInterface {
 
             HomeUtil().putDefaultParams(params)
 
-            val resultCall = apiInterface.updatePayment(params)
+            val resultCall = apiInterface.updatePaymentCallback(params)
             resultCall.enqueue(object : Callback<com.google.gson.JsonObject> {
                 override fun onResponse(
                     call: Call<com.google.gson.JsonObject>,
@@ -392,7 +392,7 @@ class PayActivity : BaseComposeActivity(), CallbackPaymentInterface {
 
             HomeUtil().putDefaultParams(params)
 
-            val resultCall = apiInterface.startBid(params)
+            val resultCall = apiInterface.startBidCallback(params)
             resultCall.enqueue(object : Callback<com.google.gson.JsonObject> {
                 override fun onResponse(
                     call: Call<com.google.gson.JsonObject>,

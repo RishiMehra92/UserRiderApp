@@ -328,7 +328,7 @@ public class ScheduleRideDetailsActivity extends BaseActivity {
 			params.put("access_token", access_token);
 			params.put("pickup_id",pickup_id);
 			Log.i("ScheduledRide","deleteUpcomingRide : params :"+params);
-			Call<UpcomingRideResponse> resultCall = apiInterface.deleteScheduleRide(params);
+			Call<UpcomingRideResponse> resultCall = apiInterface.deleteScheduleRideCallback(params);
 			resultCall.enqueue(new Callback<UpcomingRideResponse>() {
 				@Override
 				public void onResponse(Call<UpcomingRideResponse> call, Response<UpcomingRideResponse> response) {

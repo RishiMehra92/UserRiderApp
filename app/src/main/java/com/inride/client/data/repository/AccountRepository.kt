@@ -4,7 +4,7 @@ import com.inride.client.presentation.auth.account.ProfileModel
 import com.inride.client.domain.models.LogouResponse
 import com.inride.client.core.base.BaseRepository
 import com.inride.client.core.base.BaseResult
-import com.inride.client.data.remote.ApiServiceNew
+import com.inride.client.core.network.retrofit.ApiInterface
 import javax.inject.Inject
 
 /**
@@ -12,7 +12,7 @@ import javax.inject.Inject
  * Handles logout, delete account, and profile reload.
  */
 class AccountRepository @Inject constructor(
-    private val apiServiceNew: ApiServiceNew
+    private val apiServiceNew: ApiInterface
 ) : BaseRepository() {
 
     suspend fun logoutUser(params: Map<String, String>): BaseResult<LogouResponse> {

@@ -9,6 +9,8 @@ import com.google.gson.JsonObject
 import com.inride.client.core.common.Preferences
 import com.inride.client.core.common.PushFlags
 import com.inride.client.core.util.AddressUtil
+import com.inride.client.core.util.MyApplication
+import com.inride.client.core.util.AppLogger
 import com.inride.client.domain.models.EngagementStatus
 import com.inride.client.domain.models.LoginOtp.LastEngagementInfo
 import com.inride.client.domain.models.verifyOTP.VerifyOTPResponse
@@ -40,6 +42,7 @@ class ArrivingDriverViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val TAG = "ArrivingDriverVM"
+    private val logger = AppLogger.create<ArrivingDriverViewModel>()
     private val gson = Gson()
 
     // ─── State ──────────────────────────────────────────────────────────
@@ -58,6 +61,11 @@ class ArrivingDriverViewModel @Inject constructor(
     // ─── Waiting Timer ─────────────────────────────────────────────────
 
     private var waitingTimerJob: Job? = null
+
+    // ─── Failover & Retry Logic ──────────────────────────────────────────
+    private var lastSocketUpdateTime: Long = 0
+    private var failoverWatchdogJob: Job? = null
+    private val SOCKET_WATCHDOG_TIMEOUT = 15_000L // 15 seconds
 
     // ─── Initialization ─────────────────────────────────────────────────
 
@@ -156,9 +164,18 @@ class ArrivingDriverViewModel @Inject constructor(
                 dropLocation = parseLatLng(
                     engagement.opDropLatitude, engagement.opDropLongitude
                 ),
-                driverLocation = parseLatLng(
-                    engagement.currentLocationLatitude, engagement.currentLocationLongitude
-                ),
+                driverLocation = let {
+                    val rawLoc = parseLatLng(
+                        engagement.currentLocationLatitude, engagement.currentLocationLongitude
+                    )
+                    val currentLoc = _uiState.value.driverLocation
+                    if (rawLoc != null && currentLoc != null) {
+                        val threshold = getMovementThreshold()
+                        if (isTinyMovement(currentLoc, rawLoc, threshold)) {
+                            currentLoc
+                        } else rawLoc
+                    } else rawLoc ?: currentLoc
+                },
 
                 fareAmount = engagement.final_settled_fare ?: "",
                 currency = engagement.currency ?: "",
@@ -365,34 +382,49 @@ class ArrivingDriverViewModel @Inject constructor(
     fun startEtaPolling() {
         stopEtaPolling()
         
-        // No longer polling per API deprecation. Delegate to sockets instead.
         val engagementIdInt = _uiState.value.engagementId.toIntOrNull()
         if (engagementIdInt != null) {
-            com.inride.client.core.util.MyApplication.REF_SMART_APPLICATION?.getSocketManager()?.joinEngagement(engagementIdInt)
-            com.inride.client.core.util.MyApplication.REF_SMART_APPLICATION?.getSocketManager()?.setupEtaListener()
+            logger.d("startEtaPolling: Initializing Sockets for engagement $engagementIdInt")
+            MyApplication.REF_SMART_APPLICATION?.getSocketManager()?.joinEngagement(engagementIdInt)
+            MyApplication.REF_SMART_APPLICATION?.getSocketManager()?.setupEtaListener()
         }
+
+        // ── 1. Start Socket Watchdog ──
+        // If no socket update or valid room join occurs, switch to REST fallback
+        lastSocketUpdateTime = System.currentTimeMillis()
+        failoverWatchdogJob = viewModelScope.launch {
+            delay(SOCKET_WATCHDOG_TIMEOUT)
+            if (isActive && System.currentTimeMillis() - lastSocketUpdateTime >= SOCKET_WATCHDOG_TIMEOUT) {
+                logger.w("Socket watchdog triggered: No updates for ${SOCKET_WATCHDOG_TIMEOUT}ms. Falling back to REST.")
+                incrementFailures("socket_timeout")
+                startRestPolling()
+            }
+        }
+    }
+
+    private fun startRestPolling() {
+        if (etaPollingJob?.isActive == true) return
         
-        /*
+        logger.i("startRestPolling: Initiating REST API polling fallback")
         etaPollingJob = viewModelScope.launch {
             while (isActive) {
                 fetchDriverETA()
                 delay(ETA_POLL_INTERVAL)
             }
         }
-        */
     }
 
     fun stopEtaPolling() {
-        /*
         etaPollingJob?.cancel()
         etaPollingJob = null
-        */
         
-        com.inride.client.core.util.MyApplication.REF_SMART_APPLICATION?.getSocketManager()?.removeEtaListener()
+        failoverWatchdogJob?.cancel()
+        failoverWatchdogJob = null
+        
+        MyApplication.REF_SMART_APPLICATION?.getSocketManager()?.removeEtaListener()
     }
 
     private suspend fun fetchDriverETA() {
-        /*
         val state = _uiState.value
         if (state.engagementId.isBlank()) return
 
@@ -402,12 +434,51 @@ class ArrivingDriverViewModel @Inject constructor(
 
         repository.getDriverETA(state.engagementId, lat, lng, locale)
             .onSuccess { json ->
+                // On any successful API response, reset retry counters for that path
+                _uiState.update { it.copy(apiRetryCount = 0) }
                 parseEtaResponse(json)
             }
             .onFailure { e ->
                 Log.e(TAG, "ETA fetch failed: ${e.message}")
+                incrementFailures("api_failure")
             }
-        */    
+    }
+
+    private fun incrementFailures(reason: String) {
+        _uiState.update { state ->
+            val newSocketFail = if (reason == "socket_timeout") state.socketRetryCount + 1 else state.socketRetryCount
+            val newApiFail = if (reason == "api_failure") state.apiRetryCount + 1 else state.apiRetryCount
+            
+            val totalFails = newSocketFail + newApiFail
+            logger.w("incrementFailures: reason=$reason, socketCount=$newSocketFail, apiCount=$newApiFail, total=$totalFails")
+            
+            if (totalFails >= 5) {
+                logger.e("Failure threshold (5) reached. Triggering Try Again dialog.")
+                stopEtaPolling()
+                state.copy(
+                    socketRetryCount = newSocketFail,
+                    apiRetryCount = newApiFail,
+                    showTryAgainDialog = true,
+                    isLoading = false
+                )
+            } else {
+                state.copy(
+                    socketRetryCount = newSocketFail,
+                    apiRetryCount = newApiFail
+                )
+            }
+        }
+    }
+
+    fun resetRetryCounters() {
+        logger.i("resetRetryCounters: User clicked Try Again. Restarting tracking.")
+        _uiState.update { it.copy(
+            apiRetryCount = 0,
+            socketRetryCount = 0,
+            showTryAgainDialog = false,
+            isLoading = true
+        )}
+        startEtaPolling()
     }
 
       fun parseEtaResponse(json: JsonObject) {
@@ -429,24 +500,31 @@ class ArrivingDriverViewModel @Inject constructor(
                 LatLng(driverLat, driverLng)
             } else null
 
-            Log.d(TAG, "parseEtaResponse: newLocation=$newDriverLocation, status=$status, rideTime=$rideTimeMinutes (from data object? ${json.has("data")})")
+            // Jitter filter: Centralized threshold logic
+            val currentLoc = _uiState.value.driverLocation
+            val threshold = getMovementThreshold()
+            val movementIsTiny = newDriverLocation != null && currentLoc != null && isTinyMovement(currentLoc, newDriverLocation, threshold)
 
-            _uiState.update { state ->
-                val updatedEtaMinutes = rideTimeMinutes.toString()
-                val updatedEtaLabel = when (state.ridePhase) {
-                    RidePhase.ACCEPTED -> "Arriving in $rideTimeMinutes min"
-                    RidePhase.STARTED -> "Driving to destination"
-                    RidePhase.RIDE_ON_RIDE -> "Driving to destination"
-                    RidePhase.ARRIVED -> "Arrived for pickup"
-                    else -> "Arriving in $rideTimeMinutes min"
+            Log.d(TAG, "parseEtaResponse: newLocation=$newDriverLocation, status=$status, rideTime=$rideTimeMinutes (tiny=$movementIsTiny)")
+
+            if (!movementIsTiny) {
+                _uiState.update { state ->
+                    val updatedEtaMinutes = rideTimeMinutes.toString()
+                    val updatedEtaLabel = when (state.ridePhase) {
+                        RidePhase.ACCEPTED -> "Arriving in $rideTimeMinutes min"
+                        RidePhase.STARTED -> "Driving to destination"
+                        RidePhase.RIDE_ON_RIDE -> "Driving to destination"
+                        RidePhase.ARRIVED -> "Arrived for pickup"
+                        else -> "Arriving in $rideTimeMinutes min"
+                    }
+
+                    state.copy(
+                        etaMinutes = updatedEtaMinutes,
+                        etaLabel = updatedEtaLabel,
+                        previousDriverLocation = state.driverLocation,
+                        driverLocation = newDriverLocation ?: state.driverLocation
+                    )
                 }
-
-                state.copy(
-                    etaMinutes = updatedEtaMinutes,
-                    etaLabel = updatedEtaLabel,
-                    previousDriverLocation = state.driverLocation,
-                    driverLocation = newDriverLocation ?: state.driverLocation
-                )
             }
 
             // Detect status mismatch → trigger refresh
@@ -752,6 +830,21 @@ class ArrivingDriverViewModel @Inject constructor(
 
 
     fun handleDriverLocationUpdate(lat: Double, lng: Double, etaTime: String?) {
+        val newLoc = LatLng(lat, lng)
+        val currentState = _uiState.value
+        val currentLoc = currentState.driverLocation
+        
+        // Jitter filter: Centralized threshold logic
+        val threshold = getMovementThreshold()
+        if (currentLoc != null && isTinyMovement(currentLoc, newLoc, threshold)) {
+            Log.d(TAG, "handleDriverLocationUpdate: Skipping tiny movement (<${threshold}m) in phase ${currentState.ridePhase}")
+            return
+        }
+
+        // Update watchdog timestamp on any incoming socket location update
+        lastSocketUpdateTime = System.currentTimeMillis()
+        _uiState.update { it.copy(socketRetryCount = 0) }
+
         Log.d(TAG, "handleDriverLocationUpdate (Socket): lat=$lat, lng=$lng, eta=$etaTime")
         _uiState.update { state ->
             val newEta = etaTime ?: state.etaMinutes
@@ -767,11 +860,32 @@ class ArrivingDriverViewModel @Inject constructor(
 
             state.copy(
                 previousDriverLocation = state.driverLocation,
-                driverLocation = LatLng(lat, lng),
+                driverLocation = newLoc,
                 etaMinutes = newEta,
                 etaLabel = updatedLabel
             )
         }
+    }
+
+    private fun getMovementThreshold(): Double {
+        val state = _uiState.value
+        return if (state.ridePhase == RidePhase.ARRIVED || 
+            state.waitingTimeInfo.showFreeWaiting || 
+            state.waitingTimeInfo.showPaidWaiting) {
+            20.0 // Lock car with high threshold while waiting
+        } else {
+            1.5 // Standard smooth tracking
+        }
+    }
+
+    private fun isTinyMovement(old: LatLng, new: LatLng, threshold: Double = 1.5): Boolean {
+        val results = FloatArray(1)
+        android.location.Location.distanceBetween(
+            old.latitude, old.longitude,
+            new.latitude, new.longitude,
+            results
+        )
+        return results[0] < threshold
     }
 
     // ─── Navigation Actions ─────────────────────────────────────────────

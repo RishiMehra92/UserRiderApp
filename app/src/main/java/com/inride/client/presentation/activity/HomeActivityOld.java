@@ -3740,7 +3740,7 @@
 //                new HomeUtil().putDefaultParams(params);
 //                Log.i("FindADriver-Prams", "" + new JSONObject(params));
 //
-//                Call<HomeTabListModel> resultCall = apiInterface.callHomeTabList(params);
+//                Call<HomeTabListModel> resultCall = apiInterface.callHomeTabListCallback(params);
 //                resultCall.enqueue(new Callback<HomeTabListModel>() {
 //                    @Override
 //                    public void onResponse(Call<HomeTabListModel> call, Response<HomeTabListModel> response) {
@@ -3840,7 +3840,7 @@
 //                new HomeUtil().putDefaultParams(params);
 //                Log.i("callGetSetting-params", "" + new JSONObject(params));
 //
-//                Call<SettingResponse> resultCall = apiInterface.getSetting(params);
+//                Call<SettingResponse> resultCall = apiInterface.getSettingCallback(params);
 //                resultCall.enqueue(new Callback<SettingResponse>() {
 //                    @Override
 //                    public void onResponse(Call<SettingResponse> call, Response<SettingResponse> response) {
@@ -5354,7 +5354,7 @@
 //                new HomeUtil().putDefaultParams(params);
 //                Log.i("FindADriver-ScheduleRide", "" + new JSONObject(params));
 //
-//                Call<ScheduleNewModel> resultCall = apiInterface.scheduleNewRide(params);
+//                Call<ScheduleNewModel> resultCall = apiInterface.scheduleNewRideCallback(params);
 //                resultCall.enqueue(new Callback<ScheduleNewModel>() {
 //                    @Override
 //                    public void onResponse(Call<ScheduleNewModel> call, Response<ScheduleNewModel> response) {
@@ -5435,7 +5435,7 @@
 //                new HomeUtil().putDefaultParams(params);
 //                Log.i("FindADriver-callApiWhereToNearMe", "" + new JSONObject(params));
 //
-//                Call<RegionFareModel> resultCall = apiInterface.getRegionFare(params);
+//                Call<RegionFareModel> resultCall = apiInterface.getRegionFareCallback(params);
 //                resultCall.enqueue(new Callback<RegionFareModel>() {
 //                    @Override
 //                    public void onResponse(Call<RegionFareModel> call, Response<RegionFareModel> response) {
@@ -5597,7 +5597,7 @@
 //                new HomeUtil().putDefaultParams(params);
 //                Log.i("FindADriver-callApiWhereToNearMeLoop", "" + new JSONObject(params));
 //
-//                Call<DriverLookUpModel> resultCall = apiInterface.getDriverLookUp(params);
+//                Call<DriverLookUpModel> resultCall = apiInterface.getDriverLookUpCallback(params);
 //                resultCall.enqueue(new Callback<DriverLookUpModel>() {
 //                    @Override
 //                    public void onResponse(Call<DriverLookUpModel> call, Response<DriverLookUpModel> response) {
@@ -5808,7 +5808,7 @@
 //                new HomeUtil().putDefaultParams(params);
 //                Log.i("FindADriver-callApiGetRegionFare", "" + new JSONObject(params));
 //
-//                Call<RegionFareModel> resultCall = apiInterface.getRegionFare(params);
+//                Call<RegionFareModel> resultCall = apiInterface.getRegionFareCallback(params);
 //                resultCall.enqueue(new Callback<RegionFareModel>() {
 //                    @Override
 //                    public void onResponse(Call<RegionFareModel> call, Response<RegionFareModel> response) {
@@ -6150,7 +6150,7 @@
 //                new HomeUtil().putDefaultParams(params);
 //                Log.i("FindADriver-callApiGetRegionFare", "" + new JSONObject(params));
 //
-//                Call<RegionFareModel> resultCall = apiInterface.getRegionFare(params);
+//                Call<RegionFareModel> resultCall = apiInterface.getRegionFareCallback(params);
 //                resultCall.enqueue(new Callback<RegionFareModel>() {
 //                    @Override
 //                    public void onResponse(Call<RegionFareModel> call, Response<RegionFareModel> response) {
@@ -6465,7 +6465,7 @@
 //                new HomeUtil().putDefaultParams(params);
 //                Log.i("FindADriver-Prams-Aman", "" + new JSONObject(params));
 //
-//                Call<DriverLookUpModel> resultCall = apiInterface.getDriverLookUp(params);
+//                Call<DriverLookUpModel> resultCall = apiInterface.getDriverLookUpCallback(params);
 //                resultCall.enqueue(new Callback<DriverLookUpModel>() {
 //                    @Override
 //                    public void onResponse(Call<DriverLookUpModel> call, Response<DriverLookUpModel> response) {
@@ -6772,7 +6772,7 @@
 //                new HomeUtil().putDefaultParams(params);
 //                Log.i("FindADriver-Prams-Aman", "" + new JSONObject(params));
 //
-//                Call<RegionFareModel> resultCall = apiInterface.getRegionFare(params);
+//                Call<RegionFareModel> resultCall = apiInterface.getRegionFareCallback(params);
 //                resultCall.enqueue(new Callback<RegionFareModel>() {
 //                    @Override
 //                    public void onResponse(Call<RegionFareModel> call, Response<RegionFareModel> response) {
@@ -7782,7 +7782,7 @@
 //                new HomeUtil().putDefaultParams(params);
 //                Log.i("FindADriver-Prams", "" + new JSONObject(params));
 //
-//                Call<IsInRideModel> resultCall = apiInterface.isInRide(params);
+//                Call<IsInRideModel> resultCall = apiInterface.isInRideCallback(params);
 //                resultCall.enqueue(new Callback<IsInRideModel>() {
 //                    @Override
 //                    public void onResponse(Call<IsInRideModel> call, Response<IsInRideModel> response) {
@@ -7843,7 +7843,7 @@
 //                Log.i("OTPparams", "" + new JSONObject(params));
 //                ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
 //
-//                Call<RideStatusResponse> resultCall = apiInterface.getUserCurrentStatus(params);
+//                Call<RideStatusResponse> resultCall = apiInterface.getUserCurrentStatusCallback(params);
 //                resultCall.enqueue(new Callback<RideStatusResponse>() {
 //                    @Override
 //                    public void onResponse(Call<RideStatusResponse> call, Response<RideStatusResponse> response) {
@@ -7993,7 +7993,7 @@
 //        if (MyApplication.getInstance().isOnline()) {
 //            try {
 //                ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
-//                Call<JsonArray> resultCall = apiInterface.searchAutoCompleteOpenPremises(urlToCall);
+//                Call<JsonArray> resultCall = apiInterface.searchAutoCompleteOpenPremisesCallback(urlToCall);
 //
 //                resultCall.enqueue(new Callback<JsonArray>() {
 //                    @Override
@@ -8042,7 +8042,7 @@
 //        if (MyApplication.getInstance().isOnline()) {
 //            try {
 //                ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
-//                Call<JsonObject> resultCall = apiInterface.searchAutoComplete(urlToCall);
+//                Call<JsonObject> resultCall = apiInterface.searchAutoCompleteCallback(urlToCall);
 //
 //                resultCall.enqueue(new Callback<JsonObject>() {
 //                    @Override
@@ -8113,7 +8113,7 @@
 //        if (MyApplication.getInstance().isOnline()) {
 //            try {
 //                ApiInterface apiInterface = ApiClient.getGoogleMapClient().create(ApiInterface.class);
-//                Call<JsonObject> resultCall = apiInterface.searchAutoComplete(urlToCall);
+//                Call<JsonObject> resultCall = apiInterface.searchAutoCompleteCallback(urlToCall);
 //                resultCall.enqueue(new Callback<JsonObject>() {
 //                    @Override
 //                    public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
@@ -8338,7 +8338,7 @@
 //                new HomeUtil().putDefaultParams(params);
 //                Log.i("FindADriver-Prams", "" + new JSONObject(params));
 //
-//                Call<JsonObject> resultCall = apiInterface.startBid(params);
+//                Call<JsonObject> resultCall = apiInterface.startBidCallback(params);
 //                resultCall.enqueue(new Callback<JsonObject>() {
 //                    @Override
 //                    public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
@@ -8481,7 +8481,7 @@
 //                new HomeUtil().putDefaultParams(params);
 //                Log.i("FindADriver-Prams", "" + new JSONObject(params));
 //
-//                Call<JsonObject> resultCall = apiInterface.startBid(params);
+//                Call<JsonObject> resultCall = apiInterface.startBidCallback(params);
 //                resultCall.enqueue(new Callback<JsonObject>() {
 //                    @Override
 //                    public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
@@ -8664,7 +8664,7 @@
 //            params.put("latitude", Preferences.get(mContext, Preferences.KEY_LATITUDE));
 //            params.put("longitude", Preferences.get(mContext, Preferences.KEY_LONGITUDE));
 //            new HomeUtil().putDefaultParams(params);
-//            Call<JsonObject> resultCall = apiInterface.fetchWalletBalance(params);
+//            Call<JsonObject> resultCall = apiInterface.fetchWalletBalanceCallback(params);
 //            resultCall.enqueue(new Callback<JsonObject>() {
 //                @Override
 //                public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {

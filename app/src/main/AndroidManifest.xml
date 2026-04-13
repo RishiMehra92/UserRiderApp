@@ -360,6 +360,7 @@
             android:name=".presentation.rating.RatingScreenActivity"
             android:clearTaskOnLaunch="true"
             android:exported="false"
+            android:launchMode="singleTask"
             android:screenOrientation="portrait" />
 
 
@@ -411,6 +412,7 @@
         <activity
             android:name=".presentation.ridehistory.ScheduleRideDetailsActivity"
             android:exported="false"
+            android:theme="@style/Theme.Bee.Auth"
             android:screenOrientation="portrait" />
 
         <!-- Wallet New Activities -->

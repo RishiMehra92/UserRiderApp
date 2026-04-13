@@ -388,10 +388,29 @@ class RideDetailActivity : BaseActivity(), OnMapReadyCallback {
     }
 
     private fun handleBookAgain() {
-        val intent = Intent(this,  HomeActivity::class.java).apply {
+        // Save both names and coordinates to Preferences so DriverHelper can read them
+        Preferences.save(this, Preferences.KEY_DESTINATION_NAME, uiState.dropAddress)
+        Preferences.save(this, Preferences.KEY_SOURCE_NAME, uiState.pickupAddress)
+
+        val pickupLat = sourceLatitude?.toString() ?: ""
+        val pickupLong = sourceLongitude?.toString() ?: ""
+        val dLat = dropLatitude ?: 0.0
+        val dLong = dropLongitude ?: 0.0
+
+        Preferences.save(this, Preferences.KEY_SOURCE_LAT, pickupLat)
+        Preferences.save(this, Preferences.KEY_SOURCE_LONG, pickupLong)
+        Preferences.save(this, Preferences.KEY_DESTINATION_LAT, dLat.toString())
+        Preferences.save(this, Preferences.KEY_DESTINATION_LONG, dLong.toString())
+
+        // Mark as custom source so HomeActivity doesn't overwrite it with current location
+        Preferences.save(this, Preferences.KEY_SOURCE_IS_CUSTOM, "true")
+
+        val intent = Intent(this, HomeActivity::class.java).apply {
             putExtra("isFromBookAgain", true)
-            putExtra("dropLatitude", dropLatitude)
-            putExtra("dropLongitude", dropLongitude)
+            putExtra("dropLatitude", dLat)
+            putExtra("dropLongitude", dLong)
+            putExtra("pickupLatitude", sourceLatitude ?: 0.0)
+            putExtra("pickupLongitude", sourceLongitude ?: 0.0)
         }
         startActivity(intent)
     }

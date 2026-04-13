@@ -6,7 +6,7 @@ import com.inride.client.BuildConfig
 import com.inride.client.core.common.Preferences
 import com.inride.client.core.network.AuthInterceptor
 import com.inride.client.core.network.CurlInterceptor
-import com.inride.client.data.remote.ApiServiceNew
+import com.inride.client.core.network.retrofit.ApiInterface
 import com.inride.client.data.remote.GoogleMapsApiService
 import com.inride.client.data.remote.OpenStreetApiService
 import com.inride.client.data.remote.PolylineApiService
@@ -55,7 +55,7 @@ object NetworkModule {
 
     // Cache: rebuild Retrofit only when BASE_URL actually changes
     @Volatile private var cachedBaseUrl: String = ""
-    @Volatile private var cachedApiService: ApiServiceNew? = null
+    @Volatile private var cachedApiService: ApiInterface? = null
 
     // -----------------------------------------------------------------
     // OkHttpClient (Singleton — reuses TCP/TLS connections)
@@ -144,7 +144,7 @@ object NetworkModule {
     fun provideApiServiceNew(
         @ApplicationContext context: Context,
         okHttpClient: OkHttpClient
-    ): ApiServiceNew {
+    ): ApiInterface {
         // Strictly follow Constants.BASE_URL as the single source of truth.
         // Restoration from Preferences is now handled in MyApplication.onCreate()
         // and updates from Remote Config in SplashScreenActivity.
@@ -167,7 +167,7 @@ object NetworkModule {
                 .addConverterFactory(GsonConverterFactory.create(gson))
                 .client(okHttpClient)
                 .build()
-            val service = retrofit.create(ApiServiceNew::class.java)
+            val service = retrofit.create(ApiInterface::class.java)
             cachedApiService = service
             cachedBaseUrl = currentUrl
             return service

@@ -31,8 +31,11 @@ class SocketManager {
 
     private val onConnected = Emitter.Listener { args ->
         logger.w("SOCKET_DEBUG: >>> RIDES SOCKET (5009) CONNECTED SUCCESSFULLY <<< ID: ${mSocket?.id()}")
-        activeEngagementId?.let { id ->
-            logger.d("SOCKET_DEBUG: Re-joining engagement room after connection: $id")
+        val persistedId = Preferences.getInt(MyApplication.getInstance(), Preferences.KEY_ACTIVE_ENGAGEMENT_ID)
+        val idToJoin = if (persistedId != 0) persistedId else activeEngagementId
+        
+        idToJoin?.let { id ->
+            logger.d("SOCKET_DEBUG: Re-joining engagement room after connection: $id (activeEng: $activeEngagementId, persisted: $persistedId)")
             joinEngagement(id)
         }
     }
@@ -54,6 +57,20 @@ class SocketManager {
         if (error is Exception) {
             error.printStackTrace()
         }
+    }
+
+    private val onReconnect = Emitter.Listener { args ->
+        logger.w("SOCKET_DEBUG: RIDES SOCKET (5009) RECONNECTED. New ID: ${mSocket?.id()}")
+    }
+
+    private val onReconnectAttempt = Emitter.Listener { args ->
+        val attempt = if (args.isNotEmpty()) args[0] else "unknown"
+        logger.d("SOCKET_DEBUG: RIDES SOCKET (5009) RECONNECT ATTEMPT: #$attempt")
+    }
+
+    private val onReconnectError = Emitter.Listener { args ->
+        val error = if (args.isNotEmpty()) args[0] else "Unknown error"
+        logger.e("SOCKET_DEBUG: RIDES SOCKET (5009) RECONNECT ERROR: $error")
     }
 
     val onGetDriverETA = Emitter.Listener { args ->
@@ -119,8 +136,10 @@ class SocketManager {
                 callFactory = okHttpClient
                 webSocketFactory = okHttpClient
                 reconnection = true
-                // Start with polling and upgrade to websocket for maximum compatibility and stability
-                transports = arrayOf("polling", "websocket")
+                reconnectionAttempts = Int.MAX_VALUE
+                reconnectionDelay = 2000
+                // Force websocket only for stability on these specific server ports
+                transports = arrayOf("websocket")
                 query = "user_id=$userId&user_type=0&access_token=$accessToken"
             }
 
@@ -144,31 +163,33 @@ class SocketManager {
 
             mSocket?.apply {
                 // Remove existing listeners to avoid duplicates
-                off("onConnected", onConnected)
                 off(Socket.EVENT_CONNECT, onConnected)
-                off(Socket.EVENT_RECONNECT, onConnected)
+                off(Socket.EVENT_RECONNECT, onReconnect)
+                off(Socket.EVENT_RECONNECT_ATTEMPT, onReconnectAttempt)
+                off(Socket.EVENT_RECONNECT_ERROR, onReconnectError)
                 off(Socket.EVENT_PING, onPing)
-                off(Socket.EVENT_CONNECTING, onConnecting)
                 off(Socket.EVENT_DISCONNECT, onDisconnect)
                 off(Socket.EVENT_CONNECT_ERROR, onConnectError)
-                off(Socket.EVENT_CONNECT_TIMEOUT, onConnectError)
                 off("get_driver_eta_response", onGetDriverETA)
                 off("welcome2", onSocketWelcome)
 
-                // Re-add listeners (including custom 'onConnected' just in case)
-                on("onConnected", onConnected)
+                // Re-add listeners
                 on(Socket.EVENT_CONNECT, onConnected)
-                on(Socket.EVENT_RECONNECT, onConnected)
+                on(Socket.EVENT_RECONNECT, onReconnect)
+                on(Socket.EVENT_RECONNECT_ATTEMPT, onReconnectAttempt)
+                on(Socket.EVENT_RECONNECT_ERROR, onReconnectError)
                 on(Socket.EVENT_PING, onPing)
-                on(Socket.EVENT_CONNECTING, onConnecting)
                 on(Socket.EVENT_DISCONNECT, onDisconnect)
                 on(Socket.EVENT_CONNECT_ERROR, onConnectError)
-                on(Socket.EVENT_CONNECT_TIMEOUT, onConnectError)
                 on("get_driver_eta_response", onGetDriverETA)
                 on("welcome2", onSocketWelcome)
                 
-                logger.w("SOCKET_DEBUG: Invoking connect(). Current state: connected=${connected()}")
-                connect()
+                if (!connected()) {
+                    logger.w("SOCKET_DEBUG: Invoking connect(). Current state: disconnected")
+                    connect()
+                } else {
+                    logger.i("SOCKET_DEBUG: Already connected, skipping redundant connect() call.")
+                }
             }
         } catch (e: Exception) {
             logger.e("SOCKET_DEBUG: connectSocket failed", e)
@@ -182,6 +203,8 @@ class SocketManager {
     fun joinEngagement(engagementId: Int) {
         if (engagementId == 0) return
         this.activeEngagementId = engagementId
+        // Persist the engagement ID to handle app restarts/kills
+        Preferences.saveInt(MyApplication.getInstance(), Preferences.KEY_ACTIVE_ENGAGEMENT_ID, engagementId)
         
         val json = JSONObject().apply {
             put("engagement_id", engagementId)
@@ -201,6 +224,16 @@ class SocketManager {
         } else {
             logger.w("SOCKET_DEBUG: Cannot join room $engagementId yet — socket NOT connected. Room will be joined automatically upon connection.")
         }
+    }
+
+    /**
+     * Clears the active engagement ID from memory and preferences.
+     * Should be called when the ride is finished or cancelled.
+     */
+    fun clearEngagement() {
+        logger.d("SOCKET_DEBUG: Clearing active engagement: $activeEngagementId")
+        this.activeEngagementId = null
+        Preferences.saveInt(MyApplication.getInstance(), Preferences.KEY_ACTIVE_ENGAGEMENT_ID, 0)
     }
 
     fun setupEtaListener() {

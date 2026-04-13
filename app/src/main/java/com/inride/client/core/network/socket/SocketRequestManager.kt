@@ -21,8 +21,8 @@ import java.util.logging.Logger
 
 class SocketRequestManager {
     private val logger = AppLogger.create<SocketRequestManager>()
+    private var currentSocketUrl: String? = null
     private var mSocket: Socket? = null
-
     private var listesner_welcome: Listesner_Welcome? = null
     private var sendSupportMessageSocket: EmitSuccessCallback_SendSupportMessage? = null
     private var receiveSupportMessageSocket: EmitSuccessCallback_ReceiveSupportMessage? = null
@@ -39,12 +39,22 @@ class SocketRequestManager {
         logger.w("SOCKET_REQUEST_DEBUG: >>> NOTIFICATION SOCKET (5013) CONNECTED SUCCESSFULLY <<< ID: ${mSocket?.id()}")
     }
 
-    val onPing = Emitter.Listener { args ->
-        logger.w("onPing")
+    private val onReconnect = Emitter.Listener { args ->
+        logger.w("SOCKET_REQUEST_DEBUG: NOTIFICATION SOCKET (5013) RECONNECTED. New ID: ${mSocket?.id()}")
     }
 
-    val onConnecting = Emitter.Listener { args ->
-        logger.w("onConnecting")
+    private val onReconnectAttempt = Emitter.Listener { args ->
+        val attempt = if (args.isNotEmpty()) args[0] else "unknown"
+        logger.d("SOCKET_REQUEST_DEBUG: NOTIFICATION SOCKET (5013) RECONNECT ATTEMPT: #$attempt")
+    }
+
+    private val onReconnectError = Emitter.Listener { args ->
+        val error = if (args.isNotEmpty()) args[0] else "Unknown error"
+        logger.e("SOCKET_REQUEST_DEBUG: NOTIFICATION SOCKET (5013) RECONNECT ERROR: $error")
+    }
+
+    val onPing = Emitter.Listener { args ->
+        logger.w("onPing")
     }
 
     val onDisconnect = Emitter.Listener { args ->
@@ -104,13 +114,15 @@ class SocketRequestManager {
 
     fun connectSocket(mContext: Context): Socket? {
         logger.w("connectSocket ${SocketConstant.SERVER_URL_REQUEST}")
-        if (mSocket != null && mSocket!!.connected()) return mSocket
+        if (mSocket != null && mSocket!!.connected()) {
+            logger.i("connectSocket: Already connected, returning existing socket.")
+            return mSocket
+        }
 
         try {
             val httpLoggingInterceptor = HttpLoggingInterceptor().apply {
                 setLevel(HttpLoggingInterceptor.Level.BODY)
             }
-            logger.w("okhttp3 interceptor: $httpLoggingInterceptor")
 
             val okHttpClient = OkHttpClient.Builder()
                 .addInterceptor(httpLoggingInterceptor)
@@ -120,8 +132,10 @@ class SocketRequestManager {
                 callFactory = okHttpClient
                 webSocketFactory = okHttpClient
                 reconnection = true
-                // Start with polling and upgrade to websocket for maximum compatibility and stability
-                transports = arrayOf("polling", "websocket")
+                reconnectionAttempts = Int.MAX_VALUE
+                reconnectionDelay = 2000
+                // Force websocket for stability
+                transports = arrayOf("websocket")
                 query = "user_id=${Preferences.get(mContext, Preferences.KEY_USER_ID)}&user_type=0&access_token=${Preferences.get(mContext, Preferences.ACCESS_TOKEN)}"
             }
 
@@ -129,40 +143,51 @@ class SocketRequestManager {
             val path = SocketConstant.CHAT_SOCKET_PATH ?: "/socket.io/"
             logger.w("SOCKET_REQUEST_DEBUG: Preparing connection to $fullUrl with path '$path'")
 
-            // Use chat socket path from remote config
             if (!SocketConstant.CHAT_SOCKET_PATH.isNullOrEmpty()) {
                 options.path = SocketConstant.CHAT_SOCKET_PATH
             }
 
             Logger.getLogger(IO::class.java.name).level = Level.ALL
 
-            mSocket = IO.socket(SocketConstant.SERVER_URL_REQUEST, options)
+            // Re-create socket only if URL changed or if it doesn't exist
+            if (mSocket == null || currentSocketUrl != SocketConstant.SERVER_URL_REQUEST) {
+                logger.w("SOCKET_REQUEST_DEBUG: Initializing new socket instance. URL: ${SocketConstant.SERVER_URL_REQUEST}")
+                mSocket?.disconnect()
+                mSocket = IO.socket(SocketConstant.SERVER_URL_REQUEST, options)
+                currentSocketUrl = SocketConstant.SERVER_URL_REQUEST
+            }
 
             mSocket?.apply {
                 // Remove existing listeners to avoid duplicates
                 off(Socket.EVENT_CONNECT, onConnected)
+                off(Socket.EVENT_RECONNECT, onReconnect)
+                off(Socket.EVENT_RECONNECT_ATTEMPT, onReconnectAttempt)
+                off(Socket.EVENT_RECONNECT_ERROR, onReconnectError)
                 off(Socket.EVENT_PING, onPing)
-                off(Socket.EVENT_CONNECTING, onConnecting)
                 off(Socket.EVENT_DISCONNECT, onDisconnect)
                 off(Socket.EVENT_CONNECT_ERROR, onConnectError)
-                off(Socket.EVENT_CONNECT_TIMEOUT, onConnectError)
                 off("welcome", onSocketWelcome)
                 off("notification", onSocketNotification)
                 off("newEngagementChatMessage", onSocketSupportReply)
 
                 // Re-add listeners
                 on(Socket.EVENT_CONNECT, onConnected)
+                on(Socket.EVENT_RECONNECT, onReconnect)
+                on(Socket.EVENT_RECONNECT_ATTEMPT, onReconnectAttempt)
+                on(Socket.EVENT_RECONNECT_ERROR, onReconnectError)
                 on(Socket.EVENT_PING, onPing)
-                on(Socket.EVENT_CONNECTING, onConnecting)
                 on(Socket.EVENT_DISCONNECT, onDisconnect)
                 on(Socket.EVENT_CONNECT_ERROR, onConnectError)
-                on(Socket.EVENT_CONNECT_TIMEOUT, onConnectError)
                 on("welcome", onSocketWelcome)
                 on("notification", onSocketNotification)
                 on("newEngagementChatMessage", onSocketSupportReply)
                 
-                logger.w("SOCKET_REQUEST_DEBUG: Invoking connect(). Current state: connected=${connected()}")
-                connect()
+                if (!connected()) {
+                    logger.w("SOCKET_REQUEST_DEBUG: Invoking connect(). Current state: disconnected")
+                    connect()
+                } else {
+                    logger.i("SOCKET_REQUEST_DEBUG: Already connected, skipping redundant connect() call.")
+                }
             }
         } catch (e: Exception) {
             e.printStackTrace()

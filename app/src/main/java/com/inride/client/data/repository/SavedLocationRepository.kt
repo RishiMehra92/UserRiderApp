@@ -3,7 +3,7 @@ package com.inride.client.data.repository
 import com.inride.client.domain.models.fetchaddress.FetchAddress
 import com.inride.client.core.base.BaseRepository
 import com.inride.client.core.base.BaseResult
-import com.inride.client.data.remote.ApiServiceNew
+import com.inride.client.core.network.retrofit.ApiInterface
 import javax.inject.Inject
 
 /**
@@ -11,7 +11,7 @@ import javax.inject.Inject
  * Mirrors old SavedLocationActivity network logic.
  */
 class SavedLocationRepository @Inject constructor(
-    private val apiServiceNew: ApiServiceNew
+    private val apiServiceNew: ApiInterface
 ) : BaseRepository() {
 
     /** Fetches user saved addresses via /v8/customer/fetch_user_address */

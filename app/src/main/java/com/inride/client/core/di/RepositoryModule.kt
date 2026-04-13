@@ -1,6 +1,6 @@
 package com.inride.client.core.di
 
-import com.inride.client.data.remote.ApiServiceNew
+import com.inride.client.core.network.retrofit.ApiInterface
 import com.inride.client.data.remote.GoogleMapsApiService
 import com.inride.client.data.remote.OpenStreetApiService
 import com.inride.client.data.remote.PolylineApiService
@@ -43,80 +43,80 @@ object RepositoryModule {
 
     @Provides
     @Singleton
-    fun provideSplashRepository(apiServiceNew: ApiServiceNew): SplashRepositoryNew {
+    fun provideSplashRepository(apiServiceNew: ApiInterface): SplashRepositoryNew {
         return SplashRepositoryNew(apiServiceNew)
     }
 
     @Provides
     @Singleton
-    fun provideChooseLoginRepository(apiServiceNew: ApiServiceNew): ChooseLoginRepository {
+    fun provideChooseLoginRepository(apiServiceNew: ApiInterface): ChooseLoginRepository {
         return ChooseLoginRepository(apiServiceNew)
     }
 
     @Provides
     @Singleton
-    fun provideLoginMobileRepository(apiServiceNew: ApiServiceNew): LoginMobileRepository {
+    fun provideLoginMobileRepository(apiServiceNew: ApiInterface): LoginMobileRepository {
         return LoginMobileRepository(apiServiceNew)
     }
 
     @Provides
     @Singleton
-    fun provideOTPConfirmRepository(apiServiceNew: ApiServiceNew): OTPConfirmRepository {
+    fun provideOTPConfirmRepository(apiServiceNew: ApiInterface): OTPConfirmRepository {
         return OTPConfirmRepository(apiServiceNew)
     }
 
     @Provides
     @Singleton
-    fun provideSignupRepository(apiServiceNew: ApiServiceNew): SignupRepository {
+    fun provideSignupRepository(apiServiceNew: ApiInterface): SignupRepository {
         return SignupRepository(apiServiceNew)
     }
 
     @Provides
     @Singleton
-    fun provideVerifyEmailRepository(apiServiceNew: ApiServiceNew): VerifyEmailRepository {
+    fun provideVerifyEmailRepository(apiServiceNew: ApiInterface): VerifyEmailRepository {
         return VerifyEmailRepository(apiServiceNew)
     }
 
     @Provides
     @Singleton
-    fun provideAccountRepository(apiServiceNew: ApiServiceNew): AccountRepository {
+    fun provideAccountRepository(apiServiceNew: ApiInterface): AccountRepository {
         return AccountRepository(apiServiceNew)
     }
 
     @Provides
     @Singleton
-    fun provideChangeLanguageRepository(apiServiceNew: ApiServiceNew): ChangeLanguageRepository {
+    fun provideChangeLanguageRepository(apiServiceNew: ApiInterface): ChangeLanguageRepository {
         return ChangeLanguageRepository(apiServiceNew)
     }
 
     @Provides
     @Singleton
-    fun provideEditAccountRepository(apiServiceNew: ApiServiceNew): EditAccountRepository {
+    fun provideEditAccountRepository(apiServiceNew: ApiInterface): EditAccountRepository {
         return EditAccountRepository(apiServiceNew)
     }
 
     @Provides
     @Singleton
-    fun provideEnterPromocodeRepository(apiServiceNew: ApiServiceNew): EnterPromocodeRepository {
+    fun provideEnterPromocodeRepository(apiServiceNew: ApiInterface): EnterPromocodeRepository {
         return EnterPromocodeRepository(apiServiceNew)
     }
 
     @Provides
     @Singleton
-    fun provideAddPlaceRepository(apiServiceNew: ApiServiceNew): AddPlaceRepository {
+    fun provideAddPlaceRepository(apiServiceNew: ApiInterface): AddPlaceRepository {
         return AddPlaceRepository(apiServiceNew)
     }
 
     @Provides
     @Singleton
-    fun provideSavedLocationRepository(apiServiceNew: ApiServiceNew): SavedLocationRepository {
+    fun provideSavedLocationRepository(apiServiceNew: ApiInterface): SavedLocationRepository {
         return SavedLocationRepository(apiServiceNew)
     }
 
     @Provides
     @Singleton
     fun providePlacePickerRepository(
-        apiServiceNew: ApiServiceNew,
+        apiServiceNew: ApiInterface,
         openStreetApiService: OpenStreetApiService
     ): PlacePickerRepository {
         return PlacePickerRepository(apiServiceNew, openStreetApiService)
@@ -125,7 +125,7 @@ object RepositoryModule {
     @Provides
     @Singleton
     fun provideHomeRepository(
-        apiServiceNew: ApiServiceNew,
+        apiServiceNew: ApiInterface,
         openStreetApiService: OpenStreetApiService,
         googleMapsApiService: GoogleMapsApiService,
         polylineApiService: PolylineApiService
@@ -136,7 +136,7 @@ object RepositoryModule {
     @Provides
     @Singleton
     fun provideSupportChatRepository(
-        apiServiceNew: ApiServiceNew
+        apiServiceNew: ApiInterface
     ): SupportChatRepository {
         return SupportChatRepository(apiServiceNew)
     }
@@ -144,7 +144,7 @@ object RepositoryModule {
     @Provides
     @Singleton
     fun provideStartBidRepository(
-        apiServiceNew: ApiServiceNew,
+        apiServiceNew: ApiInterface,
         openStreetApiService: OpenStreetApiService,
         polylineApiService: PolylineApiService
     ): StartBidRepository {
@@ -154,7 +154,7 @@ object RepositoryModule {
     @Provides
     @Singleton
     fun provideChangeLocationRepository(
-        apiServiceNew: ApiServiceNew,
+        apiServiceNew: ApiInterface,
         googleMapsApiService: GoogleMapsApiService,
         openStreetApiService: OpenStreetApiService
     ): ChangeLocationRepository {
@@ -164,7 +164,7 @@ object RepositoryModule {
     @Provides
     @Singleton
     fun provideRideHistoryRepository(
-        apiServiceNew: ApiServiceNew
+        apiServiceNew: ApiInterface
     ): RideHistoryRepository {
         return RideHistoryRepository(apiServiceNew)
     }
@@ -172,7 +172,7 @@ object RepositoryModule {
     @Provides
     @Singleton
     fun provideRideIssueSupportRepository(
-        apiServiceNew: ApiServiceNew
+        apiServiceNew: ApiInterface
     ): RideIssueSupportRepository {
         return RideIssueSupportRepository(apiServiceNew)
     }
@@ -180,7 +180,7 @@ object RepositoryModule {
     @Provides
     @Singleton
     fun provideScheduleRepository(
-        apiServiceNew: ApiServiceNew,
+        apiServiceNew: ApiInterface,
         openStreetApiService: OpenStreetApiService,
         googleMapsApiService: GoogleMapsApiService,
         polylineApiService: PolylineApiService
@@ -191,7 +191,7 @@ object RepositoryModule {
     @Provides
     @Singleton
     fun provideWalletRepository(
-        apiServiceNew: ApiServiceNew
+        apiServiceNew: ApiInterface
     ): WalletRepository {
         return WalletRepository(apiServiceNew)
     }
@@ -199,7 +199,7 @@ object RepositoryModule {
     @Provides
     @Singleton
     fun provideRatingRepository(
-        apiServiceNew: ApiServiceNew
+        apiServiceNew: ApiInterface
     ): RatingRepository {
         return RatingRepository(apiServiceNew)
     }
@@ -207,7 +207,7 @@ object RepositoryModule {
     @Provides
     @Singleton
     fun provideSavedPlaceSearchRepository(
-        apiServiceNew: ApiServiceNew,
+        apiServiceNew: ApiInterface,
         googleMapsApiService: GoogleMapsApiService
     ): SavedPlaceSearchRepository {
         return SavedPlaceSearchRepository(apiServiceNew, googleMapsApiService)

@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -19,6 +20,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -36,8 +40,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import coil.compose.AsyncImage
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
@@ -159,7 +161,7 @@ fun ScheduleRideDetailsScreen(
 
     // Cancel dialog
     if (uiState.showCancelDialog) {
-        CancelScheduleRideDialog(
+        CancelScheduleRideBottomSheet(
             isCancelling = uiState.isCancelling,
             onKeepRide = onDismissCancelDialog,
             onConfirmCancel = onConfirmCancel
@@ -324,85 +326,84 @@ private fun Divider() {
 }
 
 // ─────────────────────────────────────────────────────────────
-// Cancel Schedule Ride Dialog
+// Cancel Schedule Ride Bottom Sheet
 // ─────────────────────────────────────────────────────────────
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CancelScheduleRideDialog(
+fun CancelScheduleRideBottomSheet(
     isCancelling: Boolean,
     onKeepRide: () -> Unit,
     onConfirmCancel: () -> Unit
 ) {
-    Dialog(
+    ModalBottomSheet(
         onDismissRequest = { if (!isCancelling) onKeepRide() },
-        properties = DialogProperties(usePlatformDefaultWidth = false)
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = Color.White,
+        shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
+        dragHandle = null
     ) {
-        Box(
-            modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.BottomCenter
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .padding(30.dp)
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp))
-                    .background(Color.White)
-                    .padding(30.dp)
+            // Title
+            PoppinsText(
+                text = stringResource(R.string.are_you_sure_you_want_to_cancel),
+                fontWeight = FontWeight.Bold,
+                fontSize = 18.sp,
+                color = InRideColors.Black
+            )
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            // Message
+            PoppinsText(
+                text = stringResource(R.string.we_re_finding_your_nearest_driver),
+                fontSize = 16.sp,
+                color = InRideColors.Black
+            )
+
+            Spacer(modifier = Modifier.height(30.dp))
+
+            // Buttons row
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                // Title
-                PoppinsText(
-                    text = stringResource(R.string.are_you_sure_you_want_to_cancel),
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 18.sp,
-                    color = InRideColors.Black
+                // No, Keep Ride button
+                PoppinsButton(
+                    text = stringResource(R.string.no_keep_ride),
+                    onClick = { if (!isCancelling) onKeepRide() },
+                    backgroundColor = Color.White,
+                    textColor = InRideColors.Black,
+                    borderColor = Color(0xFFDDDDDD),
+                    height = 40.dp,
+                    cornerRadius = 20.dp,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Medium,
+                    modifier = Modifier.weight(1f)
                 )
 
-                Spacer(modifier = Modifier.height(10.dp))
+                Spacer(modifier = Modifier.width(16.dp))
 
-                // Message
-                PoppinsText(
-                    text = stringResource(R.string.we_re_finding_your_nearest_driver),
-                    fontSize = 16.sp,
-                    color = InRideColors.Black
+                // Yes, Cancel button
+                PoppinsButton(
+                    text = if (isCancelling) "" else stringResource(R.string.yes_cancel),
+                    onClick = { if (!isCancelling) onConfirmCancel() },
+                    backgroundColor = Color(0xFFB73133),
+                    textColor = Color.White,
+                    height = 40.dp,
+                    cornerRadius = 20.dp,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Medium,
+                    isLoading = isCancelling,
+                    modifier = Modifier.weight(1f)
                 )
-
-                Spacer(modifier = Modifier.height(30.dp))
-
-                // Buttons row
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    // No, Keep Ride button
-                    PoppinsButton(
-                        text = stringResource(R.string.no_keep_ride),
-                        onClick = { if (!isCancelling) onKeepRide() },
-                        backgroundColor = Color.White,
-                        textColor = InRideColors.Black,
-                        borderColor = Color(0xFFDDDDDD),
-                        height = 40.dp,
-                        cornerRadius = 20.dp,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Medium,
-                        modifier = Modifier.weight(1f)
-                    )
-
-                    Spacer(modifier = Modifier.width(16.dp))
-
-                    // Yes, Cancel button
-                    PoppinsButton(
-                        text = if (isCancelling) "" else stringResource(R.string.yes_cancel),
-                        onClick = { if (!isCancelling) onConfirmCancel() },
-                        backgroundColor = Color(0xFFB73133),
-                        textColor = Color.White,
-                        height = 40.dp,
-                        cornerRadius = 20.dp,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Medium,
-                        isLoading = isCancelling,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
             }
+            Spacer(modifier = Modifier.height(20.dp))
         }
     }
 }

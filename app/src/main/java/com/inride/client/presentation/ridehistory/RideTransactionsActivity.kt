@@ -157,7 +157,7 @@ class RideTransactionsActivity : BaseComposeActivity() {
             val params = HashMap<String, String>()
             HomeUtil().putDefaultParams(params)
 
-            apiInterface.getRecentRides(request).enqueue(object : Callback<RideHistoryModel> {
+            apiInterface.getRecentRidesCallback(request).enqueue(object : Callback<RideHistoryModel> {
                 override fun onResponse(
                     call: Call<RideHistoryModel>,
                     response: Response<RideHistoryModel>
@@ -276,7 +276,7 @@ class RideTransactionsActivity : BaseComposeActivity() {
                     .toDoubleOrNull() ?: 0.0
             }
 
-            apiInterface.upcomingRides(request).enqueue(object : Callback<UpcomingRideResponse> {
+            apiInterface.upcomingRidesCallback(request).enqueue(object : Callback<UpcomingRideResponse> {
                 override fun onResponse(
                     call: Call<UpcomingRideResponse>,
                     response: Response<UpcomingRideResponse>

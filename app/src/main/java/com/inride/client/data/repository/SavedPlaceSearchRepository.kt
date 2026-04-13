@@ -5,7 +5,7 @@ import com.google.gson.GsonBuilder
 import com.google.gson.reflect.TypeToken
 import com.inride.client.domain.models.searchSelf.SelfServerSearchModel
 import com.inride.client.domain.models.verifyOTP.ReverseApiPriority
-import com.inride.client.data.remote.ApiServiceNew
+import com.inride.client.core.network.retrofit.ApiInterface
 import com.inride.client.data.remote.GoogleMapsApiService
 import com.inride.client.data.remote.response.autocompleteResponse.PlacesAutocompleteResponse
 import com.inride.client.data.remote.response.autocompleteResponse.Prediction
@@ -21,7 +21,7 @@ import javax.inject.Inject
  * Falls back to next provider on failure.
  */
 class SavedPlaceSearchRepository @Inject constructor(
-    private val apiServiceNew: ApiServiceNew,
+    private val apiServiceNew: ApiInterface,
     private val googleMapsApiService: GoogleMapsApiService
 ) {
     private val logger = AppLogger.create<SavedPlaceSearchRepository>()

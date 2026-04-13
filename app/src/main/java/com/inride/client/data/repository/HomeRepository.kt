@@ -13,7 +13,7 @@ import com.inride.client.data.remote.response.driverLook.DriverLookUpModel
 import com.inride.client.presentation.placepicker.legacy.CurrentModel.GetCurrenCityModel
 import com.inride.client.core.base.BaseRepository
 import com.inride.client.core.base.BaseResult
-import com.inride.client.data.remote.ApiServiceNew
+import com.inride.client.core.network.retrofit.ApiInterface
 import com.inride.client.data.remote.GoogleMapsApiService
 import com.inride.client.data.remote.OpenStreetApiService
 import com.inride.client.data.remote.PolylineApiService
@@ -25,7 +25,7 @@ import javax.inject.Inject
  * Old API calls in HomeActivity remain UNTOUCHED.
  */
 class HomeRepository @Inject constructor(
-    private val apiServiceNew: ApiServiceNew,
+    private val apiServiceNew: ApiInterface,
     private val openStreetApiService: OpenStreetApiService,
     private val googleMapsApiService: GoogleMapsApiService,
     private val polylineApiService: PolylineApiService

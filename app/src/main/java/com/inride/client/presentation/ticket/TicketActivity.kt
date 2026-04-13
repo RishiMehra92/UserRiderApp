@@ -135,7 +135,7 @@ import com.inride.client.presentation.ticket.ui.RideItemUi
             val params = HashMap<String, String>()
             HomeUtil().putDefaultParams(params)
 
-            apiInterface.getRecentRides(request).enqueue(object : Callback<RideHistoryModel> {
+            apiInterface.getRecentRidesCallback(request).enqueue(object : Callback<RideHistoryModel> {
                 override fun onResponse(
                     call: Call<RideHistoryModel>,
                     response: Response<RideHistoryModel>

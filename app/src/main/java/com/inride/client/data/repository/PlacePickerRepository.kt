@@ -5,7 +5,7 @@ import com.inride.client.domain.models.RequestRideModel
 import com.inride.client.presentation.placepicker.legacy.CurrentModel.GetCurrenCityModel
 import com.inride.client.core.base.BaseRepository
 import com.inride.client.core.base.BaseResult
-import com.inride.client.data.remote.ApiServiceNew
+import com.inride.client.core.network.retrofit.ApiInterface
 import com.inride.client.data.remote.OpenStreetApiService
 import javax.inject.Inject
 
@@ -15,7 +15,7 @@ import javax.inject.Inject
  * Old PlacePickerActivity / ConfirmPickupPickerActivity remain UNTOUCHED.
  */
 class PlacePickerRepository @Inject constructor(
-    private val apiServiceNew: ApiServiceNew,
+    private val apiServiceNew: ApiInterface,
     private val openStreetApiService: OpenStreetApiService
 ) : BaseRepository() {
 

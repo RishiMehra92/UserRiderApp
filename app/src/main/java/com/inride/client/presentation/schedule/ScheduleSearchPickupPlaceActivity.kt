@@ -2,8 +2,7 @@ package com.inride.client.presentation.schedule
 
 import android.content.Intent
 import com.inride.client.core.network.retrofit.ApiClient
-import com.inride.client.core.network.retrofit.ApiInterface
-import com.inride.client.core.network.retrofit.Constants
+ import com.inride.client.core.network.retrofit.Constants
 import android.os.Bundle
 import com.inride.client.core.util.AppLogger
 import android.widget.Toast
@@ -35,6 +34,7 @@ import com.inride.client.presentation.adapters.SavedPlaceAdapter
 import com.inride.client.core.common.Preferences
 import com.inride.client.core.base.BaseResult
 import com.inride.client.core.util.Utils
+import com.inride.client.core.network.retrofit.ApiInterface
 import com.inride.client.presentation.placepicker.legacy.MapType
 import com.inride.client.data.remote.response.autocompleteResponse.PlacesAutocompleteResponse
 import com.inride.client.data.remote.response.autocompleteResponse.Prediction

@@ -118,6 +118,7 @@ object Preferences {
     @JvmField var KEY_CURRENT_STATE = "KEY_CURRENT_STATE"
     @JvmField var SP_LAST_PUSH_RECEIVED_TIME = "last_push_received_time"
     @JvmField var KEY_VERSION_CODE = "KEY_VERSION_CODE"
+    @JvmField var KEY_ACTIVE_ENGAGEMENT_ID = "KEY_ACTIVE_ENGAGEMENT_ID"
 
     @JvmStatic
     fun save(context: Context, key: String, value: String) {

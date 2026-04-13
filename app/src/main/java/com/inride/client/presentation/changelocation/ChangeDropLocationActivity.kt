@@ -463,7 +463,7 @@ class ChangeDropLocationActivity : BaseActivity() {
         if (!MyApplication.getInstance().isOnline()) return
         try {
             ApiClient.client.create(ApiInterface::class.java)
-                .searchAutoCompleteOpenPremises(url)
+                .searchAutoCompleteOpenPremisesCallback(url)
                 .enqueue(object : Callback<JsonArray> {
                     override fun onResponse(call: Call<JsonArray>, response: Response<JsonArray>) {
                         try {
@@ -500,7 +500,7 @@ class ChangeDropLocationActivity : BaseActivity() {
         if (!MyApplication.getInstance().isOnline()) return
         try {
             ApiClient.client.create(ApiInterface::class.java)
-                .searchAutoComplete(url)
+                .searchAutoCompleteCallback(url)
                 .enqueue(object : Callback<JsonObject> {
                     override fun onResponse(call: Call<JsonObject>, response: Response<JsonObject>) {
                         try {
@@ -538,7 +538,7 @@ class ChangeDropLocationActivity : BaseActivity() {
         if (!MyApplication.getInstance().isOnline()) return
         try {
             ApiClient.googleMapClient.create(ApiInterface::class.java)
-                .searchAutoComplete(url)
+                .searchAutoCompleteCallback(url)
                 .enqueue(object : Callback<JsonObject> {
                     override fun onResponse(call: Call<JsonObject>, response: Response<JsonObject>) {
                         try {

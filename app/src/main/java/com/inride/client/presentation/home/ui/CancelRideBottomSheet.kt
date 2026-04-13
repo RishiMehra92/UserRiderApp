@@ -67,17 +67,7 @@ data class CancelRideSheetState(
     val isROR: Boolean = false
 )
 
-// ─── Bottom Sheet ───────────────────────────────────────────────
 
-/**
- * Compose ModalBottomSheet for cancelling a ride.
- * Three-step flow:
- *  1. Confirmation — "Do you really want to cancel?"
- *  2. Reason selection — pick a reason or tap "Others" for custom input.
- *  3. Custom reason input — type a custom cancellation reason.
- *
- * Replaces dialog_cancel_ride.xml + RideCancellationActivity.
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CancelRideBottomSheet(
