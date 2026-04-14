@@ -989,7 +989,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                         viewModel.dismissEmergencySheet()
                     },
                     onMyLocationClick = {
-                        moveToCurrentLocation()
+                        moveToDriverLocation()
                     },
                     onDismissUpdateFare = {
                         viewModel.dismissUpdateFareSheet()
@@ -1002,7 +1002,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                         placePickerState.isVisible = false
                     },
                     onPlacePickerMyLocation = {
-                        moveToCurrentLocation()
+                        moveToDriverLocation()
                     },
                     onPlacePickerConfirm = {
                         // Logic handled by PlacePicker activity results
@@ -1022,9 +1022,9 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
         recenterHandler.postDelayed(recenterRunnable, 10000)
     }
 
-    private fun moveToCurrentLocation() {
-        val lat = if (currentLatitude != 0.0) currentLatitude else (get(mContext, Preferences.KEY_LATITUDE)?.toDoubleOrNull() ?: 0.0)
-        val lng = if (currentLongitude != 0.0) currentLongitude else (get(mContext, Preferences.KEY_LONGITUDE)?.toDoubleOrNull() ?: 0.0)
+    private fun moveToDriverLocation() {
+        val lat = if (driverLatitude != 0.0) driverLatitude else (lastEngagementInfo?.currentLocationLatitude ?: 0.0)
+        val lng = if (driverLongitude != 0.0) driverLongitude else (lastEngagementInfo?.currentLocationLongitude ?: 0.0)
         
         if (lat != 0.0 && lng != 0.0) {
             startAutoRecenterTimer()
@@ -1231,7 +1231,9 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
         isCameraResumeFocused = false
         isUserMovingMap = false
         recenterHandler.removeCallbacks(recenterRunnable)
-        // Always poll status as fallback — socket provides real-time, polling is safety net
+        
+        // Trigger polyline fade animation to indicate live connection
+        recenterHandler.postDelayed({ animatePolylinePulse() }, 500)
     }
 
     override fun onPause() {
@@ -2484,26 +2486,16 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
 
                 // Activity-specific side effects that aren't fully in ViewModel yet
                 when (flag) {
-                    PushFlags.DRIVER_ARRIVED.getOrdinal(),
-                    PushFlags.RIDE_STARTED.getOrdinal(),
-                    PushFlags.RIDE_ENDED.getOrdinal(),
-                    PushFlags.RIDE_ACCEPTED.getOrdinal(),
-                    PushFlags.OFFER_RECEVIED_BY_DRIVER.getOrdinal(),
-                    PushFlags.STATUS_CHANGED.getOrdinal(),
-                    PushFlags.UPDATE_FARE_REQUEST.getOrdinal(),
                     PushFlags.RIDE_REJECTED_BY_DRIVER.getOrdinal() -> {
-                        GCMIntentService.startRing(this, 1)
-                        if (flag == PushFlags.RIDE_REJECTED_BY_DRIVER.getOrdinal()) {
-                            val title = jObj.optString(
-                                NotificationConstant.Companion.KEY_TITLE,
-                                resources.getString(R.string.app_name)
-                            )
-                            notificationManager(
-                                this,
-                                title,
-                                jObj.optString(NotificationConstant.Companion.KEY_MESSAGE)
-                            )
-                        }
+                        val title = jObj.optString(
+                            NotificationConstant.Companion.KEY_TITLE,
+                            resources.getString(R.string.app_name)
+                        )
+                        notificationManager(
+                            this,
+                            title,
+                            jObj.optString(NotificationConstant.Companion.KEY_MESSAGE)
+                        )
                     }
                 }
             } catch (e: Exception) {
@@ -3397,6 +3389,35 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
 
 
 
+
+    private fun animatePolylinePulse() {
+        val polyline = pathToDropLocationPolyline ?: return
+        val baseColor = if (currentStatus == EngagementStatus.ARRIVED.getOrdinal()) {
+            ContextCompat.getColor(mContext, R.color.dark_blue)
+        } else {
+            ContextCompat.getColor(mContext, R.color.blue_new)
+        }
+
+        val animator = android.animation.ValueAnimator.ofFloat(0.2f, 1.0f)
+        animator.duration = 1000
+        animator.repeatMode = android.animation.ValueAnimator.REVERSE
+        animator.repeatCount = 1
+
+        animator.addUpdateListener { animation ->
+            val alpha = (animation.animatedValue as Float * 255).toInt()
+            val animatedColor = androidx.core.graphics.ColorUtils.setAlphaComponent(baseColor, alpha)
+            polyline.color = animatedColor
+        }
+        
+        animator.addListener(object : android.animation.AnimatorListenerAdapter() {
+            override fun onAnimationEnd(animation: android.animation.Animator) {
+                polyline.color = baseColor
+            }
+        })
+        
+        animator.start()
+        logger.d("animatePolylinePulse: Started pulse animation for resume event")
+    }
 
     private fun callPolylineAterFail(
         linePosition: Int,

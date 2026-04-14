@@ -839,7 +839,7 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
             // Flag 301 — new driver bid
             if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 301) {
                 GCMIntentService.startRing(this, 1)
-
+                
                 // Hide Cancel Dialog if a new driver offer comes in
                 showCancelConfirmDialog = false
 
@@ -1076,13 +1076,13 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
         private const val ZOOM_END = 12f
 
         /** Duration (ms) for one zoom-out cycle. */
-        private const val ZOOM_OUT_DURATION = 60_000L
+        private const val ZOOM_OUT_DURATION = 45_000L
 
         /** Number of native ripple circles. */
         private const val RIPPLE_COUNT = 3
 
         /** Ripple animation cycle duration (ms) — each circle expands over this time. */
-        private const val RIPPLE_DURATION = 4_000L
+        private const val RIPPLE_DURATION = 3_500L
 
         /** Max ripple radius in metres. */
         private const val RIPPLE_MAX_RADIUS = 5000.0
@@ -1662,7 +1662,8 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
     // More offers dialog
     // ════════════════════════════════════════════════════════════════
     private fun showMoreOffersDialogWithType(type: String) {
-        GCMIntentService.startRing(this, 1)
+        // Suppress ringtone for the "More Offers" / "Try Again" dialog.
+        // Ringtone should only play for actual driver bids (Flag 301).
         callCancelRequestMissed()
 
         val moreOfferJson = Preferences.get(this, Preferences.KEY_MORE_OFFER) ?: ""
@@ -1671,8 +1672,8 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
             moreOfferTexts = gson.fromJson(moreOfferJson, object : TypeToken<MORE_OFFER>() {}.type)
         }
 
-        // Reset map to initial zoom when showing MoreOffers dialog
-        resetMapToInitialZoom()
+        // Keep current map zoom instead of resetting it
+        // resetMapToInitialZoom()
 
         showMoreOffersDialog = true
         showCancelConfirmDialog = false
@@ -1713,58 +1714,7 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
         }
     }
 
-    // ════════════════════════════════════════════════════════════════
-    // Polyline filtering (delegates to old Utils methods)
-    // ════════════════════════════════════════════════════════════════
-    private fun filterPolylineData() {
-        val mapSequenceData = Preferences.get(this, Preferences.KEY_MAP_SEQUANCE) ?: ""
-        if (mapSequenceData.isEmpty()) return
 
-        val gson = Gson()
-        val mapType = object : TypeToken<ArrayList<MapPriority>>() {}.type
-        val mapPolylineList: ArrayList<MapPriority> = gson.fromJson(mapSequenceData, mapType)
-        val modify: ArrayList<MapPriority> = gson.fromJson(mapSequenceData, mapType)
-
-        for (i in mapPolylineList.indices) {
-            val order = mapPolylineList[i].priorityOrder
-            if (order != null && order - 1 in modify.indices) {
-                modify[order - 1] = mapPolylineList[i]
-            }
-        }
-
-        if (modify.isNotEmpty()) {
-            val mapName = mapPolylineList[0].mapName ?: ""
-            when {
-                mapName.equals("GOOGLE", ignoreCase = true) -> {
-                    val googleKey = Preferences.get(this, Preferences.KEY_GOOGLE_MAP_KEY) ?: ""
-                    val url = Utils.makeURL(
-                        googleKey,
-                        sourceLatitude,
-                        sourceLongitude,
-                        destinationLatitude,
-                        destinationLongitude
-                    )
-                    callDirectionApi(url, 0, modify)
-                }
-
-                mapName.equals("OPENSTREET", ignoreCase = true) -> {
-                    callOpenStreetPolyline(0, modify)
-                }
-
-                mapName.equals("SELFSERVER", ignoreCase = true) -> {
-                    val selfUrl = mapPolylineList[0].info?.url ?: ""
-                    val url = Utils.makeURLForSelf(
-                        selfUrl,
-                        sourceLatitude,
-                        sourceLongitude,
-                        destinationLatitude,
-                        destinationLongitude
-                    )
-                    callDirectionApi(url, 0, modify)
-                }
-            }
-        }
-    }
 
     private fun callOpenStreetPolyline(position: Int, modify: ArrayList<MapPriority>) {
         viewModel.createPolyLine(

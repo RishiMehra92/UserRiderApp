@@ -97,24 +97,42 @@ class ForegroundLocationService : Service() {
                 this, object : MyLocationListener {
                     override fun onLocationChanged(location: Location?) {
                         mLocation = location
-                        mLocation?.let {
-                            logger.d("Location Received! ${it.latitude} ${it.longitude}");
+                        mLocation?.let { newLoc ->
+                            val lastLoc = Preferences.get(this@ForegroundLocationService, "last_saved_lat")
+                            var shouldSave = true
+                            
+                            if (!lastLoc.isNullOrEmpty()) {
+                                try {
+                                    val lastLat = lastLoc.toDouble()
+                                    val lastLng = Preferences.get(this@ForegroundLocationService, "last_saved_lng")?.toDouble() ?: 0.0
+                                    val results = FloatArray(1)
+                                    Location.distanceBetween(lastLat, lastLng, newLoc.latitude, newLoc.longitude, results)
+                                    
+                                    if (results[0] < 50f) {
+                                        shouldSave = false
+                                        logger.d("Location Filter: update skipped (only moved ${results[0]}m)")
+                                    }
+                                } catch (e: Exception) {
+                                    e.printStackTrace()
+                                }
+                            }
 
-                         //   startLocationService(""+it.latitude.toString()+","+it.longitude.toString())
-
-                           var  locationModel = LocationModel(this@ForegroundLocationService);
-                            locationModel.latitude = it.latitude.toString()
-                            locationModel.longitude = it.longitude.toString()
-                            locationModel.phone = Preferences.get(this@ForegroundLocationService,Preferences.USER_PHONE)
-                            locationModel.insert(locationModel)
+                            if (shouldSave) {
+                                logger.d("Location Filter: saving update (${newLoc.latitude}, ${newLoc.longitude})")
+                                val locationModel = LocationModel(this@ForegroundLocationService)
+                                locationModel.latitude = newLoc.latitude.toString()
+                                locationModel.longitude = newLoc.longitude.toString()
+                                locationModel.phone = Preferences.get(this@ForegroundLocationService, Preferences.USER_PHONE)
+                                locationModel.insert(locationModel)
+                                
+                                Preferences.save(this@ForegroundLocationService, "last_saved_lat", newLoc.latitude.toString())
+                                Preferences.save(this@ForegroundLocationService, "last_saved_lng", newLoc.longitude.toString())
+                            }
 
                             val eventCurrentLocation = EventCurrentLocation()
-                            eventCurrentLocation.currentLatitude = it.latitude
-                            eventCurrentLocation.currentLongitude = it.longitude
-                            // Post the notification for an activity
+                            eventCurrentLocation.currentLatitude = newLoc.latitude
+                            eventCurrentLocation.currentLongitude = newLoc.longitude
                             EventBus.getDefault().post(eventCurrentLocation)
-
-
                         }
                     }
                 })

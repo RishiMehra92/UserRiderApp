@@ -8,9 +8,9 @@ import android.location.LocationManager
 import android.os.Bundle
 
 class LocationHelper {
-    var LOCATION_REFRESH_TIME = 10000 // 10 seconds. 3 seconds is The Minimum Time to get location update
+    var LOCATION_REFRESH_TIME = 30000 // 30 seconds.
     var LOCATION_REFRESH_DISTANCE =
-        0 // 0 meters. The Minimum Distance to be changed to get location update
+        20 // 20 meters.
 
     @SuppressLint("MissingPermission")
     fun startListeningUserLocation(context: Context, myListener: MyLocationListener) {

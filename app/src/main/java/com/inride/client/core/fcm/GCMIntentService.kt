@@ -292,18 +292,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             if (MyApplication.appMinimized) {
                 notificationManager.notify(2090, notification)
             } else {
-                // App is in foreground. 
-                // 1. Post a silent notification so it's in the tray
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                    builder.setChannelId(NOTIF_CHANNEL_SILENT)
-                }
-                notificationManager.notify(2090, builder.build())
-                
-                // 2. Play a manual beep
-                if (playSound == 1) {
-                    startRing(this, 1500)
-                }
-                logger.d("displayNotification: foreground beep triggered")
+                logger.d("displayNotification: skipped system notification (app in foreground)")
             }
         } catch (e: Exception) {
             e.printStackTrace()
@@ -952,37 +941,36 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                 logger.d("startRing: starting sound (type=$ringType)...")
                 stopRing()
                 val am = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
-                am.setStreamVolume(AudioManager.STREAM_MUSIC, am.getStreamMaxVolume(AudioManager.STREAM_MUSIC), 0)
+                am.setStreamVolume(AudioManager.STREAM_NOTIFICATION, am.getStreamMaxVolume(AudioManager.STREAM_NOTIFICATION), 0)
 
                 mediaPlayer = RingtoneTypes.getMediaPlayerFromRingtone(context, ringType, true)
                 mediaPlayer?.isLooping = false
                 
-                // Explicitly set stream to match volume control
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                     val attrs = AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                        .setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE)
                         .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                        .setLegacyStreamType(AudioManager.STREAM_MUSIC)
+                        .setLegacyStreamType(AudioManager.STREAM_NOTIFICATION)
                         .build()
                     mediaPlayer?.setAudioAttributes(attrs)
                 } else {
                     @Suppress("DEPRECATION")
-                    mediaPlayer?.setAudioStreamType(AudioManager.STREAM_MUSIC)
+                    mediaPlayer?.setAudioStreamType(AudioManager.STREAM_NOTIFICATION)
                 }
 
                 mediaPlayer?.setOnCompletionListener { _mp ->
                     try {
                         logger.d("startRing: sound playback completed")
-                        mediaPlayer?.stop()
-                        mediaPlayer?.reset()
-                        mediaPlayer?.release()
-                        mediaPlayer = null
+                        _mp.stop()
+                        _mp.reset()
+                        _mp.release()
+                        if (mediaPlayer == _mp) mediaPlayer = null
                     } catch (e: Exception) {
                         e.printStackTrace()
                     }
                 }
                 mediaPlayer?.start()
-                logger.d("startRing: mediaPlayer.start() called successfully")
+                logger.d("startRing: mediaPlayer.start() called on STREAM_NOTIFICATION")
             } catch (e: Exception) {
                 logger.e("startRing error: ${e.message}")
                 e.printStackTrace()
@@ -1051,16 +1039,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                 if (MyApplication.appMinimized) {
                     notificationManager.notify(2090, notification)
                 } else {
-                    // App is in foreground.
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                        builder.setChannelId(NOTIF_CHANNEL_SILENT)
-                    }
-                    notificationManager.notify(2090, builder.build())
-                    
-                    if (ring) {
-                        startRing(context, 1500)
-                    }
-                    logger.d("notificationManagerResumeAction: foreground beep triggered")
+                    logger.d("notificationManagerResumeAction: skipped system notification (app in foreground)")
                 }
 
                 @Suppress("DEPRECATION")
