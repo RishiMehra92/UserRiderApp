@@ -340,6 +340,9 @@ open class MyApplication : MultiDexApplication(), Application.ActivityLifecycleC
         @JvmField
         var eventManager: com.sip.app.EventManager? = null
 
+        @JvmField
+        var lastNotificationSoundTime: Long = 0
+
         @JvmStatic
         fun getInstance(): MyApplication {
             return mInstance!!

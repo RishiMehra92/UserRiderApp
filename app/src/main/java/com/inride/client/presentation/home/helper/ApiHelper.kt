@@ -1,6 +1,8 @@
 package com.inride.client.presentation.home.helper
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Handler
 import android.os.Looper
 import com.inride.client.core.util.AppLogger
@@ -14,6 +16,7 @@ import com.google.android.material.bottomsheet.BottomSheetBehavior
 import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
+import androidx.core.app.ActivityCompat
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.LatLngBounds
 import com.google.android.gms.maps.model.PolylineOptions
@@ -2406,6 +2409,40 @@ class ApiHelper(private val activity: HomeActivity) {
                                         activity.binding?.includeHomeInitial?.editTextSearchInitial?.requestFocus()
                                         android.widget.Toast.makeText(activity.mContext, activity.mContext.getString(com.inride.client.R.string.please_enter_start_location), android.widget.Toast.LENGTH_SHORT).show()
                                     } else {
+                                        if (ActivityCompat.checkSelfPermission(
+                                                activity.mContext,
+                                                Manifest.permission.ACCESS_FINE_LOCATION
+                                            ) != PackageManager.PERMISSION_GRANTED || ActivityCompat.checkSelfPermission(
+                                                activity.mContext,
+                                                Manifest.permission.ACCESS_COARSE_LOCATION
+                                            ) != PackageManager.PERMISSION_GRANTED
+                                        ) {
+                                            // TODO: Consider calling
+                                            //    ActivityCompat#requestPermissions
+                                            // here to request the missing permissions, and then overriding
+                                            //   public void onRequestPermissionsResult(int requestCode, String[] permissions,
+                                            //                                          int[] grantResults)
+                                            // to handle the case where the user grants the permission. See the documentation
+                                            // for ActivityCompat#requestPermissions for more details.
+                                            return
+                                        }
+                                        if (ActivityCompat.checkSelfPermission(
+                                                activity.mContext,
+                                                Manifest.permission.ACCESS_FINE_LOCATION
+                                            ) != PackageManager.PERMISSION_GRANTED || ActivityCompat.checkSelfPermission(
+                                                activity.mContext,
+                                                Manifest.permission.ACCESS_COARSE_LOCATION
+                                            ) != PackageManager.PERMISSION_GRANTED
+                                        ) {
+                                            // TODO: Consider calling
+                                            //    ActivityCompat#requestPermissions
+                                            // here to request the missing permissions, and then overriding
+                                            //   public void onRequestPermissionsResult(int requestCode, String[] permissions,
+                                            //                                          int[] grantResults)
+                                            // to handle the case where the user grants the permission. See the documentation
+                                            // for ActivityCompat#requestPermissions for more details.
+                                            return
+                                        }
                                         activity.openFindADriverScreen("COMPOSE_SEARCH_RESULT")
                                     }
                                 }

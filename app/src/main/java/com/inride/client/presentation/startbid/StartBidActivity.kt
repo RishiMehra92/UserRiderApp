@@ -838,10 +838,7 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
 
             // Flag 301 — new driver bid
             if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 301) {
-                try {
-                    MediaPlayer.create(this, R.raw.clientnotification)?.start()
-                } catch (_: Exception) {
-                }
+                GCMIntentService.startRing(this, 1)
 
                 // Hide Cancel Dialog if a new driver offer comes in
                 showCancelConfirmDialog = false
@@ -909,6 +906,7 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
             val message = data[KEY_MESSAGE]?.toString() ?: return
             val jObj = JSONObject(message)
             if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 301) {
+                GCMIntentService.startRing(this, 1)
                 // Hide Cancel Dialog if a new driver offer comes in
                 showCancelConfirmDialog = false
 
@@ -1664,6 +1662,7 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
     // More offers dialog
     // ════════════════════════════════════════════════════════════════
     private fun showMoreOffersDialogWithType(type: String) {
+        GCMIntentService.startRing(this, 1)
         callCancelRequestMissed()
 
         val moreOfferJson = Preferences.get(this, Preferences.KEY_MORE_OFFER) ?: ""

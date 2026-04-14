@@ -44,6 +44,7 @@ import com.inride.client.core.fcm.NotificationConstant.Companion.KEY_PLAY_SOUND
 import com.inride.client.core.fcm.NotificationConstant.Companion.KEY_TAB_INDEX
 import com.inride.client.core.fcm.NotificationConstant.Companion.KEY_TITLE
 import com.inride.client.core.fcm.NotificationConstant.Companion.NOTIF_CHANNEL_DEFAULT
+import com.inride.client.core.fcm.NotificationConstant.Companion.NOTIF_CHANNEL_SILENT
 import com.inride.client.presentation.auth.login.ChooseLoginActivity
 import com.inride.client.presentation.home.HomeActivity
 import com.inride.client.presentation.notification.NotificationCenterActivity
@@ -117,7 +118,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                 builder.setTicker(message)
             }
 
-            builder.setChannelId(NOTIF_CHANNEL_DEFAULT)
+            setPlaySound(builder, 1, false)
             builder.setWhen(whenTime)
             builder.setLargeIcon(BitmapFactory.decodeResource(resources, R.mipmap.ic_launcher))
             builder.setSmallIcon(R.mipmap.new_notification_ic)
@@ -176,7 +177,6 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                 builder.setTicker(message)
             }
 
-            builder.setChannelId(NOTIF_CHANNEL_DEFAULT)
             builder.setWhen(whenTime)
             builder.setLargeIcon(BitmapFactory.decodeResource(resources, R.drawable.new_notification_ic))
             builder.setSmallIcon(R.drawable.notification_small_ic)
@@ -237,7 +237,6 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             builder.setStyle(NotificationCompat.BigTextStyle().bigText(message))
             builder.setContentText(message)
             builder.setTicker(message)
-            builder.setChannelId(NOTIF_CHANNEL_DEFAULT)
             setPlaySound(builder, playSound, false)
             builder.setWhen(whenTime)
             builder.setLargeIcon(BitmapFactory.decodeResource(resources, R.mipmap.ic_launcher))
@@ -280,7 +279,6 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             builder.setStyle(NotificationCompat.BigTextStyle().bigText(message))
             builder.setContentText(message)
             builder.setTicker(message)
-            builder.setChannelId(NOTIF_CHANNEL_DEFAULT)
             setPlaySound(builder, playSound, false)
             builder.setWhen(whenTime)
             builder.setLargeIcon(BitmapFactory.decodeResource(resources, R.mipmap.ic_launcher))
@@ -290,11 +288,22 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                 builder.priority = NotificationCompat.PRIORITY_DEFAULT
             }
             val notification = builder.build()
-
+            
             if (MyApplication.appMinimized) {
                 notificationManager.notify(2090, notification)
             } else {
-                logger.d("displayNotification: skipped — app is in foreground (${MyApplication.appActivity})")
+                // App is in foreground. 
+                // 1. Post a silent notification so it's in the tray
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    builder.setChannelId(NOTIF_CHANNEL_SILENT)
+                }
+                notificationManager.notify(2090, builder.build())
+                
+                // 2. Play a manual beep
+                if (playSound == 1) {
+                    startRing(this, 1500)
+                }
+                logger.d("displayNotification: foreground beep triggered")
             }
         } catch (e: Exception) {
             e.printStackTrace()
@@ -334,7 +343,6 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             builder.setStyle(NotificationCompat.BigTextStyle().bigText(message))
             builder.setContentText(message)
             builder.setTicker(message)
-            builder.setChannelId(NOTIF_CHANNEL_DEFAULT)
             setPlaySound(builder, playSound, ringType > 0)
             builder.setWhen(whenTime)
             builder.setLargeIcon(BitmapFactory.decodeResource(resources, R.mipmap.ic_launcher))
@@ -369,15 +377,27 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
         }
     }
 
-    private fun setPlaySound(builder: NotificationCompat.Builder, playSound: Int, silent: Boolean = false) {
-        if (silent) {
+    private fun setPlaySound(builder: NotificationCompat.Builder, playSound: Int, isManualRinging: Boolean = false) {
+        if (isManualRinging) {
+            // If we are playing sound manually via MediaPlayer, the system notification must be silent
+            builder.setSound(null)
             builder.setDefaults(Notification.DEFAULT_LIGHTS)
-            return
-        }
-        if (playSound == 1) {
+            // Use a silent channel for these cases on Android 8+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                builder.setChannelId(NOTIF_CHANNEL_SILENT)
+            }
+        } else if (playSound == 1) {
+            // Standard sound — handled by the high-priority channel sound on Android 8+
             builder.setDefaults(Notification.DEFAULT_ALL)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                builder.setChannelId(NOTIF_CHANNEL_DEFAULT)
+            }
         } else {
+            builder.setSound(null)
             builder.setDefaults(Notification.DEFAULT_LIGHTS)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                builder.setChannelId(NOTIF_CHANNEL_SILENT)
+            }
         }
     }
 
@@ -709,12 +729,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setCategory(NotificationCompat.CATEGORY_CALL)
                 .setAutoCancel(true)
-                .setChannelId(NOTIF_CHANNEL_DEFAULT)
-                .setContentIntent(intent)
-                .addAction(R.drawable.ic_chat_icon, "Answer", answerPendingIntent)
-                .addAction(R.drawable.ic_chat_icon, "Decline", declinePendingIntent)
-                .setDefaults(Notification.DEFAULT_ALL)
-
+            setPlaySound(builder, 1, true)
             notificationManager.notify(9001, builder.build())
         } catch (e: Exception) {
             e.printStackTrace()
@@ -876,7 +891,6 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             val builder = NotificationCompat.Builder(context, NOTIF_CHANNEL_DEFAULT)
             builder.setAutoCancel(true)
             if (title.isNotEmpty()) builder.setContentTitle(title)
-            builder.setChannelId(NOTIF_CHANNEL_DEFAULT)
 
             if (bitmap == null) {
                 builder.setStyle(NotificationCompat.BigTextStyle().bigText(message))
@@ -927,15 +941,38 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
 
         @JvmStatic
         fun startRing(context: Context, ringType: Int) {
+            val now = System.currentTimeMillis()
+            val diff = now - MyApplication.lastNotificationSoundTime
+            if (diff < 1000) {
+                logger.d("startRing: skipped (cooldown active, diff=${diff}ms)")
+                return
+            }
+            MyApplication.lastNotificationSoundTime = now
             try {
+                logger.d("startRing: starting sound (type=$ringType)...")
                 stopRing()
                 val am = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
                 am.setStreamVolume(AudioManager.STREAM_MUSIC, am.getStreamMaxVolume(AudioManager.STREAM_MUSIC), 0)
 
                 mediaPlayer = RingtoneTypes.getMediaPlayerFromRingtone(context, ringType, true)
                 mediaPlayer?.isLooping = false
+                
+                // Explicitly set stream to match volume control
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                    val attrs = AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                        .setLegacyStreamType(AudioManager.STREAM_MUSIC)
+                        .build()
+                    mediaPlayer?.setAudioAttributes(attrs)
+                } else {
+                    @Suppress("DEPRECATION")
+                    mediaPlayer?.setAudioStreamType(AudioManager.STREAM_MUSIC)
+                }
+
                 mediaPlayer?.setOnCompletionListener { _mp ->
                     try {
+                        logger.d("startRing: sound playback completed")
                         mediaPlayer?.stop()
                         mediaPlayer?.reset()
                         mediaPlayer?.release()
@@ -945,7 +982,9 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                     }
                 }
                 mediaPlayer?.start()
+                logger.d("startRing: mediaPlayer.start() called successfully")
             } catch (e: Exception) {
+                logger.e("startRing error: ${e.message}")
                 e.printStackTrace()
             }
         }
@@ -990,7 +1029,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                 builder.setStyle(NotificationCompat.BigTextStyle().bigText(titleMessage))
                 builder.setContentText(titleMessage)
                 builder.priority = NotificationCompat.PRIORITY_LOW
-                builder.setChannelId(NOTIF_CHANNEL_DEFAULT)
+                builder.setChannelId(NOTIF_CHANNEL_SILENT)
 
                 if (ring) {
                     builder.setLights(Color.GREEN, 500, 500)
@@ -1008,11 +1047,20 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                 builder.setContentIntent(intent)
 
                 val notification = builder.build()
-
+                
                 if (MyApplication.appMinimized) {
                     notificationManager.notify(2090, notification)
                 } else {
-                    logger.d("notificationManagerResumeAction: skipped — app is in foreground")
+                    // App is in foreground.
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                        builder.setChannelId(NOTIF_CHANNEL_SILENT)
+                    }
+                    notificationManager.notify(2090, builder.build())
+                    
+                    if (ring) {
+                        startRing(context, 1500)
+                    }
+                    logger.d("notificationManagerResumeAction: foreground beep triggered")
                 }
 
                 @Suppress("DEPRECATION")
@@ -1052,7 +1100,6 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                     PendingIntent.getActivity(context, 0, notificationIntent, PendingIntent.FLAG_UPDATE_CURRENT)
                 }
 
-                builder.setChannelId(NOTIF_CHANNEL_DEFAULT)
                 builder.setWhen(whenTime)
                 builder.setLargeIcon(BitmapFactory.decodeResource(context.resources, R.mipmap.ic_launcher))
                 builder.setSmallIcon(R.mipmap.new_notification_ic)
@@ -1081,28 +1128,47 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
         fun getNotificationManager(context: Context, channel: String): NotificationManager {
             val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                val name = context.getString(R.string.notification_channel_default)
-                val description = context.getString(R.string.notification_channel_description_default)
-                val importance = NotificationManager.IMPORTANCE_HIGH
-                val mChannel = NotificationChannel(channel, name, importance)
-                mChannel.description = description
-                
-                // Set sound and vibration on the channel (Required for Android 8.0+)
-                val soundUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
-                val audioAttributes = AudioAttributes.Builder()
-                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                    .setUsage(AudioAttributes.USAGE_NOTIFICATION)
-                    .build()
-                
-                mChannel.setSound(soundUri, audioAttributes)
-                mChannel.enableVibration(true)
-                mChannel.enableLights(true)
-                mChannel.lightColor = Color.GREEN
-                mChannel.lockscreenVisibility = Notification.VISIBILITY_PUBLIC
-                
-                notificationManager.createNotificationChannel(mChannel)
+                // Ensure channels are created correctly
+                createChannels(context, notificationManager)
             }
             return notificationManager
+        }
+
+        private fun createChannels(context: Context, manager: NotificationManager) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                // 1. High Priority Alert Channel (Audible)
+                val defaultChannel = NotificationChannel(
+                    NOTIF_CHANNEL_DEFAULT,
+                    context.getString(R.string.notification_channel_default),
+                    NotificationManager.IMPORTANCE_HIGH
+                ).apply {
+                    description = context.getString(R.string.notification_channel_description_default)
+                    val soundUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+                    val audioAttributes = AudioAttributes.Builder()
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                        .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                        .build()
+                    setSound(soundUri, audioAttributes)
+                    enableVibration(true)
+                    enableLights(true)
+                    lightColor = Color.GREEN
+                }
+                manager.createNotificationChannel(defaultChannel)
+
+                // 2. Silent/Manual Ringing Channel
+                val silentChannel = NotificationChannel(
+                    NOTIF_CHANNEL_SILENT,
+                    "InRide Updates", // Visible name for internal/silent updates
+                    NotificationManager.IMPORTANCE_HIGH // High importance to ensure heads-up, but NO system sound
+                ).apply {
+                    description = "Silent updates for active ride sessions"
+                    setSound(null, null)
+                    enableVibration(false)
+                    enableLights(true)
+                    lightColor = Color.GREEN
+                }
+                manager.createNotificationChannel(silentChannel)
+            }
         }
 
         @JvmStatic

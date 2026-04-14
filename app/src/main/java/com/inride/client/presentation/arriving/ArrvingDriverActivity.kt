@@ -154,7 +154,8 @@ import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
- import com.inride.client.home.movecar.AnimationCarUtils
+import com.inride.client.core.fcm.GCMIntentService
+import com.inride.client.home.movecar.AnimationCarUtils
 import com.inride.client.presentation.adapters.ui.DialogTryAgainBridge
 import com.inride.client.presentation.arriving.helper.EditDestinationHelper
 import com.inride.client.presentation.arriving.model.*
@@ -184,13 +185,24 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
     var destinationLatitude: Double = 0.0
     var sourceLongitude: Double = 0.0
     var destinationLongitude: Double = 0.0
+    var currentLatitude: Double = 0.0
+    var currentLongitude: Double = 0.0
     var timeDifference: Int = 0
     var difference_In_Days: Long = 0
     var driverLatitude: Double = 0.0
     var driverLongitude: Double = 0.0
     var rorLatitude: Double = 0.0
     var rorLongitude: Double = 0.0
-
+    
+    // ── Auto-recenter state ──
+    private var isUserMovingMap = false
+    private val recenterHandler = Handler(Looper.getMainLooper())
+    private val recenterRunnable = Runnable {
+        logger.d("recenterRunnable: Auto-recentering map...")
+        isUserMovingMap = false
+        refreshMarkersAndPolyline(isInitialZoom = true)
+    }
+    private var currentBottomSheetHeight = 0
     var pathToDropLocationPolylineOptions: PolylineOptions? = null
     var pathToDropLocationPolyline: Polyline? = null
     var screenHeight: Int = 0
@@ -287,6 +299,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
     private var btnCurrentPolyline: RelativeLayout? = null
     private var tryAgainDialog: Dialog? = null
     private var isFirstUpdateAfterResume = false
+    private var isCameraResumeFocused = false
 
     private var slidingLayoutAssigning: ConstraintLayout? = null
     private var slidingLayoutSafty: ConstraintLayout? = null
@@ -310,6 +323,11 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
         windowManager.defaultDisplay.getMetrics(displayMetrics)
         setContentView(R.layout.activity_arriving_driver)
         screenHeight = displayMetrics.heightPixels
+
+        if (get(mContext, Preferences.KEY_LATITUDE) != "") {
+            currentLatitude = (get(mContext, Preferences.KEY_LATITUDE) ?: "0.0").toDouble()
+            currentLongitude = (get(mContext, Preferences.KEY_LONGITUDE) ?: "0.0").toDouble()
+        }
 
         // Map placeholder — animate zoom-out while map tiles load
         mapPlaceholder = findViewById(R.id.mapPlaceholder)
@@ -625,14 +643,21 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
             // ─── First-time map setup (only once) ───
             mMap!!.setMapStyle(MapStyleOptions.loadRawResourceStyle(this, R.raw.map_style))
 
-            // Padding in dp like MapHelper.kt: horizontal=40dp, top=120dp
+            // Padding in dp like MapHelper.kt: horizontal=40dp, top=70dp
             // Keeps polyline markers away from screen edges same as Home screen
             val dp = resources.displayMetrics.density
-            val bottomPad = (screenHeight * 0.52f).toInt()
+            val bottomPad = maxOf(currentBottomSheetHeight, (screenHeight * 0.45f).toInt()) + (16 * dp).toInt()
             val horizontalPad = (40 * dp).toInt()
-            val topPad = (120 * dp).toInt()
+            val topPad = (70 * dp).toInt()
             mMap!!.setPadding(horizontalPad, topPad, horizontalPad, bottomPad)
             mMap!!.uiSettings.isRotateGesturesEnabled = false
+
+            mMap!!.setOnCameraMoveStartedListener { reason ->
+                if (reason == GoogleMap.OnCameraMoveStartedListener.REASON_GESTURE) {
+                    logger.d("onCameraMoveStarted: User gestured on map. Starting auto-recenter timer.")
+                    startAutoRecenterTimer()
+                }
+            }
 
             mMap!!.setOnCameraIdleListener {
                 mMap!!.uiSettings.isScrollGesturesEnabled = true
@@ -749,21 +774,26 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
             // Rotation is now handled by AnimationCarUtils.updateBusLocation
             // to ensure smooth interpolation between points.
 
-        // ── Zoom to fit markers on initial load ──
-        if (isInitialZoom) {
+        // ── Zoom to fit markers on initial load or if user is not manually moving map ──
+        if (isInitialZoom || !isUserMovingMap) {
             try {
                 val builder = LatLngBounds.Builder()
                 builder.include(driverLatLng)
-                builder.include(moveCarInitialSource!!)
                 if (currentStatus == EngagementStatus.STARTED.getOrdinal() || currentStatus == EngagementStatus.RIDE_ON_RIDE.getOrdinal()) {
                     builder.include(moveCarDestination!!)
+                } else {
+                    builder.include(moveCarInitialSource!!)
                 }
                 // Match MapHelper.kt: dp-based padding exactly like Home screen
                 val dp = resources.displayMetrics.density
                 val horizontalPad = (40 * dp).toInt()
-                val topPad = (120 * dp).toInt()
-                val bottomPad = (screenHeight * 0.52f).toInt()
-                val boundsInternalPadding = (24 * dp).toInt() // same as MapHelper line 125
+                val topPad = (70 * dp).toInt()
+                
+                // Dynamically adjust bottom padding based on the actual height of the bottom sheet
+                // Falls back to 45% of screen height if the sheet is not present/measured yet.
+                val bottomPad = maxOf(currentBottomSheetHeight, (screenHeight * 0.45f).toInt()) + (16 * dp).toInt()
+                val boundsInternalPadding = (16 * dp).toInt()
+                
                 mMap!!.setPadding(horizontalPad, topPad, horizontalPad, bottomPad)
                 map.animateCamera(
                     CameraUpdateFactory.newLatLngBounds(builder.build(), boundsInternalPadding),
@@ -978,6 +1008,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                         // Logic handled by PlacePicker activity results
                     },
                     onBottomSheetHeightChanged = { height ->
+                        currentBottomSheetHeight = height
                         mMap?.setPadding(0, 0, 0, height)
                     }
                 )
@@ -985,10 +1016,18 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
         }
     }
 
+    private fun startAutoRecenterTimer() {
+        isUserMovingMap = true
+        recenterHandler.removeCallbacks(recenterRunnable)
+        recenterHandler.postDelayed(recenterRunnable, 10000)
+    }
+
     private fun moveToCurrentLocation() {
-        val lat = sourceLatitude
-        val lng = sourceLongitude
+        val lat = if (currentLatitude != 0.0) currentLatitude else (get(mContext, Preferences.KEY_LATITUDE)?.toDoubleOrNull() ?: 0.0)
+        val lng = if (currentLongitude != 0.0) currentLongitude else (get(mContext, Preferences.KEY_LONGITUDE)?.toDoubleOrNull() ?: 0.0)
+        
         if (lat != 0.0 && lng != 0.0) {
+            startAutoRecenterTimer()
             mMap?.animateCamera(
                 com.google.android.gms.maps.CameraUpdateFactory.newLatLngZoom(
                     LatLng(lat, lng), 17f
@@ -1189,6 +1228,9 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
         }
         // Signal that the next location update should be a fade-in snap to catch up smoothly
         isFirstUpdateAfterResume = true
+        isCameraResumeFocused = false
+        isUserMovingMap = false
+        recenterHandler.removeCallbacks(recenterRunnable)
         // Always poll status as fallback — socket provides real-time, polling is safety net
     }
 
@@ -1383,16 +1425,9 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
 
             generateImageToBitmap(info.markerIcon)
 
-            Handler(Looper.getMainLooper()).postDelayed({
-                if (isMapInitialized && mMap != null) {
-                    // For STARTED/RIDE_ON_RIDE: zoom to fit car + destination on screen
-                    val isRideStarted = currentStatus == EngagementStatus.STARTED.getOrdinal() ||
-                        currentStatus == EngagementStatus.RIDE_ON_RIDE.getOrdinal()
-                    refreshMarkersAndPolyline(isInitialZoom = isRideStarted)
-                } else {
-                    mapFragment!!.getMapAsync(this@ArrvingDriverActivity)
-                }
-            }, 900)
+            if (!isMapInitialized || mMap == null) {
+                mapFragment?.getMapAsync(this@ArrvingDriverActivity)
+            }
 
 
             val KEY_EMERGENCY = get(mContext, Preferences.KEY_EMERGENCY)
@@ -2060,6 +2095,21 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
 
                         // Map marker management
                         if (mMap != null) {
+                            // Stage 1 of Resume Animation: Focus on Car as soon as data arrives
+                            if (isFirstUpdateAfterResume && !isCameraResumeFocused) {
+                                isCameraResumeFocused = true
+                                logger.d("observeUiState: [RESUME] Focus Step 1 - Car (Lat=${newLoc.latitude}, Lng=${newLoc.longitude})")
+                                mMap?.animateCamera(CameraUpdateFactory.newLatLngZoom(LatLng(newLoc.latitude, newLoc.longitude), 17f), 800, null)
+                                
+                                Handler(Looper.getMainLooper()).postDelayed({
+                                    if (isFirstUpdateAfterResume) {
+                                        logger.d("observeUiState: [RESUME] Focus Step 2 - Default View")
+                                        refreshMarkersAndPolyline(isInitialZoom = true)
+                                        isFirstUpdateAfterResume = false
+                                    }
+                                }, 1800)
+                            }
+                            
                             val fullRefreshNeeded = driverLocationMarker == null || statusChanged || destinationChanged || pickupChanged
                             
                             if (fullRefreshNeeded) {
@@ -2111,7 +2161,6 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                                                     driverLocationMarker!!,
                                                     targetRotation
                                                 )
-                                                isFirstUpdateAfterResume = false
                                             } else {
                                                 logger.d("observeUiState: Using GLIDE animation (dist=${dist[0]}m)")
                                                 AnimationCarUtils.updateBusLocation(
@@ -2415,8 +2464,8 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
             EventBus.getDefault().unregister(this)
         }
         cancelETATime()
-        MyApplication.REF_SMART_APPLICATION!!.getSocketManager()!!.disconnectSocket()
-        // MyApplication.REF_SMART_APPLICATION.getSocketRequestManager().disconnectSocket();
+        recenterHandler.removeCallbacks(recenterRunnable)
+        MyApplication.REF_SMART_APPLICATION?.getSocketManager()?.disconnectSocket()
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)
@@ -2435,16 +2484,26 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
 
                 // Activity-specific side effects that aren't fully in ViewModel yet
                 when (flag) {
+                    PushFlags.DRIVER_ARRIVED.getOrdinal(),
+                    PushFlags.RIDE_STARTED.getOrdinal(),
+                    PushFlags.RIDE_ENDED.getOrdinal(),
+                    PushFlags.RIDE_ACCEPTED.getOrdinal(),
+                    PushFlags.OFFER_RECEVIED_BY_DRIVER.getOrdinal(),
+                    PushFlags.STATUS_CHANGED.getOrdinal(),
+                    PushFlags.UPDATE_FARE_REQUEST.getOrdinal(),
                     PushFlags.RIDE_REJECTED_BY_DRIVER.getOrdinal() -> {
-                        val title = jObj.optString(
-                            NotificationConstant.Companion.KEY_TITLE,
-                            resources.getString(R.string.app_name)
-                        )
-                        notificationManager(
-                            this,
-                            title,
-                            jObj.optString(NotificationConstant.Companion.KEY_MESSAGE)
-                        )
+                        GCMIntentService.startRing(this, 1)
+                        if (flag == PushFlags.RIDE_REJECTED_BY_DRIVER.getOrdinal()) {
+                            val title = jObj.optString(
+                                NotificationConstant.Companion.KEY_TITLE,
+                                resources.getString(R.string.app_name)
+                            )
+                            notificationManager(
+                                this,
+                                title,
+                                jObj.optString(NotificationConstant.Companion.KEY_MESSAGE)
+                            )
+                        }
                     }
                 }
             } catch (e: Exception) {
@@ -5851,8 +5910,10 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
         override fun onLocationChanged(location: Location) {
             logger.d("onLocationChanged: lat=${location.latitude}")
             if (location != null) {
-                save(this, Preferences.KEY_LATITUDE, location.latitude.toString())
-                save(this, Preferences.KEY_LONGITUDE, location.longitude.toString())
+                currentLatitude = location.latitude
+                currentLongitude = location.longitude
+                save(this@ArrvingDriverActivity, Preferences.KEY_LATITUDE, location.latitude.toString())
+                save(this@ArrvingDriverActivity, Preferences.KEY_LONGITUDE, location.longitude.toString())
             }
         }
 
