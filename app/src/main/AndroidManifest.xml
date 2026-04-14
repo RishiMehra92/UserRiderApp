@@ -75,7 +75,7 @@
             android:resource="@drawable/ic_launcher" />
 
         <activity
-            android:name=".presentation.offeryourfare.OfferYourFareActivityNew"
+            android:name=".presentation.offeryourfare.OfferYourFareActivity"
             android:clearTaskOnLaunch="true"
             android:exported="false"
             android:screenOrientation="portrait"

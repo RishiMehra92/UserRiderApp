@@ -118,7 +118,7 @@ import com.google.android.libraries.places.api.model.Place.Field
 import com.inride.client.core.base.BaseActivity
 import dagger.hilt.android.AndroidEntryPoint
 import com.inride.client.presentation.startbid.StartBidActivity
-import com.inride.client.presentation.offeryourfare.OfferYourFareActivityNew
+import com.inride.client.presentation.offeryourfare.OfferYourFareActivity
 import com.inride.client.presentation.home.helper.ApiHelper
 import com.inride.client.presentation.home.helper.MapHelper
 import com.inride.client.presentation.home.helper.BottomSheetHelper
@@ -1258,7 +1258,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                             binding!!.includeFindDriver.llNoRegionFound.visibility = View.GONE
                             val gson = Gson()
                             val selectedRegionData = gson.toJson(selectedRegion)
-                            val i = Intent(mContext, OfferYourFareActivityNew::class.java)
+                            val i = Intent(mContext, OfferYourFareActivity::class.java)
                             i.putExtra("latitude", sourceLatitude)
                             i.putExtra("longitude", sourceLongitude)
                             i.putExtra("op_drop_latitude", destinationLatitude)

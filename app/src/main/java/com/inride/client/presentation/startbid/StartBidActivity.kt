@@ -1662,6 +1662,9 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
     // More offers dialog
     // ════════════════════════════════════════════════════════════════
     private fun showMoreOffersDialogWithType(type: String) {
+        // Stop all animations (timer, zoom, and ripple) when the dialog appears
+        cancelDriverETATime()
+        
         // Suppress ringtone for the "More Offers" / "Try Again" dialog.
         // Ringtone should only play for actual driver bids (Flag 301).
         callCancelRequestMissed()

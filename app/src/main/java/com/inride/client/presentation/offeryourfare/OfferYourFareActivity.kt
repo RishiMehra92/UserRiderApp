@@ -1,0 +1,517 @@
+package com.inride.client.presentation.offeryourfare
+
+import android.content.BroadcastReceiver
+import android.content.Intent
+import android.content.IntentFilter
+import android.net.ConnectivityManager
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.util.Log
+import android.widget.Toast
+import androidx.activity.compose.setContent
+import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.google.gson.Gson
+import com.google.gson.GsonBuilder
+import com.google.gson.JsonObject
+import com.google.gson.reflect.TypeToken
+import com.inride.client.core.util.HomeUtil
+import com.inride.client.domain.models.EngagementStatus
+import com.inride.client.domain.models.RideResponse.RideStatusResponse
+import com.inride.client.domain.models.isInRide.IsInRideModel
+import com.inride.client.domain.models.regionfare.Region
+import com.inride.client.domain.models.settingModel.BiddingText
+import com.inride.client.domain.models.verifyOTP.SESSION_TEXT
+import com.inride.client.R
+import com.inride.client.core.util.EncryptionUtils
+import com.inride.client.core.util.MyApplication
+import com.inride.client.core.common.Preferences
+import com.inride.client.core.interfaces.Internetchange
+import com.inride.client.presentation.auth.login.ChooseLoginActivity
+import com.inride.client.presentation.rating.RatingScreenActivity
+import com.inride.client.presentation.startbid.StartBidActivity
+import com.inride.client.presentation.theme.InRideColors
+import com.inride.client.presentation.theme.InRideTheme
+import com.inride.client.presentation.theme.PoppinsText
+import com.inride.client.presentation.wallet.AddDifferenceWalletActivity
+import com.inride.client.core.receiver.MyInternetReceiver
+import com.inride.client.core.network.retrofit.ApiClient
+import com.inride.client.core.network.retrofit.ApiInterface
+import com.inride.client.core.network.retrofit.ApiResponseFlags
+import com.inride.client.core.util.AddressUtil
+import com.inride.client.core.util.Utils
+import com.inride.client.presentation.arriving.ArrvingDriverActivity
+import com.inride.client.presentation.home.HomeActivity
+import dagger.hilt.android.AndroidEntryPoint
+import org.json.JSONObject
+import retrofit2.Call
+import retrofit2.Callback
+import retrofit2.Response
+import java.util.Timer
+import java.util.TimerTask
+import com.inride.client.presentation.offeryourfare.ui.FareInputField
+import com.inride.client.presentation.offeryourfare.ui.FareMessageSection
+import com.inride.client.presentation.offeryourfare.ui.FareSlider
+import kotlin.math.ceil
+
+@AndroidEntryPoint
+class OfferYourFareActivity : AppCompatActivity(), Internetchange {
+
+    private var sourceLatitude = 0.0
+    private var sourceLongitude = 0.0
+    private var destinationLatitude = 0.0
+    private var destinationLongitude = 0.0
+    private var currency = ""
+    private var regionObj: Region? = null
+    private var biddingText: BiddingText? = null
+
+    private var currentFare by mutableIntStateOf(0)
+    private var minFare by mutableIntStateOf(0)
+    private var maxFare by mutableIntStateOf(1)
+    private var fareText by mutableStateOf("")
+
+    private var isSarCurrency by mutableStateOf(false)
+
+    private var recommendedTitle by mutableStateOf("")
+    private var recommendedDesc by mutableStateOf("")
+    private var isError by mutableStateOf(false)
+
+    private var isLoading by mutableStateOf(false)
+    private var toastMessage by mutableStateOf<String?>(null)
+
+    private var mReceiver: BroadcastReceiver? = null
+    private var checkDriveStatusTimer: Timer? = null
+    private var checkDriveStatusTimerTask: TimerTask? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        mReceiver = MyInternetReceiver(this)
+        registerReceiver(mReceiver, IntentFilter(ConnectivityManager.CONNECTIVITY_ACTION))
+        parseIntent()
+        setContent {
+            InRideTheme {
+                OfferYourFareScreen()
+            }
+        }
+    }
+
+    private fun parseIntent() {
+        sourceLatitude = intent.getDoubleExtra("latitude", 0.0)
+        sourceLongitude = intent.getDoubleExtra("longitude", 0.0)
+        destinationLatitude = intent.getDoubleExtra("op_drop_latitude", 0.0)
+        destinationLongitude = intent.getDoubleExtra("op_drop_longitude", 0.0)
+        currency = intent.getStringExtra("currency") ?: ""
+
+        val selectedRegionData = intent.getStringExtra("selectedRegionData") ?: ""
+        val gson = GsonBuilder().create()
+        regionObj = gson.fromJson(selectedRegionData, object : TypeToken<Region>() {}.type)
+
+        isSarCurrency = currency.equals("SAR", ignoreCase = true)
+
+        regionObj?.let { region ->
+            val fare = region.fare ?: 0
+            minFare = region.minFare?.toInt() ?: 0
+            maxFare = region.maxFare?.toInt() ?: 1
+            currentFare = fare
+            fareText = fare.toString()
+        }
+
+        val bidJson = Preferences.get(this, Preferences.BID_MESAGE) ?: ""
+        if (bidJson.isNotEmpty()) {
+            biddingText = gson.fromJson(bidJson, object : TypeToken<BiddingText>() {}.type)
+            biddingText?.recommendedFare?.let {
+                recommendedTitle = it.title ?: ""
+                recommendedDesc = it.desc ?: ""
+            }
+        }
+    }
+
+    private fun validateAndUpdateFare(newFare: Int) {
+        currentFare = newFare
+        fareText = newFare.toString()
+
+        val region = regionObj ?: return
+        val bidText = biddingText ?: return
+
+        // Always show recommended fare, never show error messages in the UI
+        isError = false
+        recommendedTitle = bidText.recommendedFare?.title ?: ""
+        recommendedDesc = bidText.recommendedFare?.desc ?: ""
+    }
+
+    private fun onFareTextChanged(text: String) {
+        fareText = text
+        val newFare = text.toIntOrNull() ?: 0
+        validateAndUpdateFare(newFare)
+    }
+
+    private fun onConfirmFare() {
+        if (fareText.isEmpty()) return
+        val enteredFare = fareText.toDoubleOrNull() ?: return
+        val region = regionObj ?: return
+        
+        Utils.hideKeyboard(this)
+        isLoading = true
+
+        saveCancellationPrefs(region)
+
+        val paymentPref = Preferences.get(this, Preferences.KEY_PAYMENT_PREFERENCE) ?: ""
+        if (paymentPref == "2") {
+            val walletBalance = Preferences.getDouble(this, Preferences.WALLET_BALANCE).toDouble()
+            if (walletBalance >= enteredFare) {
+                callApiStartBid(region, enteredFare)
+            } else {
+                isLoading = false
+                val amountToAdd = ceil(enteredFare - walletBalance).toInt()
+                navigateToAddWallet(region, enteredFare, amountToAdd)
+            }
+        } else {
+            callApiStartBid(region, enteredFare)
+        }
+    }
+
+    private fun saveCancellationPrefs(region: Region) {
+        val cancelTime = region.cancel_threshold_time ?: 0
+        val cancelAmount = region.cancellation_charges ?: 0
+        if (cancelTime == 0) {
+            Preferences.save(this, Preferences.CANCELATION_TIME, "0")
+            Preferences.save(this, Preferences.CANCELATION_AMOUNT, "0")
+        } else {
+            Preferences.save(this, Preferences.CANCELATION_TIME, "$cancelTime")
+            Preferences.save(this, Preferences.CANCELATION_AMOUNT, "$cancelAmount")
+        }
+    }
+
+    private fun navigateToAddWallet(region: Region, enteredFare: Double, amountToAdd: Int) {
+        Intent(this, AddDifferenceWalletActivity::class.java).apply {
+            putExtra("rideDistance", "${region.rideDistance}")
+            putExtra("sourceLatitude", "$sourceLatitude")
+            putExtra("sourceLongitude", "$sourceLongitude")
+            putExtra("destinationLatitude", "$destinationLatitude")
+            putExtra("destinationLongitude", "$destinationLongitude")
+            putExtra("regionId", "${region.regionId}")
+            putExtra("vehicleTax", "${region.vehicleTax}")
+            putExtra("customerBaseFare", "${region.fare}")
+            putExtra("fare", "$enteredFare")
+            putExtra("biddingStructure", "${region.bidding_structure}")
+            putExtra("nearestDriverEta", "$amountToAdd")
+            putExtra("maxFare", "${region.maxFare}")
+            putExtra("minFare", "${region.minFare}")
+            putExtra("mCurrency", currency)
+            putExtra("fareInterval", "${region.fareInterval}")
+            putExtra("appliedPromo", 0)
+            putExtra("amountAdd", "$amountToAdd")
+            startActivity(this)
+        }
+    }
+
+    private fun callApiStartBid(region: Region, enteredAmount: Double) {
+        if (!MyApplication.getInstance().isOnline()) {
+            isLoading = false
+            return
+        }
+        try {
+            val apiInterface = ApiClient.client.create(ApiInterface::class.java)
+            val params = HashMap<String, String>().apply {
+                put("client_id", "EEBUOvQq7RRJBxJm")
+                put("access_token", Preferences.get(this@OfferYourFareActivity, Preferences.ACCESS_TOKEN))
+                put("operator_token", "249469694e7e17f335cf23e203dd64ba")
+                put("drop_location_address", AddressUtil.getActualDropAddress(this@OfferYourFareActivity))
+                put("ride_distance", "${region.rideDistance}")
+                put("latitude", "$sourceLatitude")
+                put("op_drop_latitude", "$destinationLatitude")
+                put("pickup_location_address", AddressUtil.getActualPickupAddress(this@OfferYourFareActivity))
+                put("promo_to_apply", "-1")
+                put("ride_time", "20")
+                put("op_drop_longitude", "$destinationLongitude")
+                put("longitude", "$sourceLongitude")
+                put("region_id", "${region.regionId}")
+                put("customer_vat", "${region.vehicleTax}")
+                put("fare", "$enteredAmount")
+                put("customer_base_fare", "${regionObj?.fare}")
+                put("current_latitude", Preferences.get(this@OfferYourFareActivity, Preferences.KEY_LATITUDE) ?: "")
+                put("current_longitude", Preferences.get(this@OfferYourFareActivity, Preferences.KEY_LONGITUDE) ?: "")
+                put("payment_preference", Preferences.get(this@OfferYourFareActivity, Preferences.KEY_PAYMENT_PREFERENCE) ?: "")
+            }
+            region.bidding_structure?.takeIf { it.isNotEmpty() }?.let { params["bidding_structure"] = it }
+            val shortPickup = Preferences.get(this, Preferences.KEY_SOURCE_NAME_SHORT) ?: ""
+            params["short_picup_address"] = shortPickup.ifEmpty { Preferences.get(this, Preferences.KEY_SOURCE_NAME) ?: "" }
+            val shortDrop = Preferences.get(this, Preferences.KEY_DESTINATION_NAME_SHORT) ?: ""
+            params["short_drop_address"] = shortDrop.ifEmpty { Preferences.get(this, Preferences.KEY_DESTINATION_NAME) ?: "" }
+            HomeUtil().putDefaultParams(params)
+            apiInterface.startBidCallback(params).enqueue(object : Callback<JsonObject> {
+                override fun onResponse(call: Call<JsonObject>, response: Response<JsonObject>) {
+                    try {
+                        val jObj = JSONObject(response.body().toString())
+                        when (jObj.getInt("flag")) {
+                            200 -> {
+                                val data = jObj.getJSONObject("data")
+                                navigateToStartBid(region, enteredAmount, data.getInt("session_id"))
+                            }
+                            426 -> {
+                                isLoading = false
+                                val resultIntent = Intent().apply { putExtra("msg", jObj.getString("message")) }
+                                setResult(1001, resultIntent)
+                                finish()
+                            }
+                            ApiResponseFlags.SESSIONEXPIRED401.getOrdinal(), ApiResponseFlags.SESSION_EXPIRED101.getOrdinal() -> {
+                                com.inride.client.core.util.Utils.logoutUser(this@OfferYourFareActivity, this@OfferYourFareActivity)
+                            }
+                            else -> {
+                                isLoading = false
+                                Toast.makeText(this@OfferYourFareActivity, "Something went wrong", Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                    } catch (e: Exception) { isLoading = false; e.printStackTrace() }
+                }
+                override fun onFailure(call: Call<JsonObject>, t: Throwable) { isLoading = false; t.printStackTrace() }
+            })
+        } catch (e: Exception) { isLoading = false; e.printStackTrace() }
+    }
+
+    private fun navigateToStartBid(region: Region, enteredAmount: Double, sessionId: Int) {
+        Intent(this, StartBidActivity::class.java).apply {
+            putExtra("isFromFindDriver", true)
+            putExtra("sessionId", sessionId)
+            val dropAdd = Preferences.get(this@OfferYourFareActivity, Preferences.KEY_DESTINATION_NAME) ?: ""
+            putExtra("drop_location_address", AddressUtil.safeAddress(dropAdd, ""))
+            putExtra("ride_distance", "${region.rideDistance}")
+            putExtra("latitude", sourceLatitude)
+            putExtra("op_drop_latitude", destinationLatitude)
+            putExtra("pickup_location_address", AddressUtil.getActualPickupAddress(this@OfferYourFareActivity))
+            putExtra("promo_to_apply", "-1")
+            putExtra("ride_time", "${region.rideTime}")
+            putExtra("driver_eta_time", "${region.nearestDriverEta}")
+            putExtra("op_drop_longitude", destinationLongitude)
+            putExtra("longitude", sourceLongitude)
+            putExtra("maxFare", region.maxFare?.toDouble() ?: 0.0)
+            putExtra("minFare", region.minFare?.toDouble() ?: 0.0)
+            putExtra("enteredAmount", enteredAmount)
+            putExtra("fare_interval", region.fareInterval ?: 0.0)
+            putExtra("mainFare", "${regionObj?.fare}")
+            putExtra("currency", currency)
+            putExtra("region_id", region.regionId)
+            region.bidding_structure?.takeIf { it.isNotEmpty() }?.let { putExtra("bidding_structure", it) }
+            startActivity(this)
+            finish()
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        if (Preferences.get(this, Preferences.KEY_BLACKLIST_API)?.contains("isIn_ride") == true) checkDriveStatusTimerStart()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        getWalletBalance()
+        callApiLoginAccessToken()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        cancelDriveStatusTimer()
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        try { unregisterReceiver(mReceiver) } catch (_: Exception) {}
+    }
+
+    override fun onInternetStateChange(status: Boolean?) {}
+
+    private fun checkDriveStatusTimerStart() {
+        val timerStr = Preferences.get(this, Preferences.KEY_CUSTOMER_LOCATION_TIMER) ?: "10000"
+        val interval = timerStr.toLongOrNull() ?: 10000L
+        try {
+            checkDriveStatusTimer = Timer()
+            checkDriveStatusTimerTask = object : TimerTask() { override fun run() { callCheckStatus() } }
+            checkDriveStatusTimer?.scheduleAtFixedRate(checkDriveStatusTimerTask, interval, interval)
+        } catch (e: Exception) { e.printStackTrace() }
+    }
+
+    private fun cancelDriveStatusTimer() {
+        try {
+            checkDriveStatusTimerTask?.cancel()
+            checkDriveStatusTimer?.cancel()
+            checkDriveStatusTimer = null
+        } catch (_: Exception) {}
+    }
+
+    private fun callCheckStatus() {
+        if (!MyApplication.getInstance().isOnline()) return
+        val apiInterface = ApiClient.client.create(ApiInterface::class.java)
+        val params = HashMap<String, String>().apply {
+            put("access_token", Preferences.get(this@OfferYourFareActivity, Preferences.ACCESS_TOKEN))
+            put("latitude", Preferences.get(this@OfferYourFareActivity, Preferences.KEY_LATITUDE) ?: "")
+            put("longitude", Preferences.get(this@OfferYourFareActivity, Preferences.KEY_LONGITUDE) ?: "")
+        }
+        HomeUtil().putDefaultParams(params)
+        apiInterface.isInRideCallback(params).enqueue(object : Callback<IsInRideModel> {
+            override fun onResponse(call: Call<IsInRideModel>, response: Response<IsInRideModel>) {
+                val body = response.body() ?: return
+                if (body.flag == 200 && body.data?.isInRide == true) callApiLoginAccessToken()
+            }
+            override fun onFailure(call: Call<IsInRideModel>, t: Throwable) {}
+        })
+    }
+
+    private fun callApiLoginAccessToken() {
+        if (!MyApplication.getInstance().isOnline()) return
+        val params = HashMap<String, String>().apply {
+            put("access_token", Preferences.get(this@OfferYourFareActivity, Preferences.ACCESS_TOKEN))
+            put("latitude", Preferences.get(this@OfferYourFareActivity, Preferences.KEY_LATITUDE) ?: "")
+            put("longitude", Preferences.get(this@OfferYourFareActivity, Preferences.KEY_LONGITUDE) ?: "")
+        }
+        HomeUtil().putDefaultParams(params)
+        val apiInterface = ApiClient.client.create(ApiInterface::class.java)
+        apiInterface.getUserCurrentStatusCallback(params).enqueue(object : Callback<RideStatusResponse> {
+            override fun onResponse(call: Call<RideStatusResponse>, response: Response<RideStatusResponse>) {
+                val body = response.body() ?: return
+                handleRideStatusResponse(body)
+            }
+            override fun onFailure(call: Call<RideStatusResponse>, t: Throwable) {}
+        })
+    }
+
+    private fun handleRideStatusResponse(body: RideStatusResponse) {
+        val gson = Gson()
+        when {
+            body.flag == ApiResponseFlags.ENGAGEMENT_DATA.getOrdinal() -> {
+                val engagements = body.lastEngagementInfo ?: emptyList()
+                if (engagements.isNotEmpty() && (body.flag == 132 || body.flag == 105)) {
+                    val info = engagements[0]
+                    if (info.status in listOf(EngagementStatus.ACCEPTED.ordinal, EngagementStatus.STARTED.ordinal, EngagementStatus.ARRIVED.ordinal)) {
+                        Preferences.save(this, Preferences.LAST_ENGAGEMENT_DATA, gson.toJson(info))
+                        startActivity(Intent(this, ArrvingDriverActivity::class.java).apply { addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_NEW_TASK) })
+                    }
+                }
+            }
+        }
+    }
+
+    private fun getWalletBalance() {
+        if (!MyApplication.getInstance().isOnline()) return
+        val apiInterface = ApiClient.client.create(ApiInterface::class.java)
+        val params = HashMap<String, String>().apply {
+            put("access_token", Preferences.get(this@OfferYourFareActivity, Preferences.ACCESS_TOKEN))
+            put("latitude", Preferences.get(this@OfferYourFareActivity, Preferences.KEY_LATITUDE) ?: "")
+            put("longitude", Preferences.get(this@OfferYourFareActivity, Preferences.KEY_LONGITUDE) ?: "")
+        }
+        HomeUtil().putDefaultParams(params)
+        apiInterface.fetchWalletBalanceCallback(params).enqueue(object : Callback<JsonObject> {
+            override fun onResponse(call: Call<JsonObject>, response: Response<JsonObject>) {
+                try {
+                    val jObj = JSONObject(response.body().toString())
+                    if (jObj.optInt("flag") == ApiResponseFlags.SUCCESS_FLAG.getOrdinal()) {
+                        Preferences.saveFloat(this@OfferYourFareActivity, Preferences.WALLET_BALANCE, jObj.getJSONObject("data").getDouble("wallet_balace").toFloat())
+                    }
+                } catch (e: Exception) {}
+            }
+            override fun onFailure(call: Call<JsonObject>, t: Throwable) {}
+        })
+    }
+
+    @Composable
+    private fun OfferYourFareScreen() {
+        val scrollState = rememberScrollState()
+        Box(modifier = Modifier.fillMaxSize().background(Color.White)) {
+            Column(
+                modifier = Modifier.fillMaxSize().verticalScroll(scrollState),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                // Circular close button at top left
+                IconButton(
+                    onClick = { finish() },
+                    modifier = Modifier
+                        .padding(start = 12.dp, top = 12.dp)
+                       // .align(Alignment.TopStart)
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_cross_internal_blue),
+                        contentDescription = "Back",
+                        tint = Color.Unspecified,
+                        modifier = Modifier.size(24.dp)
+                    )
+                }
+//                Box(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
+//                    IconButton(
+//                        onClick = { finish() },
+//                        modifier = Modifier.size(40.dp).clip(CircleShape).background(Color(0xFF7B81C4))
+//                    ) {
+//                        Icon(painter = painterResource(R.drawable.ic_cross_internal_blue), contentDescription = "Back", tint = Color.White, modifier = Modifier.size(20.dp))
+//                    }
+//                }
+
+                Spacer(modifier = Modifier.height(60.dp))
+
+                PoppinsText(text = "Enter Your Fare", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color(0xFF7B81C4))
+
+                Spacer(modifier = Modifier.height(32.dp))
+
+                FareInputField(currency = if (isSarCurrency) "﷼" else currency, fareText = fareText, onFareTextChanged = { onFareTextChanged(it) })
+
+                Spacer(modifier = Modifier.height(32.dp))
+
+                FareMessageSection(title = recommendedTitle, description = recommendedDesc, isError = isError)
+
+                Spacer(modifier = Modifier.height(48.dp))
+
+                FareSlider(currentFare = currentFare, minFare = minFare, maxFare = maxFare, onFareChanged = { validateAndUpdateFare(it) })
+            }
+
+            // Fixed Bottom Button
+            Box(modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Color.White).padding(horizontal = 48.dp, vertical = 24.dp)) {
+                Box(
+                    modifier = Modifier.fillMaxWidth().height(56.dp).clip(RoundedCornerShape(28.dp)).background(InRideColors.DarkBlue).clickable(enabled = !isLoading) { onConfirmFare() },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        PoppinsText(text = stringResource(R.string.order_now), color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Icon(painter = painterResource(R.drawable.ic_right_arrow), contentDescription = null, tint = Color(0xFFA6DB4E), modifier = Modifier.size(24.dp))
+                    }
+                }
+            }
+
+            if (isLoading) {
+                Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.3f)), contentAlignment = Alignment.Center) {
+                    androidx.compose.material3.CircularProgressIndicator(color = Color.White)
+                }
+            }
+        }
+    }
+}
