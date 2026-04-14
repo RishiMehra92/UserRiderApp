@@ -37,10 +37,7 @@ import com.inride.client.presentation.ticket.ui.TicketUiState
 import com.inride.client.presentation.ticket.ui.RideGroupUi
 import com.inride.client.presentation.ticket.ui.RideItemUi
 
-/**
- * Compose version of TicketActivity (Issue Box screen).
- * Old TicketActivity.java remains UNTOUCHED.
- */
+
 @AndroidEntryPoint
     class TicketActivity : BaseComposeActivity() {
 
@@ -69,9 +66,10 @@ import com.inride.client.presentation.ticket.ui.RideItemUi
 
         // Check for new message indicator
         val lastMessage = Preferences.get(this, Preferences.LAST_MESSAGE) ?: ""
-        if (lastMessage.isNotEmpty()) {
-            uiState = uiState.copy(newMessageLabel = getString(R.string.txt_new_message))
-        }
+        uiState = uiState.copy(
+            newMessageLabel = if (lastMessage.isNotEmpty()) getString(R.string.txt_new_message) else "",
+            appVersion = MyApplication.getInstance().appVersionName()
+        )
 
         setThemedContent {
                 TicketScreen(

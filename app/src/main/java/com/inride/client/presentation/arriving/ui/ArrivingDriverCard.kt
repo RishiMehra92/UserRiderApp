@@ -213,6 +213,7 @@ private fun ArrivingInfoCard(state: ArrivingUiState) {
                                 append(state.driverInfo.vehicleModel)
                             }
                         },
+                        fontWeight = FontWeight.SemiBold,
                         fontSize = 13.sp,
                         color = InRideColors.Black
                     )
@@ -222,7 +223,9 @@ private fun ArrivingInfoCard(state: ArrivingUiState) {
                     PoppinsText(
                         text = "Color - ${state.driverInfo.vehicleColor}",
                         fontSize = 13.sp,
+                        fontWeight = FontWeight.SemiBold,
                         color = InRideColors.Black
+
                     )
                 }
             }
@@ -512,6 +515,7 @@ private fun ActionIconColumn(
             fontSize = 11.sp,
             color = InRideColors.Black,
             maxLines = 1,
+            fontWeight = FontWeight.SemiBold,
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center
         )
@@ -904,7 +908,7 @@ fun LookingForDriverCard(
                     .height(6.dp)
                     .clip(RoundedCornerShape(3.dp)),
                 color = InRideColors.Green,
-                trackColor = InRideColors.GreyLight2
+                trackColor = InRideColors.DarkBlue
             )
 
             Spacer(modifier = Modifier.height(16.dp))

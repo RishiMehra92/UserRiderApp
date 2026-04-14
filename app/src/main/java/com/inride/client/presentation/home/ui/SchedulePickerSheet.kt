@@ -284,9 +284,7 @@ private fun WheelColumn(
     }
 
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = initialIndex)
-    val snapLayoutInfoProvider = remember(listState) {
-        SnapLayoutInfoProvider(listState) { _, _, _ -> 0 }
-    }
+    val snapLayoutInfoProvider = remember(listState) { SnapLayoutInfoProvider(listState) }
     val flingBehavior = rememberSnapFlingBehavior(snapLayoutInfoProvider)
 
     // Track selected index from scroll position

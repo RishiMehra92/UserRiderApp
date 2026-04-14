@@ -34,6 +34,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -382,6 +383,11 @@ fun MoreOffersBottomSheet(
 
                         // ── Fare slider ──
                         val range = fareState.minFare.toFloat()..fareState.maxFare.toFloat()
+                        val sliderColors = SliderDefaults.colors(
+                            activeTrackColor = InRideColors.GreyLight2,
+                            inactiveTrackColor = InRideColors.GreyLight2,
+                            thumbColor = Color.Transparent
+                        )
                         Slider(
                             value = fareState.currentFare.toFloat()
                                 .coerceIn(range.start, range.endInclusive),
@@ -392,11 +398,26 @@ fun MoreOffersBottomSheet(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(horizontal = 10.dp),
-                            colors = SliderDefaults.colors(
-                                thumbColor = InRideColors.BlueLight,
-                                activeTrackColor = InRideColors.BlueLight,
-                                inactiveTrackColor = Color(0xFFE0E0E0)
-                            )
+                            colors = sliderColors,
+                            thumb = {
+                                Box(
+                                    modifier = Modifier
+                                        .shadow(elevation = 4.dp, shape = RoundedCornerShape(11.dp))
+                                        .size(width = 36.dp, height = 22.dp)
+                                        .background(
+                                            color = InRideColors.BlueLight,
+                                            shape = RoundedCornerShape(11.dp)
+                                        )
+                                )
+                            },
+                            track = { sliderState ->
+                                SliderDefaults.Track(
+                                    sliderState = sliderState,
+                                    modifier = Modifier.height(8.dp),
+                                    colors = sliderColors,
+                                    thumbTrackGapSize = 0.dp
+                                )
+                            }
                         )
                     }
 
@@ -525,6 +546,11 @@ fun FareAdjustmentBottomSheet(
 
             // ── Fare slider ──
             val range = state.minFare.toFloat()..state.maxFare.toFloat()
+            val sliderColors = SliderDefaults.colors(
+                activeTrackColor = InRideColors.BlueLight,
+                inactiveTrackColor = Color(0xFFE0E0E0),
+                thumbColor = Color.Transparent
+            )
             Slider(
                 value = state.currentFare.toFloat()
                     .coerceIn(range.start, range.endInclusive),
@@ -533,11 +559,26 @@ fun FareAdjustmentBottomSheet(
                 },
                 valueRange = range,
                 modifier = Modifier.fillMaxWidth(),
-                colors = SliderDefaults.colors(
-                    thumbColor = InRideColors.DarkBlue,
-                    activeTrackColor = InRideColors.DarkBlue,
-                    inactiveTrackColor = Color(0xFFE0E0E0)
-                )
+                colors = sliderColors,
+                thumb = {
+                    Box(
+                        modifier = Modifier
+                            .shadow(elevation = 4.dp, shape = RoundedCornerShape(11.dp))
+                            .size(width = 36.dp, height = 22.dp)
+                            .background(
+                                color = InRideColors.BlueLight,
+                                shape = RoundedCornerShape(11.dp)
+                            )
+                    )
+                },
+                track = { sliderState ->
+                    SliderDefaults.Track(
+                        sliderState = sliderState,
+                        modifier = Modifier.height(8.dp),
+                        colors = sliderColors,
+                        thumbTrackGapSize = 0.dp
+                    )
+                }
             )
 
             Spacer(modifier = Modifier.height(24.dp))

@@ -194,6 +194,15 @@ open class MyApplication : MultiDexApplication(), Application.ActivityLifecycleC
             0
         }
     }
+    fun appVersionName(): String {
+        return try {
+            val pInfo = packageManager.getPackageInfo(packageName, 0)
+            pInfo.versionName ?: ""
+        } catch (e: PackageManager.NameNotFoundException) {
+            e.printStackTrace()
+            ""
+        }
+    }
 
     fun osVersion(): String {
         return Build.VERSION.RELEASE

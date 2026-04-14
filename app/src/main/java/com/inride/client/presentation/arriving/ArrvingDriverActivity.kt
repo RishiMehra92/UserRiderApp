@@ -712,11 +712,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
 
         // ── 1. Clear old markers (keeping driver marker if it exists) ──
         clearCustomerMarkers(keepDriver = true)
-        
-        if (pathToDropLocationPolyline != null) {
-            pathToDropLocationPolyline!!.remove()
-            pathToDropLocationPolyline = null
-        }
+        // Polyline will be replaced by drawPolylineOnMap without immediate removal to prevent blinking
 
         val arrivalTime = if (driverETA > 0) getArrivalTime(driverETA) else ""
 
@@ -1058,7 +1054,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
     }
 
     private var placeholderStartTime = 0L
-    private val PLACEHOLDER_MIN_DISPLAY_MS = 1500L
+    private val PLACEHOLDER_MIN_DISPLAY_MS = 800L
 
     /**
      * Starts zoom-out animation on the map placeholder (same as HomeActivity).
@@ -1071,11 +1067,11 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
             placeholder.scaleY = 3.0f
             placeholder.alpha = 1f
             placeholder.visibility = View.VISIBLE
-            // Single fast zoom-out from 3.0x → 1.0x over 3 seconds
+            // Speed up zoom-out: 3.0x → 1.0x over 1.5 seconds (was 3.0s)
             placeholder.animate()
                 .scaleX(1.0f)
                 .scaleY(1.0f)
-                .setDuration(3000)
+                .setDuration(1500)
                 .setInterpolator(android.view.animation.LinearInterpolator())
                 .start()
         }
@@ -1231,9 +1227,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
         isCameraResumeFocused = false
         isUserMovingMap = false
         recenterHandler.removeCallbacks(recenterRunnable)
-        
-        // Trigger polyline fade animation to indicate live connection
-        recenterHandler.postDelayed({ animatePolylinePulse() }, 500)
+        // Polyline fade animation has been removed to prevent blinking on resume
     }
 
     override fun onPause() {
@@ -2155,8 +2149,13 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                                         if (prevLoc != null && driverLocationMarker != null) {
                                             val isLargeJump = dist[0] > 150.0
                                             
-                                            if (isFirstUpdateAfterResume || isLargeJump) {
-                                                logger.d("observeUiState: Using FADE animation (resume=$isFirstUpdateAfterResume, jump=$isLargeJump, dist=${dist[0]}m)")
+                                            val isStartedState = currentStatus == EngagementStatus.STARTED.getOrdinal() || 
+                                                               currentStatus == EngagementStatus.RIDE_ON_RIDE.getOrdinal()
+                                            val isArrivedState = currentStatus == EngagementStatus.ARRIVED.getOrdinal()
+                                            
+                                            // Enable fade animation if STARTED or Resuming, but strictly NOT if ARRIVED
+                                            if (((isFirstUpdateAfterResume || isLargeJump) || isStartedState) && !isArrivedState) {
+                                                logger.d("observeUiState: Using FADE animation (resume=$isFirstUpdateAfterResume, jump=$isLargeJump, dist=${dist[0]}m, status=$currentStatus)")
                                                 val targetRotation = com.inride.client.home.movecar.MapMovingCarUtils.getRotation(prevLoc, newLoc)
                                                 AnimationCarUtils.animateFadeUpdate(
                                                     newLoc,
@@ -2176,8 +2175,8 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                                 }
                                 
                                 if (etaChanged) {
-                                    logger.d("observeUiState: ETA label changed (no location change required)")
-                                    // ETA label is already updated via UI state observation (databinding/compose)
+                                    logger.d("observeUiState: ETA label changed, refreshing markers")
+                                    refreshMarkersAndPolyline()
                                 }
                             }
                         }
@@ -3093,7 +3092,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
     private fun getArrivalTime(etaMinutes: Int): String {
         val calendar = Calendar.getInstance()
         calendar.add(Calendar.MINUTE, etaMinutes)
-        val sdf = SimpleDateFormat("HH:mm", Locale.getDefault())
+        val sdf = SimpleDateFormat("hh:mm", Locale.getDefault())
         return sdf.format(calendar.time)
     }
 
@@ -3389,35 +3388,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
 
 
 
-
-    private fun animatePolylinePulse() {
-        val polyline = pathToDropLocationPolyline ?: return
-        val baseColor = if (currentStatus == EngagementStatus.ARRIVED.getOrdinal()) {
-            ContextCompat.getColor(mContext, R.color.dark_blue)
-        } else {
-            ContextCompat.getColor(mContext, R.color.blue_new)
-        }
-
-        val animator = android.animation.ValueAnimator.ofFloat(0.2f, 1.0f)
-        animator.duration = 1000
-        animator.repeatMode = android.animation.ValueAnimator.REVERSE
-        animator.repeatCount = 1
-
-        animator.addUpdateListener { animation ->
-            val alpha = (animation.animatedValue as Float * 255).toInt()
-            val animatedColor = androidx.core.graphics.ColorUtils.setAlphaComponent(baseColor, alpha)
-            polyline.color = animatedColor
-        }
-        
-        animator.addListener(object : android.animation.AnimatorListenerAdapter() {
-            override fun onAnimationEnd(animation: android.animation.Animator) {
-                polyline.color = baseColor
-            }
-        })
-        
-        animator.start()
-        logger.d("animatePolylinePulse: Started pulse animation for resume event")
-    }
+    // animatePolylinePulse has been removed
 
     private fun callPolylineAterFail(
         linePosition: Int,

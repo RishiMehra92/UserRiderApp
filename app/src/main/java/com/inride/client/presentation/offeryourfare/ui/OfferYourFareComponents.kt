@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -23,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
@@ -132,31 +134,34 @@ fun FareSlider(
             Spacer(modifier = Modifier.height(4.dp))
 
             val range = minFare.toFloat()..maxFare.toFloat()
+            val sliderColors = SliderDefaults.colors(
+                activeTrackColor = InRideColors.BlueLight,
+                inactiveTrackColor = Color(0xFFE0E0E0),
+                thumbColor = Color.Transparent
+            )
             Slider(
                 value = currentFare.toFloat().coerceIn(range.start, range.endInclusive),
                 onValueChange = { onFareChanged(it.toInt()) },
                 valueRange = range,
                 modifier = Modifier.fillMaxWidth(),
-                colors = SliderDefaults.colors(
-                    activeTrackColor = Color(0xFF7B81C4),
-                    inactiveTrackColor = Color(0xFFF2F2F2),
-                    thumbColor = Color(0xFF7B81C4)
-                ),
+                colors = sliderColors,
                 thumb = {
                     Box(
                         modifier = Modifier
+                            .shadow(elevation = 4.dp, shape = RoundedCornerShape(11.dp))
                             .size(width = 36.dp, height = 22.dp)
-                            .background(color = Color(0xFF7B81C4), shape = RoundedCornerShape(11.dp))
+                            .background(
+                                color = InRideColors.BlueLight,
+                                shape = RoundedCornerShape(11.dp)
+                            )
                     )
                 },
-                track = { sliderPositions ->
+                track = { sliderState ->
                     SliderDefaults.Track(
-                        sliderPositions = sliderPositions,
+                        sliderState = sliderState,
                         modifier = Modifier.height(8.dp),
-                        colors = SliderDefaults.colors(
-                            activeTrackColor = Color(0xFF7B81C4),
-                            inactiveTrackColor = Color(0xFFF2F2F2)
-                        )
+                        colors = sliderColors,
+                        thumbTrackGapSize = 0.dp
                     )
                 }
             )
@@ -177,13 +182,13 @@ fun FareMessageSection(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 24.dp),
+            .padding(horizontal = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         if (title.isNotEmpty()) {
             PoppinsText(
                 text = title,
-                fontSize = 15.sp,
+                fontSize = 14.sp,
                 fontWeight = FontWeight.Medium,
                 color = Color(0xFF818391),
                 textAlign = TextAlign.Center,
@@ -194,7 +199,7 @@ fun FareMessageSection(
             Spacer(modifier = Modifier.height(4.dp))
             PoppinsText(
                 text = description,
-                fontSize = 15.sp,
+                fontSize = 14.sp,
                 fontWeight = FontWeight.Medium,
                 color = Color(0xFF818391),
                 textAlign = TextAlign.Center,
