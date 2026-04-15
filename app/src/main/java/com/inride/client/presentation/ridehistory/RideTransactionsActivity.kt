@@ -463,6 +463,10 @@ class RideTransactionsActivity : BaseComposeActivity() {
             putExtra("dropLongitude", dropLong.toDouble())
             putExtra("pickupLatitude", pickupLat.toDouble())
             putExtra("pickupLongitude", pickupLong.toDouble())
+            // Pass address strings directly so DriverHelper always shows a name
+            // that is in sync with the coordinates, regardless of Preferences state.
+            putExtra("dropAddress", ride.dropAddress)
+            putExtra("pickupAddress", ride.pickupAddress)
         }
         startActivity(intent)
     }

@@ -228,15 +228,18 @@ import com.inride.client.presentation.ticket.ui.RideItemUi
         Preferences.save(this, Preferences.KEY_DESTINATION_NAME, ride.dropAddress)
         Preferences.save(this, Preferences.KEY_SOURCE_NAME, ride.pickupAddress)
 
-        val intent = Intent(this,  HomeActivity::class.java).apply {
+        // Resolve the effective drop coordinates (prefer dropLatitude if available)
+        val effectiveDropLat = if (ride.dropLatitude != 0.0) ride.dropLatitude else ride.opDropLatitude
+        val effectiveDropLng = if (ride.dropLatitude != 0.0) ride.dropLongitude else ride.opDropLongitude
+
+        val intent = Intent(this, HomeActivity::class.java).apply {
             putExtra("isFromBookAgain", true)
-            if (ride.dropLatitude != 0.0) {
-                putExtra("dropLatitude", ride.dropLatitude)
-                putExtra("dropLongitude", ride.dropLongitude)
-            } else {
-                putExtra("dropLatitude", ride.opDropLatitude)
-                putExtra("dropLongitude", ride.opDropLongitude)
-            }
+            putExtra("dropLatitude", effectiveDropLat)
+            putExtra("dropLongitude", effectiveDropLng)
+            // Pass address strings directly so DriverHelper always shows a name
+            // that is in sync with the coordinates, regardless of Preferences state.
+            putExtra("dropAddress", ride.dropAddress)
+            putExtra("pickupAddress", ride.pickupAddress)
         }
         startActivity(intent)
     }

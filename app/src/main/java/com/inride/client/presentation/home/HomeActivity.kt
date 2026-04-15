@@ -1511,7 +1511,33 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 }
             }
 
-        binding!!.includeHomeInitial.imgCloseSource.setSafeOnClickListener { binding!!.includeHomeInitial.editTextSearchInitial.setText("") }
+        binding!!.includeHomeInitial.imgCloseSource.setSafeOnClickListener {
+            // Mirror the Compose onSourceClearClick: reset source to Current Location
+            val currentLocLabel = getString(R.string.current_location)
+            val resolvedName = Preferences.get(mContext, Preferences.KEY_CURRENT_LOCATION) ?: ""
+            val displayName = if (resolvedName.isNotEmpty()) resolvedName else currentLocLabel
+
+            if (Preferences.get(mContext, Preferences.KEY_LATITUDE) != "") {
+                currentLatitude = Preferences.get(mContext, Preferences.KEY_LATITUDE).toDouble()
+                currentLongitude = Preferences.get(mContext, Preferences.KEY_LONGITUDE).toDouble()
+            }
+
+            binding!!.includeHomeInitial.editTextSearchInitial.setText(displayName)
+            Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, resolvedName.ifEmpty { currentLocLabel })
+            Preferences.save(mContext, Preferences.KEY_SOURCE_IS_CUSTOM, "false")
+            Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, currentLatitude.toString())
+            Preferences.save(mContext, Preferences.KEY_SOURCE_LONG, currentLongitude.toString())
+            sourceLatitude = currentLatitude
+            sourceLongitude = currentLongitude
+            whereToState = whereToState.copy(
+                sourceText = displayName,
+                isSearching = false,
+                searchResults = emptyList(),
+                showCurrentLocation = false,
+                isSourceFocused = false,
+                isDestinationFocused = true
+            )
+        }
 
         binding!!.includeHomeInitial.imgCloseDestination.setSafeOnClickListener { binding!!.includeHomeInitial.editTextSearchDestInitial.setText("") }
 
@@ -2167,24 +2193,39 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             },
             onSourceClearClick = {
                 skipNextSearchTrigger = true
+
+                // Resolve the current-location label and coordinates
+                val currentLocLabel = getString(R.string.current_location)
+                val resolvedCurrentName = Preferences.get(mContext, Preferences.KEY_CURRENT_LOCATION) ?: ""
+                val displayName = if (resolvedCurrentName.isNotEmpty()) resolvedCurrentName else currentLocLabel
+
+                if (Preferences.get(mContext, Preferences.KEY_LATITUDE) != "") {
+                    currentLatitude = Preferences.get(mContext, Preferences.KEY_LATITUDE).toDouble()
+                    currentLongitude = Preferences.get(mContext, Preferences.KEY_LONGITUDE).toDouble()
+                }
+
+                // Reset source to Current Location
                 whereToState = whereToState.copy(
-                    sourceText = "",
+                    sourceText = displayName,
                     isSearching = false,
                     searchResults = emptyList(),
-                    showCurrentLocation = true,  // Show "Current Location" when source is cleared
-                    isSourceFocused = true,
-                    isDestinationFocused = false
+                    showCurrentLocation = false,
+                    isSourceFocused = false,
+                    isDestinationFocused = true
                 )
                 currentEditFocus = false
-                binding?.includeHomeInitial?.editTextSearchInitial?.setText("")
+                binding?.includeHomeInitial?.editTextSearchInitial?.setText(displayName)
                 binding?.includeHomeInitial?.llSearchView?.visibility = View.GONE
-                Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, "")
+
+                // Persist current location as source
+                Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, resolvedCurrentName.ifEmpty { currentLocLabel })
                 Preferences.save(mContext, Preferences.KEY_SOURCE_IS_CUSTOM, "false")
-                Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, "0.0")
-                Preferences.save(mContext, Preferences.KEY_SOURCE_LONG, "0.0")
-                sourceLatitude = 0.0
-                sourceLongitude = 0.0
-                // Force recomposition so tab list updates with Current Location item
+                Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, currentLatitude.toString())
+                Preferences.save(mContext, Preferences.KEY_SOURCE_LONG, currentLongitude.toString())
+                sourceLatitude = currentLatitude
+                sourceLongitude = currentLongitude
+
+                // Force recomposition so tab list updates
                 whereToVersion++
                 android.os.Handler(android.os.Looper.getMainLooper()).post { skipNextSearchTrigger = false }
             },

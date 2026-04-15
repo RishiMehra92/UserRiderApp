@@ -45,6 +45,7 @@ import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.ui.draw.drawBehind
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsButton
@@ -267,8 +268,6 @@ fun BottomPaymentBar(
                     color = borderColor,
                     shape = RoundedCornerShape(16.dp)
                 )
-
-
 
         ) {
 

@@ -411,6 +411,11 @@ class RideDetailActivity : BaseActivity(), OnMapReadyCallback {
             putExtra("dropLongitude", dLong)
             putExtra("pickupLatitude", sourceLatitude ?: 0.0)
             putExtra("pickupLongitude", sourceLongitude ?: 0.0)
+            // Pass address strings directly so DriverHelper always shows a name
+            // that is in sync with the coordinates (uiState.dropAddress is already
+            // geocoded and correct at this point).
+            putExtra("dropAddress", uiState.dropAddress)
+            putExtra("pickupAddress", uiState.pickupAddress)
         }
         startActivity(intent)
     }

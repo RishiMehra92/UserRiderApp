@@ -714,7 +714,8 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
         clearCustomerMarkers(keepDriver = true)
         // Polyline will be replaced by drawPolylineOnMap without immediate removal to prevent blinking
 
-        val arrivalTime = if (driverETA > 0) getArrivalTime(driverETA) else ""
+        val stateEtaMinutes = viewModel.uiState.value.etaMinutes.toIntOrNull() ?: driverETA
+        val arrivalTime = if (stateEtaMinutes > 0) getArrivalTime(stateEtaMinutes) else ""
 
         if (driverLocationMarker == null) {
             driverLocationMarker = getAssignedDriverCarMarkerOptions("refresh_init", driverLatLng)
@@ -732,7 +733,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
         // ── 3. Add source/destination markers ──
         when (currentStatus) {
             EngagementStatus.ACCEPTED.getOrdinal() -> {
-                val arrivingLabel = if (driverETA > 0) "$driverETA min" else "1 min"
+                val arrivingLabel = if (stateEtaMinutes > 0) "$stateEtaMinutes min" else "1 min"
                 addCustomerMarker(
                     addCustomerPointA(map, moveCarInitialSource!!, arrivingLabel),
                     "acceptedSource"
@@ -3092,7 +3093,10 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
     private fun getArrivalTime(etaMinutes: Int): String {
         val calendar = Calendar.getInstance()
         calendar.add(Calendar.MINUTE, etaMinutes)
-        val sdf = SimpleDateFormat("hh:mm", Locale.getDefault())
+        // Fix Issue 4: Use Locale.ENGLISH to guarantee "hh:mm" always renders as
+        // "02:30" (12-hour with leading zero, NO AM/PM) on all device locales,
+        // including Arabic where Locale.getDefault() could add Arabic AM/PM symbols.
+        val sdf = SimpleDateFormat("hh:mm", Locale.ENGLISH)
         return sdf.format(calendar.time)
     }
 

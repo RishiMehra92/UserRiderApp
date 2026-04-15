@@ -145,7 +145,17 @@ class DriverHelper(private val activity: HomeActivity) {
             logger.d("openFindADriverScreen: srcLat=${activity.sourceLatitude}, srcLng=${activity.sourceLongitude}, destLat=${activity.destinationLatitude}, destLng=${activity.destinationLongitude}")
         }
 
-        val destinationName = Preferences.get(activity, Preferences.KEY_DESTINATION_NAME)
+        val destinationName = run {
+            // For BOOK_AGAIN, prefer the address string passed directly in the intent
+            // so it always matches the coordinates that were also sent in the intent.
+            // Fall back to Preferences when the extra is absent (legacy callers).
+            val intentDrop = activity.intent.getStringExtra("dropAddress")
+            if (isFrom.equals("BOOK_AGAIN", ignoreCase = true) && !intentDrop.isNullOrEmpty()) {
+                intentDrop
+            } else {
+                Preferences.get(activity, Preferences.KEY_DESTINATION_NAME)
+            }
+        }
         Preferences.get(activity, Preferences.KEY_SOURCE_NAME)
         logger.d("openFindADriverScreen: isFrom='$isFrom', destinationName='$destinationName', current destinationSearchText='${activity.destinationSearchText}'")
         if (isFrom.equals("HOMEADAPTER", ignoreCase = true)) {
@@ -154,10 +164,10 @@ class DriverHelper(private val activity: HomeActivity) {
             activity.destinationSearchText = displayName ?: ""
         } else {
             activity.binding!!.includeFindDriver.textViewDestSearchNew!!.text = destinationName
-            // Only overwrite destinationSearchText from prefs if it has a value;
-            // onPlacePickerConfirmClick already set it directly from selectedPlaceSetOnMap
+            // Sync Preferences with the resolved name so downstream API calls also use it
             if (!destinationName.isNullOrEmpty()) {
                 activity.destinationSearchText = destinationName
+                Preferences.save(activity, Preferences.KEY_DESTINATION_NAME, destinationName)
             }
             logger.d("openFindADriverScreen: final destinationSearchText='${activity.destinationSearchText}'")
         }

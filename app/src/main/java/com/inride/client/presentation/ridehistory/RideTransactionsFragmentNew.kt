@@ -409,15 +409,18 @@ class RideHistoryAdapterNew(
         Preferences.save(context, Preferences.KEY_DESTINATION_NAME, item.dropLocationAddress ?: "")
         Preferences.save(context, Preferences.KEY_SOURCE_NAME, item.pickupLocationAddress ?: "")
 
-        val intent = Intent(context,  HomeActivity::class.java)
+        // Resolve the effective drop coordinates (prefer dropLatitude if available)
+        val effectiveDropLat = if (item.dropLatitude != 0.0) item.dropLatitude else item.op_drop_latitude
+        val effectiveDropLng = if (item.dropLatitude != 0.0) item.dropLongitude else item.op_drop_longitude
+
+        val intent = Intent(context, HomeActivity::class.java)
         intent.putExtra("isFromBookAgain", true)
-        if (item.dropLatitude != 0.0) {
-            intent.putExtra("dropLatitude", item.dropLatitude)
-            intent.putExtra("dropLongitude", item.dropLongitude)
-        } else {
-            intent.putExtra("dropLatitude", item.op_drop_latitude)
-            intent.putExtra("dropLongitude", item.op_drop_longitude)
-        }
+        intent.putExtra("dropLatitude", effectiveDropLat)
+        intent.putExtra("dropLongitude", effectiveDropLng)
+        // Pass address strings directly so DriverHelper always shows a name
+        // that is in sync with the coordinates, regardless of Preferences state.
+        intent.putExtra("dropAddress", item.dropLocationAddress ?: "")
+        intent.putExtra("pickupAddress", item.pickupLocationAddress ?: "")
         context.startActivity(intent)
     }
 

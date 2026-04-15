@@ -150,12 +150,18 @@ class ArrivingDriverViewModel @Inject constructor(
                     driverId = engagement.driverId?.toString() ?: "",
                     name = engagement.userName ?: "",
                     phoneNumber = engagement.phoneNo ?: "",
-                    imageUrl = engagement.driverImage ?: "",
+                    // Fix: server sends driver photo under user_image, not driver_image.
+                    // Fall back to driverImage if userImage is null (defensive).
+                    imageUrl = engagement.userImage?.takeIf { it.isNotBlank() }
+                        ?: engagement.driverImage ?: "",
                     rating = engagement.rating?.toString() ?: "",
                     vehiclePlate = engagement.driverCarNo ?: "",
-                    vehicleBrand = engagement.vehicle_brand ?: "",
-                    vehicleModel = engagement.vehicle_model ?: "",
-                    vehicleColor = engagement.vehicle_color ?: ""
+                    // Fix: use vehicleName as fallback when vehicle_brand/model are absent.
+                    vehicleBrand = engagement.vehicle_brand?.takeIf { it.isNotBlank() && it != "null" }
+                        ?: engagement.vehicleName ?: "",
+                    vehicleModel = engagement.vehicle_model?.takeIf { it.isNotBlank() && it != "null" } ?: "",
+                    vehicleColor = engagement.vehicle_color?.takeIf { it.isNotBlank() && it != "null" } ?: "",
+                    carImageUrl = engagement.driverCarImage ?: ""
                 ),
 
                 pickupLocation = parseLatLng(
@@ -481,7 +487,7 @@ class ArrivingDriverViewModel @Inject constructor(
         startEtaPolling()
     }
 
-      fun parseEtaResponse(json: JsonObject) {
+    fun parseEtaResponse(json: JsonObject) {
         try {
             // Check for nested "data" object (as seen in arriving.java)
             val data = json.getAsJsonObject("data") ?: json
@@ -507,22 +513,32 @@ class ArrivingDriverViewModel @Inject constructor(
 
             Log.d(TAG, "parseEtaResponse: newLocation=$newDriverLocation, status=$status, rideTime=$rideTimeMinutes (tiny=$movementIsTiny)")
 
-            if (!movementIsTiny) {
-                _uiState.update { state ->
-                    val updatedEtaMinutes = rideTimeMinutes.toString()
-                    val updatedEtaLabel = when (state.ridePhase) {
-                        RidePhase.ACCEPTED -> "Arriving in $rideTimeMinutes min"
-                        RidePhase.STARTED -> "Driving to destination"
-                        RidePhase.RIDE_ON_RIDE -> "Driving to destination"
-                        RidePhase.ARRIVED -> "Arrived for pickup"
-                        else -> "Arriving in $rideTimeMinutes min"
-                    }
+            // Fix Issue 2 & 3: Always update ETA even when movement is tiny.
+            // Only suppress the location coordinate update when movement is below threshold.
+            // This ensures bottom sheet ETA and marker ETA are always in sync and never stale.
+            val updatedEtaMinutes = rideTimeMinutes.toString()
+            val updatedEtaLabel = when (_uiState.value.ridePhase) {
+                RidePhase.ACCEPTED -> "Arriving in $rideTimeMinutes min"
+                RidePhase.STARTED -> "Driving to destination"
+                RidePhase.RIDE_ON_RIDE -> "Driving to destination"
+                RidePhase.ARRIVED -> "Arrived for pickup"
+                else -> "Arriving in $rideTimeMinutes min"
+            }
 
+            _uiState.update { state ->
+                if (!movementIsTiny) {
+                    // Update both ETA and driver location
                     state.copy(
                         etaMinutes = updatedEtaMinutes,
                         etaLabel = updatedEtaLabel,
                         previousDriverLocation = state.driverLocation,
                         driverLocation = newDriverLocation ?: state.driverLocation
+                    )
+                } else {
+                    // Tiny movement — update ETA only, keep location stable to avoid jitter
+                    state.copy(
+                        etaMinutes = updatedEtaMinutes,
+                        etaLabel = updatedEtaLabel
                     )
                 }
             }

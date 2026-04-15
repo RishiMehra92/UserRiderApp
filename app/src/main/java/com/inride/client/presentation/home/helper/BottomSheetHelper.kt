@@ -651,17 +651,23 @@ class BottomSheetHelper(private val activity: HomeActivity) {
                 requestDestinationFocus = true
             )
 
-            // Set source lat/lng from Preferences or GPS
-            if (savedSourceLat.isNotEmpty() && savedSourceLat != "0.0") {
-                // User had previously selected a source — preserve those coordinates
+            // IMPORTANT: coordinate decision MUST mirror the text decision above.
+            // isSourceCustom == true  → user explicitly picked a custom address → use saved coords.
+            // isSourceCustom == false → source is "Current Location" → ALWAYS use fresh GPS,
+            //   even if KEY_SOURCE_LAT contains stale coordinates from a previous session
+            //   in a different city/country (e.g. Saudi Arabia from a past booking).
+            if (isSourceCustom && savedSourceLat.isNotEmpty() && savedSourceLat != "0.0") {
+                // User explicitly selected a custom pickup — preserve those coordinates.
                 activity.sourceLatitude = savedSourceLat.toDoubleOrNull() ?: activity.currentLatitude
                 activity.sourceLongitude = savedSourceLng.toDoubleOrNull() ?: activity.currentLongitude
             } else {
-                // No previous source set — use current GPS location
-                Preferences.save(activity, Preferences.KEY_SOURCE_LAT, activity.currentLatitude.toString())
-                Preferences.save(activity, Preferences.KEY_SOURCE_LONG, activity.currentLongitude.toString())
+                // "Current Location" mode — always use fresh GPS and wipe any stale saved coords
+                // so they cannot leak into API calls or future sheet opens.
                 activity.sourceLatitude = activity.currentLatitude
                 activity.sourceLongitude = activity.currentLongitude
+                Preferences.save(activity, Preferences.KEY_SOURCE_LAT, activity.currentLatitude.toString())
+                Preferences.save(activity, Preferences.KEY_SOURCE_LONG, activity.currentLongitude.toString())
+                Preferences.save(activity, Preferences.KEY_SOURCE_NAME, activity.getString(R.string.current_location))
             }
 
             // When Compose is active, hide XML content views so they don't overlap
