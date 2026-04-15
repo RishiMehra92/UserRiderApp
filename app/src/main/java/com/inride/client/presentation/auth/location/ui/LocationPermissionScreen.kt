@@ -44,7 +44,7 @@ fun LocationPermissionScreen(
             .background(InRideColors.White),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Spacer(modifier = Modifier.weight(1f))
+      //  Spacer(modifier = Modifier.weight(1f))
 
         // Location permission Lottie animation
         val composition by rememberLottieComposition(
@@ -54,53 +54,67 @@ fun LocationPermissionScreen(
             composition = composition,
             iterations = LottieConstants.IterateForever,
             modifier = Modifier
-                .size(230.dp)
+                .size(280.dp)
                 .padding(15.dp)
         )
 
         Spacer(modifier = Modifier.height(10.dp))
 
         // Title
-        PoppinsText(
-            text = stringResource(R.string.location_permission_not_enabled),
-            fontWeight = FontWeight.SemiBold,
-            fontSize = 16.sp,
-            color = InRideColors.DarkBlue
-        )
+        Column (modifier = Modifier.padding(horizontal = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+            PoppinsText(
+                text = stringResource(R.string.location_permission_not_enabled),
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 20.sp,
+                maxLines = 2,
+                textAlign = TextAlign.Center,
+                color = InRideColors.DarkBlue
+            )
+            Spacer(modifier = Modifier.height(40.dp))
 
-        Spacer(modifier = Modifier.height(10.dp))
+            // Description
+            PoppinsText(
+                text = stringResource(R.string.sharing_location_permission),
+                fontSize = 16.sp,
+                color = InRideColors.Black,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(horizontal = 20.dp)
+            )
+        }
 
-        // Description
-        PoppinsText(
-            text = stringResource(R.string.sharing_location_permission),
-            fontSize = 14.sp,
-            color = InRideColors.Black,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(horizontal = 20.dp)
-        )
+
 
         Spacer(modifier = Modifier.weight(1f))
 
         // Allow Permission button
-        PoppinsButton(
-            text = stringResource(R.string.allow_permission),
-            onClick = onAllowClick,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp),
-        )
+      Column(
+          modifier = Modifier.padding(horizontal = 20.dp)
+      ) {
+          PoppinsButton(
+              text = stringResource(R.string.allow_permission),
+              onClick = onAllowClick,
+              modifier = Modifier
+                  .fillMaxWidth()
+                  .padding(horizontal = 20.dp),
+          )
 
+          Spacer(modifier = Modifier.height(15.dp))
 
-        Spacer(modifier = Modifier.height(15.dp))
+          PoppinsButton(
+              text = stringResource(R.string.not_now),
+              backgroundColor = InRideColors.White,
+              borderColor = InRideColors.GreyLight2,
+              textColor = InRideColors.Black,
+              modifier = Modifier
+                  .fillMaxWidth()
+                  .padding(horizontal = 20.dp, vertical = 10.dp),
+              onClick = onCancelClick,
 
-        PoppinsButton(
-            text = stringResource(R.string.not_now),
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 10.dp),
-            onClick = onCancelClick,
+              )
 
-            )
+      }
 
 
 

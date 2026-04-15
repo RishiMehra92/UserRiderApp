@@ -1657,7 +1657,7 @@
     <string name="speaker">Speaker</string>
     <string name="end_call">End Call</string>
     <string name="mute">Mute</string>
-    <string name="location_permission_not_enabled">Location permission not enabled</string>
+    <string name="location_permission_not_enabled">Location Permission \nNot Enabled</string>
     <string name="sharing_location_permission">Enabling location access helps us provide accurate ride bookings and faster pickups. Please turn on location access for the best experience.</string>
     <string name="allow_permission">Allow Permission</string>
     <!-- <string name="unable_to_connect_server">Unable to connect to the server. Please check your internet connection and try again or relaunch the app</string> Duplicated at the end -->
@@ -1756,11 +1756,12 @@
     <string name="flag">Flag</string>
     <string name="or_caps">OR</string>
     <string name="continue_with_google">Continue with Google</string>
+    <string name="continue_with_spcial">Continue with Social</string>
     <string name="accept_terms_prefix">If you are creating a new account, accept </string>
     <string name="terms_and_conditions">Terms &amp; Conditions</string>
     <string name="and_with_spaces"> and </string>
     <string name="select_country">Select country</string>
-    <string name="sample_phone_number">(598) 120-099</string>
+    <string name="sample_phone_number">598 - 120 - 099</string>
     <string name="clear">Clear</string>
     <string name="google">Google</string>
     <string name="offer_your_fare">Offer your fare</string>

@@ -1595,6 +1595,9 @@ class ApiHelper(private val activity: HomeActivity) {
 
                                     // Start the marker watcher to auto-detect busy changes
                                     activity.startMarkerWatcher()
+
+                                    // Update My Location button position based on current sheet state
+                                    activity.setupCurrentLocationButton()
                                 } else if (response.body()!!.flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                                     response.body()!!.flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()
                                 ) {

@@ -29,6 +29,7 @@ fun Modifier.noRippleClickable(onClick: () -> Unit): Modifier = composed {
 object InRideColors {
     val DarkBlue = Color(0xFF1E2046)
     val BlueLight = Color(0xFF6F71C3)
+    val RippleColor = Color(0xFFD3D4DC)
     val White = Color(0xFFFFFFFF)
     val Black = Color(0xFF2F313E)
     val GreyIcon = Color(0xFF595968)
@@ -37,6 +38,7 @@ object InRideColors {
     val GreyLight3 = Color(0xFF818391)
     val GreyLight4 = Color(0xFFA9ABB9)
     val Green = Color(0xFF32BB78)
+    val hintColor = Color(0xFFE0E0E0)
     val Red = Color(0xFFC91D2B)
     val RedNew = Color(0xFFE00000)
 //    val Pink = Color(0xFFFD15B3)

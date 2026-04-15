@@ -2052,6 +2052,9 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 openScheduleDialog()
             },
             onBackClick = {
+                // Reset Book Again flag so it doesn't re-trigger on next expand/resume
+                intent.putExtra("isFromBookAgain", false)
+
                 // Close the Where-To experience — clear search state and collapse
                 whereToState = whereToState.copy(
                     isSearching = false,

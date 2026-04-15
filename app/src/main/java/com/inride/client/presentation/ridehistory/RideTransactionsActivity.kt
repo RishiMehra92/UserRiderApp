@@ -452,13 +452,15 @@ class RideTransactionsActivity : BaseComposeActivity() {
     }
 
     private fun handleBookAgain(ride: RecentRideItemUi) {
-        val dropLat = (if (ride.dropLatitude != 0.0) ride.dropLatitude else ride.opDropLatitude).toString()
-        val dropLong = (if (ride.dropLongitude != 0.0) ride.dropLongitude else ride.opDropLongitude).toString()
+        val effectiveDropLat = if (ride.dropLatitude != 0.0) ride.dropLatitude else ride.opDropLatitude
+        val effectiveDropLong = if (ride.dropLongitude != 0.0) ride.dropLongitude else ride.opDropLongitude
 
         val intent = Intent(this, HomeActivity::class.java).apply {
             putExtra("isFromBookAgain", true)
-            putExtra("dropLatitude", dropLat.toDouble())
-            putExtra("dropLongitude", dropLong.toDouble())
+            putExtra("dropLatitude", effectiveDropLat)
+            putExtra("dropLongitude", effectiveDropLong)
+            putExtra("pickupLatitude", ride.pickupLatitude)
+            putExtra("pickupLongitude", ride.pickupLongitude)
         }
         startActivity(intent)
     }

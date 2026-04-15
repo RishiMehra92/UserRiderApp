@@ -113,19 +113,19 @@ class DriverHelper(private val activity: HomeActivity) {
         activity.shimmer_view_dialogFindDriverConfirm?.visibility = View.VISIBLE
 
         if (isFrom.equals("BOOK_AGAIN", ignoreCase = true)) {
+            // Priority: Intent pickup > Current GPS
             val intentSrcLat = activity.intent.getDoubleExtra("pickupLatitude", 0.0)
             val intentSrcLng = activity.intent.getDoubleExtra("pickupLongitude", 0.0)
-            
+
             if (intentSrcLat != 0.0) {
                 activity.sourceLatitude = intentSrcLat
                 activity.sourceLongitude = intentSrcLng
             } else {
-                activity.sourceLatitude =
-                    Preferences.get(activity, Preferences.KEY_SOURCE_LAT).toDoubleOrNull() ?: 0.0
-                activity.sourceLongitude =
-                    Preferences.get(activity, Preferences.KEY_SOURCE_LONG).toDoubleOrNull() ?: 0.0
+                activity.sourceLatitude = activity.currentLatitude
+                activity.sourceLongitude = activity.currentLongitude
             }
-            
+
+            // Priority: Intent drop > Saved Destination
             activity.destinationLatitude = activity.intent.getDoubleExtra(
                 "dropLatitude",
                 Preferences.get(activity, Preferences.KEY_DESTINATION_LAT).toDoubleOrNull() ?: 0.0
@@ -135,24 +135,36 @@ class DriverHelper(private val activity: HomeActivity) {
                 Preferences.get(activity, Preferences.KEY_DESTINATION_LONG).toDoubleOrNull() ?: 0.0
             )
 
-            val currentLocationAddress = AddressUtil.getCurrentLocationDisplayAddress(
-                activity.mContext,
+            // Resolve Pickup Name
+            val resolvedPickup = AddressUtil.fetchAddressSync(activity.sourceLatitude, activity.sourceLongitude).ifBlank {
                 activity.getString(com.inride.client.R.string.current_location)
-            )
-            Preferences.save(activity, Preferences.KEY_SOURCE_LAT, activity.currentLatitude.toString())
-            Preferences.save(activity, Preferences.KEY_SOURCE_LONG, activity.currentLongitude.toString())
-            Preferences.save(activity, Preferences.KEY_SOURCE_NAME, currentLocationAddress)
-            Preferences.save(activity, Preferences.KEY_SOURCE_IS_CUSTOM, "false")
-            activity.sourceLatitude = activity.currentLatitude
-            activity.sourceLongitude = activity.currentLongitude
+            }
+            Preferences.save(activity, Preferences.KEY_SOURCE_LAT, activity.sourceLatitude.toString())
+            Preferences.save(activity, Preferences.KEY_SOURCE_LONG, activity.sourceLongitude.toString())
+            Preferences.save(activity, Preferences.KEY_SOURCE_NAME, resolvedPickup)
+            Preferences.save(activity, Preferences.KEY_SOURCE_IS_CUSTOM, if (intentSrcLat != 0.0) "true" else "false")
 
+            // Resolve Destination Name
             Preferences.save(activity, Preferences.KEY_DESTINATION_LAT, activity.destinationLatitude.toString())
             Preferences.save(activity, Preferences.KEY_DESTINATION_LONG, activity.destinationLongitude.toString())
-            AddressUtil.resolveAndSyncDestinationAddress(
+            val resolvedDest = AddressUtil.resolveAndSyncDestinationAddress(
                 activity.mContext,
                 activity.destinationLatitude,
                 activity.destinationLongitude
             )
+
+            // Update UI
+            activity.binding!!.includeHomeInitial.editTextSearchInitial.setText(resolvedPickup)
+            activity.binding!!.includeHomeInitial.editTextSearchDestInitial.setText(resolvedDest)
+            activity.whereToState = activity.whereToState.copy(
+                sourceText = resolvedPickup,
+                destinationText = resolvedDest,
+                isSearching = false,
+                searchResults = emptyList()
+            )
+
+            // Reset Book Again flag after processing
+            activity.intent.putExtra("isFromBookAgain", false)
         } else {
             activity.sourceLatitude =
                 Preferences.get(activity, Preferences.KEY_SOURCE_LAT).toDoubleOrNull() ?: 0.0

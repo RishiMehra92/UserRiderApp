@@ -415,13 +415,15 @@ class RideHistoryAdapterNew(
 
     private fun handleBookAgain(context: android.content.Context, item: Datum__1) {
         // Resolve the effective drop coordinates (prefer dropLatitude if available)
-        val effectiveDropLat = if (item.dropLatitude != 0.0) item.dropLatitude else item.op_drop_latitude
-        val effectiveDropLng = if (item.dropLatitude != 0.0) item.dropLongitude else item.op_drop_longitude
+        val effectiveDropLat = (if (item.dropLatitude != null && item.dropLatitude != 0.0) item.dropLatitude else item.op_drop_latitude) ?: 0.0
+        val effectiveDropLng = (if (item.dropLatitude != null && item.dropLatitude != 0.0) item.dropLongitude else item.op_drop_longitude) ?: 0.0
 
         val intent = Intent(context, HomeActivity::class.java)
         intent.putExtra("isFromBookAgain", true)
         intent.putExtra("dropLatitude", effectiveDropLat)
         intent.putExtra("dropLongitude", effectiveDropLng)
+        intent.putExtra("pickupLatitude", item.pickupLatitude ?: 0.0)
+        intent.putExtra("pickupLongitude", item.pickupLongitude ?: 0.0)
         context.startActivity(intent)
     }
 

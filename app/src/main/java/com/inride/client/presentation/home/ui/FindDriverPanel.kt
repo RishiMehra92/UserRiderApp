@@ -21,6 +21,7 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -246,21 +247,26 @@ fun BottomPaymentBar(
     onConfirmClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-//    val bgColor =  Color(0xFFF0F2FF)
-//
+
     val borderColor =   InRideColors.GreyLight2
-//
-//    Card(
-//        modifier = modifier.fillMaxWidth(),
-//        shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
-//        colors = CardDefaults.cardColors(containerColor = Color.White),
-//        elevation = CardDefaults.cardElevation(defaultElevation = 10.dp)
-//
-//
-//    ) {
+
         Box(
             modifier = Modifier
                 .fillMaxWidth()
+                // Implement top-only shadow using vertical gradient drawn behind the box
+                .drawBehind {
+                    val shadowColor = Color.Black.copy(alpha = 0.08f)
+                    val shadowHeight = 12.dp.toPx()
+                    drawRect(
+                        brush = Brush.verticalGradient(
+                            colors = listOf(shadowColor, Color.Transparent),
+                            startY = -shadowHeight,
+                            endY = 0f
+                        ),
+                        topLeft = Offset(0f, -shadowHeight),
+                        size = androidx.compose.ui.geometry.Size(size.width, shadowHeight)
+                    )
+                }
                 .clip(RoundedCornerShape(16.dp))
                 .background(InRideColors.White)
                 .border(
@@ -268,7 +274,6 @@ fun BottomPaymentBar(
                     color = borderColor,
                     shape = RoundedCornerShape(16.dp)
                 )
-
         ) {
 
             Column(
@@ -425,6 +430,7 @@ fun BottomPaymentBar(
                         )
                     }
                 }
+              //  Spacer(modifier = Modifier.height(100.dp))
             }
         }
    // }

@@ -276,9 +276,6 @@ class RideDetailActivity : BaseActivity(), OnMapReadyCallback {
             dropLatitude = if (data.dropLatitude != 0.0) data.dropLatitude else data.op_drop_latitude
             dropLongitude = if (data.dropLongitude != 0.0) data.dropLongitude else data.op_drop_longitude
 
-            Preferences.save(this, Preferences.KEY_DESTINATION_NAME, data.dropAddress ?: "")
-            Preferences.save(this, Preferences.KEY_SOURCE_NAME, data.pickupAddress ?: "")
-
             uiState = uiState.copy(
                 title = title,
                 dateText = data.dateV2 ?: "",
@@ -300,7 +297,6 @@ class RideDetailActivity : BaseActivity(), OnMapReadyCallback {
                 AddressUtil.fetchAddress(sourceLatitude!!, sourceLongitude!!) { resolved ->
                     if (resolved.isNotBlank()) {
                         uiState = uiState.copy(pickupAddress = resolved)
-                        Preferences.save(this, Preferences.KEY_SOURCE_NAME, resolved)
                     }
                 }
             }
@@ -309,7 +305,6 @@ class RideDetailActivity : BaseActivity(), OnMapReadyCallback {
                 AddressUtil.fetchAddress(dropLatitude!!, dropLongitude!!) { resolved ->
                     if (resolved.isNotBlank()) {
                         uiState = uiState.copy(dropAddress = resolved)
-                        Preferences.save(this, Preferences.KEY_DESTINATION_NAME, resolved)
                     }
                 }
             }
@@ -392,11 +387,15 @@ class RideDetailActivity : BaseActivity(), OnMapReadyCallback {
     private fun handleBookAgain() {
         val dLat = dropLatitude ?: 0.0
         val dLong = dropLongitude ?: 0.0
+        val pLat = sourceLatitude ?: 0.0
+        val pLong = sourceLongitude ?: 0.0
 
         val intent = Intent(this, HomeActivity::class.java).apply {
             putExtra("isFromBookAgain", true)
             putExtra("dropLatitude", dLat)
             putExtra("dropLongitude", dLong)
+            putExtra("pickupLatitude", pLat)
+            putExtra("pickupLongitude", pLong)
         }
         startActivity(intent)
     }
