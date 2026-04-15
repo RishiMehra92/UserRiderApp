@@ -138,6 +138,15 @@ class RideTransactionsActivity : BaseComposeActivity() {
         recentLoading = true
 
         try {
+            val coordinates = HomeUtil.getValidatedCurrentCoordinates(this) ?: run {
+                recentLoading = false
+                uiState = uiState.copy(
+                    recentShowShimmer = false,
+                    recentShowBottomProgress = false
+                )
+                updateRecentEmptyState()
+                return
+            }
             val request = RequestTransactionHistoryModel().apply {
                 accessToken = Preferences.get(this@RideTransactionsActivity, Preferences.ACCESS_TOKEN)
                 appVersion = MyApplication.getInstance().appVersion().toString()
@@ -148,10 +157,8 @@ class RideTransactionsActivity : BaseComposeActivity() {
                 page = recentPage
                 locale = Preferences.get(this@RideTransactionsActivity, Preferences.KEY_LANGUAGE)
                 parPageLimit = recentPageSize
-                latitude = Preferences.get(this@RideTransactionsActivity, Preferences.KEY_LATITUDE)
-                    .toDoubleOrNull() ?: 0.0
-                longitude = Preferences.get(this@RideTransactionsActivity, Preferences.KEY_LONGITUDE)
-                    .toDoubleOrNull() ?: 0.0
+                latitude = coordinates.latitude.toDouble()
+                longitude = coordinates.longitude.toDouble()
             }
 
             val params = HashMap<String, String>()
@@ -260,6 +267,13 @@ class RideTransactionsActivity : BaseComposeActivity() {
         if (!MyApplication.getInstance().isOnline()) return
 
         try {
+            val coordinates = HomeUtil.getValidatedCurrentCoordinates(this) ?: run {
+                uiState = uiState.copy(
+                    scheduleShowShimmer = false,
+                    scheduleShowEmpty = true
+                )
+                return
+            }
             val request = RequestTransactionHistoryModel().apply {
                 accessToken = Preferences.get(this@RideTransactionsActivity, Preferences.ACCESS_TOKEN)
                 appVersion = MyApplication.getInstance().appVersion().toString()
@@ -270,10 +284,8 @@ class RideTransactionsActivity : BaseComposeActivity() {
                 locale = Preferences.get(this@RideTransactionsActivity, Preferences.KEY_LANGUAGE)
                 page = 1
                 parPageLimit = 30
-                latitude = Preferences.get(this@RideTransactionsActivity, Preferences.KEY_LATITUDE)
-                    .toDoubleOrNull() ?: 0.0
-                longitude = Preferences.get(this@RideTransactionsActivity, Preferences.KEY_LONGITUDE)
-                    .toDoubleOrNull() ?: 0.0
+                latitude = coordinates.latitude.toDouble()
+                longitude = coordinates.longitude.toDouble()
             }
 
             apiInterface.upcomingRidesCallback(request).enqueue(object : Callback<UpcomingRideResponse> {
@@ -440,33 +452,13 @@ class RideTransactionsActivity : BaseComposeActivity() {
     }
 
     private fun handleBookAgain(ride: RecentRideItemUi) {
-        // Save both names and coordinates to Preferences so DriverHelper can read them
-        Preferences.save(this, Preferences.KEY_DESTINATION_NAME, ride.dropAddress)
-        Preferences.save(this, Preferences.KEY_SOURCE_NAME, ride.pickupAddress)
-
-        val pickupLat = ride.pickupLatitude.toString()
-        val pickupLong = ride.pickupLongitude.toString()
         val dropLat = (if (ride.dropLatitude != 0.0) ride.dropLatitude else ride.opDropLatitude).toString()
         val dropLong = (if (ride.dropLongitude != 0.0) ride.dropLongitude else ride.opDropLongitude).toString()
-
-        Preferences.save(this, Preferences.KEY_SOURCE_LAT, pickupLat)
-        Preferences.save(this, Preferences.KEY_SOURCE_LONG, pickupLong)
-        Preferences.save(this, Preferences.KEY_DESTINATION_LAT, dropLat)
-        Preferences.save(this, Preferences.KEY_DESTINATION_LONG, dropLong)
-
-        // Mark as custom source so HomeActivity doesn't overwrite it with current location
-        Preferences.save(this, Preferences.KEY_SOURCE_IS_CUSTOM, "true")
 
         val intent = Intent(this, HomeActivity::class.java).apply {
             putExtra("isFromBookAgain", true)
             putExtra("dropLatitude", dropLat.toDouble())
             putExtra("dropLongitude", dropLong.toDouble())
-            putExtra("pickupLatitude", pickupLat.toDouble())
-            putExtra("pickupLongitude", pickupLong.toDouble())
-            // Pass address strings directly so DriverHelper always shows a name
-            // that is in sync with the coordinates, regardless of Preferences state.
-            putExtra("dropAddress", ride.dropAddress)
-            putExtra("pickupAddress", ride.pickupAddress)
         }
         startActivity(intent)
     }

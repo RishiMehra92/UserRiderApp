@@ -6,6 +6,7 @@ import com.inride.client.BuildConfig
 import com.inride.client.core.common.Preferences
 import com.inride.client.core.network.AuthInterceptor
 import com.inride.client.core.network.CurlInterceptor
+import com.inride.client.core.network.LocationValidationInterceptor
 import com.inride.client.core.network.retrofit.ApiInterface
 import com.inride.client.data.remote.GoogleMapsApiService
 import com.inride.client.data.remote.OpenStreetApiService
@@ -75,6 +76,7 @@ object NetworkModule {
             .connectionPool(connectionPool)
             .addInterceptor(loggingInterceptor)
             .addInterceptor(AuthInterceptor(context))
+            .addInterceptor(LocationValidationInterceptor())
             // Dynamic base URL interceptor — rewrites scheme, host, port AND path prefix.
             // Needed because ApiServiceNew endpoints use absolute paths ("/v8/general/...")
             // and Retrofit drops the base URL path for absolute endpoints.
@@ -187,6 +189,7 @@ object NetworkModule {
                     .build()
                 chain.proceed(request)
             }
+            .addInterceptor(LocationValidationInterceptor())
             .readTimeout(15, TimeUnit.SECONDS)
             .connectTimeout(10, TimeUnit.SECONDS)
             .writeTimeout(10, TimeUnit.SECONDS)

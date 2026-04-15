@@ -16,6 +16,7 @@ import com.inride.client.domain.models.EngagementStatus
 import com.inride.client.domain.models.RideResponse.RideStatusResponse
 import com.inride.client.domain.models.regionfare.Region
 import com.inride.client.core.common.Preferences
+import com.inride.client.core.util.AddressUtil
 import com.inride.client.presentation.auth.login.ChooseLoginActivity
 import com.inride.client.presentation.rating.RatingScreenActivity
 import com.inride.client.core.network.retrofit.ApiResponseFlags
@@ -133,6 +134,25 @@ class DriverHelper(private val activity: HomeActivity) {
                 "dropLongitude",
                 Preferences.get(activity, Preferences.KEY_DESTINATION_LONG).toDoubleOrNull() ?: 0.0
             )
+
+            val currentLocationAddress = AddressUtil.getCurrentLocationDisplayAddress(
+                activity.mContext,
+                activity.getString(com.inride.client.R.string.current_location)
+            )
+            Preferences.save(activity, Preferences.KEY_SOURCE_LAT, activity.currentLatitude.toString())
+            Preferences.save(activity, Preferences.KEY_SOURCE_LONG, activity.currentLongitude.toString())
+            Preferences.save(activity, Preferences.KEY_SOURCE_NAME, currentLocationAddress)
+            Preferences.save(activity, Preferences.KEY_SOURCE_IS_CUSTOM, "false")
+            activity.sourceLatitude = activity.currentLatitude
+            activity.sourceLongitude = activity.currentLongitude
+
+            Preferences.save(activity, Preferences.KEY_DESTINATION_LAT, activity.destinationLatitude.toString())
+            Preferences.save(activity, Preferences.KEY_DESTINATION_LONG, activity.destinationLongitude.toString())
+            AddressUtil.resolveAndSyncDestinationAddress(
+                activity.mContext,
+                activity.destinationLatitude,
+                activity.destinationLongitude
+            )
         } else {
             activity.sourceLatitude =
                 Preferences.get(activity, Preferences.KEY_SOURCE_LAT).toDoubleOrNull() ?: 0.0
@@ -146,15 +166,7 @@ class DriverHelper(private val activity: HomeActivity) {
         }
 
         val destinationName = run {
-            // For BOOK_AGAIN, prefer the address string passed directly in the intent
-            // so it always matches the coordinates that were also sent in the intent.
-            // Fall back to Preferences when the extra is absent (legacy callers).
-            val intentDrop = activity.intent.getStringExtra("dropAddress")
-            if (isFrom.equals("BOOK_AGAIN", ignoreCase = true) && !intentDrop.isNullOrEmpty()) {
-                intentDrop
-            } else {
-                Preferences.get(activity, Preferences.KEY_DESTINATION_NAME)
-            }
+            Preferences.get(activity, Preferences.KEY_DESTINATION_NAME)
         }
         Preferences.get(activity, Preferences.KEY_SOURCE_NAME)
         logger.d("openFindADriverScreen: isFrom='$isFrom', destinationName='$destinationName', current destinationSearchText='${activity.destinationSearchText}'")

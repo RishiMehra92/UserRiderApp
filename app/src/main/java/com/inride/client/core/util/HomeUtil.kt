@@ -37,6 +37,14 @@ class HomeUtil {
             }
         }
 
+        fun getValidatedCurrentCoordinates(context: Context): ValidatedCoordinates? {
+            return LocationGuard.getValidCoordinates(
+                context = context,
+                latitudeKey = Preferences.KEY_LATITUDE,
+                longitudeKey = Preferences.KEY_LONGITUDE
+            )
+        }
+
         fun setVehicleIcon(
             context: Context?,
             imageView: ImageView,

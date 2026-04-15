@@ -113,6 +113,10 @@ import com.inride.client.presentation.ticket.ui.RideItemUi
 
         try {
             val accessToken = Preferences.get(this, Preferences.ACCESS_TOKEN)
+            val coordinates = HomeUtil.getValidatedCurrentCoordinates(this) ?: run {
+                uiState = uiState.copy(showShimmer = false)
+                return
+            }
 
             val request = RequestTransactionHistoryModel().apply {
                 setAccessToken(accessToken)
@@ -124,10 +128,8 @@ import com.inride.client.presentation.ticket.ui.RideItemUi
                 page = 1
                 locale = Preferences.get(this@TicketActivity, Preferences.KEY_LANGUAGE)
                 parPageLimit = 3
-                latitude = Preferences.get(this@TicketActivity, Preferences.KEY_LATITUDE)
-                    .toDoubleOrNull() ?: 0.0
-                longitude = Preferences.get(this@TicketActivity, Preferences.KEY_LONGITUDE)
-                    .toDoubleOrNull() ?: 0.0
+                latitude = coordinates.latitude.toDouble()
+                longitude = coordinates.longitude.toDouble()
             }
 
             val params = HashMap<String, String>()
@@ -225,9 +227,6 @@ import com.inride.client.presentation.ticket.ui.RideItemUi
     }
 
     private fun handleBookAgain(ride: RideItemUi) {
-        Preferences.save(this, Preferences.KEY_DESTINATION_NAME, ride.dropAddress)
-        Preferences.save(this, Preferences.KEY_SOURCE_NAME, ride.pickupAddress)
-
         // Resolve the effective drop coordinates (prefer dropLatitude if available)
         val effectiveDropLat = if (ride.dropLatitude != 0.0) ride.dropLatitude else ride.opDropLatitude
         val effectiveDropLng = if (ride.dropLatitude != 0.0) ride.dropLongitude else ride.opDropLongitude
@@ -236,10 +235,6 @@ import com.inride.client.presentation.ticket.ui.RideItemUi
             putExtra("isFromBookAgain", true)
             putExtra("dropLatitude", effectiveDropLat)
             putExtra("dropLongitude", effectiveDropLng)
-            // Pass address strings directly so DriverHelper always shows a name
-            // that is in sync with the coordinates, regardless of Preferences state.
-            putExtra("dropAddress", ride.dropAddress)
-            putExtra("pickupAddress", ride.pickupAddress)
         }
         startActivity(intent)
     }

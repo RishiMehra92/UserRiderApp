@@ -138,6 +138,32 @@ object AddressUtil {
     }
 
     /**
+     * Best-effort current-location display string for the UI.
+     * Prefers the stored geocoded address, then resolves from current GPS coordinates.
+     */
+    fun getCurrentLocationDisplayAddress(
+        context: android.content.Context,
+        fallbackLabel: String = ""
+    ): String {
+        val currentLocation = Preferences.get(context, Preferences.KEY_CURRENT_LOCATION) ?: ""
+        if (!isPlaceHolderLabel(currentLocation, context) && currentLocation.isNotBlank()) {
+            return currentLocation
+        }
+
+        val lat = Preferences.get(context, Preferences.KEY_LATITUDE).toDoubleOrNull() ?: 0.0
+        val lng = Preferences.get(context, Preferences.KEY_LONGITUDE).toDoubleOrNull() ?: 0.0
+        if (lat != 0.0 && lng != 0.0) {
+            val resolved = fetchAddressSync(lat, lng)
+            if (resolved.isNotBlank()) {
+                syncPickupAddress(context, resolved)
+                return resolved
+            }
+        }
+
+        return fallbackLabel
+    }
+
+    /**
      * Set of keys in Preferences that represent address names.
      */
     private val ADDRESS_KEYS = setOf(
@@ -232,10 +258,56 @@ object AddressUtil {
     }
 
     /**
+     * Updates all relevant destination address keys in Preferences to keep them in sync.
+     */
+    fun syncDestinationAddress(context: android.content.Context, address: String) {
+        if (address.isBlank() || isPlaceHolderLabel(address, context)) return
+
+        Preferences.save(context, Preferences.KEY_DESTINATION_NAME, address)
+        Preferences.save(context, Preferences.KEY_DESTINATION_NAME_DISPLAY, address)
+
+        val shortName = if (address.length > 30) {
+            val parts = address.split(",")
+            if (parts.isNotEmpty()) parts[0].trim() else address
+        } else {
+            address
+        }
+        Preferences.save(context, Preferences.KEY_DESTINATION_NAME_SHORT, shortName)
+    }
+
+    /**
+     * Resolves a destination address from coordinates and synchronizes it into Preferences.
+     * Falls back to the provided address only when reverse geocoding fails.
+     */
+    fun resolveAndSyncDestinationAddress(
+        context: android.content.Context,
+        lat: Double,
+        lng: Double,
+        fallback: String = ""
+    ): String {
+        if (lat == 0.0 || lng == 0.0) return fallback
+
+        val resolved = fetchAddressSync(lat, lng).ifBlank { fallback }
+        if (resolved.isNotBlank()) {
+            syncDestinationAddress(context, resolved)
+        }
+        return resolved
+    }
+
+    /**
      * Centralized logic to get the most "real" drop address for API calls.
      */
     fun getActualDropAddress(context: android.content.Context): String {
         val destName = Preferences.get(context, "KEY_DESTINATION_NAME") ?: ""
-        return if (isPlaceHolderLabel(destName, context)) "" else destName
+        var resolved = if (isPlaceHolderLabel(destName, context)) "" else destName
+
+        val lat = Preferences.get(context, Preferences.KEY_DESTINATION_LAT).toDoubleOrNull() ?: 0.0
+        val lng = Preferences.get(context, Preferences.KEY_DESTINATION_LONG).toDoubleOrNull() ?: 0.0
+
+        if ((resolved.isBlank() || isCoordinateString(resolved)) && lat != 0.0 && lng != 0.0) {
+            resolved = resolveAndSyncDestinationAddress(context, lat, lng, resolved)
+        }
+
+        return resolved
     }
 }

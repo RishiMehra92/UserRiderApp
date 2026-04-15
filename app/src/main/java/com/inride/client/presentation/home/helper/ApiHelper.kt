@@ -25,6 +25,7 @@ import com.google.gson.GsonBuilder
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import com.inride.client.core.util.HomeUtil
+import com.inride.client.core.util.LocationGuard
 import com.inride.client.core.util.LocaleHelper
 import com.inride.client.domain.models.RideResponse.RideStatusResponse
 import com.inride.client.domain.models.fetchaddress.FetchAddress
@@ -77,10 +78,59 @@ class ApiHelper(private val activity: HomeActivity) {
      * Returns latitude/longitude as non-zero String, falling back to Preferences if the
      * activity value is 0.0 (not yet set from lastEngagementInfo or location picker).
      */
-    private fun safeLatitude(value: Double, prefKey: String): String {
-        if (value != 0.0) return value.toString()
+    private fun safeCoordinate(value: Double, prefKey: String, isLatitude: Boolean): String? {
+        val direct = value.toString()
+        val directValid = if (isLatitude) {
+            LocationGuard.isValidLatitude(direct)
+        } else {
+            LocationGuard.isValidLongitude(direct)
+        }
+        if (directValid) return direct
+
         val saved = Preferences.get(activity.mContext, prefKey)
-        return if (!saved.isNullOrBlank() && saved != "0.0") saved else value.toString()
+        val savedValid = if (isLatitude) {
+            LocationGuard.isValidLatitude(saved)
+        } else {
+            LocationGuard.isValidLongitude(saved)
+        }
+        return if (savedValid) saved else null
+    }
+
+    private fun putCoordinatePairOrAbort(
+        params: MutableMap<String, String>,
+        latitudeParamKey: String,
+        longitudeParamKey: String,
+        latitude: Double,
+        longitude: Double,
+        latitudePrefKey: String,
+        longitudePrefKey: String,
+        apiName: String
+    ): Boolean {
+        val validLatitude = safeCoordinate(latitude, latitudePrefKey, isLatitude = true)
+        val validLongitude = safeCoordinate(longitude, longitudePrefKey, isLatitude = false)
+        return if (LocationGuard.putIfValid(params, latitudeParamKey, longitudeParamKey, validLatitude, validLongitude)) {
+            true
+        } else {
+            logger.w("$apiName blocked: invalid coordinates for $latitudeParamKey/$longitudeParamKey")
+            false
+        }
+    }
+
+    private fun putStoredCurrentLocationOrAbort(
+        params: MutableMap<String, String>,
+        latitudeParamKey: String,
+        longitudeParamKey: String,
+        apiName: String
+    ): Boolean {
+        val coordinates = HomeUtil.getValidatedCurrentCoordinates(activity.mContext)
+        return if (coordinates != null &&
+            LocationGuard.putIfValid(params, latitudeParamKey, longitudeParamKey, coordinates.latitude, coordinates.longitude)
+        ) {
+            true
+        } else {
+            logger.w("$apiName blocked: stored current location is invalid or unavailable")
+            false
+        }
     }
 
     /**
@@ -117,8 +167,9 @@ class ApiHelper(private val activity: HomeActivity) {
                 val params = HashMap<String, String>()
                 params["client_id"] = "EEBUOvQq7RRJBxJm"
                 params["access_token"] = Preferences.get(activity.mContext, Preferences.ACCESS_TOKEN)
-                params["latitude"] = Preferences.get(activity.mContext, Preferences.KEY_LATITUDE)
-                params["longitude"] = Preferences.get(activity.mContext, Preferences.KEY_LONGITUDE)
+                if (!putStoredCurrentLocationOrAbort(params, "latitude", "longitude", "callFetchAddress")) {
+                    return
+                }
                 HomeUtil().putDefaultParams(params)
                 @Suppress("UNCHECKED_CAST")
                 logger.i("CallFetchAddress Request: ${JSONObject(params as Map<Any, Any>)}")
@@ -189,8 +240,11 @@ class ApiHelper(private val activity: HomeActivity) {
                 val params = HashMap<String, String>()
                 params["client_id"] = "EEBUOvQq7RRJBxJm"
                 params["access_token"] = Preferences.get(activity.mContext, Preferences.ACCESS_TOKEN)
-                params["latitude"] = Preferences.get(activity.mContext, Preferences.KEY_LATITUDE)
-                params["longitude"] = Preferences.get(activity.mContext, Preferences.KEY_LONGITUDE)
+                if (!putStoredCurrentLocationOrAbort(params, "latitude", "longitude", "callHomeTabList")) {
+                    activity.binding!!.includeHomeInitial.shimmerViewHome.stopShimmer()
+                    activity.binding!!.includeHomeInitial.shimmerViewHome.visibility = View.GONE
+                    return
+                }
                 HomeUtil().putDefaultParams(params)
                 @Suppress("UNCHECKED_CAST")
                 logger.i("FindADriver Params: ${JSONObject(params as Map<Any, Any>)}")
@@ -304,8 +358,9 @@ class ApiHelper(private val activity: HomeActivity) {
                     ApiClient.client.create<ApiInterface>(ApiInterface::class.java)
                 val params = HashMap<String, String>()
                 params["access_token"] = Preferences.get(activity.mContext, Preferences.ACCESS_TOKEN)
-                params["latitude"] = Preferences.get(activity.mContext, Preferences.KEY_LATITUDE)
-                params["longitude"] = Preferences.get(activity.mContext, Preferences.KEY_LONGITUDE)
+                if (!putStoredCurrentLocationOrAbort(params, "latitude", "longitude", "callGetSetting")) {
+                    return
+                }
                 HomeUtil().putDefaultParams(params)
                 @Suppress("UNCHECKED_CAST")
                 logger.i("callGetSetting Params: ${JSONObject(params as Map<Any, Any>)}")
@@ -505,8 +560,9 @@ class ApiHelper(private val activity: HomeActivity) {
             local = local,
             onSuccess = { splitName ->
                 Preferences.save(activity.mContext, Preferences.KEY_CURRENT_LOCATION, splitName)
-                activity.binding!!.includeHomeInitial.editTextSearchInitial.setText(activity.getString(R.string.current_location))
-                activity.whereToState = activity.whereToState.copy(sourceText = activity.getString(R.string.current_location))
+                AddressUtil.syncPickupAddress(activity.mContext, splitName)
+                activity.binding!!.includeHomeInitial.editTextSearchInitial.setText(splitName)
+                activity.whereToState = activity.whereToState.copy(sourceText = splitName)
                 activity.binding!!.includeHomeInitial.editTextSearchDestInitial.requestFocus()
             },
             onFailure = {
@@ -738,13 +794,9 @@ class ApiHelper(private val activity: HomeActivity) {
                 params["access_token"] = Preferences.get(activity.mContext, Preferences.ACCESS_TOKEN)
                 params["operator_token"] = "249469694e7e17f335cf23e203dd64ba"
                 params["drop_location_address"] = safeDropAddress()
-                params["latitude"] = activity.sourceLatitude.toString() + ""
-                params["op_drop_latitude"] = activity.destinationLatitude.toString() + ""
                 params["pickup_location_address"] = AddressUtil.getActualPickupAddress(activity.mContext)
                 params["promo_to_apply"] = "-1"
                 params["pickup_time"] = utcScheduleDateTime
-                params["op_drop_longitude"] = activity.destinationLongitude.toString() + ""
-                params["longitude"] = activity.sourceLongitude.toString() + ""
                 params["region_id"] = (selectedRegion.regionId ?: 0).toString()
                 params["preferred_payment_mode"] = "1"
                 params["ride_distance"] = (selectedRegion.rideDistance ?: 0.0).toString()
@@ -754,6 +806,32 @@ class ApiHelper(private val activity: HomeActivity) {
                 if (utcScheduleDateTime.isBlank()) {
                     logger.e("ScheduleRide error: pickup_time is empty (failed to convert ${activity.scheduleDateTimeFormate})")
                     activity.errorDialog("Fail", "Invalid pickup time format")
+                    return
+                }
+
+                if (!putCoordinatePairOrAbort(
+                        params,
+                        "latitude",
+                        "longitude",
+                        activity.sourceLatitude,
+                        activity.sourceLongitude,
+                        Preferences.KEY_SOURCE_LAT,
+                        Preferences.KEY_SOURCE_LONG,
+                        "callScheduleRideApi"
+                    ) || !putCoordinatePairOrAbort(
+                        params,
+                        "op_drop_latitude",
+                        "op_drop_longitude",
+                        activity.destinationLatitude,
+                        activity.destinationLongitude,
+                        Preferences.KEY_DESTINATION_LAT,
+                        Preferences.KEY_DESTINATION_LONG,
+                        "callScheduleRideApi"
+                    )
+                ) {
+                    activity.binding!!.includeFindDriver.RRLoader.visibility = View.GONE
+                    activity.binding!!.includeFindDriver.buttonConfirmSchedule.isClickable = true
+                    activity.binding!!.includeFindDriver.buttonConfirmSchedule.isEnabled = true
                     return
                 }
 
@@ -829,14 +907,32 @@ class ApiHelper(private val activity: HomeActivity) {
                 params["operator_token"] = "249469694e7e17f335cf23e203dd64ba"
                 params["drop_location_address"] = safeDropAddress()
                 params["ride_distance"] = "0"
-                params["latitude"] = safeLatitude(activity.currentLatitude, Preferences.KEY_SOURCE_LAT)
-                params["op_drop_latitude"] = safeLatitude(activity.currentLatitude, Preferences.KEY_SOURCE_LAT)
                 params["pickup_location_address"] = AddressUtil.getActualPickupAddress(activity.mContext)
                 params["promo_to_apply"] = "-1"
                 params["ride_time"] = "0"
                 params["requestType"] = "SEARCH"
-                params["op_drop_longitude"] = safeLatitude(activity.currentLongitude, Preferences.KEY_SOURCE_LONG)
-                params["longitude"] = safeLatitude(activity.currentLongitude, Preferences.KEY_SOURCE_LONG)
+                if (!putCoordinatePairOrAbort(
+                        params,
+                        "latitude",
+                        "longitude",
+                        activity.currentLatitude,
+                        activity.currentLongitude,
+                        Preferences.KEY_LATITUDE,
+                        Preferences.KEY_LONGITUDE,
+                        "callApiWhereToNearMe"
+                    ) || !putCoordinatePairOrAbort(
+                        params,
+                        "op_drop_latitude",
+                        "op_drop_longitude",
+                        activity.currentLatitude,
+                        activity.currentLongitude,
+                        Preferences.KEY_LATITUDE,
+                        Preferences.KEY_LONGITUDE,
+                        "callApiWhereToNearMe"
+                    )
+                ) {
+                    return
+                }
 
                 HomeUtil().putDefaultParams(params)
                 @Suppress("UNCHECKED_CAST")
@@ -880,14 +976,32 @@ class ApiHelper(private val activity: HomeActivity) {
                 params["operator_token"] = "249469694e7e17f335cf23e203dd64ba"
                 params["drop_location_address"] = safeDropAddress()
                 params["ride_distance"] = "0"
-                params["latitude"] = activity.currentLatitude.toString() + ""
-                params["op_drop_latitude"] = activity.currentLatitude.toString() + ""
                 params["pickup_location_address"] = AddressUtil.getActualPickupAddress(activity.mContext)
                 params["promo_to_apply"] = "-1"
                 params["ride_time"] = "0"
                 params["requestType"] = "LOOP"
-                params["op_drop_longitude"] = activity.currentLongitude.toString() + ""
-                params["longitude"] = activity.currentLongitude.toString() + ""
+                if (!putCoordinatePairOrAbort(
+                        params,
+                        "latitude",
+                        "longitude",
+                        activity.currentLatitude,
+                        activity.currentLongitude,
+                        Preferences.KEY_LATITUDE,
+                        Preferences.KEY_LONGITUDE,
+                        "callApiWhereToDriverLookUpLoop"
+                    ) || !putCoordinatePairOrAbort(
+                        params,
+                        "op_drop_latitude",
+                        "op_drop_longitude",
+                        activity.currentLatitude,
+                        activity.currentLongitude,
+                        Preferences.KEY_LATITUDE,
+                        Preferences.KEY_LONGITUDE,
+                        "callApiWhereToDriverLookUpLoop"
+                    )
+                ) {
+                    return
+                }
                 HomeUtil().putDefaultParams(params)
                 @Suppress("UNCHECKED_CAST")
                 logger.i("FindADriver-callApiWhereToNearMeLoop Params: ${JSONObject(params as Map<Any, Any>)}")
@@ -1118,14 +1232,40 @@ class ApiHelper(private val activity: HomeActivity) {
                 params["ride_distance"] = "0"
                 params["access_token"] = Preferences.get(activity.mContext, Preferences.ACCESS_TOKEN)
                 params["drop_location_address"] = safeDropAddress()
-                params["latitude"] = safeLatitude(activity.sourceLatitude, Preferences.KEY_SOURCE_LAT)
-                params["op_drop_latitude"] = safeLatitude(activity.destinationLatitude, Preferences.KEY_DESTINATION_LAT)
                 params["pickup_location_address"] = AddressUtil.getActualPickupAddress(activity.mContext)
-                params["op_drop_longitude"] = safeLatitude(activity.destinationLongitude, Preferences.KEY_DESTINATION_LONG)
-                params["longitude"] = safeLatitude(activity.sourceLongitude, Preferences.KEY_SOURCE_LONG)
                 logger.d("RegionFareAPI params: op_drop_lat=${params["op_drop_latitude"]}, op_drop_lng=${params["op_drop_longitude"]}")
                 params["ride_time"] = "0"
                 params["requestType"] = "SEARCH"
+
+                if (!putCoordinatePairOrAbort(
+                        params,
+                        "latitude",
+                        "longitude",
+                        activity.sourceLatitude,
+                        activity.sourceLongitude,
+                        Preferences.KEY_SOURCE_LAT,
+                        Preferences.KEY_SOURCE_LONG,
+                        "callApiGetRegionFare"
+                    ) || !putCoordinatePairOrAbort(
+                        params,
+                        "op_drop_latitude",
+                        "op_drop_longitude",
+                        activity.destinationLatitude,
+                        activity.destinationLongitude,
+                        Preferences.KEY_DESTINATION_LAT,
+                        Preferences.KEY_DESTINATION_LONG,
+                        "callApiGetRegionFare"
+                    )
+                ) {
+                    activity.isRegionFareLoading = false
+                    activity.shimmerLayout?.stopShimmer()
+                    activity.binding!!.includeFindDriver.shimmerViewContainerCarList.stopShimmer()
+                    activity.shimmer_view_container_two?.stopShimmer()
+                    activity.shimmerLayout?.visibility = View.GONE
+                    activity.binding!!.includeFindDriver.shimmerViewContainerCarList.visibility = View.GONE
+                    activity.shimmer_view_dialogFindDriverConfirm?.visibility = View.GONE
+                    return
+                }
 
                 if (activity.isScheduleON) {
                     params["start_date"] = activity.scheduleDateTimeFormate
@@ -1533,8 +1673,6 @@ class ApiHelper(private val activity: HomeActivity) {
                 params["operator_token"] = "249469694e7e17f335cf23e203dd64ba"
                 params["drop_location_address"] = safeDropAddress()
                 params["ride_distance"] = "0"
-                params["latitude"] = safeLatitude(activity.sourceLatitude, Preferences.KEY_SOURCE_LAT)
-                params["op_drop_latitude"] = safeLatitude(activity.destinationLatitude, Preferences.KEY_DESTINATION_LAT)
                 params["pickup_location_address"] = AddressUtil.getActualPickupAddress(activity.mContext)
                 params["ride_time"] = "0"
                 params["requestType"] = "SEARCH"
@@ -1553,8 +1691,35 @@ class ApiHelper(private val activity: HomeActivity) {
                     }
                 }
 
-                params["op_drop_longitude"] = safeLatitude(activity.destinationLongitude, Preferences.KEY_DESTINATION_LONG)
-                params["longitude"] = safeLatitude(activity.sourceLongitude, Preferences.KEY_SOURCE_LONG)
+                if (!putCoordinatePairOrAbort(
+                        params,
+                        "latitude",
+                        "longitude",
+                        activity.sourceLatitude,
+                        activity.sourceLongitude,
+                        Preferences.KEY_SOURCE_LAT,
+                        Preferences.KEY_SOURCE_LONG,
+                        "callApiGetRegionFareMini"
+                    ) || !putCoordinatePairOrAbort(
+                        params,
+                        "op_drop_latitude",
+                        "op_drop_longitude",
+                        activity.destinationLatitude,
+                        activity.destinationLongitude,
+                        Preferences.KEY_DESTINATION_LAT,
+                        Preferences.KEY_DESTINATION_LONG,
+                        "callApiGetRegionFareMini"
+                    )
+                ) {
+                    activity.isRegionFareLoading = false
+                    activity.shimmerLayout?.stopShimmer()
+                    activity.binding!!.includeFindDriver.shimmerViewContainerCarList.stopShimmer()
+                    activity.shimmer_view_container_two?.stopShimmer()
+                    activity.shimmerLayout?.visibility = View.GONE
+                    activity.binding!!.includeFindDriver.shimmerViewContainerCarList.visibility = View.GONE
+                    activity.shimmer_view_dialogFindDriverConfirm?.visibility = View.GONE
+                    return
+                }
 
                 HomeUtil().putDefaultParams(params)
                 @Suppress("UNCHECKED_CAST")
@@ -1789,13 +1954,31 @@ class ApiHelper(private val activity: HomeActivity) {
                 params["operator_token"] = "249469694e7e17f335cf23e203dd64ba"
                 params["drop_location_address"] = safeDropAddress()
                 params["ride_distance"] = activity.rideDistance
-                params["latitude"] = activity.sourceLatitude.toString() + ""
-                params["op_drop_latitude"] = activity.destinationLatitude.toString() + ""
                 params["pickup_location_address"] = AddressUtil.getActualPickupAddress(activity.mContext)
                 params["ride_time"] = activity.rideTime
                 params["requestType"] = "LOOP"
-                params["op_drop_longitude"] = activity.destinationLongitude.toString() + ""
-                params["longitude"] = activity.sourceLongitude.toString() + ""
+                if (!putCoordinatePairOrAbort(
+                        params,
+                        "latitude",
+                        "longitude",
+                        activity.sourceLatitude,
+                        activity.sourceLongitude,
+                        Preferences.KEY_SOURCE_LAT,
+                        Preferences.KEY_SOURCE_LONG,
+                        "callGetDriverLookUpLoop"
+                    ) || !putCoordinatePairOrAbort(
+                        params,
+                        "op_drop_latitude",
+                        "op_drop_longitude",
+                        activity.destinationLatitude,
+                        activity.destinationLongitude,
+                        Preferences.KEY_DESTINATION_LAT,
+                        Preferences.KEY_DESTINATION_LONG,
+                        "callGetDriverLookUpLoop"
+                    )
+                ) {
+                    return
+                }
 
                 if (activity.isScheduleON) {
                     params["start_date"] = activity.scheduleDateTimeFormate
@@ -2028,8 +2211,19 @@ class ApiHelper(private val activity: HomeActivity) {
                 params["client_id"] = "EEBUOvQq7RRJBxJm"
                 params["access_token"] = Preferences.get(activity.mContext, Preferences.ACCESS_TOKEN)
                 params["operator_token"] = "249469694e7e17f335cf23e203dd64ba"
-                params["latitude"] = activity.currentLatitude.toString() + ""
-                params["longitude"] = activity.currentLongitude.toString() + ""
+                if (!putCoordinatePairOrAbort(
+                        params,
+                        "latitude",
+                        "longitude",
+                        activity.currentLatitude,
+                        activity.currentLongitude,
+                        Preferences.KEY_LATITUDE,
+                        Preferences.KEY_LONGITUDE,
+                        "callCheckStatus"
+                    )
+                ) {
+                    return
+                }
 
                 HomeUtil().putDefaultParams(params)
                 @Suppress("UNCHECKED_CAST")
@@ -2078,16 +2272,16 @@ class ApiHelper(private val activity: HomeActivity) {
         if (MyApplication.getInstance().isOnline()) {
             try {
                 val params = HashMap<String, String>()
-                val lat = Preferences.get(activity, Preferences.KEY_LATITUDE)
-                val longt = Preferences.get(activity, Preferences.KEY_LONGITUDE)
                 params["access_token"] = Preferences.get(activity.mContext, Preferences.ACCESS_TOKEN)
                 params["device_name"] = MyApplication.getInstance().deviceName()
                 params["os_version"] = MyApplication.getInstance().osVersion()
                 params["country"] = MyApplication.getInstance().country()
-                params["latitude"] = "" + lat
-                params["longitude"] = "" + longt
                 params["login_type"] = "0"
                 params["pickup_location_address"] = AddressUtil.getActualPickupAddress(activity.mContext)
+
+                if (!putStoredCurrentLocationOrAbort(params, "latitude", "longitude", "callApiLoginAccessToken")) {
+                    return
+                }
 
                 HomeUtil().putDefaultParams(params)
                 @Suppress("UNCHECKED_CAST")
@@ -2641,8 +2835,6 @@ class ApiHelper(private val activity: HomeActivity) {
                 params["operator_token"] = "249469694e7e17f335cf23e203dd64ba"
                 params["drop_location_address"] = safeDropAddress()
                 params["ride_distance"] = mRegionObj.rideDistance.toString() + ""
-                params["latitude"] = activity.sourceLatitude.toString() + ""
-                params["op_drop_latitude"] = activity.destinationLatitude.toString() + ""
                 params["pickup_location_address"] = safePickupAddress()
 
                 val shortSrc = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME_SHORT) ?: ""
@@ -2662,17 +2854,42 @@ class ApiHelper(private val activity: HomeActivity) {
                     params["promo_applied"] = "0"
                 }
                 params["ride_time"] = "20"
-                params["op_drop_longitude"] = activity.destinationLongitude.toString() + ""
-                params["longitude"] = activity.sourceLongitude.toString() + ""
                 params["region_id"] = mRegionObj.regionId.toString() + ""
                 params["customer_vat"] = mRegionObj.vehicleTax.toString() + ""
                 params["fare"] = enteredAmount.toString() + ""
                 params["customer_base_fare"] = mRegionObj.fare.toString() + ""
-                params["current_latitude"] = Preferences.get(activity.mContext, Preferences.KEY_LATITUDE) + ""
-                params["current_longitude"] = Preferences.get(activity.mContext, Preferences.KEY_LONGITUDE) + ""
                 params["payment_preference"] = Preferences.get(activity.mContext, Preferences.KEY_PAYMENT_PREFERENCE) + ""
                 if (mRegionObj.bidding_structure != null && mRegionObj.bidding_structure != "") {
                     params["bidding_structure"] = mRegionObj.bidding_structure + ""
+                }
+
+                if (!putCoordinatePairOrAbort(
+                        params,
+                        "latitude",
+                        "longitude",
+                        activity.sourceLatitude,
+                        activity.sourceLongitude,
+                        Preferences.KEY_SOURCE_LAT,
+                        Preferences.KEY_SOURCE_LONG,
+                        "callApiStartBid"
+                    ) || !putCoordinatePairOrAbort(
+                        params,
+                        "op_drop_latitude",
+                        "op_drop_longitude",
+                        activity.destinationLatitude,
+                        activity.destinationLongitude,
+                        Preferences.KEY_DESTINATION_LAT,
+                        Preferences.KEY_DESTINATION_LONG,
+                        "callApiStartBid"
+                    ) || !putStoredCurrentLocationOrAbort(
+                        params,
+                        "current_latitude",
+                        "current_longitude",
+                        "callApiStartBid"
+                    )
+                ) {
+                    buttonConfirmRequest.visibility = View.VISIBLE
+                    return
                 }
 
                 HomeUtil().putDefaultParams(params)
@@ -2773,20 +2990,14 @@ class ApiHelper(private val activity: HomeActivity) {
                 params["operator_token"] = "249469694e7e17f335cf23e203dd64ba"
                 params["drop_location_address"] = safeDropAddress()
                 params["ride_distance"] = mRegionObj.rideDistance.toString() + ""
-                params["latitude"] = activity.sourceLatitude.toString() + ""
-                params["op_drop_latitude"] = activity.destinationLatitude.toString() + ""
                 params["pickup_location_address"] = safePickupAddress()
                 params["promo_to_apply"] = "-1"
                 params["promo_applied"] = "0"
 
                 params["ride_time"] = "20"
-                params["op_drop_longitude"] = activity.destinationLongitude.toString() + ""
-                params["longitude"] = activity.sourceLongitude.toString() + ""
                 params["region_id"] = mRegionObj.regionId.toString() + ""
                 params["customer_vat"] = mRegionObj.vehicleTax.toString() + ""
                 params["customer_base_fare"] = mRegionObj.fare.toString() + ""
-                params["current_latitude"] = Preferences.get(activity.mContext, Preferences.KEY_LATITUDE) + ""
-                params["current_longitude"] = Preferences.get(activity.mContext, Preferences.KEY_LONGITUDE) + ""
                 params["payment_preference"] = Preferences.get(activity.mContext, Preferences.KEY_PAYMENT_PREFERENCE) + ""
                 if (mRegionObj.bidding_structure != null && mRegionObj.bidding_structure != "") {
                     params["bidding_structure"] = mRegionObj.bidding_structure + ""
@@ -2803,6 +3014,35 @@ class ApiHelper(private val activity: HomeActivity) {
                     params["short_drop_address"] = safeDropAddress()
                 } else {
                     params["short_drop_address"] = Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_NAME_SHORT) + ""
+                }
+
+                if (!putCoordinatePairOrAbort(
+                        params,
+                        "latitude",
+                        "longitude",
+                        activity.sourceLatitude,
+                        activity.sourceLongitude,
+                        Preferences.KEY_SOURCE_LAT,
+                        Preferences.KEY_SOURCE_LONG,
+                        "callApiStartBidHourly"
+                    ) || !putCoordinatePairOrAbort(
+                        params,
+                        "op_drop_latitude",
+                        "op_drop_longitude",
+                        activity.destinationLatitude,
+                        activity.destinationLongitude,
+                        Preferences.KEY_DESTINATION_LAT,
+                        Preferences.KEY_DESTINATION_LONG,
+                        "callApiStartBidHourly"
+                    ) || !putStoredCurrentLocationOrAbort(
+                        params,
+                        "current_latitude",
+                        "current_longitude",
+                        "callApiStartBidHourly"
+                    )
+                ) {
+                    buttonConfirmRequest.visibility = View.VISIBLE
+                    return
                 }
 
                 HomeUtil().putDefaultParams(params)
@@ -2900,14 +3140,9 @@ class ApiHelper(private val activity: HomeActivity) {
             )
             val params = HashMap<String, String>()
             params["access_token"] = access_token
-            params["latitude"] = Preferences.get(
-                activity.mContext,
-                Preferences.KEY_LATITUDE
-            ) ?: ""
-            params["longitude"] = Preferences.get(
-                activity.mContext,
-                Preferences.KEY_LONGITUDE
-            ) ?: ""
+            if (!putStoredCurrentLocationOrAbort(params, "latitude", "longitude", "fetchWalletBalance")) {
+                return
+            }
             HomeUtil().putDefaultParams(params)
             val resultCall = apiInterface.fetchWalletBalanceCallback(params)
             resultCall.enqueue(object : Callback<JsonObject?> {

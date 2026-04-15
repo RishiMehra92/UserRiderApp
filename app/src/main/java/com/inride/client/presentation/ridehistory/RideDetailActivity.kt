@@ -26,6 +26,7 @@ import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.LatLngBounds
 import com.google.android.gms.maps.model.MarkerOptions
 import com.google.gson.Gson
+import com.inride.client.core.util.HomeUtil
 import com.inride.client.domain.models.ridedetails.RideHistoryDetails
 import com.inride.client.R
 import com.inride.client.core.util.MyApplication
@@ -157,7 +158,8 @@ class RideDetailActivity : BaseActivity(), OnMapReadyCallback {
     // API CALLS
     // ─────────────────────────────────────────────────────────────
 
-    private fun buildBaseParams(): RequestTransactionHistoryModel {
+    private fun buildBaseParams(): RequestTransactionHistoryModel? {
+        val coordinates = HomeUtil.getValidatedCurrentCoordinates(this) ?: return null
         return RequestTransactionHistoryModel().apply {
             accessToken = Preferences.get(this@RideDetailActivity, Preferences.ACCESS_TOKEN)
             appVersion = MyApplication.getInstance().appVersion().toString()
@@ -167,20 +169,20 @@ class RideDetailActivity : BaseActivity(), OnMapReadyCallback {
             deviceType = "1"
             locale = Preferences.get(this@RideDetailActivity, Preferences.KEY_LANGUAGE)
             parPageLimit = 10
-            latitude = Preferences.get(this@RideDetailActivity, Preferences.KEY_LATITUDE)?.toDoubleOrNull() ?: 0.0
-            longitude = Preferences.get(this@RideDetailActivity, Preferences.KEY_LONGITUDE)?.toDoubleOrNull() ?: 0.0
+            latitude = coordinates.latitude.toDouble()
+            longitude = coordinates.longitude.toDouble()
             ride_id = engagementID
         }
     }
 
     private fun fetchRideSummary() {
         if (!MyApplication.getInstance().isOnline()) return
-        viewModel.getRideDetails(buildBaseParams())
+        buildBaseParams()?.let(viewModel::getRideDetails)
     }
 
     private fun refreshRideDetails() {
         if (!MyApplication.getInstance().isOnline()) return
-        viewModel.refreshRideDetails(buildBaseParams())
+        buildBaseParams()?.let(viewModel::refreshRideDetails)
     }
 
     // ─────────────────────────────────────────────────────────────
@@ -388,34 +390,13 @@ class RideDetailActivity : BaseActivity(), OnMapReadyCallback {
     }
 
     private fun handleBookAgain() {
-        // Save both names and coordinates to Preferences so DriverHelper can read them
-        Preferences.save(this, Preferences.KEY_DESTINATION_NAME, uiState.dropAddress)
-        Preferences.save(this, Preferences.KEY_SOURCE_NAME, uiState.pickupAddress)
-
-        val pickupLat = sourceLatitude?.toString() ?: ""
-        val pickupLong = sourceLongitude?.toString() ?: ""
         val dLat = dropLatitude ?: 0.0
         val dLong = dropLongitude ?: 0.0
-
-        Preferences.save(this, Preferences.KEY_SOURCE_LAT, pickupLat)
-        Preferences.save(this, Preferences.KEY_SOURCE_LONG, pickupLong)
-        Preferences.save(this, Preferences.KEY_DESTINATION_LAT, dLat.toString())
-        Preferences.save(this, Preferences.KEY_DESTINATION_LONG, dLong.toString())
-
-        // Mark as custom source so HomeActivity doesn't overwrite it with current location
-        Preferences.save(this, Preferences.KEY_SOURCE_IS_CUSTOM, "true")
 
         val intent = Intent(this, HomeActivity::class.java).apply {
             putExtra("isFromBookAgain", true)
             putExtra("dropLatitude", dLat)
             putExtra("dropLongitude", dLong)
-            putExtra("pickupLatitude", sourceLatitude ?: 0.0)
-            putExtra("pickupLongitude", sourceLongitude ?: 0.0)
-            // Pass address strings directly so DriverHelper always shows a name
-            // that is in sync with the coordinates (uiState.dropAddress is already
-            // geocoded and correct at this point).
-            putExtra("dropAddress", uiState.dropAddress)
-            putExtra("pickupAddress", uiState.pickupAddress)
         }
         startActivity(intent)
     }

@@ -11,6 +11,7 @@ import com.google.gson.GsonBuilder
 import com.google.gson.reflect.TypeToken
 import com.inride.client.domain.models.ridedetails.Data
 import com.inride.client.R
+import com.inride.client.core.util.HomeUtil
 import com.inride.client.core.util.MyApplication
 import com.inride.client.presentation.wallet.Transaction.Tmodel.RequestTransactionHistoryModel
 import com.inride.client.core.common.Preferences
@@ -108,6 +109,7 @@ class SupportRideIssuesActivity : BaseComposeActivity() {
     }
 
     private fun buildRequestParams(): RequestTransactionHistoryModel {
+        val coordinates = HomeUtil.getValidatedCurrentCoordinates(this) ?: return RequestTransactionHistoryModel()
         return RequestTransactionHistoryModel().apply {
             accessToken = Preferences.get(this@SupportRideIssuesActivity, Preferences.ACCESS_TOKEN)
             appVersion = MyApplication.getInstance().appVersion().toString()
@@ -117,18 +119,20 @@ class SupportRideIssuesActivity : BaseComposeActivity() {
             locale = Preferences.get(this@SupportRideIssuesActivity, Preferences.KEY_LANGUAGE)
             deviceType = "1"
             category = if (status.equals("3", ignoreCase = true)) "2" else "3"
-            latitude = Preferences.get(this@SupportRideIssuesActivity, Preferences.KEY_LATITUDE)?.toDoubleOrNull() ?: 0.0
-            longitude = Preferences.get(this@SupportRideIssuesActivity, Preferences.KEY_LONGITUDE)?.toDoubleOrNull() ?: 0.0
+            latitude = coordinates.latitude.toDouble()
+            longitude = coordinates.longitude.toDouble()
         }
     }
 
     private fun fetchRideIssues() {
         if (!MyApplication.getInstance().isOnline()) return
+        if (HomeUtil.getValidatedCurrentCoordinates(this) == null) return
         viewModel.getRideIssue(buildRequestParams())
     }
 
     private fun fetchRideDetails() {
         if (!MyApplication.getInstance().isOnline()) return
+        val coordinates = HomeUtil.getValidatedCurrentCoordinates(this) ?: return
         val params = RequestTransactionHistoryModel().apply {
             accessToken = Preferences.get(this@SupportRideIssuesActivity, Preferences.ACCESS_TOKEN)
             appVersion = MyApplication.getInstance().appVersion().toString()
@@ -138,8 +142,8 @@ class SupportRideIssuesActivity : BaseComposeActivity() {
             deviceType = "1"
             locale = Preferences.get(this@SupportRideIssuesActivity, Preferences.KEY_LANGUAGE)
             parPageLimit = 10
-            latitude = Preferences.get(this@SupportRideIssuesActivity, Preferences.KEY_LATITUDE)?.toDoubleOrNull() ?: 0.0
-            longitude = Preferences.get(this@SupportRideIssuesActivity, Preferences.KEY_LONGITUDE)?.toDoubleOrNull() ?: 0.0
+            latitude = coordinates.latitude.toDouble()
+            longitude = coordinates.longitude.toDouble()
             ride_id = engagementID
         }
         viewModel.getRideDetails(params)

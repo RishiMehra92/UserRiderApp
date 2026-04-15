@@ -15,6 +15,7 @@ import com.inride.client.R
 import com.inride.client.core.common.Preferences
 import com.inride.client.core.common.TopSheetBehavior
 import com.inride.client.core.common.TopSheetBehavior.TopSheetCallback
+import com.inride.client.core.util.AddressUtil
 import com.inride.client.core.util.Utils
 import com.inride.client.presentation.home.HomeActivity
 
@@ -602,15 +603,18 @@ class BottomSheetHelper(private val activity: HomeActivity) {
 
             HomeActivity.behaviorInitial!!.setState(BottomSheetBehavior.STATE_EXPANDED)
 
-            // Determine source text: show saved address only if user explicitly selected it,
-            // otherwise always show "Current Location" label (even if geocoder saved an address)
+            // Determine source text: show saved custom address only if user explicitly selected it,
+            // otherwise show the resolved current-location address.
             val isSourceCustom = Preferences.get(activity, Preferences.KEY_SOURCE_IS_CUSTOM) == "true"
             val sourceTextToSet: String
             if (isSourceCustom && savedSourceName.isNotEmpty()
                 && savedSourceName != activity.getString(R.string.current_location)) {
                 sourceTextToSet = savedSourceName
             } else {
-                sourceTextToSet = activity.getString(R.string.current_location)
+                sourceTextToSet = AddressUtil.getCurrentLocationDisplayAddress(
+                    activity,
+                    activity.getString(R.string.current_location)
+                )
             }
 
             // If coming back from vehicle listing, preserve the selected destination.
@@ -667,7 +671,7 @@ class BottomSheetHelper(private val activity: HomeActivity) {
                 activity.sourceLongitude = activity.currentLongitude
                 Preferences.save(activity, Preferences.KEY_SOURCE_LAT, activity.currentLatitude.toString())
                 Preferences.save(activity, Preferences.KEY_SOURCE_LONG, activity.currentLongitude.toString())
-                Preferences.save(activity, Preferences.KEY_SOURCE_NAME, activity.getString(R.string.current_location))
+                Preferences.save(activity, Preferences.KEY_SOURCE_NAME, sourceTextToSet)
             }
 
             // When Compose is active, hide XML content views so they don't overlap

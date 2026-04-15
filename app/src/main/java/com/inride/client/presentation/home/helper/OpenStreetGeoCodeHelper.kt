@@ -196,9 +196,8 @@ class OpenStreetGeoCodeHelper(private val activity: HomeActivity) {
             )
         } else {
             AddressUtil.syncPickupAddress(activity.mContext, splitName)
-            activity.binding!!.includeHomeInitial.editTextSearchInitial!!.setText(
-                activity.getString(R.string.current_location)
-            )
+            activity.binding!!.includeHomeInitial.editTextSearchInitial!!.setText(splitName)
+            activity.whereToState = activity.whereToState.copy(sourceText = splitName)
             activity.binding!!.includeHomeInitial.editTextSearchDestInitial!!.requestFocus()
         }
     }

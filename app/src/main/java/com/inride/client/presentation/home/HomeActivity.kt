@@ -1514,8 +1514,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         binding!!.includeHomeInitial.imgCloseSource.setSafeOnClickListener {
             // Mirror the Compose onSourceClearClick: reset source to Current Location
             val currentLocLabel = getString(R.string.current_location)
-            val resolvedName = Preferences.get(mContext, Preferences.KEY_CURRENT_LOCATION) ?: ""
-            val displayName = if (resolvedName.isNotEmpty()) resolvedName else currentLocLabel
+            val displayName = AddressUtil.getCurrentLocationDisplayAddress(mContext, currentLocLabel)
 
             if (Preferences.get(mContext, Preferences.KEY_LATITUDE) != "") {
                 currentLatitude = Preferences.get(mContext, Preferences.KEY_LATITUDE).toDouble()
@@ -1523,7 +1522,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             }
 
             binding!!.includeHomeInitial.editTextSearchInitial.setText(displayName)
-            Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, resolvedName.ifEmpty { currentLocLabel })
+            Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, displayName)
             Preferences.save(mContext, Preferences.KEY_SOURCE_IS_CUSTOM, "false")
             Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, currentLatitude.toString())
             Preferences.save(mContext, Preferences.KEY_SOURCE_LONG, currentLongitude.toString())
@@ -1561,10 +1560,11 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             } else {
                 // Set current location as source
                 val currentLocLabel = getString(R.string.current_location)
+                val currentLocationAddress = AddressUtil.getCurrentLocationDisplayAddress(mContext, currentLocLabel)
                 Preferences.save(mContext, Preferences.SELECTED_PLACE, "SEARCHING")
                 Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, currentLatitude.toString())
                 Preferences.save(mContext, Preferences.KEY_SOURCE_LONG, currentLongitude.toString())
-                Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, currentLocLabel)
+                Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, currentLocationAddress)
                 Preferences.save(mContext, Preferences.KEY_SOURCE_IS_CUSTOM, "false")
                 sourceLatitude = currentLatitude
                 sourceLongitude = currentLongitude
@@ -1588,12 +1588,12 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
 
                 // Update WhereTo source field with "Current Location"
                 whereToState = whereToState.copy(
-                    sourceText = currentLocLabel,
+                    sourceText = currentLocationAddress,
                     destinationText = "",
                     showCurrentLocation = false,
                     scheduleText = ""
                 )
-                binding?.includeHomeInitial?.editTextSearchInitial?.setText(currentLocLabel)
+                binding?.includeHomeInitial?.editTextSearchInitial?.setText(currentLocationAddress)
 
                 // Clear destination data
                 Preferences.save(mContext, Preferences.KEY_DESTINATION_LAT, "")
@@ -1750,11 +1750,15 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             slidingLayout.addView(composeHomeInitial, lp)
         }
 
-        // Set initial source text to "Current Location" so it's never empty when user
+        // Set initial source text to the live current-location address so it's never empty when user
         // clicks a tab item right after app loads (prevents "Please enter start location" toast)
         val savedSrcName = Preferences.get(mContext, Preferences.KEY_SOURCE_NAME) ?: ""
+        val initialCurrentAddress = AddressUtil.getCurrentLocationDisplayAddress(
+            mContext,
+            getString(R.string.current_location)
+        )
         whereToState = whereToState.copy(
-            sourceText = if (savedSrcName.isNotEmpty()) savedSrcName else getString(R.string.current_location)
+            sourceText = if (savedSrcName.isNotEmpty()) savedSrcName else initialCurrentAddress
         )
 
         // Hide old XML content immediately so it doesn't flash before Compose UI loads
@@ -2115,16 +2119,17 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 // If the user left the source empty, default it to Current Location
                 if (whereToState.sourceText.trim().isEmpty()) {
                     val currentLocLabel = getString(R.string.current_location)
+                    val currentLocationAddress = AddressUtil.getCurrentLocationDisplayAddress(mContext, currentLocLabel)
                     whereToState = whereToState.copy(
                         showCurrentLocation = false,
-                        sourceText = currentLocLabel,
+                        sourceText = currentLocationAddress,
                         isSourceFocused = false,
                         isDestinationFocused = true,
                         isSearching = false,
                         searchResults = emptyList()
                     )
-                    binding?.includeHomeInitial?.editTextSearchInitial?.setText(currentLocLabel)
-                    Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, currentLocLabel)
+                    binding?.includeHomeInitial?.editTextSearchInitial?.setText(currentLocationAddress)
+                    Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, currentLocationAddress)
                     Preferences.save(mContext, Preferences.KEY_SOURCE_IS_CUSTOM, "false")
 
                     if (Preferences.get(mContext, Preferences.KEY_LATITUDE) != "") {
@@ -2196,8 +2201,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
 
                 // Resolve the current-location label and coordinates
                 val currentLocLabel = getString(R.string.current_location)
-                val resolvedCurrentName = Preferences.get(mContext, Preferences.KEY_CURRENT_LOCATION) ?: ""
-                val displayName = if (resolvedCurrentName.isNotEmpty()) resolvedCurrentName else currentLocLabel
+                val displayName = AddressUtil.getCurrentLocationDisplayAddress(mContext, currentLocLabel)
 
                 if (Preferences.get(mContext, Preferences.KEY_LATITUDE) != "") {
                     currentLatitude = Preferences.get(mContext, Preferences.KEY_LATITUDE).toDouble()
@@ -2218,7 +2222,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 binding?.includeHomeInitial?.llSearchView?.visibility = View.GONE
 
                 // Persist current location as source
-                Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, resolvedCurrentName.ifEmpty { currentLocLabel })
+                Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, displayName)
                 Preferences.save(mContext, Preferences.KEY_SOURCE_IS_CUSTOM, "false")
                 Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, currentLatitude.toString())
                 Preferences.save(mContext, Preferences.KEY_SOURCE_LONG, currentLongitude.toString())
@@ -2583,8 +2587,11 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         }
 
         // Resolve actual geocoded address — never save literal "Current Location" to storage
-        val actualAddress = Preferences.get(mContext, Preferences.KEY_CURRENT_LOCATION) ?: ""
-        val displayText = if (actualAddress.isNotEmpty()) actualAddress else getString(R.string.current_location)
+        val displayText = AddressUtil.getCurrentLocationDisplayAddress(
+            mContext,
+            getString(R.string.current_location)
+        )
+        val actualAddress = if (displayText == getString(R.string.current_location)) "" else displayText
         val storageText = actualAddress // Save real address; empty triggers reverse geocode later
 
         if (currentEditFocus) {
@@ -2896,9 +2903,10 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
 
         logger.v("WhereToCompose: refreshWhereToTabs - ${tabs.size} tabs, items=${tabs.map { "${it.typeName}:${it.list?.size}" }}")
 
-        val currentLocation = Preferences.get(mContext, Preferences.KEY_SOURCE_NAME).ifEmpty {
-            "Current Location"
-        }
+        val currentLocation = AddressUtil.getCurrentLocationDisplayAddress(
+            mContext,
+            getString(R.string.current_location)
+        )
         whereToState = whereToState.copy(
             tabs = tabs,
             isLoading = false,
