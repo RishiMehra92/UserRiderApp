@@ -152,7 +152,7 @@ private fun LoginToolbar(
                 painter = painterResource(R.drawable.ic_back_black_new),
                 contentDescription = stringResource(R.string.back),
                 tint = Color.Unspecified,
-                modifier = Modifier.size(24.dp)
+                modifier = Modifier.size(20.dp)
             )
         }
 
@@ -160,8 +160,8 @@ private fun LoginToolbar(
 
         PoppinsText(
             text = title,
-            fontWeight = FontWeight.Bold,
-            fontSize = 18.sp,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 20.sp,
             color = InRideColors.DarkBlue
         )
     }

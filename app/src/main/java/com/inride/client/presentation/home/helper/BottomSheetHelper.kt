@@ -15,6 +15,7 @@ import com.inride.client.R
 import com.inride.client.core.common.Preferences
 import com.inride.client.core.common.TopSheetBehavior
 import com.inride.client.core.common.TopSheetBehavior.TopSheetCallback
+import com.inride.client.core.util.AddressUtil
 import com.inride.client.core.util.Utils
 import com.inride.client.presentation.home.HomeActivity
 
@@ -229,55 +230,85 @@ class BottomSheetHelper(private val activity: HomeActivity) {
                     activity.fromDriver = false
                     Utils.hideKeyboard(activity)
 
-                    if (isComposeActive) {
-                        // Compose handles its own collapsed UI — hide ALL XML content views
-                        activity.binding!!.includeHomeInitial.llWhereTo.visibility = View.GONE
-                        activity.binding!!.includeHomeInitial.vvLineinitial12.visibility = View.GONE
-                        activity.binding!!.includeHomeInitial.llWhereDestinationForBottoms.visibility = View.GONE
-                        activity.binding!!.includeHomeInitial.llWhereSourceForBottoms.visibility = View.GONE
-                        activity.binding!!.includeHomeInitial.imgCollepseSheet.visibility = View.GONE
-                        activity.binding!!.includeHomeInitial.textScheduleTimeDate.visibility = View.GONE
-
-                        // Do NOT clear schedule on sheet collapse — the schedule
-                        // must survive until the vehicle listing reads it.
-                        // Schedule is explicitly cleared in onBackClick and ride-cancel flows.
-
-                        // Clear search state and reset focus request
-                        // so next expand can toggle requestDestinationFocus from false→true reliably.
-                        activity.whereToState = activity.whereToState.copy(
-                            isSearching = false,
-                            searchResults = emptyList(),
-                            requestDestinationFocus = false,
-                            selectAllDestination = false,
-                            selectAllSource = false,
-                            isSourceFocused = false,
-                            isDestinationFocused = false,
-                            showCurrentLocation = false,
-                            scheduleText = ""
+                    // Reset start location to "Current Location" ONLY IF we aren't proceeding to Vehicle Listing.
+                    // This preserves the user's selected location when they successfully transition to FindADriverScreen.
+                    if (!activity.isFromDriver) {
+                        val freshCurrentAddress = AddressUtil.getCurrentLocationDisplayAddress(
+                            activity,
+                            activity.getString(R.string.current_location)
                         )
+
+                        if (isComposeActive) {
+                            // Compose handles its own collapsed UI — hide ALL XML content views
+                            activity.binding!!.includeHomeInitial.llWhereTo.visibility = View.GONE
+                            activity.binding!!.includeHomeInitial.vvLineinitial12.visibility = View.GONE
+                            activity.binding!!.includeHomeInitial.llWhereDestinationForBottoms.visibility = View.GONE
+                            activity.binding!!.includeHomeInitial.llWhereSourceForBottoms.visibility = View.GONE
+                            activity.binding!!.includeHomeInitial.imgCollepseSheet.visibility = View.GONE
+                            activity.binding!!.includeHomeInitial.textScheduleTimeDate.visibility = View.GONE
+
+                            // Clear search state and reset focus request, AND clear source
+                            activity.whereToState = activity.whereToState.copy(
+                                sourceText = freshCurrentAddress,
+                                isSearching = false,
+                                searchResults = emptyList(),
+                                requestDestinationFocus = false,
+                                selectAllDestination = false,
+                                selectAllSource = false,
+                                isSourceFocused = false,
+                                isDestinationFocused = false,
+                                showCurrentLocation = false,
+                                scheduleText = ""
+                            )
+                        } else {
+                            // XML-only path: original behavior
+                            activity.binding!!.includeHomeInitial.llWhereTo.alpha = 1f
+                            activity.binding!!.includeHomeInitial.llWhereTo.visibility = View.VISIBLE
+                            activity.binding!!.includeHomeInitial.vvLineinitial12.visibility = View.VISIBLE
+
+                            activity.binding!!.includeHomeInitial.llWhereDestinationForBottoms.alpha = 0f
+                            activity.binding!!.includeHomeInitial.llWhereSourceForBottoms.alpha = 0f
+                            activity.binding!!.includeHomeInitial.imgCollepseSheet.alpha = 0f
+                            activity.binding!!.includeHomeInitial.textScheduleTimeDate.alpha = 0f
+                            activity.binding!!.includeHomeInitial.llWhereSourceForBottoms.visibility = View.GONE
+                            activity.binding!!.includeHomeInitial.llWhereDestinationForBottoms.visibility = View.GONE
+                        }
+
+                        // Sync global state and preferences to Current Location
+                        activity.sourceLatitude = activity.currentLatitude
+                        activity.sourceLongitude = activity.currentLongitude
+                        Preferences.save(activity, Preferences.KEY_SOURCE_LAT, activity.currentLatitude.toString())
+                        Preferences.save(activity, Preferences.KEY_SOURCE_LONG, activity.currentLongitude.toString())
+                        Preferences.save(activity, Preferences.KEY_SOURCE_NAME, freshCurrentAddress)
+                        Preferences.save(activity, Preferences.KEY_SOURCE_IS_CUSTOM, "false")
+
+                        activity.binding!!.includeHomeInitial.editTextSearchDestInitial.clearFocus()
+                        activity.binding!!.includeHomeInitial.editTextSearchInitial.clearFocus()
+                        activity.binding!!.includeHomeInitial.editTextSearchDestInitial.setText("")
+                        activity.binding!!.includeHomeInitial.editTextSearchInitial.setText(freshCurrentAddress)
                     } else {
-                        // XML-only path: original behavior
-                        activity.binding!!.includeHomeInitial.llWhereTo.alpha = 1f
-                        activity.binding!!.includeHomeInitial.llWhereTo.visibility = View.VISIBLE
-                        activity.binding!!.includeHomeInitial.vvLineinitial12.visibility = View.VISIBLE
+                        // User IS proceeding to Vehicle Listing — keep their source data but hide the sheet cleanly
+                        if (isComposeActive) {
+                            activity.binding!!.includeHomeInitial.llWhereTo.visibility = View.GONE
+                            activity.binding!!.includeHomeInitial.vvLineinitial12.visibility = View.GONE
+                            activity.binding!!.includeHomeInitial.llWhereDestinationForBottoms.visibility = View.GONE
+                            activity.binding!!.includeHomeInitial.llWhereSourceForBottoms.visibility = View.GONE
+                            activity.binding!!.includeHomeInitial.imgCollepseSheet.visibility = View.GONE
+                            activity.binding!!.includeHomeInitial.textScheduleTimeDate.visibility = View.GONE
 
-                        activity.binding!!.includeHomeInitial.llWhereDestinationForBottoms.alpha = 0f
-                        activity.binding!!.includeHomeInitial.llWhereSourceForBottoms.alpha = 0f
-                        activity.binding!!.includeHomeInitial.imgCollepseSheet.alpha = 0f
-                        activity.binding!!.includeHomeInitial.textScheduleTimeDate.alpha = 0f
-                        activity.binding!!.includeHomeInitial.llWhereSourceForBottoms.visibility = View.GONE
-                        activity.binding!!.includeHomeInitial.llWhereDestinationForBottoms.visibility = View.GONE
+                            activity.whereToState = activity.whereToState.copy(
+                                isSearching = false,
+                                searchResults = emptyList(),
+                                requestDestinationFocus = false,
+                                selectAllDestination = false,
+                                selectAllSource = false,
+                                isSourceFocused = false,
+                                isDestinationFocused = false,
+                                showCurrentLocation = false
+                            )
+                        }
                     }
 
-                    // Save source text before clearFocus to prevent focus-change listener from clearing it
-                    val sourceText = activity.binding!!.includeHomeInitial.editTextSearchInitial.text.toString()
-                    activity.binding!!.includeHomeInitial.editTextSearchDestInitial.clearFocus()
-                    activity.binding!!.includeHomeInitial.editTextSearchInitial.clearFocus()
-                    activity.binding!!.includeHomeInitial.editTextSearchDestInitial.setText("")
-                    // Restore source text that may have been cleared by focus-change listener
-                    if (sourceText.isNotEmpty()) {
-                        activity.binding!!.includeHomeInitial.editTextSearchInitial.setText(sourceText)
-                    }
                     if (activity.isScheduleON) {
                         activity.binding!!.includeHomeInitial.textScheduleTimeDate.text = activity.scheduleDateTime
                     } else {
@@ -590,26 +621,25 @@ class BottomSheetHelper(private val activity: HomeActivity) {
             activity.currentEditFocus = focusDestination
             activity.isBottomSheetSlide = true
 
-            // Capture flag BEFORE setState — setState triggers STATE_EXPANDED callback
-            // synchronously, which resets isBackFromVehicleListing to false
+            // Capture flag BEFORE preparation — prepare state logic may reset flags
             val wasBackFromVehicleListing = activity.isBackFromVehicleListing
 
-            // Read Preferences BEFORE setState to avoid callback clearing them
+            // Read Preferences for current state
             val savedDestName = Preferences.get(activity, Preferences.KEY_DESTINATION_NAME) ?: ""
             val savedSourceName = Preferences.get(activity, Preferences.KEY_SOURCE_NAME) ?: ""
             val savedSourceLat = Preferences.get(activity, Preferences.KEY_SOURCE_LAT) ?: ""
             val savedSourceLng = Preferences.get(activity, Preferences.KEY_SOURCE_LONG) ?: ""
 
-            HomeActivity.behaviorInitial!!.setState(BottomSheetBehavior.STATE_EXPANDED)
-
-            // Determine source text: show saved address only if user explicitly selected it,
-            // otherwise always show "Current Location" label (even if geocoder saved an address)
+            // Determine source text: show saved custom address only if user explicitly selected it.
+            // If not custom, default to the "Current Location" label immediately to avoid
+            // flashing a previous address from a past ride session.
             val isSourceCustom = Preferences.get(activity, Preferences.KEY_SOURCE_IS_CUSTOM) == "true"
             val sourceTextToSet: String
             if (isSourceCustom && savedSourceName.isNotEmpty()
                 && savedSourceName != activity.getString(R.string.current_location)) {
                 sourceTextToSet = savedSourceName
             } else {
+                // Default to label first, handleGeocodeResult will update with real address shortly
                 sourceTextToSet = activity.getString(R.string.current_location)
             }
 
@@ -633,15 +663,11 @@ class BottomSheetHelper(private val activity: HomeActivity) {
                 activity.destinationLongitude = 0.0
             }
 
-            // Set XML EditText values
+            // Update XML EditText values BEFORE expanding so they are ready when sheet slides up
             activity.binding!!.includeHomeInitial.editTextSearchInitial.setText(sourceTextToSet)
             activity.binding!!.includeHomeInitial.editTextSearchDestInitial.setText(destTextToSet)
 
-            // Refresh tab data so items are always available
-            activity.refreshWhereToTabs()
-
-            // Sync Compose state — focus defaults to Destination, so showCurrentLocation = false
-            // (Current Location only shows when user focuses on Start field)
+            // Sync Compose state BEFORE expanding
             activity.whereToState = activity.whereToState.copy(
                 sourceText = sourceTextToSet,
                 destinationText = destTextToSet,
@@ -651,17 +677,29 @@ class BottomSheetHelper(private val activity: HomeActivity) {
                 requestDestinationFocus = true
             )
 
-            // Set source lat/lng from Preferences or GPS
-            if (savedSourceLat.isNotEmpty() && savedSourceLat != "0.0") {
-                // User had previously selected a source — preserve those coordinates
+            // Refresh tab data so items are always available
+            activity.refreshWhereToTabs()
+
+            // NOW expand the sheet
+            HomeActivity.behaviorInitial!!.setState(BottomSheetBehavior.STATE_EXPANDED)
+
+            // IMPORTANT: coordinate decision MUST mirror the text decision above.
+            // isSourceCustom == true  → user explicitly picked a custom address → use saved coords.
+            // isSourceCustom == false → source is "Current Location" → ALWAYS use fresh GPS,
+            //   even if KEY_SOURCE_LAT contains stale coordinates from a previous session
+            //   in a different city/country (e.g. Saudi Arabia from a past booking).
+            if (isSourceCustom && savedSourceLat.isNotEmpty() && savedSourceLat != "0.0") {
+                // User explicitly selected a custom pickup — preserve those coordinates.
                 activity.sourceLatitude = savedSourceLat.toDoubleOrNull() ?: activity.currentLatitude
                 activity.sourceLongitude = savedSourceLng.toDoubleOrNull() ?: activity.currentLongitude
             } else {
-                // No previous source set — use current GPS location
-                Preferences.save(activity, Preferences.KEY_SOURCE_LAT, activity.currentLatitude.toString())
-                Preferences.save(activity, Preferences.KEY_SOURCE_LONG, activity.currentLongitude.toString())
+                // "Current Location" mode — always use fresh GPS and wipe any stale saved coords
+                // so they cannot leak into API calls or future sheet opens.
                 activity.sourceLatitude = activity.currentLatitude
                 activity.sourceLongitude = activity.currentLongitude
+                Preferences.save(activity, Preferences.KEY_SOURCE_LAT, activity.currentLatitude.toString())
+                Preferences.save(activity, Preferences.KEY_SOURCE_LONG, activity.currentLongitude.toString())
+                Preferences.save(activity, Preferences.KEY_SOURCE_NAME, sourceTextToSet)
             }
 
             // When Compose is active, hide XML content views so they don't overlap

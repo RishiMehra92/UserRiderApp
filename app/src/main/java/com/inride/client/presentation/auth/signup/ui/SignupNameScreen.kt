@@ -21,6 +21,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -28,6 +29,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalFocusManager
@@ -64,6 +67,11 @@ fun SignupNameScreen(
     onContinueClick: () -> Unit
 ) {
     val focusManager = LocalFocusManager.current
+    val focusRequester = remember { FocusRequester() }
+
+    LaunchedEffect(Unit) {
+        focusRequester.requestFocus()
+    }
 
     Column(
         modifier = Modifier
@@ -91,7 +99,8 @@ fun SignupNameScreen(
                 name = uiState.name,
                 isError = uiState.isNameError,
                 onNameChange = onNameChange,
-                onClearName = onClearName
+                onClearName = onClearName,
+                modifier = Modifier.focusRequester(focusRequester)
             )
 
             Spacer(modifier = Modifier.height(25.dp))
@@ -144,7 +153,7 @@ private fun SignupToolbar(
                 painter = painterResource(R.drawable.ic_back_black_new),
                 contentDescription = stringResource(R.string.back),
                 tint = Color.Unspecified,
-                modifier = Modifier.size(24.dp)
+                modifier = Modifier.size(20.dp)
             )
         }
 
@@ -152,8 +161,8 @@ private fun SignupToolbar(
 
         PoppinsText(
             text = title,
-            fontWeight = FontWeight.Bold,
-            fontSize = 18.sp,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 20.sp,
             color = InRideColors.DarkBlue
         )
     }
@@ -165,12 +174,13 @@ private fun NameInputField(
     name: String,
     isError: Boolean,
     onNameChange: (String) -> Unit,
-    onClearName: () -> Unit
+    onClearName: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val borderColor = if (isError) InRideColors.Red else InRideColors.DarkBlue
 
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .border(1.5.dp, borderColor, RoundedCornerShape(8.dp))
             .clip(RoundedCornerShape(8.dp))
@@ -230,6 +240,7 @@ private fun GenderDropdown(
         genderOptions.getOrElse(0) { stringResource(R.string.select_gender) }
     }
     val textColor = if (selectedIndex > 0) InRideColors.Black else InRideColors.GreyIcon
+    val focusManager = LocalFocusManager.current
 
     Box(modifier = Modifier.fillMaxWidth()) {
         Row(
@@ -242,7 +253,10 @@ private fun GenderDropdown(
                 )
                 .clip(RoundedCornerShape(8.dp))
                 .background(if (isError) InRideColors.White else Color(0xFFF7F7F7))
-                .clickable { expanded = true }
+                .clickable {
+                    focusManager.clearFocus()
+                    expanded = true
+                }
                 .padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {

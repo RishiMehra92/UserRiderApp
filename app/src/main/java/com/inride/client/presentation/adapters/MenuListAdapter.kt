@@ -147,15 +147,15 @@ class MenuListAdapter(
 
     private fun navigateToMenuItem(menuItem: SideMenu) {
         when (menuItem.tag) {
-            "offers" -> context.startActivity(Intent(context, PromotionActivity::class.java))
-            "wallet" -> context.startActivity(Intent(context, WalletBalanceActivity::class.java))
-            "history" -> {
+            "offers" -> context.startActivity(Intent(context, PromotionActivity::class.java))//promotions
+            "wallet" -> context.startActivity(Intent(context, WalletBalanceActivity::class.java)) //payments
+            "history" -> { //my rides
                 val intent = Intent(context, RideTransactionsActivity::class.java).apply {
                     putExtra("type", "1")
                 }
                 context.startActivity(intent)
             }
-            "tickets" -> {
+            "tickets" -> { //support
                 val intent = Intent(context, TicketActivity::class.java).apply {
                     putExtra("type", "1")
                 }

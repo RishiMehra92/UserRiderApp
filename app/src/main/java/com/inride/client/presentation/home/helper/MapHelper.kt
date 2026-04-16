@@ -92,10 +92,13 @@ class MapHelper(val activity: HomeActivity) {
         val dp = activity.resources.displayMetrics.density
 
         // Use actual bottom sheet peek height for bottom padding
-        val sheetPeek = activity.behaviorConfirm?.peekHeight
-            ?: ((activity.screenHeight * 0.45f).toInt())
-        // Add extra gap so bottom marker isn't hidden behind the sheet
-        val bottom = sheetPeek + (20 * dp).toInt()
+        val sheetPeek = if (activity.behaviorConfirm != null && activity.behaviorConfirm!!.peekHeight > 0) {
+            activity.behaviorConfirm!!.peekHeight
+        } else {
+            (activity.screenHeight * 0.35f).toInt() // Reduced fallback from 45% to 35%
+        }
+        // Add smaller gap so bottom logo/marker isn't too high above the sheet
+        val bottom = sheetPeek + (8 * dp).toInt() // Reduced from 20dp to 8dp
 
         // Top padding: DestinationSearchBar height + extra space for source marker
         val destView = activity.binding?.includeFindDriver?.relativeLayoutConfirmBottom
@@ -151,24 +154,34 @@ class MapHelper(val activity: HomeActivity) {
             params.bottomMargin = activity.bottomCurrentLocation
             activity.binding!!.includeMapIcon.imgCurrentLocation.layoutParams = params
         } else {
-            // Position current location button just above the bottom sheet peek height
+            // Screen with vehicle listing bottom sheet
             val dp = activity.resources.displayMetrics.density
-            val sheetPeek = activity.behaviorConfirm?.peekHeight ?: ((activity.screenHeight / 100.0f).toInt() * 55)
-            val buttonPadding = (12 * dp).toInt() // small gap above sheet
-            val marginPect = sheetPeek + buttonPadding
+            val sheetPeek = if (activity.behaviorConfirm != null && activity.behaviorConfirm!!.peekHeight > 0) {
+                activity.behaviorConfirm!!.peekHeight
+            } else {
+                (activity.screenHeight * 0.35f).toInt() // Reduced fallback from 55% to 35%
+            }
+
+            // Google Logo should be closer to the sheet top
+            val logoPadding = (4 * dp).toInt()
+            val marginLogo = sheetPeek + logoPadding
+
+            // Location button should be slightly higher than the logo
+            val buttonPadding = (12 * dp).toInt()
+            val marginButton = sheetPeek + buttonPadding
 
             val paramsGoogleImage = activity.binding!!.includeMapIcon.googleLogo.layoutParams as RelativeLayout.LayoutParams
+            val leftMarginGoogle = paramsGoogleImage.leftMargin
             paramsGoogleImage.setMargins(
-                paramsGoogleImage.leftMargin,
-                paramsGoogleImage.topMargin,
-                paramsGoogleImage.rightMargin,
-                marginPect
+                leftMarginGoogle,
+                0,
+                0,
+                marginLogo
             )
             activity.binding!!.includeMapIcon.googleLogo.layoutParams = paramsGoogleImage
 
-            val params =
-                activity.binding!!.includeMapIcon.imgCurrentLocation.layoutParams as RelativeLayout.LayoutParams
-            params.bottomMargin = marginPect
+            val params = activity.binding!!.includeMapIcon.imgCurrentLocation.layoutParams as RelativeLayout.LayoutParams
+            params.bottomMargin = marginButton
             activity.binding!!.includeMapIcon.imgCurrentLocation.layoutParams = params
         }
     }

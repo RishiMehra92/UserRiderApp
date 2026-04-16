@@ -67,6 +67,16 @@ open class MyApplication : MultiDexApplication(), Application.ActivityLifecycleC
             ?.let { com.inride.client.core.network.retrofit.Constants.REVERSE_GEOCODE_URL = it }
 
         Foreground.init(this)
+        Foreground.get().addListener(object : Foreground.Listener {
+            override fun onBecameForeground() {
+                // Reconnections handled in Activity onResume where appropriate
+            }
+            override fun onBecameBackground() {
+                logger.w("App moved to background, disconnecting all sockets...")
+                mSocketManager5009?.disconnectSocket()
+                mSocketManager5012?.disconnectSocket()
+            }
+        })
 
         // Initialize network connectivity monitor
         com.inride.client.core.network.NetworkMonitor.init(this)
@@ -192,6 +202,15 @@ open class MyApplication : MultiDexApplication(), Application.ActivityLifecycleC
         } catch (e: PackageManager.NameNotFoundException) {
             e.printStackTrace()
             0
+        }
+    }
+    fun appVersionName(): String {
+        return try {
+            val pInfo = packageManager.getPackageInfo(packageName, 0)
+            pInfo.versionName ?: ""
+        } catch (e: PackageManager.NameNotFoundException) {
+            e.printStackTrace()
+            ""
         }
     }
 
@@ -330,7 +349,7 @@ open class MyApplication : MultiDexApplication(), Application.ActivityLifecycleC
         var REF_SMART_APPLICATION: MyApplication? = null
         
         @JvmField
-        var appMinimized = false
+        var appMinimized = true
         @JvmField
         var appActivity = ""
         
@@ -339,6 +358,9 @@ open class MyApplication : MultiDexApplication(), Application.ActivityLifecycleC
         
         @JvmField
         var eventManager: com.sip.app.EventManager? = null
+
+        @JvmField
+        var lastNotificationSoundTime: Long = 0
 
         @JvmStatic
         fun getInstance(): MyApplication {

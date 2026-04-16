@@ -23,6 +23,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -55,7 +56,8 @@ data class TicketUiState(
     val rideGroups: List<RideGroupUi> = emptyList(),
     val showContactUs: Boolean = true,
     val showChatWithUs: Boolean = true,
-    val showEmailSupport: Boolean = true
+    val showEmailSupport: Boolean = true,
+    val appVersion: String = ""
 )
 
 data class RideGroupUi(
@@ -105,17 +107,17 @@ fun TicketScreen(
                 .fillMaxWidth()
                 .height(56.dp)
                 .background(Color.White)
-                .noRippleClickable { onBackClick() }
-                .padding(horizontal = 10.dp),
+                .padding(horizontal = 6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(
-                modifier = Modifier.size(40.dp),
-                contentAlignment = Alignment.Center
+            IconButton(
+                onClick = onBackClick,
+                modifier = Modifier.size(48.dp)
             ) {
-                Image(
-                    painter = painterResource(R.drawable.ic_back_black_new),
+                Icon(
+                    painter = painterResource(R.drawable.ic_cross_internal_blue),
                     contentDescription = "Back",
+                    tint = Color.Unspecified,
                     modifier = Modifier.size(24.dp)
                 )
             }
@@ -124,7 +126,7 @@ fun TicketScreen(
                 text = stringResource(R.string.get_help),
                 fontWeight = FontWeight.Bold,
                 fontSize = 18.sp,
-                modifier = Modifier.padding(start = 8.dp)
+                modifier = Modifier.padding(start = 4.dp)
             )
         }
 
@@ -218,6 +220,63 @@ fun TicketScreen(
                 text = stringResource(R.string.e_mail_support),
                 onClick = onEmailSupportClick
             )
+
+            Spacer(modifier = Modifier.height(32.dp))
+
+            // App Version Section matching design
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 40.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Image(
+                    painter = painterResource(R.drawable.icon_logo_version),
+                    contentDescription = null,
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                )
+
+                Spacer(modifier = Modifier.height(14.dp))
+
+                PoppinsText(
+                    text = "App Version ${uiState.appVersion}",
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = InRideColors.Black,
+                    textAlign = TextAlign.Center
+                )
+
+                Spacer(modifier = Modifier.height(4.dp))
+
+                Row(
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    PoppinsText(
+                        text = "InRide ",
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = InRideColors.Black,
+                        textAlign = TextAlign.Center
+                    )
+
+                    Icon(
+                        painter = painterResource(R.drawable.new_saved_selected_location),
+                        contentDescription = null,
+                        tint = Color.Unspecified, // Keeping original color from XML (Blueish)
+                        modifier = Modifier.size(18.dp)
+                    )
+
+                    PoppinsText(
+                        text = " RIYADH",
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = InRideColors.Black,
+                        textAlign = TextAlign.Center
+                    )
+                }
+            }
 
             Spacer(modifier = Modifier.height(20.dp))
         }

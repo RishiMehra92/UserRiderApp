@@ -546,7 +546,7 @@ class SchedulePlacePickerActivity : BaseActivity(), OnMapReadyCallback {
                     val apiInterface = ApiClient.client.create(
                         ApiInterface::class.java
                     )
-                    val resultCall = apiInterface.getCurrentCity(params)
+                    val resultCall = apiInterface.getCurrentCityCallback(params)
                     resultCall.enqueue(object : Callback<GetCurrenCityModel> {
                         override fun onResponse(call: Call<GetCurrenCityModel>, response: Response<GetCurrenCityModel>) {
                             shimmerViewLayout.visibility= View.GONE

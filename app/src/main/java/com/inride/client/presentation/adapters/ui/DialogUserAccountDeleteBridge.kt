@@ -11,6 +11,7 @@ import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import androidx.savedstate.SavedStateRegistryOwner
 import com.inride.client.presentation.theme.InRideTheme
 
+/*
 object DialogUserAccountDeleteBridge {
     @JvmStatic
     fun showDialog(
@@ -20,10 +21,12 @@ object DialogUserAccountDeleteBridge {
     ): Dialog {
         val dialog = Dialog(context, android.R.style.Theme_Translucent_NoTitleBar)
         dialog.setCancelable(false)
+
         dialog.setCanceledOnTouchOutside(false)
 
         val layoutParams = dialog.window?.attributes ?: WindowManager.LayoutParams()
         layoutParams.dimAmount = 0.6f
+
         dialog.window?.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
         dialog.window?.attributes = layoutParams
 
@@ -56,3 +59,4 @@ object DialogUserAccountDeleteBridge {
         return dialog
     }
 }
+*/

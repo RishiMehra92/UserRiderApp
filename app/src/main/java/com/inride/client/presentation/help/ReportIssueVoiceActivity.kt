@@ -218,7 +218,7 @@ class ReportIssueVoiceActivity : BaseComposeActivity() {
             val params = HashMap<String, RequestBody>()
 
             val url = "https://payout.inridenow.com/audio/upload_img_to_s3"
-            apiInterface.uploadVoiceNote(url, params, part).enqueue(object : Callback<JsonObject> {
+            apiInterface.uploadVoiceNoteCallback(url, params, part).enqueue(object : Callback<JsonObject> {
                 override fun onResponse(call: Call<JsonObject>, response: Response<JsonObject>) {
                     try {
                         val jObj = JSONObject(response.body().toString())

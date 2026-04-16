@@ -293,20 +293,22 @@ fun WhereToCard(
                 val hasMinChars = focusedText.trim().length >= 4
                 val isFullyExpanded = state.slideOffset > 0.05f
 
-                if (isFullyExpanded && hasMinChars && state.searchResults.isNotEmpty()) {
-                    SearchResultSection(
-                        searchResults = state.searchResults,
-                        showCurrentLocation = state.showCurrentLocation,
-                        slideOffset = state.slideOffset,
-                        isSourceFocused = state.isSourceFocused,
-                        isDestinationFocused = state.isDestinationFocused,
-                        onSetOnMapClick = callbacks.onSetOnMapClick,
-                        onCurrentLocationClick = callbacks.onCurrentLocationClick,
-                        onSearchResultClick = callbacks.onSearchResultClick,
-                        onSearchResultSaveClick = callbacks.onSearchResultSaveClick
-                        // INTENTIONALLY REMOVED modifier = Modifier.alpha(expandedProgress)
-                        // so it won't fade out to white unexpectedly when collapsing.
-                    )
+                if (isFullyExpanded && hasMinChars && (state.searchResults.isNotEmpty() || state.isLoading)) {
+                    if (state.searchResults.isNotEmpty()) {
+                        SearchResultSection(
+                            searchResults = state.searchResults,
+                            showCurrentLocation = state.showCurrentLocation,
+                            slideOffset = state.slideOffset,
+                            isSourceFocused = state.isSourceFocused,
+                            isDestinationFocused = state.isDestinationFocused,
+                            onSetOnMapClick = callbacks.onSetOnMapClick,
+                            onCurrentLocationClick = callbacks.onCurrentLocationClick,
+                            onSearchResultClick = callbacks.onSearchResultClick,
+                            onSearchResultSaveClick = callbacks.onSearchResultSaveClick
+                        )
+                    } else {
+                        ShimmerPlaceholder(modifier = Modifier.fillMaxWidth())
+                    }
                 } else {
                     if (state.tabs.isNotEmpty()) {
                         HomeTabSection(
@@ -317,9 +319,10 @@ fun WhereToCard(
                             isLoading = state.isLoading,
                             showCurrentLocation = state.showCurrentLocation
                         )
+                    } else if (state.isLoading) {
+                        ShimmerPlaceholder(modifier = Modifier.fillMaxWidth())
                     } else {
-                        // Showing nothing instead of Shimmer, because Shimmer looks like
-                        // a search list and creates the "search view shows first then tab view" bug.
+                        // Showing nothing if not loading and no tabs
                         Spacer(modifier = Modifier.fillMaxWidth().height(100.dp))
                     }
                 }

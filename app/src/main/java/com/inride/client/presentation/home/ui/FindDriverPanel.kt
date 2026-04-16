@@ -21,6 +21,7 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -40,14 +41,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.platform.rememberNestedScrollInteropConnection
-import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.graphics.graphicsLayer
+
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.ui.draw.drawBehind
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsButton
@@ -66,7 +65,6 @@ data class PromoBannerUiState(
     val isApplied: Boolean = false,
     val backgroundColorHex: String = ""  // e.g. "#678f0f" from popup_colur_code
 )
-
 
 
 data class PaymentUiState(
@@ -249,182 +247,191 @@ fun BottomPaymentBar(
     onConfirmClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .graphicsLayer { clip = false }  // Allow shadow to draw outside bounds
-    ) {
-        // ── Top shadow — gradient fades from transparent → dark, drawn above the bar ──
+
+    val borderColor =   InRideColors.GreyLight2
+
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(20.dp)
-                .align(Alignment.TopCenter)
-                .offset(y = (-20).dp)
+                // Implement top-only shadow using vertical gradient drawn behind the box
                 .drawBehind {
+                    val shadowColor = Color.Black.copy(alpha = 0.08f)
+                    val shadowHeight = 12.dp.toPx()
                     drawRect(
                         brush = Brush.verticalGradient(
-                            colors = listOf(
-                                Color.Transparent,
-                                Color.Black.copy(alpha = 0.15f)
-                            )
-                        )
+                            colors = listOf(shadowColor, Color.Transparent),
+                            startY = -shadowHeight,
+                            endY = 0f
+                        ),
+                        topLeft = Offset(0f, -shadowHeight),
+                        size = androidx.compose.ui.geometry.Size(size.width, shadowHeight)
                     )
                 }
-        )
-
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(Color.White)
+                .clip(RoundedCornerShape(16.dp))
+                .background(InRideColors.White)
+                .border(
+                    width = 1.dp,
+                    color = borderColor,
+                    shape = RoundedCornerShape(16.dp)
+                )
         ) {
 
-        Column(
-            modifier = Modifier
-                .padding(horizontal = 16.dp)
-                .padding(top = 8.dp, bottom = 12.dp)
-        ) {
-            // Payment Method + Discounts row
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
+            Column(
+                modifier = Modifier.fillMaxWidth()
             ) {
-                // Payment Method section
+
                 Column(
                     modifier = Modifier
-                        .weight(1f)
-                        .padding(horizontal = 3.dp)
-                        .clip(RoundedCornerShape(8.dp))
-                        .clickable { onPaymentMethodClick() }
+                        .padding(horizontal = 16.dp)
+                        .padding(top = 8.dp, bottom = 12.dp)
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        PoppinsText(
-                            text = stringResource(R.string.payment_method),
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = InRideColors.Black
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Image(
-                            painter = painterResource(R.drawable.ic_arrow_up),
-                            contentDescription = null,
-                            modifier = Modifier.size(22.dp)
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Image(
-                            painter = painterResource(if (payment.paymentMode.isEmpty()) R.drawable.wallet
-                            else payment.paymentIconRes),
-                            contentDescription = null,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        PoppinsText(
-                            text = payment.paymentMode.ifEmpty {
-                                stringResource(R.string.cash_payment)
-                            },
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = InRideColors.GreyText
-                        )
-                    }
-                }
+                    // Payment Method + Discounts row
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        // Payment Method section
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(horizontal = 3.dp)
+                                .clip(RoundedCornerShape(8.dp))
+                                .clickable { onPaymentMethodClick() }
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                PoppinsText(
+                                    text = stringResource(R.string.payment_method),
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    color = InRideColors.Black
+                                )
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Image(
+                                    painter = painterResource(R.drawable.ic_arrow_up),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(22.dp)
+                                )
+                            }
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Image(
+                                    painter = painterResource(
+                                        if (payment.paymentMode.isEmpty()) R.drawable.wallet
+                                        else payment.paymentIconRes
+                                    ),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                PoppinsText(
+                                    text = payment.paymentMode.ifEmpty {
+                                        stringResource(R.string.cash_payment)
+                                    },
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    color = InRideColors.GreyText
+                                )
+                            }
+                        }
 
-                // Discounts section
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(horizontal = 3.dp)
-                        .clip(RoundedCornerShape(8.dp))
-                        .clickable { onDiscountsClick() },
-                    horizontalAlignment = Alignment.End
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        PoppinsText(
-                            text = stringResource(R.string.offers),
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = InRideColors.Black
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Image(
-                            painter = painterResource(R.drawable.ic_arrow_up),
-                            contentDescription = null,
-                            modifier = Modifier.size(22.dp)
-                        )
+                        // Discounts section
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(horizontal = 3.dp)
+                                .clip(RoundedCornerShape(8.dp))
+                                .clickable { onDiscountsClick() },
+                            horizontalAlignment = Alignment.End
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                PoppinsText(
+                                    text = stringResource(R.string.offers),
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    color = InRideColors.Black
+                                )
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Image(
+                                    painter = painterResource(R.drawable.ic_arrow_up),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(22.dp)
+                                )
+                            }
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Image(
+                                    painter = painterResource(
+                                        if (payment.isPromoApplied) R.drawable.discount_new
+                                        else R.drawable.ic_promo_new
+                                    ),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                PoppinsText(
+                                    text = if (payment.isPromoApplied && payment.promoCode.isNotEmpty()) {
+                                        payment.promoCode
+                                    } else {
+                                        stringResource(R.string.enter_code)
+                                    },
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    color = InRideColors.GreyText
+                                )
+                            }
+                        }
                     }
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Image(
-                            painter = painterResource(if (payment.isPromoApplied) R.drawable.discount_new
-                            else R.drawable.ic_promo_new),
-                            contentDescription = null,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        PoppinsText(
-                            text = if (payment.isPromoApplied && payment.promoCode.isNotEmpty()) {
-                                payment.promoCode
-                            } else {
-                                stringResource(R.string.enter_code)
-                            },
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = InRideColors.GreyText
-                        )
-                    }
-                }
-            }
 
-            Spacer(modifier = Modifier.height(16.dp))
+                    Spacer(modifier = Modifier.height(16.dp))
 
-            // Confirm button — shimmer while vehicle name is loading, then show actual button
-            if (selectedVehicleName.isEmpty()) {
-                // Shimmer placeholder matching button dimensions
-                val transition = rememberInfiniteTransition(label = "buttonShimmer")
-                val shimmerX by transition.animateFloat(
-                    initialValue = -300f,
-                    targetValue = 900f,
-                    animationSpec = infiniteRepeatable(
-                        animation = tween(durationMillis = 1200, easing = LinearEasing),
-                        repeatMode = RepeatMode.Restart
-                    ),
-                    label = "shimmerX"
-                )
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(50.dp)
-                        .clip(RoundedCornerShape(28.dp))
-                        .background(
-                            Brush.linearGradient(
-                                colors = listOf(
-                                    Color(0xFFE0E0E0),
-                                    Color(0xFFF5F5F5),
-                                    Color(0xFFE0E0E0)
-                                ),
-                                start = Offset(shimmerX, 0f),
-                                end = Offset(shimmerX + 300f, 0f)
-                            )
+                    // Confirm button — shimmer while vehicle name is loading, then show actual button
+                    if (selectedVehicleName.isEmpty()) {
+                        // Shimmer placeholder matching button dimensions
+                        val transition = rememberInfiniteTransition(label = "buttonShimmer")
+                        val shimmerX by transition.animateFloat(
+                            initialValue = -300f,
+                            targetValue = 900f,
+                            animationSpec = infiniteRepeatable(
+                                animation = tween(durationMillis = 1200, easing = LinearEasing),
+                                repeatMode = RepeatMode.Restart
+                            ),
+                            label = "shimmerX"
                         )
-                )
-            } else {
-                PoppinsButton(
-                    text = if (isScheduleOn && selectedVehicleName.isNotEmpty()) {
-                        "${stringResource(R.string.schedule_ride)} $selectedVehicleName".trim()
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(50.dp)
+                                .clip(RoundedCornerShape(28.dp))
+                                .background(
+                                    Brush.linearGradient(
+                                        colors = listOf(
+                                            Color(0xFFE0E0E0),
+                                            Color(0xFFF5F5F5),
+                                            Color(0xFFE0E0E0)
+                                        ),
+                                        start = Offset(shimmerX, 0f),
+                                        end = Offset(shimmerX + 300f, 0f)
+                                    )
+                                )
+                        )
                     } else {
-                        "${stringResource(R.string.select)} $selectedVehicleName".trim()
-                    },
-                    onClick = onConfirmClick,
-                    isEnabled = isConfirmEnabled,
-                    isLoading = isLoading,
-                    backgroundColor = InRideColors.DarkBlue,
-                    cornerRadius = 28.dp,
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
+                        PoppinsButton(
+                            text = if (isScheduleOn && selectedVehicleName.isNotEmpty()) {
+                                "${stringResource(R.string.schedule_ride)} $selectedVehicleName".trim()
+                            } else {
+                                "${stringResource(R.string.select)} $selectedVehicleName".trim()
+                            },
+                            onClick = onConfirmClick,
+                            isEnabled = isConfirmEnabled,
+                            isLoading = isLoading,
+                            backgroundColor = InRideColors.DarkBlue,
+                            cornerRadius = 28.dp,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                }
+              //  Spacer(modifier = Modifier.height(100.dp))
             }
         }
-    }
+   // }
 }

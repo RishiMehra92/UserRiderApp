@@ -76,7 +76,7 @@ fun ConfirmScheduleSheet(
                 modifier = Modifier.padding(top = 4.dp)
             ) {
                 Image(
-                    painter = painterResource(R.drawable.ic_source_front),
+                    painter = painterResource(R.drawable.ic_current_location),
                     contentDescription = null,
                     modifier = Modifier.size(20.dp)
                 )
@@ -90,13 +90,13 @@ fun ConfirmScheduleSheet(
                             modifier = Modifier
                                 .width(2.dp)
                                 .height(6.dp)
-                                .background(Color(0xFFBDBDBD))
+                                .background(InRideColors.BlueLight)
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                     }
                 }
                 Image(
-                    painter = painterResource(R.drawable.ic_destination_front),
+                    painter = painterResource(R.drawable.ic_search_place),
                     contentDescription = null,
                     modifier = Modifier.size(20.dp)
                 )

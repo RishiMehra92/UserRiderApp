@@ -16,6 +16,7 @@ import com.inride.client.domain.models.EngagementStatus
 import com.inride.client.domain.models.RideResponse.RideStatusResponse
 import com.inride.client.domain.models.regionfare.Region
 import com.inride.client.core.common.Preferences
+import com.inride.client.core.util.AddressUtil
 import com.inride.client.presentation.auth.login.ChooseLoginActivity
 import com.inride.client.presentation.rating.RatingScreenActivity
 import com.inride.client.core.network.retrofit.ApiResponseFlags
@@ -112,18 +113,58 @@ class DriverHelper(private val activity: HomeActivity) {
         activity.shimmer_view_dialogFindDriverConfirm?.visibility = View.VISIBLE
 
         if (isFrom.equals("BOOK_AGAIN", ignoreCase = true)) {
-            activity.sourceLatitude =
-                Preferences.get(activity, Preferences.KEY_SOURCE_LAT).toDouble()
-            activity.sourceLongitude =
-                Preferences.get(activity, Preferences.KEY_SOURCE_LONG).toDouble()
+            // Priority: Intent pickup > Current GPS
+            val intentSrcLat = activity.intent.getDoubleExtra("pickupLatitude", 0.0)
+            val intentSrcLng = activity.intent.getDoubleExtra("pickupLongitude", 0.0)
+
+            if (intentSrcLat != 0.0) {
+                activity.sourceLatitude = intentSrcLat
+                activity.sourceLongitude = intentSrcLng
+            } else {
+                activity.sourceLatitude = activity.currentLatitude
+                activity.sourceLongitude = activity.currentLongitude
+            }
+
+            // Priority: Intent drop > Saved Destination
             activity.destinationLatitude = activity.intent.getDoubleExtra(
                 "dropLatitude",
-                Preferences.get(activity, Preferences.KEY_SOURCE_LAT).toDouble()
+                Preferences.get(activity, Preferences.KEY_DESTINATION_LAT).toDoubleOrNull() ?: 0.0
             )
             activity.destinationLongitude = activity.intent.getDoubleExtra(
                 "dropLongitude",
-                Preferences.get(activity, Preferences.KEY_SOURCE_LONG).toDouble()
+                Preferences.get(activity, Preferences.KEY_DESTINATION_LONG).toDoubleOrNull() ?: 0.0
             )
+
+            // Resolve Pickup Name
+            val resolvedPickup = AddressUtil.fetchAddressSync(activity.sourceLatitude, activity.sourceLongitude).ifBlank {
+                activity.getString(com.inride.client.R.string.current_location)
+            }
+            Preferences.save(activity, Preferences.KEY_SOURCE_LAT, activity.sourceLatitude.toString())
+            Preferences.save(activity, Preferences.KEY_SOURCE_LONG, activity.sourceLongitude.toString())
+            Preferences.save(activity, Preferences.KEY_SOURCE_NAME, resolvedPickup)
+            Preferences.save(activity, Preferences.KEY_SOURCE_IS_CUSTOM, if (intentSrcLat != 0.0) "true" else "false")
+
+            // Resolve Destination Name
+            Preferences.save(activity, Preferences.KEY_DESTINATION_LAT, activity.destinationLatitude.toString())
+            Preferences.save(activity, Preferences.KEY_DESTINATION_LONG, activity.destinationLongitude.toString())
+            val resolvedDest = AddressUtil.resolveAndSyncDestinationAddress(
+                activity.mContext,
+                activity.destinationLatitude,
+                activity.destinationLongitude
+            )
+
+            // Update UI
+            activity.binding!!.includeHomeInitial.editTextSearchInitial.setText(resolvedPickup)
+            activity.binding!!.includeHomeInitial.editTextSearchDestInitial.setText(resolvedDest)
+            activity.whereToState = activity.whereToState.copy(
+                sourceText = resolvedPickup,
+                destinationText = resolvedDest,
+                isSearching = false,
+                searchResults = emptyList()
+            )
+
+            // Reset Book Again flag after processing
+            activity.intent.putExtra("isFromBookAgain", false)
         } else {
             activity.sourceLatitude =
                 Preferences.get(activity, Preferences.KEY_SOURCE_LAT).toDoubleOrNull() ?: 0.0
@@ -136,7 +177,9 @@ class DriverHelper(private val activity: HomeActivity) {
             logger.d("openFindADriverScreen: srcLat=${activity.sourceLatitude}, srcLng=${activity.sourceLongitude}, destLat=${activity.destinationLatitude}, destLng=${activity.destinationLongitude}")
         }
 
-        val destinationName = Preferences.get(activity, Preferences.KEY_DESTINATION_NAME)
+        val destinationName = run {
+            Preferences.get(activity, Preferences.KEY_DESTINATION_NAME)
+        }
         Preferences.get(activity, Preferences.KEY_SOURCE_NAME)
         logger.d("openFindADriverScreen: isFrom='$isFrom', destinationName='$destinationName', current destinationSearchText='${activity.destinationSearchText}'")
         if (isFrom.equals("HOMEADAPTER", ignoreCase = true)) {
@@ -145,10 +188,10 @@ class DriverHelper(private val activity: HomeActivity) {
             activity.destinationSearchText = displayName ?: ""
         } else {
             activity.binding!!.includeFindDriver.textViewDestSearchNew!!.text = destinationName
-            // Only overwrite destinationSearchText from prefs if it has a value;
-            // onPlacePickerConfirmClick already set it directly from selectedPlaceSetOnMap
+            // Sync Preferences with the resolved name so downstream API calls also use it
             if (!destinationName.isNullOrEmpty()) {
                 activity.destinationSearchText = destinationName
+                Preferences.save(activity, Preferences.KEY_DESTINATION_NAME, destinationName)
             }
             logger.d("openFindADriverScreen: final destinationSearchText='${activity.destinationSearchText}'")
         }

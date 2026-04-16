@@ -1,5 +1,5 @@
 package com.inride.client.presentation.schedule
-
+ 
 import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
@@ -25,6 +25,7 @@ import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.gson.JsonObject
 import com.inride.client.core.util.HomeUtil
 import com.inride.client.core.util.LocaleHelper
+import com.inride.client.core.util.AddressUtil
 // Using VehiclesScheduleRegionAdapterNew (Kotlin) instead of old Java adapter
 import com.inride.client.R
  import com.inride.client.core.util.DateOperations
@@ -230,11 +231,11 @@ class ScheduleConfirmRequestActivity : BaseActivity(), OnMapReadyCallback {
             "client_id" to "EEBUOvQq7RRJBxJm",
             "access_token" to Preferences.get(this, Preferences.ACCESS_TOKEN),
             "operator_token" to "249469694e7e17f335cf23e203dd64ba",
-            "drop_location_address" to destinationName,
+            "drop_location_address" to AddressUtil.safeAddress(this, destinationName, ""),
             "ride_distance" to distanceValue,
             "latitude" to sourceLatitude.toString(),
             "op_drop_latitude" to destinationLatitude.toString(),
-            "pickup_location_address" to sourceName,
+            "pickup_location_address" to AddressUtil.safeAddress(this, sourceName, ""),
             "promo_to_apply" to "-1",
             "ride_time" to timeValue,
             "op_drop_longitude" to destinationLongitude.toString(),
@@ -261,9 +262,9 @@ class ScheduleConfirmRequestActivity : BaseActivity(), OnMapReadyCallback {
             Constants.KEY_CUSTOMER_NOTE to "",
             Constants.KEY_LATITUDE to sourceLatitude.toString(),
             Constants.KEY_LONGITUDE to sourceLongitude.toString(),
-            Constants.KEY_PICKUP_LOCATION_ADDRESS to sourceName,
+            Constants.KEY_PICKUP_LOCATION_ADDRESS to AddressUtil.safeAddress(this, sourceName, ""),
             Constants.KEY_PREFERRED_PAYMENT_MODE to "1",
-            Constants.KEY_DROP_LOCATION_ADDRESS to destinationName,
+            Constants.KEY_DROP_LOCATION_ADDRESS to AddressUtil.safeAddress(this, destinationName, ""),
             "op_drop_latitude" to destinationLatitude.toString(),
             "op_drop_longitude" to destinationLongitude.toString(),
             "locale" to locale

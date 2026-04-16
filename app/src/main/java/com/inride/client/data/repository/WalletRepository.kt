@@ -15,11 +15,11 @@ import com.inride.client.presentation.wallet.model.StripeCardResponse
 import com.inride.client.presentation.wallet.payoutlist.PayloutListResponse
 import com.inride.client.core.base.BaseRepository
 import com.inride.client.core.base.BaseResult
-import com.inride.client.data.remote.ApiServiceNew
+import com.inride.client.core.network.retrofit.ApiInterface
 import javax.inject.Inject
 
 class WalletRepository @Inject constructor(
-    private val apiServiceNew: ApiServiceNew
+    private val apiServiceNew: ApiInterface
 ) : BaseRepository() {
 
     suspend fun fetchWalletBalance(params: Map<String, String>): BaseResult<JsonObject> {

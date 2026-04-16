@@ -65,6 +65,7 @@ import com.google.firebase.messaging.FirebaseMessaging
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
 import com.google.gson.JsonObject
+import com.google.gson.JsonParser
 import com.google.gson.reflect.TypeToken
 import com.google.maps.android.PolyUtil
 import com.inride.client.R
@@ -153,7 +154,10 @@ import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.inride.client.core.fcm.GCMIntentService
 import com.inride.client.home.movecar.AnimationCarUtils
+import com.inride.client.presentation.adapters.ui.DialogTryAgainBridge
+import com.inride.client.presentation.arriving.helper.EditDestinationHelper
 import com.inride.client.presentation.arriving.model.*
  import com.inride.client.presentation.arriving.viewmodel.ArrivingDriverViewModel
 import com.inride.client.presentation.home.HomeActivity
@@ -181,13 +185,24 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
     var destinationLatitude: Double = 0.0
     var sourceLongitude: Double = 0.0
     var destinationLongitude: Double = 0.0
+    var currentLatitude: Double = 0.0
+    var currentLongitude: Double = 0.0
     var timeDifference: Int = 0
     var difference_In_Days: Long = 0
     var driverLatitude: Double = 0.0
     var driverLongitude: Double = 0.0
     var rorLatitude: Double = 0.0
     var rorLongitude: Double = 0.0
-
+    
+    // ── Auto-recenter state ──
+    private var isUserMovingMap = false
+    private val recenterHandler = Handler(Looper.getMainLooper())
+    private val recenterRunnable = Runnable {
+        logger.d("recenterRunnable: Auto-recentering map...")
+        isUserMovingMap = false
+        refreshMarkersAndPolyline(isInitialZoom = true)
+    }
+    private var currentBottomSheetHeight = 0
     var pathToDropLocationPolylineOptions: PolylineOptions? = null
     var pathToDropLocationPolyline: Polyline? = null
     var screenHeight: Int = 0
@@ -200,7 +215,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
     var currentStatus: Int = 0
     var isRoR: Boolean = false
     private var cancelRideHelper: CancelRideHelper? = null
-    private var editDestinationHelper: com.inride.client.presentation.arriving.helper.EditDestinationHelper? = null
+    private var editDestinationHelper:  EditDestinationHelper? = null
     var driverLocationMarker: Marker? = null
     private var isMapInitialized = false
     var lastEngagementInfo: LastEngagementInfo? = null
@@ -220,16 +235,13 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
     private var vvCouponCode: View? = null
     private var relativeLayoutInRideCoupon: RelativeLayout? = null
     private var textViewInRidePromoName: TextView? = null
-    private var tvTest: TextView? = null
     private var textViewInRideState: TextView? = null
     private var textViewInRideDriverCarNumber: TextView? = null
     private var textViewInRideDriverName: TextView? = null
-    private var llDriverImage: LinearLayout? = null
-    private var buttonCallDriver: RelativeLayout? = null
+     private var buttonCallDriver: RelativeLayout? = null
     private var llCancelRide: RelativeLayout? = null
     private var backgroundTransparent: RelativeLayout? = null
-    private var backgroundTransparent_second: RelativeLayout? = null
-    private var lblVehiclePlate: TextView? = null
+     private var lblVehiclePlate: TextView? = null
     private var lblVehicle_Model: TextView? = null
     private var lblVehicleColor: TextView? = null
     private var tvPickup2: TextView? = null
@@ -237,8 +249,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
     private var textViewPayAmount: TextView? = null
     private var tvRemainingMessage: TextView? = null
     private var imageViewInRideDriver: CircleImageView? = null
-    private var sos_pdLoadingDisable: ProgressBar? = null
-    private var txt_call_number: TextView? = null
+
     private var Time_toReac: String = "0"
     private var llDropLocationFinal: RelativeLayout? = null
     private var rrUpdateFare: RelativeLayout? = null
@@ -286,6 +297,9 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
     private var tvLicenseNo: TextView? = null
     private var tvCompanyRating: TextView? = null
     private var btnCurrentPolyline: RelativeLayout? = null
+    private var tryAgainDialog: Dialog? = null
+    private var isFirstUpdateAfterResume = false
+    private var isCameraResumeFocused = false
 
     private var slidingLayoutAssigning: ConstraintLayout? = null
     private var slidingLayoutSafty: ConstraintLayout? = null
@@ -309,6 +323,11 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
         windowManager.defaultDisplay.getMetrics(displayMetrics)
         setContentView(R.layout.activity_arriving_driver)
         screenHeight = displayMetrics.heightPixels
+
+        if (get(mContext, Preferences.KEY_LATITUDE) != "") {
+            currentLatitude = (get(mContext, Preferences.KEY_LATITUDE) ?: "0.0").toDouble()
+            currentLongitude = (get(mContext, Preferences.KEY_LONGITUDE) ?: "0.0").toDouble()
+        }
 
         // Map placeholder — animate zoom-out while map tiles load
         mapPlaceholder = findViewById(R.id.mapPlaceholder)
@@ -624,14 +643,21 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
             // ─── First-time map setup (only once) ───
             mMap!!.setMapStyle(MapStyleOptions.loadRawResourceStyle(this, R.raw.map_style))
 
-            // Padding in dp like MapHelper.kt: horizontal=40dp, top=120dp
+            // Padding in dp like MapHelper.kt: horizontal=40dp, top=70dp
             // Keeps polyline markers away from screen edges same as Home screen
             val dp = resources.displayMetrics.density
-            val bottomPad = (screenHeight * 0.52f).toInt()
+            val bottomPad = maxOf(currentBottomSheetHeight, (screenHeight * 0.45f).toInt()) + (16 * dp).toInt()
             val horizontalPad = (40 * dp).toInt()
-            val topPad = (120 * dp).toInt()
+            val topPad = (70 * dp).toInt()
             mMap!!.setPadding(horizontalPad, topPad, horizontalPad, bottomPad)
             mMap!!.uiSettings.isRotateGesturesEnabled = false
+
+            mMap!!.setOnCameraMoveStartedListener { reason ->
+                if (reason == GoogleMap.OnCameraMoveStartedListener.REASON_GESTURE) {
+                    logger.d("onCameraMoveStarted: User gestured on map. Starting auto-recenter timer.")
+                    startAutoRecenterTimer()
+                }
+            }
 
             mMap!!.setOnCameraIdleListener {
                 mMap!!.uiSettings.isScrollGesturesEnabled = true
@@ -686,21 +712,16 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
 
         // ── 1. Clear old markers (keeping driver marker if it exists) ──
         clearCustomerMarkers(keepDriver = true)
-        
-        if (pathToDropLocationPolyline != null) {
-            pathToDropLocationPolyline!!.remove()
-            pathToDropLocationPolyline = null
-        }
+        // Polyline will be replaced by drawPolylineOnMap without immediate removal to prevent blinking
 
-        val arrivalTime = if (driverETA > 0) getArrivalTime(driverETA) else ""
+        val stateEtaMinutes = viewModel.uiState.value.etaMinutes.toIntOrNull() ?: driverETA
+        val arrivalTime = if (stateEtaMinutes > 0) getArrivalTime(stateEtaMinutes) else ""
 
-        // ── 2. Handle Driver Marker (Update or Create) ──
         if (driverLocationMarker == null) {
             driverLocationMarker = getAssignedDriverCarMarkerOptions("refresh_init", driverLatLng)
             addCustomerMarker(driverLocationMarker!!, "driverMarker")
         } else {
-            // Marker already exists, just update position to latest
-            driverLocationMarker!!.position = driverLatLng
+            // Marker already exists; position and rotation are handled by smooth animation in observeUiState
             // Ensure it's in our tracking list
             var found = false
             for (m in markersCustomers!!) {
@@ -712,7 +733,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
         // ── 3. Add source/destination markers ──
         when (currentStatus) {
             EngagementStatus.ACCEPTED.getOrdinal() -> {
-                val arrivingLabel = if (driverETA > 0) "$driverETA min" else "1 min"
+                val arrivingLabel = if (stateEtaMinutes > 0) "$stateEtaMinutes min" else "1 min"
                 addCustomerMarker(
                     addCustomerPointA(map, moveCarInitialSource!!, arrivingLabel),
                     "acceptedSource"
@@ -747,49 +768,29 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
             }
         }
 
-        // ── Set driver marker rotation ──
-        try {
-            val fromLoc = android.location.Location("provider").apply {
-                latitude = driverLatitude
-                longitude = driverLongitude
-            }
-            val targetLat: Double
-            val targetLng: Double
-            if (currentStatus == EngagementStatus.ACCEPTED.getOrdinal() || currentStatus == EngagementStatus.ARRIVED.getOrdinal()) {
-                targetLat = sourceLatitude
-                targetLng = sourceLongitude
-            } else {
-                targetLat = destinationLatitude
-                targetLng = destinationLongitude
-            }
-            
-            val toLoc = android.location.Location("provider").apply {
-                latitude = targetLat
-                longitude = targetLng
-            }
-            
-            if (targetLat != 0.0 && driverLatitude != 0.0) {
-                driverLocationMarker?.rotation = fromLoc.bearingTo(toLoc)
-            }
-        } catch (e: Exception) {
-            logger.e("Error setting marker rotation", e)
-        }
+            // Rotation is now handled by AnimationCarUtils.updateBusLocation
+            // to ensure smooth interpolation between points.
 
-        // ── Zoom to fit markers on initial load ──
-        if (isInitialZoom) {
+        // ── Zoom to fit markers on initial load or if user is not manually moving map ──
+        if (isInitialZoom || !isUserMovingMap) {
             try {
                 val builder = LatLngBounds.Builder()
                 builder.include(driverLatLng)
-                builder.include(moveCarInitialSource!!)
                 if (currentStatus == EngagementStatus.STARTED.getOrdinal() || currentStatus == EngagementStatus.RIDE_ON_RIDE.getOrdinal()) {
                     builder.include(moveCarDestination!!)
+                } else {
+                    builder.include(moveCarInitialSource!!)
                 }
                 // Match MapHelper.kt: dp-based padding exactly like Home screen
                 val dp = resources.displayMetrics.density
                 val horizontalPad = (40 * dp).toInt()
-                val topPad = (120 * dp).toInt()
-                val bottomPad = (screenHeight * 0.52f).toInt()
-                val boundsInternalPadding = (24 * dp).toInt() // same as MapHelper line 125
+                val topPad = (70 * dp).toInt()
+                
+                // Dynamically adjust bottom padding based on the actual height of the bottom sheet
+                // Falls back to 45% of screen height if the sheet is not present/measured yet.
+                val bottomPad = maxOf(currentBottomSheetHeight, (screenHeight * 0.45f).toInt()) + (16 * dp).toInt()
+                val boundsInternalPadding = (16 * dp).toInt()
+                
                 mMap!!.setPadding(horizontalPad, topPad, horizontalPad, bottomPad)
                 map.animateCamera(
                     CameraUpdateFactory.newLatLngBounds(builder.build(), boundsInternalPadding),
@@ -985,7 +986,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                         viewModel.dismissEmergencySheet()
                     },
                     onMyLocationClick = {
-                        moveToCurrentLocation()
+                        moveToDriverLocation()
                     },
                     onDismissUpdateFare = {
                         viewModel.dismissUpdateFareSheet()
@@ -998,12 +999,13 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                         placePickerState.isVisible = false
                     },
                     onPlacePickerMyLocation = {
-                        moveToCurrentLocation()
+                        moveToDriverLocation()
                     },
                     onPlacePickerConfirm = {
                         // Logic handled by PlacePicker activity results
                     },
                     onBottomSheetHeightChanged = { height ->
+                        currentBottomSheetHeight = height
                         mMap?.setPadding(0, 0, 0, height)
                     }
                 )
@@ -1011,10 +1013,18 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
         }
     }
 
-    private fun moveToCurrentLocation() {
-        val lat = sourceLatitude
-        val lng = sourceLongitude
+    private fun startAutoRecenterTimer() {
+        isUserMovingMap = true
+        recenterHandler.removeCallbacks(recenterRunnable)
+        recenterHandler.postDelayed(recenterRunnable, 10000)
+    }
+
+    private fun moveToDriverLocation() {
+        val lat = if (driverLatitude != 0.0) driverLatitude else (lastEngagementInfo?.currentLocationLatitude ?: 0.0)
+        val lng = if (driverLongitude != 0.0) driverLongitude else (lastEngagementInfo?.currentLocationLongitude ?: 0.0)
+        
         if (lat != 0.0 && lng != 0.0) {
+            startAutoRecenterTimer()
             mMap?.animateCamera(
                 com.google.android.gms.maps.CameraUpdateFactory.newLatLngZoom(
                     LatLng(lat, lng), 17f
@@ -1045,7 +1055,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
     }
 
     private var placeholderStartTime = 0L
-    private val PLACEHOLDER_MIN_DISPLAY_MS = 1500L
+    private val PLACEHOLDER_MIN_DISPLAY_MS = 800L
 
     /**
      * Starts zoom-out animation on the map placeholder (same as HomeActivity).
@@ -1058,11 +1068,11 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
             placeholder.scaleY = 3.0f
             placeholder.alpha = 1f
             placeholder.visibility = View.VISIBLE
-            // Single fast zoom-out from 3.0x → 1.0x over 3 seconds
+            // Speed up zoom-out: 3.0x → 1.0x over 1.5 seconds (was 3.0s)
             placeholder.animate()
                 .scaleX(1.0f)
                 .scaleY(1.0f)
-                .setDuration(3000)
+                .setDuration(1500)
                 .setInterpolator(android.view.animation.LinearInterpolator())
                 .start()
         }
@@ -1127,6 +1137,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                                 event.lastRideJson
                             )
                             ArrvingDriverActivity.cancelETATime()
+                            MyApplication.mSocketManager5009?.clearEngagement()
                             startActivity(Intent(mContext, RatingScreenActivity::class.java))
                             finishAffinity()
                         }
@@ -1212,7 +1223,12 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
         if (!isReturningFromPlacePicker) {
             callApiLoginAccessToken(mContext, "")
         }
-        // Always poll status as fallback — socket provides real-time, polling is safety net
+        // Signal that the next location update should be a fade-in snap to catch up smoothly
+        isFirstUpdateAfterResume = true
+        isCameraResumeFocused = false
+        isUserMovingMap = false
+        recenterHandler.removeCallbacks(recenterRunnable)
+        // Polyline fade animation has been removed to prevent blinking on resume
     }
 
     override fun onPause() {
@@ -1406,16 +1422,9 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
 
             generateImageToBitmap(info.markerIcon)
 
-            Handler(Looper.getMainLooper()).postDelayed({
-                if (isMapInitialized && mMap != null) {
-                    // For STARTED/RIDE_ON_RIDE: zoom to fit car + destination on screen
-                    val isRideStarted = currentStatus == EngagementStatus.STARTED.getOrdinal() ||
-                        currentStatus == EngagementStatus.RIDE_ON_RIDE.getOrdinal()
-                    refreshMarkersAndPolyline(isInitialZoom = isRideStarted)
-                } else {
-                    mapFragment!!.getMapAsync(this@ArrvingDriverActivity)
-                }
-            }, 900)
+            if (!isMapInitialized || mMap == null) {
+                mapFragment?.getMapAsync(this@ArrvingDriverActivity)
+            }
 
 
             val KEY_EMERGENCY = get(mContext, Preferences.KEY_EMERGENCY)
@@ -1997,6 +2006,17 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.uiState.collectLatest { state ->
+                    // Handle Try Again Dialog
+                    if (state.showTryAgainDialog && tryAgainDialog == null) {
+                        tryAgainDialog = DialogTryAgainBridge.showDialog(this@ArrvingDriverActivity) {
+                            viewModel.resetRetryCounters()
+                            tryAgainDialog = null
+                        }
+                    } else if (!state.showTryAgainDialog && tryAgainDialog != null) {
+                        tryAgainDialog?.dismiss()
+                        tryAgainDialog = null
+                    }
+
                     val statusChanged = currentStatus != state.currentStatus
                     val etaChanged =
                         Time_toReac != state.etaMinutes && state.etaMinutes.isNotBlank()
@@ -2072,56 +2092,93 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
 
                         // Map marker management
                         if (mMap != null) {
+                            // Stage 1 of Resume Animation: Focus on Car as soon as data arrives
+                            if (isFirstUpdateAfterResume && !isCameraResumeFocused) {
+                                isCameraResumeFocused = true
+                                logger.d("observeUiState: [RESUME] Focus Step 1 - Car (Lat=${newLoc.latitude}, Lng=${newLoc.longitude})")
+                                mMap?.animateCamera(CameraUpdateFactory.newLatLngZoom(LatLng(newLoc.latitude, newLoc.longitude), 17f), 800, null)
+                                
+                                Handler(Looper.getMainLooper()).postDelayed({
+                                    if (isFirstUpdateAfterResume) {
+                                        logger.d("observeUiState: [RESUME] Focus Step 2 - Default View")
+                                        refreshMarkersAndPolyline(isInitialZoom = true)
+                                        isFirstUpdateAfterResume = false
+                                    }
+                                }, 1800)
+                            }
+                            
                             val fullRefreshNeeded = driverLocationMarker == null || statusChanged || destinationChanged || pickupChanged
                             
                             if (fullRefreshNeeded) {
                                 logger.d("observeUiState: Full refresh needed (status/dest/pickup changed or marker null)")
                                 refreshMarkersAndPolyline()
-                            } else if (locationChanged || etaChanged) {
-                                logger.d("observeUiState: Smooth update (location/eta changed)")
-                                
-                                // 1. Update polyline (asynchronously)
-                                filterPolylineData(
-                                    if (currentStatus == EngagementStatus.ACCEPTED.getOrdinal()) "1" else "3",
-                                    newLoc,
-                                    LatLng(sourceLatitude, sourceLongitude),
-                                    LatLng(destinationLatitude, destinationLongitude),
-                                    false
-                                )
+                            } else {
+                                if (locationChanged) {
+                                    logger.d("observeUiState: Smooth update (location changed)")
+                                    
+                                    val dist = FloatArray(1)
+                                    if (prevLoc != null) {
+                                        android.location.Location.distanceBetween(
+                                            prevLoc.latitude, prevLoc.longitude,
+                                            newLoc.latitude, newLoc.longitude,
+                                            dist
+                                        )
+                                    }
 
-                                // 2. Trigger car animation
-                                if (prevLoc != null && driverLocationMarker != null) {
-                                    logger.d("observeUiState: Animating marker from $prevLoc to $newLoc")
-                                    AnimationCarUtils.updateBusLocation(
-                                        prevLoc,
-                                        newLoc,
-                                        driverLocationMarker!!
-                                    )
+                                    // 1. Double-guard: Strict lock if Arrived (Status 14)
+                                    val isArrived = currentStatus == EngagementStatus.ARRIVED.getOrdinal()
+                                    var shouldAnimate = true
+                                    
+                                    if (isArrived && prevLoc != null) {
+                                        if (dist[0] < 15.0) {
+                                            logger.d("observeUiState: [GUARD] Skipping Arrived movement of ${dist[0]}m ( < 15m threshold)")
+                                            shouldAnimate = false
+                                        }
+                                    }
+
+                                    if (shouldAnimate) {
+                                        // Update polyline (asynchronously)
+                                        filterPolylineData(
+                                            if (currentStatus == EngagementStatus.ACCEPTED.getOrdinal()) "1" else "3",
+                                            newLoc,
+                                            LatLng(sourceLatitude, sourceLongitude),
+                                            LatLng(destinationLatitude, destinationLongitude),
+                                            false
+                                        )
+
+                                        // Trigger car animation
+                                        if (prevLoc != null && driverLocationMarker != null) {
+                                            val isLargeJump = dist[0] > 150.0
+                                            
+                                            val isStartedState = currentStatus == EngagementStatus.STARTED.getOrdinal() || 
+                                                               currentStatus == EngagementStatus.RIDE_ON_RIDE.getOrdinal()
+                                            val isArrivedState = currentStatus == EngagementStatus.ARRIVED.getOrdinal()
+                                            
+                                            // Enable fade animation if STARTED or Resuming, but strictly NOT if ARRIVED
+                                            if (((isFirstUpdateAfterResume || isLargeJump) || isStartedState) && !isArrivedState) {
+                                                logger.d("observeUiState: Using FADE animation (resume=$isFirstUpdateAfterResume, jump=$isLargeJump, dist=${dist[0]}m, status=$currentStatus)")
+                                                val targetRotation = com.inride.client.home.movecar.MapMovingCarUtils.getRotation(prevLoc, newLoc)
+                                                AnimationCarUtils.animateFadeUpdate(
+                                                    newLoc,
+                                                    driverLocationMarker!!,
+                                                    targetRotation
+                                                )
+                                            } else {
+                                                logger.d("observeUiState: Using GLIDE animation (dist=${dist[0]}m)")
+                                                AnimationCarUtils.updateBusLocation(
+                                                    prevLoc,
+                                                    newLoc,
+                                                    driverLocationMarker!!
+                                                )
+                                            }
+                                        }
+                                    }
                                 }
                                 
-                                // 3. Set driver marker rotation
-                                try {
-                                    val fromLoc = android.location.Location("provider").apply {
-                                        latitude = newLoc.latitude
-                                        longitude = newLoc.longitude
-                                    }
-                                    val targetLat: Double
-                                    val targetLng: Double
-                                    if (currentStatus == EngagementStatus.ACCEPTED.getOrdinal() || currentStatus == EngagementStatus.ARRIVED.getOrdinal()) {
-                                        targetLat = sourceLatitude
-                                        targetLng = sourceLongitude
-                                    } else {
-                                        targetLat = destinationLatitude
-                                        targetLng = destinationLongitude
-                                    }
-                                    val toLoc = android.location.Location("provider").apply {
-                                        latitude = targetLat
-                                        longitude = targetLng
-                                    }
-                                    if (targetLat != 0.0) {
-                                        driverLocationMarker?.rotation = fromLoc.bearingTo(toLoc)
-                                    }
-                                } catch (e: Exception) {}
+                                if (etaChanged) {
+                                    logger.d("observeUiState: ETA label changed, refreshing markers")
+                                    refreshMarkersAndPolyline()
+                                }
                             }
                         }
                     } else if (statusChanged || destinationChanged || pickupChanged || etaChanged) {
@@ -2340,7 +2397,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
 
 
                 addTextToTextView("API PARAMS PolylineUpdate -" + JSONObject(params as Map<*, *>))
-                val resultCall = apiInterface.updatePolyLine(params)
+                val resultCall = apiInterface.updatePolyLineCallback(params)
                 resultCall.enqueue(object : Callback<JsonObject?> {
                     override fun onResponse(
                         call: Call<JsonObject?>,
@@ -2409,8 +2466,8 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
             EventBus.getDefault().unregister(this)
         }
         cancelETATime()
-        MyApplication.REF_SMART_APPLICATION!!.getSocketManager()!!.disconnectSocket()
-        // MyApplication.REF_SMART_APPLICATION.getSocketRequestManager().disconnectSocket();
+        recenterHandler.removeCallbacks(recenterRunnable)
+        MyApplication.REF_SMART_APPLICATION?.getSocketManager()?.disconnectSocket()
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)
@@ -2453,48 +2510,31 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
         addTextToTextView("Current location: " + eventCurrentLocation.currentLatitude + "," + eventCurrentLocation.currentLongitude)
     }
 
-    //aman check
+
     @Subscribe(threadMode = ThreadMode.MAIN)
     fun onEvent(data: CustomerArrivedSocket) {
         logger.d("onEvent CustomerArrivedSocket: ${data.message}")
         try {
+            // 1. Centralized parsing via ViewModel (GSON-based)
+            val jsonObject = JsonParser.parseString(data.message).asJsonObject
+            viewModel.parseEtaResponse(jsonObject)
+
+            // 2. Delegate to ViewModel for state/navigation updates
             val jObj = JSONObject(data.message)
-            val flag = jObj.getInt(NotificationConstant.Companion.KEY_FLAG)
-            if (jObj.has(NotificationConstant.Companion.KEY_FLAG) && jObj.getInt(
-                    NotificationConstant.Companion.KEY_FLAG
-                ) == 143
+            val flag = jObj.optInt(NotificationConstant.Companion.KEY_FLAG, 0)
+            val dataMap = mutableMapOf<String, Any>()
+            jObj.keys().forEach { key -> dataMap[key] = jObj.get(key) }
+            viewModel.handlePushEvent(flag, dataMap)
+
+            // 3. Legacy flag handling for special events
+
+            if (flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()
             ) {
-                if (ApiResponseFlags.ACTION_RIDE.getOrdinal() == flag) {
-                    try {
-                        val mDataObj = jObj.getJSONObject("data")
-                        val rawTotal = ceil(mDataObj.getDouble("ride_time")).toInt()
-                        val total = if (rawTotal <= 0) 1 else rawTotal
-                        
-                        val lat = mDataObj.getDouble("start_latitude")
-                        val lngg = mDataObj.getDouble("start_longitude")
-                        val status = mDataObj.optInt("status", -1)
-
-                        // Sync to ViewModel — this triggers observeUiState for reactive UI/Map updates
-                        viewModel.handleDriverLocationUpdate(lat, lngg, total.toString())
-
-                        // If status changed, refresh session to sync everything
-                        if (status != -1 && status != currentStatus) {
-                            callApiLoginAccessToken(mContext, "")
-                        }
-                    } catch (e: Exception) {
-                        e.printStackTrace()
-                    }
-                } else if (flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
-                    flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()
-                ) {
-                    logoutUser(mContext, this@ArrvingDriverActivity)
-                } else if (flag == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()) {
-                    if (!isDialodShow()) {
-                        somethingWentWrongDialog()
-                    }
-                } else {
-                    logger.d("cancelETATime callback received")
-                    cancelETATime()
+                logoutUser(mContext, this@ArrvingDriverActivity)
+            } else if (flag == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()) {
+                if (!isDialodShow()) {
+                    somethingWentWrongDialog()
                 }
             }
             if (jObj.has(NotificationConstant.Companion.KEY_FLAG) && jObj.getInt(
@@ -2509,6 +2549,14 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
             }
             if (PushFlags.RIDE_STARTED.getOrdinal() == flag) {
                 logger.i("GCMIntentServices: RIDE_STARTED received")
+                callApiLoginAccessToken(this, "")
+            }
+            if (PushFlags.RIDE_ENDED.getOrdinal() == flag) {
+                logger.i("GCMIntentServices: RIDE_ENDED received")
+                callApiLoginAccessToken(this, "")
+            }
+            if (PushFlags.STATUS_CHANGED.getOrdinal() == flag) {
+                logger.i("GCMIntentServices: STATUS_CHANGED received")
                 callApiLoginAccessToken(this, "")
             }
             if (jObj.has(NotificationConstant.Companion.KEY_FLAG) && jObj.getInt(
@@ -3045,7 +3093,10 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
     private fun getArrivalTime(etaMinutes: Int): String {
         val calendar = Calendar.getInstance()
         calendar.add(Calendar.MINUTE, etaMinutes)
-        val sdf = SimpleDateFormat("HH:mm", Locale.getDefault())
+        // Fix Issue 4: Use Locale.ENGLISH to guarantee "hh:mm" always renders as
+        // "02:30" (12-hour with leading zero, NO AM/PM) on all device locales,
+        // including Arabic where Locale.getDefault() could add Arabic AM/PM symbols.
+        val sdf = SimpleDateFormat("hh:mm", Locale.ENGLISH)
         return sdf.format(calendar.time)
     }
 
@@ -3341,6 +3392,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
 
 
 
+    // animatePolylinePulse has been removed
 
     private fun callPolylineAterFail(
         linePosition: Int,
@@ -3400,8 +3452,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                 newLoc.longitude = source.longitude
                 logger.d("newSource: $newLoc")
 
-                val rotation = prevLoc.bearingTo(newLoc)
-                driverLocationMarker?.rotation = rotation
+// Rotation is handled by the smooth animation loop in observeUiState
 
                 var polySourceLatitude = ""
                 var polySourceLongitude = ""
@@ -3630,8 +3681,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                 newLoc.longitude = source.longitude
                 logger.d("newSource: $newLoc")
 
-                val rotation = prevLoc.bearingTo(newLoc)
-                driverLocationMarker?.rotation = rotation
+// Rotation is handled by the smooth animation loop in observeUiState
 
                 var polySourceLatitude = ""
                 var polySourceLongitude = ""
@@ -3886,8 +3936,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                 newLoc.longitude = source.longitude
                 logger.d("newSource: $newLoc")
 
-                val rotation = prevLoc.bearingTo(newLoc)
-                driverLocationMarker?.rotation = rotation
+// Rotation is handled by the smooth animation loop in observeUiState
 
                 var polySourceLatitude = ""
                 var polySourceLongitude = ""
@@ -5130,8 +5179,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                 newLoc.longitude = source.longitude
                 logger.d("newSource: $newLoc")
 
-                val rotation = prevLoc.bearingTo(newLoc)
-                driverLocationMarker?.rotation = rotation
+// Rotation is handled by the smooth animation loop in observeUiState
 
                 var polySourceLatitude = ""
                 var polySourceLongitude = ""
@@ -5544,7 +5592,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                     val apiInterface =
                         ApiClient.client.create<ApiInterface>(ApiInterface::class.java)
 
-                    val resultCall = apiInterface.loginUsingAccessToken(params)
+                    val resultCall = apiInterface.loginUsingAccessTokenCallback(params)
                     resultCall.enqueue(object : Callback<VerifyOTPResponse?> {
                         override fun onResponse(
                             call: Call<VerifyOTPResponse?>,
@@ -5658,7 +5706,12 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                                                 data.userCurrentStatus!!.lastEngagementInfo!![0]
                                             val mLastEngagmentData = gson.toJson(lastEngagementInfo)
 
-                                            if (EngagementStatus.ACCEPTED.getOrdinal() == lastEngagementInfo.status || EngagementStatus.STARTED.getOrdinal() == lastEngagementInfo.status || EngagementStatus.RIDE_ON_RIDE.getOrdinal() == lastEngagementInfo.status || EngagementStatus.ARRIVED.getOrdinal() == lastEngagementInfo.status) {
+                                            if (EngagementStatus.ACCEPTED.getOrdinal() == lastEngagementInfo.status ||
+                                                EngagementStatus.STARTED.getOrdinal() == lastEngagementInfo.status ||
+                                                EngagementStatus.RIDE_ON_RIDE.getOrdinal() == lastEngagementInfo.status ||
+                                                EngagementStatus.ARRIVED.getOrdinal() == lastEngagementInfo.status ||
+                                                EngagementStatus.ENDED.getOrdinal() == lastEngagementInfo.status
+                                            ) {
                                                 save(
                                                     mContext,
                                                     Preferences.LAST_ENGAGEMENT_DATA,
@@ -5699,23 +5752,18 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                                         } else if (data.userCurrentStatus != null &&
                                             data.userCurrentStatus!!.flag == 134
                                         ) {
+                                            logger.i("callApiLoginAccessToken: Ride Ended (Flag 134). Syncing with ViewModel.")
+                                            // Sync with ViewModel so it emits NavigateToRating UI event
+                                            viewModel.handleLoginResponse(response.body()!!)
+                                            
+                                            /* Manual navigation fallback - kept commented out to avoid double navigation 
                                             save(mContext, Preferences.LAST_ENGAGEMENT_DATA, "")
-                                            val lastRide =
-                                                data.userCurrentStatus!!.lastRide
-                                            val mLastRideData = gson.toJson(lastRide)
-                                            save(
-                                                mContext,
-                                                Preferences.LAST_RIDE_DATA,
-                                                mLastRideData
-                                            )
+                                            val lastRide = data.userCurrentStatus!!.lastRide
+                                            save(mContext, Preferences.LAST_RIDE_DATA, gson.toJson(lastRide))
                                             cancelETATime()
-                                            val intent =
-                                                Intent(
-                                                    mContext,
-                                                    RatingScreenActivity::class.java
-                                                )
-                                            startActivity(intent)
-                                            finishAffinity()
+                                            startActivity(Intent(mContext, RatingScreenActivity::class.java))
+                                            finishAffinity() 
+                                            */
                                         } else {
                                             save(mContext, Preferences.LAST_ENGAGEMENT_DATA, "")
                                             Handler(Looper.getMainLooper()).postDelayed(Runnable {
@@ -5858,8 +5906,10 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
         override fun onLocationChanged(location: Location) {
             logger.d("onLocationChanged: lat=${location.latitude}")
             if (location != null) {
-                save(this, Preferences.KEY_LATITUDE, location.latitude.toString())
-                save(this, Preferences.KEY_LONGITUDE, location.longitude.toString())
+                currentLatitude = location.latitude
+                currentLongitude = location.longitude
+                save(this@ArrvingDriverActivity, Preferences.KEY_LATITUDE, location.latitude.toString())
+                save(this@ArrvingDriverActivity, Preferences.KEY_LONGITUDE, location.longitude.toString())
             }
         }
 

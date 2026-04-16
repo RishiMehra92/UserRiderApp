@@ -204,7 +204,7 @@ class SaveLocationActivity : BaseComposeActivity() {
 
         try {
             val apiInterface = ApiClient.client.create(ApiInterface::class.java)
-            apiInterface.searchAutoCompleteOpenPremises(urlToCall)
+            apiInterface.searchAutoCompleteOpenPremisesCallback(urlToCall)
                 .enqueue(object : Callback<JsonArray> {
                     override fun onResponse(_call: Call<JsonArray>, response: Response<JsonArray>) {
                         try {
@@ -253,7 +253,7 @@ class SaveLocationActivity : BaseComposeActivity() {
 
         try {
             val apiInterface = ApiClient.client.create(ApiInterface::class.java)
-            apiInterface.searchAutoComplete(urlToCall)
+            apiInterface.searchAutoCompleteCallback(urlToCall)
                 .enqueue(object : Callback<JsonObject> {
                     override fun onResponse(_call: Call<JsonObject>, response: Response<JsonObject>) {
                         try {
@@ -303,7 +303,7 @@ class SaveLocationActivity : BaseComposeActivity() {
 
         try {
             val apiInterface = ApiClient.googleMapClient.create(ApiInterface::class.java)
-            apiInterface.searchAutoComplete(urlToCall)
+            apiInterface.searchAutoCompleteCallback(urlToCall)
                 .enqueue(object : Callback<JsonObject> {
                     override fun onResponse(_call: Call<JsonObject>, response: Response<JsonObject>) {
                         try {

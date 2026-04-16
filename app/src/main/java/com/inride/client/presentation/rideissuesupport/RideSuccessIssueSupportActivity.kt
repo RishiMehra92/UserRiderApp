@@ -18,7 +18,8 @@ import com.inride.client.core.network.retrofit.ApiResponseFlags
 import com.inride.client.core.util.Utils
 import dagger.hilt.android.AndroidEntryPoint
 import java.util.Locale
-import com.inride.client.presentation.adapters.ui.DialogUserAccountDeleteBridge
+// import com.inride.client.presentation.adapters.ui.DialogUserAccountDeleteBridge
+import com.inride.client.presentation.adapters.ui.DialogSomethingWentWrongBridge
 import com.inride.client.core.base.BaseComposeActivity
 
 /**
@@ -193,10 +194,9 @@ class RideSuccessIssueSupportActivity : BaseComposeActivity() {
     // ─────────────────────────────────────────────────────────────
 
     private fun somethingWentWrongDialog() {
-        val dialog = DialogUserAccountDeleteBridge.showDialog(
+        DialogSomethingWentWrongBridge.showDialog(
             this,
-            onDeleteClick = {},
-            onBackClick = {}
+            onCloseClick = {}
         )
     }
 

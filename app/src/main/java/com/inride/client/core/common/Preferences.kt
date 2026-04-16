@@ -2,6 +2,7 @@ package com.inride.client.core.common
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.inride.client.core.util.AddressUtil
 
 object Preferences {
 
@@ -117,9 +118,15 @@ object Preferences {
     @JvmField var KEY_CURRENT_STATE = "KEY_CURRENT_STATE"
     @JvmField var SP_LAST_PUSH_RECEIVED_TIME = "last_push_received_time"
     @JvmField var KEY_VERSION_CODE = "KEY_VERSION_CODE"
+    @JvmField var KEY_ACTIVE_ENGAGEMENT_ID = "KEY_ACTIVE_ENGAGEMENT_ID"
 
     @JvmStatic
     fun save(context: Context, key: String, value: String) {
+        try {
+            if (AddressUtil.shouldFilterSave(key, value)) return
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
         sp = context.getSharedPreferences(APP_PREF, 0)
         sp!!.edit().putString(key, value).apply()
     }
@@ -142,6 +149,11 @@ object Preferences {
      */
     @JvmStatic
     fun saveSync(context: Context, key: String, value: String) {
+        try {
+            if (AddressUtil.shouldFilterSave(key, value)) return
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
         sp = context.getSharedPreferences(APP_PREF, 0)
         sp!!.edit().putString(key, value).commit()
     }
@@ -206,6 +218,13 @@ object Preferences {
 
     @JvmStatic
     fun clearPreference(context: Context) {
+        try {
+            com.inride.client.core.util.MyApplication.getInstance().getSocketManager()?.disconnectSocket()
+            com.inride.client.core.util.MyApplication.getInstance().getSocketRequestManager()?.disconnectSocket()
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+
         val countryFlag = get(context, COUNTRY_FLAG)
         val countryCode = get(context, COUNTRY_CODE)
         val mobileNumber = get(context, USER_MOBILE)

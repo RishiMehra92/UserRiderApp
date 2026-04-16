@@ -11,6 +11,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import com.inride.client.R
+import com.inride.client.core.util.HomeUtil
 import com.inride.client.core.util.MyApplication
 import com.inride.client.presentation.wallet.Transaction.Tmodel.Datum
 import com.inride.client.presentation.wallet.Transaction.Tmodel.RequestTransactionHistoryModel
@@ -55,6 +56,11 @@ class WalletTransactionActivity : BaseComposeActivity() {
     private fun loadTransactionHistory() {
         if (!MyApplication.getInstance().isOnline()) return
         loading = true
+        val coordinates = HomeUtil.getValidatedCurrentCoordinates(this) ?: run {
+            loading = false
+            uiState = uiState.copy(isLoading = false)
+            return
+        }
 
         val model = RequestTransactionHistoryModel().apply {
             accessToken = Preferences.get(
@@ -70,12 +76,8 @@ class WalletTransactionActivity : BaseComposeActivity() {
                 this@WalletTransactionActivity, Preferences.KEY_LANGUAGE
             )
             parPageLimit = pageSize
-            latitude = Preferences.get(
-                this@WalletTransactionActivity, Preferences.KEY_LATITUDE
-            )?.toDoubleOrNull() ?: 0.0
-            longitude = Preferences.get(
-                this@WalletTransactionActivity, Preferences.KEY_LONGITUDE
-            )?.toDoubleOrNull() ?: 0.0
+            latitude = coordinates.latitude.toDouble()
+            longitude = coordinates.longitude.toDouble()
         }
 
         viewModel.getTransactionHistory(model)

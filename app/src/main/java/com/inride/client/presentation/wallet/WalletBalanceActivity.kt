@@ -151,7 +151,7 @@ class WalletBalanceActivity : BaseComposeActivity() {
         params["payment_preference"] = Preferences.get(this, Preferences.KEY_PAYMENT_PREFERENCE) ?: "1"
         HomeUtil().putDefaultParams(params)
 
-        apiInterface.updatePaymentPreference(params).enqueue(object : Callback<JsonObject> {
+        apiInterface.updatePaymentPreferenceCallback(params).enqueue(object : Callback<JsonObject> {
             override fun onResponse(call: Call<JsonObject>, response: Response<JsonObject>) {
                 // Silent update — matches old behavior
             }
@@ -178,7 +178,7 @@ class WalletBalanceActivity : BaseComposeActivity() {
         params["longitude"] = Preferences.get(this, Preferences.KEY_LONGITUDE) ?: "0"
         HomeUtil().putDefaultParams(params)
 
-        apiInterface.fetchWalletBalance(params).enqueue(object : Callback<JsonObject> {
+        apiInterface.fetchWalletBalanceCallback(params).enqueue(object : Callback<JsonObject> {
             override fun onResponse(call: Call<JsonObject>, response: Response<JsonObject>) {
                 uiState = uiState.copy(isLoading = false)
                 try {

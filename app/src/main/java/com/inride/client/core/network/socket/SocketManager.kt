@@ -21,14 +21,23 @@ import java.util.logging.Logger
 class SocketManager {
     private val logger = AppLogger.create<SocketManager>()
     private var mSocket: Socket? = null
+    private var currentSocketUrl: String? = null
 
     private var emitSuccessCallback_SendMessage: EmitSuccessCallback_SendMessage? = null
     private var emitSuccessCallback_ChatList: EmitSuccessCallback_ChatList? = null
     private var emitSuccessCallback_ReceiveMessage: EmitSuccessCallback_ReceiveMessage? = null
     private var emitSuccessCallback_ListOfMessages: EmitSuccessCallback_ListOfMessages? = null
+    private var activeEngagementId: Int? = null
 
-    val onConnected = Emitter.Listener { args ->
-        logger.w("onConnected")
+    private val onConnected = Emitter.Listener { args ->
+        val userId = Preferences.get(MyApplication.getInstance(), Preferences.KEY_USER_ID)
+        logger.w("5009 socket connected Socket_ID: ${mSocket?.id()} User_ID: $userId URL: ${SocketConstant.SERVER_URL}")
+        val persistedId = Preferences.getInt(MyApplication.getInstance(), Preferences.KEY_ACTIVE_ENGAGEMENT_ID)
+        val idToJoin = if (persistedId != 0) persistedId else activeEngagementId
+        
+        idToJoin?.let { id ->
+            joinEngagement(id)
+        }
     }
     val onPing = Emitter.Listener { args ->
         logger.w("onPing")
@@ -37,24 +46,50 @@ class SocketManager {
         logger.w("onConnecting")
     }
     val onDisconnect = Emitter.Listener { args ->
-        logger.w("onDisconnect")
+        val userId = Preferences.get(MyApplication.getInstance(), Preferences.KEY_USER_ID)
+        logger.w("5009 socket disconnect Socket_ID: ${mSocket?.id()} User_ID: $userId URL: ${SocketConstant.SERVER_URL}")
     }
-    val onConnectError = Emitter.Listener { args ->
-        logger.w("onConnectError: ${args.contentToString()}")
+    private val onConnectError = Emitter.Listener { args ->
+        val error = if (args.isNotEmpty()) args[0] else "Unknown error"
+        logger.w("SOCKET_DEBUG: !!! RIDES SOCKET (5009) CONNECTION ERROR !!! Detail: $error")
+        if (error is JSONObject) {
+            logger.w("SOCKET_DEBUG: Error JSON: $error")
+        }
+        if (error is Exception) {
+            error.printStackTrace()
+        }
+    }
+
+    private val onReconnect = Emitter.Listener { args ->
+        logger.w("SOCKET_DEBUG: RIDES SOCKET (5009) RECONNECTED. New ID: ${mSocket?.id()}")
+    }
+
+    private val onReconnectAttempt = Emitter.Listener { args ->
+        val attempt = if (args.isNotEmpty()) args[0] else "unknown"
+        logger.d("SOCKET_DEBUG: RIDES SOCKET (5009) RECONNECT ATTEMPT: #$attempt")
+    }
+
+    private val onReconnectError = Emitter.Listener { args ->
+        val error = if (args.isNotEmpty()) args[0] else "Unknown error"
+        logger.e("SOCKET_DEBUG: RIDES SOCKET (5009) RECONNECT ERROR: $error")
     }
 
     val onGetDriverETA = Emitter.Listener { args ->
+        logger.d("SOCKET_DEBUG: Received 'get_driver_eta_response' event")
         try {
-            if (Preferences.getBool(MyApplication.getInstance(), Preferences.KEY_IS_SOCKET)) {
-                logger.w("onGetDriverETA: ${JSONObject(args[0].toString())}")
+            val responseData = args[0].toString()
+            logger.w("SOCKET_DEBUG: onGetDriverETA data: $responseData")
+            
+          //  if (Preferences.getBool(MyApplication.getInstance(), Preferences.KEY_IS_SOCKET)) {
                 CustomerArrivedSocket().apply {
-                    message = JSONObject(args[0].toString()).toString()
+                    message = responseData
                     EventBus.getDefault().post(this)
                 }
-            } else {
-                mSocket?.off("get_driver_eta")
-            }
+//            } else {
+//                logger.w("SOCKET_DEBUG: KEY_IS_SOCKET is false, but keeping listener active for status updates.")
+//            }
         } catch (e: Exception) {
+            logger.e("SOCKET_DEBUG: Error in onGetDriverETA", e)
             e.printStackTrace()
         }
     }
@@ -79,14 +114,20 @@ class SocketManager {
     }
 
     fun connectSocket(mContext: Context): Socket? {
-        logger.w("connectSocket")
-        if (mSocket != null && mSocket!!.connected()) return mSocket
+        val userId = Preferences.get(mContext, Preferences.KEY_USER_ID)
+        val accessToken = Preferences.get(mContext, Preferences.ACCESS_TOKEN)
+        
+        logger.w("connectSocket: userId=$userId, hasToken=${!accessToken.isNullOrEmpty()}")
+        
+        if (mSocket != null && mSocket!!.connected()) {
+            logger.i("connectSocket: Already connected, returning existing socket.")
+            return mSocket
+        }
 
         try {
             val httpLoggingInterceptor = HttpLoggingInterceptor().apply {
                 setLevel(HttpLoggingInterceptor.Level.BODY)
             }
-            logger.w("okhttp3 interceptor: $httpLoggingInterceptor")
 
             val okHttpClient = OkHttpClient.Builder()
                 .addInterceptor(httpLoggingInterceptor)
@@ -96,38 +137,108 @@ class SocketManager {
                 callFactory = okHttpClient
                 webSocketFactory = okHttpClient
                 reconnection = true
-                query = "user_id=${Preferences.get(mContext, Preferences.KEY_USER_ID)}&user_type=0&access_token=${Preferences.get(mContext, Preferences.ACCESS_TOKEN)}"
+                reconnectionAttempts = Int.MAX_VALUE
+                reconnectionDelay = 2000
+                // Force websocket only for stability on these specific server ports
+                transports = arrayOf("websocket")
+                
+                val safeUserId = if (userId.isNullOrEmpty() || userId.equals("null", true) || userId.equals("NA", true)) "" else userId
+                val safeToken = if (accessToken.isNullOrEmpty() || accessToken.equals("null", true) || accessToken.equals("NA", true)) "" else accessToken
+                
+                query = "user_id=$safeUserId&user_type=0&access_token=$safeToken"
             }
 
-            // Use rides socket path from remote config
+            val fullUrl = SocketConstant.SERVER_URL
+            val path = SocketConstant.RIDES_SOCKET_PATH ?: "/socket.io/"
+            logger.w("SOCKET_DEBUG: Preparing connection to $fullUrl with path '$path'")
+
             if (!SocketConstant.RIDES_SOCKET_PATH.isNullOrEmpty()) {
                 options.path = SocketConstant.RIDES_SOCKET_PATH
-                logger.d("Rides socket path APPLIED: ${options.path}, SERVER_URL: '${SocketConstant.SERVER_URL}'")
-            } else {
-                logger.d("Rides socket path is NULL — using default /socket.io/, SERVER_URL: '${SocketConstant.SERVER_URL}'")
             }
 
-            Logger.getLogger(javaClass.name).level = Level.ALL
+            Logger.getLogger(IO::class.java.name).level = Level.ALL
 
             mSocket = IO.socket(SocketConstant.SERVER_URL, options)
 
             mSocket?.apply {
-                on("onConnected", onConnected)
-                on(Socket.EVENT_PING, onPing)
-                on(Socket.EVENT_CONNECTING, onConnecting)
+                // Remove existing listeners to avoid duplicates
+                off(Socket.EVENT_CONNECT, onConnected)
+//                off(Socket.EVENT_RECONNECT, onReconnect)
+//                off(Socket.EVENT_RECONNECT_ATTEMPT, onReconnectAttempt)
+//                off(Socket.EVENT_RECONNECT_ERROR, onReconnectError)
+//                off(Socket.EVENT_PING, onPing)
+                off(Socket.EVENT_DISCONNECT, onDisconnect)
+                off(Socket.EVENT_CONNECT_ERROR, onConnectError)
+                off("get_driver_eta_response", onGetDriverETA)
+                off("welcome2", onSocketWelcome)
+
+                // Re-add listeners
+                on(Socket.EVENT_CONNECT, onConnected)
+//                on(Socket.EVENT_RECONNECT, onReconnect)
+//                on(Socket.EVENT_RECONNECT_ATTEMPT, onReconnectAttempt)
+//                on(Socket.EVENT_RECONNECT_ERROR, onReconnectError)
+//                on(Socket.EVENT_PING, onPing)
                 on(Socket.EVENT_DISCONNECT, onDisconnect)
                 on(Socket.EVENT_CONNECT_ERROR, onConnectError)
-                on(Socket.EVENT_CONNECT_TIMEOUT, onConnectError)
-                on("get_driver_eta", onGetDriverETA)
+                on("get_driver_eta_response", onGetDriverETA)
                 on("welcome2", onSocketWelcome)
-                connect()
+                
+                if (!connected()) {
+                    logger.w("SOCKET_DEBUG: Invoking connect(). Current state: disconnected")
+                    connect()
+                } else {
+                    logger.i("SOCKET_DEBUG: Already connected, skipping redundant connect() call.")
+                }
             }
         } catch (e: Exception) {
+            logger.e("SOCKET_DEBUG: connectSocket failed", e)
             e.printStackTrace()
         }
 
-        logger.i("connectSocket: mSocket ${mSocket?.id()}")
+        logger.i("connectSocket trace: mSocket ID ${mSocket?.id()} isConnected=${mSocket?.connected()}")
         return mSocket
+    }
+
+    fun joinEngagement(engagementId: Int) {
+        if (engagementId == 0) return
+        this.activeEngagementId = engagementId
+        // Persist the engagement ID to handle app restarts/kills
+        Preferences.saveInt(MyApplication.getInstance(), Preferences.KEY_ACTIVE_ENGAGEMENT_ID, engagementId)
+        
+        val json = JSONObject().apply {
+            put("engagement_id", engagementId)
+        }
+
+        val isConnected = mSocket != null && mSocket!!.connected()
+
+        if (isConnected) {
+            mSocket?.emit("join_engagement_room", json, object : Ack {
+                override fun call(vararg args: Any) {
+                    val userId = Preferences.get(MyApplication.getInstance(), Preferences.KEY_USER_ID)
+                    logger.w("room connected Socket_ID: ${mSocket?.id()} User_ID: $userId URL: ${SocketConstant.SERVER_URL}")
+                }
+            })
+        }
+    }
+
+    /**
+     * Clears the active engagement ID from memory and preferences.
+     * Should be called when the ride is finished or cancelled.
+     */
+    fun clearEngagement() {
+        logger.d("SOCKET_DEBUG: Clearing active engagement: $activeEngagementId")
+        this.activeEngagementId = null
+        Preferences.saveInt(MyApplication.getInstance(), Preferences.KEY_ACTIVE_ENGAGEMENT_ID, 0)
+    }
+
+    fun setupEtaListener() {
+        mSocket?.off("get_driver_eta_response", onGetDriverETA) // ensure no duplicates
+        mSocket?.on("get_driver_eta_response", onGetDriverETA)
+    }
+
+    fun removeEtaListener() {
+        mSocket?.off("get_driver_eta_response", onGetDriverETA)
+        activeEngagementId = null
     }
 
     fun isSocketConnected(): Boolean {

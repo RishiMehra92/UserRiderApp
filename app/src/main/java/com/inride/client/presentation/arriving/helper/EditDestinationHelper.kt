@@ -43,16 +43,7 @@ import retrofit2.Callback
 import retrofit2.Response
 import java.lang.reflect.Type
 
-/**
- * Self-contained Edit Destination helper — shows as a ModalBottomSheet overlay
- * directly on top of ArrvingDriverActivity (same pattern as CancelRideHelper).
- *
- * Usage:
- *   editDestinationHelper = EditDestinationHelper(activity) { loc, lat, lng ->
- *       // called when user confirms new destination
- *   }
- *   editDestinationHelper.show(pickupAddress, dropAddress, engagementId)
- */
+
 class EditDestinationHelper(
     private val activity: Activity,
     private val onDestinationUpdated: (loc: String, lat: String, lng: String) -> Unit
@@ -191,7 +182,7 @@ class EditDestinationHelper(
     private fun callSearchOpenPremises(pos: Int, priorities: ArrayList<ReverseApiPriority>, url: String) {
         if (!MyApplication.getInstance().isOnline()) return
         ApiClient.client.create(ApiInterface::class.java)
-            .searchAutoCompleteOpenPremises(url)
+            .searchAutoCompleteOpenPremisesCallback(url)
             .enqueue(object : Callback<JsonArray> {
                 override fun onResponse(call: Call<JsonArray>, response: Response<JsonArray>) {
                     try {
@@ -223,7 +214,7 @@ class EditDestinationHelper(
     private fun callSearchSelfServer(pos: Int, priorities: ArrayList<ReverseApiPriority>, url: String) {
         if (!MyApplication.getInstance().isOnline()) return
         ApiClient.client.create(ApiInterface::class.java)
-            .searchAutoComplete(url)
+            .searchAutoCompleteCallback(url)
             .enqueue(object : Callback<JsonObject> {
                 override fun onResponse(call: Call<JsonObject>, response: Response<JsonObject>) {
                     try {
@@ -256,7 +247,7 @@ class EditDestinationHelper(
     private fun callGoogleMapAutoComplete(pos: Int, priorities: ArrayList<ReverseApiPriority>, url: String) {
         if (!MyApplication.getInstance().isOnline()) return
         ApiClient.googleMapClient.create(ApiInterface::class.java)
-            .searchAutoComplete(url)
+            .searchAutoCompleteCallback(url)
             .enqueue(object : Callback<JsonObject> {
                 override fun onResponse(call: Call<JsonObject>, response: Response<JsonObject>) {
                     try {
@@ -359,7 +350,7 @@ class EditDestinationHelper(
 
     // ─── Update Location API ──────────────────────────────────────
     // Uses ApiInterface (Callback-based) with the same endpoint as ChangeDropLocationActivity's
-    // ChangeLocationViewModel → ChangeLocationRepository → ApiServiceNew.updateLocation()
+    // ChangeLocationViewModel → ChangeLocationRepository → ApiInterface.updateLocation()
 
     fun updateLocAPI(dropLat: String, dropLong: String, description: String, isConfirm: Boolean, newFare: String) {
         if (!MyApplication.getInstance().isOnline()) return
@@ -383,7 +374,7 @@ class EditDestinationHelper(
         lastUpdateParams = params
         Log.i("EditDestination-Params", JSONObject(params as Map<*, *>).toString())
 
-        // Use ApiInterface (the legacy callback client — same base URL as ApiServiceNew)
+        // Use ApiInterface (the legacy callback client — same base URL as ApiInterface)
         ApiClient.client.create(ApiInterface::class.java)
             .UpdateLocationAPI(params)
             .enqueue(object : Callback<JsonObject> {

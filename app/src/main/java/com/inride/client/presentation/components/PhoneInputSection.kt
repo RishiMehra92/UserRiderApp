@@ -80,7 +80,7 @@ fun PhoneInputSection(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 20.dp, vertical = 20.dp)
-                .height(48.dp)
+                .height(52.dp)
                 .border(1.5.dp, borderColor, RoundedCornerShape(8.dp))
                 .clip(RoundedCornerShape(8.dp))
                 .padding(horizontal = 12.dp),
@@ -125,7 +125,9 @@ fun PhoneInputSection(
                 PoppinsText(
                     text = countryState.dialCode,
                     fontSize = 16.sp,
+                    fontWeight = FontWeight.Medium,
                     color = InRideColors.Black
+
                 )
             }
 
@@ -158,7 +160,7 @@ fun PhoneInputSection(
                     },
                     textStyle = TextStyle(
                         fontFamily = PoppinsFamily,
-                        fontWeight = FontWeight.Normal,
+                        fontWeight = FontWeight.Medium,
                         fontSize = 16.sp,
                         color = InRideColors.Black
                     ),
@@ -213,36 +215,79 @@ fun PhoneInputSection(
 }
 
 // ─── Phone Number Visual Transformation ─────────────────────
+//class PhoneVisualTransformation : VisualTransformation {
+//    override fun filter(text: AnnotatedString): TransformedText {
+//        val digits = text.text
+//        val out = StringBuilder()
+//        for (i in digits.indices) {
+//            when (i) {
+//                0 -> out.append('(')
+//                3 -> out.append(") ")
+//                6 -> out.append('-')
+//            }
+//            out.append(digits[i])
+//        }
+//        val formatted = out.toString()
+//        val offsetMapping = object : OffsetMapping {
+//            override fun originalToTransformed(offset: Int): Int {
+//                if (offset <= 0) return 0
+//                if (offset <= 3) return offset + 1
+//                if (offset <= 6) return offset + 3
+//                return offset + 4
+//            }
+//            override fun transformedToOriginal(offset: Int): Int {
+//                if (offset <= 0) return 0
+//                if (offset <= 1) return 0
+//                if (offset <= 4) return offset - 1
+//                if (offset <= 6) return 3
+//                if (offset <= 9) return offset - 3
+//                if (offset <= 10) return 6
+//                return offset - 4
+//            }
+//        }
+//        return TransformedText(AnnotatedString(formatted), offsetMapping)
+//    }
+//}
+
 class PhoneVisualTransformation : VisualTransformation {
     override fun filter(text: AnnotatedString): TransformedText {
         val digits = text.text
         val out = StringBuilder()
+
         for (i in digits.indices) {
+            // Add separator
             when (i) {
-                0 -> out.append('(')
-                3 -> out.append(") ")
-                6 -> out.append('-')
+                3, 6 -> out.append(" - ")
             }
             out.append(digits[i])
         }
+
         val formatted = out.toString()
+
         val offsetMapping = object : OffsetMapping {
+
             override fun originalToTransformed(offset: Int): Int {
-                if (offset <= 0) return 0
-                if (offset <= 3) return offset + 1
-                if (offset <= 6) return offset + 3
-                return offset + 4
+                return when {
+                    offset <= 3 -> offset
+                    offset <= 6 -> offset + 3 // first " - "
+                    else -> offset + 6 // second " - "
+                }
             }
+
             override fun transformedToOriginal(offset: Int): Int {
-                if (offset <= 0) return 0
-                if (offset <= 1) return 0
-                if (offset <= 4) return offset - 1
-                if (offset <= 6) return 3
-                if (offset <= 9) return offset - 3
-                if (offset <= 10) return 6
-                return offset - 4
+                return when {
+                    offset <= 3 -> offset
+                    offset <= 6 -> 3
+                    offset <= 9 -> offset - 3
+                    offset <= 12 -> 6
+                    else -> offset - 6
+                }
             }
         }
-        return TransformedText(AnnotatedString(formatted), offsetMapping)
+
+        return TransformedText(
+            AnnotatedString(formatted),
+            offsetMapping
+        )
     }
 }

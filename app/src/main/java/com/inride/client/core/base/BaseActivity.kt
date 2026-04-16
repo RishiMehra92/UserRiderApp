@@ -40,7 +40,8 @@ import com.inride.client.R
 import com.inride.client.core.common.Preferences
 import com.inride.client.core.location.IBaseLocationListener
 import com.inride.client.core.network.retrofit.Constants
-import com.inride.client.presentation.adapters.ui.DialogUserAccountDeleteBridge
+import com.inride.client.presentation.adapters.ui.DialogSomethingWentWrongBridge
+// import com.inride.client.presentation.adapters.ui.DialogUserAccountDeleteBridge
 import com.inride.client.presentation.adapters.ui.DialogLowWalletBridge
 import com.inride.client.core.util.LocaleHelper
 import java.util.Locale
@@ -167,14 +168,9 @@ abstract class BaseActivity : AppCompatActivity(), IBaseLocationListener {
     open fun somethingWentWrongDialog() {
         if (isFinishing || isDestroyed) return
         isShow = true
-        currentDialog = DialogUserAccountDeleteBridge.showDialog(
+        currentDialog = DialogSomethingWentWrongBridge.showDialog(
             this,
-            onDeleteClick = {
-                currentDialog?.dismiss()
-                currentDialog = null
-                isShow = false
-            },
-            onBackClick = {
+            onCloseClick = {
                 Constants.BASE_URL = Preferences.get(this@BaseActivity, Preferences.REMOTE_BASE_URL)
                 currentDialog?.dismiss()
                 currentDialog = null
@@ -197,19 +193,29 @@ abstract class BaseActivity : AppCompatActivity(), IBaseLocationListener {
     fun errorDialog(title: String?, desc: String?) {
         if (isFinishing || isDestroyed) return
         isShow = true
-        currentDialog = DialogUserAccountDeleteBridge.showDialog(
+        currentDialog = DialogSomethingWentWrongBridge.showDialog(
             this,
-            onDeleteClick = {
-                currentDialog?.dismiss()
-                currentDialog = null
-                isShow = false
-            },
-            onBackClick = {
+            title = title ?: getString(R.string.something_went_wrong),
+            description = desc,
+            onCloseClick = {
                 currentDialog?.dismiss()
                 currentDialog = null
                 isShow = false
             }
         )
+//        currentDialog = DialogUserAccountDeleteBridge.showDialog(
+//            this,
+//            onDeleteClick = {
+//                currentDialog?.dismiss()
+//                currentDialog = null
+//                isShow = false
+//            },
+//            onBackClick = {
+//                currentDialog?.dismiss()
+//                currentDialog = null
+//                isShow = false
+//            }
+//        )
     }
 
     fun isDialodShow(): Boolean {
@@ -225,7 +231,7 @@ abstract class BaseActivity : AppCompatActivity(), IBaseLocationListener {
         fusedLocationClient?.lastLocation?.addOnSuccessListener(this) { location: Location? ->
             if (location != null) {
                 if (location.longitude != 0.0) {
-                    logger.e("CurrentLocationFromBase1: ${location.latitude}")
+                    logger.d("LocationUpdate: Received location in BaseActivity: ${location.latitude}, ${location.longitude}")
                     Preferences.save(this, Preferences.KEY_LATITUDE, location.latitude.toString())
                     Preferences.save(this, Preferences.KEY_LONGITUDE, location.longitude.toString())
                 } else {

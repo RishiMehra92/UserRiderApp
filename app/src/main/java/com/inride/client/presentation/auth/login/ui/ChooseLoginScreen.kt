@@ -66,7 +66,7 @@ sealed class BannerState {
 
 
 @Composable
-    fun ChooseLoginScreen(
+fun ChooseLoginScreen(
     operatorLabel: String,
     operatorComment: String,
     bannerState: BannerState,
@@ -86,6 +86,7 @@ sealed class BannerState {
             .padding(bottom = 20.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
+        Spacer(modifier = Modifier.height(10.dp))
         // ── Operator Label (fixed min-height to prevent layout shift) ──
         Box(
             modifier = Modifier
@@ -104,6 +105,7 @@ sealed class BannerState {
                 )
             }
         }
+        Spacer(modifier = Modifier.height(10.dp))
 
         // ── Banner / Image Area ─────────────────────────────────
         Box(
@@ -148,23 +150,24 @@ sealed class BannerState {
             PoppinsText(
                 text = formattedComment,
                 fontWeight = FontWeight.Medium,
-                fontSize = 13.sp,
+                fontSize = 16.sp,
                 color = InRideColors.DarkBlue,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(top = 25.dp, start = 25.dp, end = 25.dp)
             )
         }
-
+        Spacer(modifier = Modifier.height(20.dp))
         // ── Continue with Phone ─────────────────────────────────
         PoppinsText(
             text = stringResource(R.string.continue_with_phone_number),
-            fontWeight = FontWeight.Bold,
+            fontWeight = FontWeight.SemiBold,
             color = InRideColors.DarkBlue,
             textAlign = TextAlign.Center,
+            fontSize = 16.sp,
             modifier = Modifier.padding(top = 30.dp)
         )
 
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(10.dp))
 
         // ── Phone Row ───────────────────────────────────────────
         PhoneRow(
@@ -175,18 +178,24 @@ sealed class BannerState {
         // ── OR Divider ──────────────────────────────────────────
         OrDivider(modifier = Modifier.padding(top = 20.dp))
 
-        Spacer(modifier = Modifier.height(20.dp))
 
         // ── Google Sign-In Button ───────────────────────────────
+        PoppinsText(
+            text = stringResource(R.string.continue_with_spcial),
+            fontWeight = FontWeight.SemiBold,
+            color = InRideColors.DarkBlue,
+            textAlign = TextAlign.Center,
+            fontSize = 16.sp,
+            modifier = Modifier.padding(top = 20.dp)
+        )
+
+        Spacer(modifier = Modifier.height(10.dp))
+
         GoogleSignInButton(onClick = onGoogleSignIn)
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // ── Terms & Privacy ─────────────────────────────────────
-//        TermsText(
-//            onTermsClick = onTermsClick,
-//            onPolicyClick = onPolicyClick
-//        )
+
     }
 }
 
@@ -244,11 +253,11 @@ private fun AutoScrollBanner(urls: List<String>) {
             modifier = Modifier.fillMaxSize(),
             loading = { ShimmerBox() },
             error = {
-                 Box(
-                     modifier = Modifier
-                         .fillMaxSize()
-                         .background(InRideColors.GreyLight)
-                 )
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(InRideColors.GreyLight)
+                )
             }
         )
     }
@@ -293,15 +302,15 @@ private fun PhoneRow(
         // Country code
         PoppinsText(
             text = countryState.dialCode,
-            color = InRideColors.Black
+            color = InRideColors.hintColor
         )
 
         Spacer(modifier = Modifier.width(16.dp))
 
         // Placeholder
         PoppinsText(
-            text =stringResource( R.string.phone_num),
-            color = Color(0xFF595968)
+            text = stringResource(R.string.phone_num),
+            color =  InRideColors.hintColor
         )
     }
 }
@@ -317,19 +326,19 @@ private fun OrDivider(modifier: Modifier = Modifier) {
     ) {
         Divider(
             modifier = Modifier.weight(1f),
-            color = Color(0xFF595968).copy(alpha = 0.3f),
+            color =Color.Transparent, //Color(0xFF595968).copy(alpha = 0.3f),
             thickness = 1.dp
         )
         PoppinsText(
             text = stringResource(R.string.or_caps),
-            fontWeight = FontWeight.Medium,
-            fontSize = 12.sp,
-            color = Color(0xFF595968),
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 14.sp,
+            color = InRideColors.Black,
             modifier = Modifier.padding(horizontal = 10.dp)
         )
         Divider(
             modifier = Modifier.weight(1f),
-            color = Color(0xFF595968).copy(alpha = 0.3f),
+            color = Color.Transparent,//Color(0xFF595968).copy(alpha = 0.3f),
             thickness = 1.dp
         )
     }
@@ -343,7 +352,7 @@ private fun GoogleSignInButton(onClick: () -> Unit) {
             .fillMaxWidth()
             .padding(horizontal = 18.dp)
             .height(48.dp)
-            .border(1.5.dp, InRideColors.DarkBlue, RoundedCornerShape(8.dp))
+            .border(1.5.dp, InRideColors.hintColor, RoundedCornerShape(8.dp))
             .clip(RoundedCornerShape(8.dp))
             .singleClick { onClick() }
     ) {
@@ -361,50 +370,9 @@ private fun GoogleSignInButton(onClick: () -> Unit) {
         PoppinsText(
             text = stringResource(R.string.continue_with_google),
             fontWeight = FontWeight.Medium,
-            color = InRideColors.DarkBlue,
+            color =  InRideColors.hintColor,
             modifier = Modifier.align(Alignment.Center)
         )
     }
 }
 
-// ─── Terms Text ─────────────────────────────────────────────────
-@Composable
-private fun TermsText(
-    onTermsClick: () -> Unit,
-    onPolicyClick: () -> Unit
-) {
-    Row(
-        modifier = Modifier.padding(horizontal = 20.dp),
-        horizontalArrangement = Arrangement.Center
-    ) {
-        PoppinsText(
-            text = stringResource(R.string.accept_terms_prefix),
-            fontSize = 11.sp,
-            color = Color(0xFF595968)
-        )
-    }
-    Row(
-        modifier = Modifier.padding(horizontal = 20.dp),
-        horizontalArrangement = Arrangement.Center
-    ) {
-        PoppinsText(
-            text = stringResource(R.string.terms_and_conditions),
-            fontWeight = FontWeight.Medium,
-            fontSize = 11.sp,
-            color = InRideColors.DarkBlue,
-            modifier = Modifier.singleClick { onTermsClick() }
-        )
-        PoppinsText(
-            text = stringResource(R.string.and_with_spaces),
-            fontSize = 11.sp,
-            color = Color(0xFF595968)
-        )
-        PoppinsText(
-            text = stringResource(R.string.privacy_policy),
-            fontWeight = FontWeight.Medium,
-            fontSize = 11.sp,
-            color = InRideColors.DarkBlue,
-            modifier = Modifier.singleClick { onPolicyClick() }
-        )
-    }
-}

@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -66,17 +67,7 @@ data class CancelRideSheetState(
     val isROR: Boolean = false
 )
 
-// ─── Bottom Sheet ───────────────────────────────────────────────
 
-/**
- * Compose ModalBottomSheet for cancelling a ride.
- * Three-step flow:
- *  1. Confirmation — "Do you really want to cancel?"
- *  2. Reason selection — pick a reason or tap "Others" for custom input.
- *  3. Custom reason input — type a custom cancellation reason.
- *
- * Replaces dialog_cancel_ride.xml + RideCancellationActivity.
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CancelRideBottomSheet(
@@ -161,6 +152,7 @@ private fun ConfirmationStep(
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .navigationBarsPadding()
             .padding(horizontal = 20.dp)
             .padding(top = 24.dp, bottom = 32.dp),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -247,6 +239,7 @@ private fun ReasonSelectionStep(
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .navigationBarsPadding()
             .padding(top = 20.dp, bottom = 32.dp)
     ) {
         // Header with back arrow

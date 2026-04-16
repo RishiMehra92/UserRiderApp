@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -13,9 +14,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.inride.client.presentation.theme.InRideColors
+import com.inride.client.presentation.theme.PoppinsButton
 import com.inride.client.presentation.theme.PoppinsText
 
 @Composable
@@ -38,9 +42,9 @@ fun DialogUserAccountDeleteCompose(
                 .fillMaxWidth()
                 .padding(bottom = 8.dp),
             fontSize = 15.sp,
-            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+            fontWeight = FontWeight.Bold,
             color = InRideColors.Black,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            textAlign = TextAlign.Center
         )
 
         // Message
@@ -50,45 +54,24 @@ fun DialogUserAccountDeleteCompose(
                 .fillMaxWidth()
                 .padding(top = 15.dp, bottom = 8.dp),
             fontSize = 13.sp,
-            fontWeight = androidx.compose.ui.text.font.FontWeight.Medium,
+            fontWeight = FontWeight.Medium,
             color = InRideColors.GreyIcon,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            textAlign = TextAlign.Center
         )
 
         // Delete Button
-        PoppinsText(
+        PoppinsButton(
             text = "Delete Account",
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(35.dp)
-                .background(InRideColors.RedNew, shape = RoundedCornerShape(20.dp))
-                .clickable(
-                    indication = null,
-                    interactionSource = remember { MutableInteractionSource() }
-                ) { onDeleteClick() }
-                .padding(top = 20.dp, start = 10.dp, end = 10.dp),
-            fontSize = 14.sp,
-            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
-            color = InRideColors.White,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            onClick ={
+                onDeleteClick()
+            }, backgroundColor = InRideColors.Red
         )
-
+        Spacer(modifier = Modifier.height(16.dp))
         // Back Button
-        PoppinsText(
+        PoppinsButton(
             text = "Back",
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(35.dp)
-                .background(InRideColors.GreyButton, shape = RoundedCornerShape(20.dp))
-                .clickable(
-                    indication = null,
-                    interactionSource = remember { MutableInteractionSource() }
-                ) { onBackClick() }
-                .padding(top = 10.dp, start = 10.dp, end = 10.dp),
-            fontSize = 14.sp,
-            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
-            color = InRideColors.Black,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+         onClick = { onBackClick() },
+            backgroundColor = InRideColors.GreyLight2
         )
     }
 }

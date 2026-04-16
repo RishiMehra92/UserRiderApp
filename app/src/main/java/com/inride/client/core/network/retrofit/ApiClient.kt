@@ -11,6 +11,7 @@ import com.google.gson.GsonBuilder
 import com.inride.client.BuildConfig
 import com.inride.client.core.network.AuthInterceptor
 import com.inride.client.core.network.CurlInterceptor
+import com.inride.client.core.network.LocationValidationInterceptor
 import com.inride.client.core.util.MyApplication.Companion.getInstance
 import okhttp3.ConnectionPool
 import okhttp3.HttpUrl
@@ -168,6 +169,7 @@ class ApiClient : Application() {
                                     .connectionPool(sConnectionPool)
                                     .addInterceptor(createLoggingInterceptor())
                                     .addInterceptor(AuthInterceptor(getInstance()))
+                                    .addInterceptor(LocationValidationInterceptor())
                                     .addInterceptor(createBasePathInterceptor())
                                     .readTimeout(15, TimeUnit.SECONDS)
                                     .connectTimeout(10, TimeUnit.SECONDS)
@@ -232,6 +234,7 @@ class ApiClient : Application() {
                                     .connectionPool(sConnectionPool)
                                     .addInterceptor(createLoggingInterceptor())
                                     .addInterceptor(AuthInterceptor(getInstance()))
+                                    .addInterceptor(LocationValidationInterceptor())
                                     .addInterceptor(createBasePathInterceptor())
                                     .readTimeout(8, TimeUnit.SECONDS)
                                     .connectTimeout(8, TimeUnit.SECONDS)
@@ -271,6 +274,7 @@ class ApiClient : Application() {
                                     .connectionPool(sConnectionPool)
                                     .addInterceptor(createLoggingInterceptor())
                                     .addInterceptor(AuthInterceptor(getInstance()))
+                                    .addInterceptor(LocationValidationInterceptor())
                                     .addInterceptor(createBasePathInterceptor())
                                     .readTimeout(20, TimeUnit.SECONDS)
                                     .connectTimeout(15, TimeUnit.SECONDS)
@@ -308,6 +312,7 @@ class ApiClient : Application() {
                                 OkHttpClient.Builder()
                                     .connectionPool(sConnectionPool)
                                     .addInterceptor(createLoggingInterceptor())
+                                    .addInterceptor(LocationValidationInterceptor())
                                     .readTimeout(20, TimeUnit.SECONDS)
                                     .connectTimeout(15, TimeUnit.SECONDS)
                                     .writeTimeout(15, TimeUnit.SECONDS)

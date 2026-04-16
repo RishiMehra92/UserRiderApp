@@ -6,11 +6,11 @@ import com.inride.client.presentation.ridehistory.UpcomingRideResponse
 import com.inride.client.presentation.wallet.Transaction.Tmodel.RequestTransactionHistoryModel
 import com.inride.client.core.base.BaseRepository
 import com.inride.client.core.base.BaseResult
-import com.inride.client.data.remote.ApiServiceNew
+import com.inride.client.core.network.retrofit.ApiInterface
 import javax.inject.Inject
 
 class RideHistoryRepository @Inject constructor(
-    private val apiServiceNew: ApiServiceNew
+    private val apiServiceNew: ApiInterface
 ) : BaseRepository() {
 
     suspend fun getRecentRides(

@@ -33,6 +33,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import com.inride.client.presentation.auth.login.ui.ChooseLoginScreen
 import com.inride.client.presentation.auth.login.ui.BannerState
  import com.inride.client.core.base.BaseComposeActivity
+import com.inride.client.core.network.retrofit.ApiInterface
 import com.inride.client.presentation.components.CountryState
 
 
@@ -175,44 +176,7 @@ class ChooseLoginActivity : BaseComposeActivity() {
         return null
     }
 
-    private fun checkCountryViaIp() {
-        if (!MyApplication.getInstance().isOnline()) return
-        try {
-            val apiInterface = com.inride.client.core.network.retrofit.ApiClient.client
-                .create(com.inride.client.core.network.retrofit.ApiInterface::class.java)
-            val resultCall = apiInterface.getCountry("http://ip-api.com/json")
-            resultCall.enqueue(object : retrofit2.Callback<com.inride.client.domain.models.IPCountryCheckModel> {
-                override fun onResponse(
-                    call: retrofit2.Call<com.inride.client.domain.models.IPCountryCheckModel>,
-                    response: retrofit2.Response<com.inride.client.domain.models.IPCountryCheckModel>
-                ) {
-                    if (response.body()?.status == "success") {
-                        val countries = com.mukesh.countrypicker.Country.getAllCountries()
-                        countries?.forEach { country ->
-                            if (country.name.equals(response.body()!!.country, ignoreCase = true)) {
-                                countryState = CountryState(
-                                    flagResId = country.flag,
-                                    dialCode = country.dialCode
-                                )
-                                return
-                            }
-                        }
-                    }
-                }
 
-                override fun onFailure(
-                    call: retrofit2.Call<com.inride.client.domain.models.IPCountryCheckModel>,
-                    t: Throwable
-                ) {
-                    logger.d("IP country detection failed: ${t.message}")
-                }
-            })
-        } catch (_: Exception) { }
-    }
-
-    // -----------------------------------------------------------
-    // GOOGLE SIGN-IN
-    // -----------------------------------------------------------
 
     private fun setupGoogleSignIn() {
         val webClientId = getString(R.string.default_web_client_id)

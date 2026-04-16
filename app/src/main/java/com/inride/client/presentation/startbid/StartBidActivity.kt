@@ -11,6 +11,7 @@ import android.net.ConnectivityManager
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import com.inride.client.core.util.AppLogger
 import android.view.View
 import android.widget.Toast
@@ -115,6 +116,7 @@ import com.inride.client.core.interfaces.Internetchange
 import com.inride.client.core.network.retrofit.ApiResponseFlags
 import com.inride.client.core.network.socket.CustomerRequestSocket
 import com.inride.client.core.receiver.MyInternetReceiver
+import com.inride.client.core.util.AddressUtil
 import com.inride.client.core.util.EncryptionUtils
 import com.inride.client.core.util.HomeUtil
 import com.inride.client.core.util.MyApplication
@@ -271,7 +273,9 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
 
     override fun onPause() {
         super.onPause()
-        MyApplication.REF_SMART_APPLICATION?.getSocketRequestManager()?.disconnectSocket()
+        // DO NOT disconnect the 5013 socket on pause! 
+        // If the driver accepts the ride while the app is in the background, we need to receive that notification!
+
     }
 
     override fun onStop() {
@@ -319,8 +323,13 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
             sourceLongitude = intent.getDoubleExtra("longitude", 0.0)
             destinationLatitude = intent.getDoubleExtra("op_drop_latitude", 0.0)
             destinationLongitude = intent.getDoubleExtra("op_drop_longitude", 0.0)
-            destinationName = intent.getStringExtra("drop_location_address") ?: ""
-            sourceName = intent.getStringExtra("pickup_location_address") ?: ""
+            destinationName = AddressUtil.safeAddress(intent.getStringExtra("drop_location_address"), "")
+            val intentPickup = intent.getStringExtra("pickup_location_address")
+            sourceName = if (intentPickup.isNullOrBlank() || AddressUtil.isPlaceHolderLabel(intentPickup, this)) {
+                AddressUtil.getActualPickupAddress(this)
+            } else {
+                AddressUtil.safeAddress(intentPickup, "")
+            }
             distanceValue = intent.getStringExtra("ride_distance") ?: ""
             currency = intent.getStringExtra("currency") ?: ""
             enteredAmount = intent.getDoubleExtra("enteredAmount", 0.0)
@@ -427,8 +436,13 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
                 sourceLongitude = intent.getDoubleExtra("longitude", 0.0)
                 destinationLatitude = intent.getDoubleExtra("op_drop_latitude", 0.0)
                 destinationLongitude = intent.getDoubleExtra("op_drop_longitude", 0.0)
-                destinationName = intent.getStringExtra("drop_location_address") ?: ""
-                sourceName = intent.getStringExtra("pickup_location_address") ?: ""
+                destinationName = AddressUtil.safeAddress(intent.getStringExtra("drop_location_address"), "")
+                val intentPickup = intent.getStringExtra("pickup_location_address")
+            sourceName = if (intentPickup.isNullOrBlank() || AddressUtil.isPlaceHolderLabel(intentPickup, this)) {
+                AddressUtil.getActualPickupAddress(this)
+            } else {
+                AddressUtil.safeAddress(intentPickup, "")
+            }
                 distanceValue = intent.getStringExtra("ride_distance") ?: ""
                 currency = intent.getStringExtra("currency") ?: ""
                 enteredAmount = intent.getDoubleExtra("enteredAmount", 0.0)
@@ -737,7 +751,7 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
             }
         }
 
-        // ── User Status (getUserCurrentStatus) ──
+
         viewModel.userStatusState.observe(this) { result ->
             if (result is BaseResult.Success) {
                 handleUserStatusResponse(result.data)
@@ -826,11 +840,8 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
 
             // Flag 301 — new driver bid
             if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 301) {
-                try {
-                    MediaPlayer.create(this, R.raw.clientnotification)?.start()
-                } catch (_: Exception) {
-                }
-
+                GCMIntentService.startRing(this, 1)
+                
                 // Hide Cancel Dialog if a new driver offer comes in
                 showCancelConfirmDialog = false
 
@@ -864,20 +875,13 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
                         jObj.optString("message")
                     )
                 }
-                val gson = Gson()
-                val lastEngagementInfo = gson.fromJson(data.message, LastEngagementInfo::class.java)
-                if (lastEngagementInfo != null && (
-                            EngagementStatus.ACCEPTED.getOrdinal() == lastEngagementInfo.status ||
-                                    EngagementStatus.STARTED.getOrdinal() == lastEngagementInfo.status ||
-                                    EngagementStatus.RIDE_ON_RIDE.getOrdinal() == lastEngagementInfo.status ||
-                                    EngagementStatus.ARRIVED.getOrdinal() == lastEngagementInfo.status)
-                ) {
-                    cancelDriverETATime()
-                    Preferences.save(this, Preferences.LAST_ENGAGEMENT_DATA, data.message ?: "")
-                    val i = Intent(this, ArrvingDriverActivity::class.java)
-                    i.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_NEW_TASK)
-                    startActivity(i)
-                }
+                // When receiving flag 5 or 72 from the socket, the engagement is actively accepted/arrived,
+                // even if the status field is not explicitly included in the socket JSON payload.
+                cancelDriverETATime()
+                Preferences.save(this, Preferences.LAST_ENGAGEMENT_DATA, data.message ?: "")
+                val i = Intent(this, ArrvingDriverActivity::class.java)
+                i.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_NEW_TASK)
+                startActivity(i)
             }
 
             // Flag 317 — status change
@@ -897,13 +901,13 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
             val message = data[KEY_MESSAGE]?.toString() ?: return
             val jObj = JSONObject(message)
             if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 301) {
+                GCMIntentService.startRing(this, 1)
                 // Hide Cancel Dialog if a new driver offer comes in
                 showCancelConfirmDialog = false
 
                 val driverId = jObj.optInt("driver_id", -1)
                 val alreadyExists = driverList.any { it.driverID == driverId.toLong() }
                 if (!alreadyExists) {
-                    GCMIntentService.startRing(this, 1)
                     val driver = parseDriverFromJson(jObj)
                     driverList.add(driver)
 
@@ -1067,13 +1071,13 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
         private const val ZOOM_END = 12f
 
         /** Duration (ms) for one zoom-out cycle. */
-        private const val ZOOM_OUT_DURATION = 60_000L
+        private const val ZOOM_OUT_DURATION = 45_000L
 
         /** Number of native ripple circles. */
         private const val RIPPLE_COUNT = 3
 
         /** Ripple animation cycle duration (ms) — each circle expands over this time. */
-        private const val RIPPLE_DURATION = 4_000L
+        private const val RIPPLE_DURATION = 3_500L
 
         /** Max ripple radius in metres. */
         private const val RIPPLE_MAX_RADIUS = 5000.0
@@ -1319,7 +1323,7 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
         params["ride_distance"] = distanceValue
         params["latitude"] = "$sourceLatitude"
         params["op_drop_latitude"] = "$destinationLatitude"
-        params["pickup_location_address"] = sourceName
+        params["pickup_location_address"] = AddressUtil.safeAddress(sourceName, "")
         params["promo_to_apply"] = promoToApply
         params["promo_applied"] = promoApplied
         params["ride_time"] = "20"
@@ -1355,6 +1359,10 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
         clearAllNotifications()
         showMoreOffersDialog = false
         if (!MyApplication.getInstance().isOnline()) return
+        
+        // Join engagement room immediately for real-time updates
+        MyApplication.getInstance().getSocketManager()?.joinEngagement(sessionId)
+
         val params = buildCommonBidParams()
         params["fare"] = "$fare"
         params["driver_id"] = "$driverId"
@@ -1418,6 +1426,7 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
         params["longitude"] = Preferences.get(this, Preferences.KEY_LONGITUDE) ?: ""
         params["login_type"] = "0"
         HomeUtil().putDefaultParams(params)
+        Log.d("sdhfjshdfjh ",params.toList().toString())
         viewModel.getUserCurrentStatus(params)
     }
 
@@ -1438,11 +1447,12 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
         params["client_id"] = "EEBUOvQq7RRJBxJm"
         params["access_token"] = Preferences.get(this, Preferences.ACCESS_TOKEN) ?: ""
         params["operator_token"] = "249469694e7e17f335cf23e203dd64ba"
-        params["drop_location_address"] = destinationName
+        params["drop_location_address"] = AddressUtil.getActualDropAddress(this)
         params["ride_distance"] = distanceValue
         params["latitude"] = "$sourceLatitude"
         params["op_drop_latitude"] = "$destinationLatitude"
-        params["pickup_location_address"] = sourceName
+        
+        params["pickup_location_address"] = AddressUtil.getActualPickupAddress(this)
         params["promo_to_apply"] = promoToApply
         params["promo_applied"] = promoApplied
         params["ride_time"] = "20"
@@ -1456,9 +1466,7 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
         return params
     }
 
-    // ════════════════════════════════════════════════════════════════
-    // Handle getUserCurrentStatus response
-    // ════════════════════════════════════════════════════════════════
+
     private fun handleUserStatusResponse(response: RideStatusResponse) {
         val gson = Gson()
         logger.d("handleUserStatusResponse: flag=${response.flag}")
@@ -1470,8 +1478,15 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
         sourceLongitude = response.longitude ?: sourceLongitude
         destinationLatitude = response.opDropLatitude ?: destinationLatitude
         destinationLongitude = response.opDropLongitude ?: destinationLongitude
-        destinationName = response.dropLocationAddress ?: destinationName
-        sourceName = response.pickupLocationAddress ?: sourceName
+        destinationName = AddressUtil.safeAddress(response.dropLocationAddress, destinationName)
+        
+        val newSource = response.pickupLocationAddress ?: ""
+        val geocoded = Preferences.get(this, Preferences.KEY_CURRENT_LOCATION) ?: ""
+        sourceName = if (AddressUtil.isPlaceHolderLabel(newSource, this)) {
+            if (AddressUtil.isPlaceHolderLabel(geocoded, this)) sourceName else geocoded
+        } else {
+            newSource
+        }
         sessionId = response.sessionId ?: sessionId
         currency = response.currency ?: currency
         enteredAmount = response.finalSettledFare ?: enteredAmount
@@ -1642,6 +1657,11 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
     // More offers dialog
     // ════════════════════════════════════════════════════════════════
     private fun showMoreOffersDialogWithType(type: String) {
+        // Stop all animations (timer, zoom, and ripple) when the dialog appears
+        cancelDriverETATime()
+        
+        // Suppress ringtone for the "More Offers" / "Try Again" dialog.
+        // Ringtone should only play for actual driver bids (Flag 301).
         callCancelRequestMissed()
 
         val moreOfferJson = Preferences.get(this, Preferences.KEY_MORE_OFFER) ?: ""
@@ -1650,8 +1670,8 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
             moreOfferTexts = gson.fromJson(moreOfferJson, object : TypeToken<MORE_OFFER>() {}.type)
         }
 
-        // Reset map to initial zoom when showing MoreOffers dialog
-        resetMapToInitialZoom()
+        // Keep current map zoom instead of resetting it
+        // resetMapToInitialZoom()
 
         showMoreOffersDialog = true
         showCancelConfirmDialog = false
@@ -1692,58 +1712,7 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
         }
     }
 
-    // ════════════════════════════════════════════════════════════════
-    // Polyline filtering (delegates to old Utils methods)
-    // ════════════════════════════════════════════════════════════════
-    private fun filterPolylineData() {
-        val mapSequenceData = Preferences.get(this, Preferences.KEY_MAP_SEQUANCE) ?: ""
-        if (mapSequenceData.isEmpty()) return
 
-        val gson = Gson()
-        val mapType = object : TypeToken<ArrayList<MapPriority>>() {}.type
-        val mapPolylineList: ArrayList<MapPriority> = gson.fromJson(mapSequenceData, mapType)
-        val modify: ArrayList<MapPriority> = gson.fromJson(mapSequenceData, mapType)
-
-        for (i in mapPolylineList.indices) {
-            val order = mapPolylineList[i].priorityOrder
-            if (order != null && order - 1 in modify.indices) {
-                modify[order - 1] = mapPolylineList[i]
-            }
-        }
-
-        if (modify.isNotEmpty()) {
-            val mapName = mapPolylineList[0].mapName ?: ""
-            when {
-                mapName.equals("GOOGLE", ignoreCase = true) -> {
-                    val googleKey = Preferences.get(this, Preferences.KEY_GOOGLE_MAP_KEY) ?: ""
-                    val url = Utils.makeURL(
-                        googleKey,
-                        sourceLatitude,
-                        sourceLongitude,
-                        destinationLatitude,
-                        destinationLongitude
-                    )
-                    callDirectionApi(url, 0, modify)
-                }
-
-                mapName.equals("OPENSTREET", ignoreCase = true) -> {
-                    callOpenStreetPolyline(0, modify)
-                }
-
-                mapName.equals("SELFSERVER", ignoreCase = true) -> {
-                    val selfUrl = mapPolylineList[0].info?.url ?: ""
-                    val url = Utils.makeURLForSelf(
-                        selfUrl,
-                        sourceLatitude,
-                        sourceLongitude,
-                        destinationLatitude,
-                        destinationLongitude
-                    )
-                    callDirectionApi(url, 0, modify)
-                }
-            }
-        }
-    }
 
     private fun callOpenStreetPolyline(position: Int, modify: ArrayList<MapPriority>) {
         viewModel.createPolyLine(
@@ -2205,6 +2174,10 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
                             else 1f,
                             onClick = {
                                 driver.isAcceptclick = true
+                                // Immediately join the engagement room using sessionId to be ready for ETA updates
+                                if (sessionId != 0) {
+                                    MyApplication.REF_SMART_APPLICATION?.getSocketManager()?.joinEngagement(sessionId)
+                                }
                                 callAcceptRide(driver.driverID, driver.driverFare)
                                 // Force recompose
                                 val snapshot = ArrayList(driverList)

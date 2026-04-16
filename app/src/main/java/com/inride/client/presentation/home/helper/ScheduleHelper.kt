@@ -12,7 +12,7 @@ import com.inride.client.domain.models.regionfare.Region
 import com.inride.client.presentation.schedule.ScheduleNewModel
 import com.inride.client.core.util.DateOperations
 import com.inride.client.presentation.home.HomeActivity
-import com.inride.client.presentation.offeryourfare.OfferYourFareActivityNew
+import com.inride.client.presentation.offeryourfare.OfferYourFareActivity
 import com.inride.client.presentation.home.ui.ConfirmScheduleSheet
 import com.inride.client.presentation.home.ui.ScheduleConfirmData
 import com.inride.client.presentation.home.ui.SchedulePickerSheet
@@ -244,7 +244,7 @@ class ScheduleHelper(private val activity: HomeActivity) {
         val gson = Gson()
         val selectedRegionData = gson.toJson(mRegionFromFare)
 
-        val i = Intent(activity.mContext, OfferYourFareActivityNew::class.java)
+        val i = Intent(activity.mContext, OfferYourFareActivity::class.java)
         i.putExtra("latitude", activity.sourceLatitude)
         i.putExtra("longitude", activity.sourceLongitude)
         i.putExtra("op_drop_latitude", activity.destinationLatitude)

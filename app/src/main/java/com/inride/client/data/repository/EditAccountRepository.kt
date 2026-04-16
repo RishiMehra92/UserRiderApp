@@ -4,7 +4,7 @@ import com.inride.client.domain.models.LogouResponse
 import com.inride.client.domain.models.verifyOTP.VerifyOTPResponse
 import com.inride.client.core.base.BaseRepository
 import com.inride.client.core.base.BaseResult
-import com.inride.client.data.remote.ApiServiceNew
+import com.inride.client.core.network.retrofit.ApiInterface
 import okhttp3.MultipartBody
 import okhttp3.RequestBody
 import javax.inject.Inject
@@ -14,7 +14,7 @@ import javax.inject.Inject
  * Mirrors old EditAccountActivity network logic.
  */
 class EditAccountRepository @Inject constructor(
-    private val apiServiceNew: ApiServiceNew
+    private val apiServiceNew: ApiInterface
 ) : BaseRepository() {
 
     /** Updates user profile info (name, gender) via callSignUpApi */

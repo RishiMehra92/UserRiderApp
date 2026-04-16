@@ -17,7 +17,7 @@ import com.inride.client.domain.models.IPCountryCheckModel
 import com.inride.client.presentation.activity.SelectCountryActivity
 import com.inride.client.core.common.Preferences
 import com.inride.client.core.network.retrofit.ApiClient
-import com.inride.client.core.network.retrofit.ApiInterface
+ import com.inride.client.core.network.retrofit.ApiInterface
 import java.io.ByteArrayOutputStream
 
 /**

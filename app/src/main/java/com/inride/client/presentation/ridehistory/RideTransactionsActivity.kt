@@ -138,6 +138,15 @@ class RideTransactionsActivity : BaseComposeActivity() {
         recentLoading = true
 
         try {
+            val coordinates = HomeUtil.getValidatedCurrentCoordinates(this) ?: run {
+                recentLoading = false
+                uiState = uiState.copy(
+                    recentShowShimmer = false,
+                    recentShowBottomProgress = false
+                )
+                updateRecentEmptyState()
+                return
+            }
             val request = RequestTransactionHistoryModel().apply {
                 accessToken = Preferences.get(this@RideTransactionsActivity, Preferences.ACCESS_TOKEN)
                 appVersion = MyApplication.getInstance().appVersion().toString()
@@ -148,16 +157,14 @@ class RideTransactionsActivity : BaseComposeActivity() {
                 page = recentPage
                 locale = Preferences.get(this@RideTransactionsActivity, Preferences.KEY_LANGUAGE)
                 parPageLimit = recentPageSize
-                latitude = Preferences.get(this@RideTransactionsActivity, Preferences.KEY_LATITUDE)
-                    .toDoubleOrNull() ?: 0.0
-                longitude = Preferences.get(this@RideTransactionsActivity, Preferences.KEY_LONGITUDE)
-                    .toDoubleOrNull() ?: 0.0
+                latitude = coordinates.latitude.toDouble()
+                longitude = coordinates.longitude.toDouble()
             }
 
             val params = HashMap<String, String>()
             HomeUtil().putDefaultParams(params)
 
-            apiInterface.getRecentRides(request).enqueue(object : Callback<RideHistoryModel> {
+            apiInterface.getRecentRidesCallback(request).enqueue(object : Callback<RideHistoryModel> {
                 override fun onResponse(
                     call: Call<RideHistoryModel>,
                     response: Response<RideHistoryModel>
@@ -260,6 +267,13 @@ class RideTransactionsActivity : BaseComposeActivity() {
         if (!MyApplication.getInstance().isOnline()) return
 
         try {
+            val coordinates = HomeUtil.getValidatedCurrentCoordinates(this) ?: run {
+                uiState = uiState.copy(
+                    scheduleShowShimmer = false,
+                    scheduleShowEmpty = true
+                )
+                return
+            }
             val request = RequestTransactionHistoryModel().apply {
                 accessToken = Preferences.get(this@RideTransactionsActivity, Preferences.ACCESS_TOKEN)
                 appVersion = MyApplication.getInstance().appVersion().toString()
@@ -270,13 +284,11 @@ class RideTransactionsActivity : BaseComposeActivity() {
                 locale = Preferences.get(this@RideTransactionsActivity, Preferences.KEY_LANGUAGE)
                 page = 1
                 parPageLimit = 30
-                latitude = Preferences.get(this@RideTransactionsActivity, Preferences.KEY_LATITUDE)
-                    .toDoubleOrNull() ?: 0.0
-                longitude = Preferences.get(this@RideTransactionsActivity, Preferences.KEY_LONGITUDE)
-                    .toDoubleOrNull() ?: 0.0
+                latitude = coordinates.latitude.toDouble()
+                longitude = coordinates.longitude.toDouble()
             }
 
-            apiInterface.upcomingRides(request).enqueue(object : Callback<UpcomingRideResponse> {
+            apiInterface.upcomingRidesCallback(request).enqueue(object : Callback<UpcomingRideResponse> {
                 override fun onResponse(
                     call: Call<UpcomingRideResponse>,
                     response: Response<UpcomingRideResponse>
@@ -382,6 +394,8 @@ class RideTransactionsActivity : BaseComposeActivity() {
                     currency = rideInfo.currency ?: "",
                     historyIconUrl = rideInfo.historyIcon ?: "",
                     status = rideInfo.status ?: 0,
+                    pickupLatitude = rideInfo.pickupLatitude ?: 0.0,
+                    pickupLongitude = rideInfo.pickupLongitude ?: 0.0,
                     dropLatitude = rideInfo.dropLatitude ?: 0.0,
                     dropLongitude = rideInfo.dropLongitude ?: 0.0,
                     opDropLatitude = rideInfo.op_drop_latitude ?: 0.0,
@@ -438,18 +452,15 @@ class RideTransactionsActivity : BaseComposeActivity() {
     }
 
     private fun handleBookAgain(ride: RecentRideItemUi) {
-        Preferences.save(this, Preferences.KEY_DESTINATION_NAME, ride.dropAddress)
-        Preferences.save(this, Preferences.KEY_SOURCE_NAME, ride.pickupAddress)
+        val effectiveDropLat = if (ride.dropLatitude != 0.0) ride.dropLatitude else ride.opDropLatitude
+        val effectiveDropLong = if (ride.dropLongitude != 0.0) ride.dropLongitude else ride.opDropLongitude
 
-        val intent = Intent(this,  HomeActivity::class.java).apply {
+        val intent = Intent(this, HomeActivity::class.java).apply {
             putExtra("isFromBookAgain", true)
-            if (ride.dropLatitude != 0.0) {
-                putExtra("dropLatitude", ride.dropLatitude)
-                putExtra("dropLongitude", ride.dropLongitude)
-            } else {
-                putExtra("dropLatitude", ride.opDropLatitude)
-                putExtra("dropLongitude", ride.opDropLongitude)
-            }
+            putExtra("dropLatitude", effectiveDropLat)
+            putExtra("dropLongitude", effectiveDropLong)
+            putExtra("pickupLatitude", ride.pickupLatitude)
+            putExtra("pickupLongitude", ride.pickupLongitude)
         }
         startActivity(intent)
     }

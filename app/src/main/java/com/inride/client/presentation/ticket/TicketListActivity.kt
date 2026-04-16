@@ -13,6 +13,7 @@ import com.inride.client.domain.models.Datum1
 import com.inride.client.domain.models.TicketResponse
 import com.inride.client.R
 import com.inride.client.core.util.MyApplication
+import com.inride.client.core.util.HomeUtil
 import com.inride.client.presentation.wallet.Transaction.Tmodel.RequestTransactionHistoryModel
 import com.inride.client.presentation.activity.SessionExpiredActivity
 import com.inride.client.core.common.Preferences
@@ -100,6 +101,10 @@ class TicketListActivity : BaseComposeActivity() {
 
         try {
             val accessToken = Preferences.get(this, Preferences.ACCESS_TOKEN)
+            val coordinates = HomeUtil.getValidatedCurrentCoordinates(this) ?: run {
+                uiState = uiState.copy(isLoading = false, isEmpty = true)
+                return
+            }
 
             val request = RequestTransactionHistoryModel().apply {
                 setAccessToken(accessToken)
@@ -111,12 +116,8 @@ class TicketListActivity : BaseComposeActivity() {
                 page = 1
                 locale = Preferences.get(this@TicketListActivity, Preferences.KEY_LANGUAGE)
                 parPageLimit = 10
-                latitude = Preferences.get(this@TicketListActivity, Preferences.KEY_LATITUDE)
-                    .toDoubleOrNull() ?: 0.0
-                setLongitude(
-                    Preferences.get(this@TicketListActivity, Preferences.KEY_LONGITUDE)
-                        .toDoubleOrNull() ?: 0.0
-                )
+                latitude = coordinates.latitude.toDouble()
+                setLongitude(coordinates.longitude.toDouble())
             }
 
             apiInterface.getTicket(request).enqueue(object : Callback<TicketResponse> {

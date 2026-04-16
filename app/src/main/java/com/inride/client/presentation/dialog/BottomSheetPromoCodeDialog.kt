@@ -73,7 +73,7 @@ class BottomSheetPromoCodeDialog(
         hashMap["code"] = promoCode
         HomeUtil().putDefaultParams(hashMap)
 
-        val call = apiInterface.enterCode(hashMap)
+        val call = apiInterface.enterCodeCallback(hashMap)
         call.enqueue(object : Callback<PromocodeResponse> {
             override fun onResponse(call: Call<PromocodeResponse>, response: Response<PromocodeResponse>) {
                 Log.d("promoresponse", response.message())
@@ -107,7 +107,7 @@ class BottomSheetPromoCodeDialog(
         return displayMetrics.heightPixels
     }
 
-    override fun onCreateDialog(@Nullable savedInstanceState: Bundle?): Dialog {
+    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val dialog = super.onCreateDialog(savedInstanceState)
         dialog.setOnShowListener { dialogInterface ->
             val bottomSheetDialog = dialogInterface as BottomSheetDialog

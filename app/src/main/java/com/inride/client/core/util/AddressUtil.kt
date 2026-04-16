@@ -1,5 +1,6 @@
 package com.inride.client.core.util
 
+import com.inride.client.core.common.Preferences
 import com.inride.client.core.util.AppLogger
 import com.inride.client.core.network.retrofit.Constants
 import org.json.JSONObject
@@ -86,5 +87,227 @@ object AddressUtil {
                 callback(address)
             }
         }.start()
+    }
+
+    /**
+     * Checks for exact server placeholder strings.
+     * These are specific patterns the backend sends when no address is set.
+     */
+    fun isServerPlaceholder(address: String?): Boolean {
+        if (address.isNullOrBlank()) return true
+        val upper = address.trim().uppercase()
+        return upper == "NULL" ||
+                upper == "NO_PICKUP_ADDRESS" ||
+                upper == "NO_DROP_ADDRESS" ||
+                upper == "NO_DESTINATION_ADDRESS" ||
+                upper == "NOT_AVAILABLE" ||
+                upper == "N/A" ||
+                upper == "EMPTY"
+    }
+
+    /**
+     * Checks if the address is either a server placeholder or a generic UI label.
+     */
+    fun isPlaceHolderLabel(address: String?, context: android.content.Context): Boolean {
+        if (isServerPlaceholder(address)) return true
+        
+        // Check for localized "Current Location" labels
+        val currentLocationLabel = context.getString(com.inride.client.R.string.current_location)
+        if (address?.trim() == currentLocationLabel.trim()) return true
+        
+        // Common fallbacks for "Current Location" in English and Arabic just in case
+        val fallbackLabels = listOf("Current Location", "موقعي الحالي", "الموقع الحالي")
+        if (fallbackLabels.any { it.equals(address?.trim(), ignoreCase = true) }) return true
+        
+        return false
+    }
+
+    /**
+     * Returns the address if it's valid, otherwise returns a fallback.
+     */
+    fun safeAddress(address: String?, fallback: String): String {
+        return if (isServerPlaceholder(address)) fallback else address ?: fallback
+    }
+
+    /**
+     * Context-aware version of safeAddress that also filters out localized UI labels
+     * like "Current Location" before sending to API.
+     */
+    fun safeAddress(context: android.content.Context, address: String?, fallback: String): String {
+        return if (isPlaceHolderLabel(address, context)) fallback else address ?: fallback
+    }
+
+    /**
+     * Best-effort current-location display string for the UI.
+     * Prefers the stored geocoded address, then resolves from current GPS coordinates.
+     */
+    fun getCurrentLocationDisplayAddress(
+        context: android.content.Context,
+        fallbackLabel: String = ""
+    ): String {
+        val currentLocation = Preferences.get(context, Preferences.KEY_CURRENT_LOCATION) ?: ""
+        if (!isPlaceHolderLabel(currentLocation, context) && currentLocation.isNotBlank()) {
+            return currentLocation
+        }
+
+        val lat = Preferences.get(context, Preferences.KEY_LATITUDE).toDoubleOrNull() ?: 0.0
+        val lng = Preferences.get(context, Preferences.KEY_LONGITUDE).toDoubleOrNull() ?: 0.0
+        if (lat != 0.0 && lng != 0.0) {
+            val resolved = fetchAddressSync(lat, lng)
+            if (resolved.isNotBlank()) {
+                syncPickupAddress(context, resolved)
+                return resolved
+            }
+        }
+
+        return fallbackLabel
+    }
+
+    /**
+     * Set of keys in Preferences that represent address names.
+     */
+    private val ADDRESS_KEYS = setOf(
+        Constants.KEY_PICKUP_LOCATION_ADDRESS,
+        "KEY_SOURCE_NAME",
+        "KEY_CURRENT_LOCATION",
+        "KEY_DESTINATION_NAME",
+        "KEY_DESTINATION_NAME_DISPLAY",
+        "KEY_DESTINATION_NAME_SHORT",
+        "KEY_SOURCE_NAME_SHORT"
+    )
+
+    /**
+     * Checks if a value should be filtered out before being saved to Preferences.
+     */
+    fun shouldFilterSave(key: String, value: String): Boolean {
+        if (!ADDRESS_KEYS.contains(key)) return false
+        return isServerPlaceholder(value)
+    }
+
+    /**
+     * Centralized logic to get the most "real" pickup address for API calls.
+     * Filters out localized placeholders and server-side markers.
+     * If only coordinates are available, it triggers a synchronous geocode to resolve them.
+     */
+    fun getActualPickupAddress(context: android.content.Context): String {
+        val sourceName = Preferences.get(context, "KEY_SOURCE_NAME") ?: ""
+        val geocodedPlace = Preferences.get(context, Preferences.KEY_CURRENT_LOCATION) ?: ""
+        
+        var resolved = if (isPlaceHolderLabel(sourceName, context)) {
+            if (isPlaceHolderLabel(geocodedPlace, context)) "" else geocodedPlace
+        } else {
+            sourceName
+        }
+        
+        // If we still don't have a human-readable address, try to resolve from current lat/lng
+        if (resolved.isBlank() || isCoordinateString(resolved)) {
+            val latStr = Preferences.get(context, Preferences.KEY_LATITUDE)
+            val lngStr = Preferences.get(context, Preferences.KEY_LONGITUDE)
+            
+            val lat = latStr?.toDoubleOrNull() ?: 0.0
+            val lng = lngStr?.toDoubleOrNull() ?: 0.0
+            
+            if (lat != 0.0 && lng != 0.0) {
+                logger.d("getActualPickupAddress: Resolving coordinates synchronously ($lat, $lng)")
+                val freshAddress = fetchAddressSync(lat, lng)
+                if (freshAddress.isNotBlank()) {
+                    resolved = freshAddress
+                    // Sync back to preferences so other activities see it immediately
+                    syncPickupAddress(context, freshAddress)
+                }
+            }
+        }
+        
+        if (resolved.isNotBlank()) return resolved
+        
+        // Final fallback: use formatted coordinates if available (though fetchAddressSync should have worked)
+        val lat = Preferences.get(context, Preferences.KEY_LATITUDE)
+        val lng = Preferences.get(context, Preferences.KEY_LONGITUDE)
+        return if (!lat.isNullOrBlank() && lat != "0.0" && !lng.isNullOrBlank() && lng != "0.0") {
+            "($lat, $lng)"
+        } else {
+            sourceName // If all else fails, return the original label
+        }
+    }
+
+    /**
+     * Checks if the string matches the pattern "(lat, lng)"
+     */
+    private fun isCoordinateString(s: String?): Boolean {
+        if (s.isNullOrBlank()) return false
+        return s.startsWith("(") && s.endsWith(")") && s.contains(",")
+    }
+
+    /**
+     * Updates all relevant pickup address keys in Preferences to keep them in sync.
+     */
+    fun syncPickupAddress(context: android.content.Context, address: String) {
+        if (address.isBlank() || isPlaceHolderLabel(address, context)) return
+        
+        Preferences.save(context, "KEY_SOURCE_NAME", address)
+        Preferences.save(context, Preferences.KEY_CURRENT_LOCATION, address)
+        
+        // Also update short name if it's too long
+        val shortName = if (address.length > 30) {
+            val parts = address.split(",")
+            if (parts.isNotEmpty()) parts[0].trim() else address
+        } else {
+            address
+        }
+        Preferences.save(context, "KEY_SOURCE_NAME_SHORT", shortName)
+    }
+
+    /**
+     * Updates all relevant destination address keys in Preferences to keep them in sync.
+     */
+    fun syncDestinationAddress(context: android.content.Context, address: String) {
+        if (address.isBlank() || isPlaceHolderLabel(address, context)) return
+
+        Preferences.save(context, Preferences.KEY_DESTINATION_NAME, address)
+        Preferences.save(context, Preferences.KEY_DESTINATION_NAME_DISPLAY, address)
+
+        val shortName = if (address.length > 30) {
+            val parts = address.split(",")
+            if (parts.isNotEmpty()) parts[0].trim() else address
+        } else {
+            address
+        }
+        Preferences.save(context, Preferences.KEY_DESTINATION_NAME_SHORT, shortName)
+    }
+
+    /**
+     * Resolves a destination address from coordinates and synchronizes it into Preferences.
+     * Falls back to the provided address only when reverse geocoding fails.
+     */
+    fun resolveAndSyncDestinationAddress(
+        context: android.content.Context,
+        lat: Double,
+        lng: Double,
+        fallback: String = ""
+    ): String {
+        if (lat == 0.0 || lng == 0.0) return fallback
+
+        val resolved = fetchAddressSync(lat, lng).ifBlank { fallback }
+        if (resolved.isNotBlank()) {
+            syncDestinationAddress(context, resolved)
+        }
+        return resolved
+    }
+
+    /**
+     * Centralized logic to get the most "real" drop address for API calls.
+     */
+    fun getActualDropAddress(context: android.content.Context): String {
+        val destName = Preferences.get(context, "KEY_DESTINATION_NAME") ?: ""
+        var resolved = if (isPlaceHolderLabel(destName, context)) "" else destName
+
+        val lat = Preferences.get(context, Preferences.KEY_DESTINATION_LAT).toDoubleOrNull() ?: 0.0
+        val lng = Preferences.get(context, Preferences.KEY_DESTINATION_LONG).toDoubleOrNull() ?: 0.0
+
+        if ((resolved.isBlank() || isCoordinateString(resolved)) && lat != 0.0 && lng != 0.0) {
+            resolved = resolveAndSyncDestinationAddress(context, lat, lng, resolved)
+        }
+
+        return resolved
     }
 }

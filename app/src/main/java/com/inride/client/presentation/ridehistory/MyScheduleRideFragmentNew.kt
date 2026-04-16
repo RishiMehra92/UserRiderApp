@@ -23,6 +23,7 @@ import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.inride.client.R
+import com.inride.client.core.util.HomeUtil
 import com.inride.client.core.util.MyApplication
 import com.inride.client.presentation.wallet.Transaction.Tmodel.RequestTransactionHistoryModel
 import com.inride.client.core.common.Preferences
@@ -101,6 +102,10 @@ class MyScheduleRideFragmentNew : Fragment() {
     private fun fetchUpcomingRides() {
         if (!MyApplication.getInstance().isOnline()) return
         try {
+            val coordinates = HomeUtil.getValidatedCurrentCoordinates(requireContext()) ?: run {
+                showShimmer = false
+                return
+            }
             val params = RequestTransactionHistoryModel().apply {
                 accessToken = Preferences.get(requireContext(), Preferences.ACCESS_TOKEN)
                 appVersion = MyApplication.getInstance().appVersion().toString()
@@ -111,8 +116,8 @@ class MyScheduleRideFragmentNew : Fragment() {
                 locale = Preferences.get(requireActivity(), Preferences.KEY_LANGUAGE)
                 setPage(page)
                 parPageLimit = 30
-                latitude = Preferences.get(requireContext(), Preferences.KEY_LATITUDE)?.toDoubleOrNull() ?: 0.0
-                longitude = Preferences.get(requireContext(), Preferences.KEY_LONGITUDE)?.toDoubleOrNull() ?: 0.0
+                latitude = coordinates.latitude.toDouble()
+                longitude = coordinates.longitude.toDouble()
             }
             viewModel.getUpcomingRides(params)
         } catch (e: Exception) {

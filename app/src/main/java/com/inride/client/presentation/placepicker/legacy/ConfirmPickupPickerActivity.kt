@@ -474,7 +474,7 @@ class ConfirmPickupPickerActivity : BaseActivity(), OnMapReadyCallback {
 
         HomeUtil().putDefaultParams(params)
         logger.i("FindADriver-Prams: ${JSONObject(params as Map<*, *>?).toString()}")
-        val resultCall = apiInterface.requestARide(params)
+        val resultCall = apiInterface.requestARideCallback(params)
         resultCall.enqueue(object : Callback<RequestRideModel> {
           override fun onResponse(
             call: Call<RequestRideModel>,

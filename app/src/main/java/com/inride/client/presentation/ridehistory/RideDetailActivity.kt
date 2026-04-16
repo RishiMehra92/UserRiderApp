@@ -26,6 +26,7 @@ import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.LatLngBounds
 import com.google.android.gms.maps.model.MarkerOptions
 import com.google.gson.Gson
+import com.inride.client.core.util.HomeUtil
 import com.inride.client.domain.models.ridedetails.RideHistoryDetails
 import com.inride.client.R
 import com.inride.client.core.util.MyApplication
@@ -157,7 +158,8 @@ class RideDetailActivity : BaseActivity(), OnMapReadyCallback {
     // API CALLS
     // ─────────────────────────────────────────────────────────────
 
-    private fun buildBaseParams(): RequestTransactionHistoryModel {
+    private fun buildBaseParams(): RequestTransactionHistoryModel? {
+        val coordinates = HomeUtil.getValidatedCurrentCoordinates(this) ?: return null
         return RequestTransactionHistoryModel().apply {
             accessToken = Preferences.get(this@RideDetailActivity, Preferences.ACCESS_TOKEN)
             appVersion = MyApplication.getInstance().appVersion().toString()
@@ -167,20 +169,20 @@ class RideDetailActivity : BaseActivity(), OnMapReadyCallback {
             deviceType = "1"
             locale = Preferences.get(this@RideDetailActivity, Preferences.KEY_LANGUAGE)
             parPageLimit = 10
-            latitude = Preferences.get(this@RideDetailActivity, Preferences.KEY_LATITUDE)?.toDoubleOrNull() ?: 0.0
-            longitude = Preferences.get(this@RideDetailActivity, Preferences.KEY_LONGITUDE)?.toDoubleOrNull() ?: 0.0
+            latitude = coordinates.latitude.toDouble()
+            longitude = coordinates.longitude.toDouble()
             ride_id = engagementID
         }
     }
 
     private fun fetchRideSummary() {
         if (!MyApplication.getInstance().isOnline()) return
-        viewModel.getRideDetails(buildBaseParams())
+        buildBaseParams()?.let(viewModel::getRideDetails)
     }
 
     private fun refreshRideDetails() {
         if (!MyApplication.getInstance().isOnline()) return
-        viewModel.refreshRideDetails(buildBaseParams())
+        buildBaseParams()?.let(viewModel::refreshRideDetails)
     }
 
     // ─────────────────────────────────────────────────────────────
@@ -274,9 +276,6 @@ class RideDetailActivity : BaseActivity(), OnMapReadyCallback {
             dropLatitude = if (data.dropLatitude != 0.0) data.dropLatitude else data.op_drop_latitude
             dropLongitude = if (data.dropLongitude != 0.0) data.dropLongitude else data.op_drop_longitude
 
-            Preferences.save(this, Preferences.KEY_DESTINATION_NAME, data.dropAddress ?: "")
-            Preferences.save(this, Preferences.KEY_SOURCE_NAME, data.pickupAddress ?: "")
-
             uiState = uiState.copy(
                 title = title,
                 dateText = data.dateV2 ?: "",
@@ -294,20 +293,18 @@ class RideDetailActivity : BaseActivity(), OnMapReadyCallback {
             )
 
             // Trigger reverse geocoding if addresses are placeholders
-            if (isServerPlaceholder(pickupAdd) && sourceLatitude != null && sourceLongitude != null) {
+            if (AddressUtil.isServerPlaceholder(pickupAdd) && sourceLatitude != null && sourceLongitude != null) {
                 AddressUtil.fetchAddress(sourceLatitude!!, sourceLongitude!!) { resolved ->
                     if (resolved.isNotBlank()) {
                         uiState = uiState.copy(pickupAddress = resolved)
-                        Preferences.save(this, Preferences.KEY_SOURCE_NAME, resolved)
                     }
                 }
             }
 
-            if (isServerPlaceholder(dropAdd) && dropLatitude != null && dropLongitude != null && dropLatitude != 0.0) {
+            if (AddressUtil.isServerPlaceholder(dropAdd) && dropLatitude != null && dropLongitude != null && dropLatitude != 0.0) {
                 AddressUtil.fetchAddress(dropLatitude!!, dropLongitude!!) { resolved ->
                     if (resolved.isNotBlank()) {
                         uiState = uiState.copy(dropAddress = resolved)
-                        Preferences.save(this, Preferences.KEY_DESTINATION_NAME, resolved)
                     }
                 }
             }
@@ -331,20 +328,7 @@ class RideDetailActivity : BaseActivity(), OnMapReadyCallback {
     }
 
 
-    /**
-     * Checks for exact server placeholder strings only.
-     * These are specific patterns the backend sends when no address is set.
-     */
-    private fun isServerPlaceholder(address: String): Boolean {
-        val upper = address.trim().uppercase()
-        return address.isBlank() ||
-                upper == "NULL" ||
-                upper == "NO_PICKUP_ADDRESS" ||
-                upper == "NO_DROP_ADDRESS" ||
-                upper == "NO_DESTINATION_ADDRESS" ||
-                upper == "NOT_AVAILABLE" ||
-                upper == "N/A"
-    }
+
 
 
     private fun setupMapMarkers(
@@ -401,10 +385,17 @@ class RideDetailActivity : BaseActivity(), OnMapReadyCallback {
     }
 
     private fun handleBookAgain() {
-        val intent = Intent(this,  HomeActivity::class.java).apply {
+        val dLat = dropLatitude ?: 0.0
+        val dLong = dropLongitude ?: 0.0
+        val pLat = sourceLatitude ?: 0.0
+        val pLong = sourceLongitude ?: 0.0
+
+        val intent = Intent(this, HomeActivity::class.java).apply {
             putExtra("isFromBookAgain", true)
-            putExtra("dropLatitude", dropLatitude)
-            putExtra("dropLongitude", dropLongitude)
+            putExtra("dropLatitude", dLat)
+            putExtra("dropLongitude", dLong)
+            putExtra("pickupLatitude", pLat)
+            putExtra("pickupLongitude", pLong)
         }
         startActivity(intent)
     }

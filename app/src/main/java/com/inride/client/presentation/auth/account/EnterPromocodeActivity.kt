@@ -13,13 +13,13 @@ import com.inride.client.core.base.BaseActivity
 import com.inride.client.core.common.Preferences
 import com.inride.client.core.common.Preferences.get
 import com.inride.client.core.network.retrofit.ApiClient.Companion.client
-import com.inride.client.core.network.retrofit.ApiInterface
-import com.inride.client.core.network.retrofit.ApiResponseFlags
+ import com.inride.client.core.network.retrofit.ApiResponseFlags
 import com.inride.client.core.network.retrofit.Constants
 import com.inride.client.core.receiver.MyReceiver
 import com.inride.client.core.util.HomeUtil
 import com.inride.client.core.util.Utils.hideKeyboard
 import com.inride.client.core.util.Utils.logoutUser
+import com.inride.client.core.network.retrofit.ApiInterface
 import com.inride.client.domain.models.PromocodeResponse
 import com.inride.client.presentation.composables.ScreenBridge.PromocodeCallback
 import com.inride.client.presentation.composables.ScreenBridge.PromocodeScreenState
@@ -75,7 +75,7 @@ class EnterPromocodeActivity : BaseActivity() {
         hashMap["code"] = promocode ?: ""
         HomeUtil().putDefaultParams(hashMap)
 
-        val call = apiInterface!!.enterCode(hashMap)
+        val call = apiInterface!!.enterCodeCallback(hashMap)
         call.enqueue(object : Callback<PromocodeResponse?> {
             override fun onResponse(
                 call: Call<PromocodeResponse?>,

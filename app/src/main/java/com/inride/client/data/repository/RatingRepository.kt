@@ -4,7 +4,7 @@ import com.google.gson.JsonObject
 import com.inride.client.domain.models.FeedCommonResponse
 import com.inride.client.core.base.BaseRepository
 import com.inride.client.core.base.BaseResult
-import com.inride.client.data.remote.ApiServiceNew
+import com.inride.client.core.network.retrofit.ApiInterface
 import com.inride.client.data.remote.request.RequestRideReasoneModel
 import com.inride.client.data.remote.response.reasonModel.ReasonListModel
 import javax.inject.Inject
@@ -14,7 +14,7 @@ import javax.inject.Inject
  * and updates polyline after ride completion.
  */
 class RatingRepository @Inject constructor(
-    private val apiServiceNew: ApiServiceNew
+    private val apiServiceNew: ApiInterface
 ) : BaseRepository() {
 
     suspend fun getRideReason(request: RequestRideReasoneModel): BaseResult<ReasonListModel> {

@@ -39,7 +39,7 @@ fun PoppinsButton(
     isEnabled: Boolean = true,
     isLoading: Boolean = false,
     borderColor: Color? = null,
-    borderWidth: Dp = 1.dp
+    borderWidth: Dp = 1.5.dp
 ) {
     val bgColor = if (isEnabled && !isLoading) backgroundColor else disabledBackgroundColor
     val txtColor = if (isEnabled && !isLoading) textColor else disabledTextColor

@@ -15,7 +15,8 @@ interface NotificationConstant {
         const val KEY_TITLE = "title"
         const val KEY_ERROR = "error"
 
-        const val NOTIF_CHANNEL_DEFAULT = "default_010"
+        const val NOTIF_CHANNEL_DEFAULT = "inride_alerts_v1"
+        const val NOTIF_CHANNEL_SILENT = "inride_silent_v1"
         const val KEY_ETA = "eta"
         const val KEY_LATITUDE = "latitude"
         const val KEY_LONGITUDE = "longitude"

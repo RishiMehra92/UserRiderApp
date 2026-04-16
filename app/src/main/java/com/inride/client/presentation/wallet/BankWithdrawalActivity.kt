@@ -161,7 +161,7 @@ class BankWithdrawalActivity : BaseComposeActivity() {
         params["bankName"] = uiState.selectedBank?.name ?: ""
         HomeUtil.addDefaultParams(params)
 
-        apiInterface.requestPayout(params).enqueue(object : Callback<JsonObject> {
+        apiInterface.requestPayoutCallback(params).enqueue(object : Callback<JsonObject> {
             override fun onResponse(call: Call<JsonObject>, response: Response<JsonObject>) {
                 uiState = uiState.copy(isLoading = false)
                 try {

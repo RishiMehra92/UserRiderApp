@@ -109,6 +109,11 @@ data class ArrivingUiState(
     // Share ride
     val shareEncryptedId: String = "",
 
+    // Connection & Retries
+    val apiRetryCount: Int = 0,
+    val socketRetryCount: Int = 0,
+    val showTryAgainDialog: Boolean = false,
+
     // Error
     val errorMessage: String? = null
 )

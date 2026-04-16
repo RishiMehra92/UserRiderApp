@@ -37,10 +37,7 @@ import com.inride.client.presentation.ticket.ui.TicketUiState
 import com.inride.client.presentation.ticket.ui.RideGroupUi
 import com.inride.client.presentation.ticket.ui.RideItemUi
 
-/**
- * Compose version of TicketActivity (Issue Box screen).
- * Old TicketActivity.java remains UNTOUCHED.
- */
+
 @AndroidEntryPoint
     class TicketActivity : BaseComposeActivity() {
 
@@ -69,9 +66,10 @@ import com.inride.client.presentation.ticket.ui.RideItemUi
 
         // Check for new message indicator
         val lastMessage = Preferences.get(this, Preferences.LAST_MESSAGE) ?: ""
-        if (lastMessage.isNotEmpty()) {
-            uiState = uiState.copy(newMessageLabel = getString(R.string.txt_new_message))
-        }
+        uiState = uiState.copy(
+            newMessageLabel = if (lastMessage.isNotEmpty()) getString(R.string.txt_new_message) else "",
+            appVersion = MyApplication.getInstance().appVersionName()
+        )
 
         setThemedContent {
                 TicketScreen(
@@ -115,6 +113,10 @@ import com.inride.client.presentation.ticket.ui.RideItemUi
 
         try {
             val accessToken = Preferences.get(this, Preferences.ACCESS_TOKEN)
+            val coordinates = HomeUtil.getValidatedCurrentCoordinates(this) ?: run {
+                uiState = uiState.copy(showShimmer = false)
+                return
+            }
 
             val request = RequestTransactionHistoryModel().apply {
                 setAccessToken(accessToken)
@@ -126,16 +128,14 @@ import com.inride.client.presentation.ticket.ui.RideItemUi
                 page = 1
                 locale = Preferences.get(this@TicketActivity, Preferences.KEY_LANGUAGE)
                 parPageLimit = 3
-                latitude = Preferences.get(this@TicketActivity, Preferences.KEY_LATITUDE)
-                    .toDoubleOrNull() ?: 0.0
-                longitude = Preferences.get(this@TicketActivity, Preferences.KEY_LONGITUDE)
-                    .toDoubleOrNull() ?: 0.0
+                latitude = coordinates.latitude.toDouble()
+                longitude = coordinates.longitude.toDouble()
             }
 
             val params = HashMap<String, String>()
             HomeUtil().putDefaultParams(params)
 
-            apiInterface.getRecentRides(request).enqueue(object : Callback<RideHistoryModel> {
+            apiInterface.getRecentRidesCallback(request).enqueue(object : Callback<RideHistoryModel> {
                 override fun onResponse(
                     call: Call<RideHistoryModel>,
                     response: Response<RideHistoryModel>
@@ -227,18 +227,14 @@ import com.inride.client.presentation.ticket.ui.RideItemUi
     }
 
     private fun handleBookAgain(ride: RideItemUi) {
-        Preferences.save(this, Preferences.KEY_DESTINATION_NAME, ride.dropAddress)
-        Preferences.save(this, Preferences.KEY_SOURCE_NAME, ride.pickupAddress)
+        // Resolve the effective drop coordinates (prefer dropLatitude if available)
+        val effectiveDropLat = if (ride.dropLatitude != 0.0) ride.dropLatitude else ride.opDropLatitude
+        val effectiveDropLng = if (ride.dropLatitude != 0.0) ride.dropLongitude else ride.opDropLongitude
 
-        val intent = Intent(this,  HomeActivity::class.java).apply {
+        val intent = Intent(this, HomeActivity::class.java).apply {
             putExtra("isFromBookAgain", true)
-            if (ride.dropLatitude != 0.0) {
-                putExtra("dropLatitude", ride.dropLatitude)
-                putExtra("dropLongitude", ride.dropLongitude)
-            } else {
-                putExtra("dropLatitude", ride.opDropLatitude)
-                putExtra("dropLongitude", ride.opDropLongitude)
-            }
+            putExtra("dropLatitude", effectiveDropLat)
+            putExtra("dropLongitude", effectiveDropLng)
         }
         startActivity(intent)
     }

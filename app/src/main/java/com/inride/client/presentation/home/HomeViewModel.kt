@@ -1,5 +1,6 @@
 package com.inride.client.presentation.home
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.gson.Gson
@@ -25,14 +26,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-/**
- * ViewModel for HomeActivity — MVVM migration of legacy ApiHelper callbacks.
- *
- * Phases:
- * 1. Parallel API calls (fetch_user_address + city_address)
- * 2. Background init (get_settings, get_wallet_info)
- * 3. Coroutine-based region fare, driver lookup, status checks
- */
+
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     private val homeRepository: HomeRepository
@@ -118,78 +112,9 @@ class HomeViewModel @Inject constructor(
     private val _walletState = MutableSharedFlow<BaseResult<JsonObject>>()
     val walletState: SharedFlow<BaseResult<JsonObject>> = _walletState.asSharedFlow()
 
-    fun fetchWalletBalance(params: Map<String, String>) {
-        viewModelScope.launch {
-            _walletState.emit(BaseResult.Loading)
-            val result = homeRepository.fetchWalletBalance(params)
-            _walletState.emit(result)
-        }
-    }
-
-    // ─────────────────────────────────────────────────────────────
-    // Phase 3: Region Fare (coroutine)
-    // ─────────────────────────────────────────────────────────────
-
     private val _regionFareState = MutableSharedFlow<BaseResult<RegionFareModel>>()
     val regionFareState: SharedFlow<BaseResult<RegionFareModel>> = _regionFareState.asSharedFlow()
 
-    fun getRegionFare(params: Map<String, String>) {
-        viewModelScope.launch {
-            _regionFareState.emit(BaseResult.Loading)
-            val result = homeRepository.getRegionFare(params)
-            _regionFareState.emit(result)
-        }
-    }
-
-    // ─────────────────────────────────────────────────────────────
-    // Phase 3: Driver Lookup (coroutine)
-    // ─────────────────────────────────────────────────────────────
-
-    private val _driverLookUpState = MutableSharedFlow<BaseResult<DriverLookUpModel>>()
-    val driverLookUpState: SharedFlow<BaseResult<DriverLookUpModel>> = _driverLookUpState.asSharedFlow()
-
-    fun getDriverLookUp(params: Map<String, String>) {
-        viewModelScope.launch {
-            _driverLookUpState.emit(BaseResult.Loading)
-            val result = homeRepository.getDriverLookUp(params)
-            _driverLookUpState.emit(result)
-        }
-    }
-
-    // ─────────────────────────────────────────────────────────────
-    // Phase 3: isIn_ride status check (coroutine)
-    // ─────────────────────────────────────────────────────────────
-
-    private val _isInRideState = MutableSharedFlow<BaseResult<IsInRideModel>>()
-    val isInRideState: SharedFlow<BaseResult<IsInRideModel>> = _isInRideState.asSharedFlow()
-
-    fun checkIsInRide(params: Map<String, String>) {
-        viewModelScope.launch {
-            _isInRideState.emit(BaseResult.Loading)
-            val result = homeRepository.isInRide(params)
-            _isInRideState.emit(result)
-        }
-    }
-
-    // ─────────────────────────────────────────────────────────────
-    // Phase 3: get_current_user_status (coroutine)
-    // ─────────────────────────────────────────────────────────────
-
-    private val _userStatusState = MutableSharedFlow<BaseResult<RideStatusResponse>>()
-    val userStatusState: SharedFlow<BaseResult<RideStatusResponse>> = _userStatusState.asSharedFlow()
-
-    fun getUserCurrentStatus(params: Map<String, String>) {
-        viewModelScope.launch {
-            _userStatusState.emit(BaseResult.Loading)
-            val result = homeRepository.getUserCurrentStatus(params)
-            _userStatusState.emit(result)
-        }
-    }
-
-    // ─────────────────────────────────────────────────────────────
-    // Phase 4: Background prefetch — settings + wallet + region in parallel
-    // Called from onMapReady for non-blocking background initialization.
-    // ─────────────────────────────────────────────────────────────
 
     fun prefetchBackgroundData(
         settingsParams: Map<String, String>,

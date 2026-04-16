@@ -2074,7 +2074,7 @@
 //
 //
 //                addTextToTextView("API PARAMS PolylineUpdate -"+new JSONObject(params));
-//                Call<JsonObject> resultCall = apiInterface.updatePolyLine(params);
+//                Call<JsonObject> resultCall = apiInterface.updatePolyLineCallback(params);
 //                resultCall.enqueue(new Callback<JsonObject>() {
 //                    @Override
 //                    public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
@@ -4481,7 +4481,7 @@
 //                Log.i("OTPparams", "" + new JSONObject(params));
 //                ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
 //
-//                Call<VerifyOTPResponse> resultCall = apiInterface.loginUsingAccessToken(params);
+//                Call<VerifyOTPResponse> resultCall = apiInterface.loginUsingAccessTokenCallback(params);
 //                resultCall.enqueue(new Callback<VerifyOTPResponse>() {
 //                    @Override
 //                    public void onResponse(Call<VerifyOTPResponse> call, Response<VerifyOTPResponse> response) {

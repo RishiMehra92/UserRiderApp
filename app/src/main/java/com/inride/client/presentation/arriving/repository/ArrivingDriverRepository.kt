@@ -159,25 +159,7 @@ class ArrivingDriverRepository @Inject constructor(
         getApiService().UpdateLocationAPI(mutableParams)
     }
 
-    // ─── Session / Login ────────────────────────────────────────────────
 
-    suspend fun loginWithAccessToken(): Result<VerifyOTPResponse> = withContext(Dispatchers.IO) {
-        try {
-            val params = buildBaseParams()
-            HomeUtil.addDefaultParams(params)
-            val response = getApiService().loginUsingAccessToken(params).execute()
-            if (response.isSuccessful && response.body() != null) {
-                Result.success(response.body()!!)
-            } else {
-                val errorMsg = response.errorBody()?.string() ?: "Unknown error"
-                logger.e("API error: ${response.code()} - $errorMsg")
-                Result.failure(Exception("API error: ${response.code()}"))
-            }
-        } catch (e: Exception) {
-            logger.e("Network error: ${e.message}", e)
-            Result.failure(e)
-        }
-    }
 
     // ─── Polyline Data ──────────────────────────────────────────────────
 

@@ -48,8 +48,8 @@ import com.inride.client.core.common.Preferences
 import com.inride.client.presentation.home.HomeActivity
 import com.inride.client.core.receiver.MyReceiver
 import com.inride.client.core.network.retrofit.ApiClient
+ import com.inride.client.core.network.retrofit.ApiResponseFlags
 import com.inride.client.core.network.retrofit.ApiInterface
-import com.inride.client.core.network.retrofit.ApiResponseFlags
 import org.json.JSONObject
 import retrofit2.Call
 import retrofit2.Callback

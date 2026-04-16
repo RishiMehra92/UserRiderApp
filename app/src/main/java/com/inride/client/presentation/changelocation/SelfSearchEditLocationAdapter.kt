@@ -166,7 +166,7 @@ class SelfSearchEditLocationAdapter(
 
         try {
             val apiInterface = ApiClient.client.create(ApiInterface::class.java)
-            apiInterface.addSavedLocation(params).enqueue(object : Callback<JsonObject> {
+            apiInterface.addSavedLocationCallback(params).enqueue(object : Callback<JsonObject> {
                 override fun onResponse(call: Call<JsonObject>, response: Response<JsonObject>) {
                     try {
                         if (response.code() == 200) {

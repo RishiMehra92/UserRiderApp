@@ -24,6 +24,7 @@ import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.inride.client.domain.models.rideHistory.Datum
 import com.inride.client.domain.models.rideHistory.Datum__1
 import com.inride.client.R
+import com.inride.client.core.util.HomeUtil
 import com.inride.client.core.util.MyApplication
 import com.inride.client.presentation.wallet.Transaction.Tmodel.RequestTransactionHistoryModel
 import com.inride.client.core.common.Preferences
@@ -148,6 +149,13 @@ class RideTransactionsFragmentNew : Fragment(), SwipeRefreshLayout.OnRefreshList
     private fun fetchRecentRides(refresh: Boolean) {
         if (!MyApplication.getInstance().isOnline()) return
         try {
+            val coordinates = HomeUtil.getValidatedCurrentCoordinates(requireContext()) ?: run {
+                loading = false
+                showShimmer = false
+                swipeRefreshLayout.isRefreshing = false
+                updateListData()
+                return
+            }
             val params = RequestTransactionHistoryModel().apply {
                 accessToken = Preferences.get(requireContext(), Preferences.ACCESS_TOKEN)
                 appVersion = MyApplication.getInstance().appVersion().toString()
@@ -158,8 +166,8 @@ class RideTransactionsFragmentNew : Fragment(), SwipeRefreshLayout.OnRefreshList
                 setPage(page)
                 locale = Preferences.get(requireActivity(), Preferences.KEY_LANGUAGE)
                 parPageLimit = pageSize
-                latitude = Preferences.get(requireContext(), Preferences.KEY_LATITUDE)?.toDoubleOrNull() ?: 0.0
-                longitude = Preferences.get(requireContext(), Preferences.KEY_LONGITUDE)?.toDoubleOrNull() ?: 0.0
+                latitude = coordinates.latitude.toDouble()
+                longitude = coordinates.longitude.toDouble()
             }
             viewModel.getRecentRides(params)
         } catch (e: Exception) {
@@ -406,18 +414,16 @@ class RideHistoryAdapterNew(
     }
 
     private fun handleBookAgain(context: android.content.Context, item: Datum__1) {
-        Preferences.save(context, Preferences.KEY_DESTINATION_NAME, item.dropLocationAddress ?: "")
-        Preferences.save(context, Preferences.KEY_SOURCE_NAME, item.pickupLocationAddress ?: "")
+        // Resolve the effective drop coordinates (prefer dropLatitude if available)
+        val effectiveDropLat = (if (item.dropLatitude != null && item.dropLatitude != 0.0) item.dropLatitude else item.op_drop_latitude) ?: 0.0
+        val effectiveDropLng = (if (item.dropLatitude != null && item.dropLatitude != 0.0) item.dropLongitude else item.op_drop_longitude) ?: 0.0
 
-        val intent = Intent(context,  HomeActivity::class.java)
+        val intent = Intent(context, HomeActivity::class.java)
         intent.putExtra("isFromBookAgain", true)
-        if (item.dropLatitude != 0.0) {
-            intent.putExtra("dropLatitude", item.dropLatitude)
-            intent.putExtra("dropLongitude", item.dropLongitude)
-        } else {
-            intent.putExtra("dropLatitude", item.op_drop_latitude)
-            intent.putExtra("dropLongitude", item.op_drop_longitude)
-        }
+        intent.putExtra("dropLatitude", effectiveDropLat)
+        intent.putExtra("dropLongitude", effectiveDropLng)
+        intent.putExtra("pickupLatitude", item.pickupLatitude ?: 0.0)
+        intent.putExtra("pickupLongitude", item.pickupLongitude ?: 0.0)
         context.startActivity(intent)
     }
 

@@ -79,17 +79,23 @@ class BackButtonHelper(private val activity: HomeActivity) {
             activity.destinationLatitude = savedDestLat.toDoubleOrNull() ?: 0.0
             activity.destinationLongitude = savedDestLng.toDoubleOrNull() ?: 0.0
 
-            // Restore source from Preferences (or GPS fallback)
+            // Restore source coordinates — must mirror the source text decision:
+            // Only use saved coordinates when the user explicitly set a custom pickup.
+            // When showing "Current Location", always use fresh GPS to avoid stale
+            // coordinates from a previous booking in a different city/country.
             val savedSourceLat = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_LAT) ?: ""
             val savedSourceLng = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_LONG) ?: ""
-            if (savedSourceLat.isEmpty() || savedSourceLat == "0.0") {
-                Preferences.save(activity.mContext, Preferences.KEY_SOURCE_LAT, activity.currentLatitude.toString())
-                Preferences.save(activity.mContext, Preferences.KEY_SOURCE_LONG, activity.currentLongitude.toString())
-                activity.sourceLatitude = activity.currentLatitude
-                activity.sourceLongitude = activity.currentLongitude
-            } else {
+            val isSourceCustomForCoords = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_IS_CUSTOM) == "true"
+            if (isSourceCustomForCoords && savedSourceLat.isNotEmpty() && savedSourceLat != "0.0") {
                 activity.sourceLatitude = savedSourceLat.toDoubleOrNull() ?: activity.currentLatitude
                 activity.sourceLongitude = savedSourceLng.toDoubleOrNull() ?: activity.currentLongitude
+            } else {
+                // "Current Location" — always reset to GPS and wipe stale prefs
+                activity.sourceLatitude = activity.currentLatitude
+                activity.sourceLongitude = activity.currentLongitude
+                Preferences.save(activity.mContext, Preferences.KEY_SOURCE_LAT, activity.currentLatitude.toString())
+                Preferences.save(activity.mContext, Preferences.KEY_SOURCE_LONG, activity.currentLongitude.toString())
+                Preferences.save(activity.mContext, Preferences.KEY_SOURCE_NAME, activity.mContext.getString(com.inride.client.R.string.current_location))
             }
 
             // Sync Compose state — keep destination from Preferences
