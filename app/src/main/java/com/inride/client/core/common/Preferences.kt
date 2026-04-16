@@ -119,6 +119,10 @@ object Preferences {
     @JvmField var SP_LAST_PUSH_RECEIVED_TIME = "last_push_received_time"
     @JvmField var KEY_VERSION_CODE = "KEY_VERSION_CODE"
     @JvmField var KEY_ACTIVE_ENGAGEMENT_ID = "KEY_ACTIVE_ENGAGEMENT_ID"
+    @JvmField var REMOTE_SOCKET_URL = "REMOTE_SOCKET_URL"
+    @JvmField var REMOTE_SOCKET_REQUEST_URL = "REMOTE_SOCKET_REQUEST_URL"
+    @JvmField var REMOTE_CHAT_SOCKET_PATH = "REMOTE_CHAT_SOCKET_PATH"
+    @JvmField var REMOTE_RIDES_SOCKET_PATH = "REMOTE_RIDES_SOCKET_PATH"
 
     @JvmStatic
     fun save(context: Context, key: String, value: String) {

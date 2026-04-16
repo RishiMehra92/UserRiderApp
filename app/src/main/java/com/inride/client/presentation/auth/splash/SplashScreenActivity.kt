@@ -49,6 +49,7 @@ import com.inride.client.presentation.rating.RatingScreenActivity
 import com.inride.client.core.network.retrofit.ApiResponseFlags
 import com.inride.client.core.network.retrofit.Constants
 import com.inride.client.core.network.socket.SocketConstant
+import com.inride.client.core.network.socket.SocketSessionController
 import com.inride.client.presentation.arriving.ArrvingDriverActivity
 
 import dagger.hilt.android.AndroidEntryPoint
@@ -253,12 +254,7 @@ class SplashScreenActivity : BaseComposeActivity() {
         // Remote Config fetches in parallel — updates URL/socket/config silently
         fetchRemoteConfig()
 
-        // Connect SocketManager early if user is already logged in (fast path)
-        if (!accessToken.isNullOrEmpty()) {
-            Thread {
-                MyApplication.REF_SMART_APPLICATION?.getSocketManager()?.connectSocket(this)
-            }.start()
-        }
+        // Do not connect sockets here: wait for remote config + session controller flow.
     }
 
     // ─────────────────────────────────────────────────────────────
@@ -365,10 +361,23 @@ class SplashScreenActivity : BaseComposeActivity() {
                             val jsonString = mFirebaseRemoteConfig?.getString("customer_config_url_live")
                                 ?: return@addOnCompleteListener
                             val json = org.json.JSONObject(jsonString)
-                            SocketConstant.SERVER_URL =
-                                json.optString("socket_url", SocketConstant.SERVER_URL)
-                            SocketConstant.SERVER_URL_REQUEST =
-                                json.optString("socket_5013", SocketConstant.SERVER_URL_REQUEST)
+                            json.optString("socket_url", "").takeIf { it.isNotEmpty() }?.let {
+                                SocketConstant.SERVER_URL = it
+                                Preferences.save(this, Preferences.REMOTE_SOCKET_URL, it)
+                            }
+                            json.optString("socket_5013", "").takeIf { it.isNotEmpty() }?.let {
+                                SocketConstant.SERVER_URL_REQUEST = it
+                                Preferences.save(this, Preferences.REMOTE_SOCKET_REQUEST_URL, it)
+                            }
+                            json.optString("chat_socket_path", "").takeIf { it.isNotEmpty() }?.let {
+                                SocketConstant.CHAT_SOCKET_PATH = it
+                                Preferences.save(this, Preferences.REMOTE_CHAT_SOCKET_PATH, it)
+                            }
+                            json.optString("rides_socket_path", "").takeIf { it.isNotEmpty() }?.let {
+                                SocketConstant.RIDES_SOCKET_PATH = it
+                                Preferences.save(this, Preferences.REMOTE_RIDES_SOCKET_PATH, it)
+                            }
+                            SocketSessionController.connectIfEligible(this, "remote_config_late_update")
                         } catch (_: Exception) {
                         }
                     }
@@ -450,9 +459,15 @@ class SplashScreenActivity : BaseComposeActivity() {
                 Preferences.save(this, Preferences.WEBSOCKET_URL, wssPUD)
             }
             jsonConfig.optString("socket_url", "").takeIf { it.isNotEmpty() }
-                ?.let { SocketConstant.SERVER_URL = it }
+                ?.let {
+                    SocketConstant.SERVER_URL = it
+                    Preferences.save(this, Preferences.REMOTE_SOCKET_URL, it)
+                }
             jsonConfig.optString("socket_5013", "").takeIf { it.isNotEmpty() }
-                ?.let { SocketConstant.SERVER_URL_REQUEST = it }
+                ?.let {
+                    SocketConstant.SERVER_URL_REQUEST = it
+                    Preferences.save(this, Preferences.REMOTE_SOCKET_REQUEST_URL, it)
+                }
 
             // 2. Parse encryption settings (whitelisted URLs for decryption)
 //            if (jsonConfig.has("encryptURLCustomer")) {
@@ -468,10 +483,17 @@ class SplashScreenActivity : BaseComposeActivity() {
 
             // Socket paths
             jsonConfig.optString("chat_socket_path", "").takeIf { it.isNotEmpty() }
-                ?.let { SocketConstant.CHAT_SOCKET_PATH = it }
+                ?.let {
+                    SocketConstant.CHAT_SOCKET_PATH = it
+                    Preferences.save(this, Preferences.REMOTE_CHAT_SOCKET_PATH, it)
+                }
             jsonConfig.optString("rides_socket_path", "").takeIf { it.isNotEmpty() }
-                ?.let { SocketConstant.RIDES_SOCKET_PATH = it }
+                ?.let {
+                    SocketConstant.RIDES_SOCKET_PATH = it
+                    Preferences.save(this, Preferences.REMOTE_RIDES_SOCKET_PATH, it)
+                }
             logger.d("Socket paths — chat: ${SocketConstant.CHAT_SOCKET_PATH}, rides: ${SocketConstant.RIDES_SOCKET_PATH}")
+            SocketSessionController.connectIfEligible(this, "remote_config_applied")
 
             jsonConfig.optString("payout_url", "").takeIf { it.isNotEmpty() }
                 ?.let { Preferences.save(this, Preferences.PAYOUT_BASE_URL, it) }
@@ -491,8 +513,7 @@ class SplashScreenActivity : BaseComposeActivity() {
                     logger.d("REVERSE_GEOCODE_URL set from remote config: $it")
                 }
 
-            // Connect socket in background
-            Thread { MyApplication.REF_SMART_APPLICATION?.getSocketRequestManager()?.connectSocket(this) }.start()
+            // Socket connection is handled centrally by SocketSessionController.
 
             parseAppUpdateConfig(jsonConfig)
 
@@ -856,6 +877,7 @@ class SplashScreenActivity : BaseComposeActivity() {
         }
 
         saveUserDataToPreferences(data, response, gson)
+        SocketSessionController.connectIfEligible(this, "login_success")
 
         Preferences.save(
             this, ApiCacheManager.KEY_LOGIN_DATA_TIMESTAMP,
@@ -921,6 +943,9 @@ class SplashScreenActivity : BaseComposeActivity() {
         batch[Preferences.KEY_BLACKLIST_API] = data.blackListAPI?.joinToString(",") ?: ""
         logger.d("data.userId ${data.userId.toString()}" )
         Preferences.saveBatch(this, batch)
+        // Ensure auth fields are immediately persisted for socket auth query usage.
+        Preferences.saveSync(this, Preferences.KEY_USER_ID, data.userId ?: "")
+        Preferences.saveSync(this, Preferences.ACCESS_TOKEN, data.accessToken ?: "")
     }
 
     private fun handleEngagementStatus(data: Datum, _response: VerifyOTPResponse, gson: Gson) {
