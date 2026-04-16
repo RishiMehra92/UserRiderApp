@@ -40,6 +40,9 @@ class SocketRequestManager {
         isConnecting = false
         val userId = MyApplication.REF_SMART_APPLICATION?.let { Preferences.get(it, Preferences.KEY_USER_ID) }
         logger.w("5013 socket connected Socket_ID: ${mSocket?.id()} User_ID: $userId URL: ${SocketConstant.SERVER_URL_REQUEST}")
+        
+        // Notify UI about successful connection
+        EventBus.getDefault().post(SocketConnectionStatusEvent(5013, true))
     }
 
     private val onReconnect = Emitter.Listener { args ->
@@ -64,12 +67,19 @@ class SocketRequestManager {
         isConnecting = false
         val userId = MyApplication.REF_SMART_APPLICATION?.let { Preferences.get(it, Preferences.KEY_USER_ID) }
         logger.w("5013 socket disconnect Socket_ID: ${mSocket?.id()} User_ID: $userId URL: ${SocketConstant.SERVER_URL_REQUEST}")
+        
+        // Notify UI about disconnection
+        EventBus.getDefault().post(SocketConnectionStatusEvent(5013, false))
     }
 
     val onConnectError = Emitter.Listener { args ->
         isConnecting = false
         val error = if (args.isNotEmpty()) args[0] else "Unknown error"
         logger.w("SOCKET_REQUEST_DEBUG: !!! NOTIFICATION SOCKET (5013) CONNECTION ERROR !!! Detail: $error")
+        
+        // Notify UI about connection error/failure
+        EventBus.getDefault().post(SocketConnectionStatusEvent(5013, false))
+
         if (error is Exception) {
             error.printStackTrace()
         }

@@ -33,6 +33,10 @@ class SocketManager {
         isConnecting = false
         val userId = Preferences.get(MyApplication.getInstance(), Preferences.KEY_USER_ID)
         logger.w("5009 socket connected Socket_ID: ${mSocket?.id()} User_ID: $userId URL: ${SocketConstant.SERVER_URL}")
+        
+        // Notify UI about successful connection
+        EventBus.getDefault().post(SocketConnectionStatusEvent(5009, true))
+
         val persistedId = Preferences.getInt(MyApplication.getInstance(), Preferences.KEY_ACTIVE_ENGAGEMENT_ID)
         val idToJoin = if (persistedId != 0) persistedId else activeEngagementId
         
@@ -50,11 +54,18 @@ class SocketManager {
         isConnecting = false
         val userId = Preferences.get(MyApplication.getInstance(), Preferences.KEY_USER_ID)
         logger.w("5009 socket disconnect Socket_ID: ${mSocket?.id()} User_ID: $userId URL: ${SocketConstant.SERVER_URL}")
+        
+        // Notify UI about disconnection
+        EventBus.getDefault().post(SocketConnectionStatusEvent(5009, false))
     }
     private val onConnectError = Emitter.Listener { args ->
         isConnecting = false
         val error = if (args.isNotEmpty()) args[0] else "Unknown error"
         logger.w("SOCKET_DEBUG: !!! RIDES SOCKET (5009) CONNECTION ERROR !!! Detail: $error")
+        
+        // Notify UI about connection error/failure
+        EventBus.getDefault().post(SocketConnectionStatusEvent(5009, false))
+
         if (error is JSONObject) {
             logger.w("SOCKET_DEBUG: Error JSON: $error")
         }

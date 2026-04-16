@@ -1244,7 +1244,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
     override fun onPause() {
         super.onPause()
         // MyApplication.REF_SMART_APPLICATION.getSocketManager().disconnectSocket();
-        MyApplication.REF_SMART_APPLICATION!!.getSocketRequestManager()!!.disconnectSocket()
+        // MyApplication.REF_SMART_APPLICATION!!.getSocketRequestManager()!!.disconnectSocket()
     }
 
 

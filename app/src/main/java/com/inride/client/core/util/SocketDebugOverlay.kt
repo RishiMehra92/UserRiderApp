@@ -46,10 +46,10 @@ class SocketDebugOverlay(private val activity: Activity) {
             setPadding(16, 16, 16, 16)
         }
 
-        tv5009 = createTextView("5009: Unknown")
+     //   tv5009 = createTextView("5009: Unknown")
         tv5013 = createTextView("5013: Unknown")
 
-        overlayLayout?.addView(tv5009)
+      //  overlayLayout?.addView(tv5009)
         overlayLayout?.addView(tv5013)
 
         val params = FrameLayout.LayoutParams(
@@ -74,7 +74,8 @@ class SocketDebugOverlay(private val activity: Activity) {
     fun updateStatus(event: SocketConnectionStatusEvent) {
         if (!BuildConfig.DEBUG) return
         activity.runOnUiThread {
-            val tv = if (event.port == 5009) tv5009 else if (event.port == 5013) tv5013 else null
+            //if (event.port == 5009) tv5009 else
+            val tv = if (event.port == 5013) tv5013 else null
             tv?.apply {
                 if (event.isConnected) {
                     text = "${event.port}: CONNECT"
