@@ -115,6 +115,24 @@ class SocketManager {
             e.printStackTrace()
         }
     }
+    val onSocketNotification = Emitter.Listener { args ->
+        try {
+            logger.w("SOCKET_REQUEST_DEBUG: >>> BID NOTIFICATION RECEIVED on 5013 <<< Data: ${JSONObject(args[0].toString())}")
+            CustomerRequestSocket().apply {
+                message = JSONObject(args[0].toString()).toString()
+                EventBus.getDefault().post(this)
+            }
+
+            CustomerArrivedSocket().apply {
+                message = JSONObject(args[0].toString()).toString()
+                EventBus.getDefault().post(this)
+            }
+        } catch (e: Exception) {
+            logger.w("SOCKET_REQUEST_DEBUG: >>> BID NOTIFICATION RECEIVED on 5013 <<< exception: ${ e.printStackTrace()}")
+
+
+        }
+    }
 
     fun connectSocket(mContext: Context): Socket? {
         val userId = Preferences.get(mContext, Preferences.KEY_USER_ID)
@@ -178,7 +196,7 @@ class SocketManager {
                 on(Socket.EVENT_CONNECT_ERROR, onConnectError)
                 on("get_driver_eta_response", onGetDriverETA)
                 on("welcome", onSocketWelcome)
-                on("notification", onSocketWelcome)
+                on("notification", onSocketNotification)
 
                 logger.w("SOCKET_DEBUG: Invoking connect(). Current state: disconnected")
                 isConnecting = true
@@ -192,6 +210,7 @@ class SocketManager {
         logger.i("connectSocket trace: mSocket ID ${mSocket?.id()} isConnected=${mSocket?.connected()}")
         return mSocket
     }
+
 
     fun joinEngagement(engagementId: Int) {
         if (engagementId == 0) return
