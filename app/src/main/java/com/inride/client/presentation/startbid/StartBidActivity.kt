@@ -13,6 +13,9 @@ import android.os.Handler
 import android.os.Looper
 import android.util.Log
 import com.inride.client.core.util.AppLogger
+import com.inride.client.core.util.SocketDebugOverlay
+import com.inride.client.core.network.socket.SocketConnectionStatusEvent
+import com.inride.client.BuildConfig
 import android.view.View
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
@@ -226,6 +229,8 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
     // BroadcastReceiver
     private var mReceiver: BroadcastReceiver? = null
 
+    private var socketDebugOverlay: SocketDebugOverlay? = null
+
     // ════════════════════════════════════════════════════════════════
     // onCreate
     // ════════════════════════════════════════════════════════════════
@@ -248,6 +253,10 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
                     StartBidScreen()
                 }
             }
+        }
+
+        if (BuildConfig.DEBUG) {
+            socketDebugOverlay = SocketDebugOverlay(this)
         }
     }
 
@@ -834,12 +843,15 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
 
     @Subscribe(threadMode = ThreadMode.MAIN)
     fun onEvent(data: CustomerRequestSocket) {
-        logger.d("Socket message: ${data.message ?: ""}")
+        val msg = data.message ?: "NULL"
+        logger.w("SOCKET_REQUEST_DEBUG: >>> StartBidActivity RECEIVED CustomerRequestSocket <<< Content: $msg")
         try {
-            val jObj = JSONObject(data.message ?: return)
+            val jObj = JSONObject(msg)
+            val flag = jObj.optInt(KEY_FLAG, -1)
+            logger.w("SOCKET_REQUEST_DEBUG: Processing flag: $flag")
 
             // Flag 301 — new driver bid
-            if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 301) {
+            if (flag == 301) {
                 GCMIntentService.startRing(this, 1)
                 
                 // Hide Cancel Dialog if a new driver offer comes in
@@ -867,8 +879,8 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
             }
 
             // Flag 5 — ride accepted, or Flag 72 — driver arrived
-            if (jObj.has(KEY_FLAG) && (jObj.getInt(KEY_FLAG) == 5 || jObj.getInt(KEY_FLAG) == 72)) {
-                if (jObj.getInt(KEY_FLAG) == 5) {
+            if (flag == 5 || flag == 72) {
+                if (flag == 5) {
                     GCMIntentService.notificationForAcceptedRide(
                         this,
                         jObj.optString("title"),
@@ -885,12 +897,17 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
             }
 
             // Flag 317 — status change
-            if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 317) {
+            if (flag == 317) {
                 callApiLoginAccessToken()
             }
         } catch (e: Exception) {
             logger.e("onEvent socket error", e)
         }
+    }
+
+    @Subscribe(threadMode = ThreadMode.MAIN)
+    fun onSocketConnectionStatus(event: SocketConnectionStatusEvent) {
+        socketDebugOverlay?.updateStatus(event)
     }
 
     @Suppress("UNCHECKED_CAST")

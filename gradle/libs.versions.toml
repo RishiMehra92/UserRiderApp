@@ -11,6 +11,7 @@ activity = "1.9.3"
 appcompat = "1.7.0"
 constraintLayout = "2.2.0"
 coreKtx = "1.15.0"
+socketIoClient = "2.1.2"
 splashscreen = "1.2.0-alpha02"
 telecom = "1.0.0-alpha03"
 media = "1.7.0"
@@ -68,6 +69,7 @@ photoview = { group = "com.github.chrisbanes", name = "PhotoView", version.ref =
 openid-appauth = { group = "net.openid", name = "appauth", version.ref = "openidAppauth" }
 
 linphone = { group = "org.linphone", name = "linphone-sdk-android", version.ref = "linphone" }
+socket-io-client = { module = "io.socket:socket.io-client", version.ref = "socketIoClient" }
 
 
 [plugins]

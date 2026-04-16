@@ -25,6 +25,9 @@ import android.os.Looper
 import android.text.TextUtils
 import android.util.DisplayMetrics
 import com.inride.client.core.util.AppLogger
+import com.inride.client.core.util.SocketDebugOverlay
+import com.inride.client.core.network.socket.SocketConnectionStatusEvent
+import com.inride.client.BuildConfig
 import android.util.TypedValue
 import android.view.View
 import android.widget.ImageView
@@ -127,9 +130,10 @@ import com.inride.client.presentation.home.helper.MarkerHelper
 import com.inride.client.presentation.rating.RatingScreenActivity
 import com.squareup.picasso.Picasso
 import de.hdodenhof.circleimageview.CircleImageView
-import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
+
+import org.greenrobot.eventbus.EventBus
 import org.json.JSONException
 import org.json.JSONObject
 import retrofit2.Call
@@ -229,6 +233,8 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
     var sessionid: String = ""
     var sessionTimer: Int = 40
 
+    private var socketDebugOverlay: SocketDebugOverlay? = null
+
     // ─── UI ELEMENTS (Migrated from legacy layout) ───────────────────
     private var llNoRegionFound: RelativeLayout? = null
     private var messagge: TextView? = null
@@ -323,6 +329,10 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
         windowManager.defaultDisplay.getMetrics(displayMetrics)
         setContentView(R.layout.activity_arriving_driver)
         screenHeight = displayMetrics.heightPixels
+
+        if (BuildConfig.DEBUG) {
+            socketDebugOverlay = SocketDebugOverlay(this)
+        }
 
         if (get(mContext, Preferences.KEY_LATITUDE) != "") {
             currentLatitude = (get(mContext, Preferences.KEY_LATITUDE) ?: "0.0").toDouble()
@@ -2468,6 +2478,11 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
         cancelETATime()
         recenterHandler.removeCallbacks(recenterRunnable)
         MyApplication.REF_SMART_APPLICATION?.getSocketManager()?.disconnectSocket()
+    }
+
+    @Subscribe(threadMode = ThreadMode.MAIN)
+    fun onSocketConnectionStatus(event: SocketConnectionStatusEvent) {
+        socketDebugOverlay?.updateStatus(event)
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)

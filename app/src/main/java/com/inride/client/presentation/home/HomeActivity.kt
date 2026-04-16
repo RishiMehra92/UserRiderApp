@@ -187,6 +187,9 @@ import com.inride.client.core.util.setOnSingleClickListener
 import com.inride.client.core.util.setSafeOnClickListener
 import com.inride.client.core.network.retrofit.ApiInterface
 import com.inride.client.core.util.MyApplication
+import com.inride.client.core.util.SocketDebugOverlay
+import com.inride.client.core.network.socket.SocketConnectionStatusEvent
+import com.inride.client.BuildConfig
 
 @AndroidEntryPoint
 class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLocationListener,
@@ -295,9 +298,10 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
     var gofromfindDriver: Int = 0
     var isSingleclick: Boolean = false
 
-    //  ViewPagerAdapter viewPagerAdapter;
     var viewPagerAdapter: ViewPager2Adapter? = null
     var viewPagerAdapterInside: ViewPager2Adapter? = null
+
+    private var socketDebugOverlay: SocketDebugOverlay? = null
     var homeTabListModel: MutableList<Datum?>? = ArrayList<Datum?>()
     // fusedLocationClient inherited from BaseActivity
 
@@ -1656,6 +1660,11 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         logger.d("HomeTime: before Compose setup took ${System.currentTimeMillis() - homeStart}ms")
         setupComposeHomeContent()
         setupInAppPopup()
+
+        if (BuildConfig.DEBUG) {
+            socketDebugOverlay = SocketDebugOverlay(this)
+        }
+
         logger.d("HomeTime: onCreate DONE took ${System.currentTimeMillis() - homeStart}ms")
     }
 
@@ -3712,6 +3721,11 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         super.onStop()
         EventBus.getDefault().unregister(this)
         cancelFindDriverETATime()
+    }
+
+    @Subscribe(threadMode = ThreadMode.MAIN)
+    fun onSocketConnectionStatus(event: SocketConnectionStatusEvent) {
+        socketDebugOverlay?.updateStatus(event)
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)

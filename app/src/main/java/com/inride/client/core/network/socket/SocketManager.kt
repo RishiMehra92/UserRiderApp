@@ -46,12 +46,14 @@ class SocketManager {
         logger.w("onConnecting")
     }
     val onDisconnect = Emitter.Listener { args ->
-        val userId = Preferences.get(MyApplication.getInstance(), Preferences.KEY_USER_ID)
+        val userId = MyApplication.REF_SMART_APPLICATION?.let { Preferences.get(it, Preferences.KEY_USER_ID) }
         logger.w("5009 socket disconnect Socket_ID: ${mSocket?.id()} User_ID: $userId URL: ${SocketConstant.SERVER_URL}")
+        EventBus.getDefault().post(SocketConnectionStatusEvent(5009, false))
     }
     private val onConnectError = Emitter.Listener { args ->
         val error = if (args.isNotEmpty()) args[0] else "Unknown error"
         logger.w("SOCKET_DEBUG: !!! RIDES SOCKET (5009) CONNECTION ERROR !!! Detail: $error")
+        EventBus.getDefault().post(SocketConnectionStatusEvent(5009, false))
         if (error is JSONObject) {
             logger.w("SOCKET_DEBUG: Error JSON: $error")
         }
@@ -62,6 +64,7 @@ class SocketManager {
 
     private val onReconnect = Emitter.Listener { args ->
         logger.w("SOCKET_DEBUG: RIDES SOCKET (5009) RECONNECTED. New ID: ${mSocket?.id()}")
+        EventBus.getDefault().post(SocketConnectionStatusEvent(5009, true))
     }
 
     private val onReconnectAttempt = Emitter.Listener { args ->
@@ -121,26 +124,17 @@ class SocketManager {
         
         if (mSocket != null && mSocket!!.connected()) {
             logger.i("connectSocket: Already connected, returning existing socket.")
+            EventBus.getDefault().post(SocketConnectionStatusEvent(5009, true))
             return mSocket
         }
 
         try {
-            val httpLoggingInterceptor = HttpLoggingInterceptor().apply {
-                setLevel(HttpLoggingInterceptor.Level.BODY)
-            }
-
-            val okHttpClient = OkHttpClient.Builder()
-                .addInterceptor(httpLoggingInterceptor)
-                .build()
-
             val options = IO.Options().apply {
-                callFactory = okHttpClient
-                webSocketFactory = okHttpClient
                 reconnection = true
                 reconnectionAttempts = Int.MAX_VALUE
                 reconnectionDelay = 2000
-                // Force websocket only for stability on these specific server ports
-                transports = arrayOf("websocket")
+                // Start with polling and upgrade to websocket for maximum compatibility
+                transports = arrayOf("polling", "websocket")
                 
                 val safeUserId = if (userId.isNullOrEmpty() || userId.equals("null", true) || userId.equals("NA", true)) "" else userId
                 val safeToken = if (accessToken.isNullOrEmpty() || accessToken.equals("null", true) || accessToken.equals("NA", true)) "" else accessToken
@@ -163,10 +157,10 @@ class SocketManager {
             mSocket?.apply {
                 // Remove existing listeners to avoid duplicates
                 off(Socket.EVENT_CONNECT, onConnected)
-//                off(Socket.EVENT_RECONNECT, onReconnect)
-//                off(Socket.EVENT_RECONNECT_ATTEMPT, onReconnectAttempt)
-//                off(Socket.EVENT_RECONNECT_ERROR, onReconnectError)
-//                off(Socket.EVENT_PING, onPing)
+                off("reconnect", onReconnect)
+                off("reconnect_attempt", onReconnectAttempt)
+                off("reconnect_error", onReconnectError)
+                // off("ping", onPing)
                 off(Socket.EVENT_DISCONNECT, onDisconnect)
                 off(Socket.EVENT_CONNECT_ERROR, onConnectError)
                 off("get_driver_eta_response", onGetDriverETA)
@@ -174,10 +168,10 @@ class SocketManager {
 
                 // Re-add listeners
                 on(Socket.EVENT_CONNECT, onConnected)
-//                on(Socket.EVENT_RECONNECT, onReconnect)
-//                on(Socket.EVENT_RECONNECT_ATTEMPT, onReconnectAttempt)
-//                on(Socket.EVENT_RECONNECT_ERROR, onReconnectError)
-//                on(Socket.EVENT_PING, onPing)
+                on("reconnect", onReconnect)
+                on("reconnect_attempt", onReconnectAttempt)
+                on("reconnect_error", onReconnectError)
+                // on("ping", onPing)
                 on(Socket.EVENT_DISCONNECT, onDisconnect)
                 on(Socket.EVENT_CONNECT_ERROR, onConnectError)
                 on("get_driver_eta_response", onGetDriverETA)
@@ -187,7 +181,8 @@ class SocketManager {
                     logger.w("SOCKET_DEBUG: Invoking connect(). Current state: disconnected")
                     connect()
                 } else {
-                    logger.i("SOCKET_DEBUG: Already connected, skipping redundant connect() call.")
+                    logger.i("SOCKET_DEBUG: Already connected, posting status.")
+                    EventBus.getDefault().post(SocketConnectionStatusEvent(5009, true))
                 }
             }
         } catch (e: Exception) {
