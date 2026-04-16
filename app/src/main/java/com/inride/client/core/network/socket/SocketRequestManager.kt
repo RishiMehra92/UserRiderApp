@@ -18,6 +18,7 @@ import org.json.JSONException
 import org.json.JSONObject
 import java.util.logging.Level
 import java.util.logging.Logger
+import com.inride.client.core.util.MyApplication
 
 class SocketRequestManager {
     private val logger = AppLogger.create<SocketRequestManager>()
@@ -36,7 +37,8 @@ class SocketRequestManager {
     }
 
     val onConnected = Emitter.Listener { args ->
-        logger.w("SOCKET_REQUEST_DEBUG: >>> NOTIFICATION SOCKET (5013) CONNECTED SUCCESSFULLY <<< ID: ${mSocket?.id()}")
+        val userId = MyApplication.REF_SMART_APPLICATION?.let { Preferences.get(it, Preferences.KEY_USER_ID) }
+        logger.w("5013 socket connected Socket_ID: ${mSocket?.id()} User_ID: $userId URL: ${SocketConstant.SERVER_URL_REQUEST}")
     }
 
     private val onReconnect = Emitter.Listener { args ->
@@ -58,7 +60,8 @@ class SocketRequestManager {
     }
 
     val onDisconnect = Emitter.Listener { args ->
-        logger.w("SOCKET_REQUEST_DEBUG: <<< NOTIFICATION SOCKET (5013) DISCONNECTED >>> Reason: ${args.contentToString()}")
+        val userId = MyApplication.REF_SMART_APPLICATION?.let { Preferences.get(it, Preferences.KEY_USER_ID) }
+        logger.w("5013 socket disconnect Socket_ID: ${mSocket?.id()} User_ID: $userId URL: ${SocketConstant.SERVER_URL_REQUEST}")
     }
 
     val onConnectError = Emitter.Listener { args ->
@@ -79,7 +82,7 @@ class SocketRequestManager {
 
     val onSocketNotification = Emitter.Listener { args ->
         try {
-            logger.w("SOCKET_REQUEST_DEBUG: onSocketNotification: ${JSONObject(args[0].toString())}")
+            logger.w("SOCKET_REQUEST_DEBUG: >>> BID NOTIFICATION RECEIVED on 5013 <<< Data: ${JSONObject(args[0].toString())}")
             CustomerRequestSocket().apply {
                 message = JSONObject(args[0].toString()).toString()
                 EventBus.getDefault().post(this)
@@ -90,7 +93,9 @@ class SocketRequestManager {
                 EventBus.getDefault().post(this)
             }
         } catch (e: Exception) {
-            e.printStackTrace()
+            logger.w("SOCKET_REQUEST_DEBUG: >>> BID NOTIFICATION RECEIVED on 5013 <<< exception: ${ e.printStackTrace()}")
+
+
         }
     }
 
@@ -108,7 +113,9 @@ class SocketRequestManager {
                 EventBus.getDefault().post(this)
             }
         } catch (e: Exception) {
-            e.printStackTrace()
+            logger.w("SOCKET_REQUEST_DEBUG: onSocketSupportReply exception: ${e.printStackTrace()}")
+
+
         }
     }
 
@@ -128,6 +135,12 @@ class SocketRequestManager {
                 .addInterceptor(httpLoggingInterceptor)
                 .build()
 
+            val rawUserId = Preferences.get(mContext, Preferences.KEY_USER_ID)
+            val accessToken = Preferences.get(mContext, Preferences.ACCESS_TOKEN)
+            
+            val safeUserId = if (rawUserId.isNullOrEmpty() || rawUserId.equals("null", true) || rawUserId.equals("NA", true)) "" else rawUserId
+            val safeToken = if (accessToken.isNullOrEmpty() || accessToken.equals("null", true) || accessToken.equals("NA", true)) "" else accessToken
+            
             val options = IO.Options().apply {
                 callFactory = okHttpClient
                 webSocketFactory = okHttpClient
@@ -136,7 +149,8 @@ class SocketRequestManager {
                 reconnectionDelay = 2000
                 // Force websocket for stability
                 transports = arrayOf("websocket")
-                query = "user_id=${Preferences.get(mContext, Preferences.KEY_USER_ID)}&user_type=0&access_token=${Preferences.get(mContext, Preferences.ACCESS_TOKEN)}"
+                
+                query = "user_id=$safeUserId&user_type=0&access_token=$safeToken"
             }
 
             val fullUrl = SocketConstant.SERVER_URL_REQUEST
@@ -149,37 +163,37 @@ class SocketRequestManager {
 
             Logger.getLogger(IO::class.java.name).level = Level.ALL
 
-            // Re-create socket only if URL changed or if it doesn't exist
-            if (mSocket == null || currentSocketUrl != SocketConstant.SERVER_URL_REQUEST) {
-                logger.w("SOCKET_REQUEST_DEBUG: Initializing new socket instance. URL: ${SocketConstant.SERVER_URL_REQUEST}")
-                mSocket?.disconnect()
-                mSocket = IO.socket(SocketConstant.SERVER_URL_REQUEST, options)
-                currentSocketUrl = SocketConstant.SERVER_URL_REQUEST
-            }
+            mSocket = IO.socket(SocketConstant.SERVER_URL_REQUEST, options)
 
             mSocket?.apply {
                 // Remove existing listeners to avoid duplicates
                 off(Socket.EVENT_CONNECT, onConnected)
-                off(Socket.EVENT_RECONNECT, onReconnect)
-                off(Socket.EVENT_RECONNECT_ATTEMPT, onReconnectAttempt)
-                off(Socket.EVENT_RECONNECT_ERROR, onReconnectError)
-                off(Socket.EVENT_PING, onPing)
+//                off(Socket.EVENT_RECONNECT, onReconnect)
+//                off(Socket.EVENT_RECONNECT_ATTEMPT, onReconnectAttempt)
+//                off(Socket.EVENT_RECONNECT_ERROR, onReconnectError)
+//                off(Socket.EVENT_PING, onPing)
                 off(Socket.EVENT_DISCONNECT, onDisconnect)
                 off(Socket.EVENT_CONNECT_ERROR, onConnectError)
                 off("welcome", onSocketWelcome)
                 off("notification", onSocketNotification)
+                off("msg_receiver_listener_${safeUserId}", onSocketNotification)
+                off("msg_receiver_listener", onSocketNotification)
                 off("newEngagementChatMessage", onSocketSupportReply)
 
                 // Re-add listeners
                 on(Socket.EVENT_CONNECT, onConnected)
-                on(Socket.EVENT_RECONNECT, onReconnect)
-                on(Socket.EVENT_RECONNECT_ATTEMPT, onReconnectAttempt)
-                on(Socket.EVENT_RECONNECT_ERROR, onReconnectError)
-                on(Socket.EVENT_PING, onPing)
+//                on(Socket.EVENT_RECONNECT, onReconnect)
+//                on(Socket.EVENT_RECONNECT_ATTEMPT, onReconnectAttempt)
+//                on(Socket.EVENT_RECONNECT_ERROR, onReconnectError)
+//                on(Socket.EVENT_PING, onPing)
                 on(Socket.EVENT_DISCONNECT, onDisconnect)
                 on(Socket.EVENT_CONNECT_ERROR, onConnectError)
                 on("welcome", onSocketWelcome)
                 on("notification", onSocketNotification)
+                if (safeUserId.isNotEmpty()) {
+                    on("msg_receiver_listener_$safeUserId", onSocketNotification)
+                }
+                on("msg_receiver_listener", onSocketNotification)
                 on("newEngagementChatMessage", onSocketSupportReply)
                 
                 if (!connected()) {
@@ -190,7 +204,8 @@ class SocketRequestManager {
                 }
             }
         } catch (e: Exception) {
-            e.printStackTrace()
+            logger.i("connectSocket: mSocket ${e.printStackTrace()}")
+
         }
 
         logger.i("connectSocket: mSocket ${mSocket?.id()}")
@@ -216,19 +231,7 @@ class SocketRequestManager {
         }
     }
 
-    fun emitSocketEvent_NetworkInfo(emitEvent: String, jsonObject: JSONObject) {
-        mSocket?.emit(emitEvent, jsonObject, object : Ack {
-            override fun call(vararg args: Any) {
-                Handler(Looper.getMainLooper()).post {
-                    try {
-                        logger.w("emitSocketEvent $emitEvent: ${JSONObject(args[0].toString())}")
-                    } catch (e: Exception) {
-                        e.printStackTrace()
-                    }
-                }
-            }
-        })
-    }
+
 
     fun emitSocketEvent_SendSupportMessage(emitEvent: String, jsonObject: JSONObject, ordinal: Int) {
         mSocket?.emit(emitEvent, jsonObject, object : Ack {

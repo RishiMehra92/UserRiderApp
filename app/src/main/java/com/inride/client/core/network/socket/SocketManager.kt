@@ -30,12 +30,12 @@ class SocketManager {
     private var activeEngagementId: Int? = null
 
     private val onConnected = Emitter.Listener { args ->
-        logger.w("SOCKET_DEBUG: >>> RIDES SOCKET (5009) CONNECTED SUCCESSFULLY <<< ID: ${mSocket?.id()}")
+        val userId = Preferences.get(MyApplication.getInstance(), Preferences.KEY_USER_ID)
+        logger.w("5009 socket connected Socket_ID: ${mSocket?.id()} User_ID: $userId URL: ${SocketConstant.SERVER_URL}")
         val persistedId = Preferences.getInt(MyApplication.getInstance(), Preferences.KEY_ACTIVE_ENGAGEMENT_ID)
         val idToJoin = if (persistedId != 0) persistedId else activeEngagementId
         
         idToJoin?.let { id ->
-            logger.d("SOCKET_DEBUG: Re-joining engagement room after connection: $id (activeEng: $activeEngagementId, persisted: $persistedId)")
             joinEngagement(id)
         }
     }
@@ -46,7 +46,8 @@ class SocketManager {
         logger.w("onConnecting")
     }
     val onDisconnect = Emitter.Listener { args ->
-        logger.w("SOCKET_DEBUG: <<< RIDES SOCKET (5009) DISCONNECTED >>> Reason: ${args.contentToString()}")
+        val userId = Preferences.get(MyApplication.getInstance(), Preferences.KEY_USER_ID)
+        logger.w("5009 socket disconnect Socket_ID: ${mSocket?.id()} User_ID: $userId URL: ${SocketConstant.SERVER_URL}")
     }
     private val onConnectError = Emitter.Listener { args ->
         val error = if (args.isNotEmpty()) args[0] else "Unknown error"
@@ -140,7 +141,11 @@ class SocketManager {
                 reconnectionDelay = 2000
                 // Force websocket only for stability on these specific server ports
                 transports = arrayOf("websocket")
-                query = "user_id=$userId&user_type=0&access_token=$accessToken"
+                
+                val safeUserId = if (userId.isNullOrEmpty() || userId.equals("null", true) || userId.equals("NA", true)) "" else userId
+                val safeToken = if (accessToken.isNullOrEmpty() || accessToken.equals("null", true) || accessToken.equals("NA", true)) "" else accessToken
+                
+                query = "user_id=$safeUserId&user_type=0&access_token=$safeToken"
             }
 
             val fullUrl = SocketConstant.SERVER_URL
@@ -153,21 +158,15 @@ class SocketManager {
 
             Logger.getLogger(IO::class.java.name).level = Level.ALL
 
-            // Re-create socket if URL changed or if it doesn't exist
-            if (mSocket == null || currentSocketUrl != SocketConstant.SERVER_URL) {
-                logger.w("SOCKET_DEBUG: Initializing new socket instance. URL: ${SocketConstant.SERVER_URL}")
-                mSocket?.disconnect()
-                mSocket = IO.socket(SocketConstant.SERVER_URL, options)
-                currentSocketUrl = SocketConstant.SERVER_URL
-            }
+            mSocket = IO.socket(SocketConstant.SERVER_URL, options)
 
             mSocket?.apply {
                 // Remove existing listeners to avoid duplicates
                 off(Socket.EVENT_CONNECT, onConnected)
-                off(Socket.EVENT_RECONNECT, onReconnect)
-                off(Socket.EVENT_RECONNECT_ATTEMPT, onReconnectAttempt)
-                off(Socket.EVENT_RECONNECT_ERROR, onReconnectError)
-                off(Socket.EVENT_PING, onPing)
+//                off(Socket.EVENT_RECONNECT, onReconnect)
+//                off(Socket.EVENT_RECONNECT_ATTEMPT, onReconnectAttempt)
+//                off(Socket.EVENT_RECONNECT_ERROR, onReconnectError)
+//                off(Socket.EVENT_PING, onPing)
                 off(Socket.EVENT_DISCONNECT, onDisconnect)
                 off(Socket.EVENT_CONNECT_ERROR, onConnectError)
                 off("get_driver_eta_response", onGetDriverETA)
@@ -175,10 +174,10 @@ class SocketManager {
 
                 // Re-add listeners
                 on(Socket.EVENT_CONNECT, onConnected)
-                on(Socket.EVENT_RECONNECT, onReconnect)
-                on(Socket.EVENT_RECONNECT_ATTEMPT, onReconnectAttempt)
-                on(Socket.EVENT_RECONNECT_ERROR, onReconnectError)
-                on(Socket.EVENT_PING, onPing)
+//                on(Socket.EVENT_RECONNECT, onReconnect)
+//                on(Socket.EVENT_RECONNECT_ATTEMPT, onReconnectAttempt)
+//                on(Socket.EVENT_RECONNECT_ERROR, onReconnectError)
+//                on(Socket.EVENT_PING, onPing)
                 on(Socket.EVENT_DISCONNECT, onDisconnect)
                 on(Socket.EVENT_CONNECT_ERROR, onConnectError)
                 on("get_driver_eta_response", onGetDriverETA)
@@ -211,18 +210,14 @@ class SocketManager {
         }
 
         val isConnected = mSocket != null && mSocket!!.connected()
-        logger.d("SOCKET_DEBUG: joinEngagement($engagementId) called. Socket Connected: $isConnected")
 
         if (isConnected) {
-            logger.d("SOCKET_DEBUG: Emitting 'join_engagement_room' for engagementId: $engagementId")
             mSocket?.emit("join_engagement_room", json, object : Ack {
                 override fun call(vararg args: Any) {
-                    logger.d("SOCKET_DEBUG: 'join_engagement_room' ACK received for $engagementId: ${args.contentToString()}")
+                    val userId = Preferences.get(MyApplication.getInstance(), Preferences.KEY_USER_ID)
+                    logger.w("room connected Socket_ID: ${mSocket?.id()} User_ID: $userId URL: ${SocketConstant.SERVER_URL}")
                 }
             })
-            logger.d("Subscribed to room: engagement_$engagementId")
-        } else {
-            logger.w("SOCKET_DEBUG: Cannot join room $engagementId yet — socket NOT connected. Room will be joined automatically upon connection.")
         }
     }
 

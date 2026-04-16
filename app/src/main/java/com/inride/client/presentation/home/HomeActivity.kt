@@ -186,6 +186,7 @@ import com.inride.client.presentation.auth.account.AccountActivity
 import com.inride.client.core.util.setOnSingleClickListener
 import com.inride.client.core.util.setSafeOnClickListener
 import com.inride.client.core.network.retrofit.ApiInterface
+import com.inride.client.core.util.MyApplication
 
 @AndroidEntryPoint
 class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLocationListener,
@@ -3106,6 +3107,8 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         }
 
         showLocation(false)
+        MyApplication.REF_SMART_APPLICATION?.getSocketRequestManager()?.connectSocket(this)
+        MyApplication.REF_SMART_APPLICATION?.getSocketManager()?.connectSocket(this)
         Preferences.get(mContext, Preferences.KEY_Reverse_SEQUANCE)
         filterReverseGeoCodeData(true, false)
         this.walletBalance

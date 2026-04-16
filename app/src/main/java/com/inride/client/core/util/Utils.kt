@@ -64,6 +64,8 @@ object Utils {
     @JvmStatic
     fun logoutUser(context: Context, activity: Activity) {
         try {
+            MyApplication.getInstance().getSocketManager()?.disconnectSocket()
+            MyApplication.getInstance().getSocketRequestManager()?.disconnectSocket()
             Preferences.clearPreference(context)
             activity.runOnUiThread {
                 val intent = Intent(context, ChooseLoginActivity::class.java).apply {

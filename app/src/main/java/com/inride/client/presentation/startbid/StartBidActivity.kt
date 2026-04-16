@@ -273,7 +273,9 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
 
     override fun onPause() {
         super.onPause()
-        MyApplication.REF_SMART_APPLICATION?.getSocketRequestManager()?.disconnectSocket()
+        // DO NOT disconnect the 5013 socket on pause! 
+        // If the driver accepts the ride while the app is in the background, we need to receive that notification!
+
     }
 
     override fun onStop() {
@@ -873,20 +875,13 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
                         jObj.optString("message")
                     )
                 }
-                val gson = Gson()
-                val lastEngagementInfo = gson.fromJson(data.message, LastEngagementInfo::class.java)
-                if (lastEngagementInfo != null && (
-                            EngagementStatus.ACCEPTED.getOrdinal() == lastEngagementInfo.status ||
-                                    EngagementStatus.STARTED.getOrdinal() == lastEngagementInfo.status ||
-                                    EngagementStatus.RIDE_ON_RIDE.getOrdinal() == lastEngagementInfo.status ||
-                                    EngagementStatus.ARRIVED.getOrdinal() == lastEngagementInfo.status)
-                ) {
-                    cancelDriverETATime()
-                    Preferences.save(this, Preferences.LAST_ENGAGEMENT_DATA, data.message ?: "")
-                    val i = Intent(this, ArrvingDriverActivity::class.java)
-                    i.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_NEW_TASK)
-                    startActivity(i)
-                }
+                // When receiving flag 5 or 72 from the socket, the engagement is actively accepted/arrived,
+                // even if the status field is not explicitly included in the socket JSON payload.
+                cancelDriverETATime()
+                Preferences.save(this, Preferences.LAST_ENGAGEMENT_DATA, data.message ?: "")
+                val i = Intent(this, ArrvingDriverActivity::class.java)
+                i.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_NEW_TASK)
+                startActivity(i)
             }
 
             // Flag 317 — status change

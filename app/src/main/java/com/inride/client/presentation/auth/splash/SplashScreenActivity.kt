@@ -919,7 +919,7 @@ class SplashScreenActivity : BaseComposeActivity() {
         batch[Preferences.LAST_RIDE_DATA] = ""
         batch[Preferences.LAST_SESSION_DATA] = ""
         batch[Preferences.KEY_BLACKLIST_API] = data.blackListAPI?.joinToString(",") ?: ""
-
+        logger.d("data.userId ${data.userId.toString()}" )
         Preferences.saveBatch(this, batch)
     }
 

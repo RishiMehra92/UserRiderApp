@@ -67,6 +67,16 @@ open class MyApplication : MultiDexApplication(), Application.ActivityLifecycleC
             ?.let { com.inride.client.core.network.retrofit.Constants.REVERSE_GEOCODE_URL = it }
 
         Foreground.init(this)
+        Foreground.get().addListener(object : Foreground.Listener {
+            override fun onBecameForeground() {
+                // Reconnections handled in Activity onResume where appropriate
+            }
+            override fun onBecameBackground() {
+                logger.w("App moved to background, disconnecting all sockets...")
+                mSocketManager5009?.disconnectSocket()
+                mSocketManager5012?.disconnectSocket()
+            }
+        })
 
         // Initialize network connectivity monitor
         com.inride.client.core.network.NetworkMonitor.init(this)

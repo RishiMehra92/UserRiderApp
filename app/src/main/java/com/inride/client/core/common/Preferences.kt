@@ -218,6 +218,13 @@ object Preferences {
 
     @JvmStatic
     fun clearPreference(context: Context) {
+        try {
+            com.inride.client.core.util.MyApplication.getInstance().getSocketManager()?.disconnectSocket()
+            com.inride.client.core.util.MyApplication.getInstance().getSocketRequestManager()?.disconnectSocket()
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+
         val countryFlag = get(context, COUNTRY_FLAG)
         val countryCode = get(context, COUNTRY_CODE)
         val mobileNumber = get(context, USER_MOBILE)
