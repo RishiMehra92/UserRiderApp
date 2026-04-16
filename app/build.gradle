@@ -186,7 +186,10 @@ dependencies {
 //    implementation('io.socket:socket.io-client:1.0.0') {
 //        exclude group: 'org.json', module: 'json'
 //    }
-    implementation(libs.socket.io.client) {
+//    implementation(libs.socket.io.client) {
+//        exclude group: 'org.json', module: 'json'
+//    }
+    implementation('io.socket:socket.io-client:2.1.2') {
         exclude group: 'org.json', module: 'json'
     }
 
