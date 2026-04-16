@@ -3,12 +3,14 @@ package com.inride.client.core.network.socket
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
+import com.inride.client.BuildConfig
 import com.inride.client.core.util.AppLogger
 import com.google.gson.Gson
 import com.inride.client.core.common.Preferences
 import io.socket.client.Ack
 import io.socket.client.IO
 import io.socket.client.Socket
+import io.socket.engineio.client.transports.WebSocket
 import io.socket.emitter.Emitter
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
@@ -16,14 +18,12 @@ import org.greenrobot.eventbus.EventBus
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
-import java.util.logging.Level
-import java.util.logging.Logger
 import com.inride.client.core.util.MyApplication
 
 class SocketRequestManager {
     private val logger = AppLogger.create<SocketRequestManager>()
-    private var currentSocketUrl: String? = null
     private var mSocket: Socket? = null
+    @Volatile private var isConnecting = false
     private var listesner_welcome: Listesner_Welcome? = null
     private var sendSupportMessageSocket: EmitSuccessCallback_SendSupportMessage? = null
     private var receiveSupportMessageSocket: EmitSuccessCallback_ReceiveSupportMessage? = null
@@ -37,6 +37,7 @@ class SocketRequestManager {
     }
 
     val onConnected = Emitter.Listener { args ->
+        isConnecting = false
         val userId = MyApplication.REF_SMART_APPLICATION?.let { Preferences.get(it, Preferences.KEY_USER_ID) }
         logger.w("5013 socket connected Socket_ID: ${mSocket?.id()} User_ID: $userId URL: ${SocketConstant.SERVER_URL_REQUEST}")
     }
@@ -60,11 +61,13 @@ class SocketRequestManager {
     }
 
     val onDisconnect = Emitter.Listener { args ->
+        isConnecting = false
         val userId = MyApplication.REF_SMART_APPLICATION?.let { Preferences.get(it, Preferences.KEY_USER_ID) }
         logger.w("5013 socket disconnect Socket_ID: ${mSocket?.id()} User_ID: $userId URL: ${SocketConstant.SERVER_URL_REQUEST}")
     }
 
     val onConnectError = Emitter.Listener { args ->
+        isConnecting = false
         val error = if (args.isNotEmpty()) args[0] else "Unknown error"
         logger.w("SOCKET_REQUEST_DEBUG: !!! NOTIFICATION SOCKET (5013) CONNECTION ERROR !!! Detail: $error")
         if (error is Exception) {
@@ -121,14 +124,24 @@ class SocketRequestManager {
 
     fun connectSocket(mContext: Context): Socket? {
         logger.w("connectSocket ${SocketConstant.SERVER_URL_REQUEST}")
-        if (mSocket != null && mSocket!!.connected()) {
+        mSocket?.takeIf { it.connected() }?.let {
             logger.i("connectSocket: Already connected, returning existing socket.")
+            return it
+        }
+        if (isConnecting) {
+            logger.i("connectSocket: Handshake in progress, skipping duplicate connect call.")
             return mSocket
+        }
+        if (mSocket != null) {
+            cleanupSocket("reconnect_non_connected")
         }
 
         try {
             val httpLoggingInterceptor = HttpLoggingInterceptor().apply {
-                setLevel(HttpLoggingInterceptor.Level.BODY)
+                setLevel(
+                    if (BuildConfig.DEBUG) HttpLoggingInterceptor.Level.HEADERS
+                    else HttpLoggingInterceptor.Level.NONE
+                )
             }
 
             val okHttpClient = OkHttpClient.Builder()
@@ -145,10 +158,11 @@ class SocketRequestManager {
                 callFactory = okHttpClient
                 webSocketFactory = okHttpClient
                 reconnection = true
-                reconnectionAttempts = Int.MAX_VALUE
+                reconnectionAttempts = 5
                 reconnectionDelay = 2000
-                // Force websocket for stability
-                transports = arrayOf("websocket")
+                reconnectionDelayMax = 8000
+                timeout = 20000
+                transports = arrayOf(WebSocket.NAME)
                 
                 query = "user_id=$safeUserId&user_type=0&access_token=$safeToken"
             }
@@ -161,31 +175,10 @@ class SocketRequestManager {
                 options.path = SocketConstant.CHAT_SOCKET_PATH
             }
 
-            Logger.getLogger(IO::class.java.name).level = Level.ALL
-
             mSocket = IO.socket(SocketConstant.SERVER_URL_REQUEST, options)
 
             mSocket?.apply {
-                // Remove existing listeners to avoid duplicates
-                off(Socket.EVENT_CONNECT, onConnected)
-//                off(Socket.EVENT_RECONNECT, onReconnect)
-//                off(Socket.EVENT_RECONNECT_ATTEMPT, onReconnectAttempt)
-//                off(Socket.EVENT_RECONNECT_ERROR, onReconnectError)
-//                off(Socket.EVENT_PING, onPing)
-                off(Socket.EVENT_DISCONNECT, onDisconnect)
-                off(Socket.EVENT_CONNECT_ERROR, onConnectError)
-                off("welcome", onSocketWelcome)
-                off("notification", onSocketNotification)
-                off("msg_receiver_listener_${safeUserId}", onSocketNotification)
-                off("msg_receiver_listener", onSocketNotification)
-                off("newEngagementChatMessage", onSocketSupportReply)
-
-                // Re-add listeners
                 on(Socket.EVENT_CONNECT, onConnected)
-//                on(Socket.EVENT_RECONNECT, onReconnect)
-//                on(Socket.EVENT_RECONNECT_ATTEMPT, onReconnectAttempt)
-//                on(Socket.EVENT_RECONNECT_ERROR, onReconnectError)
-//                on(Socket.EVENT_PING, onPing)
                 on(Socket.EVENT_DISCONNECT, onDisconnect)
                 on(Socket.EVENT_CONNECT_ERROR, onConnectError)
                 on("welcome", onSocketWelcome)
@@ -195,13 +188,10 @@ class SocketRequestManager {
                 }
                 on("msg_receiver_listener", onSocketNotification)
                 on("newEngagementChatMessage", onSocketSupportReply)
-                
-                if (!connected()) {
-                    logger.w("SOCKET_REQUEST_DEBUG: Invoking connect(). Current state: disconnected")
-                    connect()
-                } else {
-                    logger.i("SOCKET_REQUEST_DEBUG: Already connected, skipping redundant connect() call.")
-                }
+
+                logger.w("SOCKET_REQUEST_DEBUG: Invoking connect(). Current state: disconnected")
+                isConnecting = true
+                connect()
             }
         } catch (e: Exception) {
             logger.i("connectSocket: mSocket ${e.printStackTrace()}")
@@ -224,11 +214,7 @@ class SocketRequestManager {
     }
 
     fun disconnectSocket() {
-        mSocket?.let { socket ->
-            if (socket.connected()) {
-                socket.disconnect()
-            }
-        }
+        cleanupSocket("disconnectSocket")
     }
 
 
@@ -279,5 +265,20 @@ class SocketRequestManager {
 
     interface EmitSuccessCallback_ReceiveSupportMessage {
         fun onEmitSuccessCallback_ReceiveSupportMessage(obj: JSONArray)
+    }
+
+    private fun cleanupSocket(reason: String) {
+        val socket = mSocket ?: return
+        try {
+            logger.i("cleanupSocket: reason=$reason id=${socket.id()}")
+            socket.off()
+            if (socket.connected()) socket.disconnect()
+            socket.close()
+        } catch (t: Throwable) {
+            logger.w("cleanupSocket failed: reason=$reason", t)
+        } finally {
+            isConnecting = false
+            mSocket = null
+        }
     }
 }

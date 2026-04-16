@@ -29,6 +29,8 @@ import com.inride.client.core.network.retrofit.ApiClient
 import com.inride.client.core.network.retrofit.ApiInterface
 import com.inride.client.core.network.socket.SocketManager
 import com.inride.client.core.network.socket.SocketRequestManager
+import com.inride.client.core.network.socket.SocketConstant
+import com.inride.client.core.network.socket.SocketSessionController
 import com.sip.app.EventManager
 import io.socket.client.Socket
 import org.json.JSONObject
@@ -66,15 +68,28 @@ open class MyApplication : MultiDexApplication(), Application.ActivityLifecycleC
         Preferences.get(this, Preferences.REMOTE_REVERSE_GEOCODE_URL).takeIf { it.isNotEmpty() }
             ?.let { com.inride.client.core.network.retrofit.Constants.REVERSE_GEOCODE_URL = it }
 
+        // Restore socket URL/path from last successful remote config so first app-start connection
+        // does not fallback to hardcoded defaults.
+        Preferences.get(this, Preferences.REMOTE_SOCKET_URL).takeIf { it.isNotEmpty() }
+            ?.let { SocketConstant.SERVER_URL = it }
+        Preferences.get(this, Preferences.REMOTE_SOCKET_REQUEST_URL).takeIf { it.isNotEmpty() }
+            ?.let { SocketConstant.SERVER_URL_REQUEST = it }
+        val cachedChatPath = Preferences.get(this, Preferences.REMOTE_CHAT_SOCKET_PATH)
+        SocketConstant.CHAT_SOCKET_PATH = if (cachedChatPath.isNotEmpty()) cachedChatPath else null
+        val cachedRidesPath = Preferences.get(this, Preferences.REMOTE_RIDES_SOCKET_PATH)
+        SocketConstant.RIDES_SOCKET_PATH = if (cachedRidesPath.isNotEmpty()) cachedRidesPath else null
+
         Foreground.init(this)
         Foreground.get().addListener(object : Foreground.Listener {
             override fun onBecameForeground() {
-                // Reconnections handled in Activity onResume where appropriate
+                SocketSessionController.connectIfEligible(
+                    this@MyApplication,
+                    "app_foreground"
+                )
             }
             override fun onBecameBackground() {
                 logger.w("App moved to background, disconnecting all sockets...")
-                mSocketManager5009?.disconnectSocket()
-                mSocketManager5012?.disconnectSocket()
+                SocketSessionController.disconnect("app_background")
             }
         })
 
@@ -99,6 +114,9 @@ open class MyApplication : MultiDexApplication(), Application.ActivityLifecycleC
         if (mSocketManager5012 == null) {
             mSocketManager5012 = SocketRequestManager()
         }
+
+        // App cold-start path: reconnect sockets if session already exists.
+        SocketSessionController.connectIfEligible(this, "app_create")
 
         try {
             ProviderInstaller.installIfNeeded(applicationContext)
@@ -307,6 +325,13 @@ open class MyApplication : MultiDexApplication(), Application.ActivityLifecycleC
     override fun onActivityStopped(activity: Activity) {}
     override fun onActivitySaveInstanceState(activity: Activity, bundle: Bundle) {}
     override fun onActivityDestroyed(activity: Activity) {}
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (level >= TRIM_MEMORY_UI_HIDDEN) {
+            SocketSessionController.disconnect("trim_memory_ui_hidden")
+        }
+    }
 
     val mMessageReceiver: BroadcastReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
