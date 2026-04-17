@@ -36,22 +36,27 @@ class NoRegionDriverHelper(
      * Shows the no-region-driver bottom sheet.
      * @param title  Title text from the API response message.
      * @param subtitle  Subtitle text (defaults to "Please select another destination").
+     * @param targetHeightPx  Optional height in pixels to match (e.g. from vehicle listing).
      */
-    fun show(title: String, subtitle: String = "") {
+    fun show(title: String, subtitle: String = "", targetHeightPx: Int = 0) {
         val resolvedSubtitle = subtitle.ifEmpty {
             activity.getString(R.string.please_select_another_destination)
         }
         sheetState = NoRegionDriverSheetState(
             isVisible = true,
             title = title,
-            subtitle = resolvedSubtitle
+            subtitle = resolvedSubtitle,
+            targetHeightPx = targetHeightPx
         )
         ensureOverlay()
+        overlay?.visibility = android.view.View.VISIBLE
+        overlay?.bringToFront()
     }
 
     /** Dismisses the bottom sheet. */
     fun dismiss() {
         sheetState = NoRegionDriverSheetState(isVisible = false)
+        overlay?.visibility = android.view.View.GONE
     }
 
     /** Returns true if the sheet is currently visible. */

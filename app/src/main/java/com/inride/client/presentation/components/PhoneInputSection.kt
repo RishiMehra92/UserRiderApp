@@ -257,7 +257,7 @@ class PhoneVisualTransformation : VisualTransformation {
         for (i in digits.indices) {
             // Add separator
             when (i) {
-                3, 6 -> out.append(" - ")
+                3, 6 -> out.append("-")
             }
             out.append(digits[i])
         }
@@ -269,18 +269,16 @@ class PhoneVisualTransformation : VisualTransformation {
             override fun originalToTransformed(offset: Int): Int {
                 return when {
                     offset <= 3 -> offset
-                    offset <= 6 -> offset + 3 // first " - "
-                    else -> offset + 6 // second " - "
+                    offset <= 6 -> offset + 1
+                    else -> offset + 2
                 }
             }
 
             override fun transformedToOriginal(offset: Int): Int {
                 return when {
                     offset <= 3 -> offset
-                    offset <= 6 -> 3
-                    offset <= 9 -> offset - 3
-                    offset <= 12 -> 6
-                    else -> offset - 6
+                    offset <= 7 -> offset - 1
+                    else -> offset - 2
                 }
             }
         }

@@ -186,7 +186,10 @@ class SignupEmailActivity : BaseComposeActivity() {
     // ─────────────────────────────────────────────────────────
 
     private fun callSignUp(updatedName: String, updatedEmail: String, referralCode: String) {
-        if (!MyApplication.getInstance().isOnline()) return
+        if (!MyApplication.getInstance().isOnline()) {
+            Toast.makeText(this, getString(R.string.please_check_your_internet_connection_and_try_again), Toast.LENGTH_SHORT).show()
+            return
+        }
 
         uiState = uiState.copy(isLoading = true)
         viewModel.signUp(this, updatedName, updatedEmail, referralCode, gender, phoneNumber, countryCode)
@@ -196,6 +199,7 @@ class SignupEmailActivity : BaseComposeActivity() {
         viewModel.signupState.observe(this) { result ->
             when (result) {
                 is BaseResult.Loading -> {
+                    uiState = uiState.copy(isLoading = true)
                     logger.d("Signing up...")
                 }
 
@@ -242,6 +246,10 @@ class SignupEmailActivity : BaseComposeActivity() {
                 }
 
                 ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal() == response.flag -> {
+                    showSomethingWentWrongDialog()
+                }
+
+                else -> {
                     showSomethingWentWrongDialog()
                 }
             }

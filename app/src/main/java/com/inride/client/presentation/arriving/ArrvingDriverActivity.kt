@@ -1065,7 +1065,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
     }
 
     private var placeholderStartTime = 0L
-    private val PLACEHOLDER_MIN_DISPLAY_MS = 800L
+    private val PLACEHOLDER_MIN_DISPLAY_MS = 300L
 
     /**
      * Starts zoom-out animation on the map placeholder (same as HomeActivity).
@@ -1078,11 +1078,11 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
             placeholder.scaleY = 3.0f
             placeholder.alpha = 1f
             placeholder.visibility = View.VISIBLE
-            // Speed up zoom-out: 3.0x → 1.0x over 1.5 seconds (was 3.0s)
+            // Speed up zoom-out: 3.0x → 1.0x over 0.6 seconds (fools eye into thinking it's zooming in content)
             placeholder.animate()
                 .scaleX(1.0f)
                 .scaleY(1.0f)
-                .setDuration(1500)
+                .setDuration(600)
                 .setInterpolator(android.view.animation.LinearInterpolator())
                 .start()
         }
@@ -1234,8 +1234,13 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
             callApiLoginAccessToken(mContext, "")
         }
         // Signal that the next location update should be a fade-in snap to catch up smoothly
-        isFirstUpdateAfterResume = true
-        isCameraResumeFocused = false
+        // Only trigger the focus animation sequence on the very first load.
+        // On subsequent resumes (e.g. back from Chat), we just refresh data
+        // to prevent the map from 'jumping' or feeling like it's reloading.
+        if (!isMapInitialized) {
+            isFirstUpdateAfterResume = true
+            isCameraResumeFocused = false
+        }
         isUserMovingMap = false
         recenterHandler.removeCallbacks(recenterRunnable)
         // Polyline fade animation has been removed to prevent blinking on resume
@@ -2106,7 +2111,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                             if (isFirstUpdateAfterResume && !isCameraResumeFocused) {
                                 isCameraResumeFocused = true
                                 logger.d("observeUiState: [RESUME] Focus Step 1 - Car (Lat=${newLoc.latitude}, Lng=${newLoc.longitude})")
-                                mMap?.animateCamera(CameraUpdateFactory.newLatLngZoom(LatLng(newLoc.latitude, newLoc.longitude), 17f), 800, null)
+                                mMap?.animateCamera(CameraUpdateFactory.newLatLngZoom(LatLng(newLoc.latitude, newLoc.longitude), 17f), 600, null)
                                 
                                 Handler(Looper.getMainLooper()).postDelayed({
                                     if (isFirstUpdateAfterResume) {
@@ -2114,7 +2119,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                                         refreshMarkersAndPolyline(isInitialZoom = true)
                                         isFirstUpdateAfterResume = false
                                     }
-                                }, 1800)
+                                }, 1200)
                             }
                             
                             val fullRefreshNeeded = driverLocationMarker == null || statusChanged || destinationChanged || pickupChanged

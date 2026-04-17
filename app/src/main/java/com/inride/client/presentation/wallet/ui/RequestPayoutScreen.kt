@@ -16,16 +16,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
+
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalFocusManager
@@ -96,24 +92,15 @@ fun RequestPayoutScreen(
         ) {
             Spacer(modifier = Modifier.height(25.dp))
 
-            // "Enter Amount" heading
-            PoppinsText(
-                text = stringResource(R.string.enter_amount),
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 20.sp,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            Spacer(modifier = Modifier.height(20.dp))
-
             // Currency + Amount input row
             CurrencyAmountInput(
                 amount = uiState.amount,
                 currency = uiState.currency,
                 onAmountChange = onAmountChange,
-                modifier = Modifier.padding(start = 50.dp),
-                placeholder = "0.00",
+                modifier = Modifier.fillMaxWidth(),
+                currencyFontSize = 40.sp,
+                placeholder = "0",
+                currencyTopPadding = 0.dp,
                 onDone = {
                     focusManager.clearFocus()
                     onNextClick()
@@ -121,17 +108,6 @@ fun RequestPayoutScreen(
                 focusRequester = focusRequester
 
             )
-
-         //   Spacer(modifier = Modifier.height(10.dp))
-//
-//            // Divider under amount
-//            Box(
-//                modifier = Modifier
-//                    .fillMaxWidth()
-//                    .padding(horizontal = 25.dp)
-//                    .height(1.dp)
-//                    .background(Color(0xFFE7E7E7))
-//            )
 
             Spacer(modifier = Modifier.height(10.dp))
 
@@ -145,27 +121,27 @@ fun RequestPayoutScreen(
                         .fillMaxWidth()
                         .padding(start = 20.dp, end = 20.dp, top = 8.dp)
                 )
+            }else{
+                Spacer(modifier = Modifier.height(10.dp))
+
+                // Add Note — plain text, tappable
+                PoppinsText(
+                    text = if (uiState.payoutNote.isEmpty())
+                        stringResource(R.string.add_notes)
+                    else
+                        uiState.payoutNote,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = if (uiState.payoutNote.isEmpty()) InRideColors.DarkBlue else Color(0xFF888888),
+                    textAlign = TextAlign.Center,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { onAddNoteClick() }
+                        .padding(horizontal = 25.dp, vertical = 8.dp)
+                )
             }
-
-            Spacer(modifier = Modifier.height(20.dp))
-
-            // Add Note — plain text, tappable
-            PoppinsText(
-                text = if (uiState.payoutNote.isEmpty())
-                    stringResource(R.string.add_notes)
-                else
-                    uiState.payoutNote,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Medium,
-                color = if (uiState.payoutNote.isEmpty()) InRideColors.DarkBlue else Color(0xFF888888),
-                textAlign = TextAlign.Center,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { onAddNoteClick() }
-                    .padding(horizontal = 25.dp, vertical = 8.dp)
-            )
 
             Spacer(modifier = Modifier.height(20.dp))
 
@@ -181,12 +157,12 @@ fun RequestPayoutScreen(
             FullWidthDivider()
 
             WithdrawMethodRow(
-                label = stringResource(R.string.payout_by_stc_bank),
+                label = stringResource(R.string.withdraw_by_stc_bank),
                 isSelected = uiState.selectedMethod == "stcpay",
                 onClick = { onMethodSelect("stcpay") }
             )
 
-            FullWidthDivider()
+         //   FullWidthDivider()
 
             Spacer(modifier = Modifier.height(20.dp))
         }
@@ -228,14 +204,14 @@ private fun PayoutToolbar(
             Image(
                 painter = painterResource(R.drawable.ic_back_black_new),
                 contentDescription = "Back",
-                modifier = Modifier.size(24.dp)
+                modifier = Modifier.size(20.dp)
             )
         }
 
         PoppinsText(
             text = stringResource(R.string.withdrawl),
-            fontWeight = FontWeight.Bold,
-            fontSize = 18.sp,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 20.sp,
             color = InRideColors.DarkBlue,
             modifier = Modifier.padding(start = 4.dp)
         )
@@ -249,12 +225,29 @@ private fun PayoutToolbar(
                 color = Color(0xFF888888)
             )
             Spacer(modifier = Modifier.width(4.dp))
-            PoppinsText(
-                text = "$walletBalance $currency",
-                fontWeight = FontWeight.Bold,
-                fontSize = 12.sp,
-                color = InRideColors.Red
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                PoppinsText(
+                    text = walletBalance,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 12.sp,
+                    color = InRideColors.Red
+                )
+                Spacer(modifier = Modifier.width(4.dp))
+                if (currency == "SAR") {
+                    Image(
+                        painter = painterResource(R.drawable.saudi_riyal_symbol),
+                        contentDescription = "SAR",
+                        modifier = Modifier.size(10.dp)
+                    )
+                } else {
+                    PoppinsText(
+                        text = currency,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 12.sp,
+                        color = InRideColors.Red
+                    )
+                }
+            }
         }
     }
 }

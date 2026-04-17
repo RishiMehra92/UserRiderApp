@@ -42,11 +42,12 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.inride.client.R
+import com.inride.client.core.util.singleClick
 import com.inride.client.presentation.components.CurrencyAmountInput
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsButton
 import com.inride.client.presentation.theme.PoppinsFamily
- import com.inride.client.presentation.theme.PoppinsText
+import com.inride.client.presentation.theme.PoppinsText
 import com.inride.client.presentation.theme.rememberAutoFocusRequester
 import com.inride.client.presentation.theme.noRippleClickable
 
@@ -121,8 +122,8 @@ fun SendCreditScreen(
 
                 PoppinsText(
                     text = title,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 18.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 20.sp,
                     modifier = Modifier.padding(start = 4.dp)
                 )
             }
@@ -153,8 +154,10 @@ fun SendCreditScreen(
                         amount = uiState.amountText,
                         currency = uiState.currency,
                         onAmountChange = { newValue -> onAmountChange(newValue) },
-                        placeholder = "0.00",
                         maxLength = 3,
+                        currencyFontSize = 40.sp,
+                        placeholder = "0",
+                        currencyTopPadding = 0.dp,
                         focusRequester = focusRequester,
                         modifier = Modifier.padding(start = 50.dp)
                     )
@@ -162,21 +165,29 @@ fun SendCreditScreen(
                     Spacer(modifier = Modifier.height(10.dp))
 
                     // Add Note text
-                    PoppinsText(
-                        text = uiState.noteText.ifEmpty { stringResource(R.string.add_notes) },
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = if (uiState.noteText.isEmpty()) InRideColors.DarkBlue else Color(0xFF888888),
-                        textAlign = TextAlign.Center,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier
-                            .clickable { onAddNoteClick() }
-                            .padding(horizontal = 25.dp, vertical = 8.dp)
-                    )
+                    AnimatedVisibility(visible = uiState.noteText.isEmpty()) {
+                        Column() {
+                            PoppinsText(
+                                text = stringResource(R.string.add_notes),
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = if (uiState.noteText.isEmpty()) InRideColors.DarkBlue else Color(
+                                    0xFF888888
+                                ),
+                                textAlign = TextAlign.Center,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier
+                                    .singleClick { onAddNoteClick() }
+                                    .padding(horizontal = 25.dp, vertical = 8.dp)
+                            )
+                            Spacer(modifier = Modifier.height(10.dp))
+                        }
+
+                    }
                 }
 
-                Spacer(modifier = Modifier.height(10.dp))
+
 
                 // Amount error
                 AnimatedVisibility(visible = uiState.amountError != null) {
@@ -209,7 +220,7 @@ fun SendCreditScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(50.dp)
-                                .clickable { onViewNoteClick() },
+                                .singleClick { onViewNoteClick() },
                             shape = RoundedCornerShape(8.dp),
                             border = androidx.compose.foundation.BorderStroke(
                                 1.dp, Color(0xFFE0E0E0)
@@ -262,8 +273,9 @@ fun SendCreditScreen(
                             text = stringResource(R.string.change_contact),
                             fontSize = 14.sp,
                             color = InRideColors.DarkBlue,
-                            modifier = Modifier.clickable { onChangeContactClick() }
+                            modifier = Modifier.singleClick() { onChangeContactClick() }
                         )
+                        Spacer(modifier = Modifier.height(10.dp))
                     }
                 }
             }
@@ -273,7 +285,7 @@ fun SendCreditScreen(
                 if (uiState.isSendCredits) stringResource(R.string.send_credit)
                 else stringResource(R.string.send_request)
             } else {
-                stringResource(R.string.done)
+                stringResource(R.string.next)
             }
             PoppinsButton(
                 text = buttonText,

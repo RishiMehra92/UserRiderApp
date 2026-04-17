@@ -41,8 +41,8 @@ fun PoppinsButton(
     borderColor: Color? = null,
     borderWidth: Dp = 1.5.dp
 ) {
-    val bgColor = if (isEnabled && !isLoading) backgroundColor else disabledBackgroundColor
-    val txtColor = if (isEnabled && !isLoading) textColor else disabledTextColor
+    val bgColor = if (isEnabled || isLoading) backgroundColor else disabledBackgroundColor
+    val txtColor = if (isEnabled || isLoading) textColor else disabledTextColor
     val shape = RoundedCornerShape(cornerRadius)
 
     Box(

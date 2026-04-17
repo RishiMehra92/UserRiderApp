@@ -251,12 +251,6 @@ interface ApiInterface {
     fun getRecentRidesCallback(@Body params: RequestTransactionHistoryModel?): Call<RideHistoryModel>
 
 
-    @POST("/v8/customer/payment/get_transaction_history")
-    fun getTransactionHistoryCallback(@Body params: RequestTransactionHistoryModel?): Call<TransactionModel>
-
-
-    @POST("/v8/customer/rides/get_ride_history")
-    fun getRideDetailsCallback(@Body params: RequestTransactionHistoryModel?): Call<RideHistoryDetails>
 
 
     @GET("maps/api/place/details/json?fields=geometry")

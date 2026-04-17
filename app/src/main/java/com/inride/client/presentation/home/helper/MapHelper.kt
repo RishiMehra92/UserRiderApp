@@ -486,23 +486,38 @@ class MapHelper(val activity: HomeActivity) {
         val numpoints = 100
         val step = (h2 - h1) / numpoints
 
+        val builder = LatLngBounds.Builder()
+        builder.include(p1).include(p2)
+        
+        // Include curve points in bounds so the whole arc is visible
         for (i in 0..<numpoints) {
             val pi = SphericalUtil.computeOffset(c, r, h1 + i * step)
             options.add(pi)
+            builder.include(pi)
         }
+        
         activity.mMap!!.clear()
         activity.pathToDropLocationPolyline = null
         activity.resetLastRefreshedMarkerState()
         AddCustomerHelper().addCustomerPointNoneA(activity.mMap!!, p1, activity.mContext)
         AddCustomerHelper().addCustomerPointNoneB(activity.mMap!!, p2, activity.mContext)
-        val builder = LatLngBounds.Builder()
-        builder.include(p1).include(p2)
-        val bottom = 650
-        logger.d("MapPadding: 8")
-        activity.mMap!!.setPadding(150, 150, 150, bottom)
+
+        val dp = activity.resources.displayMetrics.density
+        // Use actual bottom sheet peek height for bottom padding
+        val sheetPeek = if (activity.behaviorConfirm != null && activity.behaviorConfirm!!.peekHeight > 0) {
+            activity.behaviorConfirm!!.peekHeight
+        } else {
+            (activity.screenHeight * 0.35f).toInt()
+        }
+        val bottom = sheetPeek + (12 * dp).toInt() 
+        val horizontal = (50 * dp).toInt()
+        val top = (150 * dp).toInt()
+
+        logger.d("MapPadding: 8, bottom=$bottom")
+        activity.mMap!!.setPadding(horizontal, top, horizontal, bottom)
 
         logger.d("Google-Animater: 11")
-        activity.mMap!!.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), 80), 300, null)
+        activity.mMap!!.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), (40 * dp).toInt()), 800, null)
         activity.mMap!!.addPolyline(
             options.width(10f).color(activity.getColor(R.color.dark_blue)).geodesic(false).pattern(pattern)
         )
@@ -856,6 +871,11 @@ class MapHelper(val activity: HomeActivity) {
         activity.mMap!!.uiSettings.isMyLocationButtonEnabled = false
         activity.mMap!!.uiSettings.isCompassEnabled = false
         activity.mMap!!.uiSettings.isRotateGesturesEnabled = false
+        
+        if (ActivityCompat.checkSelfPermission(activity, permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED || 
+            ActivityCompat.checkSelfPermission(activity, permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
+            activity.mMap!!.isMyLocationEnabled = true
+        }
 
         activity.mMap!!.uiSettings.isScrollGesturesEnabled = false
         activity.mMap!!.uiSettings.isScrollGesturesEnabledDuringRotateOrZoom = false

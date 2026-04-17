@@ -2,6 +2,7 @@ package com.inride.client.presentation.home.ui
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -9,7 +10,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -35,14 +39,16 @@ import com.inride.client.presentation.theme.noRippleClickable
             .fillMaxWidth()
             .noRippleClickable({ onEditClick() })
             .background(Color.White)
-            .padding(horizontal = 12.dp, vertical = 10.dp),
+            .padding(horizontal = 12.dp, vertical = 10.dp)
+
     ) {
+
             // Back icon - aligned to start
             Image(
                 painter = painterResource(R.drawable.ic_back_black_new),
                 contentDescription = "Back",
                 modifier = Modifier
-                    .size(24.dp)
+                    .size(20.dp)
                     .align(Alignment.CenterStart)
                 // .clickable { onBackClick() }
             )

@@ -35,14 +35,10 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
+  import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.unit.dp
+ import androidx.compose.ui.text.font.FontWeight
+ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.inride.client.R
 import com.inride.client.presentation.components.CurrencyAmountInput
@@ -55,6 +51,7 @@ import com.inride.client.presentation.theme.PoppinsText
 import com.inride.client.presentation.theme.rememberAutoFocusRequester
 import com.inride.client.presentation.theme.noRippleClickable
 import com.inride.client.presentation.components.CountryState
+import com.inride.client.presentation.theme.InRideToolbar
 
 // ─────────────────────────────────────────────────────────────
 // UI State
@@ -103,13 +100,15 @@ fun RechargeWalletScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(Color.White)
-            .imePadding()
     ) {
         Column(
             modifier = Modifier.fillMaxSize()
         ) {
             // ── Toolbar ──
-            RechargeToolbar(onBackClick = onBackClick)
+            InRideToolbar (
+                title = stringResource(R.string.add_funds),
+                onBackClick = onBackClick
+            )
 
             // ── Scrollable Content ──
             Column(
@@ -121,22 +120,25 @@ fun RechargeWalletScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(top = 4.dp, start = 80.dp),
-
+                        .padding(top = 20.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     // Currency + Amount centered as a single unit
-                    CurrencyAmountInput(
-                        amount = uiState.amountText,
-                        currency = uiState.currency,
-                        onAmountChange = { newValue -> onAmountChange(newValue) },
-                        modifier = Modifier.fillMaxWidth(),
-                        placeholder = "0.00",
-                        maxLength = 4,
-                        focusRequester = focusRequester,
-                        minFieldWidth = 80.dp,
-                        maxFieldWidth = 200.dp
-                    )
+                    Box(modifier = Modifier.padding(start = 150.dp)) {
+                        CurrencyAmountInput(
+                            amount = uiState.amountText,
+                            currency = uiState.currency,
+                            onAmountChange = { newValue -> onAmountChange(newValue) },
+                            modifier = Modifier.fillMaxWidth(),
+                            placeholder = "0",
+                            maxLength = 4,
+                            currencyFontSize = 40.sp,
+                            currencyTopPadding = 0.dp,
+                            focusRequester = focusRequester,
+                            minFieldWidth = 80.dp,
+                            maxFieldWidth = 200.dp
+                        )
+                    }
 
                     // Amount error
                     AnimatedVisibility(visible = uiState.amountError.isNotEmpty()) {
@@ -146,12 +148,13 @@ fun RechargeWalletScreen(
                             color = Color(0xFFE00000),
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 20.dp, vertical = 8.dp)
+                                .padding(horizontal = 20.dp, vertical = 8.dp),
+                            textAlign = TextAlign.Center
                         )
                     }
                 }
 
-                Spacer(modifier = Modifier.height(20.dp))
+                Spacer(modifier = Modifier.height(10.dp))
 
                 // ── Grey Divider ──
                 Box(
@@ -167,7 +170,7 @@ fun RechargeWalletScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 10.dp, vertical = 8.dp),
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Image(
@@ -229,63 +232,33 @@ fun RechargeWalletScreen(
                         onDone = onPayClick
                     )
                 }
-
+                
+                Spacer(modifier = Modifier.height(40.dp))
             }
 
-            // ── Pay Button ──
-            PoppinsButton(
-                text = stringResource(R.string.pay),
-                onClick = onPayClick,
+            // ── Pay Button Section (Fixed to Bottom) ──
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 25.dp)
-                    .padding(bottom = 25.dp),
-                fontWeight = FontWeight.Medium,
-                isEnabled = uiState.isPayEnabled && !uiState.isLoading,
-                isLoading = uiState.isLoading,
-                disabledBackgroundColor = Color(0xFFCCCCCC)
-            )
+                    .imePadding()
+                    .background(Color.White)
+            ) {
+                PoppinsButton(
+                    text = stringResource(R.string.pay),
+                    onClick = onPayClick,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 25.dp, vertical = 20.dp),
+                    fontWeight = FontWeight.Medium,
+                    isEnabled = uiState.isPayEnabled && !uiState.isLoading,
+                    isLoading = uiState.isLoading,
+                    disabledBackgroundColor = Color(0xFFCCCCCC)
+                )
+            }
         }
     }
 }
 
-// ─────────────────────────────────────────────────────────────
-// Toolbar
-// ─────────────────────────────────────────────────────────────
-
-@Composable
-private fun RechargeToolbar(onBackClick: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(56.dp)
-            .background(Color.White)
-            .noRippleClickable { onBackClick() }
-            .padding(horizontal = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Box(
-            modifier = Modifier
-                .size(40.dp)
-                .clip(RoundedCornerShape(20.dp)),
-            contentAlignment = Alignment.Center
-        ) {
-            Image(
-                painter = painterResource(R.drawable.ic_back_black_new),
-                contentDescription = "Back",
-                modifier = Modifier.size(24.dp)
-            )
-        }
-
-        PoppinsText(
-            text = stringResource(R.string.add_funds),
-            fontWeight = FontWeight.Bold,
-            fontSize = 18.sp,
-            color = InRideColors.DarkBlue,
-            modifier = Modifier.padding(start = 4.dp)
-        )
-    }
-}
 
 // ─────────────────────────────────────────────────────────────
 // Payment Method Row
@@ -301,10 +274,9 @@ private fun RechargePaymentRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-
             .height(65.dp)
             .clickable { onClick() }
-            .padding(horizontal = 10.dp),
+            .padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Image(

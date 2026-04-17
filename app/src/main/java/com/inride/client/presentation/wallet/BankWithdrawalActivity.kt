@@ -26,6 +26,7 @@ import retrofit2.Callback
 import retrofit2.Response
 import java.util.Locale
 import com.inride.client.core.base.BaseComposeActivity
+import com.inride.client.presentation.arriving.model.ArrivingUiEvent
 
 /**
  * Compose screen for bank withdrawal.
@@ -166,6 +167,7 @@ class BankWithdrawalActivity : BaseComposeActivity() {
                 uiState = uiState.copy(isLoading = false)
                 try {
                     val jObj = JSONObject(response.body().toString())
+
                     Toast.makeText(
                         this@BankWithdrawalActivity,
                         jObj.getString("message"),
@@ -215,6 +217,7 @@ class BankWithdrawalActivity : BaseComposeActivity() {
 
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
+        super.onBackPressed()
         performBackPressed()
     }
 

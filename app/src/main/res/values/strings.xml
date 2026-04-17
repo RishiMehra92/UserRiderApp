@@ -379,6 +379,7 @@
     <string name="withdrawl_bank">Withdraw by Bank</string>
     <string name="payout_by_stc">Payout by STC</string>
     <string name="payout_by_stc_bank">Payout by STC Bank</string>
+    <string name="withdraw_by_stc_bank">Withdraw by STC Bank</string>
     <string name="confirm_stc_pay">Confirm your STCPAY number</string>
 
     <string name="recharge_payout">Request Payout</string>
@@ -1247,7 +1248,7 @@
 
 
     <!--    New UI changes-->
-    <string name="text_where_to_go">Where to?</string>
+    <string name="text_where_to_go">Where To?</string>
     <string name="label_confirm_ride_request">Confirm Ride Request</string>
     <string name="text_congestion_time">Congestion Time</string>
 
@@ -1597,6 +1598,7 @@
     <string name="transfer_history">Transfer History</string>
     <string name="reject">Reject</string>
     <string name="withdrawl">Withdrawal</string>
+    <string name="bank_detail">Bank Detail</string>
     <string name="withdrawl_request">Withdrawal Request</string>
     <string name="withdrawl_history">Withdrawal History</string>
     <string name="follow_us">Follow Us</string>
@@ -1791,4 +1793,5 @@
     <string name="max">Max</string>
     <string name="drivers">drivers</string>
     <string name="arrived_for_pickup">Arrived for pickup</string>
+    <string name="download">Download</string>
 </resources>

@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
+import com.inride.client.presentation.theme.InRideToolbar
 import com.inride.client.presentation.theme.PoppinsButton
 import com.inride.client.presentation.theme.PoppinsText
 import com.inride.client.presentation.theme.PoppinsTextField
@@ -53,35 +54,11 @@ fun AddNotesScreen(
             .imePadding()
     ) {
         // Toolbar
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(56.dp)
-                .background(Color.White)
-                .noRippleClickable { onBackClick() }
-                .padding(horizontal = 8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(RoundedCornerShape(20.dp)),
-                contentAlignment = Alignment.Center
-            ) {
-                Image(
-                    painter = painterResource(R.drawable.ic_back_black_new),
-                    contentDescription = "Back",
-                    modifier = Modifier.size(24.dp)
-                )
-            }
+        InRideToolbar(
+            title = stringResource(R.string.add_notes),
+            onBackClick = onBackClick
+        )
 
-            PoppinsText(
-                text = stringResource(R.string.add_notes),
-                fontWeight = FontWeight.Bold,
-                fontSize = 18.sp,
-                modifier = Modifier.padding(start = 4.dp)
-            )
-        }
 
         // Note text field with border
         PoppinsTextField(

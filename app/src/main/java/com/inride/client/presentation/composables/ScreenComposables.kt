@@ -43,89 +43,14 @@ import com.inride.client.presentation.theme.noRippleClickable
 import androidx.compose.ui.focus.FocusRequester
 import com.inride.client.presentation.theme.PoppinsFamily
 import androidx.compose.foundation.border
+import com.inride.client.presentation.theme.InRideToolbar
 
 private val poppinsRegular = FontFamily(Font(R.font.poppins_regular))
 private val poppinsMedium = FontFamily(Font(R.font.poppins_medium))
 private val poppinsBold = FontFamily(Font(R.font.poppins_bold))
 private val poppinsSemiBold = FontFamily(Font(R.font.poppins_semibold))
 
-// ─── Cancel Ride Screen ─────────────────────────────────────────
 
-data class CancelOptionUiModel(
-    val name: String,
-    val isChecked: Boolean
-)
-
-@Composable
-fun CancelRideScreen(
-    toolbarTitle: String,
-    options: List<CancelOptionUiModel>,
-    isCancelEnabled: Boolean,
-    isLoading: Boolean,
-    onBackClick: () -> Unit,
-    onOptionClick: (Int) -> Unit,
-    onCancelRideClick: () -> Unit
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Color.White)
-    ) {
-        // Toolbar
-        TopBarComposable(
-            title = toolbarTitle,
-            onBackClick = onBackClick
-        )
-
-        // Options list in scroll
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .verticalScroll(rememberScrollState())
-                .padding(10.dp)
-        ) {
-            Spacer(modifier = Modifier.height(15.dp))
-            options.forEachIndexed { index, option ->
-                CancelOptionItem(
-                    optionText = option.name,
-                    isSelected = option.isChecked,
-                    onClick = { onOptionClick(index) }
-                )
-                Spacer(modifier = Modifier.height(10.dp))
-            }
-        }
-
-        // Bottom button area
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(120.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            if (isLoading) {
-                CircularProgressIndicator(color = InRideColors.DarkBlue)
-            } else {
-                Text(
-                    text = stringResource(R.string.cancel_ride),
-                    color = Color.White,
-                    fontSize = 16.sp,
-                    fontFamily = poppinsBold,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 18.dp)
-                        .height(62.dp)
-                        .clip(RoundedCornerShape(31.dp))
-                        .background(if (isCancelEnabled) InRideColors.DarkBlue else Color.Gray)
-                        .clickable(enabled = isCancelEnabled) { onCancelRideClick() }
-                        .wrapContentHeight(Alignment.CenterVertically)
-                )
-            }
-        }
-    }
-}
-
-// ─── Top Bar Composable (replaces topbar.xml include) ───────────
 
 @Composable
 fun TopBarComposable(
@@ -172,7 +97,7 @@ fun EnterPromocodeScreen(
             .fillMaxSize()
             .background(Color.White)
     ) {
-        TopBarComposable(
+        InRideToolbar (
             title = stringResource(R.string.enter_promo_code),
             onBackClick = onBackClick
         )
@@ -298,8 +223,6 @@ fun SelectCountryScreen(
         listContent()
     }
 }
-
-
 
 
 @Composable
@@ -632,17 +555,15 @@ fun ScheduledRideListScreen(
                         tint = Color.Unspecified
                     )
                     Spacer(modifier = Modifier.height(20.dp))
-                    Text(
+                    PoppinsText(
                         text = stringResource(R.string.you_have_no_scheduleride),
                         fontSize = 18.sp,
-                        fontFamily = poppinsMedium,
                         color = Color.Gray
                     )
                     Spacer(modifier = Modifier.height(5.dp))
-                    Text(
+                    PoppinsText(
                         text = stringResource(R.string.lets_schedule_ride),
                         fontSize = 14.sp,
-                        fontFamily = poppinsMedium,
                         color = Color.Gray
                     )
                 }
@@ -708,10 +629,10 @@ fun WebViewScreen(
                 tint = Color.Unspecified
             )
             Spacer(modifier = Modifier.width(12.dp))
-            Text(
+            PoppinsText(
                 text = title,
                 fontSize = 18.sp,
-                fontFamily = poppinsBold,
+                fontWeight = FontWeight.Bold,
                 color = Color.Black,
                 modifier = Modifier.weight(1f),
                 maxLines = 1,
@@ -1221,7 +1142,9 @@ fun DrawerContent(
 
                     PoppinsText(
                         text = stringResource(R.string.edit_profile),
-                        color = InRideColors.TextColor
+                        color = InRideColors.TextColor,
+                        fontWeight = FontWeight.Medium,
+                        fontSize = 16.sp,
                     )
 
                 }
@@ -1231,14 +1154,14 @@ fun DrawerContent(
                 Icon(
                     painter = painterResource(R.drawable.baseline_star_24),
                     contentDescription = null,
-                    modifier = Modifier.size(14.dp),
+                    modifier = Modifier.size(16.dp),
                     tint = InRideColors.DarkBlue
                 )
                 Spacer(modifier = Modifier.width(3.dp))
                 PoppinsText(
                     text = ratingText,
-                    // fontSize = 11.sp,
-                    //fontFamily = poppinsMedium,
+                    fontWeight = FontWeight.Medium,
+                    fontSize = 16.sp,
                     color = InRideColors.TextColor
                 )
             }

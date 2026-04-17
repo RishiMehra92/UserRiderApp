@@ -40,6 +40,7 @@ import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsText
 import com.inride.client.presentation.theme.noRippleClickable
+import com.inride.client.presentation.components.SlidingTabBar
 
 data class TransferHistoryItem(
     val id: Int,
@@ -63,7 +64,7 @@ data class TransferHistoryUiState(
 )
 
 @Composable
-fun TransferHistoryScreen(
+    fun TransferHistoryScreen(
     uiState: TransferHistoryUiState,
     onBackClick: () -> Unit,
     onSentTabClick: () -> Unit,
@@ -106,54 +107,22 @@ fun TransferHistoryScreen(
         }
 
         // Tab selector - capsule/pill design
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 18.dp, vertical = 10.dp)
-                .clip(RoundedCornerShape(25.dp))
-                .background(Color(0xFFF2F2F2))
-                .padding(3.dp)
-        ) {
-            // Sent Credits tab
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .clip(RoundedCornerShape(25.dp))
-                    .background(
-                        if (uiState.isSentTab) InRideColors.DarkBlue else Color.Transparent
-                    )
-                    .clickable { onSentTabClick() }
-                    .padding(vertical = 10.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                PoppinsText(
-                    text = stringResource(R.string.sent_credits),
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 14.sp,
-                    color = if (uiState.isSentTab) Color.White else Color(0xFF999999)
-                )
-            }
 
-            // Request Credits tab
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .clip(RoundedCornerShape(25.dp))
-                    .background(
-                        if (!uiState.isSentTab) InRideColors.DarkBlue else Color.Transparent
-                    )
-                    .clickable { onReceivedTabClick() }
-                    .padding(vertical = 10.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                PoppinsText(
-                    text = stringResource(R.string.request_credits),
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 14.sp,
-                    color = if (!uiState.isSentTab) Color.White else Color(0xFF999999)
-                )
-            }
-        }
+        // Tab selector
+        SlidingTabBar(
+            tabs = listOf(
+                stringResource(R.string.sent_credits),
+                stringResource(R.string.request_credits)
+            ),
+            selectedIndex = if (uiState.isSentTab) 0 else 1,
+            onTabSelected = { index ->
+                if (index == 0) onSentTabClick() else onReceivedTabClick()
+            },
+            modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp),
+//            activeColor = InRideColors.DarkBlue,
+//            activeTextColor = Color.White,
+//            inactiveTextColor = Color(0xFF999999)
+        )
 
         // Content
         Box(

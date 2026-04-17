@@ -16,23 +16,25 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
-import com.inride.client.presentation.theme.PoppinsFamily
 import com.inride.client.presentation.theme.PoppinsText
+import com.inride.client.presentation.theme.PoppinsTextField
+import com.inride.client.presentation.theme.InRideToolbar
 import com.inride.client.presentation.wallet.ContactModel
 import com.inride.client.presentation.theme.noRippleClickable
 
@@ -60,86 +62,68 @@ fun AccessContactScreen(
     onNewPhoneNumberClick: () -> Unit,
     onContactClick: (ContactModel) -> Unit
 ) {
+    val focusRequester = remember { FocusRequester() }
+
+    LaunchedEffect(Unit) {
+        focusRequester.requestFocus()
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(Color.White)
     ) {
         // ── Toolbar ──
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(56.dp)
-                .background(Color.White)
-                .noRippleClickable { onBackClick() }
-                .padding(horizontal = 8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(RoundedCornerShape(20.dp)),
-                contentAlignment = Alignment.Center
-            ) {
-                Image(
-                    painter = painterResource(R.drawable.ic_back_black_new),
-                    contentDescription = "Back",
-                    modifier = Modifier.size(24.dp)
-                )
-            }
-        }
+
+        InRideToolbar(
+            title = stringResource(R.string.send_credits),
+            onBackClick = onBackClick
+        )
 
         // ── Search Bar ──
-        Box(
+        PoppinsTextField(
+            value = uiState.searchQuery,
+            onValueChange = onSearchChange,
+            placeholder = stringResource(R.string.search),
+            backgroundColor = Color(0xFFF5F5F5),
+            borderColor = Color.Transparent,
+            cornerRadius = 8.dp,
+            minHeight = 45.dp,
+            focusRequester = focusRequester,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 10.dp)
-                .height(45.dp)
-                .clip(RoundedCornerShape(8.dp))
-                .background(Color(0xFFF5F5F5))
-                .padding(horizontal = 15.dp),
-            contentAlignment = Alignment.CenterStart
-        ) {
-            if (uiState.searchQuery.isEmpty()) {
-                PoppinsText(
-                    text = stringResource(R.string.search),
-                    fontSize = 14.sp,
-                    color = Color(0xFFAAAAAA)
-                )
+                .padding(horizontal = 20.dp, vertical = 10.dp),
+            trailingIcon = {
+                if (uiState.searchQuery.isNotEmpty()) {
+                    Image(
+                        painter = painterResource(R.drawable.ic_close),
+                        contentDescription = "Clear",
+                        modifier = Modifier
+                            .size(20.dp)
+                            .noRippleClickable { onSearchChange("") }
+                    )
+                }
             }
+        )
 
-            BasicTextField(
-                value = uiState.searchQuery,
-                onValueChange = onSearchChange,
-                singleLine = true,
-                textStyle = TextStyle(
-                    fontFamily = PoppinsFamily,
-                    fontWeight = FontWeight.Normal,
-                    fontSize = 14.sp,
-                    color = InRideColors.Black
-                ),
-                cursorBrush = SolidColor(InRideColors.DarkBlue),
-                modifier = Modifier.fillMaxWidth()
-            )
-        }
 
         // ── "Transfer to unsaved number" button ──
         PoppinsText(
             text = stringResource(R.string.transfer_to_unsaved_number),
             fontWeight = FontWeight.SemiBold,
-            fontSize = 14.sp,
+            fontSize = 16.sp,
             color = InRideColors.DarkBlue,
             modifier = Modifier
                 .fillMaxWidth()
                 .clickable { onNewPhoneNumberClick() }
-                .padding(horizontal = 30.dp, vertical = 12.dp)
+                .padding(horizontal = 20.dp, vertical = 12.dp)
         )
 
         // ── "Contact List" label ──
         PoppinsText(
             text = stringResource(R.string.contact_list),
             fontWeight = FontWeight.Medium,
-            fontSize = 14.sp,
+            fontSize = 16.sp,
             modifier = Modifier
                 .padding(horizontal = 20.dp, vertical = 10.dp)
         )
@@ -190,14 +174,14 @@ private fun ContactRow(
         PoppinsText(
             text = contact.name,
             fontWeight = FontWeight.Medium,
-            fontSize = 12.sp
+            fontSize = 14.sp
         )
 
         Spacer(modifier = Modifier.height(3.dp))
 
         PoppinsText(
             text = contact.phoneNumber,
-            fontSize = 12.sp,
+            fontSize = 14.sp,
             color = Color(0xFF888888)
         )
 

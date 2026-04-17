@@ -45,7 +45,7 @@
 
     <application
         android:name=".InRideApplication"
-        android:allowBackup="false"
+        android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:extractNativeLibs="false"
         android:fullBackupContent="false"
@@ -460,6 +460,7 @@
             android:name=".presentation.wallet.AddNotesActivity"
             android:exported="false"
             android:screenOrientation="portrait"
+            android:theme="@style/Theme.Bee.Auth"
             android:windowSoftInputMode="stateVisible|adjustResize" />
         <activity
             android:name=".presentation.wallet.WebViewAddCardActivity"
@@ -489,7 +490,9 @@
             android:name=".presentation.wallet.BankWithdrawalActivity"
             android:theme="@style/Theme.Bee.Auth"
             android:exported="false"
-            android:screenOrientation="portrait" />
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="stateVisible|adjustResize"
+            />
         <activity
             android:name=".presentation.wallet.AddFundsActivity"
             android:theme="@style/Theme.Bee.Auth"

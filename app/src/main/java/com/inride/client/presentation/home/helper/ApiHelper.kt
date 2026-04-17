@@ -1610,7 +1610,8 @@ class ApiHelper(private val activity: HomeActivity) {
                                         activity.isToLong = true
                                         activity.binding!!.includeMapIcon.imgCurrentLocation.visibility = View.GONE
                                         activity.noRegionDriverHelper.show(
-                                            title = response.body()!!.message ?: "InRide does not operate in this area"
+                                            title = response.body()!!.message ?: "InRide does not operate in this area",
+                                            targetHeightPx = activity.behaviorConfirm?.peekHeight ?: 0
                                         )
                                         val sydney1 = LatLng(activity.sourceLatitude, activity.sourceLongitude)
                                         val sydney2 = LatLng(activity.destinationLatitude, activity.destinationLongitude)

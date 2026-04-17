@@ -244,8 +244,8 @@ class RideDetailActivity : BaseActivity(), OnMapReadyCallback {
             val driverImage = data.driver_image ?: ""
             val driverName = data.driver_name ?: ""
             val rideAmount = data.amount?.toString() ?: ""
-            val pickupAdd = data.pickupAddress ?: ""
-            val dropAdd = data.dropAddress ?: ""
+            val pickupAdd = data.pickupAddress?.trim() ?: ""
+            val dropAdd = data.dropAddress?.trim() ?: ""
             invoiceURL = data.invoice_url
 
             // Ticket status
@@ -309,12 +309,12 @@ class RideDetailActivity : BaseActivity(), OnMapReadyCallback {
                 }
             }
 
-            // Map markers
+            // Map markers - use effective coordinates
             val mapData = MapData(
-                data.pickupLatitude ?: 0.0,
-                data.pickupLongitude ?: 0.0,
-                data.dropLatitude ?: 0.0,
-                data.dropLongitude ?: 0.0
+                sourceLatitude ?: 0.0,
+                sourceLongitude ?: 0.0,
+                dropLatitude ?: 0.0,
+                dropLongitude ?: 0.0
             )
             if (mapLite != null) {
                 setupMapMarkers(mapData.pickupLat, mapData.pickupLng, mapData.dropLat, mapData.dropLng)

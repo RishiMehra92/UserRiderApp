@@ -135,7 +135,7 @@ fun FareSlider(
 
             val range = minFare.toFloat()..maxFare.toFloat()
             val sliderColors = SliderDefaults.colors(
-                activeTrackColor = InRideColors.BlueLight,
+                activeTrackColor = Color(0xFFE0E0E0),
                 inactiveTrackColor = Color(0xFFE0E0E0),
                 thumbColor = Color.Transparent
             )

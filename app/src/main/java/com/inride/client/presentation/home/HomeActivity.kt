@@ -3134,6 +3134,16 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             paymentPrereference = savedPayment
             updatePaymentState()
         }
+
+        // Recenter map on current location when returning to home screen (only if no destination is set)
+        if (mMap != null && currentLatitude != 0.0 && destinationLatitude == 0.0) {
+            mMap?.animateCamera(
+                CameraUpdateFactory.newLatLngZoom(
+                    LatLng(currentLatitude, currentLongitude),
+                    16.0f
+                ), 1000, null
+            )
+        }
     }
 
     /**

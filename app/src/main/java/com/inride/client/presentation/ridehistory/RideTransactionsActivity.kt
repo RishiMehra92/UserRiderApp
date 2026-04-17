@@ -473,7 +473,7 @@ class RideTransactionsActivity : BaseComposeActivity() {
             putExtra("op_drop_latitude", ride.opDropLatitude)
             putExtra("op_drop_longitude", ride.opDropLongitude)
             putExtra("pickup_location_address", ride.pickupAddress)
-            putExtra("drop_location_address", ride.pickupAddress)
+            putExtra("drop_location_address", ride.destinationAddress)
             putExtra("pickup_time", ride.pickupTime)
             putExtra("vehical_type", ride.vehicleName)
             putExtra("status", ride.rideStatus)

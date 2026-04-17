@@ -1,10 +1,11 @@
 package com.inride.client.presentation.components
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.Image
+ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -16,6 +17,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -24,6 +26,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsFamily
 import com.inride.client.presentation.theme.PoppinsText
@@ -34,7 +37,7 @@ fun CurrencyAmountInput(
     currency: String,
     onAmountChange: (String) -> Unit,
     modifier: Modifier = Modifier,
-    placeholder: String = "0.00",
+    placeholder: String = "0",
     maxLength: Int = 3,
     focusRequester: FocusRequester? = null,
     onDone: (() -> Unit)? = null,
@@ -48,15 +51,27 @@ fun CurrencyAmountInput(
         modifier = modifier.fillMaxWidth(),
         contentAlignment = Alignment.Center
     ) {
-        Row(verticalAlignment = Alignment.Top) {
-            // Currency label — sits at the top-left of the amount digits
-            PoppinsText(
-                text = currency,
-                fontWeight = FontWeight.Bold,
-                fontSize = currencyFontSize,
-                color = Color(0xFF888888),
-                modifier = Modifier.padding(top = currencyTopPadding, end = 2.dp)
-            )
+        Row(
+
+            verticalAlignment = Alignment.Top) {
+            // Currency label / Icon — sits at the top-left of the amount digits
+            if (currency == "SAR") {
+                Image(
+                    painter = painterResource(id = R.drawable.saudi_riyal_symbol),
+                    contentDescription = "SAR",
+                    modifier = Modifier
+                        .padding(top =   15.dp, end = 4.dp)
+                        .size(25.dp)
+                )
+            } else {
+                PoppinsText(
+                    text = currency,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = currencyFontSize,
+                    color = Color(0xFF888888),
+                    modifier = Modifier.padding(top = currencyTopPadding, end = 4.dp)
+                )
+            }
 
             // Amount field
             BasicTextField(

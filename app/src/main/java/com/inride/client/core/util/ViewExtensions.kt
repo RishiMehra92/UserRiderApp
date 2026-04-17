@@ -3,21 +3,17 @@ package com.inride.client.core.util
 import android.os.SystemClock
 import android.view.View
 import androidx.compose.foundation.Indication
-import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.material.ripple.rememberRipple
-import androidx.compose.runtime.Composable
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
-import androidx.compose.material3.ripple
 import com.inride.client.presentation.theme.InRideColors
 
 /**
@@ -30,9 +26,6 @@ fun View.setSafeOnClickListener(onSafeClick: (View) -> Unit) {
     setOnClickListener(safeClickListener)
 }
 
-/**
- * Alternative name for consistency, maps to setSafeOnClickListener.
- */
 fun View.setOnSingleClickListener(debounceTime: Long = 600L, action: (View) -> Unit) {
     val safeClickListener = SafeClickListener(defaultInterval = debounceTime.toInt()) {
         action(it)
@@ -40,23 +33,21 @@ fun View.setOnSingleClickListener(debounceTime: Long = 600L, action: (View) -> U
     setOnClickListener(safeClickListener)
 }
 
-
-
 fun Modifier.singleClick(
     debounceTime: Long = 700L,
     enabled: Boolean = true,
     onClickLabel: String? = null,
     role: Role? = null,
-    indication: Indication? = null,
     rippleColor: Color = InRideColors.RippleColor,
     onClick: () -> Unit
 ): Modifier = composed {
 
     var lastClickTime by remember { mutableLongStateOf(0L) }
 
-    val rippleIndication = indication ?: ripple(
-        color = rippleColor,
-        bounded = true
+    // Using new Material3 ripple API (fixes deprecation error in Compose 1.7+)
+    val rippleIndication = ripple(
+        bounded = true,
+        color = rippleColor
     )
 
     this.clickable(
@@ -73,6 +64,7 @@ fun Modifier.singleClick(
         }
     }
 }
+
 /**
  * Internal helper for traditional View debouncing.
  */
@@ -89,4 +81,3 @@ class SafeClickListener(
         onSafeClick(v)
     }
 }
-

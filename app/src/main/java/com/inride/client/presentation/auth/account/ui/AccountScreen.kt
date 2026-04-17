@@ -39,6 +39,7 @@ import androidx.compose.ui.window.DialogProperties
 import coil.compose.AsyncImage
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
+import com.inride.client.presentation.theme.InRideToolbar
 import com.inride.client.presentation.theme.PoppinsButton
 import com.inride.client.presentation.theme.PoppinsText
 import com.inride.client.presentation.theme.noRippleClickable
@@ -123,49 +124,12 @@ fun AccountScreen(
             modifier = Modifier.fillMaxSize()
         ) {
             // ── Toolbar ──────────────────────────────────────────
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(56.dp)
-                    .background(InRideColors.White)
-                    .noRippleClickable { onBackClick() }
-                    .padding(horizontal = 8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .clip(RoundedCornerShape(20.dp)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_back_black_new),
-                        contentDescription = stringResource(R.string.back),
-                        tint = Color.Unspecified,
-                        modifier = Modifier.size(24.dp)
-                    )
-                }
-
-                Spacer(modifier = Modifier.width(8.dp))
-
-                PoppinsText(
-                    text = stringResource(R.string.title_my_profile),
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 18.sp,
-                    color = InRideColors.DarkBlue,
-                    modifier = Modifier.weight(1f)
-                )
-
-                // Edit button
-                PoppinsText(
-                    text = stringResource(R.string.edit),
-                    fontSize = 16.sp,
-                    color = InRideColors.DarkBlue,
-                    modifier = Modifier
-                        .noRippleClickable { onEditProfileClick() }
-                        .padding(8.dp)
-                )
-            }
+            InRideToolbar(
+                title = stringResource(R.string.title_my_profile),
+                onBackClick = onBackClick,
+                showEditButton = true,
+                onEditProfileClick = onEditProfileClick
+            )
 
             // ── Scrollable Content ───────────────────────────────
             Column(

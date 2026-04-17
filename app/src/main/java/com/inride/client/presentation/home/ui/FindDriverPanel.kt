@@ -248,7 +248,6 @@ fun BottomPaymentBar(
     modifier: Modifier = Modifier
 ) {
 
-    val borderColor =   InRideColors.GreyLight2
 
         Box(
             modifier = Modifier
@@ -271,7 +270,7 @@ fun BottomPaymentBar(
                 .background(InRideColors.White)
                 .border(
                     width = 1.dp,
-                    color = borderColor,
+                    color = InRideColors.GreyLight2,
                     shape = RoundedCornerShape(16.dp)
                 )
         ) {

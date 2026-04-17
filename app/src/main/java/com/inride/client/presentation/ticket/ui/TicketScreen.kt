@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
+import com.inride.client.presentation.theme.InRideToolbar
 import com.inride.client.presentation.theme.PoppinsText
 import com.inride.client.presentation.theme.noRippleClickable
 
@@ -102,38 +103,16 @@ fun TicketScreen(
             .background(Color.White)
     ) {
         // ── Toolbar ──
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(56.dp)
-                .background(Color.White)
-                .padding(horizontal = 6.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            IconButton(
-                onClick = onBackClick,
-                modifier = Modifier.size(48.dp)
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_cross_internal_blue),
-                    contentDescription = "Back",
-                    tint = Color.Unspecified,
-                    modifier = Modifier.size(24.dp)
-                )
-            }
-
-            PoppinsText(
-                text = stringResource(R.string.get_help),
-                fontWeight = FontWeight.Bold,
-                fontSize = 18.sp,
-                modifier = Modifier.padding(start = 4.dp)
-            )
-        }
+        InRideToolbar(
+            title = stringResource(R.string.get_help),
+            onBackClick = onBackClick
+        )
 
         // ── Scrollable content ──
         Column(
             modifier = Modifier
-                .fillMaxSize()
+                .fillMaxWidth()
+                .weight(1f)
                 .verticalScroll(rememberScrollState())
         ) {
             // ── "How can we help?" ──
@@ -148,7 +127,6 @@ fun TicketScreen(
             PoppinsText(
                 text = stringResource(R.string.support_case),
                 fontWeight = FontWeight.Bold,
-                //fontSize = 16.sp,
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
             )
 
@@ -163,7 +141,6 @@ fun TicketScreen(
             PoppinsText(
                 text = stringResource(R.string.get_help_with_recent_ride),
                 fontWeight = FontWeight.Bold,
-               // fontSize = 16.sp,
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
             )
 
@@ -186,7 +163,6 @@ fun TicketScreen(
             PoppinsText(
                 text = stringResource(R.string.select_an_older_ride),
                 fontWeight = FontWeight.SemiBold,
-               // fontSize = 16.sp,
                 color = InRideColors.DarkBlue,
                 modifier = Modifier
                     .clickable { onSelectOlderRideClick() }
@@ -222,63 +198,59 @@ fun TicketScreen(
             )
 
             Spacer(modifier = Modifier.height(32.dp))
+        }
 
-            // App Version Section matching design
-            Column(
+        // ── App Version Section matching design — Pinned to Bottom ──
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 20.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Image(
+                painter = painterResource(R.drawable.icon_logo_version),
+                contentDescription = null,
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 40.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Image(
-                    painter = painterResource(R.drawable.icon_logo_version),
-                    contentDescription = null,
-                    modifier = Modifier
-                        .size(40.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                )
+                    .size(40.dp)
+                    .clip(RoundedCornerShape(12.dp))
+            )
 
-                Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(14.dp))
 
+            PoppinsText(
+                text = "App Version ${uiState.appVersion}",
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Medium,
+                color = InRideColors.Black,
+                textAlign = TextAlign.Center
+            )
+
+            Spacer(modifier = Modifier.height(4.dp))
+
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 PoppinsText(
-                    text = "App Version ${uiState.appVersion}",
+                    text = "InRide ",
                     fontSize = 15.sp,
-                    fontWeight = FontWeight.Medium,
+                    fontWeight = FontWeight.SemiBold,
                     color = InRideColors.Black,
                     textAlign = TextAlign.Center
                 )
 
-                Spacer(modifier = Modifier.height(4.dp))
+                Icon(
+                    painter = painterResource(R.drawable.new_saved_selected_location),
+                    contentDescription = null,
+                    tint = Color.Unspecified,
+                    modifier = Modifier.size(18.dp)
+                )
 
-                Row(
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    PoppinsText(
-                        text = "InRide ",
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = InRideColors.Black,
-                        textAlign = TextAlign.Center
-                    )
-
-                    Icon(
-                        painter = painterResource(R.drawable.new_saved_selected_location),
-                        contentDescription = null,
-                        tint = Color.Unspecified, // Keeping original color from XML (Blueish)
-                        modifier = Modifier.size(18.dp)
-                    )
-
-                    PoppinsText(
-                        text = " RIYADH",
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = InRideColors.Black,
-                        textAlign = TextAlign.Center
-                    )
-                }
+                PoppinsText(
+                    text = " RIYADH",
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = InRideColors.Black,
+                    textAlign = TextAlign.Center
+                )
             }
-
-            Spacer(modifier = Modifier.height(20.dp))
         }
     }
 }
@@ -299,7 +271,6 @@ private fun SupportInboxRow(
             .padding(horizontal = 20.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // Rounded icon container
         Box(
             modifier = Modifier
                 .size(48.dp)
@@ -342,7 +313,7 @@ private fun SupportInboxRow(
 }
 
 // ─────────────────────────────────────────────────────────────
-// Ride Row — matches screenshot: icon | date + address + status | amount + Book Again
+// Ride Row
 // ─────────────────────────────────────────────────────────────
 
 @Composable
@@ -362,7 +333,6 @@ private fun RideRow(
                 .padding(horizontal = 20.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Vehicle icon
             AsyncImage(
                 model = ride.historyIconUrl,
                 contentDescription = "Vehicle",
@@ -377,7 +347,6 @@ private fun RideRow(
 
             Spacer(modifier = Modifier.width(12.dp))
 
-            // Middle: date, address, status
             Column(modifier = Modifier.weight(1f)) {
                 PoppinsText(
                     text = ride.dateText,
@@ -400,10 +369,7 @@ private fun RideRow(
 
             Spacer(modifier = Modifier.width(8.dp))
 
-            // Right: amount + Book Again
-            Column(
-                horizontalAlignment = Alignment.End
-            ) {
+            Column(horizontalAlignment = Alignment.End) {
                 PoppinsText(
                     text = "${ride.amount} ${ride.currency}",
                     fontWeight = FontWeight.Bold,
@@ -428,7 +394,6 @@ private fun RideRow(
             }
         }
 
-        // Divider
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -440,7 +405,7 @@ private fun RideRow(
 }
 
 // ─────────────────────────────────────────────────────────────
-// Help Row
+// UI Components
 // ─────────────────────────────────────────────────────────────
 
 @Composable
@@ -459,7 +424,6 @@ private fun HelpRow(
         PoppinsText(
             text = text,
             fontWeight = FontWeight.Medium,
-           // fontSize = 16.sp,
             maxLines = 1,
             modifier = Modifier.weight(1f)
         )
@@ -482,10 +446,6 @@ private fun RowDivider() {
             .background(Color(0xFFE0E0E0))
     )
 }
-
-// ─────────────────────────────────────────────────────────────
-// Shimmer
-// ─────────────────────────────────────────────────────────────
 
 @Composable
 private fun ShimmerRideRows() {

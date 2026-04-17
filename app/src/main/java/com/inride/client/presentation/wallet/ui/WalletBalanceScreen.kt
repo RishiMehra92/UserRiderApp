@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.sp
 import com.inride.client.R
 import com.inride.client.presentation.components.InRideRadioButton
 import com.inride.client.presentation.theme.InRideColors
+import com.inride.client.presentation.theme.InRideToolbar
 import com.inride.client.presentation.theme.PoppinsText
 import com.inride.client.presentation.theme.noRippleClickable
 
@@ -75,7 +76,7 @@ fun WalletBalanceScreen(
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
             // ── Toolbar ──
-            ToolbarRow(
+            InRideToolbar(
                 title = stringResource(R.string.payments),
                 onBackClick = onBackClick
             )
@@ -106,8 +107,8 @@ fun WalletBalanceScreen(
                 ) {
                     PoppinsText(
                         text = stringResource(R.string.see_transactions),
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 14.sp,
                         color = InRideColors.DarkBlue,
                         modifier = Modifier.weight(1f)
                     )
@@ -253,14 +254,14 @@ private fun ToolbarRow(title: String, onBackClick: () -> Unit) {
             Image(
                 painter = painterResource(id = R.drawable.ic_back_black_new),
                 contentDescription = "Back",
-                modifier = Modifier.size(24.dp)
+                modifier = Modifier.size(20.dp)
             )
         }
 
         PoppinsText(
             text = title,
-            fontWeight = FontWeight.Bold,
-            fontSize = 18.sp,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 20.sp,
             color = InRideColors.DarkBlue,
             modifier = Modifier.padding(start = 8.dp)
         )
@@ -275,7 +276,7 @@ private fun WalletBalanceCard(balance: String, currency: String) {
             .padding(horizontal = 20.dp),
         shape = RoundedCornerShape(10.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFFDBDCF0))
+        colors = CardDefaults.cardColors(containerColor = Color(0xFFF2F2FD))
     ) {
         Column(
             modifier = Modifier.padding(
@@ -284,7 +285,8 @@ private fun WalletBalanceCard(balance: String, currency: String) {
         ) {
             PoppinsText(
                 text = stringResource(R.string.wallet_balance),
-                fontSize = 18.sp
+                fontWeight = FontWeight.Bold,
+                fontSize = 14.sp
             )
 
             Spacer(modifier = Modifier.height(5.dp))
@@ -293,7 +295,7 @@ private fun WalletBalanceCard(balance: String, currency: String) {
                 PoppinsText(
                     text = balance,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 22.sp
+                    fontSize = 26.sp
                 )
                 Spacer(modifier = Modifier.width(5.dp))
                 PoppinsText(

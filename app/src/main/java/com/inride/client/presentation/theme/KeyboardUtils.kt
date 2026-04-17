@@ -8,16 +8,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import kotlinx.coroutines.delay
 
-/**
- * Creates a [FocusRequester] that automatically requests focus and shows
- * the soft keyboard when the composable enters the composition.
- *
- * Usage:
- * ```
- * val focusRequester = rememberAutoFocusRequester()
- * BasicTextField(modifier = Modifier.focusRequester(focusRequester), ...)
- * ```
- */
+
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun rememberAutoFocusRequester(delayMs: Long = 300L): FocusRequester {

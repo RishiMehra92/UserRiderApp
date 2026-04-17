@@ -29,12 +29,15 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.FileProvider
 import com.inride.client.R
 import com.inride.client.core.util.Utils
 import com.inride.client.core.base.BaseActivity
+import com.inride.client.core.util.singleClick
 import com.inride.client.presentation.composables.WebViewScreen
+import com.inride.client.presentation.theme.PoppinsText
 import dagger.hilt.android.AndroidEntryPoint
 import java.io.File
 import java.io.FileOutputStream
@@ -103,18 +106,29 @@ class WebViewInvoiceActivity : BaseActivity() {
                     },
                     trailingContent = {
                         if (isDownloadButtonVisible) {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_down_new),
-                                contentDescription = "Download",
-                                modifier = Modifier
-                                    .size(24.dp)
-                                    .clickable {
-                                        requestPermission(isDownloadInProgress) { inProgress ->
-                                            isDownloadInProgress = inProgress
-                                        }
-                                    },
-                                tint = ComposeColor.Unspecified
+                            PoppinsText(
+                                text = getString(R.string.download),
+                                fontWeight = FontWeight.Medium,
+                                modifier = Modifier.singleClick() {
+                                    requestPermission(isDownloadInProgress) { inProgress ->
+                                        isDownloadInProgress = inProgress
+                                    }
+                                },
+
+
                             )
+//                            Icon(
+//                                painter = painterResource(R.drawable.ic_down_new),
+//                                contentDescription = "Download",
+//                                modifier = Modifier
+//                                    .size(24.dp)
+//                                    .clickable {
+//                                        requestPermission(isDownloadInProgress) { inProgress ->
+//                                            isDownloadInProgress = inProgress
+//                                        }
+//                                    },
+//                                tint = ComposeColor.Unspecified
+//                            )
                         }
                     }
                 )

@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
+import com.inride.client.presentation.theme.InRideToolbar
 import com.inride.client.presentation.theme.PoppinsButton
 import com.inride.client.presentation.theme.PoppinsFamily
 import com.inride.client.presentation.theme.PoppinsText
@@ -107,7 +108,9 @@ fun BankWithdrawalScreen(
             .imePadding()
     ) {
         // ── Toolbar ──
-        BankWithdrawalToolbar(onBackClick = onBackClick)
+        InRideToolbar(
+            title =stringResource(R.string.bank_detail) ,
+            onBackClick = onBackClick)
 
         // ── Content ──
         Column(
@@ -180,7 +183,7 @@ fun BankWithdrawalScreen(
             onClick = onSubmitClick,
             modifier = Modifier.fillMaxWidth().padding(horizontal = 25.dp, vertical = 20.dp),
             fontSize = 18.sp,
-            isEnabled = !uiState.isLoading,
+            isEnabled = uiState.selectedBank != null && uiState.ibanNumber.isNotEmpty() && !uiState.isLoading,
             isLoading = uiState.isLoading
         )
     }
@@ -190,43 +193,6 @@ fun BankWithdrawalScreen(
 // Toolbar
 // ─────────────────────────────────────────────────────────────
 
-@Composable
-private fun BankWithdrawalToolbar(onBackClick: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(56.dp)
-            .background(Color.White)
-            .noRippleClickable { onBackClick() }
-            .padding(horizontal = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Box(
-            modifier = Modifier
-                .size(40.dp)
-                .clip(RoundedCornerShape(20.dp)),
-            contentAlignment = Alignment.Center
-        ) {
-            Image(
-                painter = painterResource(R.drawable.ic_back_black_new),
-                contentDescription = "Back",
-                modifier = Modifier.size(24.dp)
-            )
-        }
-
-        PoppinsText(
-            text = stringResource(R.string.withdrawl),
-            fontWeight = FontWeight.Bold,
-            fontSize = 18.sp,
-            color = InRideColors.DarkBlue,
-            modifier = Modifier.padding(start = 4.dp)
-        )
-    }
-}
-
-// ─────────────────────────────────────────────────────────────
-// Bank Dropdown
-// ─────────────────────────────────────────────────────────────
 
 @Composable
 private fun BankDropdown(
@@ -242,7 +208,7 @@ private fun BankDropdown(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(52.dp)
+                .height(45.dp)
                 .border(
                     width = 1.dp,
                     color = if (isOpen) InRideColors.DarkBlue else Color(0xFFD0D0D0),
@@ -261,10 +227,12 @@ private fun BankDropdown(
             )
 
             Icon(
-                painter = painterResource(R.drawable.ic_arrow_down_vector_otp),
+                painter = painterResource(
+                    R.drawable.ic_arrow_down_countrycode
+                ),
                 contentDescription = "Dropdown",
                 tint = Color(0xFF888888),
-                modifier = Modifier.size(24.dp)
+                modifier = Modifier.size(16.dp)
             )
         }
 
@@ -348,7 +316,7 @@ private fun IbanInputField(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(52.dp)
+            .height(45.dp)
             .border(
                 width = 1.dp,
                 color = Color(0xFFD0D0D0),
@@ -365,7 +333,7 @@ private fun IbanInputField(
             fontSize = 15.sp
         )
 
-        Spacer(modifier = Modifier.width(4.dp))
+        Spacer(modifier = Modifier.width(10.dp))
 
         // Divider
         Box(
@@ -395,7 +363,7 @@ private fun IbanInputField(
                 onValueChange = { newValue ->
                     // Allow only alphanumeric characters for IBAN
                     val filtered = newValue.filter { it.isDigit() }
-                    if (filtered.length <= 22) {
+                    if (filtered.length <= 50) {
                         onIbanChange(filtered)
                     }
                 },

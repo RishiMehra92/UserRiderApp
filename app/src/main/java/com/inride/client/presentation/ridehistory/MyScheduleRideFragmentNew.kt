@@ -217,7 +217,7 @@ class ScheduleRideAdapterNew(
                         putExtra("op_drop_latitude", ride.op_drop_latitude)
                         putExtra("op_drop_longitude", ride.op_drop_longitude)
                         putExtra("pickup_location_address", ride.pickUpAddress)
-                        putExtra("drop_location_address", ride.pickUpAddress)
+                        putExtra("drop_location_address", ride.destinationAddress)
                         putExtra("pickup_time", ride.pickUpTime)
                         putExtra("vehical_type", ride.vehicleName)
                         putExtra("status", ride.getRideStatus())

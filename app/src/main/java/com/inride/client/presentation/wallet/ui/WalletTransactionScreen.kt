@@ -28,7 +28,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.inride.client.R
+import com.inride.client.core.util.singleClick
 import com.inride.client.presentation.theme.InRideColors
+import com.inride.client.presentation.theme.InRideToolbar
 import com.inride.client.presentation.theme.PoppinsText
 import com.inride.client.presentation.theme.noRippleClickable
 
@@ -65,35 +67,10 @@ fun WalletTransactionScreen(
             .background(Color.White)
     ) {
         // ── Toolbar ──
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(56.dp)
-                .background(Color.White)
-                .padding(horizontal = 8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(RoundedCornerShape(20.dp))
-                    .noRippleClickable { onBackClick() },
-                contentAlignment = Alignment.Center
-            ) {
-                Image(
-                    painter = painterResource(R.drawable.ic_back_black_new),
-                    contentDescription = "Back",
-                    modifier = Modifier.size(24.dp)
-                )
-            }
-
-            PoppinsText(
-                text = stringResource(R.string.wallet_transactions),
-                fontWeight = FontWeight.Bold,
-                fontSize = 18.sp,
-                modifier = Modifier.padding(start = 4.dp)
-            )
-        }
+        InRideToolbar(
+            title = stringResource(R.string.wallet_transactions),
+            onBackClick = onBackClick
+        )
 
         // ── Content ──
         Box(
@@ -168,7 +145,7 @@ fun WalletTransactionScreen(
                                 Box(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .clickable(enabled = !uiState.isLoadingMore) {
+                                        .singleClick(enabled = !uiState.isLoadingMore) {
                                             onShowMoreClick()
                                         }
                                         .padding(vertical = 16.dp),

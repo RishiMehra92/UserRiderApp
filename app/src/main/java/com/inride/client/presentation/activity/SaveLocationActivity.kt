@@ -59,6 +59,7 @@ import retrofit2.Response
 import java.lang.reflect.Type
 import java.util.Locale
 import com.inride.client.core.base.BaseComposeActivity
+import com.inride.client.core.util.singleClick
 
 /**
  * Compose version of AddSavedPlaceActivity (SaveLocationActivity)
@@ -469,7 +470,7 @@ fun SaveLocationScreen(
                         painter = painterResource(id = R.drawable.ic_cross_internal),
                         contentDescription = "Clear",
                         modifier = Modifier
-                            .clickable { onClearClick() }
+                            .singleClick { onClearClick() }
                             .padding(8.dp),
                         tint = InRideColors.Black
                     )
@@ -479,7 +480,7 @@ fun SaveLocationScreen(
                     painter = painterResource(id = R.drawable.ic_destination_front),
                     contentDescription = "Map",
                     modifier = Modifier
-                        .clickable { onMapClick() }
+                        .singleClick { onMapClick() }
                         .padding(8.dp),
                     tint = InRideColors.Black
                 )

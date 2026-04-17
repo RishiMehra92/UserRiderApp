@@ -47,9 +47,13 @@ class SignupEmailViewModel @Inject constructor(
         _signupState.value = BaseResult.Loading
 
         viewModelScope.launch(exceptionHandler) {
-            val params = buildSignupParams(context, name, email, referralCode, gender, phoneNumber, countryCode)
-            val result = signupRepository.signUp(params)
-            _signupState.postValue(result)
+            try {
+                val params = buildSignupParams(context, name, email, referralCode, gender, phoneNumber, countryCode)
+                val result = signupRepository.signUp(params)
+                _signupState.postValue(result)
+            } catch (e: Exception) {
+                _signupState.postValue(BaseResult.Error(e.localizedMessage ?: "Unknown error"))
+            }
         }
     }
 

@@ -19,10 +19,10 @@ class SocketDebugOverlay(private val activity: Activity) {
     private var tv5013: TextView? = null
 
     init {
-        if (BuildConfig.DEBUG) {
-            setupOverlay()
-            refreshInitialStatus()
-        }
+//        if (BuildConfig.DEBUG) {
+//            setupOverlay()
+//            refreshInitialStatus()
+//        }
     }
 
     private fun refreshInitialStatus() {
