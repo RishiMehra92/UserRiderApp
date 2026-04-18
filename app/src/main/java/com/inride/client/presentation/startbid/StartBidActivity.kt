@@ -798,6 +798,7 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
         mMap = googleMap
         mMap?.setMapStyle(MapStyleOptions.loadRawResourceStyle(this, R.raw.map_style))
 
+        mMap?.isBuildingsEnabled = false
         // Disable map gestures during searching
         mMap?.uiSettings?.apply {
             isScrollGesturesEnabled = false
@@ -1082,7 +1083,7 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
 
     companion object {
         /** Initial camera zoom — close-up on current location. */
-        private const val ZOOM_START = 24f
+        private const val ZOOM_START = 18f
 
         /** Target camera zoom — zoomed out over 30 seconds. */
         private const val ZOOM_END = 12f

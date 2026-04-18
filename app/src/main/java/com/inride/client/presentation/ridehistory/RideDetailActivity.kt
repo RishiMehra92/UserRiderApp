@@ -276,12 +276,16 @@ class RideDetailActivity : BaseActivity(), OnMapReadyCallback {
             dropLatitude = if (data.dropLatitude != 0.0) data.dropLatitude else data.op_drop_latitude
             dropLongitude = if (data.dropLongitude != 0.0) data.dropLongitude else data.op_drop_longitude
 
+            // Use localized "Loading..." instead of server placeholders like "NO_DROP_ADDRESS"
+            val pickupDisplay = if (AddressUtil.isServerPlaceholder(pickupAdd)) getString(R.string.loading_view) else pickupAdd
+            val dropDisplay = if (AddressUtil.isServerPlaceholder(dropAdd)) getString(R.string.loading_view) else dropAdd
+
             uiState = uiState.copy(
                 title = title,
                 dateText = data.dateV2 ?: "",
                 driverImage = driverImage,
-                pickupAddress = pickupAdd,
-                dropAddress = dropAdd,
+                pickupAddress = pickupDisplay,
+                dropAddress = dropDisplay,
                 pickupTime = data.pickup_time ?: "",
                 dropTime = data.drop_time ?: "",
                 totalAmount = "${data.currency ?: ""}$rideAmount",
@@ -293,7 +297,7 @@ class RideDetailActivity : BaseActivity(), OnMapReadyCallback {
             )
 
             // Trigger reverse geocoding if addresses are placeholders
-            if (AddressUtil.isServerPlaceholder(pickupAdd) && sourceLatitude != null && sourceLongitude != null) {
+            if (AddressUtil.isServerPlaceholder(pickupAdd) && sourceLatitude != null && sourceLongitude != null && sourceLatitude != 0.0) {
                 AddressUtil.fetchAddress(sourceLatitude!!, sourceLongitude!!) { resolved ->
                     if (resolved.isNotBlank()) {
                         uiState = uiState.copy(pickupAddress = resolved)

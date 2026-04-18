@@ -143,9 +143,15 @@ open class MyApplication : MultiDexApplication(), Application.ActivityLifecycleC
             val currentVersion = appVersion()
             val savedVersion = Preferences.getInt(this, Preferences.KEY_VERSION_CODE)
             if (currentVersion > savedVersion) {
-                logger.w("New build detected (v$currentVersion > v$savedVersion). Clearing cache.")
-                Preferences.clearPreference(this)
-                Preferences.saveInt(this, Preferences.KEY_VERSION_CODE, currentVersion)
+                // For developers, we often don't want to logout on every build unless version actually changed.
+                // In production builds, we clear to prevent stale settings.
+                if (!com.inride.client.BuildConfig.DEBUG) {
+                    logger.w("New production build detected (v$currentVersion > v$savedVersion). Clearing cache.")
+                    Preferences.clearPreference(this)
+                } else {
+                    logger.i("Debug build detected. Preserving session for v$currentVersion")
+                }
+                Preferences.saveIntSync(this, Preferences.KEY_VERSION_CODE, currentVersion)
             }
         } catch (e: Exception) {
             logger.e("Failed to check version for cache clearing", e)

@@ -836,9 +836,10 @@ class ArrivingDriverViewModel @Inject constructor(
                     refreshSession()
                 }
                 PushFlags.RIDE_REJECTED_BY_DRIVER.getOrdinal() -> {
-                    // Driver rejected → refresh and go home
+                    // Driver rejected/Cancelled ride → clear local state and go home with "Yes" extra
                     Log.i(TAG, "RIDE_REJECTED_BY_DRIVER received. Going home.")
-                    refreshSession()
+                    clearRideData()
+                    _uiEvents.emit(ArrivingUiEvent.NavigateToHome("Yes"))
                 }
             }
         }

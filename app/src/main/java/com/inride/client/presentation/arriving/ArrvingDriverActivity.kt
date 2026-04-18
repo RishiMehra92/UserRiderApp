@@ -1136,6 +1136,9 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                                 mContext,
                                 com.inride.client.presentation.home.HomeActivity::class.java
                             )
+                            if (event.type == "Yes") {
+                                intent.putExtra("RideCancel", "Yes")
+                            }
                             startActivity(intent)
                             finishAffinity()
                         }
@@ -2506,16 +2509,24 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
 
                 // Activity-specific side effects that aren't fully in ViewModel yet
                 when (flag) {
-                    PushFlags.RIDE_REJECTED_BY_DRIVER.getOrdinal() -> {
-                        val title = jObj.optString(
-                            NotificationConstant.Companion.KEY_TITLE,
-                            resources.getString(R.string.app_name)
-                        )
-                        notificationManager(
-                            this,
-                            title,
-                            jObj.optString(NotificationConstant.Companion.KEY_MESSAGE)
-                        )
+                    PushFlags.RIDE_REJECTED_BY_DRIVER.getOrdinal(),
+                    PushFlags.DRIVER_ARRIVED.getOrdinal(),
+                    PushFlags.RIDE_STARTED.getOrdinal(),
+                    PushFlags.RIDE_ENDED.getOrdinal(),
+                    PushFlags.ACCEPTED_RIDE_OF_RIDE.getOrdinal(),
+                    PushFlags.UPDATE_FARE_REQUEST.getOrdinal() -> {
+                        GCMIntentService.startRing(this@ArrvingDriverActivity, 1)
+                        if (flag == PushFlags.RIDE_REJECTED_BY_DRIVER.getOrdinal()) {
+                            val title = jObj.optString(
+                                NotificationConstant.Companion.KEY_TITLE,
+                                resources.getString(R.string.app_name)
+                            )
+                            notificationManager(
+                                this,
+                                title,
+                                jObj.optString(NotificationConstant.Companion.KEY_MESSAGE)
+                            )
+                        }
                     }
                 }
             } catch (e: Exception) {
@@ -2561,28 +2572,33 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                     NotificationConstant.Companion.KEY_FLAG
                 ) == 5
             ) {
-                callApiLoginAccessToken(this, "")
+                // Redirection handled via ViewModel status change detection
             }
             if (PushFlags.DRIVER_ARRIVED.getOrdinal() == flag) {
                 logger.i("GCMIntentServices: DRIVER_ARRIVED received")
-                callApiLoginAccessToken(this, "")
+                GCMIntentService.startRing(this@ArrvingDriverActivity, 1)
+                // Redirection handled via ViewModel status change detection
             }
             if (PushFlags.RIDE_STARTED.getOrdinal() == flag) {
                 logger.i("GCMIntentServices: RIDE_STARTED received")
-                callApiLoginAccessToken(this, "")
+                GCMIntentService.startRing(this@ArrvingDriverActivity, 1)
+                // Redirection handled via ViewModel status change detection
             }
             if (PushFlags.RIDE_ENDED.getOrdinal() == flag) {
                 logger.i("GCMIntentServices: RIDE_ENDED received")
-                callApiLoginAccessToken(this, "")
+                GCMIntentService.startRing(this@ArrvingDriverActivity, 1)
+                // Redirection handled via ViewModel status change detection
             }
             if (PushFlags.STATUS_CHANGED.getOrdinal() == flag) {
                 logger.i("GCMIntentServices: STATUS_CHANGED received")
-                callApiLoginAccessToken(this, "")
+                GCMIntentService.startRing(this@ArrvingDriverActivity, 1)
+                // Redirection handled via ViewModel status change detection
             }
             if (jObj.has(NotificationConstant.Companion.KEY_FLAG) && jObj.getInt(
                     NotificationConstant.Companion.KEY_FLAG
                 ) == 304
             ) {
+                GCMIntentService.startRing(this@ArrvingDriverActivity, 1)
                 openUpdateFareDialog(
                     jObj.getString("message"),
                     jObj.getInt("ride_id"),
@@ -2606,24 +2622,26 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
             }
             if (PushFlags.RIDE_ENDED.getOrdinal() == flag) {
                 logger.i("GCMIntentServices: RIDE_ENDED received, total_fare=${jObj.get("total_fare")}")
-                save(this, Preferences.LAST_ENGAGEMENT_DATA, "")
-                callApiLoginAccessToken(this, "")
+                GCMIntentService.startRing(this@ArrvingDriverActivity, 1)
+                // Handled via ViewModel status change detection
             }
 
             if (PushFlags.RIDE_REJECTED_BY_DRIVER.getOrdinal() == flag) {
-                callApiLoginAccessToken(mContext, "7")
+                GCMIntentService.startRing(this@ArrvingDriverActivity, 1)
+                // Handled via ViewModel.handlePushEvent -> NavigateToHome("Yes")
             }
             if (jObj.has(NotificationConstant.Companion.KEY_FLAG) && jObj.getInt(
                     NotificationConstant.Companion.KEY_FLAG
                 ) == 19
             ) {
-                callApiLoginAccessToken(this, "")
+                // Redundant call removed
             }
             if (jObj.has(NotificationConstant.Companion.KEY_FLAG) && jObj.getInt(
                     NotificationConstant.Companion.KEY_FLAG
                 ) == 317
             ) {
-                callApiLoginAccessToken(this, "")
+                GCMIntentService.startRing(this@ArrvingDriverActivity, 1)
+                // Handled via ViewModel.handlePushEvent -> refreshSession()
             }
             if (jObj.has(NotificationConstant.Companion.KEY_FLAG) && jObj.getInt(
                     NotificationConstant.Companion.KEY_FLAG
@@ -2634,13 +2652,13 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                     jObj.getString(NotificationConstant.Companion.KEY_MESSAGE),
                     Toast.LENGTH_SHORT
                 ).show()
-                callApiLoginAccessToken(this, "")
+                // Handled via ViewModel.handlePushEvent -> refreshSession()
             }
             if (jObj.has(NotificationConstant.Companion.KEY_FLAG) && jObj.getInt(
                     NotificationConstant.Companion.KEY_FLAG
                 ) == 321
             ) {
-                callApiLoginAccessToken(mContext, "")
+                // Handled via ViewModel.handlePushEvent -> refreshSession()
             }
 
             if (jObj.has(NotificationConstant.Companion.KEY_FLAG) && jObj.getInt(

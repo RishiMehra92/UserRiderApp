@@ -162,6 +162,13 @@ object Preferences {
         sp!!.edit().putString(key, value).commit()
     }
 
+
+    @JvmStatic
+    fun getInt(context: Context, key: String): Int {
+        sp = context.getSharedPreferences(APP_PREF, 0)
+        return sp!!.getInt(key, 0)
+    }
+
     /**
      * Synchronous version of saveInt() using commit() instead of apply().
      */
@@ -169,12 +176,6 @@ object Preferences {
     fun saveIntSync(context: Context, key: String, value: Int) {
         sp = context.getSharedPreferences(APP_PREF, 0)
         sp!!.edit().putInt(key, value).commit()
-    }
-
-    @JvmStatic
-    fun getInt(context: Context, key: String): Int {
-        sp = context.getSharedPreferences(APP_PREF, 0)
-        return sp!!.getInt(key, 0)
     }
 
     @JvmStatic
@@ -229,17 +230,28 @@ object Preferences {
             e.printStackTrace()
         }
 
+        // Capture critical session data to preserve across "clear" calls
         val countryFlag = get(context, COUNTRY_FLAG)
         val countryCode = get(context, COUNTRY_CODE)
         val mobileNumber = get(context, USER_MOBILE)
         val remoteBaseUrl = get(context, REMOTE_BASE_URL)
+        val accessToken = get(context, ACCESS_TOKEN)
+        val userId = get(context, KEY_USER_ID)
+        val isLogin = get(context, com.inride.client.core.network.retrofit.Constants.Is_login)
+        val language = get(context, KEY_LANGUAGE)
 
         sp = context.getSharedPreferences(APP_PREF, Context.MODE_PRIVATE)
         sp!!.edit().clear().apply()
 
+        // Restore basic config and session
         save(context, COUNTRY_FLAG, countryFlag)
         save(context, COUNTRY_CODE, countryCode)
         save(context, USER_MOBILE, mobileNumber)
         save(context, REMOTE_BASE_URL, remoteBaseUrl)
+        
+        if (accessToken.isNotEmpty()) save(context, ACCESS_TOKEN, accessToken)
+        if (userId.isNotEmpty()) save(context, KEY_USER_ID, userId)
+        if (isLogin.isNotEmpty()) save(context, com.inride.client.core.network.retrofit.Constants.Is_login, isLogin)
+        if (language.isNotEmpty()) save(context, KEY_LANGUAGE, language)
     }
 }

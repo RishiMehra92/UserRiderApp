@@ -532,6 +532,12 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             val i = Intent(mContext, StartBidActivity::class.java)
             startActivity(i)
         }
+
+        // Early check for ride cancellation to suppress "Where To" animations/visibility
+        isRideCancelByUser = intent.getStringExtra("RideCancel")
+        if (isRideCancelByUser != null && !isRideCancelByUser.equals("", ignoreCase = true)) {
+            isFromDriver = true
+        }
         val displayMetrics = DisplayMetrics()
         windowManager.defaultDisplay.getMetrics(displayMetrics)
         screenHeight = displayMetrics.heightPixels
@@ -756,8 +762,10 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             BottomSheetBehavior.from<ConstraintLayout?>(binding!!.includeHomeInitial.slidingLayoutInital)
         topBehaviour = TopSheetBehavior.from<View>(topBarAnimation!!)
 
-        // Bottom sheet slide-up animation removed per user request
-       animateWhereToBottomSheet()
+        // Bottom sheet slide-up animation (suppressed for ride-cancel to prevent UI flickering)
+        if (isRideCancelByUser.isNullOrEmpty()) {
+            animateWhereToBottomSheet()
+        }
         binding!!.includeHomeInitial.shimmerViewHome.setShimmer(
             AlphaHighlightBuilder().setDuration(
                 2000L
@@ -1631,9 +1639,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
 
         llRideCancelledStatus = binding!!.includeFindDriver.relativeFindDriver
         //Ride Cancel — go straight to vehicle listing so user can rebook quickly
-        isRideCancelByUser = intent.getStringExtra("RideCancel")
         if (isRideCancelByUser != null && !isRideCancelByUser.equals("", ignoreCase = true)) {
-            isFromDriver = false
             mMap?.clear()
             markersCustomers.clear()
             pathToDropLocationPolyline = null
@@ -1725,7 +1731,8 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             setViewTreeSavedStateRegistryOwner(this@HomeActivity)
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
             id = View.generateViewId()
-            visibility = View.VISIBLE  // Show immediately with shimmer, content loads when API responds
+            // Respect ride cancel state: Hide if show-vehicles is already requested
+            visibility = if (isFromDriver && !isRideCancelByUser.isNullOrEmpty()) View.GONE else View.VISIBLE
         }
 
         // Add ComposeView inside slidingLayoutInital (the bottom sheet ConstraintLayout)

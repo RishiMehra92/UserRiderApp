@@ -41,7 +41,7 @@ fun InRideToolbar(
         // Back button
         val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
         val isArabic = Locale.getDefault().language == "ar"
-        val backIcon = if (isRtl || isArabic) R.drawable.forward_arrow_right_24 else R.drawable.ic_back_black_new
+        val backIcon = if (isRtl || isArabic) R.drawable.ar_back_button else R.drawable.ic_back_black_new
 
         Box(
             modifier = Modifier

@@ -39,14 +39,15 @@ object AddressUtil {
 
         val latch = CountDownLatch(1)
         var result = ""
+        val threads = mutableListOf<Thread>()
 
-        Thread {
-            for (url in urls) {
+        for (url in urls) {
+            val t = Thread {
                 try {
-                    logger.d("fetchAddressSync trying: $url")
+                    logger.d("fetchAddressSync trying parallel: $url")
                     val connection = URL(url).openConnection() as HttpURLConnection
-                    connection.connectTimeout = 4000
-                    connection.readTimeout = 4000
+                    connection.connectTimeout = 3000
+                    connection.readTimeout = 3000
                     connection.setRequestProperty("User-Agent", "InRide-Android-App")
                     connection.connect()
 
@@ -55,9 +56,13 @@ object AddressUtil {
                         val json = JSONObject(responseText)
                         val displayName = json.optString("display_name", "")
                         if (displayName.isNotEmpty()) {
-                            result = displayName
-                            logger.d("fetchAddressSync success from: $url")
-                            break
+                            synchronized(latch) {
+                                if (result.isEmpty()) {
+                                    result = displayName
+                                    logger.d("fetchAddressSync success from: $url")
+                                    latch.countDown()
+                                }
+                            }
                         }
                     }
                     connection.disconnect()
@@ -65,14 +70,20 @@ object AddressUtil {
                     logger.e("fetchAddressSync failed for $url", e)
                 }
             }
-            latch.countDown()
-        }.start()
+            threads.add(t)
+            t.start()
+        }
 
         try {
+            // Wait up to 5 seconds for any thread to finish
             latch.await(5, TimeUnit.SECONDS)
+            // Even if latch didn't count down (timeout), return whatever result we got (likely empty)
         } catch (_: InterruptedException) {
-            logger.e("fetchAddressSync timed out")
+            logger.e("fetchAddressSync interrupted")
         }
+
+        // If no success after timeout, ensure latch is down so threads don't block indefinitely (if they were)
+        // Note: Threads aren't blocked on the latch, they are just independent.
         return result
     }
 

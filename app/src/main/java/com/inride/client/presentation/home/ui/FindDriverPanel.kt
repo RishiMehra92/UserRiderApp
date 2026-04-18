@@ -344,7 +344,7 @@ fun BottomPaymentBar(
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 PoppinsText(
-                                    text = stringResource(R.string.offers),
+                                    text = stringResource(R.string.discount),
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.Medium,
                                     color = InRideColors.Black
