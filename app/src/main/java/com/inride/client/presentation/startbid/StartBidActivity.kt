@@ -26,6 +26,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.Box
@@ -276,6 +277,10 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
 
     override fun onResume() {
         super.onResume()
+        if (showMoreOffersDialog) {
+            navigateToHome()
+            return
+        }
         MyApplication.REF_SMART_APPLICATION?.getSocketRequestManager()?.connectSocket(this)
         callApiLoginAccessToken()
     }
@@ -314,6 +319,7 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
 
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
+        super.onBackPressed()
         // Prevent back unless explicitly allowed
     }
 
@@ -427,12 +433,8 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
                         }
                     } 
                     // Priority 2: Logic-based Dialogs (More Offers/Try Again)
-                    else if (ucs.flag == 402) {
-                        extractSlotInfo(ucs)
-                        showMoreOffersDialogWithType("1")
-                    } else if (sessionStarted > initialTimer) {
-                        extractSlotInfo(ucs)
-                        showMoreOffersDialogWithType("2")
+                    else if (ucs.flag == 402 || sessionStarted > initialTimer) {
+                        navigateToHome()
                     } else if (ucs.flag == 105) {
                         showDriverListDialog = true
                         showFarePanel = false
@@ -1549,16 +1551,10 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
             }
         }
 
-        // Flag 402 — bidding session timed out / no drivers found → show "More Offers" dialog
+        // Flag 402 — bidding session timed out / no drivers found → navigate home as per requirement
         if (response.flag == 402) {
-            logger.d("Flag 402: showing more offers dialog")
-            if (!showMoreOffersDialog) {
-                // Only cancel countdown timer — keep zoom + ripple running behind dialog
-                cancelDriverETATimeOnly()
-                showDriverListDialog = false
-                showFarePanel = false
-                showMoreOffersDialogWithType("1")
-            }
+            logger.d("Flag 402: navigating to home instead of showing Try Again dialog")
+            navigateToHome()
             return
         }
 
@@ -1663,6 +1659,7 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
     private fun navigateToHome() {
         cancelDriverETATime()
         Preferences.save(this, Preferences.LAST_ENGAGEMENT_DATA, "")
+        Preferences.save(this, Preferences.LAST_SESSION_DATA, "")
         Handler(Looper.getMainLooper()).postDelayed({
             val intent = Intent(this,  HomeActivity::class.java)
             intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -1903,6 +1900,20 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
                 },
                 modifier = Modifier.fillMaxSize()
             )
+
+            // ── Grey Shadow Scrim ──
+            // Appears only when a dialog/offer panel is actually being shown to the user.
+            val shouldShowShadow = showFarePanel || showMoreOffersDialog || 
+                                  (showDriverListDialog && driverList.isNotEmpty())
+            
+            if (shouldShowShadow) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Color.Black.copy(alpha = 0.5f))
+                        .clickable(enabled = true, onClick = { /* Consume clicks */ })
+                )
+            }
 
             // ── "Looking for drivers" overlay (top bar + driver viewing strip + driver list) ──
             if (showDriverListDialog) {
