@@ -72,7 +72,8 @@ data class ChatMessageUi(
     val message: String,
     val senderId: Int,
     val receiverId: Int,
-    val createdAt: String
+    val createdAt: String,
+    val isPending: Boolean = false
 )
 
 // ── Main Screen ──
@@ -138,7 +139,7 @@ fun ChatScreen(
         ) {
             items(state.messages, key = { it.id }) { msg ->
                 val isSentByMe = msg.senderId == state.currentUserId
-                ChatBubble(message = msg.message, isSentByMe = isSentByMe)
+                ChatBubble(message = msg.message, isSentByMe = isSentByMe, isPending = msg.isPending)
             }
         }
 
@@ -233,31 +234,42 @@ private fun ChatToolbar(
 // ── Chat Bubble ──
 
 @Composable
-private fun ChatBubble(message: String, isSentByMe: Boolean) {
+private fun ChatBubble(message: String, isSentByMe: Boolean, isPending: Boolean) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = if (isSentByMe) Arrangement.End else Arrangement.Start
     ) {
-        Box(
-            modifier = Modifier
-                .widthIn(max = 280.dp)
-                .clip(
-                    RoundedCornerShape(
-                        topStart = 12.dp,
-                        topEnd = 12.dp,
-                        bottomStart = if (isSentByMe) 12.dp else 2.dp,
-                        bottomEnd = if (isSentByMe) 2.dp else 12.dp
+        Column(horizontalAlignment = if (isSentByMe) Alignment.End else Alignment.Start) {
+            Box(
+                modifier = Modifier
+                    .widthIn(max = 280.dp)
+                    .clip(
+                        RoundedCornerShape(
+                            topStart = 12.dp,
+                            topEnd = 12.dp,
+                            bottomStart = if (isSentByMe) 12.dp else 2.dp,
+                            bottomEnd = if (isSentByMe) 2.dp else 12.dp
+                        )
                     )
+                    .background(if (isSentByMe) InRideColors.DarkBlue else Color(0xFFE8E8E8))
+                    .padding(horizontal = 14.dp, vertical = 10.dp)
+            ) {
+                Text(
+                    text = message,
+                    fontSize = 15.sp,
+                    fontFamily = poppinsRegular,
+                    color = if (isSentByMe) Color.White else Color.Black
                 )
-                .background(if (isSentByMe) InRideColors.DarkBlue else Color(0xFFE8E8E8))
-                .padding(horizontal = 14.dp, vertical = 10.dp)
-        ) {
-            Text(
-                text = message,
-                fontSize = 15.sp,
-                fontFamily = poppinsRegular,
-                color = if (isSentByMe) Color.White else Color.Black
-            )
+            }
+            if (isSentByMe) {
+                Text(
+                    text = if (isPending) "Sending..." else "Sent",
+                    fontSize = 10.sp,
+                    fontFamily = poppinsRegular,
+                    color = Color.Gray,
+                    modifier = Modifier.padding(top = 2.dp, end = 4.dp)
+                )
+            }
         }
     }
 }

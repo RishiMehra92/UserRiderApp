@@ -43,8 +43,8 @@ class NotificationHelper(private val activity: HomeActivity) {
         activity.registerReceiver(activity.mReciever, IntentFilter(ConnectivityManager.CONNECTIVITY_ACTION))
     }
 
-    fun displayNotification(context: Context, title: String?, message: String?) {
-        logger.v("displayNotification: MyApplication.appMinimized=${MyApplication.appMinimized}")
+    fun displayNotification(context: Context, title: String?, message: String?, flag: Int = 0) {
+        logger.v("displayNotification: MyApplication.appMinimized=${MyApplication.appMinimized}, flag=$flag")
 
         try {
             val `when` = System.currentTimeMillis()
@@ -87,18 +87,22 @@ class NotificationHelper(private val activity: HomeActivity) {
             val notification = builder.build()
 
             //hideSmallIcon(notification);
-            // Phase 2: Suppress system notification UI if app is in foreground.
-            // We consider the app in background if appMinimized is true OR Foreground.isBackground is true.
+            // Suppress system notification UI if app is in foreground, except for chat when not in Chat screen.
             val isBackground = MyApplication.appMinimized || Foreground.get(activity.mContext).isBackground
-            logger.v("displayNotification: appMinimized=${MyApplication.appMinimized}, isBackground=$isBackground")
+            
+            val activeActivity = MyApplication.appActivity ?: ""
+            val isChatScreen = activeActivity.contains("ChatActivity", ignoreCase = true)
+            
+            // Allow if app is in background OR it's a chat message and user is not on the chat screen
+            val shouldNotify = isBackground || (flag == 21 && !isChatScreen)
 
-            if (isBackground) {
+            if (shouldNotify) {
                 if (notificationManager != null) {
-                    logger.v("displayNotification: notifying ID 2090")
+                    logger.v("displayNotification: notifying ID 2090 (shouldNotify=$shouldNotify)")
                     notificationManager.notify(2090, notification)
                 }
             } else {
-                logger.v("displayNotification: skipped — app is in foreground (${MyApplication.appActivity})")
+                logger.v("displayNotification: skipped — app is in foreground ($activeActivity)")
             }
         } catch (e: Exception) {
             e.printStackTrace()
@@ -109,10 +113,11 @@ class NotificationHelper(private val activity: HomeActivity) {
         logger.e("HomeSocket message: ${data.message}")
         try {
             val jObj = JSONObject(data.message)
-            if (jObj.has(NotificationConstant.KEY_FLAG) && jObj.getInt(NotificationConstant.KEY_FLAG) == 21) {
+            val flag = jObj.optInt(NotificationConstant.KEY_FLAG, 0)
+            if (flag == 21) {
                 val title = jObj.optString("title", activity.getResources().getString(R.string.app_name))
                 val message1 = jObj.optString("message", "")
-                displayNotification(activity.mContext, title, message1)
+                displayNotification(activity.mContext, title, message1, flag)
             }
         } catch (e: Exception) {
             e.printStackTrace()

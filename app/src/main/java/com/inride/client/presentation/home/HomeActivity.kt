@@ -1344,7 +1344,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                     if (s.toString() != "") {
                         binding!!.includeHomeInitial.imgCloseDestination.visibility = View.VISIBLE
 
-                        if (s.toString().length > 3) {
+                        if (s.toString().isNotEmpty()) {
                             logger.e("SearchView: Visible")
                             binding!!.includeHomeInitial.llSearchView.visibility = View.VISIBLE
                             binding!!.includeHomeInitial.linearRecentView.visibility = View.GONE
@@ -1394,7 +1394,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                         }
 
 
-                        if (s.toString().length > 3) {
+                        if (s.toString().isNotEmpty()) {
                             logger.e("SearchView: Visible 2")
                             if (binding!!.includeHomeInitial.editTextSearchInitial.text.length != Preferences.getInt(
                                     mContext,
@@ -2185,7 +2185,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 // Skip search if this was a programmatic text change (e.g. from search result click)
                 if (skipNextSearchTrigger) {
                     // Don't reset flag here — XML TextWatcher also needs to see it
-                } else if (text.length >= 4) {
+                } else if (text.isNotEmpty()) {
                     whereToState = whereToState.copy(isSearching = true)
                     Preferences.save(mContext, Preferences.SELECTED_PLACE, "SEARCHING")
                     Preferences.saveInt(mContext, Preferences.SELECTED_PLACE_LENGTH, 0)
@@ -2206,7 +2206,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 // Skip search if this was a programmatic text change (e.g. from search result click)
                 if (skipNextSearchTrigger) {
                     // Don't reset flag here — XML TextWatcher also needs to see it
-                } else if (text.length >= 4) {
+                } else if (text.isNotEmpty()) {
                     whereToState = whereToState.copy(isSearching = true)
                     Preferences.save(mContext, Preferences.SELECTED_PLACE, "SEARCHING")
                     Preferences.saveInt(mContext, Preferences.SELECTED_PLACE_LENGTH, 0)
@@ -2219,35 +2219,26 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             onSourceClearClick = {
                 skipNextSearchTrigger = true
 
-                // Resolve the current-location label and coordinates
-                val currentLocLabel = getString(R.string.current_location)
-                val displayName = AddressUtil.getCurrentLocationDisplayAddress(mContext, currentLocLabel)
-
-                if (Preferences.get(mContext, Preferences.KEY_LATITUDE) != "") {
-                    currentLatitude = Preferences.get(mContext, Preferences.KEY_LATITUDE).toDouble()
-                    currentLongitude = Preferences.get(mContext, Preferences.KEY_LONGITUDE).toDouble()
-                }
-
-                // Reset source to Current Location
+                // Completely clear source data
                 whereToState = whereToState.copy(
-                    sourceText = displayName,
+                    sourceText = "",
                     isSearching = false,
                     searchResults = emptyList(),
-                    showCurrentLocation = false,
-                    isSourceFocused = false,
-                    isDestinationFocused = true
+                    showCurrentLocation = true, // Show "Current Location" option in the list below
+                    isSourceFocused = true,
+                    isDestinationFocused = false
                 )
                 currentEditFocus = false
-                binding?.includeHomeInitial?.editTextSearchInitial?.setText(displayName)
+                binding?.includeHomeInitial?.editTextSearchInitial?.setText("")
                 binding?.includeHomeInitial?.llSearchView?.visibility = View.GONE
 
-                // Persist current location as source
-                Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, displayName)
+                // Clear persisted source data
+                Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, "")
                 Preferences.save(mContext, Preferences.KEY_SOURCE_IS_CUSTOM, "false")
-                Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, currentLatitude.toString())
-                Preferences.save(mContext, Preferences.KEY_SOURCE_LONG, currentLongitude.toString())
-                sourceLatitude = currentLatitude
-                sourceLongitude = currentLongitude
+                Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, "0.0")
+                Preferences.save(mContext, Preferences.KEY_SOURCE_LONG, "0.0")
+                sourceLatitude = 0.0
+                sourceLongitude = 0.0
 
                 // Force recomposition so tab list updates
                 whereToVersion++

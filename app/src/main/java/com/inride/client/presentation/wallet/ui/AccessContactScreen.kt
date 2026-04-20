@@ -24,6 +24,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.Alignment
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.components.PoppinsText
@@ -132,18 +133,44 @@ fun AccessContactScreen(
             )
         }
 
-        // ── Contact List ──
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f)
-                .padding(horizontal = 20.dp)
-        ) {
-            items(uiState.filteredContacts) { contact ->
-                ContactRow(
-                    contact = contact,
-                    onClick = { onContactClick(contact) }
-                )
+        // ── Contact List or Empty View ──
+        if (!uiState.isLoading && uiState.filteredContacts.isEmpty() && !uiState.permissionDenied) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .padding(top = 80.dp),
+                contentAlignment = Alignment.TopCenter
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Image(
+                        painter = painterResource(R.drawable.ic_contacts_empty), // Ensure this exists or use a generic one
+                        contentDescription = null,
+                        modifier = Modifier.size(100.dp),
+                        alpha = 0.5f
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+                    PoppinsText(
+                        text = stringResource(R.string.no_contacts_found),
+                        fontSize = 16.sp,
+                        color = Color(0xFF888888),
+                        fontWeight = FontWeight.Medium
+                    )
+                }
+            }
+        } else {
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .padding(horizontal = 20.dp)
+            ) {
+                items(uiState.filteredContacts) { contact ->
+                    ContactRow(
+                        contact = contact,
+                        onClick = { onContactClick(contact) }
+                    )
+                }
             }
         }
     }

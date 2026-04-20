@@ -8,6 +8,7 @@ import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -41,6 +42,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
+import coil.compose.AsyncImage
+import coil.request.ImageRequest
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
 import com.google.gson.JsonObject
@@ -102,6 +107,7 @@ class OfferYourFareActivity : AppCompatActivity(), Internetchange {
     private var isError by mutableStateOf(false)
 
     private var isLoading by mutableStateOf(false)
+    private var bannerUrl by mutableStateOf<String?>(null)
     private var toastMessage by mutableStateOf<String?>(null)
 
     private var mReceiver: BroadcastReceiver? = null
@@ -139,6 +145,7 @@ class OfferYourFareActivity : AppCompatActivity(), Internetchange {
             maxFare = region.maxFare?.toInt() ?: 1
             currentFare = fare
             fareText = fare.toString()
+            bannerUrl = region.banner_image ?: region.banner_image
         }
 
         val bidJson = Preferences.get(this, Preferences.BID_MESAGE) ?: ""
@@ -557,7 +564,38 @@ class OfferYourFareActivity : AppCompatActivity(), Internetchange {
                 modifier = Modifier.fillMaxSize().verticalScroll(scrollState),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Spacer(modifier = Modifier.height(230.dp))
+                Spacer(modifier = Modifier.height(20.dp))
+
+                // Vehicle Image from Backend or Local Fallback
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(200.dp)
+                        .padding(horizontal = 24.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (!bannerUrl.isNullOrEmpty()) {
+                        AsyncImage(
+                            model = ImageRequest.Builder(LocalContext.current)
+                                .data(bannerUrl)
+                                .crossfade(true)
+                                .build(),
+                            contentDescription = "Vehicle Banner",
+                            contentScale = ContentScale.Fit,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    }
+                    else {
+//                        Image(
+//                            painter = painterResource(R.drawable.offer_your_fare),
+//                            contentDescription = "Default Vehicle",
+//                            contentScale = ContentScale.Fit,
+//                            modifier = Modifier.fillMaxSize()
+//                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(10.dp))
 
                 PoppinsText(
                     text = "Enter Your Fare",
@@ -604,16 +642,6 @@ class OfferYourFareActivity : AppCompatActivity(), Internetchange {
                     )
                 }
 
-//                // Car/Logo Image after cross button
-//                Icon(
-//                    painter = painterResource(R.drawable.offer_your_fare),
-//                    contentDescription = null,
-//                    tint = Color.Unspecified,
-//                    modifier = Modifier
-//                        .padding(top = 16.dp)
-//                        .size(width = 60.dp, height = 24.dp)
-//                        .align(Alignment.TopCenter)
-//                )
 
             // Fixed Bottom Button
             Box(
@@ -654,7 +682,7 @@ class OfferYourFareActivity : AppCompatActivity(), Internetchange {
                     modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.3f)),
                     contentAlignment = Alignment.Center
                 ) {
-                    androidx.compose.material3.CircularProgressIndicator(color = Color.White)
+                    androidx.compose.material3.CircularProgressIndicator(color = InRideColors.DarkBlue)
                 }
             }
         }

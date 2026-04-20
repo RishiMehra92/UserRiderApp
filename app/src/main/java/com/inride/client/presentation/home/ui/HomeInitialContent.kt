@@ -53,6 +53,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
 import com.inride.client.presentation.theme.noRippleClickable
+import com.inride.client.core.util.singleClick
+import com.inride.client.core.util.singleNoRippleClick
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
@@ -283,7 +285,7 @@ fun WhereToCard(
             Box(modifier = Modifier.fillMaxWidth().weight(1f).background(Color.White)) {
                 
                 val focusedText = if (state.isSourceFocused) state.sourceText else if (state.isDestinationFocused) state.destinationText else ""
-                val hasMinChars = focusedText.trim().length >= 4
+                val hasMinChars = focusedText.trim().length >= 1
                 val isFullyExpanded = state.slideOffset > 0.05f
 
                 if (isFullyExpanded && hasMinChars && (state.searchResults.isNotEmpty() || state.isLoading)) {
@@ -542,7 +544,7 @@ private fun SearchInputCard(
                 .clip(CircleShape)
                 .background(Color.White)
               //  .border(1.dp, InRideColors.BlueLight, CircleShape)
-                .noRippleClickable( { onSwapClick() }),
+                .singleNoRippleClick { onSwapClick() },
             contentAlignment = Alignment.Center
         ) {
             Image(
@@ -599,12 +601,10 @@ private fun SearchInputRow(
     val localFocusRequester = focusRequester ?: remember { FocusRequester() }
     val interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     var isFocused by remember { mutableStateOf(false) }
-    // Flag to prevent onFocusChanged from overwriting selectAll selection
-    var isSelectAllActive by remember { mutableStateOf(false) }
+    // Counter to trigger select-all
+    var shouldSelectAllOnNextFocus by remember { mutableStateOf(false) }
     // Cross button only shows after user has actually typed something (not on programmatic text set)
     var userHasTyped by remember { mutableStateOf(false) }
-    // Counter to trigger deferred select-all (incremented to force LaunchedEffect re-run)
-    var pendingSelectAll by remember { mutableStateOf(0) }
 
     // Use TextFieldValue to manage cursor position — always place cursor at end
     // when text changes externally (swap, set-on-map, initial load)
@@ -617,7 +617,8 @@ private fun SearchInputRow(
         if (textFieldValue.text != text) {
             userHasTyped = false  // Text changed externally — reset typing flag
             // If selectAll is active, maintain the full selection
-            if (isSelectAllActive && text.isNotEmpty()) {
+            // If selectAll is requested via flag, maintain the full selection during recomposition
+            if (shouldSelectAllOnNextFocus && text.isNotEmpty()) {
                 textFieldValue = TextFieldValue(text = text, selection = TextRange(0, text.length))
             } else {
                 textFieldValue = TextFieldValue(text = text, selection = TextRange(text.length))
@@ -628,8 +629,8 @@ private fun SearchInputRow(
     // Select all text when selectAll flag is set (e.g. returning from edit)
     LaunchedEffect(selectAll) {
         if (selectAll && text.isNotEmpty()) {
-            isSelectAllActive = true
-            userHasTyped = false  // Programmatic select — hide cross button
+            shouldSelectAllOnNextFocus = true
+            userHasTyped = false
             textFieldValue = TextFieldValue(
                 text = text,
                 selection = TextRange(0, text.length)
@@ -639,16 +640,6 @@ private fun SearchInputRow(
         }
     }
 
-    // Deferred select-all: waits one frame so the BasicTextField tap doesn't override
-    LaunchedEffect(pendingSelectAll) {
-        if (pendingSelectAll > 0 && textFieldValue.text.isNotEmpty()) {
-            // Small delay lets BasicTextField finish processing the tap
-            kotlinx.coroutines.delay(50)
-            textFieldValue = textFieldValue.copy(
-                selection = TextRange(0, textFieldValue.text.length)
-            )
-        }
-    }
 
     Row(
         modifier = modifier
@@ -697,7 +688,7 @@ private fun SearchInputRow(
                     value = textFieldValue,
                     onValueChange = { newValue ->
                         val textActuallyChanged = newValue.text != textFieldValue.text
-                        isSelectAllActive = false  // User started typing, clear selectAll flag
+                        shouldSelectAllOnNextFocus = false
                         if (textActuallyChanged) {
                             userHasTyped = true    // Show cross only when keyboard key pressed
                         }
@@ -726,23 +717,21 @@ private fun SearchInputRow(
                         .fillMaxWidth()
                         .focusRequester(localFocusRequester)
                         .onFocusChanged { focusState ->
-                            val wasFocused = isFocused
                             isFocused = focusState.isFocused
                             if (focusState.isFocused) {
-                                if (isSelectAllActive) {
-                                    // Programmatic selectAll (e.g. returning from edit)
-                                    // Use deferred select so tap doesn't override
-                                    isSelectAllActive = false
-                                    userHasTyped = false
-                                    pendingSelectAll++
-                                } else if (!wasFocused && textFieldValue.text.isNotEmpty()) {
-                                    // User tapped on field — deferred select all, hide cross
-                                    userHasTyped = false
-                                    pendingSelectAll++
+                                if (shouldSelectAllOnNextFocus && textFieldValue.text.isNotEmpty()) {
+                                    shouldSelectAllOnNextFocus = false
+                                    textFieldValue = textFieldValue.copy(
+                                        selection = TextRange(0, textFieldValue.text.length)
+                                    )
+                                } else if (textFieldValue.text.isNotEmpty()) {
+                                    // Default focus — put cursor at end instead of selecting all
+                                    textFieldValue = textFieldValue.copy(
+                                        selection = TextRange(textFieldValue.text.length)
+                                    )
                                 }
                                 onFocused()
                             } else {
-                                // Lost focus — reset typing flag
                                 userHasTyped = false
                             }
                         },
@@ -894,8 +883,10 @@ private fun SearchResultSection(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .padding(horizontal = 8.dp, vertical = 1.dp)
+                        .clip(RoundedCornerShape(12.dp))
                         .clickable { onCurrentLocationClick() }
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                        .padding(horizontal = 12.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Image(
@@ -988,7 +979,7 @@ private fun SearchResultSection(
                 Box(
                     modifier = Modifier
                         .size(36.dp)
-                        .noRippleClickable { onSearchResultSaveClick(result) },
+                        .singleNoRippleClick { onSearchResultSaveClick(result) },
                     contentAlignment = Alignment.Center
                 ) {
                     Image(
@@ -1113,21 +1104,25 @@ fun HomeTabSection(
                 divider = { Divider(color = Color(0xFFE8E8E8), thickness = 1.dp) }
             ) {
                 tabs.forEachIndexed { index, datum ->
-                    Tab(
-                        selected = currentTabIndex == index,
-                        onClick = {
-                            currentTabIndex = index
-                            onTabSelected(index)
-                        },
-                        text = {
-                            PoppinsText(
-                                text = datum.typeName ?: "",
-                                fontSize = 14.sp,
-                                fontWeight = if (currentTabIndex == index) FontWeight.SemiBold else FontWeight.Normal,
-                                color = if (currentTabIndex == index) InRideColors.BlueLight else Color(0xFF888888)
-                            )
-                        }
-                    )
+                    Box(
+                        modifier = Modifier
+                            .height(48.dp)
+                            .padding(horizontal = 4.dp, vertical = 4.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .singleClick(isRound = false) {
+                                currentTabIndex = index
+                                onTabSelected(index)
+                            }
+                            .padding(horizontal = 12.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        PoppinsText(
+                            text = datum.typeName ?: "",
+                            fontSize = 14.sp,
+                            fontWeight = if (currentTabIndex == index) FontWeight.SemiBold else FontWeight.Normal,
+                            color = if (currentTabIndex == index) InRideColors.BlueLight else Color(0xFF888888)
+                        )
+                    }
                 }
             }
         }
@@ -1245,8 +1240,10 @@ fun HomeTabListContent(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .padding(horizontal = 8.dp, vertical = 1.dp)
+                        .clip(RoundedCornerShape(12.dp))
                         .clickable { onCurrentLocationClick() }
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                        .padding(horizontal = 12.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Image(
@@ -1276,8 +1273,10 @@ fun HomeTabListContent(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .padding(horizontal = 8.dp, vertical = 1.dp)
+                        .clip(RoundedCornerShape(12.dp))
                         .clickable { onSetOnMapClick() }
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                        .padding(horizontal = 12.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Image(
@@ -1343,8 +1342,10 @@ private fun HomeTabListItem(
     Row(
         modifier = modifier
             .fillMaxWidth()
+            .padding(horizontal = 8.dp, vertical = 1.dp)
+            .clip(RoundedCornerShape(12.dp))
             .clickable { onClick() }
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = 12.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         // Left icon

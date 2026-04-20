@@ -288,9 +288,9 @@ fun BottomPaymentBar(
                         Column(
                             modifier = Modifier
                                 .weight(1f)
-                                .padding(horizontal = 3.dp)
                                 .clip(RoundedCornerShape(8.dp))
                                 .clickable { onPaymentMethodClick() }
+                                .padding(horizontal = 10.dp, vertical = 4.dp)
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 PoppinsText(
@@ -332,9 +332,9 @@ fun BottomPaymentBar(
                         Column(
                             modifier = Modifier
                                 .weight(1f)
-                                .padding(horizontal = 3.dp)
                                 .clip(RoundedCornerShape(8.dp))
-                                .clickable { onDiscountsClick() },
+                                .clickable { onDiscountsClick() }
+                                .padding(horizontal = 10.dp, vertical = 4.dp),
                             horizontalAlignment = Alignment.End
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {

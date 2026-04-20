@@ -38,7 +38,7 @@ class SocketRequestManager {
     val onConnected = Emitter.Listener { args ->
         isConnecting = false
         val userId = MyApplication.REF_SMART_APPLICATION?.let { Preferences.get(it, Preferences.KEY_USER_ID) }
-        logger.w("5013 socket connected Socket_ID: ${mSocket?.id()} User_ID: $userId URL: ${SocketConstant.SERVER_URL_REQUEST}")
+        logger.w("CHAT_DEBUG: [SUCCESS] Notification Socket (5013) Connected. ID: ${mSocket?.id()} User: $userId URL: ${SocketConstant.SERVER_URL_REQUEST}")
         
         // Notify UI about successful connection
         EventBus.getDefault().post(SocketConnectionStatusEvent(5013, true))
@@ -74,7 +74,7 @@ class SocketRequestManager {
     val onConnectError = Emitter.Listener { args ->
         isConnecting = false
         val error = if (args.isNotEmpty()) args[0] else "Unknown error"
-        logger.w("SOCKET_REQUEST_DEBUG: !!! NOTIFICATION SOCKET (5013) CONNECTION ERROR !!! Detail: $error")
+        logger.e("CHAT_DEBUG: [ERROR] Notification Socket (5013) Connection Failed. Detail: $error")
         
         // Notify UI about connection error/failure
         EventBus.getDefault().post(SocketConnectionStatusEvent(5013, false))
@@ -177,11 +177,11 @@ class SocketRequestManager {
             }
 
             val fullUrl = SocketConstant.SERVER_URL_REQUEST
-            val path = SocketConstant.CHAT_SOCKET_PATH ?: "/socket.io/"
+            val path = SocketConstant.RIDES_SOCKET_PATH ?: "/socket.io/"
             logger.w("SOCKET_REQUEST_DEBUG: Preparing connection to $fullUrl with path '$path'")
 
-            if (!SocketConstant.CHAT_SOCKET_PATH.isNullOrEmpty()) {
-                options.path = SocketConstant.CHAT_SOCKET_PATH
+            if (!SocketConstant.RIDES_SOCKET_PATH.isNullOrEmpty()) {
+                options.path = SocketConstant.RIDES_SOCKET_PATH
             }
 
             mSocket = IO.socket(SocketConstant.SERVER_URL_REQUEST, options)
@@ -198,7 +198,7 @@ class SocketRequestManager {
                 on("msg_receiver_listener", onSocketNotification)
                 on("newEngagementChatMessage", onSocketSupportReply)
 
-                logger.w("SOCKET_REQUEST_DEBUG: Invoking connect(). Current state: disconnected")
+                logger.w("CHAT_DEBUG: Attempting to connect to Notification Socket (5013) at ${SocketConstant.SERVER_URL_REQUEST}")
                 isConnecting = true
                 connect()
             }

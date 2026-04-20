@@ -816,8 +816,8 @@ class ArrivingDriverViewModel @Inject constructor(
                     val currency = data?.get("currency")?.toString() ?: ""
                     _uiEvents.emit(ArrivingUiEvent.ShowFareUpdateDialog(newFare, currency))
                 }
-                600 -> {
-                    // New chat message
+                21, 600 -> {
+                    // New chat message (21 is global chat, 600 is specific chat msg flag)
                     _uiState.update { it.copy(hasUnreadChat = true) }
                 }
                 308 -> {

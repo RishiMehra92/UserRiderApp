@@ -1904,8 +1904,7 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
 
             // ── Grey Shadow Scrim ──
             // Appears only when a dialog/offer panel is actually being shown to the user.
-            val shouldShowShadow = showFarePanel || showMoreOffersDialog || 
-                                  (showDriverListDialog && driverList.isNotEmpty())
+            val shouldShowShadow = showFarePanel || showMoreOffersDialog || showDriverListDialog
             
             if (shouldShowShadow) {
                 Box(

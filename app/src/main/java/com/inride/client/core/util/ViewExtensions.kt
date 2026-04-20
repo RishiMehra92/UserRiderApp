@@ -36,6 +36,7 @@ fun View.setOnSingleClickListener(debounceTime: Long = 600L, action: (View) -> U
 fun Modifier.singleClick(
     debounceTime: Long = 700L,
     enabled: Boolean = true,
+    isRound: Boolean = false,
     onClickLabel: String? = null,
     role: Role? = null,
     rippleColor: Color = InRideColors.RippleColor,
@@ -46,7 +47,7 @@ fun Modifier.singleClick(
 
     // Using new Material3 ripple API (fixes deprecation error in Compose 1.7+)
     val rippleIndication = ripple(
-        bounded = true,
+        bounded = !isRound,
         color = rippleColor
     )
 
@@ -56,6 +57,33 @@ fun Modifier.singleClick(
         role = role,
         interactionSource = remember { MutableInteractionSource() },
         indication = rippleIndication
+    ) {
+        val currentTime = SystemClock.elapsedRealtime()
+        if (currentTime - lastClickTime > debounceTime) {
+            lastClickTime = currentTime
+            onClick()
+        }
+    }
+}
+
+/**
+ * Debounced click without ripple effect.
+ */
+fun Modifier.singleNoRippleClick(
+    debounceTime: Long = 700L,
+    enabled: Boolean = true,
+    onClickLabel: String? = null,
+    role: Role? = null,
+    onClick: () -> Unit
+): Modifier = composed {
+    var lastClickTime by remember { mutableLongStateOf(0L) }
+    
+    this.clickable(
+        enabled = enabled,
+        onClickLabel = onClickLabel,
+        role = role,
+        interactionSource = remember { MutableInteractionSource() },
+        indication = null
     ) {
         val currentTime = SystemClock.elapsedRealtime()
         if (currentTime - lastClickTime > debounceTime) {

@@ -109,11 +109,38 @@ class SocketManager {
 
     val onChatListListener = Emitter.Listener { args ->
         try {
-            emitSuccessCallback_ReceiveMessage?.onEmitSuccessCallback_ReceiveMessage(
-                JSONObject(args[0].toString())
-            )
-            logger.e("onChatListListener: ${JSONObject(args[0].toString())}")
+            val data = JSONObject(args[0].toString())
+            logger.e("onChatListListener: $data")
+            
+            // Post to local callback for ChatActivity UI updates if listener is attached
+            emitSuccessCallback_ReceiveMessage?.onEmitSuccessCallback_ReceiveMessage(data)
+            
+            // Post to global EventBus for other screens (e.g., ArrivingDriverActivity for the red dot)
+            val myUserId = Preferences.get(MyApplication.getInstance(), Preferences.KEY_USER_ID)
+            val senderId = data.optString("sender_id")
+            
+            // Only trigger global notification relay if the message is from someone else
+            if (senderId != myUserId) {
+                val notificationObj = JSONObject()
+                notificationObj.put(com.inride.client.core.fcm.NotificationConstant.KEY_FLAG, 21) // Flag 21 = Chat
+                notificationObj.put(com.inride.client.core.fcm.NotificationConstant.KEY_MESSAGE, data.toString())
+                
+                val messageStr = notificationObj.toString()
+                
+                // Post CustomerRequestSocket for HomeActivity and NotificationHelper
+                val requestEvent = CustomerRequestSocket()
+                requestEvent.message = messageStr
+                EventBus.getDefault().post(requestEvent)
+                
+                // Post CustomerArrivedSocket for ArrivingDriverActivity red dot
+                val arrivedEvent = CustomerArrivedSocket()
+                arrivedEvent.message = messageStr
+                EventBus.getDefault().post(arrivedEvent)
+                
+                logger.d("CHAT_SOCKET: Posted global chat events for UI synchronization")
+            }
         } catch (e: Exception) {
+            logger.e("CHAT_SOCKET: Error in onChatListListener", e)
             e.printStackTrace()
         }
     }
@@ -191,11 +218,11 @@ class SocketManager {
             }
 
             val fullUrl = SocketConstant.SERVER_URL
-            val path = SocketConstant.RIDES_SOCKET_PATH ?: "/socket.io/"
+            val path = SocketConstant.CHAT_SOCKET_PATH ?: "/socket.io/"
             logger.w("SOCKET_DEBUG: Preparing connection to $fullUrl with path '$path'")
 
-            if (!SocketConstant.RIDES_SOCKET_PATH.isNullOrEmpty()) {
-                options.path = SocketConstant.RIDES_SOCKET_PATH
+            if (!SocketConstant.CHAT_SOCKET_PATH.isNullOrEmpty()) {
+                options.path = SocketConstant.CHAT_SOCKET_PATH
             }
 
             mSocket = IO.socket(SocketConstant.SERVER_URL, options)

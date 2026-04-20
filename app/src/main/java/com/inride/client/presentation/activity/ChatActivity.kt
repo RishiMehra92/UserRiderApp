@@ -1,5 +1,6 @@
 package com.inride.client.presentation.activity
 
+import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -22,7 +23,14 @@ import com.inride.client.presentation.theme.InRideTheme
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
+import com.inride.client.core.network.socket.CustomerRequestSocket
+import com.inride.client.core.network.socket.SocketConnectionStatusEvent
+import com.inride.client.presentation.home.HomeActivity
+import com.inride.client.presentation.rating.RatingScreenActivity
 import org.json.JSONObject
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class ChatActivity : BaseActivity() {
 
@@ -87,9 +95,27 @@ class ChatActivity : BaseActivity() {
 
         // Setup socket listeners
         setupSocketListeners()
+        
+        // Check socket status and request history
+        checkSocketAndRequestHistory()
+    }
 
-        // Request message history
-        requestMessageHistory()
+    private fun checkSocketAndRequestHistory() {
+        val socketManager = MyApplication.REF_SMART_APPLICATION?.getSocketManager()
+        val isSocketActive = socketManager?.isSocketConnected() ?: false
+        Log.d("ChatActivity", "Connection Check - Socket Active: $isSocketActive (port 5009)")
+        
+        if (isSocketActive) {
+            requestMessageHistory()
+        } else {
+            Log.w("ChatActivity", "Socket not connected yet. Attempting connection...")
+            socketManager?.connectSocket(this)
+            // The SocketManager will trigger onConnected which we could listen to,
+            // but for simplicity and since we are in ChatActivity, let's just 
+            // wait a bit or use a more robust way if it doesn't connect.
+            // Actually, requestMessageHistory() calls emit, which usually queues if it's connecting.
+            requestMessageHistory() 
+        }
     }
 
     // ── Socket Setup ──
@@ -98,21 +124,25 @@ class ChatActivity : BaseActivity() {
         val socketManager = MyApplication.REF_SMART_APPLICATION?.getSocketManager() ?: return
 
         // Receive messages listener
+        val myUserId = Preferences.get(this, Preferences.KEY_USER_ID) ?: ""
         socketManager.setEmitSuccessCallback_ReceiveMessage(
             engagementId,
-            customerID,
+            myUserId,
             object : SocketManager.EmitSuccessCallback_ReceiveMessage {
                 override fun onEmitSuccessCallback_ReceiveMessage(obj: JSONObject) {
                     runOnUiThread {
                         try {
-                            val msgObj = obj.getJSONObject("msg")
-                            val chatModel = parseChatMessage(msgObj)
-                            if (!isDuplicateMessage(chatModel.chatMessageId)) {
-                                mMessageList.add(0, chatModel)
-                                refreshUiMessages()
+                            Log.d("ChatActivity", "CHAT_DEBUG: >>> MESSAGE RECEIVED (LISTEN) <<< Data: $obj")
+                            val msgObj = if (obj.has("msg")) obj.optJSONObject("msg") else obj
+                            if (msgObj != null) {
+                                val chatModel = parseChatMessage(msgObj)
+                                if (chatModel.chatMessageId != null && !isDuplicateMessage(chatModel.chatMessageId)) {
+                                    mMessageList.add(0, chatModel)
+                                    refreshUiMessages()
+                                }
                             }
                         } catch (e: Exception) {
-                            Log.e("ChatActivity", "Receive error", e)
+                            Log.e("ChatActivity", "CHAT_DEBUG: !!! Receive error !!! ${e.message}", e)
                         }
                     }
                 }
@@ -125,12 +155,18 @@ class ChatActivity : BaseActivity() {
                 override fun onEmitSuccessCallback_SendMessage(obj: JSONObject) {
                     runOnUiThread {
                         try {
-                            Log.d("ChatActivity", "SendMessage Ack: $obj")
-                            if (obj.has("send_message")) {
-                                val msgObj = obj.getJSONObject("send_message")
+                            Log.d("ChatActivity", "CHAT_DEBUG: >>> SEND MESSAGE ACK RECEIVED <<< Data: $obj")
+                            val msgObj = when {
+                                obj.has("send_message") -> obj.optJSONObject("send_message")
+                                obj.has("msg") -> obj.optJSONObject("msg")
+                                else -> obj
+                            }
+                            if (msgObj != null) {
                                 val chatModel = parseChatMessage(msgObj)
-                                mMessageList.add(0, chatModel)
-                                refreshUiMessages()
+                                if (chatModel.chatMessageId != null && !isDuplicateMessage(chatModel.chatMessageId)) {
+                                    mMessageList.add(0, chatModel)
+                                    refreshUiMessages()
+                                }
                             }
                         } catch (e: Exception) {
                             Log.e("ChatActivity", "Send callback error: ${e.message}", e)
@@ -146,21 +182,34 @@ class ChatActivity : BaseActivity() {
                 override fun onEmitSuccessCallback_ListOfMessages(obj: JSONObject) {
                     runOnUiThread {
                         try {
-                            Log.d("ChatActivity", "ListOfMessages response: $obj")
-                            if (obj.has("thread")) {
-                                val jsonArray = obj.getJSONArray("thread")
+                            Log.d("ChatActivity", "CHAT_DEBUG: >>> ListOfMessages callback triggered. Data: $obj")
+                            
+                            val jsonArray = when {
+                                obj.has("thread") -> obj.optJSONArray("thread")
+                                obj.has("data") -> obj.optJSONArray("data")
+                                obj.has("msg") -> obj.optJSONArray("msg")
+                                else -> null
+                            }
+
+                            if (jsonArray != null) {
+                                // Clear before adding history to avoid duplicates on refresh
+                                mMessageList.clear()
+                                
                                 for (i in 0 until jsonArray.length()) {
                                     val msgObj = jsonArray.getJSONObject(i)
                                     val chatModel = parseChatMessage(msgObj)
-                                    if (!isDuplicateMessage(chatModel.chatMessageId)) {
+                                    if (chatModel.chatMessageId != null && !isDuplicateMessage(chatModel.chatMessageId)) {
                                         mMessageList.add(chatModel)
                                     }
                                 }
-                                mMessageList.sortByDescending { it.chatMessageId }
+                                mMessageList.sortByDescending { it.chatMessageId ?: 0 }
+                                Log.d("ChatActivity", "CHAT_DEBUG: >>> Message list updated. Total count: ${mMessageList.size}")
                                 refreshUiMessages()
+                            } else {
+                                Log.w("ChatActivity", "CHAT_DEBUG: >>> ListOfMessages response missing valid array key (thread/data/msg)")
                             }
                         } catch (e: Exception) {
-                            Log.e("ChatActivity", "List messages error: ${e.message}", e)
+                            Log.e("ChatActivity", "History callback error: ${e.message}", e)
                         }
                     }
                 }
@@ -172,10 +221,17 @@ class ChatActivity : BaseActivity() {
     }
 
     private fun requestMessageHistory() {
+        val uId = Preferences.get(this, Preferences.KEY_USER_ID)?.toIntOrNull() ?: 0
+        val eId = engagementId.toIntOrNull() ?: 0
+        
+        // Use the exact params specified: user_id and thread (which is engagement_id)
         val params = hashMapOf<String, Any>(
-            "user_id" to (Preferences.get(this, Preferences.KEY_USER_ID)?.toIntOrNull() ?: 0),
-            "thread" to engagementId
+            "user_id" to uId,
+            "thread" to eId
         )
+        
+        Log.w("ChatActivity", "CHAT_DEBUG: >>> REQUESTING HISTORY <<< Params: $params")
+        
         MyApplication.REF_SMART_APPLICATION?.getSocketManager()
             ?.emitSocketEvent_ListOfMessages(
                 SocketConstant.CHANNEL_NAME_LIST_MESSAGE,
@@ -187,23 +243,41 @@ class ChatActivity : BaseActivity() {
     // ── Send Message ──
 
     private fun sendMessage() {
-        val text = uiState.messageText.trim()
-        if (text.isEmpty()) return
-
+        val msg = uiState.messageText
+        if (msg.isEmpty()) return
+        
+        Log.w("ChatActivity", "CHAT_DEBUG: >>> ATTEMPTING TO SEND MESSAGE <<< Msg: $msg")
+        
+        val currentUserId = Preferences.get(this, Preferences.KEY_USER_ID)?.toIntOrNull() ?: 0
+        
         val params = hashMapOf<String, Any>(
-            "sender_id" to (Preferences.get(this, Preferences.KEY_USER_ID)?.toIntOrNull() ?: 0),
+            "sender_id" to currentUserId,
             "receiver_id" to (reciverIDName.toIntOrNull() ?: 0),
-            "message" to text,
+            "message" to msg,
             "engagement_id" to (engagementId.toIntOrNull() ?: 0),
             "attachment" to "",
             "attachment_type" to "",
             "thumbnail" to ""
         )
 
+        // Optimistic Update: Add to list immediately
+        val tempModel = ChatListModel().apply {
+            chatMessageId = -(System.currentTimeMillis() % 1000000).toInt() // Temporary unique negative ID
+            message = msg
+            senderId = currentUserId
+            createdAt = SimpleDateFormat("dd MMM,yyyy hh:mm a", Locale.getDefault()).format(Date())
+            engagementId = this@ChatActivity.engagementId.toIntOrNull()
+        }
+        mMessageList.add(0, tempModel)
+        refreshUiMessages()
+
+        val jsonParams = JSONObject(params as Map<*, *>)
+        Log.d("ChatActivity", "CHAT_DEBUG: >>> EMITTING MESSAGE <<< Body: $jsonParams")
+        
         MyApplication.REF_SMART_APPLICATION?.getSocketManager()
             ?.emitSocketEvent_SendMessage(
                 SocketConstant.CHANNEL_NAME_SEND_MESSAGE,
-                JSONObject(params as Map<*, *>),
+                jsonParams,
                 11
             )
 
@@ -212,8 +286,11 @@ class ChatActivity : BaseActivity() {
 
     fun sendDirectMessage(directMsg: String?) {
         if (directMsg.isNullOrEmpty()) return
+        
+        val currentUserId = Preferences.get(this, Preferences.KEY_USER_ID)?.toIntOrNull() ?: 0
+        
         val params = hashMapOf<String, Any>(
-            "sender_id" to (Preferences.get(this, Preferences.KEY_USER_ID)?.toIntOrNull() ?: 0),
+            "sender_id" to currentUserId,
             "receiver_id" to (reciverIDName.toIntOrNull() ?: 0),
             "message" to directMsg,
             "engagement_id" to (engagementId.toIntOrNull() ?: 0),
@@ -221,10 +298,25 @@ class ChatActivity : BaseActivity() {
             "attachment_type" to "",
             "thumbnail" to ""
         )
+
+        val jsonParams = JSONObject(params as Map<*, *>)
+        Log.d("ChatActivity", "CHAT_DEBUG: >>> EMITTING DIRECT MESSAGE <<< Body: $jsonParams")
+
+        // Optimistic Update
+        val tempModel = ChatListModel().apply {
+            chatMessageId = -(System.currentTimeMillis() % 1000000).toInt()
+            message = directMsg
+            senderId = currentUserId
+            createdAt = SimpleDateFormat("dd MMM,yyyy hh:mm a", Locale.getDefault()).format(Date())
+            engagementId = this@ChatActivity.engagementId.toIntOrNull()
+        }
+        mMessageList.add(0, tempModel)
+        refreshUiMessages()
+
         MyApplication.REF_SMART_APPLICATION?.getSocketManager()
             ?.emitSocketEvent_SendMessage(
                 SocketConstant.CHANNEL_NAME_SEND_MESSAGE,
-                JSONObject(params as Map<*, *>),
+                jsonParams,
                 11
             )
     }
@@ -232,32 +324,62 @@ class ChatActivity : BaseActivity() {
     // ── Helpers ──
 
     private fun parseChatMessage(jsonObj: JSONObject): ChatListModel {
-        return ChatListModel().apply {
-            message = jsonObj.getString("message")
-            receiverId = jsonObj.getInt("receiver_id")
-            senderId = jsonObj.getInt("sender_id")
-            createdAt = jsonObj.getString("created_at")
-            chatMessageId = jsonObj.getInt("chat_message_id")
+        val model = ChatListModel()
+        try {
+            model.message = jsonObj.optString("message", "")
+            
+            // Support both snake_case and camelCase for IDs
+            model.senderId = if (jsonObj.has("sender_id")) jsonObj.optInt("sender_id") else jsonObj.optInt("senderId")
+            model.receiverId = if (jsonObj.has("receiver_id")) jsonObj.optInt("receiver_id") else jsonObj.optInt("receiverId")
+            
+            model.createdAt = jsonObj.optString("created_at", "")
+            
+            // Try different ID keys
+            model.chatMessageId = when {
+                jsonObj.has("chat_message_id") -> jsonObj.optInt("chat_message_id")
+                jsonObj.has("id") -> jsonObj.optInt("id")
+                else -> null
+            }
+            
+            Log.d("ChatActivity", "Parsed message: ID=${model.chatMessageId}, Text=${model.message?.take(20)}")
+        } catch (e: Exception) {
+            Log.e("ChatActivity", "Error parsing message object", e)
         }
+        return model
     }
 
     private fun isDuplicateMessage(messageId: Int?): Boolean {
+        if (messageId == null || messageId <= 0) return false
         return mMessageList.any { it.chatMessageId == messageId }
     }
 
     private fun refreshUiMessages() {
-        uiState = uiState.copy(
-            messages = mMessageList.mapNotNull { model ->
-                val id = model.chatMessageId ?: return@mapNotNull null
-                ChatMessageUi(
-                    id = id,
-                    message = model.message.orEmpty(),
-                    senderId = model.senderId ?: 0,
-                    receiverId = model.receiverId ?: 0,
-                    createdAt = model.createdAt.orEmpty()
-                )
+        // Prepare list for UI
+        // Filter out temporary messages if a real message with same content from same sender exists
+        val confirmedMessages = mMessageList.filter { (it.chatMessageId ?: 0) > 0 }
+        val finalDisplayList = mMessageList.filter { model ->
+            val id = model.chatMessageId ?: 0
+            if (id < 0) {
+                // It's a temp message. Only keep it if no confirmed message with same content exists
+                !confirmedMessages.any { it.message == model.message && it.senderId == model.senderId }
+            } else {
+                true
             }
-        )
+        }
+
+        val displayMessages = finalDisplayList.mapNotNull { model ->
+            val id = model.chatMessageId ?: return@mapNotNull null
+            ChatMessageUi(
+                id = id,
+                message = model.message.orEmpty(),
+                senderId = model.senderId ?: 0,
+                receiverId = model.receiverId ?: 0,
+                createdAt = model.createdAt.orEmpty(),
+                isPending = id < 0 // Negative ID means it's an optimistic temporary message
+            )
+        }
+        Log.d("ChatActivity", "CHAT_DEBUG: Updating UI with ${displayMessages.size} messages (Filtered from ${mMessageList.size})")
+        uiState = uiState.copy(messages = displayMessages)
     }
 
     override fun onResume() {
@@ -286,24 +408,76 @@ class ChatActivity : BaseActivity() {
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)
+    fun onEvent(event: CustomerRequestSocket) {
+        try {
+            Log.d("ChatActivity", "CHAT_DEBUG: >>> RIDE NOTIFICATION RECEIVED <<< Msg: ${event.message}")
+            val json = JSONObject(event.message)
+            val flag = json.optInt("flag", 0)
+            
+            when (flag) {
+                4, 134, 305 -> { // RIDE_ENDED / LAST_RIDE / COMPLETED
+                    Log.d("ChatActivity", "CHAT_DEBUG: Ride Ended (Flag $flag). Saving data and navigating to Rating Screen.")
+                    // Save ride data for rating screen if available
+                    Preferences.save(this, Preferences.LAST_RIDE_DATA, event.message)
+                    
+                    val intent = Intent(this, RatingScreenActivity::class.java)
+                    intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
+                    startActivity(intent)
+                    finishAffinity()
+                }
+                2, 7, 109, 112, 118 -> { // RIDE_CANCELLED / REJECTED
+                    Log.d("ChatActivity", "CHAT_DEBUG: Ride Cancelled (Flag $flag). Navigating to Home.")
+                    val intent = Intent(this, HomeActivity::class.java).apply {
+                        putExtra("RideCancel", "RideCancel")
+                        addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
+                    }
+                    startActivity(intent)
+                    finishAffinity()
+                }
+            }
+        } catch (e: Exception) {
+            Log.e("ChatActivity", "Error handling ride notification: ${e.message}")
+        }
+    }
+
+    @Subscribe(threadMode = ThreadMode.MAIN)
     fun onEvent(data: MutableMap<*, *>?) {
         if (data == null) return
         try {
             val message = data["message"]?.toString() ?: return
+            Log.d("ChatActivity", "EventBus message received: $message")
             val jsonObj = JSONObject(message)
-            val chatModel = ChatListModel().apply {
-                this.message = jsonObj.getString("message")
-                receiverId = Preferences.get(this@ChatActivity, Preferences.KEY_USER_ID)?.toIntOrNull() ?: 0
-                senderId = jsonObj.getInt("senderId")
-                createdAt = jsonObj.getString("created_at")
-                chatMessageId = jsonObj.getInt("chat_message_id")
-            }
-            if (!isDuplicateMessage(chatModel.chatMessageId)) {
-                mMessageList.add(0, chatModel)
-                refreshUiMessages()
+            val chatModel = parseChatMessage(jsonObj)
+            
+            if (chatModel.chatMessageId != null && !isDuplicateMessage(chatModel.chatMessageId)) {
+                // If it's a message for this engagement, add it
+                val currentEngId = engagementId.toIntOrNull() ?: 0
+                val msgEngId = chatModel.engagementId ?: 0
+                
+                if (currentEngId == msgEngId || msgEngId == 0) {
+                    mMessageList.add(0, chatModel)
+                    refreshUiMessages()
+                }
             }
         } catch (e: Exception) {
             Log.e("ChatActivity", "EventBus error", e)
+        }
+    }
+
+    @Subscribe(threadMode = ThreadMode.MAIN)
+    fun onEvent(event: SocketConnectionStatusEvent) {
+        if (event.port == 5009 && event.isConnected) {
+            Log.d("ChatActivity", "CHAT_DEBUG: >>> Socket Connected Event! Re-requesting history... <<<")
+            val socketManager = MyApplication.REF_SMART_APPLICATION?.getSocketManager()
+            socketManager?.joinEngagement(engagementId.toIntOrNull() ?: 0)
+            requestMessageHistory()
+        }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        if (EventBus.getDefault().isRegistered(this)) {
+            EventBus.getDefault().unregister(this)
         }
     }
 }
