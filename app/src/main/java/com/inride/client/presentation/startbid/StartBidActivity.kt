@@ -6,7 +6,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.animation.ValueAnimator
-import android.media.MediaPlayer
 import android.net.ConnectivityManager
 import android.os.Bundle
 import android.os.Handler
@@ -96,8 +95,8 @@ import com.inride.client.presentation.home.helper.ArriveHelper
 import com.inride.client.presentation.rating.RatingScreenActivity
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.InRideTheme
-import com.inride.client.presentation.theme.PoppinsButton
-import com.inride.client.presentation.theme.PoppinsText
+import com.inride.client.presentation.components.PoppinsButton
+import com.inride.client.presentation.components.PoppinsText
 import com.inride.client.presentation.startbid.ui.ViewingDriverAvatar
 import com.inride.client.presentation.startbid.ui.DUMMY_DRIVER_AVATARS
 import com.inride.client.presentation.startbid.ui.LookingForDriversTopBar
@@ -126,7 +125,6 @@ import com.inride.client.core.util.HomeUtil
 import com.inride.client.core.util.MyApplication
 import com.inride.client.core.util.Utils
 import com.inride.client.domain.models.EngagementStatus
-import com.inride.client.domain.models.RideResponse.LastEngagementInfo
 import com.inride.client.domain.models.RideResponse.RideStatusResponse
 import com.inride.client.domain.models.startbid.RideRequestDriverList
 import com.inride.client.domain.models.verifyOTP.ActiveBid
@@ -1356,7 +1354,8 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
             params["slot_matched"] = "$slotMatched"
             params["slot_hour"] = slotHour ?: ""
         }
-        params["fare"] = "$enteredAmount"
+        val roundedFare = kotlin.math.round(enteredAmount).toLong().toString()
+        params["fare"] = roundedFare
         params["customer_base_fare"] = mainFare
         params["current_latitude"] = Preferences.get(this, Preferences.KEY_LATITUDE) ?: ""
         params["current_longitude"] = Preferences.get(this, Preferences.KEY_LONGITUDE) ?: ""
@@ -1384,7 +1383,8 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
         MyApplication.getInstance().getSocketManager()?.joinEngagement(sessionId)
 
         val params = buildCommonBidParams()
-        params["fare"] = "$fare"
+        val roundedFare = kotlin.math.round(fare).toLong().toString()
+        params["fare"] = roundedFare
         params["driver_id"] = "$driverId"
         HomeUtil().putDefaultParams(params)
         viewModel.acceptDriver(params)
@@ -1394,7 +1394,8 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
         clearNotification(driverId)
         if (!MyApplication.getInstance().isOnline()) return
         val params = buildCommonBidParams()
-        params["fare"] = "$enteredAmount"
+        val roundedFare = kotlin.math.round(enteredAmount).toLong().toString()
+        params["fare"] = roundedFare
         params["customer_base_fare"] = mainFare
         params["last_fare"] = "$fare"
         params["driver_id"] = "$driverId"

@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -22,7 +21,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -34,13 +32,14 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
-import com.inride.client.presentation.theme.PoppinsText
+import com.inride.client.presentation.components.PoppinsText
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.remember
- import com.inride.client.presentation.theme.noRippleClickable
+import com.inride.client.presentation.components.InRideToolbar
+import com.inride.client.presentation.theme.noRippleClickable
 
 /**
  * UI state for the Notification Center screen.
@@ -78,34 +77,11 @@ fun NotificationCenterScreen(
             .background(Color.White)
     ) {
         // ── Toolbar ──────────────────────────────────────────
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(56.dp)
-                .background(Color.White)
-                .noRippleClickable { onBackClick() }
-                .padding(horizontal = 8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(48.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    painter = painterResource(id = R.drawable.ic_back_black_new),
-                    contentDescription = "Back",
-                    tint = InRideColors.Black,
-                    modifier = Modifier.size(24.dp)
-                )
-            }
-            PoppinsText(
-                text = stringResource(R.string.notifications),
-                fontWeight = FontWeight.Bold,
-                fontSize = 18.sp,
-                color = InRideColors.DarkBlue
-            )
-        }
+        InRideToolbar(
+            title = stringResource(R.string.notifications),
+            onBackClick = onBackClick
+        )
+
 
         // ── Content ──────────────────────────────────────────
         Box(modifier = Modifier.fillMaxSize()) {

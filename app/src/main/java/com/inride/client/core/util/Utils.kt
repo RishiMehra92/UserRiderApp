@@ -66,7 +66,7 @@ object Utils {
         try {
             MyApplication.getInstance().getSocketManager()?.disconnectSocket()
             MyApplication.getInstance().getSocketRequestManager()?.disconnectSocket()
-            Preferences.clearPreference(context)
+            Preferences.clearAllPreferences(context)
             activity.runOnUiThread {
                 val intent = Intent(context, ChooseLoginActivity::class.java).apply {
                     putExtra("no_anim", "yes")

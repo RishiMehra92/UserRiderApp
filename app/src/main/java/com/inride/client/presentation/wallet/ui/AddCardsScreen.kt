@@ -43,10 +43,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.inride.client.R
+import com.inride.client.presentation.components.InRideToolbar
 import com.inride.client.presentation.theme.InRideColors
-import com.inride.client.presentation.theme.PoppinsButton
+import com.inride.client.presentation.components.PoppinsButton
 import com.inride.client.presentation.theme.PoppinsFamily
-import com.inride.client.presentation.theme.PoppinsText
+import com.inride.client.presentation.components.PoppinsText
 import com.inride.client.presentation.theme.noRippleClickable
 
 // ─────────────────────────────────────────────────────────────
@@ -123,7 +124,9 @@ fun AddCardsScreen(
                 .verticalScroll(rememberScrollState())
         ) {
             // ── Toolbar ──
-            AddCardsToolbar(onBackClick = onBackClick)
+            InRideToolbar(
+                title = stringResource(R.string.add_card),
+                onBackClick = onBackClick)
 
             // ── Secure Info ──
             Row(
@@ -462,43 +465,7 @@ fun AddCardsScreen(
     }
 }
 
-// ─────────────────────────────────────────────────────────────
-// Toolbar
-// ─────────────────────────────────────────────────────────────
 
-@Composable
-private fun AddCardsToolbar(onBackClick: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(56.dp)
-            .background(Color.White)
-            .noRippleClickable { onBackClick() }
-            .padding(horizontal = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Box(
-            modifier = Modifier
-                .size(40.dp)
-                .clip(RoundedCornerShape(20.dp)),
-            contentAlignment = Alignment.Center
-        ) {
-            Image(
-                painter = painterResource(R.drawable.ic_back_black_new),
-                contentDescription = "Back",
-                modifier = Modifier.size(24.dp)
-            )
-        }
-
-        PoppinsText(
-            text = stringResource(R.string.add_card),
-            fontWeight = FontWeight.Bold,
-            fontSize = 18.sp,
-            color = InRideColors.DarkBlue,
-            modifier = Modifier.padding(start = 4.dp)
-        )
-    }
-}
 
 // ─────────────────────────────────────────────────────────────
 // Card Form Field (simple)

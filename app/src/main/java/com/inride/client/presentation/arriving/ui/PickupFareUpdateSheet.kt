@@ -14,15 +14,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.res.stringResource
 import com.inride.client.R
 import com.inride.client.presentation.arriving.model.PickupUpdateData
 import com.inride.client.presentation.theme.InRideColors
-import com.inride.client.presentation.theme.PoppinsButton
-import com.inride.client.presentation.theme.PoppinsText
+import com.inride.client.presentation.components.PoppinsButton
+import com.inride.client.presentation.components.PoppinsText
 
 /**
  * Bottom sheet shown when a user moves their pickup location,

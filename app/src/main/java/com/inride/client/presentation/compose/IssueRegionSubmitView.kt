@@ -2,14 +2,12 @@ package com.inride.client.presentation.compose
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -18,11 +16,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
-import com.inride.client.presentation.theme.PoppinsText
+import com.inride.client.presentation.components.PoppinsText
 
 @Composable
 fun IssueRegionSubmitView(
@@ -41,7 +40,7 @@ fun IssueRegionSubmitView(
         PoppinsText(
             text = "Support case",
             fontSize = 12.sp,
-            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+            fontWeight = FontWeight.Bold,
             color = InRideColors.Black,
             modifier = Modifier.padding(bottom = 12.dp)
         )
@@ -57,7 +56,7 @@ fun IssueRegionSubmitView(
         PoppinsText(
             text = "Get help with recent ride",
             fontSize = 12.sp,
-            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+            fontWeight = FontWeight.Bold,
             color = InRideColors.Black,
             modifier = Modifier.padding(top = 20.dp, bottom = 12.dp)
         )
@@ -115,7 +114,7 @@ fun SupportCaseRow(
             PoppinsText(
                 text = title,
                 fontSize = 14.sp,
-                fontWeight = androidx.compose.ui.text.font.FontWeight.Normal,
+                fontWeight = FontWeight.Normal,
                 color = InRideColors.Black,
                 maxLines = 1
             )
@@ -123,7 +122,7 @@ fun SupportCaseRow(
             PoppinsText(
                 text = subtitle,
                 fontSize = 11.sp,
-                fontWeight = androidx.compose.ui.text.font.FontWeight.Normal,
+                fontWeight = FontWeight.Normal,
                 color = InRideColors.GreyText,
                 modifier = Modifier.padding(top = 5.dp),
                 maxLines = 1
@@ -174,7 +173,7 @@ fun RideRow(
             PoppinsText(
                 text = location,
                 fontSize = 14.sp,
-                fontWeight = androidx.compose.ui.text.font.FontWeight.Normal,
+                fontWeight = FontWeight.Normal,
                 color = InRideColors.Black,
                 maxLines = 1
             )
@@ -182,7 +181,7 @@ fun RideRow(
             PoppinsText(
                 text = time,
                 fontSize = 11.sp,
-                fontWeight = androidx.compose.ui.text.font.FontWeight.Normal,
+                fontWeight = FontWeight.Normal,
                 color = InRideColors.GreyText,
                 modifier = Modifier.padding(top = 5.dp),
                 maxLines = 1
@@ -192,7 +191,7 @@ fun RideRow(
         PoppinsText(
             text = status,
             fontSize = 14.sp,
-            fontWeight = androidx.compose.ui.text.font.FontWeight.Normal,
+            fontWeight = FontWeight.Normal,
             color = InRideColors.GreyText
         )
     }

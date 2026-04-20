@@ -21,7 +21,7 @@ import com.inride.client.core.common.Preferences
 import com.inride.client.core.util.DateOperations
 import com.inride.client.domain.models.chatscreen.ChatListModel
 import com.inride.client.presentation.theme.InRideColors
-import com.inride.client.presentation.theme.PoppinsText
+import com.inride.client.presentation.components.PoppinsText
 
 @Composable
 fun ChatList(

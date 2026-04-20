@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,9 +33,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.inride.client.R
+import com.inride.client.presentation.components.InRideToolbar
 import com.inride.client.presentation.theme.InRideColors
-import com.inride.client.presentation.theme.PoppinsButton
-import com.inride.client.presentation.theme.PoppinsText
+import com.inride.client.presentation.components.PoppinsButton
+import com.inride.client.presentation.components.PoppinsText
 import com.inride.client.presentation.theme.noRippleClickable
 
 /**
@@ -71,34 +71,10 @@ fun PromotionDetailScreen(
             modifier = Modifier.fillMaxSize()
         ) {
             // ── Toolbar ──────────────────────────────────────
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(56.dp)
-                    .background(uiState.bgColor)
-                    .noRippleClickable { onBackClick() }
-                    .padding(horizontal = 8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(48.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.ic_back_black_new),
-                        contentDescription = "Back",
-                        tint = InRideColors.Black,
-                        modifier = Modifier.size(24.dp)
-                    )
-                }
-                PoppinsText(
-                    text = uiState.toolbarTitle,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 18.sp,
-                    color = InRideColors.DarkBlue
-                )
-            }
+            InRideToolbar(
+                title = uiState.toolbarTitle,
+                onBackClick=onBackClick
+            )
 
             // ── Main content (fills between toolbar and bottom buttons) ──
             Column(

@@ -19,12 +19,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
-import com.inride.client.presentation.theme.PoppinsText
+import com.inride.client.presentation.components.PoppinsText
 import com.inride.client.core.base.BaseComposeActivity
 
 class NotificationImageActivity : BaseComposeActivity() {
@@ -82,7 +83,7 @@ fun NotificationImageScreen(
                 PoppinsText(
                     text = title,
                     fontSize = 20.sp,
-                    fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                    fontWeight = FontWeight.SemiBold,
                     color = InRideColors.Black,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -93,7 +94,7 @@ fun NotificationImageScreen(
                 PoppinsText(
                     text = desc,
                     fontSize = 15.sp,
-                    fontWeight = androidx.compose.ui.text.font.FontWeight.Normal,
+                    fontWeight = FontWeight.Normal,
                     color = InRideColors.Black,
                     modifier = Modifier
                         .fillMaxWidth()

@@ -54,9 +54,10 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.inride.client.domain.models.chatscreen.SupportChatListModel
 import com.inride.client.R
+import com.inride.client.presentation.components.InRideToolbar
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsFamily
-import com.inride.client.presentation.theme.PoppinsText
+import com.inride.client.presentation.components.PoppinsText
 import com.inride.client.presentation.theme.noRippleClickable
 
 // ─────────────────────────────────────────────────────────────
@@ -168,6 +169,7 @@ private fun ChatTopBar(
     title: String,
     onBackClick: () -> Unit
 ) {
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -177,12 +179,13 @@ private fun ChatTopBar(
             .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
+
         // Back button
         Image(
             painter = painterResource(R.drawable.ic_back_black_new),
             contentDescription = "Back",
             modifier = Modifier
-                .size(24.dp)
+                .size(20.dp)
         )
 
         Spacer(modifier = Modifier.width(12.dp))
@@ -202,7 +205,7 @@ private fun ChatTopBar(
             PoppinsText(
                 text = title,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 15.sp,
+                fontSize = 20.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )

@@ -8,7 +8,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -41,8 +40,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.inride.client.R
-import com.inride.client.presentation.theme.InRideColors
-import com.inride.client.presentation.theme.PoppinsText
+import com.inride.client.presentation.components.InRideToolbar
+import com.inride.client.presentation.components.PoppinsText
 import com.inride.client.presentation.theme.noRippleClickable
 
 // ─────────────────────────────────────────────────────────────
@@ -169,33 +168,10 @@ private fun TopBar(
     title: String,
     onBackClick: () -> Unit
 ) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(56.dp)
-            .background(Color.White)
-            .noRippleClickable { onBackClick() }
-            .padding(horizontal = 10.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Box(
-            modifier = Modifier.size(40.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Image(
-                painter = painterResource(R.drawable.ic_back_black_new),
-                contentDescription = "Back",
-                modifier = Modifier.size(24.dp)
-            )
-        }
-
-        PoppinsText(
-            text = title,
-            fontWeight = FontWeight.Bold,
-            fontSize = 18.sp,
-            modifier = Modifier.padding(start = 8.dp)
-        )
-    }
+    InRideToolbar(
+        title=title,
+        onBackClick=onBackClick
+    )
 
     // Shadow/Divider
     Box(
@@ -206,108 +182,6 @@ private fun TopBar(
     )
 }
 
-// ─────────────────────────────────────────────────────────────
-// Ride Short Info
-// ─────────────────────────────────────────────────────────────
-
-@Composable
-private fun RideShortInfo(rideDetail: RideDetailUi) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 16.dp)
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            // Driver Image
-            AsyncImage(
-                model = rideDetail.driverProfilePic,
-                contentDescription = "Driver",
-                modifier = Modifier
-                    .size(50.dp)
-                    .clip(CircleShape),
-                contentScale = ContentScale.Crop,
-                placeholder = painterResource(R.drawable.ic_driver),
-                error = painterResource(R.drawable.ic_driver)
-            )
-            
-            Spacer(modifier = Modifier.width(12.dp))
-            
-            Column(modifier = Modifier.weight(1f)) {
-                PoppinsText(
-                    text = rideDetail.driverName,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 15.sp,
-                    color = Color.Black
-                )
-                PoppinsText(
-                    text = rideDetail.driverCarNumber,
-                    fontSize = 13.sp,
-                    color = Color(0xFF999999)
-                )
-            }
-            
-            Column(horizontalAlignment = Alignment.End) {
-                PoppinsText(
-                    text = "${rideDetail.currency}${rideDetail.amount}",
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 15.sp,
-                    color = Color.Black
-                )
-                PoppinsText(
-                    text = "Date : ${rideDetail.date}",
-                    fontSize = 11.sp,
-                    color = Color(0xFF999999)
-                )
-            }
-        }
-        
-        Spacer(modifier = Modifier.height(16.dp))
-        
-        // Addresses
-        Row(modifier = Modifier.fillMaxWidth()) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.padding(top = 4.dp)
-            ) {
-                Box(modifier = Modifier.size(10.dp).clip(CircleShape).background(Color.Black))
-                Box(modifier = Modifier.width(1.dp).height(24.dp).background(Color.Black))
-                Box(modifier = Modifier.size(10.dp).background(Color.Black))
-            }
-            Spacer(modifier = Modifier.width(12.dp))
-            
-            Column(modifier = Modifier.weight(1f)) {
-                PoppinsText(
-                    text = rideDetail.pickupAddress,
-                    fontSize = 13.sp,
-                    color = Color.Black,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                PoppinsText(
-                    text = "${stringResource(R.string.start)} ${rideDetail.pickupTime}",
-                    fontSize = 11.sp,
-                    color = Color(0xFF999999)
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                PoppinsText(
-                    text = rideDetail.dropAddress,
-                    fontSize = 13.sp,
-                    color = Color.Black,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                PoppinsText(
-                    text = "${stringResource(R.string.end)} ${rideDetail.dropTime}",
-                    fontSize = 11.sp,
-                    color = Color(0xFF999999)
-                )
-            }
-        }
-    }
-}
 
 // ─────────────────────────────────────────────────────────────
 // FAQ Item Row

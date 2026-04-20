@@ -26,7 +26,7 @@ import com.inride.client.R
 import com.inride.client.presentation.composables.CountryItem
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
-import com.inride.client.presentation.theme.PoppinsTextField
+import com.inride.client.presentation.components.PoppinsTextField
 import java.util.Locale
 
 /**

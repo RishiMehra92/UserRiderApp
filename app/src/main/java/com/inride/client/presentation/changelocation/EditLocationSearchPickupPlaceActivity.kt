@@ -31,12 +31,12 @@ import com.inride.client.presentation.arriving.ArrvingDriverActivity
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import java.util.Locale
-import com.inride.client.presentation.changelocation.ui.EditLocationSearchPickupScreen
-import com.inride.client.presentation.changelocation.ui.EditLocationSearchUiState
-import com.inride.client.presentation.changelocation.ui.SelectedTab
-import com.inride.client.presentation.changelocation.ui.FareDialogData
-import com.inride.client.presentation.changelocation.ui.RecentPlaceItem
-import com.inride.client.presentation.changelocation.ui.SavedPlaceItem
+import com.inride.client.presentation.components.EditLocationSearchPickupScreen
+import com.inride.client.presentation.components.EditLocationSearchUiState
+import com.inride.client.presentation.components.SelectedTab
+import com.inride.client.presentation.components.FareDialogData
+import com.inride.client.presentation.components.RecentPlaceItem
+import com.inride.client.presentation.components.SavedPlaceItem
 
 /**
  * Compose replacement for EditLocationSearchPickupPlaceActivity.

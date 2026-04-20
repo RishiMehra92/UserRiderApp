@@ -28,7 +28,7 @@ import com.inride.client.domain.models.Datum1
 import com.inride.client.R
 import com.inride.client.presentation.supportchat.SupportChatActivity
 import com.inride.client.presentation.theme.InRideColors
-import com.inride.client.presentation.theme.PoppinsText
+import com.inride.client.presentation.components.PoppinsText
 import java.text.ParseException
 import java.text.SimpleDateFormat
 import java.util.Calendar

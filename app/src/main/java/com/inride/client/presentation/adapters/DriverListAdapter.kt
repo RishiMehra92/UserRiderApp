@@ -36,8 +36,8 @@ import com.inride.client.core.common.Preferences
 import com.inride.client.domain.models.startbid.RideRequestDriverList
 import com.inride.client.presentation.startbid.StartBidActivity
 import com.inride.client.presentation.theme.InRideColors
-import com.inride.client.presentation.theme.PoppinsButton
-import com.inride.client.presentation.theme.PoppinsText
+import com.inride.client.presentation.components.PoppinsButton
+import com.inride.client.presentation.components.PoppinsText
 
 @Composable
 fun DriverList(

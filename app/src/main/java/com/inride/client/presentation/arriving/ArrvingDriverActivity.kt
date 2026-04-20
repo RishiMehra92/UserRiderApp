@@ -2705,7 +2705,8 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                 params["longitude"] = get(mContext, Preferences.KEY_LONGITUDE) + ""
                 params["current_latitude"] = get(mContext, Preferences.KEY_LATITUDE) + ""
                 params["current_longitude"] = get(mContext, Preferences.KEY_LONGITUDE) + ""
-                params["fare"] = fare ?: ""
+                val roundedFare = fare?.toDoubleOrNull()?.let { kotlin.math.round(it).toLong().toString() } ?: (fare ?: "")
+                params["fare"] = roundedFare
                 params["engagement_id"] = ride_id.toString() + ""
 
                 HomeUtil().putDefaultParams(params)
@@ -2766,7 +2767,8 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                 params["longitude"] = get(mContext, Preferences.KEY_LONGITUDE) + ""
                 params["current_latitude"] = get(mContext, Preferences.KEY_LATITUDE) + ""
                 params["current_longitude"] = get(mContext, Preferences.KEY_LONGITUDE) + ""
-                params["fare"] = fare ?: ""
+                val roundedFare = fare?.toDoubleOrNull()?.let { kotlin.math.round(it).toLong().toString() } ?: (fare ?: "")
+                params["fare"] = roundedFare
                 params["engagement_id"] = ride_id.toString() + ""
 
                 HomeUtil().putDefaultParams(params)
@@ -2867,7 +2869,8 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                 params["longitude"] = get(mContext, Preferences.KEY_LONGITUDE) + ""
                 params["current_latitude"] = get(mContext, Preferences.KEY_LATITUDE) + ""
                 params["current_longitude"] = get(mContext, Preferences.KEY_LONGITUDE) + ""
-                params["fare"] = fare ?: ""
+                val roundedFare = fare?.toDoubleOrNull()?.let { kotlin.math.round(it).toLong().toString() } ?: (fare ?: "")
+                params["fare"] = roundedFare
                 params["engagement_id"] = engagementID + ""
 
                 HomeUtil().putDefaultParams(params)

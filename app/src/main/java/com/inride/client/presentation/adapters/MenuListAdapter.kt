@@ -40,7 +40,7 @@ import com.inride.client.presentation.ridehistory.RideTransactionsActivity
 import com.inride.client.presentation.ticket.TicketActivity
 import com.inride.client.presentation.wallet.WalletBalanceActivity
 import com.inride.client.presentation.theme.InRideColors
-import com.inride.client.presentation.theme.PoppinsText
+import com.inride.client.presentation.components.PoppinsText
 
 class MenuListAdapter(
     private val userData: MutableList<SideMenu?>,

@@ -81,6 +81,10 @@ class ChatActivity : BaseActivity() {
             }
         }
 
+        // Ensure socket is connected and listeners are attached
+        val socketManager = MyApplication.REF_SMART_APPLICATION?.getSocketManager()
+        socketManager?.connectSocket(this)
+
         // Setup socket listeners
         setupSocketListeners()
 
@@ -119,13 +123,18 @@ class ChatActivity : BaseActivity() {
         socketManager.setEmitSuccessCallback_SendMessage(
             object : SocketManager.EmitSuccessCallback_SendMessage {
                 override fun onEmitSuccessCallback_SendMessage(obj: JSONObject) {
-                    try {
-                        val msgObj = obj.getJSONObject("send_message")
-                        val chatModel = parseChatMessage(msgObj)
-                        mMessageList.add(0, chatModel)
-                        runOnUiThread { refreshUiMessages() }
-                    } catch (e: Exception) {
-                        Log.e("ChatActivity", "Send callback error", e)
+                    runOnUiThread {
+                        try {
+                            Log.d("ChatActivity", "SendMessage Ack: $obj")
+                            if (obj.has("send_message")) {
+                                val msgObj = obj.getJSONObject("send_message")
+                                val chatModel = parseChatMessage(msgObj)
+                                mMessageList.add(0, chatModel)
+                                refreshUiMessages()
+                            }
+                        } catch (e: Exception) {
+                            Log.e("ChatActivity", "Send callback error: ${e.message}", e)
+                        }
                     }
                 }
             }
@@ -135,24 +144,36 @@ class ChatActivity : BaseActivity() {
         socketManager.setEmitSuccessCallback_ListOfMessages(
             object : SocketManager.EmitSuccessCallback_ListOfMessages {
                 override fun onEmitSuccessCallback_ListOfMessages(obj: JSONObject) {
-                    try {
-                        val jsonArray = obj.getJSONArray("thread")
-                        for (i in 0 until jsonArray.length()) {
-                            val msgObj = jsonArray.getJSONObject(i)
-                            mMessageList.add(parseChatMessage(msgObj))
+                    runOnUiThread {
+                        try {
+                            Log.d("ChatActivity", "ListOfMessages response: $obj")
+                            if (obj.has("thread")) {
+                                val jsonArray = obj.getJSONArray("thread")
+                                for (i in 0 until jsonArray.length()) {
+                                    val msgObj = jsonArray.getJSONObject(i)
+                                    val chatModel = parseChatMessage(msgObj)
+                                    if (!isDuplicateMessage(chatModel.chatMessageId)) {
+                                        mMessageList.add(chatModel)
+                                    }
+                                }
+                                mMessageList.sortByDescending { it.chatMessageId }
+                                refreshUiMessages()
+                            }
+                        } catch (e: Exception) {
+                            Log.e("ChatActivity", "List messages error: ${e.message}", e)
                         }
-                        runOnUiThread { refreshUiMessages() }
-                    } catch (e: Exception) {
-                        Log.e("ChatActivity", "List messages error", e)
                     }
                 }
             }
         )
+        
+        // Join the engagement room to ensure we are in the loop
+        socketManager.joinEngagement(engagementId.toIntOrNull() ?: 0)
     }
 
     private fun requestMessageHistory() {
-        val params = hashMapOf<String, String>(
-            "user_id" to (Preferences.get(this, Preferences.KEY_USER_ID) ?: ""),
+        val params = hashMapOf<String, Any>(
+            "user_id" to (Preferences.get(this, Preferences.KEY_USER_ID)?.toIntOrNull() ?: 0),
             "thread" to engagementId
         )
         MyApplication.REF_SMART_APPLICATION?.getSocketManager()
@@ -169,11 +190,11 @@ class ChatActivity : BaseActivity() {
         val text = uiState.messageText.trim()
         if (text.isEmpty()) return
 
-        val params = hashMapOf<String, String>(
-            "sender_id" to (Preferences.get(this, Preferences.KEY_USER_ID) ?: ""),
-            "receiver_id" to reciverIDName,
+        val params = hashMapOf<String, Any>(
+            "sender_id" to (Preferences.get(this, Preferences.KEY_USER_ID)?.toIntOrNull() ?: 0),
+            "receiver_id" to (reciverIDName.toIntOrNull() ?: 0),
             "message" to text,
-            "engagement_id" to engagementId,
+            "engagement_id" to (engagementId.toIntOrNull() ?: 0),
             "attachment" to "",
             "attachment_type" to "",
             "thumbnail" to ""
@@ -191,11 +212,11 @@ class ChatActivity : BaseActivity() {
 
     fun sendDirectMessage(directMsg: String?) {
         if (directMsg.isNullOrEmpty()) return
-        val params = hashMapOf<String, String>(
-            "sender_id" to (Preferences.get(this, Preferences.KEY_USER_ID) ?: ""),
-            "receiver_id" to reciverIDName,
+        val params = hashMapOf<String, Any>(
+            "sender_id" to (Preferences.get(this, Preferences.KEY_USER_ID)?.toIntOrNull() ?: 0),
+            "receiver_id" to (reciverIDName.toIntOrNull() ?: 0),
             "message" to directMsg,
-            "engagement_id" to engagementId,
+            "engagement_id" to (engagementId.toIntOrNull() ?: 0),
             "attachment" to "",
             "attachment_type" to "",
             "thumbnail" to ""
@@ -237,6 +258,11 @@ class ChatActivity : BaseActivity() {
                 )
             }
         )
+    }
+
+    override fun onResume() {
+        super.onResume()
+        MyApplication.REF_SMART_APPLICATION?.getSocketManager()?.connectSocket(this)
     }
 
     // ── EventBus (for push notification messages) ──

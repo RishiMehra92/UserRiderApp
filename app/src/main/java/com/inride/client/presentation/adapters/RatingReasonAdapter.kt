@@ -38,7 +38,7 @@ import com.inride.client.data.remote.response.reasonModel.MoreReason
 import com.inride.client.presentation.dialog.BottomSheetIssueDetailDialog
 import com.inride.client.presentation.rating.RatingScreenActivity
 import com.inride.client.presentation.theme.InRideColors
-import com.inride.client.presentation.theme.PoppinsText
+import com.inride.client.presentation.components.PoppinsText
 
 @Composable
 fun RatingReasonList(

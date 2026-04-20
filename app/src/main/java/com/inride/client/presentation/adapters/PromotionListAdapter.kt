@@ -37,7 +37,7 @@ import com.inride.client.core.common.Preferences
 import com.inride.client.presentation.promotion.Pmodel.Promotion
 import com.inride.client.presentation.promotion.PromotionDescriptionActivity
 import com.inride.client.presentation.theme.InRideColors
-import com.inride.client.presentation.theme.PoppinsText
+import com.inride.client.presentation.components.PoppinsText
 import java.text.ParseException
 import java.text.SimpleDateFormat
 import java.util.Date

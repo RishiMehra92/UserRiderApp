@@ -370,7 +370,8 @@ class PayActivity : BaseComposeActivity(), CallbackPaymentInterface {
             params["longitude"] = sourceLongitude
             params["region_id"] = regionId
             params["customer_vat"] = vehicleTax
-            params["fare"] = fare
+            val roundedFare = fare.toDoubleOrNull()?.let { kotlin.math.round(it).toLong().toString() } ?: fare
+            params["fare"] = roundedFare
             params["customer_base_fare"] = customerBaseFare
             params["current_latitude"] = Preferences.get(this, Preferences.KEY_LATITUDE) ?: ""
             params["current_longitude"] = Preferences.get(this, Preferences.KEY_LONGITUDE) ?: ""

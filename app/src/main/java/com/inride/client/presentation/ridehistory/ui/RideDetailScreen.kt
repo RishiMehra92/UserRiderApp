@@ -7,7 +7,6 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -38,14 +37,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.viewinterop.AndroidView
 import coil.compose.AsyncImage
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
-import com.inride.client.presentation.theme.InRideToolbar
-import com.inride.client.presentation.theme.PoppinsButton
-import com.inride.client.presentation.theme.PoppinsText
-import com.inride.client.presentation.theme.noRippleClickable
+import com.inride.client.presentation.components.InRideToolbar
+import com.inride.client.presentation.components.PoppinsButton
+import com.inride.client.presentation.components.PoppinsText
 
 // ─────────────────────────────────────────────────────────────
 // UI State

@@ -4,7 +4,6 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,7 +19,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,13 +32,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
-import com.inride.client.presentation.theme.PoppinsText
-import com.inride.client.presentation.theme.PoppinsButton
-import com.inride.client.presentation.theme.PoppinsFamily
-import com.inride.client.presentation.theme.PoppinsTextField
-import com.inride.client.presentation.theme.noRippleClickable
+import com.inride.client.presentation.components.PoppinsText
+import com.inride.client.presentation.components.PoppinsButton
+import com.inride.client.presentation.components.PoppinsTextField
 import com.inride.client.presentation.theme.rememberAutoFocusRequester
-import androidx.compose.ui.focus.focusRequester
+import com.inride.client.presentation.components.InRideToolbar
 
 /**
  * UI state for the Verify Email screen.
@@ -77,34 +73,10 @@ fun VerifyEmailScreen(
         Column(modifier = Modifier.fillMaxSize()) {
 
             // ── Toolbar ──────────────────────────────────────────
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(56.dp)
-                    .background(Color.White)
-                    .noRippleClickable { onBackClick() }
-                    .padding(horizontal = 8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(48.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.ic_back_black_new),
-                        contentDescription = stringResource(R.string.back),
-                        tint = InRideColors.Black,
-                        modifier = Modifier.size(24.dp)
-                    )
-                }
-                PoppinsText(
-                    text = stringResource(R.string.your_email),
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 18.sp,
-                    color = InRideColors.Black
-                )
-            }
+            InRideToolbar(
+                title =  stringResource(R.string.your_email),
+                onBackClick=onBackClick
+            )
 
             // ── Content ──────────────────────────────────────────
             Column(

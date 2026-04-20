@@ -58,7 +58,7 @@ import com.inride.client.core.interfaces.Internetchange
 import com.inride.client.presentation.startbid.StartBidActivity
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.InRideTheme
-import com.inride.client.presentation.theme.PoppinsText
+import com.inride.client.presentation.components.PoppinsText
 import com.inride.client.presentation.wallet.AddDifferenceWalletActivity
 import com.inride.client.core.receiver.MyInternetReceiver
 import com.inride.client.core.network.retrofit.ApiClient
@@ -261,7 +261,8 @@ class OfferYourFareActivity : AppCompatActivity(), Internetchange {
                 put("longitude", "$sourceLongitude")
                 put("region_id", "${region.regionId}")
                 put("customer_vat", "${region.vehicleTax}")
-                put("fare", "$enteredAmount")
+                val roundedFare = kotlin.math.round(enteredAmount).toLong().toString()
+                put("fare", roundedFare)
                 put("customer_base_fare", "${regionObj?.fare}")
                 put(
                     "current_latitude",

@@ -34,6 +34,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
@@ -50,6 +51,8 @@ import com.inride.client.core.receiver.MyReceiver
 import com.inride.client.core.network.retrofit.ApiClient
  import com.inride.client.core.network.retrofit.ApiResponseFlags
 import com.inride.client.core.network.retrofit.ApiInterface
+import com.inride.client.presentation.components.InRideToolbar
+import com.inride.client.presentation.components.PoppinsText
 import org.json.JSONObject
 import retrofit2.Call
 import retrofit2.Callback
@@ -287,7 +290,7 @@ private fun CancelRideScreen(
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
             // Toolbar
-            Row(
+             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(56.dp)
@@ -300,10 +303,11 @@ private fun CancelRideScreen(
                         contentDescription = stringResource(R.string.back)
                     )
                 }
-                Text(
+                PoppinsText(
                     text = stringResource(R.string.oh_no_what_went_wrong_title),
                     modifier = Modifier.weight(1f),
-                    style = MaterialTheme.typography.titleMedium
+                    fontWeight = FontWeight.Medium,
+
                 )
             }
 
@@ -343,7 +347,8 @@ private fun CancelRideScreen(
                             color = MaterialTheme.colorScheme.onPrimary
                         )
                     } else {
-                        Text(stringResource(R.string.cancel_ride))
+                        PoppinsText(
+                            text = stringResource(R.string.cancel_ride))
                     }
                 }
             }

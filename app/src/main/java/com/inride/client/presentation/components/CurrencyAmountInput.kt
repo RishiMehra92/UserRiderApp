@@ -29,9 +29,8 @@ import androidx.compose.ui.unit.sp
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsFamily
-import com.inride.client.presentation.theme.PoppinsText
 
- @Composable
+@Composable
 fun CurrencyAmountInput(
     amount: String,
     currency: String,

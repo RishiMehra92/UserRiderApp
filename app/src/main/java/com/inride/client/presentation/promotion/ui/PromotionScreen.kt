@@ -19,7 +19,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -31,8 +30,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.inride.client.R
+import com.inride.client.presentation.components.InRideToolbar
 import com.inride.client.presentation.theme.InRideColors
-import com.inride.client.presentation.theme.PoppinsText
+import com.inride.client.presentation.components.PoppinsText
 import com.inride.client.presentation.theme.noRippleClickable
 
 /**
@@ -77,34 +77,11 @@ fun PromotionScreen(
             .background(Color.White)
     ) {
         // ── Toolbar ──────────────────────────────────────────
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(56.dp)
-                .background(Color.White)
-                .noRippleClickable { onBackClick() }
-                .padding(horizontal = 8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(48.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    painter = painterResource(id = R.drawable.ic_back_black_new),
-                    contentDescription = "Back",
-                    tint = InRideColors.Black,
-                    modifier = Modifier.size(24.dp)
-                )
-            }
-            PoppinsText(
-                text = stringResource(R.string.promotions),
-                fontWeight = FontWeight.Bold,
-                fontSize = 18.sp,
-                color = InRideColors.Black
-            )
-        }
+        InRideToolbar(
+            title = stringResource(R.string.promotions),
+            onBackClick = onBackClick
+        )
+
 
         // ── Referral Rewards Row ────────────────────────────
         Row(

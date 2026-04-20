@@ -14,10 +14,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.inride.client.presentation.theme.InRideColors
-import com.inride.client.presentation.theme.PoppinsText
+import com.inride.client.presentation.components.PoppinsText
 
 @Composable
 fun DialogCancelRideCompose(
@@ -39,9 +41,9 @@ fun DialogCancelRideCompose(
                 .fillMaxWidth()
                 .padding(vertical = 8.dp),
             fontSize = 16.sp,
-            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+            fontWeight = FontWeight.Bold,
             color = InRideColors.Black,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            textAlign = TextAlign.Center
         )
 
         // Message
@@ -52,7 +54,7 @@ fun DialogCancelRideCompose(
                 .padding(top = 10.dp, bottom = 8.dp),
             fontSize = 14.sp,
             color = InRideColors.Black,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            textAlign = TextAlign.Center
         )
 
         // Button Row
@@ -75,9 +77,9 @@ fun DialogCancelRideCompose(
                     ) { onBackClick() }
                     .padding(5.dp),
                 fontSize = 15.sp,
-                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                fontWeight = FontWeight.Bold,
                 color = InRideColors.Black,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                textAlign = TextAlign.Center
             )
 
             // Confirm Button
@@ -93,9 +95,9 @@ fun DialogCancelRideCompose(
                     ) { onConfirmClick() }
                     .padding(5.dp),
                 fontSize = 15.sp,
-                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                fontWeight = FontWeight.Bold,
                 color = InRideColors.White,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                textAlign = TextAlign.Center
             )
         }
     }

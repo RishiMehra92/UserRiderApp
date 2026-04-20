@@ -32,6 +32,7 @@ android {
     }
     composeOptions {
         kotlinCompilerExtensionVersion = '1.5.8'
+
     }
     signingConfigs {
         release {
@@ -83,7 +84,8 @@ android {
             force "androidx.core:core-ktx:1.15.0"
         }
     }
-    lintOptions {
+    lint {
+        checkReleaseBuilds false
         abortOnError false
     }
 

@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.sp
 import com.inride.client.R
 import com.inride.client.domain.models.rideHistory.Datum__1
 import com.inride.client.presentation.theme.InRideColors
-import com.inride.client.presentation.theme.PoppinsText
+import com.inride.client.presentation.components.PoppinsText
 
 class SupportRideTransactionCompose(
     private val context: Context

@@ -48,7 +48,7 @@ import com.inride.client.domain.models.settingModel.DefaultCity
 import com.inride.client.presentation.changelocation.EditLocationSearchPickupPlaceActivity
 import com.inride.client.presentation.home.HomeActivity
 import com.inride.client.presentation.theme.InRideColors
-import com.inride.client.presentation.theme.PoppinsText
+import com.inride.client.presentation.components.PoppinsText
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response

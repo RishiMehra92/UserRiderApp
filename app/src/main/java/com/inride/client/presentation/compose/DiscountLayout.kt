@@ -19,12 +19,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
-import com.inride.client.presentation.theme.PoppinsText
-import com.inride.client.presentation.theme.PoppinsTextField
+import com.inride.client.presentation.components.PoppinsText
+import com.inride.client.presentation.components.PoppinsTextField
 
 @Composable
 fun DiscountLayout(
@@ -54,7 +55,7 @@ fun DiscountLayout(
                 PoppinsText(
                     text = "Add Promo Code",
                     fontSize = 15.sp,
-                    fontWeight = androidx.compose.ui.text.font.FontWeight.Normal,
+                    fontWeight = FontWeight.Normal,
                     color = InRideColors.Black,
                     modifier = Modifier.weight(1f)
                 )
@@ -99,7 +100,7 @@ fun DiscountLayout(
                 PoppinsText(
                     text = "Activate Code",
                     fontSize = 14.sp,
-                    fontWeight = androidx.compose.ui.text.font.FontWeight.Normal,
+                    fontWeight = FontWeight.Normal,
                     color = InRideColors.White
                 )
             }

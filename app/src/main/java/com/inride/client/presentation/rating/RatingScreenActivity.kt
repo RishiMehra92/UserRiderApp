@@ -68,8 +68,8 @@ import com.inride.client.core.network.retrofit.ApiResponseFlags
 import com.inride.client.presentation.home.HomeActivity
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.InRideTheme
-import com.inride.client.presentation.theme.PoppinsButton
-import com.inride.client.presentation.theme.PoppinsText
+import com.inride.client.presentation.components.PoppinsButton
+import com.inride.client.presentation.components.PoppinsText
 import dagger.hilt.android.AndroidEntryPoint
 import kotlin.jvm.java
 

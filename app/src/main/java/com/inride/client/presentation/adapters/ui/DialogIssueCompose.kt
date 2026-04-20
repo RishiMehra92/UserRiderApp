@@ -14,10 +14,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.inride.client.presentation.theme.InRideColors
-import com.inride.client.presentation.theme.PoppinsText
+import com.inride.client.presentation.components.PoppinsText
 
 @Composable
 fun DialogIssueCompose(
@@ -40,9 +42,9 @@ fun DialogIssueCompose(
                 .fillMaxWidth()
                 .padding(vertical = 16.dp),
             fontSize = 16.sp,
-            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+            fontWeight = FontWeight.Bold,
             color = InRideColors.Black,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            textAlign = TextAlign.Center
         )
 
         // Message
@@ -53,7 +55,7 @@ fun DialogIssueCompose(
                 .padding(vertical = 16.dp),
             fontSize = 17.sp,
             color = InRideColors.Black,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            textAlign = TextAlign.Center,
             lineHeight = 20.sp,
             maxLines = 100
         )
@@ -78,9 +80,9 @@ fun DialogIssueCompose(
                 ) { onOkClick() }
                 .padding(vertical = 12.dp),
             fontSize = 14.sp,
-            fontWeight = androidx.compose.ui.text.font.FontWeight.Medium,
+            fontWeight = FontWeight.Medium,
             color = InRideColors.Black,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            textAlign = TextAlign.Center
         )
     }
 }

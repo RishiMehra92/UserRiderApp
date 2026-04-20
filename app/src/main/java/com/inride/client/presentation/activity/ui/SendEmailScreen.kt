@@ -28,12 +28,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.inride.client.presentation.theme.InRideColors
-import com.inride.client.presentation.theme.PoppinsButton
-import com.inride.client.presentation.theme.PoppinsText
+import com.inride.client.presentation.components.PoppinsButton
+import com.inride.client.presentation.components.PoppinsText
 
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
-import android.content.Context
+import com.inride.client.presentation.components.InRideToolbar
 
 object SendEmailScreenHelper {
     @JvmStatic
@@ -71,30 +71,11 @@ fun SendEmailScreen(
             .background(InRideColors.White)
     ) {
         // Top bar
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(56.dp)
-                .background(InRideColors.White)
-                .padding(horizontal = 16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                painter = painterResource(id = R.drawable.ic_back_black_new),
-                contentDescription = "Back",
-                tint = InRideColors.Black,
-                modifier = Modifier
-                    .size(24.dp)
-                    .clickable { onBackClick() }
-            )
-            PoppinsText(
-                text = title,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold,
-                color = InRideColors.Black,
-                modifier = Modifier.padding(start = 16.dp)
-            )
-        }
+        InRideToolbar(
+            title =title,
+            onBackClick=onBackClick
+        )
+
 
         Column(
             modifier = Modifier

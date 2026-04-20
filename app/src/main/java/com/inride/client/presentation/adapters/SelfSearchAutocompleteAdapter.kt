@@ -31,7 +31,7 @@ import com.inride.client.domain.models.searchSelf.SelfServerSearchModel
 import com.inride.client.presentation.activity.SaveLocationActivity
 import com.inride.client.presentation.home.HomeActivity
 import com.inride.client.presentation.theme.InRideColors
-import com.inride.client.presentation.theme.PoppinsText
+import com.inride.client.presentation.components.PoppinsText
 import org.json.JSONObject
 
 class SelfSearchAutocompleteAdapter(

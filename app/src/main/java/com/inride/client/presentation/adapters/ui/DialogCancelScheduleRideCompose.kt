@@ -15,10 +15,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.inride.client.presentation.theme.InRideColors
-import com.inride.client.presentation.theme.PoppinsText
+import com.inride.client.presentation.components.PoppinsText
 
 @Composable
 fun DialogCancelScheduleRideCompose(
@@ -41,9 +43,9 @@ fun DialogCancelScheduleRideCompose(
                 .fillMaxWidth()
                 .padding(bottom = 8.dp),
             fontSize = 18.sp,
-            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+            fontWeight = FontWeight.Bold,
             color = InRideColors.Black,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Start
+            textAlign = TextAlign.Start
         )
 
         // Message
@@ -53,9 +55,9 @@ fun DialogCancelScheduleRideCompose(
                 .fillMaxWidth()
                 .padding(top = 10.dp, bottom = 8.dp),
             fontSize = 16.sp,
-            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+            fontWeight = FontWeight.Bold,
             color = InRideColors.Black,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Start
+            textAlign = TextAlign.Start
         )
 
         // Button Row
@@ -78,9 +80,9 @@ fun DialogCancelScheduleRideCompose(
                     ) { onKeepRideClick() }
                     .padding(8.dp),
                 fontSize = 16.sp,
-                fontWeight = androidx.compose.ui.text.font.FontWeight.Medium,
+                fontWeight = FontWeight.Medium,
                 color = InRideColors.Black,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                textAlign = TextAlign.Center
             )
 
             // Spacer
@@ -119,9 +121,9 @@ fun DialogCancelScheduleRideCompose(
                         ) { onCancelClick() }
                         .padding(8.dp),
                     fontSize = 16.sp,
-                    fontWeight = androidx.compose.ui.text.font.FontWeight.Medium,
+                    fontWeight = FontWeight.Medium,
                     color = InRideColors.White,
-                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                    textAlign = TextAlign.Center
                 )
             }
         }

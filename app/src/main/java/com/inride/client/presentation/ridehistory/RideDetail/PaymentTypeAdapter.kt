@@ -12,11 +12,12 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.inride.client.domain.models.ridedetails.Payment
 import com.inride.client.presentation.theme.InRideColors
-import com.inride.client.presentation.theme.PoppinsText
+import com.inride.client.presentation.components.PoppinsText
 
 /**
  * Compose-based adapter for displaying payment breakdown in ride details.
@@ -69,7 +70,7 @@ class PaymentTypeAdapter(
                     .weight(1f)
                     .padding(end = 8.dp),
                 fontSize = 18.sp,
-                fontWeight = androidx.compose.ui.text.font.FontWeight.Normal,
+                fontWeight = FontWeight.Normal,
                 color = textColor
             )
 
@@ -78,7 +79,7 @@ class PaymentTypeAdapter(
                 text = amount,
                 modifier = Modifier.padding(start = 8.dp),
                 fontSize = 18.sp,
-                fontWeight = androidx.compose.ui.text.font.FontWeight.Normal,
+                fontWeight = FontWeight.Normal,
                 color = textColor
             )
         }

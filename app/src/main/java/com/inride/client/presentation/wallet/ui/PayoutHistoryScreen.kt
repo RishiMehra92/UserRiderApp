@@ -32,8 +32,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.inride.client.R
+import com.inride.client.presentation.components.InRideToolbar
 import com.inride.client.presentation.theme.InRideColors
-import com.inride.client.presentation.theme.PoppinsText
+import com.inride.client.presentation.components.PoppinsText
 import com.inride.client.presentation.theme.noRippleClickable
 
 // ─────────────────────────────────────────────────────────────
@@ -71,7 +72,9 @@ fun PayoutHistoryScreen(
             .background(Color.White)
     ) {
         // ── Toolbar ──
-        PayoutHistoryToolbar(onBackClick = onBackClick)
+        InRideToolbar(
+            title= stringResource(R.string.withdrawl_history),
+            onBackClick = onBackClick)
 
         Box(modifier = Modifier.fillMaxSize()) {
             when {
@@ -138,43 +141,7 @@ fun PayoutHistoryScreen(
     }
 }
 
-// ─────────────────────────────────────────────────────────────
-// Toolbar
-// ─────────────────────────────────────────────────────────────
 
-@Composable
-private fun PayoutHistoryToolbar(onBackClick: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(56.dp)
-            .background(Color.White)
-            .noRippleClickable { onBackClick() }
-            .padding(horizontal = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Box(
-            modifier = Modifier
-                .size(40.dp)
-                .clip(RoundedCornerShape(20.dp)),
-            contentAlignment = Alignment.Center
-        ) {
-            Image(
-                painter = painterResource(R.drawable.ic_back_black_new),
-                contentDescription = "Back",
-                modifier = Modifier.size(24.dp)
-            )
-        }
-
-        PoppinsText(
-            text = stringResource(R.string.withdrawl_history),
-            fontWeight = FontWeight.Bold,
-            fontSize = 18.sp,
-            color = InRideColors.DarkBlue,
-            modifier = Modifier.padding(start = 4.dp)
-        )
-    }
-}
 
 // ─────────────────────────────────────────────────────────────
 // Payout History Card

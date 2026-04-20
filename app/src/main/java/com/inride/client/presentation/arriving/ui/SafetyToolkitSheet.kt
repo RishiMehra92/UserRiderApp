@@ -20,7 +20,7 @@ import com.inride.client.presentation.arriving.model.EmergencyState
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.InRideColors.GreyLight2
 import com.inride.client.presentation.theme.InRideColors.RedNew
-import com.inride.client.presentation.theme.PoppinsText
+import com.inride.client.presentation.components.PoppinsText
 
 /**
  * Safety Toolkit bottom sheet overlay.

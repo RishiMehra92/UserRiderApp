@@ -1,4 +1,4 @@
-package com.inride.client.presentation.theme
+package com.inride.client.presentation.components
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -21,6 +21,8 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.inride.client.R
+import com.inride.client.presentation.theme.InRideColors
+import com.inride.client.presentation.theme.noRippleClickable
 
 
 @Composable

@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -24,10 +25,10 @@ import com.inride.client.R
 import com.inride.client.core.common.Preferences
 import com.inride.client.core.network.retrofit.Constants
 import com.inride.client.presentation.theme.InRideColors
-import com.inride.client.presentation.theme.PoppinsText
+import com.inride.client.presentation.components.PoppinsText
 import com.inride.client.core.base.BaseComposeActivity
 import com.inride.client.presentation.auth.login.ChooseLoginActivity
-import com.inride.client.presentation.theme.PoppinsButton
+import com.inride.client.presentation.components.PoppinsButton
 
 class SessionExpiredActivity : BaseComposeActivity() {
 
@@ -77,7 +78,7 @@ fun SessionExpiredScreen(onSignInAgain: () -> Unit) {
                 PoppinsText(
                     text = "Session expired",
                     fontSize = 20.sp,
-                    fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                    fontWeight = FontWeight.Bold,
                     color = InRideColors.Black,
                     textAlign = TextAlign.Center
                 )
@@ -103,7 +104,7 @@ fun SessionExpiredScreen(onSignInAgain: () -> Unit) {
                 PoppinsText(
                     text = "You have bee logged out and logged-in on another device",
                     fontSize = 24.sp,
-                    fontWeight = androidx.compose.ui.text.font.FontWeight.Medium,
+                    fontWeight = FontWeight.Medium,
                     color = InRideColors.Black,
                     textAlign = TextAlign.Center,
                     lineHeight = 34.sp,

@@ -3,7 +3,6 @@ package com.inride.client.presentation.wallet.ui
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,7 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -26,25 +24,16 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
-import com.inride.client.presentation.theme.PoppinsButton
-import com.inride.client.presentation.theme.PoppinsText
+import com.inride.client.presentation.components.PoppinsButton
+import com.inride.client.presentation.components.PoppinsText
 import com.inride.client.presentation.theme.noRippleClickable
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.text.TextStyle
-import com.inride.client.presentation.theme.PoppinsFamily
 import com.inride.client.presentation.components.CountryState
+import com.inride.client.presentation.components.InRideToolbar
 import com.inride.client.presentation.components.PhoneInputSection
  
 // ─────────────────────────────────────────────────────────────
@@ -97,7 +86,9 @@ fun AddDifferenceWalletScreen(
             modifier = Modifier.fillMaxSize()
         ) {
             // ── Toolbar ──
-            DifferenceToolbar(onBackClick = onBackClick)
+            InRideToolbar(
+                title = stringResource(R.string.add_funds),
+                onBackClick = onBackClick)
 
             // ── Scrollable Content ──
             Column(
@@ -252,44 +243,6 @@ fun AddDifferenceWalletScreen(
                 isLoading = uiState.isLoading
             )
         }
-    }
-}
-
-// ─────────────────────────────────────────────────────────────
-// Toolbar
-// ─────────────────────────────────────────────────────────────
-
-@Composable
-private fun DifferenceToolbar(onBackClick: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(56.dp)
-            .background(Color.White)
-            .noRippleClickable { onBackClick() }
-            .padding(horizontal = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Box(
-            modifier = Modifier
-                .size(40.dp)
-                .clip(RoundedCornerShape(20.dp)),
-            contentAlignment = Alignment.Center
-        ) {
-            Image(
-                painter = painterResource(R.drawable.ic_back_black_new),
-                contentDescription = "Back",
-                modifier = Modifier.size(24.dp)
-            )
-        }
-
-        PoppinsText(
-            text = stringResource(R.string.add_funds),
-            fontWeight = FontWeight.Bold,
-            fontSize = 18.sp,
-            color = InRideColors.DarkBlue,
-            modifier = Modifier.padding(start = 4.dp)
-        )
     }
 }
 

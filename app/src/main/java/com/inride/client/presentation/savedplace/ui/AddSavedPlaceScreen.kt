@@ -33,9 +33,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.inride.client.R
 import com.inride.client.data.repository.SavedPlaceSearchRepository.SearchResult
+import com.inride.client.presentation.components.InRideToolbar
 import com.inride.client.presentation.theme.InRideColors
-import com.inride.client.presentation.theme.PoppinsText
-import com.inride.client.presentation.theme.PoppinsTextField
+import com.inride.client.presentation.components.PoppinsText
+import com.inride.client.presentation.components.PoppinsTextField
 import com.inride.client.presentation.theme.noRippleClickable
 import com.inride.client.presentation.theme.rememberAutoFocusRequester
 
@@ -63,7 +64,8 @@ fun AddSavedPlaceScreen(
             .background(InRideColors.White)
     ) {
         // ── Toolbar ──────────────────────────────────────────
-        SavedPlaceToolbar(
+        InRideToolbar(
+            title =stringResource(R.string.add_location),
             onBackClick = onBackClick
         )
 
@@ -131,40 +133,6 @@ fun AddSavedPlaceScreen(
     }
 }
 
-// ─── Toolbar ─────────────────────────────────────────────────────
-@Composable
-private fun SavedPlaceToolbar(onBackClick: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(56.dp)
-            .background(InRideColors.White)
-            .noRippleClickable { onBackClick() }
-            .padding(horizontal = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Box(
-            modifier = Modifier.size(40.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_back_black_new),
-                contentDescription = "Back",
-                tint = Color.Unspecified,
-                modifier = Modifier.size(24.dp)
-            )
-        }
-
-        Spacer(modifier = Modifier.width(4.dp))
-
-        PoppinsText(
-            text = stringResource(R.string.add_location),
-            fontWeight = FontWeight.Bold,
-            fontSize = 18.sp,
-            color = InRideColors.DarkBlue
-        )
-    }
-}
 
 // ─── Search Input Field ──────────────────────────────────────────
 @Composable

@@ -40,8 +40,8 @@ import com.inride.client.data.remote.request.RequestDeleteAddress
 import com.inride.client.domain.models.hometab.List as HomeList
 import com.inride.client.presentation.auth.account.AccountActivity
 import com.inride.client.presentation.theme.InRideColors
-import com.inride.client.presentation.theme.PoppinsButton
-import com.inride.client.presentation.theme.PoppinsText
+import com.inride.client.presentation.components.PoppinsButton
+import com.inride.client.presentation.components.PoppinsText
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response

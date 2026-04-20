@@ -801,7 +801,8 @@ class ApiHelper(private val activity: HomeActivity) {
                 params["preferred_payment_mode"] = "1"
                 params["ride_distance"] = (selectedRegion.rideDistance ?: 0.0).toString()
                 params["vehicle_type"] = (selectedRegion.vehicleType ?: 0).toString()
-                params["fare"] = (selectedRegion.fare ?: 0).toString()
+                val roundedFare = (selectedRegion.fare ?: 0.0).toString().toDoubleOrNull()?.let { kotlin.math.round(it).toLong().toString() } ?: (selectedRegion.fare ?: 0).toString()
+                params["fare"] = roundedFare
 
                 if (utcScheduleDateTime.isBlank()) {
                     logger.e("ScheduleRide error: pickup_time is empty (failed to convert ${activity.scheduleDateTimeFormate})")
@@ -2860,7 +2861,8 @@ class ApiHelper(private val activity: HomeActivity) {
                 params["ride_time"] = "20"
                 params["region_id"] = mRegionObj.regionId.toString() + ""
                 params["customer_vat"] = mRegionObj.vehicleTax.toString() + ""
-                params["fare"] = enteredAmount.toString() + ""
+                val roundedFare = if (enteredAmount != null) kotlin.math.round(enteredAmount).toLong().toString() else "0"
+                params["fare"] = roundedFare
                 params["customer_base_fare"] = mRegionObj.fare.toString() + ""
                 params["payment_preference"] = Preferences.get(activity.mContext, Preferences.KEY_PAYMENT_PREFERENCE) + ""
                 if (mRegionObj.bidding_structure != null && mRegionObj.bidding_structure != "") {
@@ -3007,7 +3009,8 @@ class ApiHelper(private val activity: HomeActivity) {
                     params["bidding_structure"] = mRegionObj.bidding_structure + ""
                 }
 
-                params["fare"] = mRegionObj.slot_fare + ""
+                val roundedSlotFare = mRegionObj.slot_fare?.toDoubleOrNull()?.let { kotlin.math.round(it).toLong().toString() } ?: (mRegionObj.slot_fare ?: "0")
+                params["fare"] = roundedSlotFare
                 params["slot_matched"] = mRegionObj.selected_slot_matched.toString() + ""
                 params["slot_hour"] = mRegionObj.slot_hour + ""
 

@@ -254,4 +254,17 @@ object Preferences {
         if (isLogin.isNotEmpty()) save(context, com.inride.client.core.network.retrofit.Constants.Is_login, isLogin)
         if (language.isNotEmpty()) save(context, KEY_LANGUAGE, language)
     }
+
+    @JvmStatic
+    fun clearAllPreferences(context: Context) {
+        try {
+            com.inride.client.core.util.MyApplication.getInstance().getSocketManager()?.disconnectSocket()
+            com.inride.client.core.util.MyApplication.getInstance().getSocketRequestManager()?.disconnectSocket()
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+
+        sp = context.getSharedPreferences(APP_PREF, Context.MODE_PRIVATE)
+        sp!!.edit().clear().commit() // Use commit for synchronous clear
+    }
 }

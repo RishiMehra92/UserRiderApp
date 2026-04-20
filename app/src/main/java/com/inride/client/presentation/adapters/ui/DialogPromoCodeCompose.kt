@@ -20,12 +20,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
-import com.inride.client.presentation.theme.PoppinsText
-import com.inride.client.presentation.theme.PoppinsTextField
+import com.inride.client.presentation.components.PoppinsText
+import com.inride.client.presentation.components.PoppinsTextField
 
 @Composable
 fun DialogPromoCodeCompose(
@@ -58,7 +60,7 @@ fun DialogPromoCodeCompose(
                 text = "Enter Promo Code",
                 modifier = Modifier.weight(1f),
                 fontSize = 18.sp,
-                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                fontWeight = FontWeight.Bold,
                 color = InRideColors.Black
             )
 
@@ -130,9 +132,9 @@ fun DialogPromoCodeCompose(
                     ) { onApplyClick() }
                     .padding(12.dp),
                 fontSize = 16.sp,
-                fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                fontWeight = FontWeight.SemiBold,
                 color = if (isApplyEnabled) InRideColors.White else InRideColors.GreyIcon,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                textAlign = TextAlign.Center
             )
         }
     }

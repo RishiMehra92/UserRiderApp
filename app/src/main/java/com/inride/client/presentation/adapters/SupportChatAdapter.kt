@@ -33,11 +33,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.inride.client.R
-import com.inride.client.core.util.CustomWaveSeekBar
 import com.inride.client.core.util.DateOperations
 import com.inride.client.domain.models.chatscreen.SupportChatListModel
 import com.inride.client.presentation.theme.InRideColors
-import com.inride.client.presentation.theme.PoppinsText
+import com.inride.client.presentation.components.PoppinsText
 import org.json.JSONObject
 import java.io.IOException
 

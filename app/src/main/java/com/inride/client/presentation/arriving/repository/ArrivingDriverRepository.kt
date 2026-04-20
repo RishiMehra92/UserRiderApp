@@ -63,7 +63,8 @@ class ArrivingDriverRepository @Inject constructor(
     ): Result<JsonObject> = safeApiCall {
         val params = buildBaseParams()
         params["engagement_id"] = engagementId
-        params["fare"] = fare
+        val roundedFare = fare.toDoubleOrNull()?.let { kotlin.math.round(it).toLong().toString() } ?: fare
+        params["fare"] = roundedFare
         getApiService().acceptUpdatedFare(params)
     }
 
@@ -73,7 +74,8 @@ class ArrivingDriverRepository @Inject constructor(
     ): Result<JsonObject> = safeApiCall {
         val params = buildBaseParams()
         params["engagement_id"] = engagementId
-        params["fare"] = fare
+        val roundedFare = fare.toDoubleOrNull()?.let { kotlin.math.round(it).toLong().toString() } ?: fare
+        params["fare"] = roundedFare
         getApiService().declinedUpdatedFare(params)
     }
 
@@ -83,7 +85,8 @@ class ArrivingDriverRepository @Inject constructor(
     ): Result<JsonObject> = safeApiCall {
         val params = buildBaseParams()
         params["engagement_id"] = engagementId
-        params["fare"] = fare
+        val roundedFare = fare.toDoubleOrNull()?.let { kotlin.math.round(it).toLong().toString() } ?: fare
+        params["fare"] = roundedFare
         getApiService().updatedMyFare(params)
     }
 

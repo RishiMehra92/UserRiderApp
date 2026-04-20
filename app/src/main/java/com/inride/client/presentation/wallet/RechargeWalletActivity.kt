@@ -264,6 +264,7 @@ class RechargeWalletActivity : BaseComposeActivity() {
 
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
+        super.onBackPressed()
         performBackPressed()
     }
 

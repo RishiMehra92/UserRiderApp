@@ -43,9 +43,10 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.inride.client.R
+import com.inride.client.presentation.components.InRideToolbar
 import com.inride.client.presentation.theme.InRideColors
-import com.inride.client.presentation.theme.PoppinsButton
-import com.inride.client.presentation.theme.PoppinsText
+import com.inride.client.presentation.components.PoppinsButton
+import com.inride.client.presentation.components.PoppinsText
 import com.inride.client.presentation.theme.noRippleClickable
 
 /**
@@ -86,34 +87,10 @@ fun SavedLocationScreen(
             .background(Color.White)
     ) {
         // ── Toolbar ──────────────────────────────────────────
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(56.dp)
-                .background(Color.White)
-                .noRippleClickable { onBackClick() }
-                .padding(horizontal = 8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(48.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    painter = painterResource(id = R.drawable.ic_back_black_new),
-                    contentDescription = "Back",
-                    tint = InRideColors.Black,
-                    modifier = Modifier.size(24.dp)
-                )
-            }
-            PoppinsText(
-                text = stringResource(R.string.saved_locations),
-                fontWeight = FontWeight.Bold,
-                fontSize = 18.sp,
-                color = InRideColors.DarkBlue
-            )
-        }
+        InRideToolbar(
+            title = stringResource(R.string.saved_locations),
+            onBackClick = onBackClick
+        )
 
         // ── Content ──────────────────────────────────────────
         if (uiState.isShimmerLoading) {

@@ -50,7 +50,7 @@ import com.inride.client.core.common.Preferences
 import com.inride.client.presentation.dialog.DialogPopup
 import com.inride.client.presentation.home.HomeActivity
 import com.inride.client.presentation.theme.InRideColors
-import com.inride.client.presentation.theme.PoppinsText
+import com.inride.client.presentation.components.PoppinsText
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale

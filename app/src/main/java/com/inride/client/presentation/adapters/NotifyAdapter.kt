@@ -26,7 +26,7 @@ import coil.compose.AsyncImage
 import com.inride.client.presentation.activity.NotificationImageActivity
 import com.inride.client.data.remote.response.notification.Datum
 import com.inride.client.presentation.theme.InRideColors
-import com.inride.client.presentation.theme.PoppinsText
+import com.inride.client.presentation.components.PoppinsText
 
 /**
  * Compose-based adapter for displaying individual notification items.

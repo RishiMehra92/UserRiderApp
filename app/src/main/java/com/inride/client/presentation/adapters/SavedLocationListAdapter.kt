@@ -35,8 +35,8 @@ import com.inride.client.data.remote.request.RequestDeleteAddress
 import com.inride.client.domain.models.fetchaddress.SavedAddress
 import com.inride.client.presentation.savedlocation.SavedLocationActivity
 import com.inride.client.presentation.theme.InRideColors
-import com.inride.client.presentation.theme.PoppinsText
-import com.inride.client.presentation.theme.PoppinsButton
+import com.inride.client.presentation.components.PoppinsText
+import com.inride.client.presentation.components.PoppinsButton
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response

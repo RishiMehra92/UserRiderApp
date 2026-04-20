@@ -10,7 +10,6 @@ import com.inride.client.core.common.Preferences
 import io.socket.client.Ack
 import io.socket.client.IO
 import io.socket.client.Socket
-import io.socket.engineio.client.transports.WebSocket
 import io.socket.emitter.Emitter
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
@@ -183,7 +182,7 @@ class SocketManager {
                 reconnectionDelay = 2000
                 reconnectionDelayMax = 8000
                 timeout = 20000
-                transports = arrayOf(WebSocket.NAME)
+                transports = arrayOf("websocket")
                 
                 val safeUserId = if (userId.isNullOrEmpty() || userId.equals("null", true) || userId.equals("NA", true)) "" else userId
                 val safeToken = if (accessToken.isNullOrEmpty() || accessToken.equals("null", true) || accessToken.equals("NA", true)) "" else accessToken
@@ -295,6 +294,10 @@ class SocketManager {
     }
 
     fun emitSocketEvent_SendMessage(emitEvent: String, jsonObject: JSONObject, ordinal: Int) {
+        if (mSocket == null) {
+            logger.e("emitSocketEvent_SendMessage failed: mSocket is NULL. Event: $emitEvent")
+            return
+        }
         mSocket?.emit(emitEvent, jsonObject, object : Ack {
             override fun call(vararg args: Any) {
                 Handler(Looper.getMainLooper()).post {
@@ -303,6 +306,7 @@ class SocketManager {
                         val obj = JSONObject(args[0].toString())
                         emitSuccessCallback_SendMessage?.onEmitSuccessCallback_SendMessage(obj)
                     } catch (e: Exception) {
+                        logger.e("emitSocketEvent_SendMessage progress error", e)
                         e.printStackTrace()
                     }
                 }
@@ -343,6 +347,10 @@ class SocketManager {
     }
 
     fun emitSocketEvent_ListOfMessages(emitEvent: String, jsonObject: JSONObject, ordinal: Int) {
+        if (mSocket == null) {
+            logger.e("emitSocketEvent_ListOfMessages failed: mSocket is NULL. Event: $emitEvent")
+            return
+        }
         mSocket?.emit(emitEvent, jsonObject, object : Ack {
             override fun call(vararg args: Any) {
                 Handler(Looper.getMainLooper()).post {
@@ -351,6 +359,7 @@ class SocketManager {
                         val obj = JSONObject(args[0].toString())
                         emitSuccessCallback_ListOfMessages?.onEmitSuccessCallback_ListOfMessages(obj)
                     } catch (e: Exception) {
+                        logger.e("emitSocketEvent_ListOfMessages progress error", e)
                         e.printStackTrace()
                     }
                 }
@@ -375,6 +384,9 @@ class SocketManager {
         customerID: String,
         emitSuccessCallback20: EmitSuccessCallback_ReceiveMessage
     ) {
+        if (mSocket == null) {
+            logger.e("setEmitSuccessCallback_ReceiveMessage: mSocket is NULL. Listener for $engagementID will NOT be attached yet.")
+        }
         mSocket?.off("msg_receiver_listener_${engagementID}_${customerID}")
         mSocket?.on("msg_receiver_listener_${engagementID}_${customerID}", onChatListListener)
         this.emitSuccessCallback_ReceiveMessage = emitSuccessCallback20

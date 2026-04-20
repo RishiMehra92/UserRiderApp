@@ -13,10 +13,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.inride.client.presentation.theme.InRideColors
-import com.inride.client.presentation.theme.PoppinsText
+import com.inride.client.presentation.components.PoppinsText
 
 @Composable
 fun DialogUserChangeLocationCompose(
@@ -38,9 +40,9 @@ fun DialogUserChangeLocationCompose(
                 .fillMaxWidth()
                 .padding(bottom = 8.dp),
             fontSize = 15.sp,
-            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+            fontWeight = FontWeight.Bold,
             color = InRideColors.Black,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            textAlign = TextAlign.Center
         )
 
         // Message
@@ -50,9 +52,9 @@ fun DialogUserChangeLocationCompose(
                 .fillMaxWidth()
                 .padding(top = 15.dp, bottom = 8.dp),
             fontSize = 13.sp,
-            fontWeight = androidx.compose.ui.text.font.FontWeight.Medium,
+            fontWeight = FontWeight.Medium,
             color = InRideColors.GreyIcon,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            textAlign = TextAlign.Center
         )
 
         // OK Button
@@ -68,9 +70,9 @@ fun DialogUserChangeLocationCompose(
                 ) { onOkClick() }
                 .padding(top = 20.dp, start = 10.dp, end = 10.dp),
             fontSize = 14.sp,
-            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+            fontWeight = FontWeight.Bold,
             color = InRideColors.White,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            textAlign = TextAlign.Center
         )
 
         // Back Button
@@ -86,9 +88,9 @@ fun DialogUserChangeLocationCompose(
                 ) { onBackClick() }
                 .padding(top = 10.dp, start = 10.dp, end = 10.dp),
             fontSize = 14.sp,
-            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+            fontWeight = FontWeight.Bold,
             color = InRideColors.Black,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            textAlign = TextAlign.Center
         )
     }
 }

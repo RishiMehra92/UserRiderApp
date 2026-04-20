@@ -10,7 +10,6 @@ import com.inride.client.core.common.Preferences
 import io.socket.client.Ack
 import io.socket.client.IO
 import io.socket.client.Socket
-import io.socket.engineio.client.transports.WebSocket
 import io.socket.emitter.Emitter
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
@@ -172,7 +171,7 @@ class SocketRequestManager {
                 reconnectionDelay = 2000
                 reconnectionDelayMax = 8000
                 timeout = 20000
-                transports = arrayOf(WebSocket.NAME)
+                transports = arrayOf("websocket")
                 
                 query = "user_id=$safeUserId&user_type=0&access_token=$safeToken"
             }

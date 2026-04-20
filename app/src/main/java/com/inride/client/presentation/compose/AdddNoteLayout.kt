@@ -17,11 +17,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.inride.client.presentation.theme.InRideColors
-import com.inride.client.presentation.theme.PoppinsText
-import com.inride.client.presentation.theme.PoppinsTextField
+import com.inride.client.presentation.components.PoppinsText
+import com.inride.client.presentation.components.PoppinsTextField
 
 @Composable
 fun AdddNoteLayout(
@@ -67,7 +68,7 @@ fun AdddNoteLayout(
             PoppinsText(
                 text = "DONE",
                 fontSize = 16.sp,
-                fontWeight = androidx.compose.ui.text.font.FontWeight.Medium,
+                fontWeight = FontWeight.Medium,
                 color = InRideColors.White
             )
         }

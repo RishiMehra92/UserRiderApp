@@ -105,6 +105,8 @@ class SplashScreenActivity : BaseComposeActivity() {
     private var isAnimationComplete = false
     private var pendingNavigation: (() -> Unit)? = null
     private var splashStartTime = 0L  // timing
+    private var isNavigating = false  // prevents double navigation (e.g. double logout)
+    private var isAuthFailed = false  // true if fast-path login returned 401
 
     // Remote Config — app_update > customer_android
     private var rcLatestVersion = 0
@@ -307,6 +309,7 @@ class SplashScreenActivity : BaseComposeActivity() {
                         } else if (!isRemoteConfigDone && fastPathUrl != null) {
                             // Remote Config not yet done — wait; applyConfig() will retry login
                             logger.w("401 on fast-path, Remote Config still loading — will retry after RC completes")
+                            isAuthFailed = true // Record failure to handle if RC eventually fails
                         } else {
                             // Genuine 401: token is invalid/expired, redirect to login
                             logger.w("Genuine 401 — logging out user")
@@ -349,7 +352,12 @@ class SplashScreenActivity : BaseComposeActivity() {
                     if (task.isSuccessful) {
                         applyConfig()
                     } else {
-                        tryAgainDialog()
+                        if (isAuthFailed) {
+                            logger.e("Remote Config failed and session already reported 401 — logging out")
+                            logoutUser()
+                        } else {
+                            tryAgainDialog()
+                        }
                     }
                 }
                 else {
@@ -523,21 +531,23 @@ class SplashScreenActivity : BaseComposeActivity() {
             if (isLoginObserverAttached) {
                 if (newUrl != null) {
                     Constants.updateBaseUrl(this, newUrl)
-                    if (!isLoginSuccess) {
-                        logger.d("Remote config ready, login not done — retrying with URL: $newUrl")
+                    if (isLoginSuccess) {
+                        logger.d("Remote config ready, login already success — proceeding")
+                        proceedAfterConfig()
+                    } else {
+                        // Login pending or failed on fast-path.
+                        // We do NOT call login here because proceedAfterConfig -> callLoginViaViewModel handles it.
+                        // We just reset states to ensure fresh attempt.
+                        logger.d("Remote config ready, login pending/failed — will retry via proceedAfterConfig")
                         dialogState = SplashDialogState.None
                         resetRetryState()
-                        // Update fastPathUrl so the 401 observer knows this retry used the RC URL
                         fastPathUrl = newUrl
-                        val accessToken = Preferences.get(this, Preferences.ACCESS_TOKEN).orEmpty()
-                        val lat = Preferences.get(this, Preferences.KEY_LATITUDE).orEmpty()
-                        val lng = Preferences.get(this, Preferences.KEY_LONGITUDE).orEmpty()
-                        val deviceToken = Preferences.get(this, Preferences.KEY_DEVICE_TOKEN).orEmpty()
-                        viewModel.loginWithAccessToken(accessToken, lat, lng, deviceToken)
+                        proceedAfterConfig()
                     }
+                } else {
+                    Preferences.saveSync(this, Preferences.BASE_URL_LIST, Gson().toJson(baseUrls))
+                    proceedAfterConfig()
                 }
-                Preferences.saveSync(this, Preferences.BASE_URL_LIST, Gson().toJson(baseUrls))
-                proceedAfterConfig()
             } else {
                 if (newUrl != null) {
                     Constants.updateBaseUrl(this, newUrl)
@@ -657,6 +667,8 @@ class SplashScreenActivity : BaseComposeActivity() {
     private fun proceedToLoginOrChoose() {
         val accessToken = Preferences.get(this, Preferences.ACCESS_TOKEN)
         if (accessToken.isNullOrEmpty()) {
+            if (isNavigating) return
+            isNavigating = true
             navigateWhenReady {
                 startActivity(Intent(this, ChooseLoginActivity::class.java))
                 finish()
@@ -728,12 +740,14 @@ class SplashScreenActivity : BaseComposeActivity() {
                 Manifest.permission.ACCESS_COARSE_LOCATION
             ) != PackageManager.PERMISSION_GRANTED
         ) {
-            navigateWhenReady {
-                startActivity(Intent(this, ChooseLoginActivity::class.java))
-                finish()
-                overridePendingTransition(R.anim.left_in, R.anim.left_out)
-            }
-            return
+        if (isNavigating) return
+        isNavigating = true
+        navigateWhenReady {
+            startActivity(Intent(this, ChooseLoginActivity::class.java))
+            finish()
+            overridePendingTransition(R.anim.left_in, R.anim.left_out)
+        }
+        return
         }
 
         fusedLocationClient.lastLocation
@@ -745,6 +759,8 @@ class SplashScreenActivity : BaseComposeActivity() {
 
                 val accessToken = Preferences.get(this, Preferences.ACCESS_TOKEN)
                 if (accessToken.isNullOrEmpty()) {
+                    if (isNavigating) return@addOnSuccessListener
+                    isNavigating = true
                     navigateWhenReady {
                         startActivity(Intent(this, ChooseLoginActivity::class.java))
                         finish()
@@ -757,6 +773,8 @@ class SplashScreenActivity : BaseComposeActivity() {
             .addOnFailureListener { _e ->
                 val accessToken = Preferences.get(this, Preferences.ACCESS_TOKEN)
                 if (accessToken.isNullOrEmpty()) {
+                    if (isNavigating) return@addOnFailureListener
+                    isNavigating = true
                     navigateWhenReady {
                         startActivity(Intent(this, ChooseLoginActivity::class.java))
                         finish()
@@ -867,12 +885,14 @@ class SplashScreenActivity : BaseComposeActivity() {
 
         val isNewUser = data.is_new_user
         if (isNewUser != null && isNewUser) {
-            navigateWhenReady {
-                val intent = Intent(this, SignupNameActivity::class.java)
-                intent.putExtra("phoneNumber", data.phoneNo)
-                startActivity(intent)
-                finish()
-            }
+        if (isNavigating) return
+        isNavigating = true
+        navigateWhenReady {
+            val intent = Intent(this, SignupNameActivity::class.java)
+            intent.putExtra("phoneNumber", data.phoneNo)
+            startActivity(intent)
+            finish()
+        }
             return
         }
 
@@ -970,6 +990,8 @@ class SplashScreenActivity : BaseComposeActivity() {
                             MyApplication.REF_SMART_APPLICATION?.getSocketManager()?.joinEngagement(id.toInt())
                         }
 
+                        if (isNavigating) return
+                        isNavigating = true
                         navigateWhenReady {
                             startActivity(Intent(this, ArrvingDriverActivity::class.java))
                             finishAffinity()
@@ -985,6 +1007,8 @@ class SplashScreenActivity : BaseComposeActivity() {
                 Preferences.save(this, Preferences.LAST_SESSION_DATA, gson.toJson(userStatus))
 
                 if (userStatus.rebooked_after_cancel ?: 0 == 1) {
+                    if (isNavigating) return
+                    isNavigating = true
                     navigateWhenReady {
                         startActivity(Intent(this, ArrvingDriverActivity::class.java))
                         finishAffinity()
@@ -999,6 +1023,8 @@ class SplashScreenActivity : BaseComposeActivity() {
                 val lastRide = userStatus.lastRide
                 Preferences.save(this, Preferences.LAST_RIDE_DATA, gson.toJson(lastRide))
                 ArrvingDriverActivity.cancelETATime()
+                if (isNavigating) return
+                isNavigating = true
                 navigateWhenReady {
                     startActivity(Intent(this, RatingScreenActivity::class.java))
                     finishAffinity()
@@ -1059,6 +1085,9 @@ class SplashScreenActivity : BaseComposeActivity() {
 
     @Suppress("DEPRECATION")
     private fun redirectToHome(from: String) {
+        if (isNavigating) return
+        isNavigating = true
+
         navigateWhenReady {
             if (from == "1") {
                 com.inride.client.data.cache.HomePrefetchManager.prefetch(this, homeRepository)
@@ -1132,8 +1161,11 @@ class SplashScreenActivity : BaseComposeActivity() {
 
     @Suppress("DEPRECATION")
     private fun logoutUser() {
+        if (isNavigating) return
+        isNavigating = true
+
         try {
-            Preferences.clearPreference(this)
+            Preferences.clearAllPreferences(this)
             navigateWhenReady {
                 val intent = Intent(this, SessionExpiredActivity::class.java)
                 intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
@@ -1144,6 +1176,7 @@ class SplashScreenActivity : BaseComposeActivity() {
             }
         } catch (_e: Exception) {
             _e.printStackTrace()
+            isNavigating = false
         }
     }
 

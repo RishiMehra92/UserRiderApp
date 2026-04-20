@@ -1,12 +1,9 @@
 package com.inride.client.presentation.composables
 
-import android.widget.ImageView
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -27,23 +24,14 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.viewinterop.AndroidView
-import android.webkit.WebView
-import android.webkit.WebViewClient
-import android.widget.ProgressBar
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
-import com.squareup.picasso.Picasso
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
-import com.inride.client.presentation.theme.PoppinsText
-import com.inride.client.presentation.theme.PoppinsTextField
+import com.inride.client.presentation.components.PoppinsText
+import com.inride.client.presentation.components.PoppinsTextField
 import com.inride.client.presentation.theme.noRippleClickable
-import androidx.compose.ui.focus.FocusRequester
-import com.inride.client.presentation.theme.PoppinsFamily
-import androidx.compose.foundation.border
-import com.inride.client.presentation.theme.InRideToolbar
+import com.inride.client.presentation.components.InRideToolbar
 
 private val poppinsRegular = FontFamily(Font(R.font.poppins_regular))
 private val poppinsMedium = FontFamily(Font(R.font.poppins_medium))

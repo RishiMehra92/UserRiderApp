@@ -14,7 +14,6 @@ import androidx.compose.animation.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -30,7 +29,7 @@ import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.inride.client.R
 import com.inride.client.core.interfaces.Internetchange
 import com.inride.client.core.util.MyApplication.Companion.getInstance
-import com.inride.client.presentation.theme.PoppinsText
+import com.inride.client.presentation.components.PoppinsText
 import kotlinx.coroutines.delay
 
 class MyInternetReceiver : BroadcastReceiver {

@@ -27,7 +27,7 @@ import androidx.compose.ui.unit.sp
 import com.inride.client.core.common.Preferences
 import com.inride.client.presentation.activity.SelectCountryActivity
 import com.inride.client.presentation.theme.InRideColors
-import com.inride.client.presentation.theme.PoppinsText
+import com.inride.client.presentation.components.PoppinsText
 import com.mukesh.countrypicker.Country
 import java.io.ByteArrayOutputStream
 

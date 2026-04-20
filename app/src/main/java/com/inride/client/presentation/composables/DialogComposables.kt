@@ -1,6 +1,5 @@
 package com.inride.client.presentation.composables
 
-import android.widget.ImageView
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -21,7 +20,6 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Divider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,16 +37,16 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.viewinterop.AndroidView
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
-import com.inride.client.presentation.theme.PoppinsButton
-import com.inride.client.presentation.theme.PoppinsText
-import com.squareup.picasso.Picasso
+import com.inride.client.presentation.components.PoppinsButton
+import com.inride.client.presentation.components.PoppinsText
 
 private val poppinsRegular = FontFamily(Font(R.font.poppins_regular))
 private val poppinsMedium = FontFamily(Font(R.font.poppins_medium))
@@ -268,7 +266,7 @@ fun ChangeLocationDialogContent(
         PoppinsText(
             text = stringResource(R.string.new_destination_fare),
             fontSize = 18.sp,
-            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+            fontWeight = FontWeight.Bold,
             color = Color.Black,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth()
@@ -304,19 +302,19 @@ fun ChangeLocationDialogContent(
                 PoppinsText(
                     text = pickupAddress,
                     fontSize = 14.sp,
-                    fontWeight = androidx.compose.ui.text.font.FontWeight.Normal,
+                    fontWeight = FontWeight.Normal,
                     color = Color(0xFF333333),
                     maxLines = 1,
-                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                    overflow = TextOverflow.Ellipsis
                 )
                 Spacer(Modifier.height(36.dp))
                 PoppinsText(
                     text = dropAddress,
                     fontSize = 14.sp,
-                    fontWeight = androidx.compose.ui.text.font.FontWeight.Medium,
+                    fontWeight = FontWeight.Medium,
                     color = Color(0xFF333333),
                     maxLines = 1,
-                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                    overflow = TextOverflow.Ellipsis
                 )
             }
         }
@@ -339,14 +337,14 @@ fun ChangeLocationDialogContent(
             PoppinsText(
                 text = stringResource(R.string.previous_fare),
                 fontSize = 14.sp,
-                fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                fontWeight = FontWeight.SemiBold,
                 color = Color.Black,
                 modifier = Modifier.weight(1f)
             )
             PoppinsText(
                 text = oldFare,
                 fontSize = 15.sp,
-                fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                fontWeight = FontWeight.SemiBold,
                 color = Color.Black
             )
         }
@@ -366,14 +364,14 @@ fun ChangeLocationDialogContent(
             PoppinsText(
                 text = stringResource(R.string.new_fare),
                 fontSize = 14.sp,
-                fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                fontWeight = FontWeight.SemiBold,
                 color = Color.Black,
                 modifier = Modifier.weight(1f)
             )
             PoppinsText(
                 text = newFare,
                 fontSize = 15.sp,
-                fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                fontWeight = FontWeight.SemiBold,
                 color = Color.Black
             )
         }
@@ -386,7 +384,7 @@ fun ChangeLocationDialogContent(
         PoppinsText(
             text = stringResource(R.string.please_confirm_the_fare_update),
             fontSize = 13.sp,
-            fontWeight = androidx.compose.ui.text.font.FontWeight.Normal,
+            fontWeight = FontWeight.Normal,
             color = Color(0xFF999999),
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth()
@@ -408,7 +406,7 @@ fun ChangeLocationDialogContent(
                 borderColor = Color(0xFF333333),
                 borderWidth = 1.dp,
                 fontSize = 16.sp,
-                fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                fontWeight = FontWeight.SemiBold,
                 height = 48.dp,
                 cornerRadius = 24.dp,
                 modifier = Modifier.weight(1f)
@@ -421,7 +419,7 @@ fun ChangeLocationDialogContent(
                 backgroundColor = InRideColors.DarkBlue,
                 textColor = Color.White,
                 fontSize = 16.sp,
-                fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                fontWeight = FontWeight.SemiBold,
                 height = 48.dp,
                 cornerRadius = 24.dp,
                 isLoading = isLoading,

@@ -17,13 +17,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
-import com.inride.client.presentation.theme.PoppinsText
+import com.inride.client.presentation.components.PoppinsText
 
 @Composable
 fun ConfirmScheduleDialogCompose(
@@ -49,9 +50,9 @@ fun ConfirmScheduleDialogCompose(
                 .fillMaxWidth()
                 .padding(bottom = 16.dp),
             fontSize = 18.sp,
-            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+            fontWeight = FontWeight.Bold,
             color = InRideColors.Black,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Start
+            textAlign = TextAlign.Start
         )
 
         // Location Section
@@ -100,14 +101,14 @@ fun ConfirmScheduleDialogCompose(
                     text = "Your Pickup",
                     fontSize = 12.sp,
                     color = InRideColors.GreyIcon,
-                    fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+                    fontWeight = FontWeight.Bold
                 )
 
                 PoppinsText(
                     text = pickupLocation,
                     fontSize = 16.sp,
                     color = InRideColors.Black,
-                    fontWeight = androidx.compose.ui.text.font.FontWeight.Normal,
+                    fontWeight = FontWeight.Normal,
                     modifier = Modifier.padding(top = 4.dp),
                     maxLines = 1
                 )
@@ -116,7 +117,7 @@ fun ConfirmScheduleDialogCompose(
                     text = pickupTime,
                     fontSize = 14.sp,
                     color = InRideColors.GreyIcon,
-                    fontWeight = androidx.compose.ui.text.font.FontWeight.Normal,
+                    fontWeight = FontWeight.Normal,
                     modifier = Modifier.padding(top = 10.dp, bottom = 30.dp)
                 )
 
@@ -125,7 +126,7 @@ fun ConfirmScheduleDialogCompose(
                     text = dropLocation,
                     fontSize = 16.sp,
                     color = InRideColors.Black,
-                    fontWeight = androidx.compose.ui.text.font.FontWeight.Normal,
+                    fontWeight = FontWeight.Normal,
                     maxLines = 1
                 )
             }
@@ -138,7 +139,7 @@ fun ConfirmScheduleDialogCompose(
                 .fillMaxWidth()
                 .padding(vertical = 16.dp),
             fontSize = 12.sp,
-            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+            fontWeight = FontWeight.Bold,
             color = InRideColors.Black
         )
 
@@ -155,9 +156,9 @@ fun ConfirmScheduleDialogCompose(
                 ) { onOkClick() }
                 .padding(12.dp),
             fontSize = 14.sp,
-            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+            fontWeight = FontWeight.Bold,
             color = InRideColors.Black,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            textAlign = TextAlign.Center
         )
 
         // Manage Ride Button
@@ -173,9 +174,9 @@ fun ConfirmScheduleDialogCompose(
                 ) { onManageRideClick() }
                 .padding(12.dp),
             fontSize = 14.sp,
-            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+            fontWeight = FontWeight.Bold,
             color = InRideColors.White,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            textAlign = TextAlign.Center
         )
     }
 }

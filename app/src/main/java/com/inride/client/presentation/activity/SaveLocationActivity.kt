@@ -42,7 +42,7 @@ import com.inride.client.core.util.MyApplication
 import com.inride.client.core.util.Utils
 import com.inride.client.domain.models.searchSelf.SelfServerSearchModel
 import com.inride.client.domain.models.verifyOTP.ReverseApiPriority
-import com.inride.client.presentation.theme.PoppinsText
+import com.inride.client.presentation.components.PoppinsText
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.core.common.Preferences
 import com.inride.client.core.receiver.MyReceiver

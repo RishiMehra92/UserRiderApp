@@ -1,4 +1,4 @@
-package com.inride.client.presentation.theme
+package com.inride.client.presentation.components
 
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -10,6 +10,8 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
+import com.inride.client.presentation.theme.InRideColors
+import com.inride.client.presentation.theme.PoppinsFamily
 
 /**
  * Reusable Poppins-family Text composable used across the entire app.

@@ -15,13 +15,13 @@ import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
-import com.inride.client.presentation.theme.PoppinsText
+import com.inride.client.presentation.components.PoppinsText
 
 @Composable
 fun CardCvvDialog(
@@ -60,7 +60,7 @@ fun CardCvvDialog(
         PoppinsText(
             text = "Security code",
             fontSize = 18.sp,
-            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+            fontWeight = FontWeight.Bold,
             color = InRideColors.Black,
             modifier = Modifier
                 .fillMaxWidth()
@@ -71,7 +71,7 @@ fun CardCvvDialog(
         PoppinsText(
             text = "You can find this three digit code on the back of your card.",
             fontSize = 16.sp,
-            fontWeight = androidx.compose.ui.text.font.FontWeight.Normal,
+            fontWeight = FontWeight.Normal,
             color = InRideColors.Black,
             modifier = Modifier
                 .fillMaxWidth()
@@ -104,7 +104,7 @@ fun CardCvvDialog(
             PoppinsText(
                 text = "Got it",
                 fontSize = 16.sp,
-                fontWeight = androidx.compose.ui.text.font.FontWeight.Normal,
+                fontWeight = FontWeight.Normal,
                 color = InRideColors.White
             )
         }

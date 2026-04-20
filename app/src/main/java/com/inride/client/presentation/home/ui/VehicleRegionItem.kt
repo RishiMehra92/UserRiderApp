@@ -39,7 +39,7 @@ import coil.request.ImageRequest
 import com.inride.client.domain.models.regionfare.Region
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
-import com.inride.client.presentation.theme.PoppinsText
+import com.inride.client.presentation.components.PoppinsText
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale

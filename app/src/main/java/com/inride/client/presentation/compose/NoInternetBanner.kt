@@ -18,10 +18,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.inride.client.core.network.NetworkMonitor
 import com.inride.client.core.network.NetworkState
-import com.inride.client.presentation.theme.PoppinsText
+import com.inride.client.presentation.components.PoppinsText
 
 val BannerRed = Color(0xFFC91D2B)
 val BannerGreen = Color(0xFF32BB78)

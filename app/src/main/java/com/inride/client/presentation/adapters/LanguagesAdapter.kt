@@ -26,7 +26,7 @@ import com.inride.client.R
 import com.inride.client.core.common.Preferences
 import com.inride.client.data.remote.response.changelangugage.LocaleSet
 import com.inride.client.presentation.theme.InRideColors
-import com.inride.client.presentation.theme.PoppinsText
+import com.inride.client.presentation.components.PoppinsText
 
 /**
  * Compose-based adapter for displaying available languages.

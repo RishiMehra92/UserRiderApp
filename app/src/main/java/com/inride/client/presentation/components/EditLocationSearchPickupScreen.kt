@@ -1,4 +1,4 @@
-package com.inride.client.presentation.changelocation.ui
+package com.inride.client.presentation.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -46,9 +47,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
-import com.inride.client.presentation.theme.PoppinsButton
 import com.inride.client.presentation.theme.PoppinsFamily
-import com.inride.client.presentation.theme.PoppinsText
 import com.inride.client.presentation.theme.noRippleClickable
 import com.inride.client.presentation.changelocation.ChangeLocationSearchAdapter
 import kotlinx.coroutines.delay
@@ -129,7 +128,7 @@ fun EditLocationSearchPickupScreen(
             .background(InRideColors.White)
     ) {
         // ── Toolbar ──────────────────────────────────────────
-        EditLocationToolbar(
+        InRideToolbar(
             title = uiState.toolbarTitle,
             onBackClick = onBackClick
         )
@@ -258,44 +257,7 @@ fun EditLocationSearchPickupScreen(
     }
 }
 
-// ─── Toolbar ─────────────────────────────────────────────────────
-@Composable
-private fun EditLocationToolbar(
-    title: String,
-    onBackClick: () -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(56.dp)
-            .background(InRideColors.White)
-            .padding(horizontal = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Box(
-            modifier = Modifier
-                .size(40.dp)
-                .noRippleClickable { onBackClick() },
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_back_black_new),
-                contentDescription = "Back",
-                tint = Color.Unspecified,
-                modifier = Modifier.size(24.dp)
-            )
-        }
 
-        Spacer(modifier = Modifier.width(4.dp))
-
-        PoppinsText(
-            text = title,
-            fontWeight = FontWeight.Bold,
-            fontSize = 18.sp,
-            color = InRideColors.DarkBlue
-        )
-    }
-}
 
 // ─── Search Fields Section ───────────────────────────────────────
 @Composable
@@ -462,7 +424,7 @@ private fun LocationTextField(
                     Box(
                         modifier = Modifier
                             .size(24.dp)
-                            .clip(androidx.compose.foundation.shape.CircleShape)
+                            .clip(CircleShape)
                             .noRippleClickable { onClearClick?.invoke() },
                         contentAlignment = Alignment.Center
                     ) {
