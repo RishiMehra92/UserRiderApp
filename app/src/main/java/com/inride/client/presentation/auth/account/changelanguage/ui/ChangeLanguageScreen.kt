@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.inride.client.R
 import com.inride.client.presentation.components.InRideRadioButton
+import com.inride.client.presentation.components.InRideToolbar
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.components.PoppinsText
 import com.inride.client.presentation.theme.noRippleClickable
@@ -62,33 +63,11 @@ fun ChangeLanguageScreen(
         Column(modifier = Modifier.fillMaxSize()) {
 
             // ── Toolbar ──────────────────────────────────────────
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(56.dp)
-                    .background(Color.White)
-                    .noRippleClickable { onBackClick() }
-                    .padding(horizontal = 8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(48.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.ic_back_black_new),
-                        contentDescription = stringResource(R.string.back),
-                        tint = InRideColors.Black,
-                        modifier = Modifier.size(24.dp)
-                    )
-                }
-                PoppinsText(
-                    text = stringResource(R.string.change_language),
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 18.sp
-                )
-            }
+            InRideToolbar(
+                title = stringResource(R.string.change_language),
+                onBackClick = onBackClick
+            )
+
 
             // ── Language List ─────────────────────────────────────
             LazyColumn(

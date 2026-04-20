@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.inride.client.R
+import com.inride.client.presentation.components.InRideToolbar
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.components.PoppinsButton
 import com.inride.client.presentation.theme.PoppinsFamily
@@ -90,38 +91,12 @@ fun EditAccountScreen(
                 .imePadding()
         ) {
         // ── Toolbar ──────────────────────────────────────────
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(56.dp)
-                .background(InRideColors.White)
-                .noRippleClickable { onBackClick() }
-                .padding(horizontal = 8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(RoundedCornerShape(20.dp)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_back_black_new),
-                    contentDescription = stringResource(R.string.back),
-                    tint = Color.Unspecified,
-                    modifier = Modifier.size(24.dp)
-                )
-            }
-
-            Spacer(modifier = Modifier.width(8.dp))
-
-            PoppinsText(
-                text = stringResource(R.string.edit_profile),
-                fontWeight = FontWeight.Bold,
-                fontSize = 20.sp
+            InRideToolbar(
+                title = stringResource(R.string.edit_profile),
+                onBackClick = onBackClick
             )
-        }
+
+
 
         // ── Scrollable Content ───────────────────────────────
         Column(

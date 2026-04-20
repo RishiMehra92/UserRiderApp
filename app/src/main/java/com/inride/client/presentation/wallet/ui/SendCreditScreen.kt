@@ -35,6 +35,7 @@ import androidx.compose.ui.window.DialogProperties
 import com.inride.client.R
 import com.inride.client.core.util.singleClick
 import com.inride.client.presentation.components.CurrencyAmountInput
+import com.inride.client.presentation.components.InRideToolbar
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.components.PoppinsButton
 import com.inride.client.presentation.components.PoppinsText
@@ -87,36 +88,10 @@ fun SendCreditScreen(
                 .fillMaxSize()
                 .imePadding()
         ) {
-            // Toolbar
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(56.dp)
-                    .background(Color.White)
-                    .noRippleClickable { onBackClick() }
-                    .padding(horizontal = 8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .clip(RoundedCornerShape(20.dp)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Image(
-                        painter = painterResource(R.drawable.ic_back_black_new),
-                        contentDescription = "Back",
-                        modifier = Modifier.size(24.dp)
-                    )
-                }
-
-                PoppinsText(
-                    text = title,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 20.sp,
-                    modifier = Modifier.padding(start = 4.dp)
-                )
-            }
+            InRideToolbar(
+                title =  title,
+                onBackClick=onBackClick
+            )
 
             // Scrollable content
             Column(

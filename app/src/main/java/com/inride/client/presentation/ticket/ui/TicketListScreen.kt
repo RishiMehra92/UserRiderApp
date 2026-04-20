@@ -38,6 +38,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.inride.client.R
+import com.inride.client.presentation.components.InRideToolbar
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.components.PoppinsText
 import com.inride.client.presentation.theme.noRippleClickable
@@ -81,34 +82,11 @@ fun TicketListScreen(
             .background(Color.White)
     ) {
         // ── Toolbar ──
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(56.dp)
-                .background(Color.White)
-                .noRippleClickable { onBackClick() }
-                .padding(horizontal = 10.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
-                modifier = Modifier.size(40.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Image(
-                    painter = painterResource(R.drawable.ic_back_black_new),
-                    contentDescription = "Back",
-                    modifier = Modifier.size(24.dp)
-                )
-            }
+        InRideToolbar(
+            title = stringResource(R.string.support_inbox),
+            onBackClick = onBackClick
+        )
 
-            PoppinsText(
-                text = stringResource(R.string.support_inbox),
-                fontWeight = FontWeight.Bold,
-                fontSize = 18.sp,
-                color = InRideColors.DarkBlue,
-                modifier = Modifier.padding(start = 4.dp)
-            )
-        }
 
         // ── Content ──
         when {

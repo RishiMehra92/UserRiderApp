@@ -1344,11 +1344,14 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                     if (s.toString() != "") {
                         binding!!.includeHomeInitial.imgCloseDestination.visibility = View.VISIBLE
 
-                        if (s.toString().isNotEmpty()) {
+                        if (s.toString().trim().length >= 4) {
                             logger.e("SearchView: Visible")
                             binding!!.includeHomeInitial.llSearchView.visibility = View.VISIBLE
                             binding!!.includeHomeInitial.linearRecentView.visibility = View.GONE
                             filterSearchAutocompleteApi(s.toString(), "destination")
+                        } else {
+                            binding!!.includeHomeInitial.llSearchView.visibility = View.GONE
+                            binding!!.includeHomeInitial.linearRecentView.visibility = View.VISIBLE
                         }
                     } else {
                         binding!!.includeHomeInitial.imgCloseDestination.visibility = View.GONE
@@ -1394,7 +1397,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                         }
 
 
-                        if (s.toString().isNotEmpty()) {
+                        if (s.toString().trim().length >= 4) {
                             logger.e("SearchView: Visible 2")
                             if (binding!!.includeHomeInitial.editTextSearchInitial.text.length != Preferences.getInt(
                                     mContext,
@@ -1407,6 +1410,9 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                                 // callGoogleMapAutoCompleteApi(s.toString(), "source");
                                 filterSearchAutocompleteApi(s.toString(), "source")
                             }
+                        } else {
+                            binding!!.includeHomeInitial.llSearchView.visibility = View.GONE
+                            binding!!.includeHomeInitial.linearRecentView.visibility = View.VISIBLE
                         }
 
                         Preferences.saveBool(
@@ -2185,7 +2191,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 // Skip search if this was a programmatic text change (e.g. from search result click)
                 if (skipNextSearchTrigger) {
                     // Don't reset flag here — XML TextWatcher also needs to see it
-                } else if (text.isNotEmpty()) {
+                } else if (text.trim().length >= 4) {
                     whereToState = whereToState.copy(isSearching = true)
                     Preferences.save(mContext, Preferences.SELECTED_PLACE, "SEARCHING")
                     Preferences.saveInt(mContext, Preferences.SELECTED_PLACE_LENGTH, 0)
@@ -2206,7 +2212,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 // Skip search if this was a programmatic text change (e.g. from search result click)
                 if (skipNextSearchTrigger) {
                     // Don't reset flag here — XML TextWatcher also needs to see it
-                } else if (text.isNotEmpty()) {
+                } else if (text.trim().length >= 4) {
                     whereToState = whereToState.copy(isSearching = true)
                     Preferences.save(mContext, Preferences.SELECTED_PLACE, "SEARCHING")
                     Preferences.saveInt(mContext, Preferences.SELECTED_PLACE_LENGTH, 0)
