@@ -1390,37 +1390,14 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                         }
                         this@HomeActivity.currentEditFocus = false // Sync focus state
 
-                        if (Preferences.get(mContext, Preferences.SELECTED_PLACE) != "" ||
-                            Preferences.get(mContext, Preferences.SELECTED_PLACE) == "PLACE_CLICK"
-                        ) {
-                            if (binding!!.includeHomeInitial.editTextSearchInitial.text.length != Preferences.getInt(
-                                    mContext,
-                                    Preferences.SELECTED_PLACE_LENGTH
-                                )
-                            ) {
-                                Preferences.save(mContext, Preferences.SELECTED_PLACE, "SEARCHING")
-                                // Do NOT overwrite source lat/lng here — user is typing/searching
-                                // Lat/lng will be set when user actually selects a place from results
-                            }
-                        } else {
-                            Preferences.save(mContext, Preferences.SELECTED_PLACE, "SEARCHING")
-                            // Do NOT overwrite source lat/lng during search
-                        }
+                        Preferences.save(mContext, Preferences.SELECTED_PLACE, "SEARCHING")
 
 
                         if (s.toString().trim().length >= 3) {
                             logger.e("SearchView: Visible 2")
-                            if (binding!!.includeHomeInitial.editTextSearchInitial.text.length != Preferences.getInt(
-                                    mContext,
-                                    Preferences.SELECTED_PLACE_LENGTH
-                                )
-                            ) {
-                                binding!!.includeHomeInitial.llSearchView.visibility = View.VISIBLE
-                                binding!!.includeHomeInitial.linearRecentView.visibility = View.GONE
-
-                                // callGoogleMapAutoCompleteApi(s.toString(), "source");
-                                filterSearchAutocompleteApi(s.toString(), "source")
-                            }
+                            binding!!.includeHomeInitial.llSearchView.visibility = View.VISIBLE
+                            binding!!.includeHomeInitial.linearRecentView.visibility = View.GONE
+                            filterSearchAutocompleteApi(s.toString(), "source")
                         } else {
                             binding!!.includeHomeInitial.llSearchView.visibility = View.GONE
                             binding!!.includeHomeInitial.linearRecentView.visibility = View.VISIBLE

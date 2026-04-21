@@ -286,7 +286,7 @@ fun WhereToCard(
             Box(modifier = Modifier.fillMaxWidth().weight(1f).background(Color.White)) {
                 
                 val focusedText = if (state.isSourceFocused) state.sourceText else if (state.isDestinationFocused) state.destinationText else ""
-                val hasMinChars = focusedText.trim().length >= 4
+                val hasMinChars = focusedText.trim().length >= 3
                 val isFullyExpanded = state.slideOffset > 0.05f
 
                 if (isFullyExpanded && hasMinChars && (state.searchResults.isNotEmpty() || state.isLoading)) {
