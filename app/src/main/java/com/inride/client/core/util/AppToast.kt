@@ -37,7 +37,8 @@ object AppToast {
         activity: Activity,
         message: String,
         backgroundColor: Color = InRideColors.DarkBlue,
-        duration: Long = 3000L
+        duration: Long = 3000L,
+        showInCenter: Boolean = false
     ) {
         activity.runOnUiThread {
             val rootView = activity.window.decorView.findViewById<ViewGroup>(android.R.id.content)
@@ -48,6 +49,9 @@ object AppToast {
 
             val composeView = ComposeView(activity).apply {
                 tag = "universal_compose_toast"
+                
+                // Set very high elevation to ensure it's on top of OR even above highly elevated banners (like 5555dp ones)
+                elevation = 6000f * activity.resources.displayMetrics.density
 
                 // Setup ViewTree owners for Compose
                 val lifecycleOwner = activity as? androidx.lifecycle.LifecycleOwner
@@ -67,13 +71,20 @@ object AppToast {
                 }
             }
 
+            val displayMetrics = activity.resources.displayMetrics
+            val screenHeight = displayMetrics.heightPixels
+
             val params = FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.WRAP_CONTENT
             ).apply {
                 gravity = Gravity.BOTTOM
-                // Positioning it above the bottom area (like the vehicle list)
-                bottomMargin = 180 
+                // If showInCenter is true, position at 65% height, otherwise default to 180dp above bottom
+                bottomMargin = if (showInCenter) {
+                    (screenHeight * 0.50).toInt()
+                } else {
+                    (180f * displayMetrics.density).toInt()
+                }
             }
 
             rootView.addView(composeView, params)

@@ -1165,7 +1165,8 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                     AppToast.showComposeToast(
                         activity = this@HomeActivity,
                         message = title,
-                        backgroundColor = InRideColors.DarkBlue
+                        backgroundColor = InRideColors.DarkBlue,
+                        showInCenter = true
                     )
                 } else {
                     if (selectedRegion.promo_applied != 0) {
@@ -3643,7 +3644,8 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             AppToast.showComposeToast(
                 activity = this@HomeActivity,
                 message = msg,
-                backgroundColor = InRideColors.DarkBlue
+                backgroundColor = InRideColors.DarkBlue,
+                showInCenter=true
             )
         } else if (resultCode != 0 && requestCode == 1011) {
             paymentPrereference = data!!.getStringExtra("paymentPreference")
