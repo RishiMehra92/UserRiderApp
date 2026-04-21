@@ -18,7 +18,11 @@ local.properties
 *.apk
 *.dm
 
-/build
-/.gradle
-*.apk
-*.aab
+ /.gradle
+ *.aab
+
+.idea
+
+*.zip
+*.aar
+*.keystore
