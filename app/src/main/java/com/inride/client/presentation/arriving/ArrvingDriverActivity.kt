@@ -97,6 +97,8 @@ import com.inride.client.core.util.EncryptionUtils.decrypt
 import com.inride.client.core.util.HomeUtil
 import com.inride.client.core.util.LocaleHelper
 import com.inride.client.core.util.MyApplication
+import com.inride.client.core.util.AppToast
+import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.core.util.MyApplication.Companion.getInstance
 import com.inride.client.core.util.Utils
 import com.inride.client.core.util.Utils.decodePoly
@@ -1604,12 +1606,12 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
             //long timeDiffInSec = timeDiff / 1000;
             val text = String.format(
                 Locale.getDefault(), "%02d:%02d",
-                TimeUnit.MILLISECONDS.toMinutes(millisUntilFinished) % 60,
+                TimeUnit.MILLISECONDS.toMinutes(millisUntilFinished),
                 TimeUnit.MILLISECONDS.toSeconds(millisUntilFinished) % 60
             )
 
             tvFreeWaitingTime?.text = text
-            if (text == "00.00") {
+            if (text == "00:00") {
                 relPaidWaitingTime?.visibility = View.VISIBLE
                 relWaitingTime?.visibility = View.GONE
                 vvFreeTimer?.visibility = View.GONE
@@ -1697,7 +1699,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
             )
 
             tvFreeWaitingTime?.text = text
-            if (text == "00.00") {
+            if (text == "00:00") {
                 relPaidWaitingTime?.visibility = View.VISIBLE
                 relWaitingTime?.visibility = View.GONE
                 vvFreeTimer?.visibility = View.GONE
@@ -2882,21 +2884,20 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                         try {
                             val jObj = JSONObject(response.body().toString())
                             val flag = jObj.getInt("flag")
-                            if (jObj.getInt("flag") == 200) {
-                                messagge?.text = "" + jObj.getString("message")
-                                if (llNoRegionFound?.visibility != View.VISIBLE) {
-                                    llNoRegionFound?.visibility = View.VISIBLE
-                                    llNoRegionFound?.postDelayed({
-                                        llNoRegionFound?.visibility = View.GONE
-                                    }, 3000)
-                                }
-                                if (bottomSheetDialog != null) {
-                                    bottomSheetDialog!!.dismiss()
-                                }
-                                // Refresh entire engagement data to get new ETA and update Arrived by time
-                                callApiLoginAccessToken(mContext, "")
-                            } else if (flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
-                                flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()
+                                if (jObj.getInt("flag") == 200) {
+                                    val msg = jObj.getString("message")
+                                    AppToast.showComposeToast(
+                                        activity = this@ArrvingDriverActivity,
+                                        message = msg,
+                                        backgroundColor = InRideColors.DarkBlue
+                                    )
+                                    if (bottomSheetDialog != null) {
+                                        bottomSheetDialog!!.dismiss()
+                                    }
+                                    // Refresh entire engagement data to get new ETA and update Arrived by time
+                                    callApiLoginAccessToken(mContext, "")
+                                } else if (flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                                    flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()
                             ) {
                                 logoutUser(mContext, this@ArrvingDriverActivity)
                             } else if (jObj.getInt("flag") == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()) {

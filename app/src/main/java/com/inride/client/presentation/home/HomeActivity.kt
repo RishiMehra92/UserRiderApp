@@ -86,7 +86,9 @@ import com.inride.client.core.util.AppKillService
 import com.inride.client.presentation.adapters.VehiclesRegionAdapterHelper
 import com.inride.client.presentation.adapters.VehiclesSecondRegionAdapterHelper
 import com.inride.client.presentation.adapters.ViewPager2Adapter
+import com.inride.client.core.util.AppToast
 import com.inride.client.core.common.Preferences
+import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.core.common.TopSheetBehavior
 import com.inride.client.core.common.TouchableMapFragment
 import com.inride.client.core.common.WhereToKeyboardMode
@@ -1128,7 +1130,8 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 destinationText = destinationName,
                 isSearching = false,
                 searchResults = emptyList(),
-                selectAllDestination = true  // Select all so user can clear with one tap
+                selectAllDestination = true,  // Select all so user can clear with one tap
+                selectAllSource = false
             )
 
             // Hide search view since destination is already selected
@@ -1159,11 +1162,11 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 val nearestDriverEta = selectedRegion.nearestDriverEta
                 if (nearestDriverEta != null && nearestDriverEta == 0) {
                     val title = selectedRegion.regionName + " " + getString(R.string.cars_busy)
-                    binding!!.includeFindDriver.tvNoRegionTitle.text = title
-                    binding!!.includeFindDriver.llNoRegionFound.visibility = View.VISIBLE
-                    binding!!.includeFindDriver.llNoRegionFound.postDelayed({
-                        binding!!.includeFindDriver.llNoRegionFound.visibility = View.GONE
-                    }, 3000)
+                    AppToast.showComposeToast(
+                        activity = this@HomeActivity,
+                        message = title,
+                        backgroundColor = InRideColors.DarkBlue
+                    )
                 } else {
                     if (selectedRegion.promo_applied != 0) {
                         val walletBala = Preferences.getDouble(mContext, Preferences.WALLET_BALANCE)
@@ -1188,7 +1191,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                                 if (selectedRegion.isHourly) {
                                     callApiStartBidHourly(selectedRegion, binding!!.includeFindDriver.buttonConfirmRequest)
                                 } else {
-                                    val amountToBeAdd = (farePrice ?: 0.0) - walletBala
+                                    val amountToBeAdd = (farePrice ?: 0.0) - walletBala.toDouble()
                                     val mAmt = ceil(amountToBeAdd).toInt()
                                     val `in` =
                                         Intent(mContext, AddDifferenceWalletActivity::class.java)
@@ -1268,7 +1271,6 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                         } else {
                             isOfferFareShow = true
                             gofromfindDriver = 1
-                            binding!!.includeFindDriver.llNoRegionFound.visibility = View.GONE
                             val gson = Gson()
                             val selectedRegionData = gson.toJson(selectedRegion)
                             val i = Intent(mContext, OfferYourFareActivity::class.java)
@@ -1340,11 +1342,15 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 if (skipNextSearchTrigger) return
                 if (s.toString() != "") {
                     Preferences.saveBool(mContext, Preferences.KEY_IS_DEST_LOCATION_EDIT, true)
-                    topBehaviour!!.setState(TopSheetBehavior.STATE_EXPANDED)
+                    if (topBehaviour?.getState() != TopSheetBehavior.STATE_EXPANDED) {
+                        topBehaviour?.setState(TopSheetBehavior.STATE_EXPANDED)
+                    }
+                    this@HomeActivity.currentEditFocus = true // Sync focus state
+
                     if (s.toString() != "") {
                         binding!!.includeHomeInitial.imgCloseDestination.visibility = View.VISIBLE
 
-                        if (s.toString().trim().length >= 4) {
+                        if (s.toString().trim().length >= 3) {
                             logger.e("SearchView: Visible")
                             binding!!.includeHomeInitial.llSearchView.visibility = View.VISIBLE
                             binding!!.includeHomeInitial.linearRecentView.visibility = View.GONE
@@ -1379,6 +1385,11 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 if (skipNextSearchTrigger) return
                 if (s.toString() != "") {
                     if (s.toString() != "" && s.toString() != getString(R.string.current_location)) {
+                        if (topBehaviour?.getState() != TopSheetBehavior.STATE_EXPANDED) {
+                            topBehaviour?.setState(TopSheetBehavior.STATE_EXPANDED)
+                        }
+                        this@HomeActivity.currentEditFocus = false // Sync focus state
+
                         if (Preferences.get(mContext, Preferences.SELECTED_PLACE) != "" ||
                             Preferences.get(mContext, Preferences.SELECTED_PLACE) == "PLACE_CLICK"
                         ) {
@@ -1397,7 +1408,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                         }
 
 
-                        if (s.toString().trim().length >= 4) {
+                        if (s.toString().trim().length >= 3) {
                             logger.e("SearchView: Visible 2")
                             if (binding!!.includeHomeInitial.editTextSearchInitial.text.length != Preferences.getInt(
                                     mContext,
@@ -1853,7 +1864,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
 
         try {
             val gson = GsonBuilder().create()
-            val popupData = gson.fromJson(popupJson, com.inride.client.domain.models.verifyOTP.InAppPopupData::class.java)
+            val popupData = gson.fromJson<com.inride.client.domain.models.verifyOTP.InAppPopupData>(popupJson, com.inride.client.domain.models.verifyOTP.InAppPopupData::class.java)
                 ?: return
 
             // Parse background color
@@ -2132,7 +2143,8 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                     searchResults = emptyList(),
                     showCurrentLocation = true,
                     isSourceFocused = true,
-                    isDestinationFocused = false
+                    isDestinationFocused = false,
+                    selectAllSource = true
                 )
             },
             onDestinationFocused = {
@@ -2174,7 +2186,8 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                         isSourceFocused = false,
                         isDestinationFocused = true,
                         isSearching = false,
-                        searchResults = emptyList()
+                        searchResults = emptyList(),
+                        selectAllDestination = true
                     )
                 }
                 } // end slideOffset guard
@@ -2191,7 +2204,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 // Skip search if this was a programmatic text change (e.g. from search result click)
                 if (skipNextSearchTrigger) {
                     // Don't reset flag here — XML TextWatcher also needs to see it
-                } else if (text.trim().length >= 4) {
+                } else if (text.trim().length >= 3) {
                     whereToState = whereToState.copy(isSearching = true)
                     Preferences.save(mContext, Preferences.SELECTED_PLACE, "SEARCHING")
                     Preferences.saveInt(mContext, Preferences.SELECTED_PLACE_LENGTH, 0)
@@ -2212,7 +2225,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 // Skip search if this was a programmatic text change (e.g. from search result click)
                 if (skipNextSearchTrigger) {
                     // Don't reset flag here — XML TextWatcher also needs to see it
-                } else if (text.trim().length >= 4) {
+                } else if (text.trim().length >= 3) {
                     whereToState = whereToState.copy(isSearching = true)
                     Preferences.save(mContext, Preferences.SELECTED_PLACE, "SEARCHING")
                     Preferences.saveInt(mContext, Preferences.SELECTED_PLACE_LENGTH, 0)
@@ -2473,16 +2486,10 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             whereToState = whereToState.copy(sourceText = actualAddress, showCurrentLocation = false)
             binding?.includeHomeInitial?.editTextSearchInitial?.setText(actualAddress)
 
-            // Move focus to destination if it's empty, otherwise go to driver screen
-            if (whereToState.destinationText.isEmpty()) {
-                currentEditFocus = true
-                whereToState = whereToState.copy(requestDestinationFocus = true)
-                binding?.includeHomeInitial?.editTextSearchDestInitial?.requestFocus()
-            } else {
-                android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
-                    openFindADriverScreen("COMPOSE_WHERE_TO_SOURCE_SET")
-                }, 300)
-            }
+            // Always shift focus to destination after selecting a source item
+            currentEditFocus = true
+            whereToState = whereToState.copy(requestDestinationFocus = true)
+            binding?.includeHomeInitial?.editTextSearchDestInitial?.requestFocus()
         }
         // Reset flag after all synchronous callbacks have run
         android.os.Handler(android.os.Looper.getMainLooper()).post { skipNextSearchTrigger = false }
@@ -2676,14 +2683,10 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 whereToState = whereToState.copy(sourceText = displayText)
                 binding?.includeHomeInitial?.editTextSearchInitial?.setText(displayText)
 
-                if (whereToState.destinationText.isEmpty()) {
-                    currentEditFocus = true
-                    whereToState = whereToState.copy(requestDestinationFocus = true)
-                    binding?.includeHomeInitial?.editTextSearchDestInitial?.requestFocus()
-                } else {
-                    // Start navigation/search logic since both are filled
-                    Utils.hideKeyboard(this@HomeActivity)
-                }
+                // Always shift focus to destination after selecting a source result
+                currentEditFocus = true
+                whereToState = whereToState.copy(requestDestinationFocus = true)
+                binding?.includeHomeInitial?.editTextSearchDestInitial?.requestFocus()
             } else {
                 Preferences.save(mContext, Preferences.KEY_DESTINATION_NAME, addressForApi)
                 Preferences.save(mContext, Preferences.SELECTED_PLACE, "PLACE_CLICK")
@@ -2703,7 +2706,9 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 Preferences.saveInt(mContext, Preferences.SELECTED_PLACE_LENGTH, addressName.length)
                 whereToState = whereToState.copy(sourceText = addressName)
                 binding?.includeHomeInitial?.editTextSearchInitial?.setText(addressName)
+                // Always shift focus to destination after selecting a source result
                 currentEditFocus = true
+                whereToState = whereToState.copy(requestDestinationFocus = true)
                 binding?.includeHomeInitial?.editTextSearchDestInitial?.requestFocus()
             } else {
                 Preferences.save(mContext, Preferences.KEY_DESTINATION_NAME, addressName)
@@ -2830,10 +2835,10 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         if (cachedJson.isNotEmpty()) {
             try {
                 val gson = com.google.gson.GsonBuilder().create()
-                val restored = gson.fromJson<MutableList<Datum?>?>(
-                    cachedJson,
-                    object : com.google.common.reflect.TypeToken<MutableList<Datum?>?>() {}.type
-                )
+                    val restored = gson.fromJson<MutableList<Datum?>?>(
+                        cachedJson,
+                        object : com.google.gson.reflect.TypeToken<MutableList<Datum?>?>() {}.type
+                    )
                 if (!restored.isNullOrEmpty()) {
                     homeTabListModel = restored
                 }
@@ -3657,9 +3662,12 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             whereToState = whereToState.copy(sourceText = fullAddress ?: "")
             binding!!.includeHomeInitial.editTextSearchDestInitial.requestFocus()
         } else if (resultCode != 0 && requestCode == 1001) {
-            binding!!.includeFindDriver.tvNoRegionTitle.text = data!!.getStringExtra("msg")
-            binding!!.includeFindDriver.llNoRegionFound.visibility = View.VISIBLE
-            binding!!.includeFindDriver.llNoRegionFound.postDelayed({ binding!!.includeFindDriver.llNoRegionFound.visibility = View.GONE }, 3000)
+            val msg = data!!.getStringExtra("msg") ?: ""
+            AppToast.showComposeToast(
+                activity = this@HomeActivity,
+                message = msg,
+                backgroundColor = InRideColors.DarkBlue
+            )
         } else if (resultCode != 0 && requestCode == 1011) {
             paymentPrereference = data!!.getStringExtra("paymentPreference")
             Preferences.save(mContext, Preferences.KEY_PAYMENT_PREFERENCE, paymentPrereference ?: "")

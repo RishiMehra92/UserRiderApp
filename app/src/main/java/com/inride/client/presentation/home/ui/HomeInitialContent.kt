@@ -72,6 +72,7 @@ import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsFamily
 import com.inride.client.presentation.components.PoppinsText
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
 
 // ─── Data classes ────────────────────────────────────────────
 
@@ -640,6 +641,17 @@ private fun SearchInputRow(
         }
     }
 
+    // Select all text when field gains focus (e.g. tap)
+    // Small delay ensures selection override survives the native tap handler's cursor positioning
+    LaunchedEffect(isFocused) {
+        if (isFocused && textFieldValue.text.isNotEmpty()){
+             kotlinx.coroutines.delay(50)
+             textFieldValue = textFieldValue.copy(
+                 selection = TextRange(0, textFieldValue.text.length)
+             )
+        }
+    }
+
 
     Row(
         modifier = modifier
@@ -719,15 +731,10 @@ private fun SearchInputRow(
                         .onFocusChanged { focusState ->
                             isFocused = focusState.isFocused
                             if (focusState.isFocused) {
-                                if (shouldSelectAllOnNextFocus && textFieldValue.text.isNotEmpty()) {
-                                    shouldSelectAllOnNextFocus = false
+                                if (textFieldValue.text.isNotEmpty()) {
+                                    // When receiving focus (on tap), select all text to allow easy editing
                                     textFieldValue = textFieldValue.copy(
                                         selection = TextRange(0, textFieldValue.text.length)
-                                    )
-                                } else if (textFieldValue.text.isNotEmpty()) {
-                                    // Default focus — put cursor at end instead of selecting all
-                                    textFieldValue = textFieldValue.copy(
-                                        selection = TextRange(textFieldValue.text.length)
                                     )
                                 }
                                 onFocused()

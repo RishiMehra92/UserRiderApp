@@ -48,6 +48,9 @@ android {
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            firebaseCrashlytics {
+                mappingFileUploadEnabled true
+            }
         }
         applicationVariants.all { variant ->
             variant.outputs.each { output ->
@@ -161,9 +164,10 @@ dependencies {
     implementation 'org.greenrobot:eventbus:3.2.0'
 
 
-    // Import the BoM for the Firebase platform
-    implementation 'com.google.firebase:firebase-crashlytics:18.3.6'
-    implementation 'com.google.firebase:firebase-analytics:21.2.1'
+    // Import the BoM for the Firebase platform (moved to dependencies block start for clarity)
+    implementation platform('com.google.firebase:firebase-bom:33.0.0')
+    implementation 'com.google.firebase:firebase-crashlytics'
+    implementation 'com.google.firebase:firebase-analytics'
     implementation 'com.google.android.gms:play-services-location:21.0.1'
     implementation 'com.google.maps.android:android-maps-utils:3.4.0'
     implementation 'com.github.aarsy.googlemapsrippleeffect:googlemapsrippleeffect:1.0.2'
@@ -206,16 +210,15 @@ dependencies {
     // - CameraX .so files fixed via force-resolution to 1.4.0 (16KB aligned)
     // - PayTabs transitively includes TF Lite with 4KB-aligned .so files;
     //   will be resolved when PayTabs releases a 16KB-compatible version
-    implementation(platform("com.google.firebase:firebase-bom:32.8.0"))
     implementation 'com.google.firebase:firebase-perf'
     // Removed curlloggerinterceptor -- was creating overhead on every API call
     //fb sdk
     implementation 'com.facebook.android:facebook-android-sdk:15.2.0'
 
-    implementation 'com.google.firebase:firebase-config-ktx:21.1.2'
-    implementation 'com.google.firebase:firebase-analytics-ktx:21.1.1'
+    implementation 'com.google.firebase:firebase-config-ktx'
+    implementation 'com.google.firebase:firebase-analytics-ktx'
     //implementation(libs.linphone)
-    implementation 'com.google.firebase:firebase-firestore:24.4.4'
+    implementation 'com.google.firebase:firebase-firestore'
     implementation 'org.java-websocket:Java-WebSocket:1.5.2'
 
     implementation 'com.squareup.retrofit2:retrofit:2.9.0'

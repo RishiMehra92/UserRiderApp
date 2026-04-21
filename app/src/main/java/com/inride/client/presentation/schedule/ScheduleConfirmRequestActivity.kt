@@ -33,6 +33,8 @@ import com.inride.client.core.util.MyApplication
 import com.inride.client.core.util.Utils
 import com.inride.client.core.base.BaseActivity
 import com.inride.client.core.common.Preferences
+import com.inride.client.core.util.AppToast
+import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.core.base.BaseResult
 import com.inride.client.databinding.ActivityScheduleConfirmRequestBinding
 import com.inride.client.presentation.dialog.BottomSheetNoRegionDialog
@@ -410,14 +412,13 @@ class ScheduleConfirmRequestActivity : BaseActivity(), OnMapReadyCallback {
 
     fun checkRegionAndShowMessage(name: String, isVisible: Boolean) {
         if (isVisible) {
-            binding.llNoRegionFound.visibility = View.VISIBLE
-            binding.tvNoRegionTitle.text = "$name ${getString(R.string.cars_busy)}"
-            binding.tvNoRegionSubTitle.text = "Lets try to select another options."
-            binding.llNoRegionFound.postDelayed({
-                binding.llNoRegionFound.visibility = View.GONE
-            }, 5000)
-        } else {
-            binding.llNoRegionFound.visibility = View.GONE
+            val title = "$name ${getString(R.string.cars_busy)}"
+            AppToast.showComposeToast(
+                activity = this,
+                message = title,
+                backgroundColor = InRideColors.DarkBlue,
+                duration = 5000L
+            )
         }
     }
 

@@ -1,23 +1,126 @@
 package com.inride.client.core.util
 
+import android.app.Activity
 import android.content.Context
-import android.graphics.Color
-import android.view.View
+import android.view.Gravity
+import android.view.ViewGroup
+import android.widget.FrameLayout
 import android.widget.Toast
-//import com.androidadvance.topsnackbar.TSnackBar
-//import com.inride.client.R
+import androidx.compose.animation.*
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.setViewTreeLifecycleOwner
+import androidx.savedstate.setViewTreeSavedStateRegistryOwner
+import com.inride.client.presentation.theme.InRideColors
+import com.inride.client.presentation.components.PoppinsText
+import kotlinx.coroutines.delay
 
-/**
- * A centralized utility for showing standard Android Toasts and Snackbars.
- */
+
 object AppToast {
 
-    // ─────────────────────────────────────────────────────────────
-    // TOAST METHODS
-    // ─────────────────────────────────────────────────────────────
 
     fun show(context: Context, message: String) {
         Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+    }
+
+
+    fun showComposeToast(
+        activity: Activity,
+        message: String,
+        backgroundColor: Color = InRideColors.DarkBlue,
+        duration: Long = 3000L
+    ) {
+        activity.runOnUiThread {
+            val rootView = activity.window.decorView.findViewById<ViewGroup>(android.R.id.content)
+
+            // Remove any existing universal toast to avoid stacking
+            val existingTag = rootView.findViewWithTag<ComposeView>("universal_compose_toast")
+            existingTag?.let { rootView.removeView(it) }
+
+            val composeView = ComposeView(activity).apply {
+                tag = "universal_compose_toast"
+
+                // Setup ViewTree owners for Compose
+                val lifecycleOwner = activity as? androidx.lifecycle.LifecycleOwner
+                val savedStateOwner = activity as? androidx.savedstate.SavedStateRegistryOwner
+                lifecycleOwner?.let { setViewTreeLifecycleOwner(it) }
+                savedStateOwner?.let { setViewTreeSavedStateRegistryOwner(it) }
+
+                setContent {
+                    UniversalToastContent(
+                        message = message,
+                        backgroundColor = backgroundColor,
+                        duration = duration,
+                        onDismiss = {
+                            rootView.removeView(this)
+                        }
+                    )
+                }
+            }
+
+            val params = FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                gravity = Gravity.BOTTOM
+                // Positioning it above the bottom area (like the vehicle list)
+                bottomMargin = 180 
+            }
+
+            rootView.addView(composeView, params)
+        }
+    }
+
+    @Composable
+    private fun UniversalToastContent(
+        message: String,
+        backgroundColor: Color,
+        duration: Long,
+        onDismiss: () -> Unit
+    ) {
+        var visible by remember { mutableStateOf(false) }
+
+        LaunchedEffect(Unit) {
+            visible = true
+            delay(duration)
+            visible = false
+            delay(300) // Animation buffer
+            onDismiss()
+        }
+
+        AnimatedVisibility(
+            visible = visible,
+            enter = slideInVertically(initialOffsetY = { it }) + fadeIn(),
+            exit = slideOutVertically(targetOffsetY = { it }) + fadeOut()
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+                    .background(
+                        color = backgroundColor,
+                        shape = RoundedCornerShape(12.dp)
+                    )
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                contentAlignment = Alignment.CenterStart
+            ) {
+                PoppinsText(
+                    text = message,
+                    color = Color.White,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Medium
+                )
+            }
+        }
     }
 
     fun showLong(context: Context, message: String) {
@@ -25,8 +128,6 @@ object AppToast {
     }
 
     fun success(context: Context, message: String) {
-        // Standard toasts have limited customization in newer Android versions, 
-        // but we'll provide the semantic method.
         Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
     }
 
@@ -37,30 +138,5 @@ object AppToast {
     fun warning(context: Context, message: String) {
         Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
     }
-
-    // ─────────────────────────────────────────────────────────────
-    // SNACKBAR METHODS (TSnackBar)
-    // ─────────────────────────────────────────────────────────────
-
-//    fun showSuccess(view: View, message: String) {
-//        val snackbar = TSnackBar.make(view, message, TSnackBar.LENGTH_SHORT)
-//        snackbar.view.setBackgroundColor(Color.parseColor("#E8F5E9")) // Light Green
-//        snackbar.setMessageTextColor(Color.parseColor("#2E7D32")) // Dark Green
-//        snackbar.show()
-//    }
-//
-//    fun showError(view: View, message: String) {
-//        val snackbar = TSnackBar.make(view, message, TSnackBar.LENGTH_SHORT)
-//        snackbar.view.setBackgroundColor(Color.parseColor("#FFEBEE")) // Light Red
-//        snackbar.setMessageTextColor(Color.parseColor("#C62828")) // Dark Red
-//        snackbar.show()
-//    }
-//
-//    fun showWarning(view: View, message: String) {
-//        val snackbar = TSnackBar.make(view, message, TSnackBar.LENGTH_SHORT)
-//        snackbar.view.setBackgroundColor(Color.parseColor("#FFF3E0")) // Light Orange
-//        snackbar.setMessageTextColor(Color.parseColor("#EF6C00")) // Dark Orange
-//        snackbar.show()
-//    }
 }
 

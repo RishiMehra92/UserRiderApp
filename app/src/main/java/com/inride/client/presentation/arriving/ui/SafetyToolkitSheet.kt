@@ -22,15 +22,7 @@ import com.inride.client.presentation.theme.InRideColors.GreyLight2
 import com.inride.client.presentation.theme.InRideColors.RedNew
 import com.inride.client.presentation.components.PoppinsText
 
-/**
- * Safety Toolkit bottom sheet overlay.
- * Replaces slidingLayoutSafty from the XML layout.
- *
- * Contains:
- * - Emergency assist button
- * - Share trip details button
- * - In-ride support (call operator)
- */
+
 @Composable
 fun SafetyToolkitSheet(
     state: ArrivingUiState,

@@ -340,7 +340,8 @@ class ArrivingDriverViewModel @Inject constructor(
                     val hrs = secs / 3600
                     val mins = (secs % 3600) / 60
                     val sec = secs % 60
-                    val formatted = String.format("%02d:%02d:%02d", hrs, mins, sec)
+                  //  val formatted = String.format("%02d:%02d:%02d", hrs, mins, sec)
+                    val formatted = String.format("%02d:%02d", mins, sec)
 
                     _uiState.update {
                         it.copy(
@@ -356,10 +357,11 @@ class ArrivingDriverViewModel @Inject constructor(
                     // Paid waiting — count up from when free time ended
                     val paidElapsed = elapsed - freeMillis
                     val secs = (paidElapsed / 1000).toInt()
-                    val hrs = secs / 3600
+                  //  val hrs = secs / 3600
                     val mins = (secs % 3600) / 60
                     val sec = secs % 60
-                    val formatted = String.format("%02d:%02d:%02d", hrs, mins, sec)
+                  //  val formatted = String.format("%02d:%02d:%02d", hrs, mins, sec)
+                    val formatted = String.format("%02d:%02d",    mins, sec)
 
                     _uiState.update {
                         it.copy(

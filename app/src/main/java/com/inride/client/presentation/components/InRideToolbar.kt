@@ -36,6 +36,7 @@ fun InRideToolbar(
         modifier = Modifier
             .fillMaxWidth()
             .height(56.dp)
+            .noRippleClickable{onBackClick() }
             .background(Color.White)
             .padding(horizontal = 10.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -47,8 +48,8 @@ fun InRideToolbar(
 
         Box(
             modifier = Modifier
-                .size(40.dp)
-                .noRippleClickable { onBackClick() },
+                .size(40.dp),
+           // .noRippleClickable { onBackClick() },
             contentAlignment = Alignment.Center
         ) {
             Image(

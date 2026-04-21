@@ -234,12 +234,12 @@ private fun PlacePickerDataFound(
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.SpaceBetween
     ) {
-        Column {
+        Column (modifier = Modifier.padding(top = 16.dp)){
             // Place name (title) — always visible
             if (placeName.isNotEmpty()) {
                 PoppinsText(
                     text = placeName,
-                    fontSize = 16.sp,
+                    fontSize = 22.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = Color(0xFF595968),
                     maxLines = 2,
@@ -251,7 +251,7 @@ private fun PlacePickerDataFound(
             if (placeAddress.isNotEmpty()) {
                 PoppinsText(
                     text = placeAddress,
-                    fontSize = 14.sp,
+                    fontSize = 18.sp,
                     fontWeight = FontWeight.Medium,
                     color = Color(0xFF2F313E),
                     maxLines = 2,
@@ -304,10 +304,10 @@ private fun PlacePickerNoRegion(
             .padding(horizontal = 16.dp, vertical = 15.dp),
         verticalArrangement = Arrangement.SpaceBetween
     ) {
-        Column {
+        Column(modifier = Modifier.padding(top = 16.dp)) {
             PoppinsText(
                 text = title,
-                fontSize = 16.sp,
+                fontSize = 22.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = Color(0xFF2F313E),
                 maxLines = 2,
@@ -317,7 +317,7 @@ private fun PlacePickerNoRegion(
             if (subtitle.isNotEmpty()) {
                 PoppinsText(
                     text = subtitle,
-                    fontSize = 14.sp,
+                    fontSize = 18.sp,
                     fontWeight = FontWeight.Normal,
                     color = InRideColors.Black,
                     maxLines = 1,
