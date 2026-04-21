@@ -1158,6 +1158,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                             // Reuse existing chat navigation
                         }
 
+
                         is ArrivingUiEvent.OpenPhoneDialer -> {
                             try {
                                 val callIntent = Intent(Intent.ACTION_DIAL)
