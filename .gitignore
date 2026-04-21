@@ -17,3 +17,8 @@ local.properties
 # APK and DM files
 *.apk
 *.dm
+
+/build
+/.gradle
+*.apk
+*.aab
