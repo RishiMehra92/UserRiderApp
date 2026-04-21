@@ -827,13 +827,10 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
             }
 
             EngagementStatus.ARRIVED.getOrdinal() -> {
-                filterPolylineData(
-                    "2",
-                    driverLatLng,
-                    moveCarInitialSource!!,
-                    moveCarDestination!!,
-                    false
-                )
+                // User wants no polyline between source and destination when driver has arrived.
+                // It will be drawn only when the ride starts.
+                pathToDropLocationPolyline?.remove()
+                pathToDropLocationPolyline = null
             }
 
             EngagementStatus.STARTED.getOrdinal(), EngagementStatus.RIDE_ON_RIDE.getOrdinal() -> {
@@ -3274,9 +3271,12 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                 dstLat = source.latitude; dstLng = source.longitude
             }
             EngagementStatus.ARRIVED.getOrdinal() -> {
-                // Arrived — Pickup → Destination
-                srcLat = source.latitude; srcLng = source.longitude
-                dstLat = destination.latitude; dstLng = destination.longitude
+                // User wants no polyline between source and destination when driver has arrived.
+                runOnUiThread {
+                    pathToDropLocationPolyline?.remove()
+                    pathToDropLocationPolyline = null
+                }
+                return
             }
             EngagementStatus.STARTED.getOrdinal(), EngagementStatus.RIDE_ON_RIDE.getOrdinal() -> {
                 // Driving to destination — Driver → Destination

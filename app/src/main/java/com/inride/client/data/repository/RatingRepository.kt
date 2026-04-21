@@ -17,8 +17,23 @@ class RatingRepository @Inject constructor(
     private val apiServiceNew: ApiInterface
 ) : BaseRepository() {
 
+    companion object {
+        private var cachedReasons: ReasonListModel? = null
+        private var cachedLocale: String? = null
+    }
+
     suspend fun getRideReason(request: RequestRideReasoneModel): BaseResult<ReasonListModel> {
-        return execute { apiServiceNew.getRideReason(request) }
+        val locale = request.locale
+        if (cachedReasons != null && cachedLocale == locale) {
+            return BaseResult.Success(cachedReasons!!)
+        }
+
+        val result = execute { apiServiceNew.getRideReason(request) }
+        if (result is BaseResult.Success) {
+            cachedReasons = result.data
+            cachedLocale = locale
+        }
+        return result
     }
 
     suspend fun rateTheDriver(params: Map<String, String>): BaseResult<FeedCommonResponse> {

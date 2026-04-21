@@ -58,6 +58,7 @@ import com.inride.client.core.util.HomeUtil
 import com.inride.client.domain.models.LoginOtp.LastRide
 import com.inride.client.R
 import com.inride.client.core.util.MyApplication
+import com.inride.client.presentation.shimmer.shimmerBrush
 import com.inride.client.core.common.Preferences
 import com.inride.client.core.base.BaseResult
 import com.inride.client.core.database.LocationModel
@@ -82,12 +83,12 @@ class RatingScreenActivity : AppCompatActivity() {
     private var lastRide: LastRide? = null
     private var engagementId = ""
     private var driverID = ""
-    private var driverName = ""
-    private var driverImage = ""
-    private var fare = 0.0
-    private var amountToPay: Int? = 0
-    private var currency = ""
-    private var paymentPreference = 0
+    private var driverName by mutableStateOf("")
+    private var driverImage by mutableStateOf("")
+    private var fare by mutableStateOf(0.0)
+    private var amountToPay by mutableStateOf<Int?>(0)
+    private var currency by mutableStateOf("")
+    private var paymentPreference by mutableIntStateOf(0)
 
     // Compose-observable loading state (set from observer, read in Compose)
     private val _isSubmitting = mutableStateOf(false)
@@ -167,8 +168,8 @@ class RatingScreenActivity : AppCompatActivity() {
                 lastRide?.let { ride ->
                     engagementId = ride.engagementId?.toString() ?: ""
                     driverID = ride.driverInfo?.id?.toString() ?: ""
-                    driverName = ride.driverInfo?.name?.toString() ?: ""
-                    driverImage = ride.driverInfo?.userImage?.toString() ?: ""
+                    driverName = ride.driverInfo?.name ?: ride.driverName ?: ""
+                    driverImage = ride.driverInfo?.userImage ?:  ""
                     fare = ride.fare ?: 0.0
                     amountToPay = ride.toPay
                     currency = ride.currency ?: ""
@@ -190,6 +191,7 @@ class RatingScreenActivity : AppCompatActivity() {
     @Composable
     private fun RatingScreenContent() {
         val moreReasons by viewModel.moreReasons.observeAsState(emptyList())
+        val reasonsState by viewModel.reasonsState.observeAsState()
         var selectedRating by remember { mutableIntStateOf(3) }
         val isSubmitting by _isSubmitting
 
@@ -233,7 +235,7 @@ class RatingScreenActivity : AppCompatActivity() {
             )
             if (driverName.isNotEmpty()) {
                 PoppinsText(
-                    text = driverName,
+                    text = "$driverName?",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = InRideColors.Black,
@@ -336,6 +338,29 @@ class RatingScreenActivity : AppCompatActivity() {
                     )
                 }
 
+                Spacer(modifier = Modifier.height(24.dp))
+            } else if (reasonsState is BaseResult.Loading) {
+                // Show Shimmer loading while fetch is in progress
+                Spacer(modifier = Modifier.height(20.dp))
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(6.dp)
+                        .background(Color(0xFFF4F4F6))
+                )
+                Spacer(modifier = Modifier.height(20.dp))
+                
+                // Skeleton rows
+                repeat(4) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 20.dp, vertical = 14.dp)
+                            .height(24.dp)
+                            .clip(RoundedCornerShape(4.dp))
+                            .background(shimmerBrush())
+                    )
+                }
                 Spacer(modifier = Modifier.height(24.dp))
             }
         }
@@ -475,7 +500,7 @@ class RatingScreenActivity : AppCompatActivity() {
             modifier = Modifier
                 .fillMaxWidth()
                 .clickable { onClick() }
-                .padding(horizontal = 20.dp, vertical = 14.dp),
+                .padding(horizontal = 20.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             // Reason text
@@ -715,6 +740,7 @@ class RatingScreenActivity : AppCompatActivity() {
 
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
+        super.onBackPressed()
         val startMain = Intent(Intent.ACTION_MAIN)
         startMain.addCategory(Intent.CATEGORY_HOME)
         startMain.flags = Intent.FLAG_ACTIVITY_NEW_TASK

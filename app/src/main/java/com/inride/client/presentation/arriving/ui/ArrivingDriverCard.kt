@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -94,20 +95,20 @@ fun ArrivingDriverCard(
                 // ── Waiting time banners ──
                 if (state.waitingTimeInfo.showFreeWaiting) {
                     WaitingTimeBanner(
-                        label = "Free waiting",
+                        label =stringResource(R.string.free_time) ,//"Free waiting"
                         time = state.waitingTimeInfo.freeWaitingTime,
                         labelColor = InRideColors.Black,
                         timeColor = InRideColors.Green,
-                        backgroundColor = InRideColors.GreyLight2
+                        backgroundColor = InRideColors.GreyLight
                     )
                 }
                 if (state.waitingTimeInfo.showPaidWaiting) {
                     WaitingTimeBanner(
-                        label = "Paid waiting",
+                        label = stringResource(R.string.paid_time),//"Paid waiting",
                         time = state.waitingTimeInfo.paidWaitingTime,
                         labelColor =InRideColors.Black,
                         timeColor = InRideColors.Red,
-                        backgroundColor = InRideColors.GreyLight2
+                        backgroundColor = InRideColors.GreyLight
                     )
                 }
 
@@ -390,7 +391,7 @@ private fun WaitingTimeBanner(
             PoppinsText(
                 text = time,
                 fontSize = 16.sp,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = FontWeight.Medium,
                 color = timeColor,
                 textAlign = TextAlign.Center
             )
