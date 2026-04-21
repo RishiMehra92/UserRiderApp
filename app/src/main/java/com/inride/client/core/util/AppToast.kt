@@ -87,6 +87,7 @@ object AppToast {
                 }
             }
 
+
             rootView.addView(composeView, params)
         }
     }
