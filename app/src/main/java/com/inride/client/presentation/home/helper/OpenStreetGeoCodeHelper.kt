@@ -1,5 +1,6 @@
 package com.inride.client.presentation.home.helper
 
+import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.inride.client.core.util.AppLogger
 import com.google.gson.JsonObject
 import com.inride.client.core.util.LocaleHelper
@@ -128,7 +129,7 @@ class OpenStreetGeoCodeHelper(private val activity: HomeActivity) {
                             return
                         }
 
-                        handleGeocodeResult(mObj, isFromResume, isFromSetOnMap)
+                        handleGeocodeResult(mObj, isFromResume, isFromSetOnMap, lat, longt)
                     } catch (e: Exception) {
                         logger.e("GeoCodeAPI parse error", e)
                         onFailure()
@@ -155,7 +156,7 @@ class OpenStreetGeoCodeHelper(private val activity: HomeActivity) {
      * Shared result handler — processes geocode response and saves address.
      * Convention: currentEditFocus=true → SOURCE, currentEditFocus=false → DESTINATION
      */
-    private fun handleGeocodeResult(mObj: JSONObject, isFromResume: Boolean, isFromSetOnMap: Boolean) {
+    private fun handleGeocodeResult(mObj: JSONObject, isFromResume: Boolean, isFromSetOnMap: Boolean, reqLat: String, reqLng: String) {
         val splitName = mObj.optString("display_name", "")
         if (splitName.isEmpty()) {
             logger.w("Success but display_name is empty")
@@ -163,6 +164,12 @@ class OpenStreetGeoCodeHelper(private val activity: HomeActivity) {
         }
 
         val nameOnly = mObj.optString("name", "")
+        
+        // Save these coordinates as the "last anchor" for the current cached address.
+        // LocationDataHelper use this to detect when it's time to force a fresh geocode.
+        Preferences.save(activity.mContext, "LAST_GEOCODE_LAT", reqLat)
+        Preferences.save(activity.mContext, "LAST_GEOCODE_LNG", reqLng)
+
         val addressObj = mObj.optJSONObject("address")
         val shortName = buildShortName(splitName, nameOnly, addressObj)
 
@@ -198,7 +205,11 @@ class OpenStreetGeoCodeHelper(private val activity: HomeActivity) {
             AddressUtil.syncPickupAddress(activity.mContext, splitName)
             activity.binding!!.includeHomeInitial.editTextSearchInitial!!.setText(splitName)
             activity.whereToState = activity.whereToState.copy(sourceText = splitName)
-            activity.binding!!.includeHomeInitial.editTextSearchDestInitial!!.requestFocus()
+            // Only auto-shift focus if the user is actively using the search UI, 
+            // not for periodic background location updates.
+            if (!isFromResume && HomeActivity.behaviorInitial?.state != BottomSheetBehavior.STATE_HIDDEN) {
+                activity.binding!!.includeHomeInitial.editTextSearchDestInitial!!.requestFocus()
+            }
         }
     }
 

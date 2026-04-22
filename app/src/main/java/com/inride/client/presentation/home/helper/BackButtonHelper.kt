@@ -110,7 +110,8 @@ class BackButtonHelper(private val activity: HomeActivity) {
                 sourceText = sourceText,
                 destinationText = savedDestName,
                 isSearching = false,
-                searchResults = emptyList(),
+                sourceSearchResults = emptyList(),
+                destinationSearchResults = emptyList(),
                 showCurrentLocation = false
             )
 

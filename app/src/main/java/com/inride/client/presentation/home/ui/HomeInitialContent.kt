@@ -93,7 +93,10 @@ data class WhereToUiState(
     val tabs: List<Datum> = emptyList(),
     val selectedTabIndex: Int = 0,
     val isLoading: Boolean = true,
-    val searchResults: List<SearchResultItem> = emptyList(),
+    
+    // Independent search results for source and destination
+    val sourceSearchResults: List<SearchResultItem> = emptyList(),
+    val destinationSearchResults: List<SearchResultItem> = emptyList(),
     /** Set to true to request keyboard focus on the destination field (auto-reset after focus). */
     val requestDestinationFocus: Boolean = false,
     /** Show "Current Location" item in list — only when source field is cleared. */
@@ -103,7 +106,19 @@ data class WhereToUiState(
     /** Set to true to select all text in source field (e.g. when returning from edit). */
     val selectAllSource: Boolean = false,
     val isSourceFocused: Boolean = false,
-    val isDestinationFocused: Boolean = false
+    val isDestinationFocused: Boolean = false,
+    /** True if the user has explicitly typed in the source field since it gained focus. */
+    val sourceHasTyped: Boolean = false,
+    /** True if the user has explicitly typed in the destination field since it gained focus. */
+    val destinationHasTyped: Boolean = false,
+    /** True when the start search field is active context. */
+    val isStartSearchActive: Boolean = false,
+    /** True when the destination search field is active context. */
+    val isDestinationSearchActive: Boolean = false,
+    /** True when search results for start field are being actively generated/typed. */
+    val isStartSearchInProgress: Boolean = false,
+    /** True when search results for destination field are being actively generated/typed. */
+    val isDestinationSearchInProgress: Boolean = false
 )
 
 /**
@@ -112,7 +127,7 @@ data class WhereToUiState(
 data class SearchResultItem(
     val placeId: String = "",
     val primaryText: String = "",
-    val secondaryText: String = "",
+     val secondaryText: String = "",
     val sourceType: String = "",
     val lat: Double = 0.0,
     val lng: Double = 0.0
@@ -134,7 +149,7 @@ data class HomeInitialCallbacks(
     val onSwapClick: () -> Unit = {},
     val onKeyboardDone: () -> Unit = {},
     val onTabSelected: (Int) -> Unit = {},
-    val onItemClick: (com.inride.client.domain.models.hometab.List, String) -> Unit = { _, _ -> },
+    val onItemClick: (com.inride.client.domain.models.hometab.List, String, Int) -> Unit = { _, _, _ -> },
     val onItemFavoriteClick: (com.inride.client.domain.models.hometab.List) -> Unit = {},
     val onSetOnMapClick: () -> Unit = {},
     val onCurrentLocationClick: () -> Unit = {},
@@ -285,14 +300,25 @@ fun WhereToCard(
             
             Box(modifier = Modifier.fillMaxWidth().weight(1f).background(Color.White)) {
                 
+                val activeResults = if (state.isSourceFocused) state.sourceSearchResults else state.destinationSearchResults
+                val showSearchResults = remember(activeResults, state.isSourceFocused, state) {
+                    if (state.isSourceFocused) {
+                        // Start field search logic: Active AND InProgress AND has results
+                        state.isStartSearchActive && state.isStartSearchInProgress && state.sourceSearchResults.isNotEmpty()
+                    } else {
+                        // Destination field search logic: Active AND InProgress AND has results
+                        state.isDestinationSearchActive && state.isDestinationSearchInProgress && state.destinationSearchResults.isNotEmpty()
+                    }
+                }
+                val hasTyped = if (state.isSourceFocused) state.sourceHasTyped else state.destinationHasTyped
                 val focusedText = if (state.isSourceFocused) state.sourceText else if (state.isDestinationFocused) state.destinationText else ""
                 val hasMinChars = focusedText.trim().length >= 3
                 val isFullyExpanded = state.slideOffset > 0.05f
 
-                if (isFullyExpanded && hasMinChars && (state.searchResults.isNotEmpty() || state.isLoading)) {
-                    if (state.searchResults.isNotEmpty()) {
+                if (isFullyExpanded && hasMinChars && showSearchResults && (activeResults.isNotEmpty() || state.isLoading)) {
+                    if (activeResults.isNotEmpty()) {
                         SearchResultSection(
-                            searchResults = state.searchResults,
+                            searchResults = activeResults,
                             showCurrentLocation = state.showCurrentLocation,
                             slideOffset = state.slideOffset,
                             isSourceFocused = state.isSourceFocused,
@@ -614,15 +640,24 @@ private fun SearchInputRow(
     }
 
     // Keep textFieldValue in sync when text changes from outside (recomposition)
+    // IMPORTANT: Only overwrite local state if it's a significant change NOT caused by typing
+    // (e.g. address swap, picking from map, or initial load). This prevents character drops
+    // on devices with slightly slower state cycles (like some Motorola/OEM models).
     LaunchedEffect(text) {
         if (textFieldValue.text != text) {
-            userHasTyped = false  // Text changed externally — reset typing flag
-            // If selectAll is active, maintain the full selection
-            // If selectAll is requested via flag, maintain the full selection during recomposition
-            if (shouldSelectAllOnNextFocus && text.isNotEmpty()) {
-                textFieldValue = TextFieldValue(text = text, selection = TextRange(0, text.length))
-            } else {
-                textFieldValue = TextFieldValue(text = text, selection = TextRange(text.length))
+            // If the difference is just a trailing character we might have already captured locally,
+            // don't overwrite yet to avoid race conditions.
+            val isExternalUpdate = !userHasTyped || (text.length > textFieldValue.text.length + 1) || (text.length < textFieldValue.text.length - 1)
+            
+            if (isExternalUpdate) {
+                userHasTyped = false  // Text changed externally — reset typing flag
+                // If selectAll is active, maintain the full selection
+                // If selectAll is requested via flag, maintain the full selection during recomposition
+                if (shouldSelectAllOnNextFocus && text.isNotEmpty()) {
+                    textFieldValue = TextFieldValue(text = text, selection = TextRange(0, text.length))
+                } else {
+                    textFieldValue = TextFieldValue(text = text, selection = TextRange(text.length))
+                }
             }
         }
     }
@@ -972,15 +1007,15 @@ private fun SearchResultSection(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
-                    if (result.secondaryText.isNotEmpty()) {
-                        PoppinsText(
-                            text = result.secondaryText,
-                            fontSize = 13.sp,
-                            color = Color(0xFF888888),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
+//                    if (result.secondaryText.isNotEmpty()) {
+//                        PoppinsText(
+//                            text = result.secondaryText,
+//                            fontSize = 13.sp,
+//                            color = Color(0xFF888888),
+//                            maxLines = 1,
+//                            overflow = TextOverflow.Ellipsis
+//                        )
+//                    }
                 }
                 // Save / bookmark icon — tap to open AddPlaceActivity
                 Box(
@@ -1165,18 +1200,18 @@ fun HomeTabListContent(
     showCurrentLocation: Boolean = false,
     isSourceFocused: Boolean = false,
     isDestinationFocused: Boolean = false,
-    onItemClick: (com.inride.client.domain.models.hometab.List, String) -> Unit,
+    onItemClick: (com.inride.client.domain.models.hometab.List, String, Int) -> Unit,
     onFavoriteClick: (com.inride.client.domain.models.hometab.List) -> Unit,
     onSetOnMapClick: () -> Unit,
     onCurrentLocationClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     // Filter out special items from regular list (they are rendered separately below)
+    val context = androidx.compose.ui.platform.LocalContext.current
     val regularItems = items.filter { item ->
-        item != null &&
-        item.addressName != "Set On Map" &&
-        item.addressName != "Set on Map" &&
-        item.addressName != "Current Location"
+        item != null && 
+        item.addressName != null &&
+        !com.inride.client.core.util.AddressUtil.isPlaceHolderLabel(item.addressName, context)
     }
 
     // Bridge Compose nested scroll with the parent XML BottomSheetBehavior.
@@ -1319,7 +1354,7 @@ fun HomeTabListContent(
                     typeId = typeId,
                     isCurrentLocation = false,
                     isSetOnMap = false,
-                    onClick = { onItemClick(item, tabName) },
+                    onClick = { onItemClick(item, tabName, index) },
                     onFavoriteClick = { onFavoriteClick(item) }
                 )
 

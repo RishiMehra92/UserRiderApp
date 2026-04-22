@@ -24,6 +24,11 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import org.json.JSONObject
+import com.inride.client.core.network.socket.SocketConstant
+import com.inride.client.core.util.MyApplication
+import com.inride.client.core.common.Preferences
+import com.inride.client.core.network.retrofit.Constants
 import javax.inject.Inject
 
 
@@ -151,6 +156,82 @@ class HomeViewModel @Inject constructor(
     // ─────────────────────────────────────────────────────────────
     // Promo code
     // ─────────────────────────────────────────────────────────────
+
+    // ─────────────────────────────────────────────────────────────
+    // Driver Lookup Polling
+    // ─────────────────────────────────────────────────────────────
+
+    private val _driverLookupState = MutableSharedFlow<BaseResult<DriverLookUpModel>>()
+    val driverLookupState: SharedFlow<BaseResult<DriverLookUpModel>> = _driverLookupState.asSharedFlow()
+
+    private var driverLookupJob: kotlinx.coroutines.Job? = null
+
+    fun startDriverLookupPolling(params: Map<String, String>, intervalMs: Long = 10000) {
+        // Stop any existing polling job before starting a new one
+        stopDriverLookupPolling()
+
+        driverLookupJob = viewModelScope.launch {
+            while (true) {
+                val socketManager = MyApplication.getInstance().getSocketRequestManager()
+                
+                if (socketManager != null && socketManager.isSocketConnected()) {
+                    // ─────────────────────────────────────────────────────────────
+                    // Option A: Socket Emitter (Port 5013)
+                    // ─────────────────────────────────────────────────────────────
+                    val jsonParams = JSONObject()
+                    // Copy existing API params
+                    params.forEach { (k, v) -> jsonParams.put(k, v) }
+                    
+                    // Add mandatory params for socket (matching iOS pattern)
+                    val context = MyApplication.getInstance()
+                    jsonParams.put(Constants.KEY_DEVICE_TYPE, "1")
+                    jsonParams.put(Constants.KEY_APP_VERSION, context.appVersionName())
+                    jsonParams.put(Constants.KEY_OPERATOR_TOKEN, context.getString(com.inride.client.R.string.operator_token))
+                    jsonParams.put(Constants.KEY_LOCALE, Preferences.get(context, Preferences.KEY_LANGUAGE))
+                    jsonParams.put(Constants.KEY_LOGIN_TYPE, "0")
+                    jsonParams.put("user_id", Preferences.get(context, Preferences.KEY_USER_ID))
+                    
+                    // Ensure client_id is present
+                    if (!jsonParams.has(Constants.KEY_CLIENT_ID)) {
+                        jsonParams.put(Constants.KEY_CLIENT_ID, Preferences.get(context, Constants.KEY_CLIENT_ID))
+                    }
+
+                    socketManager.emitWithAck(SocketConstant.CHANNEL_DRIVER_LOOKUP, jsonParams) { response ->
+                        Log.i(TAG, "driver_lookup response received from SOCKET")
+                        try {
+                            val gson = GsonBuilder().create()
+                            val data = gson.fromJson(response.toString(), DriverLookUpModel::class.java)
+                            viewModelScope.launch {
+                                _driverLookupState.emit(BaseResult.Success(data))
+                            }
+                        } catch (e: Exception) {
+                            Log.e(TAG, "Socket driver_lookup parse error", e)
+                            viewModelScope.launch {
+                                _driverLookupState.emit(BaseResult.Error("Socket response parse error"))
+                            }
+                        }
+                    }
+                } else {
+                    // ─────────────────────────────────────────────────────────────
+                    // Option B: API Polling (Existing Fallback)
+                    // ─────────────────────────────────────────────────────────────
+                    _driverLookupState.emit(BaseResult.Loading)
+                    val result = homeRepository.getDriverLookUp(params)
+                    if (result is BaseResult.Success) {
+                        Log.i(TAG, "driver_lookup response received from API")
+                    }
+                    _driverLookupState.emit(result)
+                }
+
+                kotlinx.coroutines.delay(intervalMs)
+            }
+        }
+    }
+
+    fun stopDriverLookupPolling() {
+        driverLookupJob?.cancel()
+        driverLookupJob = null
+    }
 
     private val _promoCodeState = MutableSharedFlow<BaseResult<JsonObject>>()
     val promoCodeState: SharedFlow<BaseResult<JsonObject>> = _promoCodeState.asSharedFlow()

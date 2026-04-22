@@ -276,6 +276,31 @@ class SocketRequestManager {
         fun onEmitSuccessCallback_ReceiveSupportMessage(obj: JSONArray)
     }
 
+    /**
+     * Generic emit with acknowledgment for special events like driver_lookup.
+     */
+    fun emitWithAck(event: String, params: JSONObject, callback: (JSONObject) -> Unit) {
+        if (mSocket == null || !mSocket!!.connected()) {
+            logger.e("emitWithAck failed: Socket 5013 not connected. Event: $event")
+            return
+        }
+        
+        mSocket?.emit(event, params, object : Ack {
+            override fun call(vararg args: Any?) {
+                if (args != null && args.isNotEmpty()) {
+                    try {
+                        val response = JSONObject(args[0].toString())
+                        Handler(Looper.getMainLooper()).post {
+                            callback(response)
+                        }
+                    } catch (e: Exception) {
+                        logger.e("SOCKET_REQUEST_DEBUG: emitWithAck ($event) response parse error", e)
+                    }
+                }
+            }
+        })
+    }
+
     private fun cleanupSocket(reason: String) {
         val socket = mSocket ?: return
         try {

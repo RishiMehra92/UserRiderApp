@@ -225,6 +225,7 @@ class BottomSheetHelper(private val activity: HomeActivity) {
 
                 if (newState == BottomSheetBehavior.STATE_COLLAPSED) {
                     logger.e("BottomSheetBehavior STATE_COLLAPSED")
+                    activity.searchHelper.resetState()
                     activity.updateWhereToSlideOffset(0f)
                     activity.showInAppBannerIfNeeded()
                     activity.fromDriver = false
@@ -251,7 +252,10 @@ class BottomSheetHelper(private val activity: HomeActivity) {
                             activity.whereToState = activity.whereToState.copy(
                                 sourceText = freshCurrentAddress,
                                 isSearching = false,
-                                searchResults = emptyList(),
+                                sourceSearchResults = emptyList(),
+                                destinationSearchResults = emptyList(),
+                                sourceHasTyped = false,
+                                destinationHasTyped = false,
                                 requestDestinationFocus = false,
                                 selectAllDestination = false,
                                 selectAllSource = false,
@@ -298,7 +302,10 @@ class BottomSheetHelper(private val activity: HomeActivity) {
 
                             activity.whereToState = activity.whereToState.copy(
                                 isSearching = false,
-                                searchResults = emptyList(),
+                                sourceSearchResults = emptyList(),
+                                destinationSearchResults = emptyList(),
+                                sourceHasTyped = false,
+                                destinationHasTyped = false,
                                 requestDestinationFocus = false,
                                 selectAllDestination = false,
                                 selectAllSource = false,
@@ -355,7 +362,10 @@ class BottomSheetHelper(private val activity: HomeActivity) {
                                 sourceText = srcText,
                                 destinationText = destName,
                                 isSearching = false,
-                                searchResults = emptyList(),
+                                sourceSearchResults = emptyList(),
+                                destinationSearchResults = emptyList(),
+                                sourceHasTyped = false,
+                                destinationHasTyped = false,
                                 showCurrentLocation = false,
                                 requestDestinationFocus = true,
                                 selectAllDestination = true,
@@ -373,7 +383,10 @@ class BottomSheetHelper(private val activity: HomeActivity) {
                                 sourceText = srcText,
                                 destinationText = "",
                                 isSearching = false,
-                                searchResults = emptyList(),
+                                sourceSearchResults = emptyList(),
+                                destinationSearchResults = emptyList(),
+                                sourceHasTyped = false,
+                                destinationHasTyped = false,
                                 showCurrentLocation = false,
                                 requestDestinationFocus = true,
                                 scheduleText = expandScheduleText
@@ -420,7 +433,10 @@ class BottomSheetHelper(private val activity: HomeActivity) {
                 if (slideOffset < 0.98f && activity.whereToState.isSearching) {
                     activity.whereToState = activity.whereToState.copy(
                         isSearching = false,
-                        searchResults = emptyList()
+                        sourceSearchResults = emptyList(),
+                        destinationSearchResults = emptyList(),
+                        sourceHasTyped = false,
+                        destinationHasTyped = false
                     )
                 }
 
@@ -617,6 +633,7 @@ class BottomSheetHelper(private val activity: HomeActivity) {
      */
     fun openWhereToBotoomSheet(focusDestination: Boolean = false) {
         try {
+            activity.searchHelper.resetState()
             activity.noRegionDriverHelper.dismiss()
             activity.currentEditFocus = focusDestination
             activity.isBottomSheetSlide = true
@@ -647,15 +664,29 @@ class BottomSheetHelper(private val activity: HomeActivity) {
             // Otherwise, clear destination for a fresh selection.
             val destTextToSet: String
             if (wasBackFromVehicleListing) {
-                // Preserve destination from Preferences — user already selected one
-                destTextToSet = savedDestName
+                // Priority: Use structured selectedDestinationLocation if available
+                // Fallback: use Preferences (belt-and-suspenders)
+                destTextToSet = activity.selectedDestinationLocation?.address
+                    ?: savedDestName
+                
                 val savedDestLat = Preferences.get(activity, Preferences.KEY_DESTINATION_LAT) ?: "0.0"
                 val savedDestLng = Preferences.get(activity, Preferences.KEY_DESTINATION_LONG) ?: "0.0"
                 activity.destinationLatitude = savedDestLat.toDoubleOrNull() ?: 0.0
                 activity.destinationLongitude = savedDestLng.toDoubleOrNull() ?: 0.0
+                
+                // Ensure LocationModel is populated if we only had Preferences
+                if (activity.selectedDestinationLocation == null && destTextToSet.isNotEmpty()) {
+                    activity.selectedDestinationLocation = com.inride.client.domain.models.LocationModel(
+                        address = destTextToSet,
+                        lat = activity.destinationLatitude,
+                        lng = activity.destinationLongitude,
+                        source = com.inride.client.domain.models.LocationSource.SEARCH
+                    )
+                }
             } else {
                 // Normal expand — clear destination for fresh entry
                 destTextToSet = ""
+                activity.selectedDestinationLocation = null
                 Preferences.save(activity, Preferences.KEY_DESTINATION_NAME, "")
                 Preferences.save(activity, Preferences.KEY_DESTINATION_LAT, "0.0")
                 Preferences.save(activity, Preferences.KEY_DESTINATION_LONG, "0.0")
@@ -672,7 +703,10 @@ class BottomSheetHelper(private val activity: HomeActivity) {
                 sourceText = sourceTextToSet,
                 destinationText = destTextToSet,
                 isSearching = false,
-                searchResults = emptyList(),
+                sourceSearchResults = emptyList(),
+                destinationSearchResults = emptyList(),
+                sourceHasTyped = false,
+                destinationHasTyped = false,
                 showCurrentLocation = false,
                 requestDestinationFocus = true
             )
