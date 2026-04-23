@@ -89,7 +89,7 @@ class RefrralHelper(private val activity: HomeActivity) {
             activity.callApiGetRegionFare(showShimmer = false)
             logger.e("PromoBanner applied promo: ${activity.appliedPromo}")
             Handler(android.os.Looper.getMainLooper()).postDelayed({
-                activity.hidePromoBanner()
+                activity.promoHelper.hidePromoBanner()
                 activity.binding!!.includeFindDriver.tvEnterCode!!.text =
                     activity.mContext.getString(R.string.coupon_applied_new)
                 activity.setupCurrentLocationButton()
@@ -117,7 +117,7 @@ class RefrralHelper(private val activity: HomeActivity) {
                         activity.mContext.getString(R.string.enter_code)
 
                     // Show Compose promo banner
-                    activity.showPromoBanner(
+                    activity.promoHelper.showPromoBanner(
                         PromoBannerUiState(
                             isVisible = true,
                             title = promoSetting.promo_title ?: "",
@@ -130,7 +130,7 @@ class RefrralHelper(private val activity: HomeActivity) {
                     activity.setupGoogleMap(800)
                 }
             } else {
-                activity.hidePromoBanner()
+                activity.promoHelper.hidePromoBanner()
             }
         }
     }
@@ -183,7 +183,7 @@ class RefrralHelper(private val activity: HomeActivity) {
                                 activity.binding!!.includeFindDriver.tvEnterCode.text =
                                     activity.mContext.getString(R.string.coupon_applied_new)
                                 activity.binding!!.includeFindDriver.relPromoCodeView.visibility = View.GONE
-                                activity.hidePromoBanner()
+                                activity.promoHelper.hidePromoBanner()
 
                                 // Dismiss promo sheet immediately so scrim doesn't block UI
                                 dismissPromoCode()

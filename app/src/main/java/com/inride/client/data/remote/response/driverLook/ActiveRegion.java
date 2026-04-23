@@ -13,7 +13,7 @@ private Integer regionId;
 private Integer nearestDriverEta;
 @SerializedName("nearestDriverDistance")
 @Expose
-private Integer nearestDriverDistance;
+private String nearestDriverDistance;
 
 public Integer getRegionId() {
 return regionId;
@@ -31,11 +31,11 @@ public void setNearestDriverEta(Integer nearestDriverEta) {
 this.nearestDriverEta = nearestDriverEta;
 }
 
-public Integer getNearestDriverDistance() {
+public String getNearestDriverDistance() {
 return nearestDriverDistance;
 }
 
-public void setNearestDriverDistance(Integer nearestDriverDistance) {
+public void setNearestDriverDistance(String nearestDriverDistance) {
 this.nearestDriverDistance = nearestDriverDistance;
 }
 

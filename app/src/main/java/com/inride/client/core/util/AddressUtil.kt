@@ -122,13 +122,14 @@ object AddressUtil {
     fun isPlaceHolderLabel(address: String?, context: android.content.Context): Boolean {
         if (isServerPlaceholder(address)) return true
         
-        // Check for localized "Current Location" labels
+        // Search the string for "Current Location" (English and local)
         val currentLocationLabel = context.getString(com.inride.client.R.string.current_location)
-        if (address?.trim() == currentLocationLabel.trim()) return true
+        val input = address?.trim() ?: ""
+        if (input.equals(currentLocationLabel.trim(), ignoreCase = true)) return true
         
-        // Common fallbacks for "Current Location" in English and Arabic just in case
-        val fallbackLabels = listOf("Current Location", "موقعي الحالي", "الموقع الحالي")
-        if (fallbackLabels.any { it.equals(address?.trim(), ignoreCase = true) }) return true
+        // Common fallbacks to prevent leaking these into the API
+        val commonLabels = listOf("Current Location", "موقعي الحالي", "الموقع الحالي", "Where To?", "من أين؟", "Choose on map", "Set on map")
+        if (commonLabels.any { it.equals(input, ignoreCase = true) }) return true
         
         return false
     }
@@ -156,22 +157,27 @@ object AddressUtil {
         context: android.content.Context,
         fallbackLabel: String = ""
     ): String {
-        val currentLocation = Preferences.get(context, Preferences.KEY_CURRENT_LOCATION) ?: ""
-        if (!isPlaceHolderLabel(currentLocation, context) && currentLocation.isNotBlank()) {
-            return currentLocation
-        }
-
         val lat = Preferences.get(context, Preferences.KEY_LATITUDE).toDoubleOrNull() ?: 0.0
         val lng = Preferences.get(context, Preferences.KEY_LONGITUDE).toDoubleOrNull() ?: 0.0
+        
+        // Strategy: Always prefer resolving a fresh address from current GPS coordinates
+        // to avoid "Chandigarh fallback" issues where a stale cached address persists.
         if (lat != 0.0 && lng != 0.0) {
             val resolved = fetchAddressSync(lat, lng)
             if (resolved.isNotBlank()) {
-                syncPickupAddress(context, resolved)
+                syncPickupAddress(context, resolved, isRealCurrentLocation = true)
                 return resolved
             }
         }
 
-        return fallbackLabel
+        // Fallback 1: Use cached geocoded address if it exists and isn't a placeholder
+        val cachedAddress = Preferences.get(context, Preferences.KEY_CURRENT_LOCATION) ?: ""
+        if (!isPlaceHolderLabel(cachedAddress, context) && cachedAddress.isNotBlank()) {
+            return cachedAddress
+        }
+
+        // Fallback 2: Localized "Current Location" label
+        return fallbackLabel.ifBlank { context.getString(com.inride.client.R.string.current_location) }
     }
 
     /**
@@ -224,7 +230,7 @@ object AddressUtil {
                 if (freshAddress.isNotBlank()) {
                     resolved = freshAddress
                     // Sync back to preferences so other activities see it immediately
-                    syncPickupAddress(context, freshAddress)
+                    syncPickupAddress(context, freshAddress, isRealCurrentLocation = true)
                 }
             }
         }
@@ -251,12 +257,16 @@ object AddressUtil {
 
     /**
      * Updates all relevant pickup address keys in Preferences to keep them in sync.
+     * @param isRealCurrentLocation If true, updates both the session pickup name AND the 
+     *                             persistent GPS geocode cache (KEY_CURRENT_LOCATION).
      */
-    fun syncPickupAddress(context: android.content.Context, address: String) {
+    fun syncPickupAddress(context: android.content.Context, address: String, isRealCurrentLocation: Boolean = false) {
         if (address.isBlank() || isPlaceHolderLabel(address, context)) return
         
         Preferences.save(context, "KEY_SOURCE_NAME", address)
-        Preferences.save(context, Preferences.KEY_CURRENT_LOCATION, address)
+        if (isRealCurrentLocation) {
+            Preferences.save(context, Preferences.KEY_CURRENT_LOCATION, address)
+        }
         
         // Also update short name if it's too long
         val shortName = if (address.length > 30) {

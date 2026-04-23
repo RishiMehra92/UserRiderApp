@@ -994,10 +994,10 @@ class ApiHelper(private val activity: HomeActivity) {
                         params,
                         "op_drop_latitude",
                         "op_drop_longitude",
-                        activity.currentLatitude,
-                        activity.currentLongitude,
-                        Preferences.KEY_LATITUDE,
-                        Preferences.KEY_LONGITUDE,
+                        activity.destinationLatitude,
+                        activity.destinationLongitude,
+                        Preferences.KEY_DESTINATION_LAT,
+                        Preferences.KEY_DESTINATION_LONG,
                         "callApiWhereToDriverLookUpLoop"
                     )
                 ) {
@@ -1039,12 +1039,14 @@ class ApiHelper(private val activity: HomeActivity) {
                                                     val eta = activeRegions[j].nearestDriverEta
                                                     region.busy = eta == 0
                                                     region.nearestDriverEta = eta
+                                                    region.nearestDriverDistance = activeRegions[j].nearestDriverDistance
                                                 }
                                             }
                                             if (!isFoundInActiveRegions) {
                                                 region.isSelected = isOldSelected
                                                 region.busy = true
                                                 region.nearestDriverEta = 0
+                                                region.nearestDriverDistance = "0"
                                             }
                                         }
                                     }
@@ -1063,12 +1065,14 @@ class ApiHelper(private val activity: HomeActivity) {
                                                     val eta = activeRegions[j].nearestDriverEta
                                                     region.busy = eta == 0
                                                     region.nearestDriverEta = eta
+                                                    region.nearestDriverDistance = activeRegions[j].nearestDriverDistance
                                                 }
                                             }
                                             if (!isFoundInActiveRegions) {
                                                 region.isSelected = isOldSelected
                                                 region.busy = true
                                                 region.nearestDriverEta = 0
+                                                region.nearestDriverDistance = "0"
                                             }
                                         }
                                     }
@@ -1087,12 +1091,14 @@ class ApiHelper(private val activity: HomeActivity) {
                                                     val eta = activeRegions[j].nearestDriverEta
                                                     region.busy = eta == 0
                                                     region.nearestDriverEta = eta
+                                                    region.nearestDriverDistance = activeRegions[j].nearestDriverDistance
                                                 }
                                             }
                                             if (!isFoundInActiveRegions) {
                                                 region.isSelected = isOldSelected
                                                 region.busy = true
                                                 region.nearestDriverEta = 0
+                                                region.nearestDriverDistance = "0"
                                             }
                                         }
                                     }
@@ -1100,14 +1106,17 @@ class ApiHelper(private val activity: HomeActivity) {
                                     // No active regions — mark all as busy
                                     for (region in activity.regions.filterNotNull()) {
                                         region.nearestDriverEta = 0
+                                        region.nearestDriverDistance = "0"
                                         region.busy = true
                                     }
                                     for (region in activity.Oldregions.filterNotNull()) {
                                         region.nearestDriverEta = 0
+                                        region.nearestDriverDistance = "0"
                                         region.busy = true
                                     }
                                     for (region in activity.Secondregions.filterNotNull()) {
                                         region.nearestDriverEta = 0
+                                        region.nearestDriverDistance = "0"
                                         region.busy = true
                                     }
                                 }
@@ -1599,14 +1608,41 @@ class ApiHelper(private val activity: HomeActivity) {
 
                                     // Update My Location button position based on current sheet state
                                     activity.setupCurrentLocationButton()
+                                    
+                                    // Trigger Driver Lookup polling immediately to refresh ETA and Distance (Issue 2)
+                                    activity.startDriverLookupPolling()
                                 } else if (response.body()!!.flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                                     response.body()!!.flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()
                                 ) {
                                     com.inride.client.core.util.Utils.logoutUser(activity.mContext, activity)
                                     activity.cancelFindDriverETATime()
                                 } else if (response.body()!!.flag == 204 || response.body()!!.flag == 205 || response.body()!!.flag == 206) {
+                                    // Reset UI state to offline (Requirement)
+                                    if (activity.regions.isNotEmpty()) {
+                                        for (region in activity.regions.filterNotNull()) {
+                                            region.nearestDriverEta = 0
+                                            region.nearestDriverDistance = "0"
+                                            region.busy = true
+                                        }
+                                    }
+                                    if (activity.mDriverList != null) {
+                                        for (driver in activity.mDriverList!!) {
+                                            driver?.marker?.remove()
+                                        }
+                                        activity.mDriverList = ArrayList()
+                                    }
+                                    activity.refreshVehicleLists()
+                                    activity.refreshDriverMarkers()
+
                                     // Only show the dialog if it isn't already visible — prevents
                                     // duplicate dialogs from rapid or overlapping API calls
+                                    activity.shimmerLayout?.stopShimmer()
+                                    activity.binding!!.includeFindDriver.shimmerViewContainerCarList.stopShimmer()
+                                    activity.shimmer_view_container_two?.stopShimmer()
+                                    activity.shimmerLayout?.visibility = View.GONE
+                                    activity.binding!!.includeFindDriver.shimmerViewContainerCarList.visibility = View.GONE
+                                    activity.shimmer_view_dialogFindDriverConfirm?.visibility = View.GONE
+                                    activity.isRegionFareLoading = false
                                     if (!activity.noRegionDriverHelper.isVisible) {
                                         activity.isToLong = true
                                         activity.binding!!.includeMapIcon.imgCurrentLocation.visibility = View.GONE
@@ -1920,6 +1956,24 @@ class ApiHelper(private val activity: HomeActivity) {
                                     if (activity.pathToDropLocationPolyline == null) {
                                         activity.filterPolylineData()
                                     }
+                                } else {
+                                    // Handle non-200 flags in loop by marking as offline (Requirement)
+                                    logger.w("WhereToDriverLookUpLoop: Non-200 flag (${response.body()?.flag}) — resetting UI state")
+                                    if (activity.regions.isNotEmpty()) {
+                                        for (region in activity.regions.filterNotNull()) {
+                                            region.nearestDriverEta = 0
+                                            region.nearestDriverDistance = "0"
+                                            region.busy = true
+                                        }
+                                    }
+                                    if (activity.mDriverList != null) {
+                                        for (driver in activity.mDriverList!!) {
+                                            driver?.marker?.remove()
+                                        }
+                                        activity.mDriverList = ArrayList()
+                                    }
+                                    activity.refreshVehicleLists()
+                                    activity.refreshDriverMarkers()
                                 }
                             } catch (e: Exception) {
                                 logger.e("Exception occurred", e)
@@ -2029,10 +2083,12 @@ class ApiHelper(private val activity: HomeActivity) {
                                                     for (j in activeRegionsList.indices) {
                                                         val id = activeRegionsList[j].regionId
                                                         val resionCar = activeRegionsList[j].nearestDriverEta
+                                                        val distCar = activeRegionsList[j].nearestDriverDistance
 
                                                     if (regId == id) {
                                                         isFoundInActiveRegions = true
                                                         activity.regions.get(i)!!.isSelected = isOldSelected
+                                                        activity.regions.get(i)!!.nearestDriverDistance = distCar
                                                         if (resionCar == 0) {
                                                             activity.regions.get(i)!!.busy = true
                                                             activity.regions.get(i)!!.nearestDriverEta = resionCar
@@ -2046,6 +2102,7 @@ class ApiHelper(private val activity: HomeActivity) {
                                                     activity.regions.get(i)!!.isSelected = isOldSelected
                                                     activity.regions.get(i)!!.busy = true
                                                     activity.regions.get(i)!!.nearestDriverEta = 0
+                                                    activity.regions.get(i)!!.nearestDriverDistance = "0"
                                                 }
                                             }
                                             activity.refreshVehicleLists()
@@ -2059,10 +2116,12 @@ class ApiHelper(private val activity: HomeActivity) {
                                                     for (j in activeRegionsList.indices) {
                                                         val id = activeRegionsList[j].regionId
                                                         val resionCar = activeRegionsList[j].nearestDriverEta
+                                                        val distCar = activeRegionsList[j].nearestDriverDistance
 
                                                         if (regId == id) {
                                                             isFoundInActiveRegions = true
                                                             activity.Oldregions.get(i)!!.isSelected = isOldSelected
+                                                            activity.Oldregions.get(i)!!.nearestDriverDistance = distCar
                                                             if (resionCar == 0) {
                                                                 activity.Oldregions.get(i)!!.busy = true
                                                                 activity.Oldregions.get(i)!!.nearestDriverEta = resionCar
@@ -2076,6 +2135,7 @@ class ApiHelper(private val activity: HomeActivity) {
                                                     activity.Oldregions.get(i)!!.isSelected = isOldSelected
                                                     activity.Oldregions.get(i)!!.busy = true
                                                     activity.Oldregions.get(i)!!.nearestDriverEta = 0
+                                                    activity.Oldregions.get(i)!!.nearestDriverDistance = "0"
                                                 }
                                             }
                                         }
@@ -2088,10 +2148,12 @@ class ApiHelper(private val activity: HomeActivity) {
                                                     for (j in activeRegionsList.indices) {
                                                         val id = activeRegionsList[j].regionId
                                                         val resionCar = activeRegionsList[j].nearestDriverEta
+                                                        val distCar = activeRegionsList[j].nearestDriverDistance
 
                                                         if (regId == id) {
                                                             isFoundInActiveRegions = true
                                                             activity.Secondregions.get(i)!!.isSelected = isOldSelected
+                                                            activity.Secondregions.get(i)!!.nearestDriverDistance = distCar
                                                             if (resionCar == 0) {
                                                                 activity.Secondregions.get(i)!!.busy = true
                                                                 activity.Secondregions.get(i)!!.nearestDriverEta = resionCar
@@ -2105,6 +2167,7 @@ class ApiHelper(private val activity: HomeActivity) {
                                                     activity.Secondregions.get(i)!!.isSelected = isOldSelected
                                                     activity.Secondregions.get(i)!!.busy = true
                                                     activity.Secondregions.get(i)!!.nearestDriverEta = 0
+                                                    activity.Secondregions.get(i)!!.nearestDriverDistance = "0"
                                                 }
                                             }
                                             activity.refreshVehicleLists()
@@ -2113,18 +2176,21 @@ class ApiHelper(private val activity: HomeActivity) {
                                         if (activity.regions.isNotEmpty()) {
                                             for (region in activity.regions.filterNotNull()) {
                                                 region.nearestDriverEta = 0
+                                                region.nearestDriverDistance = "0"
                                                 region.busy = true
                                             }
                                         }
                                         if (activity.Oldregions.isNotEmpty()) {
                                             for (region in activity.Oldregions.filterNotNull()) {
                                                 region.nearestDriverEta = 0
+                                                region.nearestDriverDistance = "0"
                                                 region.busy = true
                                             }
                                         }
                                         if (activity.Secondregions.isNotEmpty()) {
                                             for (region in activity.Secondregions.filterNotNull()) {
                                                 region.nearestDriverEta = 0
+                                                region.nearestDriverDistance = "0"
                                                 region.busy = true
                                             }
                                         }
@@ -2185,7 +2251,40 @@ class ApiHelper(private val activity: HomeActivity) {
                                     if (activity.pathToDropLocationPolyline == null) {
                                         activity.filterPolylineData()
                                     }
-                                }
+                                    } else {
+                                        // Handle non-200 flags (e.g. 204, 205, etc.) by marking as offline
+                                        logger.w("GetDriverLookUpLoop: Non-200 flag (${responseBody?.flag}) — resetting UI state")
+                                        if (activity.regions.isNotEmpty()) {
+                                            for (region in activity.regions.filterNotNull()) {
+                                                region.nearestDriverEta = 0
+                                                region.nearestDriverDistance = "0"
+                                                region.busy = true
+                                            }
+                                        }
+                                        if (activity.Oldregions.isNotEmpty()) {
+                                            for (region in activity.Oldregions.filterNotNull()) {
+                                                region.nearestDriverEta = 0
+                                                region.nearestDriverDistance = "0"
+                                                region.busy = true
+                                            }
+                                        }
+                                        if (activity.Secondregions.isNotEmpty()) {
+                                            for (region in activity.Secondregions.filterNotNull()) {
+                                                region.nearestDriverEta = 0
+                                                region.nearestDriverDistance = "0"
+                                                region.busy = true
+                                            }
+                                        }
+                                        if (activity.mDriverList != null) {
+                                            for (driver in activity.mDriverList!!) {
+                                                driver?.marker?.remove()
+                                            }
+                                            activity.mDriverList!!.clear()
+                                        }
+                                        
+                                        activity.refreshVehicleLists()
+                                        activity.refreshDriverMarkers()
+                                    }
                             } catch (e: Exception) {
                                 logger.e("Exception occurred", e)
                             }
@@ -2789,7 +2888,7 @@ class ApiHelper(private val activity: HomeActivity) {
                                 activity.appliedPromo = jsonObject.getInt("applied_promo_id")
                                 activity.binding!!.includeFindDriver.tvEnterCode.text = activity.mContext.getString(R.string.coupon_applied_new)
                                 activity.binding!!.includeFindDriver.relPromoCodeView.visibility = View.GONE
-                                activity.hidePromoBanner()
+                                activity.promoHelper.hidePromoBanner()
                                 tvError.setTextColor(activity.mContext.getColor(R.color.green))
                                 tvError.visibility = View.VISIBLE
                                 tvError.text = jObj.getString("message")

@@ -35,7 +35,6 @@ class DriverHelper(private val activity: HomeActivity) {
     var checkDriveStatusTimerTaskETA: TimerTask? = null
 
     // Open Find a Driver Layout
-    @RequiresPermission(allOf = [permission.ACCESS_FINE_LOCATION, permission.ACCESS_COARSE_LOCATION])
     fun openFindADriverScreen(isFrom: String) {
         activity.binding!!.includeFindDriver.relPromoCodeView.visibility = View.GONE
 
@@ -93,12 +92,16 @@ class DriverHelper(private val activity: HomeActivity) {
             activity.mMap!!.isMyLocationEnabled = false
         }
 
-        if (activity.vehiclesRegionAdapter != null) {
-            activity.refreshVehicleLists()
-        }
+        activity.refreshVehicleLists()
 
         activity.binding!!.includeHomeInitial.whereToLayout!!.setVisibility(View.GONE)
         activity.showComposeWhereToSheet(false)  // Explicitly hide Compose card too
+
+        // Ensure keyboard is dismissed and focus cleared on navigation (Requirement)
+        com.inride.client.core.util.Utils.hideKeyboard(activity)
+        activity.binding?.includeHomeInitial?.editTextSearchInitial?.clearFocus()
+        activity.binding?.includeHomeInitial?.editTextSearchDestInitial?.clearFocus()
+
         activity.menuImgView!!.visibility = View.GONE
         activity.binding!!.txtMainHeading!!.visibility = View.GONE
         activity.menuImgViewForNoInternet!!.visibility = View.GONE
@@ -160,7 +163,10 @@ class DriverHelper(private val activity: HomeActivity) {
                 sourceText = resolvedPickup,
                 destinationText = resolvedDest,
                 isSearching = false,
-                searchResults = emptyList()
+                sourceSearchResults = emptyList(),
+                destinationSearchResults = emptyList(),
+                sourceHasTyped = false,
+                destinationHasTyped = false
             )
 
             // Reset Book Again flag after processing

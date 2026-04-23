@@ -21,6 +21,7 @@ data class Region(
     @SerializedName("rideDistance") @Expose var rideDistance: Double? = null,
     @SerializedName("rideTime") @Expose var rideTime: Int? = null,
     @SerializedName("nearestDriverEta") @Expose var nearestDriverEta: Int? = null,
+    @SerializedName("nearestDriverDistance") @Expose var nearestDriverDistance: String? = null,
     @SerializedName("cancellation_charges") @Expose var cancellation_charges: Int? = 0,
     @SerializedName("cancel_threshold_time") @Expose var cancel_threshold_time: Int? = 0,
     @SerializedName("banner_image") @Expose var banner_image: String? = null,

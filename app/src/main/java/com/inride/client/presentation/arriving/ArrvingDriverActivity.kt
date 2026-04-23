@@ -27,7 +27,6 @@ import android.util.DisplayMetrics
 import com.inride.client.core.util.AppLogger
 import com.inride.client.core.util.SocketDebugOverlay
 import com.inride.client.core.network.socket.SocketConnectionStatusEvent
-import com.inride.client.BuildConfig
 import android.util.TypedValue
 import android.view.View
 import android.widget.ImageView
@@ -332,9 +331,9 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
         setContentView(R.layout.activity_arriving_driver)
         screenHeight = displayMetrics.heightPixels
 
-        if (BuildConfig.DEBUG) {
-            socketDebugOverlay = SocketDebugOverlay(this)
-        }
+//        if (BuildConfig.DEBUG) {
+//            socketDebugOverlay = SocketDebugOverlay(this)
+//        }
 
         if (get(mContext, Preferences.KEY_LATITUDE) != "") {
             currentLatitude = (get(mContext, Preferences.KEY_LATITUDE) ?: "0.0").toDouble()

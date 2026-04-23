@@ -32,4 +32,7 @@ object SocketConstant {
     /** Socket path for rides / driver tracking (from config: "rides_socket_path") */
     @JvmField
     var RIDES_SOCKET_PATH: String? = null
+
+    @JvmField
+    val CHANNEL_DRIVER_LOOKUP = "driver_lookup"
 }
