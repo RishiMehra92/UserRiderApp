@@ -25,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.core.app.ActivityCompat
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationServices
+import com.google.android.gms.maps.MapsInitializer
 import com.google.firebase.FirebaseApp
 import com.google.firebase.messaging.FirebaseMessaging
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
@@ -131,6 +132,7 @@ class SplashScreenActivity : BaseComposeActivity() {
         splashStartTime = System.currentTimeMillis()
        // Log.d(TAG, "⏱ onCreate START")
         setupStatusBar()
+        prewarmMapRenderer()
 
         // ── Compose UI ──────────────────────────────────────────
         setThemedContent {
@@ -257,6 +259,19 @@ class SplashScreenActivity : BaseComposeActivity() {
         fetchRemoteConfig()
 
         // Do not connect sockets here: wait for remote config + session controller flow.
+    }
+
+    private fun prewarmMapRenderer() {
+        try {
+            MapsInitializer.initialize(
+                applicationContext,
+                MapsInitializer.Renderer.LATEST
+            ) { renderer ->
+                logger.d("MapWarmup: splash renderer initialized: $renderer")
+            }
+        } catch (e: Exception) {
+            logger.w("MapWarmup: splash renderer init failed", e)
+        }
     }
 
     // ─────────────────────────────────────────────────────────────
@@ -545,7 +560,7 @@ class SplashScreenActivity : BaseComposeActivity() {
                         proceedAfterConfig()
                     }
                 } else {
-                    Preferences.saveSync(this, Preferences.BASE_URL_LIST, Gson().toJson(baseUrls))
+                    Preferences.save(this, Preferences.BASE_URL_LIST, Gson().toJson(baseUrls))
                     proceedAfterConfig()
                 }
             } else {
@@ -924,7 +939,7 @@ class SplashScreenActivity : BaseComposeActivity() {
         batch[Preferences.KEY_PAYOUT_ERROR_LOW_WALLET] = data.payout_error_message_low_wallet ?: ""
         batch[Preferences.KEY_CUSTOMER_LOCATION_TIMER] =
             data.update_customer_ride_location_timer ?: ""
-        batch[Preferences.KEY_SIP_SERVER] = data.sip_server ?: ""
+        // SIP removed — sip_server no longer stored
         batch[Preferences.KEY_USER_ID] = data.userId ?: ""
         batch[Preferences.IS_NEW_PROMO] = data.is_new_promo ?: 0
 
@@ -962,10 +977,13 @@ class SplashScreenActivity : BaseComposeActivity() {
         batch[Preferences.LAST_SESSION_DATA] = ""
         batch[Preferences.KEY_BLACKLIST_API] = data.blackListAPI?.joinToString(",") ?: ""
         logger.d("data.userId ${data.userId.toString()}" )
+        // Include auth fields in the batch — apply() flushes to the in-memory
+        // SharedPreferences cache immediately, so any subsequent Preferences.get()
+        // call in the same process will read the correct values. Disk persistence
+        // happens asynchronously, avoiding a main-thread block.
+        batch[Preferences.KEY_USER_ID] = data.userId ?: ""
+        batch[Preferences.ACCESS_TOKEN] = data.accessToken ?: ""
         Preferences.saveBatch(this, batch)
-        // Ensure auth fields are immediately persisted for socket auth query usage.
-        Preferences.saveSync(this, Preferences.KEY_USER_ID, data.userId ?: "")
-        Preferences.saveSync(this, Preferences.ACCESS_TOKEN, data.accessToken ?: "")
     }
 
     private fun handleEngagementStatus(data: Datum, _response: VerifyOTPResponse, gson: Gson) {

@@ -48,6 +48,7 @@ import com.inride.client.presentation.adapters.SelfSearchAutocompleteAdapter
 import com.inride.client.presentation.adapters.ViewPager2Adapter
 import com.inride.client.core.common.Preferences
 import com.inride.client.core.common.ZoomIcon
+import com.inride.client.data.cache.FindDriverSessionCache
  import com.inride.client.presentation.rating.RatingScreenActivity
 import com.inride.client.presentation.startbid.StartBidActivity
 import com.inride.client.data.remote.response.autocompleteResponse.PlacesAutocompleteResponse
@@ -262,11 +263,17 @@ class ApiHelper(private val activity: HomeActivity) {
                                 if (response.body()!!.flag == 200) {
                                     activity.binding!!.includeHomeInitial.shimmerViewHome.stopShimmer()
                                     activity.binding!!.includeHomeInitial.shimmerViewHome.visibility = View.GONE
+                                    activity.homeTabListModel!!.clear()
+                                    activity.binding!!.includeHomeInitial.tabs.removeAllTabs()
+                                    activity.binding!!.includeHomeInitial.tabsInside.removeAllTabs()
                                     activity.homeTabListModel!!.addAll(response.body()!!.data ?: emptyList())
 
                                     if (activity.homeTabListModel != null && activity.homeTabListModel!!.size > 0) {
                                         for (i in activity.homeTabListModel!!.indices) {
                                             val mHomeTabInside = activity.homeTabListModel!!.get(i)!!.list?.toMutableList() ?: mutableListOf()
+                                            mHomeTabInside.removeAll {
+                                                it.addressName == activity.getString(R.string.current_location) || it.addressName == "Set On Map"
+                                            }
                                             val mTabList = com.inride.client.domain.models.hometab.List()
                                             mTabList.addressName = activity.getString(R.string.current_location)
                                             mTabList.addressDes = "Set your current location"
@@ -564,6 +571,8 @@ class ApiHelper(private val activity: HomeActivity) {
                 activity.binding!!.includeHomeInitial.editTextSearchInitial.setText(splitName)
                 activity.whereToState = activity.whereToState.copy(sourceText = splitName)
                 activity.binding!!.includeHomeInitial.editTextSearchDestInitial.requestFocus()
+                // Refresh SearchHelper cache so isCurrentLocationText() uses the new address
+                activity.searchHelper.refreshCurrentLocationCache()
             },
             onFailure = {
                 logger.e("All geocode attempts failed for callCurrentLocation")
@@ -1211,6 +1220,149 @@ class ApiHelper(private val activity: HomeActivity) {
         }
     }
 
+    private fun stopRegionFareLoadingUi() {
+        activity.shimmerLayout?.stopShimmer()
+        activity.binding!!.includeFindDriver.shimmerViewContainerCarList.stopShimmer()
+        activity.shimmer_view_container_two?.stopShimmer()
+        activity.shimmerLayout?.visibility = View.GONE
+        activity.binding!!.includeFindDriver.shimmerViewContainerCarList.visibility = View.GONE
+        activity.shimmer_view_dialogFindDriverConfirm?.visibility = View.GONE
+        activity.isRegionFareLoading = false
+    }
+
+    private fun buildFindDriverRouteKey(
+        sourceLat: Double,
+        sourceLng: Double,
+        destinationLat: Double,
+        destinationLng: Double,
+        pickupAddress: String,
+        dropAddress: String
+    ): String {
+        return FindDriverSessionCache.buildRouteKey(
+            sourceLat = sourceLat,
+            sourceLng = sourceLng,
+            destinationLat = destinationLat,
+            destinationLng = destinationLng,
+            pickupAddress = pickupAddress,
+            dropAddress = dropAddress
+        )
+    }
+
+    private fun buildCurrentFindDriverRouteKey(): String {
+        val srcLat = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_LAT).toDoubleOrNull()
+            ?: activity.sourceLatitude
+        val srcLng = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_LONG).toDoubleOrNull()
+            ?: activity.sourceLongitude
+        val dstLat = Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_LAT).toDoubleOrNull()
+            ?: activity.destinationLatitude
+        val dstLng = Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_LONG).toDoubleOrNull()
+            ?: activity.destinationLongitude
+        return buildFindDriverRouteKey(
+            sourceLat = srcLat,
+            sourceLng = srcLng,
+            destinationLat = dstLat,
+            destinationLng = dstLng,
+            pickupAddress = safePickupAddress(),
+            dropAddress = safeDropAddress()
+        )
+    }
+
+    private fun applyWalletJson(body: JsonObject) {
+        val jObj = JSONObject(body.toString())
+        val flag = jObj.optInt("flag", ApiResponseFlags.SUCCESS_FLAG.getOrdinal())
+        if (flag == ApiResponseFlags.SUCCESS_FLAG.getOrdinal()) {
+            val jObjData = jObj.optJSONObject("data")
+            val walletBalanceValue = jObjData?.optString("wallet_balance")
+                ?: jObjData?.optString("wallet_balace")
+                ?: "0"
+            val walletBalanceFloat = walletBalanceValue.toFloatOrNull() ?: 0f
+            Preferences.saveFloat(activity.mContext, Preferences.WALLET_BALANCE, walletBalanceFloat)
+        }
+    }
+
+    private fun applyCachedRegionFare(
+        cachedResponse: RegionFareModel,
+        savedSelectedIndex: Int
+    ) {
+        if (!activity.isFromDriver || cachedResponse.flag != 200) return
+
+        stopRegionFareLoadingUi()
+
+        activity.binding!!.includeMapIcon.imgCurrentLocation.visibility = View.VISIBLE
+        activity.binding!!.includeMapIcon.googleLogo.visibility = View.GONE
+        activity.rideTime = cachedResponse.customerrideTime.toString()
+        activity.rideDistance = cachedResponse.customerRideDistance.toString()
+        activity.mCurrency = cachedResponse.currency
+
+        val currentState = activity.behaviorConfirm?.state
+        if (currentState == BottomSheetBehavior.STATE_HALF_EXPANDED ||
+            currentState == BottomSheetBehavior.STATE_EXPANDED
+        ) {
+            activity.recyclerViewVehicle!!.visibility = View.VISIBLE
+            activity.recyclerViewVehicleSecond!!.visibility = View.GONE
+        } else {
+            activity.recyclerViewVehicle!!.visibility = View.GONE
+            activity.recyclerViewVehicleSecond!!.visibility = View.VISIBLE
+        }
+        activity.binding!!.includeFindDriver.rrPaymentView.visibility = View.VISIBLE
+        activity.binding!!.includeFindDriver.btnConfirmRequestDisabled.visibility = View.GONE
+        if (activity.isScheduleON) {
+            activity.binding!!.includeFindDriver.buttonConfirmSchedule.visibility = View.VISIBLE
+            activity.binding!!.includeFindDriver.buttonConfirmRequest.visibility = View.GONE
+        } else {
+            activity.binding!!.includeFindDriver.buttonConfirmRequest.visibility = View.VISIBLE
+            activity.binding!!.includeFindDriver.buttonConfirmSchedule.visibility = View.GONE
+        }
+
+        val gson = Gson()
+        val regionsList = cachedResponse.regions ?: emptyList()
+        activity.regions.clear()
+        activity.Oldregions.clear()
+        activity.Secondregions.clear()
+
+        regionsList.forEachIndexed { index, region ->
+            val regionJson = gson.toJson(region)
+            val regionForMain = gson.fromJson(regionJson, Region::class.java)
+            val regionForOld = gson.fromJson(regionJson, Region::class.java)
+            val regionForSecond = gson.fromJson(regionJson, Region::class.java)
+            regionForMain.busy = (regionForMain.nearestDriverEta == 0)
+            regionForOld.busy = (regionForOld.nearestDriverEta == 0)
+            regionForSecond.busy = (regionForSecond.nearestDriverEta == 0)
+            activity.regions.add(index, regionForMain)
+            activity.Oldregions.add(index, regionForOld)
+            if (index <= 2) activity.Secondregions.add(index, regionForSecond)
+        }
+
+        if (activity.regions.isNotEmpty()) {
+            var selectedIndex = savedSelectedIndex
+            if (selectedIndex !in activity.regions.indices) selectedIndex = 0
+            activity.regions.forEachIndexed { i, region -> region?.isSelected = i == selectedIndex }
+            activity.Oldregions.forEachIndexed { i, region -> region?.isSelected = i == selectedIndex }
+            activity.Secondregions.forEachIndexed { i, region -> region?.isSelected = i == selectedIndex }
+            activity.changeConfirmButtonName(activity.regions[selectedIndex]?.regionName)
+        }
+
+        if (cachedResponse.drivers != null) {
+            if (activity.mDriverList != null) {
+                activity.mDriverList!!.forEach { it?.marker?.remove() }
+                activity.mDriverList!!.clear()
+            }
+            activity.mDriverList = ArrayList(cachedResponse.drivers)
+            activity.refreshDriverMarkers()
+        } else {
+            var selectedIndex = activity.regions.indexOfFirst { it?.isSelected == true }
+            if (selectedIndex < 0 && activity.regions.isNotEmpty()) selectedIndex = 0
+            if (selectedIndex >= 0) activity.changeTimeInMarkerRegion("1", activity.regions, selectedIndex)
+        }
+
+        activity.setupVehicleComposeLists()
+        activity.refreshVehicleLists()
+        activity.filterPolylineData()
+        activity.startMarkerWatcher()
+        activity.setupCurrentLocationButton()
+        activity.startDriverLookupPolling()
+    }
+
     @JvmOverloads
     fun callApiGetRegionFare(showShimmer: Boolean = true) {
         activity.isPromoVisible = false
@@ -1234,6 +1386,7 @@ class ApiHelper(private val activity: HomeActivity) {
                 activity.recyclerViewVehicle!!.visibility = View.GONE
                 activity.recyclerViewVehicleSecond!!.visibility = View.GONE
             }
+            var routeCacheKey = ""
             try {
                 val apiInterface = ApiClient.client.create<ApiInterface>(ApiInterface::class.java)
                 val params = HashMap<String, String>()
@@ -1291,6 +1444,35 @@ class ApiHelper(private val activity: HomeActivity) {
                     }
                 }
 
+                val sourceLatForKey = params["latitude"]?.toDoubleOrNull() ?: activity.sourceLatitude
+                val sourceLngForKey = params["longitude"]?.toDoubleOrNull() ?: activity.sourceLongitude
+                val destinationLatForKey = params["op_drop_latitude"]?.toDoubleOrNull() ?: activity.destinationLatitude
+                val destinationLngForKey = params["op_drop_longitude"]?.toDoubleOrNull() ?: activity.destinationLongitude
+                val pickupAddressForKey = params["pickup_location_address"].orEmpty()
+                val dropAddressForKey = params["drop_location_address"].orEmpty()
+                routeCacheKey = buildFindDriverRouteKey(
+                    sourceLat = sourceLatForKey,
+                    sourceLng = sourceLngForKey,
+                    destinationLat = destinationLatForKey,
+                    destinationLng = destinationLngForKey,
+                    pickupAddress = pickupAddressForKey,
+                    dropAddress = dropAddressForKey
+                ) + "|promo=${params["promo_applied"]}:${params["promo_to_apply"]}|schedule=${params["start_date"].orEmpty()}"
+
+                if (activity.isFromDriver) {
+                    FindDriverSessionCache.getRegionFare(routeCacheKey)?.let { cached ->
+                        logger.d("RegionFare cache HIT routeKey=$routeCacheKey")
+                        applyCachedRegionFare(cached, savedSelectedIndex)
+                        return
+                    }
+
+                    if (!FindDriverSessionCache.markRegionFareInFlight(routeCacheKey)) {
+                        logger.d("RegionFare request skipped (already in-flight) routeKey=$routeCacheKey")
+                        stopRegionFareLoadingUi()
+                        return
+                    }
+                }
+
                 HomeUtil().putDefaultParams(params)
                 @Suppress("UNCHECKED_CAST")
                 logger.i("FindADriver-callApiGetRegionFare Params: ${JSONObject(params as Map<Any, Any>)}")
@@ -1304,6 +1486,9 @@ class ApiHelper(private val activity: HomeActivity) {
                         val gson = Gson()
                         val selectedRegionData = gson.toJson(response.body())
                         logger.i("FindADriver-Response: $selectedRegionData")
+                        if (activity.isFromDriver) {
+                            if (routeCacheKey.isNotEmpty()) FindDriverSessionCache.clearRegionFareInFlight(routeCacheKey)
+                        }
 
                         if (activity.isFromDriver) {
                             activity.shimmerLayout?.stopShimmer()
@@ -1321,6 +1506,12 @@ class ApiHelper(private val activity: HomeActivity) {
 
                             try {
                                 if (response.body()!!.flag == 200) {
+                                    if (activity.isFromDriver) {
+                                        response.body()?.let { fresh ->
+                                            FindDriverSessionCache.putRegionFare(routeCacheKey, fresh)
+                                            logger.d("RegionFare cache STORE routeKey=$routeCacheKey")
+                                        }
+                                    }
                                     activity.binding!!.includeMapIcon.imgCurrentLocation.visibility = View.VISIBLE
                                     activity.binding!!.includeMapIcon.googleLogo.visibility = View.GONE
                                     activity.rideTime = response.body()!!.customerrideTime.toString() + ""
@@ -1668,6 +1859,9 @@ class ApiHelper(private val activity: HomeActivity) {
                     }
 
                     override fun onFailure(call: Call<RegionFareModel?>, t: Throwable) {
+                        if (activity.isFromDriver) {
+                            if (routeCacheKey.isNotEmpty()) FindDriverSessionCache.clearRegionFareInFlight(routeCacheKey)
+                        }
                         activity.shimmerLayout?.stopShimmer()
                         activity.binding!!.includeFindDriver.shimmerViewContainerCarList.stopShimmer()
                         activity.shimmer_view_container_two?.stopShimmer()
@@ -1682,6 +1876,9 @@ class ApiHelper(private val activity: HomeActivity) {
                     }
                 })
             } catch (e: Exception) {
+                if (activity.isFromDriver) {
+                    if (routeCacheKey.isNotEmpty()) FindDriverSessionCache.clearRegionFareInFlight(routeCacheKey)
+                }
                 activity.isRegionFareLoading = false
                 Constants.BASE_URL = Preferences.get(activity.mContext, Preferences.REMOTE_BASE_URL)
                 logger.e("Exception occurred", e)
@@ -2683,10 +2880,19 @@ class ApiHelper(private val activity: HomeActivity) {
                                 if (sourceType == "source") {
                                     Preferences.save(activity.mContext, Preferences.KEY_SOURCE_LAT, lat.toString())
                                     Preferences.save(activity.mContext, Preferences.KEY_SOURCE_LONG, lng.toString())
+                                    activity.updatePickupManualSelection(true)
                                     activity.sourceLatitude = lat
                                     activity.sourceLongitude = lng
-                                    // After source is set, move focus to destination
-                                    if (activity.whereToState.destinationText.isEmpty()) {
+                                    activity.selectedSourceLocation = com.inride.client.domain.models.LocationModel(
+                                        address = activity.whereToState.sourceText,
+                                        lat = lat,
+                                        lng = lng,
+                                        placeId = placeId,
+                                        source = com.inride.client.domain.models.LocationSource.SEARCH
+                                    )
+                                    // If destination is already selected (e.g. after swap), proceed directly.
+                                    // Otherwise, move focus to destination input.
+                                    if (!activity.tryProceedAfterSourceSelection("COMPOSE_SEARCH_RESULT_SOURCE_GOOGLE")) {
                                         activity.currentEditFocus = true
                                         activity.whereToState = activity.whereToState.copy(requestDestinationFocus = true)
                                         activity.binding?.includeHomeInitial?.editTextSearchDestInitial?.requestFocus()
@@ -3238,15 +3444,38 @@ class ApiHelper(private val activity: HomeActivity) {
 
     fun fetchWalletBalance() {
         if (MyApplication.getInstance().isOnline()) {
-            val apiInterface =
-                ApiClient.client.create<ApiInterface>(ApiInterface::class.java)
             val access_token = Preferences.get(
                 activity.mContext,
                 Preferences.ACCESS_TOKEN
             )
+            if (access_token.isBlank()) {
+                logger.w("fetchWalletBalance skipped: access token is empty")
+                return
+            }
+            val routeCacheKey = buildCurrentFindDriverRouteKey()
+            if (activity.isFromDriver) {
+                FindDriverSessionCache.getWallet(routeCacheKey)?.let { cached ->
+                    logger.d("Wallet cache HIT routeKey=$routeCacheKey")
+                    try {
+                        applyWalletJson(cached)
+                    } catch (e: Exception) {
+                        logger.e("Wallet cache parse failure routeKey=$routeCacheKey", e)
+                    }
+                    return
+                }
+                if (!FindDriverSessionCache.markWalletInFlight(routeCacheKey)) {
+                    logger.d("Wallet request skipped (already in-flight) routeKey=$routeCacheKey")
+                    return
+                }
+            }
+            val apiInterface =
+                ApiClient.client.create<ApiInterface>(ApiInterface::class.java)
             val params = HashMap<String, String>()
             params["access_token"] = access_token
             if (!putStoredCurrentLocationOrAbort(params, "latitude", "longitude", "fetchWalletBalance")) {
+                if (activity.isFromDriver) {
+                    FindDriverSessionCache.clearWalletInFlight(routeCacheKey)
+                }
                 return
             }
             HomeUtil().putDefaultParams(params)
@@ -3256,24 +3485,29 @@ class ApiHelper(private val activity: HomeActivity) {
                     call: Call<JsonObject?>,
                     response: Response<JsonObject?>
                 ) {
+                    if (activity.isFromDriver) {
+                        FindDriverSessionCache.clearWalletInFlight(routeCacheKey)
+                    }
                     try {
-                        val jObj = JSONObject(response.body().toString())
-                        val flag =
-                            jObj.optInt("flag", ApiResponseFlags.SUCCESS_FLAG.getOrdinal())
-
-                        if (flag == ApiResponseFlags.SUCCESS_FLAG.getOrdinal()) {
-                            val jObjData = jObj.getJSONObject("data")
-                            val walletBalance =
-                                jObjData.getDouble("wallet_balace")
-                            val walletBalanceFloat = walletBalance.toFloat()
-                            Preferences.saveFloat(
-                                    activity.mContext,
-                                    Preferences.WALLET_BALANCE,
-                                    walletBalanceFloat
-                                )
+                        val body = response.body()
+                        if (body != null) {
+                            applyWalletJson(body)
+                            if (activity.isFromDriver) {
+                                val jObj = JSONObject(body.toString())
+                                val flag = jObj.optInt("flag", ApiResponseFlags.SUCCESS_FLAG.getOrdinal())
+                                if (flag == ApiResponseFlags.SUCCESS_FLAG.getOrdinal()) {
+                                    FindDriverSessionCache.putWallet(routeCacheKey, body)
+                                    logger.d("Wallet cache STORE routeKey=$routeCacheKey")
+                                }
+                            }
                         }
                     } catch (exception: Exception) {
                         logger.e("Exception occurred", exception)
+                        if (activity.isFromDriver) {
+                            FindDriverSessionCache.getWallet(routeCacheKey)?.let { fallback ->
+                                runCatching { applyWalletJson(fallback) }
+                            }
+                        }
                     }
                 }
 
@@ -3281,6 +3515,13 @@ class ApiHelper(private val activity: HomeActivity) {
                     call: Call<JsonObject?>,
                     t: Throwable
                 ) {
+                    if (activity.isFromDriver) {
+                        FindDriverSessionCache.clearWalletInFlight(routeCacheKey)
+                        FindDriverSessionCache.getWallet(routeCacheKey)?.let { fallback ->
+                            logger.d("Wallet cache FALLBACK routeKey=$routeCacheKey")
+                            runCatching { applyWalletJson(fallback) }
+                        }
+                    }
                 }
             })
         }

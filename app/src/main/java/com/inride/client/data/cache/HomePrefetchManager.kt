@@ -46,27 +46,37 @@ object HomePrefetchManager {
 
         scope.launch {
             try {
-                // Fire fetch_user_address + city_address + get_settings in parallel
-                val addressDeferred = async { homeRepository.fetchUserAddress(params) }
-                val tabListDeferred = async { homeRepository.callHomeTabList(params) }
-                val settingsDeferred = async { homeRepository.getSetting(params) }
+                val cachedCity = ApiCacheManager.get(
+                    context,
+                    ApiCacheManager.KEY_CITY_ADDRESS_CACHE,
+                    ApiCacheManager.KEY_CITY_ADDRESS_TIMESTAMP,
+                    ApiCacheManager.TTL_24_HOURS
+                )
+                val cachedSettings = ApiCacheManager.get(
+                    context,
+                    ApiCacheManager.KEY_SETTINGS_CACHE,
+                    ApiCacheManager.KEY_SETTINGS_TIMESTAMP,
+                    ApiCacheManager.TTL_1_HOUR
+                )
+                val isCityCacheValid = !cachedCity.isNullOrBlank()
+                val isSettingsCacheValid = !cachedSettings.isNullOrBlank()
+                logger.d(
+                    "Prefetch cache state: cityValid=$isCityCacheValid, settingsValid=$isSettingsCacheValid"
+                )
 
-                val addressResult = addressDeferred.await()
-                val tabResult = tabListDeferred.await()
-                val settingsResult = settingsDeferred.await()
-
-                // Cache results
-                if (addressResult is BaseResult.Success) {
-                    val gson = GsonBuilder().create()
-                    ApiCacheManager.put(
-                        context,
-                        ApiCacheManager.KEY_PREFETCH_ADDRESS_CACHE,
-                        ApiCacheManager.KEY_PREFETCH_ADDRESS_TIMESTAMP,
-                        gson.toJson(addressResult.data)
-                    )
-                    logger.d("Prefetched fetch_user_address")
+                if (isCityCacheValid && isSettingsCacheValid) {
+                    logger.d("Prefetch skipped: city_address and get_settings cache are valid")
+                    return@launch
                 }
 
+                // Fetch only missing/expired data
+                val tabListDeferred = if (!isCityCacheValid) async { homeRepository.callHomeTabList(params) } else null
+                val settingsDeferred = if (!isSettingsCacheValid) async { homeRepository.getSetting(params) } else null
+
+                val tabResult = tabListDeferred?.await()
+                val settingsResult = settingsDeferred?.await()
+
+                // Cache results
                 if (tabResult is BaseResult.Success && tabResult.data.flag == 200) {
                     val gson = GsonBuilder().create()
                     ApiCacheManager.put(

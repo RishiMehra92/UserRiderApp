@@ -65,7 +65,6 @@ import com.inride.client.core.database.LocationModel
 import com.inride.client.core.fcm.GCMIntentService
 import com.inride.client.data.remote.response.reasonModel.Iteam
 import com.inride.client.data.remote.response.reasonModel.MoreReason
-import com.inride.client.core.network.retrofit.ApiResponseFlags
 import com.inride.client.presentation.home.HomeActivity
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.InRideTheme
@@ -90,15 +89,11 @@ class RatingScreenActivity : AppCompatActivity() {
     private var currency by mutableStateOf("")
     private var paymentPreference by mutableIntStateOf(0)
 
-    // Compose-observable loading state (set from observer, read in Compose)
-    private val _isSubmitting = mutableStateOf(false)
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         parseLastRideData()
         fetchReasons()
-        observeRatingState()
 
         setContent {
             InRideTheme {
@@ -112,51 +107,7 @@ class RatingScreenActivity : AppCompatActivity() {
         }
     }
 
-    // ── Observe rating result imperatively (matching project pattern) ──
-    private fun observeRatingState() {
-        viewModel.ratingState.observe(this) { result ->
-            when (result) {
-                is BaseResult.Loading -> {
-                    _isSubmitting.value = true
-                }
-                is BaseResult.Success -> {
-                    val response = result.data
-                    when (response.flag) {
-                        143 -> {
-                            Preferences.save(this, Preferences.LAST_RIDE_DATA, "")
-                            // Clear destination so next ride starts fresh
-                            Preferences.save(this, Preferences.KEY_DESTINATION_LAT, "")
-                            Preferences.save(this, Preferences.KEY_DESTINATION_LONG, "")
-                            Preferences.save(this, Preferences.KEY_DESTINATION_NAME, "")
-                            Preferences.save(this, Preferences.KEY_DESTINATION_NAME_SHORT, "")
-                            handlePolyLineUpdate()
-                            GCMIntentService.clearNotifications(this)
-                            val intent = Intent(this,  HomeActivity::class.java)
-                            intent.putExtra("isFromRatingScreen", true)
-                            startActivity(intent)
-                            finish()
-                        }
-                        ApiResponseFlags.SESSIONEXPIRED401.getOrdinal(),
-                        ApiResponseFlags.SESSION_EXPIRED101.getOrdinal() -> {
-                            com.inride.client.core.util.Utils.logoutUser(this, this)
-                        }
-                        ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal() -> {
-                            _isSubmitting.value = false
-                            Toast.makeText(this, getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show()
-                        }
-                        else -> {
-                            _isSubmitting.value = false
-                            Toast.makeText(this, getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show()
-                        }
-                    }
-                }
-                is BaseResult.Error -> {
-                    _isSubmitting.value = false
-                    Toast.makeText(this, getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show()
-                }
-            }
-        }
-    }
+    // Navigation is handled immediately in submitRating() — no observer needed.
 
     private fun parseLastRideData() {
         val lastRideJson = Preferences.get(this, Preferences.LAST_RIDE_DATA)
@@ -193,7 +144,6 @@ class RatingScreenActivity : AppCompatActivity() {
         val moreReasons by viewModel.moreReasons.observeAsState(emptyList())
         val reasonsState by viewModel.reasonsState.observeAsState()
         var selectedRating by remember { mutableIntStateOf(3) }
-        val isSubmitting by _isSubmitting
 
         // Bottom sheet state — which reason category is currently open
         var bottomSheetReason by remember { mutableStateOf<MoreReason?>(null) }
@@ -276,8 +226,7 @@ class RatingScreenActivity : AppCompatActivity() {
                     }
                     submitRating(selectedRating)
                 },
-                isEnabled = selectedRating > 0 && !isSubmitting,
-                isLoading = isSubmitting,
+                isEnabled = selectedRating > 0,
                 modifier = Modifier
                     .padding(horizontal = 60.dp),
                 backgroundColor = InRideColors.DarkBlue,
@@ -683,6 +632,14 @@ class RatingScreenActivity : AppCompatActivity() {
 
     // ── Business logic ──────────────────────────────────────────
 
+    /**
+     * Called when the user taps "Done".
+     *
+     * Navigation happens immediately — the user is sent to [HomeActivity] right
+     * away without waiting for the network. Both [rate_the_driver] and the
+     * polyline update are fired as fire-and-forget calls on GlobalScope so they
+     * complete in the background even after this Activity is destroyed.
+     */
     private fun submitRating(givenRating: Int) {
         if (!MyApplication.getInstance().isOnline()) {
             Toast.makeText(this, getString(R.string.no_internet_connection), Toast.LENGTH_SHORT).show()
@@ -708,10 +665,31 @@ class RatingScreenActivity : AppCompatActivity() {
         }
 
         HomeUtil().putDefaultParams(params)
-        viewModel.submitRating(params)
+
+        // ── Fire APIs in background — must happen before finish() ──────────
+        viewModel.submitRatingFireAndForget(params)
+        firePolyLineUpdateAsync()
+
+        // ── Clear ride state and navigate immediately ───────────────────────
+        Preferences.save(this, Preferences.LAST_RIDE_DATA, "")
+        Preferences.save(this, Preferences.KEY_DESTINATION_LAT, "")
+        Preferences.save(this, Preferences.KEY_DESTINATION_LONG, "")
+        Preferences.save(this, Preferences.KEY_DESTINATION_NAME, "")
+        Preferences.save(this, Preferences.KEY_DESTINATION_NAME_SHORT, "")
+        GCMIntentService.clearNotifications(this)
+
+        val intent = Intent(this, HomeActivity::class.java)
+        intent.putExtra("isFromRatingScreen", true)
+        startActivity(intent)
+        finish()
     }
 
-    private fun handlePolyLineUpdate() {
+    /**
+     * Builds the polyline params from the local location DB and hands them to
+     * [RatingViewModel.updatePolyLineFireAndForget] so the upload completes
+     * even after this Activity finishes.
+     */
+    private fun firePolyLineUpdateAsync() {
         try {
             val locationModel = LocationModel(this)
             if (locationModel.latLngArray.size > 0) {
@@ -728,7 +706,7 @@ class RatingScreenActivity : AppCompatActivity() {
                 params["polygon_type"] = "DROP"
 
                 HomeUtil().putDefaultParams(params)
-                viewModel.updatePolyLine(params)
+                viewModel.updatePolyLineFireAndForget(params)
             }
         } catch (e: Exception) {
             logger.e("Polyline update failed", e)

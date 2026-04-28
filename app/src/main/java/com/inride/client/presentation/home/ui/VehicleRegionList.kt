@@ -103,7 +103,8 @@ private fun VehicleRegionItemContent(
         currency = currency,
         isScheduleOn = isScheduleOn,
         isSelected = region.isSelected,
-        isBusy = region.busy,
+        // For scheduled rides, availability at "now" should not disable vehicle choices.
+        isBusy = if (isScheduleOn) false else region.busy,
         displayData = if (region.isHourly) {
             VehicleRegionDisplayData(
                 hourlyFareText = region.hourlyFareText ?: "",

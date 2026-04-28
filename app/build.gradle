@@ -120,20 +120,17 @@ dependencies {
     androidTestImplementation 'androidx.test.espresso:espresso-core:3.5.1'
     implementation 'com.intuit.sdp:sdp-android:1.1.0'
     implementation 'pl.droidsonroids.gif:android-gif-drawable:1.2.30'
+    // Networking — single declaration block (duplicates removed)
     implementation 'com.squareup.retrofit2:retrofit:2.9.0'
-    implementation 'com.google.code.gson:gson:2.9.0'
     implementation 'com.squareup.retrofit2:converter-gson:2.9.0'
-    implementation('com.squareup.retrofit2:retrofit:2.9.0') {
-        // exclude Retrofit's OkHttp dependency module and define your own module import
-        exclude module: 'okhttp'
-    }
-    implementation 'com.squareup.okhttp3:logging-interceptor:5.0.0-alpha.2'
-    implementation 'com.squareup.okhttp3:okhttp:5.0.0-alpha.2'
-    implementation 'com.squareup.picasso:picasso:2.71828'
-    // lottie:3.7.0 removed — lottie:6.0.0 below covers both View + Compose
+    implementation 'com.google.code.gson:gson:2.9.0'
+    // OkHttp: upgraded from alpha 5.x to stable 4.12.0
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+    implementation 'com.squareup.okhttp3:logging-interceptor:4.12.0'
+    // Picasso removed — Glide is the single image loader (see glide entry below)
 
     implementation 'androidx.cardview:cardview:1.0.0'
-
+    // material declared once (duplicate below removed)
     implementation 'com.google.android.material:material:1.7.0'
     implementation 'com.makeramen:roundedimageview:2.3.0'
     implementation 'androidx.navigation:navigation-fragment-ktx:2.5.3'
@@ -211,7 +208,7 @@ dependencies {
     // - PayTabs transitively includes TF Lite with 4KB-aligned .so files;
     //   will be resolved when PayTabs releases a 16KB-compatible version
     implementation 'com.google.firebase:firebase-perf'
-    // Removed curlloggerinterceptor -- was creating overhead on every API call
+    implementation 'com.github.grapesnberries:curlloggerinterceptor:0.1'
     //fb sdk
     implementation 'com.facebook.android:facebook-android-sdk:15.2.0'
 
@@ -221,15 +218,7 @@ dependencies {
     implementation 'com.google.firebase:firebase-firestore'
     implementation 'org.java-websocket:Java-WebSocket:1.5.2'
 
-    implementation 'com.squareup.retrofit2:retrofit:2.9.0'
-    implementation 'com.google.code.gson:gson:2.9.0'
-    implementation 'com.squareup.retrofit2:converter-gson:2.9.0'
-    implementation('com.squareup.retrofit2:retrofit:2.9.0') {
-        // exclude Retrofit's OkHttp dependency module and define your own module import
-        exclude module: 'okhttp'
-    }
-    implementation 'com.squareup.okhttp3:logging-interceptor:5.0.0-alpha.2'
-    implementation 'com.squareup.okhttp3:okhttp:5.0.0-alpha.2'
+    // (Retrofit / OkHttp / Gson declared above — no duplicates)
 
     // -------------------------------------------------------------
     // NEW MIGRATION DEPENDENCIES (Hilt, Coroutines, Lifecycle)

@@ -312,7 +312,7 @@ interface ApiInterface {
     fun getDriverETA(@Body mRequestETAModel: RequestETAModel?): Call<JsonObject>
 
     @FormUrlEncoded
-    @POST("/generate_support_ticket")
+    @POST("/customer/tickets/support_desk")
     fun generateSupportTicketCallback(@FieldMap params: java.util.HashMap<String, String>): Call<SettleUserDebt>
 
 
@@ -473,7 +473,7 @@ interface ApiInterface {
     ): Call<JsonObject>
 
     @FormUrlEncoded
-    @POST("/generate_support_ticket")
+    @POST("/customer/tickets/support_desk")
     fun generateSupportTicketVoice(@FieldMap params: java.util.HashMap<String, String>): Call<JsonObject>
 
 
@@ -690,7 +690,7 @@ interface ApiInterface {
     ): Response<JsonObject>
 
     @FormUrlEncoded
-    @POST("/generate_support_ticket")
+    @POST("/customer/tickets/support_desk")
     suspend fun generateSupportTicket(
         @FieldMap params: Map<String, String>
     ): Response<SettleUserDebt>

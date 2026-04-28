@@ -137,6 +137,26 @@ class HomeViewModel @Inject constructor(
         }
     }
 
+    // Startup optimized: settings + wallet only (region fare comes from callApiWhereToNearMe path).
+    fun prefetchSettingsAndWallet(
+        settingsParams: Map<String, String>,
+        walletParams: Map<String, String>
+    ) {
+        viewModelScope.launch {
+            val settingsDeferred = async { homeRepository.getSetting(settingsParams) }
+            val walletDeferred = async { homeRepository.fetchWalletBalance(walletParams) }
+            _settingsState.emit(settingsDeferred.await())
+            _walletState.emit(walletDeferred.await())
+        }
+    }
+
+    fun fetchWalletOnly(walletParams: Map<String, String>) {
+        viewModelScope.launch {
+            val walletResult = homeRepository.fetchWalletBalance(walletParams)
+            _walletState.emit(walletResult)
+        }
+    }
+
     // ─────────────────────────────────────────────────────────────
     // Phase 2B: Wallet + Region only (when settings are already cached)
     // ─────────────────────────────────────────────────────────────
@@ -196,8 +216,9 @@ class HomeViewModel @Inject constructor(
                         jsonParams.put(Constants.KEY_CLIENT_ID, Preferences.get(context, Constants.KEY_CLIENT_ID))
                     }
 
+                    Log.i(TAG, "driver_lookup SOCKET request: ${jsonParams}")
                     socketManager.emitWithAck(SocketConstant.CHANNEL_DRIVER_LOOKUP, jsonParams) { response ->
-                        Log.i(TAG, "driver_lookup response received from SOCKET")
+                        Log.i(TAG, "driver_lookup SOCKET raw response: ${response}")
                         try {
                             val gson = GsonBuilder().create()
                             val data = gson.fromJson(response.toString(), DriverLookUpModel::class.java)

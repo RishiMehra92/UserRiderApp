@@ -92,6 +92,14 @@ object AppToast {
         }
     }
 
+    fun dismissComposeToast(activity: Activity) {
+        activity.runOnUiThread {
+            val rootView = activity.window.decorView.findViewById<ViewGroup>(android.R.id.content)
+            val existingTag = rootView.findViewWithTag<ComposeView>("universal_compose_toast")
+            existingTag?.let { rootView.removeView(it) }
+        }
+    }
+
     @Composable
     private fun UniversalToastContent(
         message: String,
@@ -151,4 +159,3 @@ object AppToast {
         Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
     }
 }
-

@@ -11,7 +11,7 @@ import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.localbroadcastmanager.content.LocalBroadcastManager
+
 import com.google.firebase.analytics.FirebaseAnalytics
 import com.google.firebase.messaging.FirebaseMessaging
 import com.google.gson.Gson
@@ -28,7 +28,7 @@ import com.inride.client.core.base.BaseResult
 import com.inride.client.presentation.auth.login.ChooseLoginActivity
 import com.inride.client.core.network.retrofit.ApiResponseFlags
 import com.inride.client.core.network.retrofit.Constants
-import com.sip.app.EventManager
+
 import dagger.hilt.android.AndroidEntryPoint
 import org.json.JSONObject
 import com.inride.client.presentation.auth.signup.ui.SignupEmailScreen
@@ -320,7 +320,7 @@ class SignupEmailActivity : BaseComposeActivity() {
         Preferences.saveInt(this, Preferences.KEY_PAYOUT_MIN_AMT, data.min_payout_amount ?: 0)
         Preferences.save(this, Preferences.KEY_PAYOUT_ERROR_LOW_WALLET, data.payout_error_message_low_wallet ?: "")
         Preferences.save(this, Preferences.KEY_CUSTOMER_LOCATION_TIMER, data.update_customer_ride_location_timer ?: "")
-        Preferences.save(this, Preferences.KEY_SIP_SERVER, data.sip_server ?: "")
+
         Preferences.saveInt(this, Preferences.IS_NEW_PROMO, data.is_new_promo ?: 0)
 
         // Blacklist API
@@ -473,7 +473,7 @@ class SignupEmailActivity : BaseComposeActivity() {
         Preferences.save(this, Preferences.USER_RATING, ratingString2)
         Preferences.save(this, Preferences.EmailVerify, emailVerify)
         Preferences.save(this, Preferences.KEY_USER_ID, data.userId ?: "")
-        Preferences.save(this, Preferences.KEY_SIP_SERVER, data.sip_server ?: "")
+
         Preferences.saveInt(this, Preferences.IS_NEW_PROMO, data.is_new_promo ?: 0)
 
         // Language
@@ -487,21 +487,6 @@ class SignupEmailActivity : BaseComposeActivity() {
                 Preferences.get(this, Preferences.KEY_LANGUAGE) ?: ""
             }
             Preferences.save(this, Preferences.KEY_LANGUAGE, currentDeviceLanguage)
-        }
-
-        // SIP/EventManager initialization
-        val userid = Preferences.get(this, Preferences.KEY_USER_ID)
-        val domain = Preferences.get(this, Preferences.KEY_SIP_SERVER)
-        MyApplication.getInstance().mActivity = this
-
-        LocalBroadcastManager.getInstance(this).registerReceiver(
-            MyApplication.getInstance().mMessageReceiver,
-            IntentFilter(EventManager.BROADCAST_EVENT)
-        )
-        try {
-            MyApplication.eventManager = EventManager(this, userid, userid, domain)
-        } catch (e: Exception) {
-            e.printStackTrace()
         }
 
         ChangeLang()

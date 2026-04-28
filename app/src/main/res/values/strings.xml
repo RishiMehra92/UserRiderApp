@@ -1198,6 +1198,7 @@
     <string name="incorrect_qr_code">Incorrect QR Code</string>
     <string name="scan_not_complete">Scan Not Complete</string>
     <string name="permissions_required">Permissions Required</string>
+    <string name="notification_permission_required_for_ride">Notification permission is required to create a ride.</string>
 
 
     <!-- Damage Report Image Adapter-->

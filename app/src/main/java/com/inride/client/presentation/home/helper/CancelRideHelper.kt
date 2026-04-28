@@ -158,12 +158,14 @@ class CancelRideHelper(private val activity: Activity) {
             params["addn_reason"] = ""
 
             val lastEngData = Preferences.get(activity, Preferences.LAST_ENGAGEMENT_DATA)
+            var cancelledRideInfo: LastEngagementInfo? = null
             if (lastEngData.isNotEmpty()) {
                 val gson = GsonBuilder().create()
                 val lastEngagementInfo = gson.fromJson(
                     lastEngData,
                     object : TypeToken<LastEngagementInfo>() {}.type
                 ) as LastEngagementInfo
+                cancelledRideInfo = lastEngagementInfo
                 params["op_drop_latitude"] = lastEngagementInfo.opDropLatitude.toString()
                 params["op_drop_longitude"] = lastEngagementInfo.opDropLongitude.toString()
             }
@@ -198,10 +200,18 @@ class CancelRideHelper(private val activity: Activity) {
                             }
                             ApiResponseFlags.RIDE_CANCELLED_BY_CUSTOMER.getOrdinal() == flag -> {
                                 dismiss()
-                                val intent = Intent(activity, HomeActivity::class.java)
-                                intent.putExtra("RideCancel", "Yes")
+                                logger.w("RideCancelNav: source=CancelRideHelper, target=Home(RideCancel), clearTask=true")
+                                val intent = Intent(activity, HomeActivity::class.java).apply {
+                                    putExtra("RideCancel", "Yes")
+                                    putExtra("RideCancelSource", "HOME_CANCEL_HELPER")
+                                    putRideCancelRestoreExtras(this, cancelledRideInfo)
+                                    addFlags(
+                                        Intent.FLAG_ACTIVITY_CLEAR_TASK or
+                                            Intent.FLAG_ACTIVITY_NEW_TASK
+                                    )
+                                }
                                 activity.startActivity(intent)
-                                activity.finishAffinity()
+                                activity.finish()
                             }
                             response.body()?.flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                             response.body()?.flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal() -> {
@@ -216,10 +226,18 @@ class CancelRideHelper(private val activity: Activity) {
                             }
                             else -> {
                                 dismiss()
-                                val intent = Intent(activity, HomeActivity::class.java)
-                                intent.putExtra("RideCancel", "Yes")
+                                logger.w("RideCancelNav: source=CancelRideHelper(fallback), target=Home(RideCancel), clearTask=true")
+                                val intent = Intent(activity, HomeActivity::class.java).apply {
+                                    putExtra("RideCancel", "Yes")
+                                    putExtra("RideCancelSource", "HOME_CANCEL_HELPER_FALLBACK")
+                                    putRideCancelRestoreExtras(this, cancelledRideInfo)
+                                    addFlags(
+                                        Intent.FLAG_ACTIVITY_CLEAR_TASK or
+                                            Intent.FLAG_ACTIVITY_NEW_TASK
+                                    )
+                                }
                                 activity.startActivity(intent)
-                                activity.finishAffinity()
+                                activity.finish()
                             }
                         }
                     } catch (e: Exception) {
@@ -246,5 +264,15 @@ class CancelRideHelper(private val activity: Activity) {
                 errorMessage = activity.getString(R.string.something_went_wrong)
             )
         }
+    }
+
+    private fun putRideCancelRestoreExtras(intent: Intent, info: LastEngagementInfo?) {
+        if (info == null) return
+        intent.putExtra("RideCancelPickupLat", info.pickupLatitude ?: 0.0)
+        intent.putExtra("RideCancelPickupLng", info.pickupLongitude ?: 0.0)
+        intent.putExtra("RideCancelPickupName", info.pickupLocationAddress.orEmpty())
+        intent.putExtra("RideCancelDropLat", info.opDropLatitude ?: 0.0)
+        intent.putExtra("RideCancelDropLng", info.opDropLongitude ?: 0.0)
+        intent.putExtra("RideCancelDropName", info.dropLocationAddress.orEmpty())
     }
 }

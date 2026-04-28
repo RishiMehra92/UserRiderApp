@@ -2,6 +2,8 @@ package com.inride.client.domain.models.driveNearby
 
 import android.content.Context
 import android.graphics.*
+import com.google.android.gms.maps.model.BitmapDescriptor
+import com.google.android.gms.maps.model.BitmapDescriptorFactory
 import com.google.android.gms.maps.model.LatLng
 import com.inride.client.R
 import java.lang.Math.abs
@@ -9,9 +11,33 @@ import java.lang.Math.atan
 
 object MapUtils {
 
+    // FIX 5: Cache the car BitmapDescriptor so BitmapFactory.decodeResource() +
+    // createScaledBitmap() are only executed once per app session instead of on
+    // every driver marker add/update call.
+    @Volatile private var cachedCarBitmap: Bitmap? = null
+    @Volatile private var cachedCarDescriptor: BitmapDescriptor? = null
+
     fun getCarBitmap(context: Context): Bitmap {
-        val bitmap = BitmapFactory.decodeResource(context.resources, R.drawable.car_image_new)
-        return Bitmap.createScaledBitmap(bitmap, 50, 100, false)
+        return cachedCarBitmap ?: synchronized(this) {
+            cachedCarBitmap ?: run {
+                val bitmap = BitmapFactory.decodeResource(context.resources, R.drawable.car_image_new)
+                Bitmap.createScaledBitmap(bitmap, 50, 100, false).also { cachedCarBitmap = it }
+            }
+        }
+    }
+
+    fun getCarDescriptor(context: Context): BitmapDescriptor {
+        return cachedCarDescriptor ?: synchronized(this) {
+            cachedCarDescriptor ?: BitmapDescriptorFactory.fromBitmap(getCarBitmap(context))
+                .also { cachedCarDescriptor = it }
+        }
+    }
+
+    /** Call from HomeActivity.onStop() to release cached bitmaps and avoid memory leaks. */
+    fun clearCarCache() {
+        cachedCarDescriptor = null
+        cachedCarBitmap?.recycle()
+        cachedCarBitmap = null
     }
 
     fun getOriginDestinationMarkerBitmap(): Bitmap {

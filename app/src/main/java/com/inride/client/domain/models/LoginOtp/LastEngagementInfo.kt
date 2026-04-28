@@ -3,6 +3,19 @@ package com.inride.client.domain.models.LoginOtp
 import com.google.gson.annotations.Expose
 import com.google.gson.annotations.SerializedName
 
+/** A single character entry from the structured plate (number or alphabet). */
+data class PlateEntry(
+    @SerializedName("id") @Expose val id: String? = null,
+    @SerializedName("en") @Expose val en: String? = null,
+    @SerializedName("ar") @Expose val ar: String? = null
+)
+
+/** Structured plate data returned by the API. */
+data class PlateStructure(
+    @SerializedName("numbers") @Expose val numbers: List<PlateEntry>? = null,
+    @SerializedName("alphabets") @Expose val alphabets: List<PlateEntry>? = null
+)
+
 data class LastEngagementInfo(
     @SerializedName("engagement_id") @Expose var engagementId: Int? = null,
     @SerializedName("session_id") @Expose var sessionId: Int? = null,
@@ -58,6 +71,7 @@ data class LastEngagementInfo(
     @SerializedName("phone_no") @Expose var phoneNo: String? = null,
     @SerializedName("user_image") @Expose var userImage: String? = null,
     @SerializedName("driver_image") @Expose var driverImage: String? = null,
+    @SerializedName("vehicle_no") @Expose var vehicleNo: String? = null,
     @SerializedName("driver_car_no") @Expose var driverCarNo: String? = null,
     @SerializedName("current_location_latitude") @Expose var currentLocationLatitude: Double? = null,
     @SerializedName("current_location_longitude") @Expose var currentLocationLongitude: Double? = null,
@@ -85,5 +99,8 @@ data class LastEngagementInfo(
     @SerializedName("encrypted") @Expose var encrypted: String? = null,
     @SerializedName("slot_matched") @Expose var slot_matched: Int? = null,
     @SerializedName("slot_hour") @Expose var slot_hour: Double? = null,
-    @SerializedName("ride_accept_time") @Expose var ride_accept_time: String? = null
+    @SerializedName("ride_accept_time") @Expose var ride_accept_time: String? = null,
+    @SerializedName("plate_number_ids") @Expose var plateNumberIds: String? = null,
+    @SerializedName("plate_letter_ids") @Expose var plateLetterIds: String? = null,
+    @SerializedName("plate_structure") @Expose var plateStructure: PlateStructure? = null
 )

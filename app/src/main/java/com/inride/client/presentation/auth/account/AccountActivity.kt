@@ -220,9 +220,7 @@ class AccountActivity : BaseComposeActivity() {
                     when {
                         response.flag == ApiResponseFlags.AUTH_LOGOUT_FAILURE.getOrdinal() -> {
                             Toast.makeText(this, "error", Toast.LENGTH_SHORT).show()
-                            Preferences.clearPreference(this)
-                            startActivity(Intent(this, SplashScreenActivity::class.java))
-                            finishAffinity()
+                            Utils.logoutUser(this, this)
                         }
 
                         response.flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
@@ -231,9 +229,7 @@ class AccountActivity : BaseComposeActivity() {
                         }
 
                         response.flag == ApiResponseFlags.AUTH_LOGOUT_SUCCESSFUL.getOrdinal() -> {
-                            Preferences.clearPreference(this)
-                            startActivity(Intent(this, SplashScreenActivity::class.java))
-                            finishAffinity()
+                            Utils.logoutUser(this, this)
                         }
 
                         response.flag == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal() -> {

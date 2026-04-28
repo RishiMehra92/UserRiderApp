@@ -45,7 +45,7 @@ class LocationPermissionActivity : BaseComposeActivity() {
         val allGranted = permissions.entries.all { it.value }
         if (allGranted) {
             logger.d("All location permissions granted")
-            navigateToSplash()
+            requestNotificationPermissionIfNeeded()
         } else {
             permissions.entries.forEach { (permission, granted) ->
                 if (!granted) {
@@ -56,6 +56,13 @@ class LocationPermissionActivity : BaseComposeActivity() {
             // Permission denied — go to home screen (matches old behavior)
             goToHomeScreen()
         }
+    }
+
+    private val notificationPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) {
+        // Continue regardless of allow/deny; permission is optional for app entry.
+        navigateToSplash()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -71,7 +78,7 @@ class LocationPermissionActivity : BaseComposeActivity() {
         val permissionsToRequest = findUnGrantedPermissions()
         if (permissionsToRequest.isEmpty()) {
             // All permissions already granted — go directly to splash
-            navigateToSplash()
+            requestNotificationPermissionIfNeeded()
             return
         }
 
@@ -129,6 +136,20 @@ class LocationPermissionActivity : BaseComposeActivity() {
     private fun navigateToSplash() {
         startActivity(Intent(this, SplashScreenActivity::class.java))
         finish()
+    }
+
+    private fun requestNotificationPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val granted = ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED
+            if (!granted) {
+                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                return
+            }
+        }
+        navigateToSplash()
     }
 
     /**

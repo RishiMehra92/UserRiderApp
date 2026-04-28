@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.inride.client.R
+import com.inride.client.domain.models.LoginOtp.PlateStructure
 import com.inride.client.presentation.arriving.model.*
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.components.PoppinsText
@@ -231,10 +232,34 @@ private fun ArrivingInfoCard(state: ArrivingUiState) {
             }
 
             // Right side: License plate box
-            if (state.driverInfo.vehiclePlate.isNotBlank()) {
-                LicensePlateBox(plate = state.driverInfo.vehiclePlate)
+            val ps = state.driverInfo.plateStructure
+            when {
+                ps != null ->
+                    StructuredLicensePlate(plateStructure = ps)
+                state.driverInfo.vehiclePlate.isNotBlank() && state.driverInfo.showSimpleVehiclePlate ->
+                    SimpleVehiclePlateBadge(plate = state.driverInfo.vehiclePlate)
+                state.driverInfo.vehiclePlate.isNotBlank() ->
+                    LicensePlateBox(plate = state.driverInfo.vehiclePlate)
             }
         }
+    }
+}
+
+@Composable
+private fun SimpleVehiclePlateBadge(plate: String) {
+    Box(
+        modifier = Modifier
+            .background(Color(0xFFE8E8F0), RoundedCornerShape(4.dp))
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        PoppinsText(
+            text = plate.uppercase(),
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Bold,
+            color = InRideColors.Black,
+            maxLines = 1
+        )
     }
 }
 
@@ -310,6 +335,118 @@ private fun LicensePlateBox(plate: String) {
         }
     }
 }
+
+// ─── Structured Saudi License Plate ────────────────────────────────────────
+// Matches iOS layout exactly:
+//
+//  ┌──────────────┬───────────┬───────┐
+//  │  ٢٣٤١  (Ar) │ عرو  (Ar) │  🌴   │
+//  ├──────────────┼───────────┤  KSA  │
+//  │  2341  (En) │ ERU  (En) │       │
+//  └──────────────┴───────────┴───────┘
+//     ← Numbers col →← Letters col →← KSA →
+
+@Composable
+private fun StructuredLicensePlate(plateStructure: PlateStructure) {
+    val borderColor = Color(0xFFBDBDBD)
+    val plateShape = RoundedCornerShape(4.dp)
+
+    // Build per-column display strings
+    val arNumbers   = plateStructure.numbers?.mapNotNull { it.ar }.orEmpty().joinToString("")
+    val enNumbers   = plateStructure.numbers?.mapNotNull { it.en }.orEmpty().joinToString("")
+    val arAlphabets = plateStructure.alphabets?.mapNotNull { it.ar }.orEmpty().joinToString("")
+    val enAlphabets = plateStructure.alphabets?.mapNotNull { it.en }.orEmpty().joinToString("")
+
+    Row(
+        modifier = Modifier
+            .height(52.dp)
+            .background(Color.White, plateShape)
+            .border(1.dp, borderColor, plateShape),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        // ── Column 1: Numbers (Arabic top / English bottom) ──
+        PlateColumn(
+            topText = arNumbers,
+            bottomText = enNumbers,
+            borderColor = borderColor,
+            modifier = Modifier.width(60.dp)
+        )
+        // ── Vertical divider ──
+        Box(modifier = Modifier.width(1.dp).fillMaxHeight().background(borderColor))
+        // ── Column 2: Alphabets (Arabic top / English bottom) ──
+        PlateColumn(
+            topText = arAlphabets,
+            bottomText = enAlphabets,
+            borderColor = borderColor,
+            modifier = Modifier.width(50.dp)
+        )
+        // ── Vertical divider ──
+        Box(modifier = Modifier.width(1.dp).fillMaxHeight().background(borderColor))
+        // ── KSA / Palm column ──
+        Column(
+            modifier = Modifier
+                .width(22.dp)
+                .fillMaxHeight()
+                .padding(vertical = 3.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.SpaceBetween
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.palm),
+                contentDescription = null,
+                tint = Color.Unspecified
+            )
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy((-2).dp)
+            ) {
+                PoppinsText("K", fontSize = 5.5.sp, fontWeight = FontWeight.Medium, color = Color.Black)
+                PoppinsText("S", fontSize = 5.5.sp, fontWeight = FontWeight.Medium, color = Color.Black)
+                PoppinsText("A", fontSize = 5.5.sp, fontWeight = FontWeight.Medium, color = Color.Black)
+            }
+        }
+    }
+}
+
+/** Reusable sub-column: Arabic text on top half, English text on bottom half. */
+@Composable
+private fun PlateColumn(
+    topText: String,
+    bottomText: String,
+    borderColor: Color,
+    modifier: Modifier = Modifier
+) {
+    Column(modifier = modifier.fillMaxHeight()) {
+        Box(
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+            contentAlignment = Alignment.Center
+        ) {
+            PoppinsText(
+                text = topText,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color.Black,
+                textAlign = TextAlign.Center,
+                maxLines = 1
+            )
+        }
+        Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(borderColor))
+        Box(
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+            contentAlignment = Alignment.Center
+        ) {
+            PoppinsText(
+                text = bottomText,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color.Black,
+                textAlign = TextAlign.Center,
+                maxLines = 1
+            )
+        }
+    }
+}
+
 
 // ─── Promo / Warning Banners ────────────────────────────────────────────
 

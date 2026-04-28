@@ -187,7 +187,19 @@ object Preferences {
     @JvmStatic
     fun getDouble(context: Context, key: String): Float {
         sp = context.getSharedPreferences(APP_PREF, 0)
-        return sp!!.getFloat(key, 0f)
+        // WALLET_BALANCE and other double-valued keys are stored as Strings via save().
+        // Calling sp.getFloat() on a String-backed key throws ClassCastException at runtime.
+        // Read as String first; fall back to native getFloat() only if the key was stored
+        // as a Float (legacy path or saveFloat() callers).
+        return try {
+            val raw = sp!!.getString(key, null)
+            raw?.toFloatOrNull() ?: sp!!.getFloat(key, 0f)
+        } catch (e: ClassCastException) {
+            // Key exists as a Float — use getFloat() directly
+            sp!!.getFloat(key, 0f)
+        } catch (e: Exception) {
+            0f
+        }
     }
 
     @JvmStatic

@@ -55,10 +55,8 @@ import com.inride.client.core.network.retrofit.ApiClient
  import com.inride.client.core.network.retrofit.ApiResponseFlags
 import com.inride.client.presentation.arriving.ArrvingDriverActivity
 import com.inride.client.presentation.supportchat.SupportChatActivity
-import com.sip.app.EventManager
+
 import org.greenrobot.eventbus.EventBus
-import org.greenrobot.eventbus.NoSubscriberEvent
-import org.greenrobot.eventbus.Subscribe
 import org.json.JSONObject
 import retrofit2.Call
 import retrofit2.Callback
@@ -69,16 +67,6 @@ import com.inride.client.core.network.retrofit.ApiInterface
 class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
 
     private val deliveryId: String? = null
-
-    override fun onCreate() {
-        super.onCreate()
-        EventBus.getDefault().register(this)
-    }
-
-    @Subscribe
-    fun onMessageEvent(_deadEvent: NoSubscriberEvent?) {
-        // We're all done here
-    }
 
     private fun notificationForUpdateFare(context: Context, message: String) {
         clearNotifications(context)
@@ -310,8 +298,11 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                     PushFlags.RIDE_ACCEPTED.getOrdinal(),
                     PushFlags.DRIVER_ARRIVED.getOrdinal(),
                     PushFlags.RIDE_STARTED.getOrdinal(),
-                    PushFlags.RIDE_ENDED.getOrdinal(),
-                    PushFlags.ACCEPTED_RIDE_OF_RIDE.getOrdinal() -> Intent(context, com.inride.client.presentation.auth.splash.SplashScreenActivity::class.java)
+                    PushFlags.ACCEPTED_RIDE_OF_RIDE.getOrdinal() -> Intent(context, ArrvingDriverActivity::class.java)
+                    PushFlags.RIDE_ENDED.getOrdinal() -> Intent(context, RatingScreenActivity::class.java)
+                    PushFlags.RIDE_REJECTED_BY_DRIVER.getOrdinal() -> Intent(context, HomeActivity::class.java).apply {
+                        putExtra("RideCancel", "Yes")
+                    }
                     PushFlags.REQUESTED_MOENY.getOrdinal() -> Intent(context, com.inride.client.presentation.wallet.PayoutHistoryActivity::class.java)
                     PushFlags.RECEIVED_MOENY.getOrdinal() -> Intent(context, WalletBalanceActivity::class.java)
                     PushFlags.Nitifi.getOrdinal() -> Intent(context, NotificationCenterActivity::class.java)
@@ -321,6 +312,8 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                 Intent(context, ChooseLoginActivity::class.java)
             }
             notificationIntent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            notificationIntent.putExtra("notification_flag", flag)
+            notificationIntent.putExtra("notification_message", message)
             val intent = PendingIntent.getActivity(
                 context, 0, notificationIntent,
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
@@ -393,6 +386,23 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
     override fun onMessageReceived(remoteMessage: RemoteMessage) {
         try {
             logger.e("onMessageReceived remoteMessage=$remoteMessage")
+            val pushPayload = JSONObject().apply {
+                put("from", remoteMessage.from ?: "")
+                put("messageId", remoteMessage.messageId ?: "")
+                put("collapseKey", remoteMessage.collapseKey ?: "")
+                put("sentTime", remoteMessage.sentTime)
+                put("ttl", remoteMessage.ttl)
+                val dataJson = JSONObject()
+                remoteMessage.data.forEach { (key, value) ->
+                    dataJson.put(key, value)
+                }
+                put("data", dataJson)
+                remoteMessage.notification?.let { notification ->
+                    put("notificationTitle", notification.title ?: "")
+                    put("notificationBody", notification.body ?: "")
+                }
+            }
+            logger.i("onMessageReceived pushPayloadJson=$pushPayload")
             if (remoteMessage.data.isNotEmpty()) {
                 val extras = Bundle()
                 for ((key, value) in remoteMessage.data) {
@@ -533,10 +543,8 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                             }
                         }
                         PushFlags.START_OUTGOING.getOrdinal() -> {
-                            logger.i("Start outgoing")
-                            val intent1 = Intent(EventManager.BROADCAST_EVENT)
-                            intent1.putExtra("value", PushFlags.START_OUTGOING.getOrdinal())
-                            LocalBroadcastManager.getInstance(applicationContext).sendBroadcast(intent1)
+                            // SIP removed — outgoing call push no longer handled
+                            logger.d("START_OUTGOING push received but SIP is disabled")
                         }
                     }
                 } catch (e: Exception) {

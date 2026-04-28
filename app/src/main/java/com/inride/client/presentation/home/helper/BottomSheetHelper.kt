@@ -18,6 +18,8 @@ import com.inride.client.core.common.TopSheetBehavior.TopSheetCallback
 import com.inride.client.core.util.AddressUtil
 import com.inride.client.core.util.Utils
 import com.inride.client.presentation.home.HomeActivity
+import com.inride.client.domain.models.LocationModel
+import com.inride.client.domain.models.LocationSource
 
 class BottomSheetHelper(private val activity: HomeActivity) {
     private val logger = AppLogger.create<BottomSheetHelper>()
@@ -25,6 +27,45 @@ class BottomSheetHelper(private val activity: HomeActivity) {
     // Shared base zoom for map zoom calculations across slide and state changes
     private var baseZoom: Float = -1f
     private var lastAppliedZoom: Float = -1f
+
+    /**
+     * Resolve destination text for edit flow and prevent accidental
+     * source==destination mirroring from stale preference timing.
+     */
+    private fun resolveEditDestinationText(sourceText: String, prefDestination: String): String {
+        val driverToolbarDestination =
+            activity.binding?.includeFindDriver?.textViewDestSearchNew?.text?.toString()?.trim().orEmpty()
+
+        val resolved = when {
+            prefDestination.isNotBlank() -> prefDestination
+            driverToolbarDestination.isNotBlank() -> driverToolbarDestination
+            else -> ""
+        }
+
+        if (
+            resolved.isNotBlank() &&
+            sourceText.isNotBlank() &&
+            resolved.equals(sourceText, ignoreCase = true) &&
+            driverToolbarDestination.isNotBlank() &&
+            !driverToolbarDestination.equals(sourceText, ignoreCase = true)
+        ) {
+            logger.w(
+                "resolveEditDestinationText: detected mirrored source/destination. " +
+                    "Using driver toolbar destination fallback."
+            )
+            return driverToolbarDestination
+        }
+        return resolved
+    }
+
+    /**
+     * Fast non-blocking current-location label for UI hydration.
+     * Never performs reverse geocode on the main thread.
+     */
+    private fun getCachedCurrentLocationLabel(): String {
+        val cached = Preferences.get(activity, Preferences.KEY_CURRENT_LOCATION) ?: ""
+        return if (cached.isNotBlank()) cached else activity.getString(R.string.current_location)
+    }
 
     /**
      * Apply map zoom for a given sheet offset during drag (throttled).
@@ -233,11 +274,8 @@ class BottomSheetHelper(private val activity: HomeActivity) {
 
                     // Reset start location to "Current Location" ONLY IF we aren't proceeding to Vehicle Listing.
                     // This preserves the user's selected location when they successfully transition to FindADriverScreen.
-                    if (!activity.isFromDriver) {
-                        val freshCurrentAddress = AddressUtil.getCurrentLocationDisplayAddress(
-                            activity,
-                            activity.getString(R.string.current_location)
-                        )
+                    if (!activity.isFromDriver && !activity.isBackFromVehicleListing) {
+                        val freshCurrentAddress = getCachedCurrentLocationLabel()
 
                         if (isComposeActive) {
                             // Compose handles its own collapsed UI — hide ALL XML content views
@@ -284,7 +322,7 @@ class BottomSheetHelper(private val activity: HomeActivity) {
                         Preferences.save(activity, Preferences.KEY_SOURCE_LAT, activity.currentLatitude.toString())
                         Preferences.save(activity, Preferences.KEY_SOURCE_LONG, activity.currentLongitude.toString())
                         Preferences.save(activity, Preferences.KEY_SOURCE_NAME, freshCurrentAddress)
-                        Preferences.save(activity, Preferences.KEY_SOURCE_IS_CUSTOM, "false")
+                        activity.updatePickupManualSelection(false)
 
                         activity.binding!!.includeHomeInitial.editTextSearchDestInitial.clearFocus()
                         activity.binding!!.includeHomeInitial.editTextSearchInitial.clearFocus()
@@ -323,6 +361,7 @@ class BottomSheetHelper(private val activity: HomeActivity) {
                     }
                     activity.binding!!.includeHomeInitial.rrWhereTOBackground.background =
                         activity.getDrawable(R.drawable.rounded_dialog)
+                    activity.updateHamburgerVisibilityForCurrentScreen()
                 } else if (newState == BottomSheetBehavior.STATE_EXPANDED) {
                     logger.e("BottomSheetBehavior STATE_EXPANDED")
                     activity.updateWhereToSlideOffset(1f)
@@ -341,7 +380,7 @@ class BottomSheetHelper(private val activity: HomeActivity) {
 
                         // Determine source text: "Current Location" unless user explicitly selected
                         val srcName = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME) ?: ""
-                        val isCustomSrc = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_IS_CUSTOM) == "true"
+                        val isCustomSrc = activity.isPickupProtectedFromGpsOverwrite()
                         val srcText = if (isCustomSrc && srcName.isNotEmpty()
                             && srcName != activity.getString(R.string.current_location)) srcName
                             else activity.getString(R.string.current_location)
@@ -356,18 +395,42 @@ class BottomSheetHelper(private val activity: HomeActivity) {
                         if (activity.isBackFromVehicleListing) {
                             // Back from vehicle listing — keep selected destination, focus with select-all
                             activity.isBackFromVehicleListing = false
-                            val destName = Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_NAME) ?: ""
+                            val preservedSourceResults = activity.whereToState.sourceSearchResults
+                            val preservedDestinationResults = activity.whereToState.destinationSearchResults
+                            val lastConfirmedDestination = Preferences.get(activity.mContext, "KEY_LAST_CONFIRMED_DESTINATION_NAME") ?: ""
+                            val destDisplayName = Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_NAME_DISPLAY) ?: ""
+                            val destNameFromPrefs = if (lastConfirmedDestination.isNotBlank()) {
+                                lastConfirmedDestination
+                            } else if (destDisplayName.isNotBlank()) {
+                                destDisplayName
+                            } else {
+                                Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_NAME) ?: ""
+                            }
+                            val destName = resolveEditDestinationText(srcText, destNameFromPrefs)
+                            if (destName.isNotBlank()) {
+                                Preferences.save(activity.mContext, Preferences.KEY_DESTINATION_NAME, destName)
+                                Preferences.save(activity.mContext, Preferences.KEY_DESTINATION_NAME_DISPLAY, destName)
+                                Preferences.save(activity.mContext, "KEY_LAST_CONFIRMED_DESTINATION_NAME", destName)
+                            }
                             activity.binding!!.includeHomeInitial.editTextSearchDestInitial.setText(destName)
+                            val destinationHasQuery = destName.trim().length >= 3
+                            val hasCachedDestinationResults = preservedDestinationResults.isNotEmpty()
                             activity.whereToState = activity.whereToState.copy(
                                 sourceText = srcText,
                                 destinationText = destName,
-                                isSearching = false,
-                                sourceSearchResults = emptyList(),
-                                destinationSearchResults = emptyList(),
-                                sourceHasTyped = false,
-                                destinationHasTyped = false,
+                                isSearching = destinationHasQuery && hasCachedDestinationResults,
+                                sourceSearchResults = preservedSourceResults,
+                                destinationSearchResults = preservedDestinationResults,
+                                sourceHasTyped = srcText.trim().length >= 3 && preservedSourceResults.isNotEmpty(),
+                                destinationHasTyped = destinationHasQuery && hasCachedDestinationResults,
                                 showCurrentLocation = false,
                                 requestDestinationFocus = true,
+                                isSourceFocused = false,
+                                isDestinationFocused = true,
+                                isStartSearchActive = false,
+                                isDestinationSearchActive = destinationHasQuery,
+                                isStartSearchInProgress = false,
+                                isDestinationSearchInProgress = destinationHasQuery && hasCachedDestinationResults,
                                 selectAllDestination = true,
                                 scheduleText = expandScheduleText
                             )
@@ -375,6 +438,8 @@ class BottomSheetHelper(private val activity: HomeActivity) {
                             // Normal expand — clear destination for fresh entry
                             activity.binding!!.includeHomeInitial.editTextSearchDestInitial.setText("")
                             Preferences.save(activity.mContext, Preferences.KEY_DESTINATION_NAME, "")
+                            Preferences.save(activity.mContext, Preferences.KEY_DESTINATION_NAME_DISPLAY, "")
+                            Preferences.save(activity.mContext, "KEY_LAST_CONFIRMED_DESTINATION_NAME", "")
                             Preferences.save(activity.mContext, Preferences.KEY_DESTINATION_LAT, "0.0")
                             Preferences.save(activity.mContext, Preferences.KEY_DESTINATION_LONG, "0.0")
                             activity.destinationLatitude = 0.0
@@ -420,6 +485,7 @@ class BottomSheetHelper(private val activity: HomeActivity) {
                             Utils.showKeyboard(activity, activity.binding!!.includeHomeInitial.editTextSearchDestInitial)
                         }, 300)
                     }
+                    activity.updateHamburgerVisibilityForCurrentScreen()
                 }
             }
 
@@ -633,16 +699,30 @@ class BottomSheetHelper(private val activity: HomeActivity) {
      */
     fun openWhereToBotoomSheet(focusDestination: Boolean = false) {
         try {
-            activity.searchHelper.resetState()
+            val wasBackFromVehicleListing = activity.isBackFromVehicleListing
+            if (!wasBackFromVehicleListing) {
+                activity.searchHelper.resetState()
+            }
             activity.noRegionDriverHelper.dismiss()
             activity.currentEditFocus = focusDestination
             activity.isBottomSheetSlide = true
 
-            // Capture flag BEFORE preparation — prepare state logic may reset flags
-            val wasBackFromVehicleListing = activity.isBackFromVehicleListing
-
             // Read Preferences for current state
-            val savedDestName = Preferences.get(activity, Preferences.KEY_DESTINATION_NAME) ?: ""
+            val lastConfirmedDestination = Preferences.get(activity, "KEY_LAST_CONFIRMED_DESTINATION_NAME") ?: ""
+            val savedDestDisplayName = Preferences.get(activity, Preferences.KEY_DESTINATION_NAME_DISPLAY) ?: ""
+            val savedDestName = if (lastConfirmedDestination.isNotBlank()) {
+                lastConfirmedDestination
+            } else if (savedDestDisplayName.isNotBlank()) {
+                savedDestDisplayName
+            } else {
+                Preferences.get(activity, Preferences.KEY_DESTINATION_NAME) ?: ""
+            }
+            logger.d(
+                "openWhereToBotoomSheet: wasBackFromVehicleListing=$wasBackFromVehicleListing, " +
+                    "lastConfirmedDest='$lastConfirmedDestination', " +
+                    "savedDestDisplay='$savedDestDisplayName', " +
+                    "savedDest='${Preferences.get(activity, Preferences.KEY_DESTINATION_NAME)}'"
+            )
             val savedSourceName = Preferences.get(activity, Preferences.KEY_SOURCE_NAME) ?: ""
             val savedSourceLat = Preferences.get(activity, Preferences.KEY_SOURCE_LAT) ?: ""
             val savedSourceLng = Preferences.get(activity, Preferences.KEY_SOURCE_LONG) ?: ""
@@ -650,24 +730,33 @@ class BottomSheetHelper(private val activity: HomeActivity) {
             // Determine source text: show saved custom address only if user explicitly selected it.
             // If not custom, default to the "Current Location" label immediately to avoid
             // flashing a previous address from a past ride session.
-            val isSourceCustom = Preferences.get(activity, Preferences.KEY_SOURCE_IS_CUSTOM) == "true"
+            val isSourceCustom = activity.isPickupProtectedFromGpsOverwrite()
             val sourceTextToSet: String
             if (isSourceCustom && savedSourceName.isNotEmpty()
                 && savedSourceName != activity.getString(R.string.current_location)) {
                 sourceTextToSet = savedSourceName
             } else {
-                // Default to label first, handleGeocodeResult will update with real address shortly
-                sourceTextToSet = activity.getString(R.string.current_location)
+                // Prefer resolved cached current address to avoid showing raw "Current Location" label.
+                sourceTextToSet = getCachedCurrentLocationLabel()
             }
 
             // If coming back from vehicle listing, preserve the selected destination.
             // Otherwise, clear destination for a fresh selection.
             val destTextToSet: String
             if (wasBackFromVehicleListing) {
-                // Priority: Use structured selectedDestinationLocation if available
-                // Fallback: use Preferences (belt-and-suspenders)
-                destTextToSet = activity.selectedDestinationLocation?.address
-                    ?: savedDestName
+                // Priority: use persisted destination text from Preferences.
+                // Fallback to in-memory model only when prefs are empty.
+                val rawDestText = if (savedDestName.isNotBlank()) {
+                    savedDestName
+                } else {
+                    activity.selectedDestinationLocation?.address ?: ""
+                }
+                destTextToSet = resolveEditDestinationText(sourceTextToSet, rawDestText)
+                if (destTextToSet.isNotBlank()) {
+                    Preferences.save(activity, Preferences.KEY_DESTINATION_NAME, destTextToSet)
+                    Preferences.save(activity, Preferences.KEY_DESTINATION_NAME_DISPLAY, destTextToSet)
+                    Preferences.save(activity, "KEY_LAST_CONFIRMED_DESTINATION_NAME", destTextToSet)
+                }
                 
                 val savedDestLat = Preferences.get(activity, Preferences.KEY_DESTINATION_LAT) ?: "0.0"
                 val savedDestLng = Preferences.get(activity, Preferences.KEY_DESTINATION_LONG) ?: "0.0"
@@ -688,11 +777,25 @@ class BottomSheetHelper(private val activity: HomeActivity) {
                 destTextToSet = ""
                 activity.selectedDestinationLocation = null
                 Preferences.save(activity, Preferences.KEY_DESTINATION_NAME, "")
+                Preferences.save(activity, Preferences.KEY_DESTINATION_NAME_DISPLAY, "")
+                Preferences.save(activity, "KEY_LAST_CONFIRMED_DESTINATION_NAME", "")
                 Preferences.save(activity, Preferences.KEY_DESTINATION_LAT, "0.0")
                 Preferences.save(activity, Preferences.KEY_DESTINATION_LONG, "0.0")
                 activity.destinationLatitude = 0.0
                 activity.destinationLongitude = 0.0
             }
+
+            // Programmatic prefill should not trigger autocomplete API calls.
+            activity.setSkipNextSearchTrigger(true)
+
+            val preservedSourceResults = if (wasBackFromVehicleListing) activity.whereToState.sourceSearchResults else emptyList()
+            val preservedDestinationResults = if (wasBackFromVehicleListing) activity.whereToState.destinationSearchResults else emptyList()
+            val sourceHasQuery = sourceTextToSet.trim().length >= 3
+            val destinationHasQuery = destTextToSet.trim().length >= 3
+            val shouldShowPreservedResults = wasBackFromVehicleListing && (
+                (focusDestination && destinationHasQuery && preservedDestinationResults.isNotEmpty()) ||
+                    (!focusDestination && sourceHasQuery && preservedSourceResults.isNotEmpty())
+                )
 
             // Update XML EditText values BEFORE expanding so they are ready when sheet slides up
             activity.binding!!.includeHomeInitial.editTextSearchInitial.setText(sourceTextToSet)
@@ -702,20 +805,29 @@ class BottomSheetHelper(private val activity: HomeActivity) {
             activity.whereToState = activity.whereToState.copy(
                 sourceText = sourceTextToSet,
                 destinationText = destTextToSet,
-                isSearching = false,
-                sourceSearchResults = emptyList(),
-                destinationSearchResults = emptyList(),
-                sourceHasTyped = false,
-                destinationHasTyped = false,
+                isSearching = shouldShowPreservedResults,
+                sourceSearchResults = preservedSourceResults,
+                destinationSearchResults = preservedDestinationResults,
+                sourceHasTyped = sourceHasQuery && preservedSourceResults.isNotEmpty(),
+                destinationHasTyped = destinationHasQuery && preservedDestinationResults.isNotEmpty(),
                 showCurrentLocation = false,
-                requestDestinationFocus = true
+                requestDestinationFocus = true,
+                isSourceFocused = !focusDestination,
+                isDestinationFocused = focusDestination,
+                isStartSearchActive = !focusDestination && sourceHasQuery,
+                isDestinationSearchActive = focusDestination && destinationHasQuery,
+                isStartSearchInProgress = !focusDestination && sourceHasQuery && preservedSourceResults.isNotEmpty(),
+                isDestinationSearchInProgress = focusDestination && destinationHasQuery && preservedDestinationResults.isNotEmpty()
             )
 
             // Refresh tab data so items are always available
             activity.refreshWhereToTabs()
 
             // NOW expand the sheet
+            activity.binding?.menuImgView?.visibility = View.GONE
+            activity.binding?.menuImgViewForNoInternet?.visibility = View.GONE
             HomeActivity.behaviorInitial!!.setState(BottomSheetBehavior.STATE_EXPANDED)
+            activity.updateHamburgerVisibilityForCurrentScreen()
 
             // IMPORTANT: coordinate decision MUST mirror the text decision above.
             // isSourceCustom == true  → user explicitly picked a custom address → use saved coords.
@@ -756,8 +868,11 @@ class BottomSheetHelper(private val activity: HomeActivity) {
                     activity.binding!!.includeHomeInitial.editTextSearchDestInitial.requestFocus()
                 }
             }
+            // Re-enable search trigger after programmatic text updates are done.
+            Handler().post { activity.setSkipNextSearchTrigger(false) }
         } catch (e12: Exception) {
             logger.e("Error opening Where To bottom sheet", e12)
+            activity.setSkipNextSearchTrigger(false)
         }
     }
 

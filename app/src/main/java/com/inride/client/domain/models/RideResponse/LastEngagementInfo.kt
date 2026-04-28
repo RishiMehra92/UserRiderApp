@@ -54,6 +54,7 @@ data class LastEngagementInfo(
     @SerializedName("user_name") @Expose var userName: String? = null,
     @SerializedName("phone_no") @Expose var phoneNo: String? = null,
     @SerializedName("user_image") @Expose var userImage: String? = null,
+    @SerializedName("vehicle_no") @Expose var vehicleNo: String? = null,
     @SerializedName("driver_car_no") @Expose var driverCarNo: String? = null,
     @SerializedName("current_location_latitude") @Expose var currentLocationLatitude: Double? = null,
     @SerializedName("current_location_longitude") @Expose var currentLocationLongitude: Double? = null,

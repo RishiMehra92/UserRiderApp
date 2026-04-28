@@ -231,7 +231,6 @@ abstract class BaseActivity : AppCompatActivity(), IBaseLocationListener {
         fusedLocationClient?.lastLocation?.addOnSuccessListener(this) { location: Location? ->
             if (location != null) {
                 if (location.longitude != 0.0) {
-                    logger.d("LocationUpdate: Received location in BaseActivity: ${location.latitude}, ${location.longitude}")
                     Preferences.save(this, Preferences.KEY_LATITUDE, location.latitude.toString())
                     Preferences.save(this, Preferences.KEY_LONGITUDE, location.longitude.toString())
                 } else {

@@ -115,8 +115,11 @@ class LoginMobileActivity : BaseComposeActivity() {
         initState()
         observeOtpState()
         setupCountryFlag()
-        requestLocationPermissions()
-        fetchCurrentLatLong()
+        if (hasLocationPermission()) {
+            fetchCurrentLatLong()
+        } else {
+            requestLocationPermissions()
+        }
 
         setThemedContent {
                 LoginMobileScreen(
@@ -489,11 +492,15 @@ class LoginMobileActivity : BaseComposeActivity() {
         }
     }
 
-    private fun fetchCurrentLatLong() {
-        if (!locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
-            displayLocationSettingsRequest()
-        }
+    private fun hasLocationPermission(): Boolean {
+        val fineGranted =
+            ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+        val coarseGranted =
+            ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+        return fineGranted || coarseGranted
+    }
 
+    private fun fetchCurrentLatLong() {
         val fineGranted = ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
         val coarseGranted = ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
 
@@ -516,7 +523,8 @@ class LoginMobileActivity : BaseComposeActivity() {
                     })
                 }
                 else -> {
-                    Toast.makeText(this, "Please enable GPS for better result", Toast.LENGTH_SHORT).show()
+                    // Keep login flow fast; location can be resolved later when needed.
+                    logger.d("No location provider enabled, skipping startup location prompt")
                 }
             }
         }

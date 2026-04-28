@@ -1,6 +1,5 @@
 package com.inride.client.presentation.composables
 
-import android.widget.ImageView
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -24,6 +23,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -32,14 +33,14 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.viewinterop.AndroidView
+import coil.compose.AsyncImage
+import coil.request.ImageRequest
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.components.PoppinsButton
 import com.inride.client.presentation.components.PoppinsText
-import com.squareup.picasso.Picasso
 
-// ─── Picasso Image (bridge for URL-based image loading in Compose) ──
+// ─── Coil AsyncImage (URL-based image loading in Compose) ──────────
 
 @Composable
 fun PicassoImage(
@@ -48,24 +49,17 @@ fun PicassoImage(
     @DrawableRes errorRes: Int = placeholderRes,
     modifier: Modifier = Modifier
 ) {
-    AndroidView(
-        modifier = modifier,
-        factory = { context ->
-            ImageView(context).apply {
-                scaleType = ImageView.ScaleType.FIT_CENTER
-            }
-        },
-        update = { imageView ->
-            if (!imageUrl.isNullOrEmpty()) {
-                Picasso.get()
-                    .load(imageUrl)
-                    .placeholder(placeholderRes)
-                    .error(errorRes)
-                    .into(imageView)
-            } else {
-                imageView.setImageResource(placeholderRes)
-            }
-        }
+    val context = LocalContext.current
+    AsyncImage(
+        model = ImageRequest.Builder(context)
+            .data(if (!imageUrl.isNullOrEmpty()) imageUrl else placeholderRes)
+            .crossfade(true)
+            .build(),
+        contentDescription = null,
+        placeholder = painterResource(placeholderRes),
+        error = painterResource(errorRes),
+        contentScale = ContentScale.Fit,
+        modifier = modifier
     )
 }
 

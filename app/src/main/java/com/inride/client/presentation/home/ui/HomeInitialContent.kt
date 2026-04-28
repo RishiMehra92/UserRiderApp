@@ -782,7 +782,7 @@ private fun SearchInputRow(
                             modifier = Modifier.fillMaxWidth(),
                             contentAlignment = Alignment.CenterStart
                         ) {
-                            if (text.isEmpty()) {
+                            if (textFieldValue.text.isEmpty()) {
                                 PoppinsText(
                                     text = hint,
                                     fontSize = 14.sp,
@@ -806,7 +806,7 @@ private fun SearchInputRow(
             contentAlignment = Alignment.CenterStart
         ) {
             // Clear button — visible only when user has actively typed
-            if (text.isNotEmpty() && isFocused && userHasTyped) {
+            if (textFieldValue.text.isNotEmpty() && isFocused && userHasTyped) {
                 Box(
                     modifier = Modifier
                         .size(18.dp)

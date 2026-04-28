@@ -17,6 +17,12 @@ class LocationValidationInterceptor : Interceptor {
 
     override fun intercept(chain: Interceptor.Chain): Response {
         val request = chain.request()
+        val path = request.url.encodedPath
+        // operator-settings is a pre-login/public endpoint and may legitimately use
+        // placeholder coordinates (e.g. 0.0,0.0 right after logout).
+        if (path.contains("/v8/general/operater-settings")) {
+            return chain.proceed(request)
+        }
         val invalidField = findInvalidLocationField(request)
         if (invalidField != null) {
             val message = "Blocked API call due to invalid coordinates: $invalidField url=${request.url}"

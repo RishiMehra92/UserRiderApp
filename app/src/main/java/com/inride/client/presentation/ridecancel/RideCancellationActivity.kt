@@ -235,9 +235,14 @@ class RideCancellationActivity : BaseActivity() {
                             } else if (ApiResponseFlags.RIDE_CANCELLED_BY_CUSTOMER.getOrdinal() == flag) {
                                 val intent = Intent(mContext, HomeActivity::class.java).apply {
                                     putExtra("RideCancel", "Yes")
+                                    addFlags(
+                                        Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                                            Intent.FLAG_ACTIVITY_SINGLE_TOP or
+                                            Intent.FLAG_ACTIVITY_NEW_TASK
+                                    )
                                 }
                                 startActivity(intent)
-                                finishAffinity()
+                                finish()
                                 isLoadingState = false
                             } else if (flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                                 flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()
@@ -250,9 +255,14 @@ class RideCancellationActivity : BaseActivity() {
                             } else {
                                 val intent = Intent(mContext, HomeActivity::class.java).apply {
                                     putExtra("RideCancel", "Yes")
+                                    addFlags(
+                                        Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                                            Intent.FLAG_ACTIVITY_SINGLE_TOP or
+                                            Intent.FLAG_ACTIVITY_NEW_TASK
+                                    )
                                 }
                                 startActivity(intent)
-                                finishAffinity()
+                                finish()
                                 isLoadingState = false
                             }
                         } catch (e: Exception) {

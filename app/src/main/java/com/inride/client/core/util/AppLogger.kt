@@ -1,39 +1,66 @@
 package com.inride.client.core.util
 import android.util.Log
+import com.google.firebase.crashlytics.FirebaseCrashlytics
+import com.inride.client.BuildConfig
 
 /**
  * A generic logger class that uses the class name as the default tag.
+ *
+ * ALL log levels (v/d/i/w/e) are suppressed in release builds to eliminate
+ * string allocation and I/O overhead on every GPS event, marker refresh, etc.
+ *
+ * Real errors in production are reported to Crashlytics via recordException()
+ * so they remain observable without logcat overhead.
+ *
  * Usage: val logger = AppLogger.create<MyClass>()
  */
 class AppLogger<T : Any>(private val clazz: Class<T>) {
 
-    // --- Developer-level Logging ---
+    // --- Developer-level Logging (debug builds only) ---
     fun v(message: String) {
-        Log.v(clazz.simpleName, message)
+        if (BuildConfig.DEBUG) Log.v(clazz.simpleName, message)
     }
 
     fun d(message: String) {
-        Log.d(clazz.simpleName, message)
+        if (BuildConfig.DEBUG) Log.d(clazz.simpleName, message)
     }
 
     fun i(message: String) {
-        Log.i(clazz.simpleName, message)
+        if (BuildConfig.DEBUG) Log.i(clazz.simpleName, message)
     }
 
     fun w(message: String) {
-        Log.w(clazz.simpleName, message)
+        if (BuildConfig.DEBUG) Log.w(clazz.simpleName, message)
     }
 
     fun w(message: String, throwable: Throwable) {
-        Log.w(clazz.simpleName, message, throwable)
+        if (BuildConfig.DEBUG) Log.w(clazz.simpleName, message, throwable)
     }
 
+    // --- Error logging ---
+    // In debug: prints to logcat so developers see it immediately.
+    // In release: recorded to Crashlytics (non-fatal) for crash observability
+    //             without the logcat I/O overhead on every production device.
     fun e(message: String) {
-        Log.e(clazz.simpleName, message)
+        if (BuildConfig.DEBUG) {
+            Log.e(clazz.simpleName, message)
+        } else {
+            try {
+                FirebaseCrashlytics.getInstance().log("${clazz.simpleName}: $message")
+            } catch (_: Exception) { /* Crashlytics not initialised yet */ }
+        }
     }
 
     fun e(message: String, throwable: Throwable) {
-        Log.e(clazz.simpleName, message, throwable)
+        if (BuildConfig.DEBUG) {
+            Log.e(clazz.simpleName, message, throwable)
+        } else {
+            try {
+                val crashlytics = FirebaseCrashlytics.getInstance()
+                crashlytics.log("${clazz.simpleName}: $message")
+                crashlytics.recordException(throwable)
+            } catch (_: Exception) { /* Crashlytics not initialised yet */ }
+        }
     }
 
     companion object {

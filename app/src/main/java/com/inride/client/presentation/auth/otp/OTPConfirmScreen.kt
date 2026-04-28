@@ -13,7 +13,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.lifecycleScope
-import androidx.localbroadcastmanager.content.LocalBroadcastManager
+
 import com.google.firebase.analytics.FirebaseAnalytics
 import com.google.firebase.messaging.FirebaseMessaging
 import com.google.gson.Gson
@@ -35,7 +35,7 @@ import com.inride.client.core.network.retrofit.ApiResponseFlags
 import com.inride.client.core.network.retrofit.Constants
 import com.inride.client.presentation.arriving.ArrvingDriverActivity
 
-import com.sip.app.EventManager
+
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -367,7 +367,11 @@ class OTPConfirmScreen : BaseComposeActivity() {
         lifecycleScope.launch(Dispatchers.IO) {
             try {
                 val gson = Gson()
-                logger.i(gson.toJson(response))
+                // Only serialize the full response in debug builds — on production this
+                // can serialize 50-100KB of JSON and stall the IO thread 300-500ms.
+                if (com.inride.client.BuildConfig.DEBUG) {
+                    logger.i(gson.toJson(response))
+                }
 
                 handleEncryption(response, gson)
 
@@ -401,7 +405,7 @@ class OTPConfirmScreen : BaseComposeActivity() {
                 editor.putInt(Preferences.KEY_PAYOUT_MIN_AMT, data.min_payout_amount)
                 editor.putString(Preferences.KEY_PAYOUT_ERROR_LOW_WALLET, data.payout_error_message_low_wallet)
                 editor.putString(Preferences.KEY_CUSTOMER_LOCATION_TIMER, data.update_customer_ride_location_timer)
-                editor.putString(Preferences.KEY_SIP_SERVER, data.sip_server)
+
                 editor.putString(Preferences.KEY_USER_ID, data.userId)
                 editor.putInt(Preferences.IS_NEW_PROMO, data.is_new_promo ?: 0)
 
@@ -474,9 +478,10 @@ class OTPConfirmScreen : BaseComposeActivity() {
                 }
                 editor.putString(Preferences.LAST_RIDE_DATA, "")
 
-                // Single commit for all writes — MUST be synchronous (commit()) 
-                // so HomeActivity reads the fresh token immediately.
-                editor.commit()
+                // apply() is non-blocking: all values are available in-memory immediately
+                // (same process), so HomeActivity reads the fresh token without waiting
+                // for the disk flush that commit() forces synchronously.
+                editor.apply()
 
                 // Cache values needed on Main thread
                 val userid = data.userId
@@ -485,25 +490,12 @@ class OTPConfirmScreen : BaseComposeActivity() {
                 // Pre-serialize engagement data on IO thread
                 val navigationInfo = prepareNavigationInfo(data, gson)
 
-                // Initialize EventManager on IO thread (SIP setup is heavy,
-                // blocks main thread and freezes the progress spinner)
-                try {
-                    MyApplication.eventManager = EventManager(this@OTPConfirmScreen, userid, userid, domain)
-                } catch (e: Exception) {
-                    logger.e("EventManager init failed", e)
-                }
+
 
                 withContext(Dispatchers.Main) {
-                    // Keep progress bar visible until navigation completes.
-                    // The activity finishes after startActivity, so no need to hide it.
-
-                    MyApplication.getInstance().mActivity = this@OTPConfirmScreen
-                    LocalBroadcastManager.getInstance(this@OTPConfirmScreen).registerReceiver(
-                        MyApplication.getInstance().mMessageReceiver,
-                        IntentFilter(EventManager.BROADCAST_EVENT)
-                    )
-
-                    ChangeLang()
+                    // Locale is already saved to SharedPreferences via apply() above.
+                    // HomeActivity.attachBaseContext → LocaleHelper.onAttach() applies it
+                    // automatically with zero Main-thread cost — no need to call ChangeLang() here.
                     navigateByInfo(response, data, navigationInfo, gson)
                 }
 

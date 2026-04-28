@@ -3,6 +3,7 @@ package com.inride.client.domain.models.verifyOTP
 import com.google.gson.annotations.Expose
 import com.google.gson.annotations.SerializedName
 import com.inride.client.domain.models.LoginOtp.DriverFleet
+import com.inride.client.domain.models.LoginOtp.PlateStructure
 
 data class LastEngagementInfo(
     @SerializedName("engagement_id") @Expose var engagementId: Int? = null,
@@ -55,6 +56,7 @@ data class LastEngagementInfo(
     @SerializedName("user_name") @Expose var userName: String? = null,
     @SerializedName("phone_no") @Expose var phoneNo: String? = null,
     @SerializedName("user_image") @Expose var userImage: String? = null,
+    @SerializedName("vehicle_no") @Expose var vehicleNo: String? = null,
     @SerializedName("driver_car_no") @Expose var driverCarNo: String? = null,
     @SerializedName("current_location_latitude") @Expose var currentLocationLatitude: Double? = null,
     @SerializedName("current_location_longitude") @Expose var currentLocationLongitude: Double? = null,
@@ -87,5 +89,9 @@ data class LastEngagementInfo(
     @SerializedName("encrypted") @Expose var encrypted: String? = null,
     @SerializedName("arrived_at") @Expose var arrived_at: String? = null,
     @SerializedName("slot_matched") @Expose var slot_matched: Int? = null,
-    @SerializedName("slot_hour") @Expose var slot_hour: Double? = null
+    @SerializedName("slot_hour") @Expose var slot_hour: Double? = null,
+    // Structured Saudi plate — present when login_using_access_token returns plate_structure
+    @SerializedName("plate_number_ids") @Expose var plateNumberIds: String? = null,
+    @SerializedName("plate_letter_ids") @Expose var plateLetterIds: String? = null,
+    @SerializedName("plate_structure") @Expose var plateStructure: PlateStructure? = null
 )

@@ -4,13 +4,13 @@ import android.app.Application
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.os.Build
+import com.grapesnberries.curllogger.CurlLoggerInterceptor
 import com.inride.client.core.util.AppLogger
 import androidx.annotation.RequiresApi
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
 import com.inride.client.BuildConfig
 import com.inride.client.core.network.AuthInterceptor
-import com.inride.client.core.network.CurlInterceptor
 import com.inride.client.core.network.LocationValidationInterceptor
 import com.inride.client.core.util.MyApplication.Companion.getInstance
 import okhttp3.ConnectionPool
@@ -107,6 +107,42 @@ class ApiClient : Application() {
             return interceptor
         }
 
+        /**
+         * Returns a valid HTTP(S) base URL for Retrofit, with trailing slash.
+         * Fallback order:
+         * 1) in-memory [Constants.BASE_URL]
+         * 2) persisted [Preferences.REMOTE_BASE_URL]
+         * 3) hardcoded [Constants.LIVE_BASE_URL]
+         */
+        private fun resolveSafeBaseUrl(): String {
+            val appContext = getInstance().applicationContext
+            val inMemory = Constants.BASE_URL.trim()
+            val persisted = com.inride.client.core.common.Preferences.get(
+                appContext,
+                com.inride.client.core.common.Preferences.REMOTE_BASE_URL
+            ).trim()
+
+            val candidate = when {
+                inMemory.isNotBlank() -> inMemory
+                persisted.isNotBlank() -> persisted
+                else -> Constants.LIVE_BASE_URL
+            }
+
+            val normalized = Constants.ensureTrailingSlash(candidate)
+            val parsed = normalized.toHttpUrlOrNull()
+            if (parsed == null || (parsed.scheme != "http" && parsed.scheme != "https")) {
+                val fallback = Constants.ensureTrailingSlash(Constants.LIVE_BASE_URL)
+                logger.e("Invalid BASE_URL '$normalized'. Falling back to '$fallback'")
+                Constants.updateBaseUrl(appContext, fallback)
+                return fallback
+            }
+
+            if (Constants.BASE_URL != normalized) {
+                Constants.updateBaseUrl(appContext, normalized)
+            }
+            return normalized
+        }
+
         // ═══════════════════════════════════════════════════════════════
         //  Main API client (30 s timeouts)
         // ═══════════════════════════════════════════════════════════════
@@ -177,7 +213,7 @@ class ApiClient : Application() {
 
                             // Debug-only interceptors
                             if (BuildConfig.DEBUG) {
-                                builder.addInterceptor(CurlInterceptor())
+                                builder.addInterceptor(CurlLoggerInterceptor())
                                 builder.addInterceptor(Interceptor { chain: Interceptor.Chain? ->
                                     val request = chain!!.request()
                                     logger.d("FULL_API_URL: ${request.url}")
@@ -195,18 +231,7 @@ class ApiClient : Application() {
         @JvmStatic
         val client: Retrofit
             get() {
-                var currentBase = Constants.BASE_URL
-                // Fallback: restore from Preferences if BASE_URL is empty (e.g. process restart)
-                if (currentBase.isBlank()) {
-                    currentBase = com.inride.client.core.common.Preferences.get(
-                        getInstance().applicationContext,
-                        com.inride.client.core.common.Preferences.REMOTE_BASE_URL
-                    )
-                    if (currentBase.isNotBlank()) {
-                        Constants.BASE_URL = currentBase
-                    }
-                    logger.w("BASE_URL was empty, restored from Preferences: '$currentBase'")
-                }
+                val currentBase = resolveSafeBaseUrl()
                 // Rebuild only if BASE_URL changed (e.g. Remote Config update)
                 if (sRetrofit == null || currentBase != sRetrofitBaseUrl) {
                     synchronized(ApiClient::class.java) {
@@ -241,7 +266,7 @@ class ApiClient : Application() {
                                     .writeTimeout(8, TimeUnit.SECONDS)
 
                             if (BuildConfig.DEBUG) {
-                                builder.addInterceptor(CurlInterceptor())
+                                builder.addInterceptor(CurlLoggerInterceptor())
                                 builder.addInterceptor(Interceptor { chain: Interceptor.Chain? ->
                                     logger.d("FULL_API_URL: ${chain!!.request().url}")
                                     chain.proceed(chain.request())
@@ -281,7 +306,7 @@ class ApiClient : Application() {
                                     .writeTimeout(15, TimeUnit.SECONDS)
 
                             if (BuildConfig.DEBUG) {
-                                builder.addInterceptor(CurlInterceptor())
+                                builder.addInterceptor(CurlLoggerInterceptor())
                                 builder.addInterceptor(Interceptor { chain: Interceptor.Chain? ->
                                     logger.d("FULL_API_URL: ${chain!!.request().url}")
                                     chain.proceed(chain.request())
@@ -312,13 +337,27 @@ class ApiClient : Application() {
                                 OkHttpClient.Builder()
                                     .connectionPool(sConnectionPool)
                                     .addInterceptor(createLoggingInterceptor())
+                                    .addInterceptor { chain ->
+                                        val req = chain.request()
+                                        val host = req.url.host
+                                        val requestBuilder = req.newBuilder()
+
+                                        // Public Nominatim requires an identifying User-Agent.
+                                        if (host.contains("nominatim.openstreetmap.org", ignoreCase = true)) {
+                                            requestBuilder
+                                                .header("User-Agent", "InRideCustomerAndroid/1.0 (info@in-ride.com)")
+                                                .header("Referer", "https://in-ride.com")
+                                        }
+
+                                        chain.proceed(requestBuilder.build())
+                                    }
                                     .addInterceptor(LocationValidationInterceptor())
                                     .readTimeout(20, TimeUnit.SECONDS)
                                     .connectTimeout(15, TimeUnit.SECONDS)
                                     .writeTimeout(15, TimeUnit.SECONDS)
 
                             if (BuildConfig.DEBUG) {
-                                builder.addInterceptor(CurlInterceptor())
+                                builder.addInterceptor(CurlLoggerInterceptor())
                                 builder.addInterceptor(Interceptor { chain: Interceptor.Chain? ->
                                     logger.d("FULL_API_URL: ${chain!!.request().url}")
                                     chain.proceed(chain.request())

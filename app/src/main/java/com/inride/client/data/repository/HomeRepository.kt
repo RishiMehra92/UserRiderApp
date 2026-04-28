@@ -1,5 +1,6 @@
 package com.inride.client.data.repository
 
+import android.content.Context
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import com.inride.client.domain.models.RideResponse.RideStatusResponse
@@ -18,6 +19,7 @@ import com.inride.client.data.remote.GoogleMapsApiService
 import com.inride.client.data.remote.OpenStreetApiService
 import com.inride.client.data.remote.PolylineApiService
 import com.inride.client.core.network.retrofit.Constants
+import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 
 /**
@@ -25,6 +27,8 @@ import javax.inject.Inject
  * Old API calls in HomeActivity remain UNTOUCHED.
  */
 class HomeRepository @Inject constructor(
+    @Suppress("UNUSED_PARAMETER")
+    @ApplicationContext private val appContext: Context,
     private val apiServiceNew: ApiInterface,
     private val openStreetApiService: OpenStreetApiService,
     private val googleMapsApiService: GoogleMapsApiService,

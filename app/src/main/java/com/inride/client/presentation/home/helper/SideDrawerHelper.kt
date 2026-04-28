@@ -25,13 +25,15 @@ class SideDrawerHelper(private val activity: HomeActivity) {
 
     fun setupDrawer() {
         activity.drawerLayout = activity.binding!!.drawerLayout
+        // Disable edge-swipe opening globally. Drawer should open only via hamburger click.
+        activity.drawerLayout!!.setDrawerLockMode(DrawerLayout.LOCK_MODE_LOCKED_CLOSED)
         activity.menuImgView = activity.binding!!.menuImgView
         activity.menuImgView!!.setSafeOnClickListener {
-            activity.drawerLayout!!.openDrawer(GravityCompat.START)
+            openDrawerFromHamburger()
         }
         activity.menuImgViewForNoInternet = activity.binding!!.menuImgViewForNoInternet
         activity.menuImgViewForNoInternet!!.setSafeOnClickListener {
-            activity.drawerLayout!!.openDrawer(GravityCompat.START)
+            openDrawerFromHamburger()
         }
         activity.drawerLayout!!.setDrawerListener(activity)
         val navigationView = activity.binding!!.navigationView
@@ -80,7 +82,20 @@ class SideDrawerHelper(private val activity: HomeActivity) {
         activity.window.navigationBarColor = Color.WHITE
     }
 
-    fun onDrawerClosed(drawerView: View) {}
+    fun onDrawerClosed(drawerView: View) {
+        activity.drawerLayout?.setDrawerLockMode(DrawerLayout.LOCK_MODE_LOCKED_CLOSED)
+    }
+
+    private fun openDrawerFromHamburger() {
+        if (activity.isDrawerOpenSuppressed()) {
+            logger.d("openDrawerFromHamburger: ignored due to back-transition cooldown")
+            return
+        }
+        val drawer = activity.drawerLayout ?: return
+        // Temporarily unlock so programmatic open is always allowed.
+        drawer.setDrawerLockMode(DrawerLayout.LOCK_MODE_UNLOCKED)
+        drawer.openDrawer(GravityCompat.START)
+    }
 
     fun onDrawerStateChanged(newState: Int) {}
 

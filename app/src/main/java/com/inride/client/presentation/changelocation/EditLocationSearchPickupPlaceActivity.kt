@@ -355,6 +355,22 @@ class EditLocationSearchPickupPlaceActivity : BaseComposeActivity() {
             return
         }
 
+        // Guard: never fire autocomplete when the source field contains the
+        // "Current Location" placeholder (or its resolved GPS address).
+        // The user may add whitespace or make tiny edits to that string —
+        // we must not interpret that as a genuine search query.
+        if (sourceType == "source") {
+            val trimmed = query.trim()
+            val currentLocStr = getString(R.string.current_location)
+            val resolvedAddr = Preferences.get(this, Preferences.KEY_CURRENT_LOCATION)?.trim() ?: ""
+            if (trimmed.equals(currentLocStr, ignoreCase = true) ||
+                (resolvedAddr.isNotBlank() && trimmed.equals(resolvedAddr, ignoreCase = true))) {
+                viewModel.clearResults()
+                uiState = uiState.copy(showSearchResults = false)
+                return
+            }
+        }
+
         val searchSequence = Preferences.get(this, Preferences.KEY_SEARCH_SEQUANCE) ?: ""
         val lat = Preferences.get(this, Preferences.KEY_LATITUDE) ?: ""
         val lng = Preferences.get(this, Preferences.KEY_LONGITUDE) ?: ""

@@ -48,7 +48,11 @@ import com.bumptech.glide.Glide
 import com.bumptech.glide.request.target.CustomTarget
 import com.bumptech.glide.request.transition.Transition
 import com.google.android.gms.maps.CameraUpdateFactory
+import com.google.android.gms.location.LocationCallback
+import com.google.android.gms.location.LocationRequest
+import com.google.android.gms.location.LocationResult
 import com.google.android.gms.maps.GoogleMap
+import com.google.android.gms.maps.MapsInitializer
 import com.google.android.gms.maps.OnMapReadyCallback
 import com.google.android.gms.maps.SupportMapFragment
 import com.google.android.gms.maps.model.BitmapDescriptorFactory
@@ -95,6 +99,7 @@ import com.inride.client.core.util.DateOperations.parseDateChange
 import com.inride.client.core.util.EncryptionUtils.decrypt
 import com.inride.client.core.util.HomeUtil
 import com.inride.client.core.util.LocaleHelper
+import com.inride.client.core.util.LocationRoutingPolicy
 import com.inride.client.core.util.MyApplication
 import com.inride.client.core.util.AppToast
 import com.inride.client.presentation.theme.InRideColors
@@ -129,7 +134,6 @@ import com.inride.client.presentation.composables.DialogBridge.showTimeoutDialog
 import com.inride.client.presentation.home.helper.CancelRideHelper
 import com.inride.client.presentation.home.helper.MarkerHelper
 import com.inride.client.presentation.rating.RatingScreenActivity
-import com.squareup.picasso.Picasso
 import de.hdodenhof.circleimageview.CircleImageView
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
@@ -167,8 +171,10 @@ import com.inride.client.presentation.arriving.model.*
  import com.inride.client.presentation.arriving.viewmodel.ArrivingDriverViewModel
 import com.inride.client.presentation.home.HomeActivity
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlin.math.roundToLong
 
 @AndroidEntryPoint
@@ -235,6 +241,28 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
     var sessionTimer: Int = 40
 
     private var socketDebugOverlay: SocketDebugOverlay? = null
+    private var isDriverCancelNavigationInProgress: Boolean = false
+    private var hasAppliedInitialRestoreCamera: Boolean = false
+    private var lastCameraBoundsKey: String = ""
+    private var lastCameraAnimateAtMs: Long = 0L
+    private var inFlightPolylineRouteKey: String? = null
+    private var cachedPolylineRouteKey: String? = null
+    private var cachedPolylinePoints: List<LatLng>? = null
+    private var isLiveLocationUpdatesActive: Boolean = false
+    private val liveLocationRequest: LocationRequest by lazy {
+        LocationRequest.create().apply {
+            interval = 6000L
+            fastestInterval = 4000L
+            priority = LocationRequest.PRIORITY_HIGH_ACCURACY
+        }
+    }
+    private val liveLocationCallback: LocationCallback = object : LocationCallback() {
+        override fun onLocationResult(locationResult: LocationResult) {
+            for (location in locationResult.locations) {
+                handleLiveUserLocation(location, "fused_callback")
+            }
+        }
+    }
 
     // ─── UI ELEMENTS (Migrated from legacy layout) ───────────────────
     private var llNoRegionFound: RelativeLayout? = null
@@ -326,6 +354,15 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
 
     protected override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Pre-warm the Maps renderer so getMapAsync completes faster.
+        // MapsInitializer is idempotent — safe to call even if already initialized.
+        try {
+            MapsInitializer.initialize(applicationContext, MapsInitializer.Renderer.LATEST) { renderer ->
+                logger.d("MapWarmup: ArrivingDriver renderer initialized: $renderer")
+            }
+        } catch (e: Exception) {
+            logger.w("MapWarmup: renderer init failed", e)
+        }
         val displayMetrics = DisplayMetrics()
         windowManager.defaultDisplay.getMetrics(displayMetrics)
         setContentView(R.layout.activity_arriving_driver)
@@ -339,6 +376,9 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
             currentLatitude = (get(mContext, Preferences.KEY_LATITUDE) ?: "0.0").toDouble()
             currentLongitude = (get(mContext, Preferences.KEY_LONGITUDE) ?: "0.0").toDouble()
         }
+        // Seed coordinates from cached active-ride data so map can start near ride location
+        // instead of showing world/default zoom while API/socket refreshes.
+        seedCoordinatesFromCachedEngagement()
 
         // Map placeholder — animate zoom-out while map tiles load
         mapPlaceholder = findViewById(R.id.mapPlaceholder)
@@ -359,8 +399,6 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
             .findFragmentById(R.id.googleMap) as SupportMapFragment?
 
         // ────────────────────────────────────────────────────────────────
-
-        logger.e("BEEANIIIII test log")
 
         FirebaseMessaging.getInstance().getToken()
             .addOnCompleteListener { task ->
@@ -476,12 +514,16 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
     }
 
     fun getCurretDateAndTimeForRide(scheduleDate: String): Long {
-        val currentdate = SimpleDateFormat("yyyy-MM-dd HH:mm:ss a", Locale.getDefault())
+        // Use plain 24-hour format with Locale.ENGLISH.
+        // Previously used "yyyy-MM-dd HH:mm:ss a" with Locale.getDefault() which
+        // produced strings like "15:34:22 PM" — an invalid mix of 24-hour clock
+        // and AM/PM marker that caused ParseException in CurrentDateChange.
+        val currentdate = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ENGLISH)
         val cdate = currentdate.format(Date())
         val end_date: String = getFormattedCurrentDateTime(cdate)
         val start_date: String = getFormattedDateTime(scheduleDate)
 
-        val sdf = SimpleDateFormat("yyyy-MM-dd HH:mm:ss")
+        val sdf = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ENGLISH)
         try {
             val d1 = sdf.parse(start_date)
             val d2 = sdf.parse(end_date)
@@ -684,20 +726,20 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
             isMapInitialized = true
         }
 
-        // Wait for map tiles to fully render before fading out placeholder
-        mMap!!.setOnMapLoadedCallback {
-            fadeOutMapPlaceholderSafe()
-        }
+        applyInitialRestoreCameraIfNeeded()
 
-        // Safety fallback: if tiles take too long, fade out after 4 seconds
-        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
-            if (mapPlaceholder?.visibility == View.VISIBLE) {
-                fadeOutMapPlaceholder()
-            }
-        }, 4000)
+        // Hide placeholder as soon as map is interactive (onMapReady), same as HomeActivity.
+        // PLACEHOLDER_MIN_DISPLAY_MS = 1000ms ensures it shows for at least 1s so the
+        // transition feels smooth and grey tiles are hidden during that window.
+        fadeOutMapPlaceholderSafe()
 
         // ─── Refresh markers & polyline (called on every map-ready / status update) ───
-        refreshMarkersAndPolyline(isInitialZoom = true)
+        // Avoid forcing a world/default jump when coordinates are not yet available.
+        if (hasAnyRouteCoordinate()) {
+            refreshMarkersAndPolyline(isInitialZoom = true)
+        } else {
+            logger.d("onMapReady: ride coordinates not ready, waiting for ViewModel/API updates")
+        }
     }
 
     /**
@@ -708,6 +750,10 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
      */
     fun refreshMarkersAndPolyline(isInitialZoom: Boolean = false) {
         val map = mMap ?: return
+        if (!hasAnyRouteCoordinate()) {
+            logger.d("refreshMarkersAndPolyline: skipped, ride coordinates unavailable")
+            return
+        }
 
         moveCarInitialSource = LatLng(sourceLatitude, sourceLongitude)
         moveCarDestination = LatLng(destinationLatitude, destinationLongitude)
@@ -785,13 +831,28 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
         // ── Zoom to fit markers on initial load or if user is not manually moving map ──
         if (isInitialZoom || !isUserMovingMap) {
             try {
-                val builder = LatLngBounds.Builder()
-                builder.include(driverLatLng)
-                if (currentStatus == EngagementStatus.STARTED.getOrdinal() || currentStatus == EngagementStatus.RIDE_ON_RIDE.getOrdinal()) {
-                    builder.include(moveCarDestination!!)
-                } else {
-                    builder.include(moveCarInitialSource!!)
+                val boundsPoints = mutableListOf<LatLng>()
+                if (driverLatLng.latitude != 0.0 || driverLatLng.longitude != 0.0) {
+                    boundsPoints.add(driverLatLng)
                 }
+                if (sourceLatitude != 0.0 || sourceLongitude != 0.0) {
+                    boundsPoints.add(moveCarInitialSource!!)
+                }
+                if (destinationLatitude != 0.0 || destinationLongitude != 0.0) {
+                    boundsPoints.add(moveCarDestination!!)
+                }
+                if (boundsPoints.isEmpty()) return
+
+                val boundsKey = buildCameraBoundsKey(boundsPoints)
+                val nowMs = android.os.SystemClock.elapsedRealtime()
+                val shouldAnimateBounds = isInitialZoom ||
+                    boundsKey != lastCameraBoundsKey ||
+                    (nowMs - lastCameraAnimateAtMs) > 1200L
+                if (!shouldAnimateBounds) {
+                    logger.d("refreshMarkersAndPolyline: skip duplicate camera animation key=$boundsKey")
+                } else {
+                    val builder = LatLngBounds.Builder()
+                    boundsPoints.forEach { builder.include(it) }
                 // Match MapHelper.kt: dp-based padding exactly like Home screen
                 val dp = resources.displayMetrics.density
                 val horizontalPad = (40 * dp).toInt()
@@ -803,10 +864,13 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                 val boundsInternalPadding = (16 * dp).toInt()
                 
                 mMap!!.setPadding(horizontalPad, topPad, horizontalPad, bottomPad)
-                map.animateCamera(
-                    CameraUpdateFactory.newLatLngBounds(builder.build(), boundsInternalPadding),
-                    1000, null
-                )
+                    map.animateCamera(
+                        CameraUpdateFactory.newLatLngBounds(builder.build(), boundsInternalPadding),
+                        450, null
+                    )
+                    lastCameraBoundsKey = boundsKey
+                    lastCameraAnimateAtMs = nowMs
+                }
             } catch (e: Exception) {
                 map.moveCamera(CameraUpdateFactory.newLatLngZoom(moveCarInitialSource!!, 14f))
             }
@@ -857,6 +921,59 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                 }
             }
         }
+    }
+
+    private fun hasAnyRouteCoordinate(): Boolean {
+        return (sourceLatitude != 0.0 || sourceLongitude != 0.0) ||
+            (destinationLatitude != 0.0 || destinationLongitude != 0.0) ||
+            (driverLatitude != 0.0 || driverLongitude != 0.0)
+    }
+
+    private fun seedCoordinatesFromCachedEngagement() {
+        try {
+            val engagementDataJson = get(mContext, Preferences.LAST_ENGAGEMENT_DATA)
+            if (engagementDataJson.isNullOrBlank()) return
+            val cached = Gson().fromJson(engagementDataJson, LastEngagementInfo::class.java) ?: return
+            if (sourceLatitude == 0.0 && sourceLongitude == 0.0) {
+                sourceLatitude = cached.pickupLatitude ?: 0.0
+                sourceLongitude = cached.pickupLongitude ?: 0.0
+            }
+            if (destinationLatitude == 0.0 && destinationLongitude == 0.0) {
+                destinationLatitude = cached.opDropLatitude ?: 0.0
+                destinationLongitude = cached.opDropLongitude ?: 0.0
+            }
+            if (driverLatitude == 0.0 && driverLongitude == 0.0) {
+                driverLatitude = cached.currentLocationLatitude ?: 0.0
+                driverLongitude = cached.currentLocationLongitude ?: 0.0
+            }
+            lastEngagementInfo = lastEngagementInfo ?: cached
+            logger.d(
+                "seedCoordinatesFromCachedEngagement: pickup=($sourceLatitude,$sourceLongitude), drop=($destinationLatitude,$destinationLongitude), driver=($driverLatitude,$driverLongitude)"
+            )
+        } catch (e: Exception) {
+            logger.w("seedCoordinatesFromCachedEngagement failed", e)
+        }
+    }
+
+    private fun applyInitialRestoreCameraIfNeeded() {
+        val map = mMap ?: return
+        if (hasAppliedInitialRestoreCamera) return
+        if (!hasAnyRouteCoordinate()) return
+
+        val initialTarget = when {
+            driverLatitude != 0.0 || driverLongitude != 0.0 -> LatLng(driverLatitude, driverLongitude)
+            sourceLatitude != 0.0 || sourceLongitude != 0.0 -> LatLng(sourceLatitude, sourceLongitude)
+            else -> LatLng(destinationLatitude, destinationLongitude)
+        }
+        map.moveCamera(CameraUpdateFactory.newLatLngZoom(initialTarget, 14.5f))
+        hasAppliedInitialRestoreCamera = true
+        logger.d("applyInitialRestoreCameraIfNeeded: moved camera to $initialTarget")
+    }
+
+    private fun buildCameraBoundsKey(points: List<LatLng>): String {
+        return points.joinToString("|") {
+            "${"%.5f".format(Locale.US, it.latitude)},${"%.5f".format(Locale.US, it.longitude)}"
+        } + "|status=$currentStatus"
     }
 
     /**
@@ -1063,26 +1180,20 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
     }
 
     private var placeholderStartTime = 0L
-    private val PLACEHOLDER_MIN_DISPLAY_MS = 300L
+    // Show placeholder for at least 1s so grey tiles are hidden during map load.
+    private val PLACEHOLDER_MIN_DISPLAY_MS = 1000L
 
     /**
-     * Starts zoom-out animation on the map placeholder (same as HomeActivity).
-     * Records start time so fade-out respects minimum display duration.
+     * Shows the map placeholder. No zoom animation — it hides on onMapReady
+     * (respecting the 1s minimum), so an entry animation would just compete.
      */
     private fun startMapPlaceholderZoomOut() {
         mapPlaceholder?.let { placeholder ->
             placeholderStartTime = System.currentTimeMillis()
-            placeholder.scaleX = 3.0f
-            placeholder.scaleY = 3.0f
+            placeholder.scaleX = 1.0f
+            placeholder.scaleY = 1.0f
             placeholder.alpha = 1f
             placeholder.visibility = View.VISIBLE
-            // Speed up zoom-out: 3.0x → 1.0x over 0.6 seconds (fools eye into thinking it's zooming in content)
-            placeholder.animate()
-                .scaleX(1.0f)
-                .scaleY(1.0f)
-                .setDuration(600)
-                .setInterpolator(android.view.animation.LinearInterpolator())
-                .start()
         }
     }
 
@@ -1135,7 +1246,21 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                                 com.inride.client.presentation.home.HomeActivity::class.java
                             )
                             if (event.type == "Yes") {
+                                val hasLastEngagement = get(mContext, Preferences.LAST_ENGAGEMENT_DATA).isNotEmpty()
+                                logger.w(
+                                    "RideCancelNav: restoreSource=ArrivingUiEvent, " +
+                                        "hasLastEngagement=$hasLastEngagement, target=Home(RideCancel), clearTask=true"
+                                )
                                 intent.putExtra("RideCancel", "Yes")
+                                intent.putExtra("RideCancelSource", "ARRIVING_UI_EVENT")
+                                intent.addFlags(
+                                    Intent.FLAG_ACTIVITY_CLEAR_TASK or
+                                        Intent.FLAG_ACTIVITY_NEW_TASK
+                                )
+                                startActivity(intent)
+                                overridePendingTransition(0, 0)
+                                finish()
+                                return@collectLatest
                             }
                             startActivity(intent)
                             finishAffinity()
@@ -1225,6 +1350,8 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
 
     protected override fun onResume() {
         super.onResume()
+        startLiveLocationUpdates()
+        setCurrentLocation()
         MyApplication.REF_SMART_APPLICATION!!.getSocketManager()!!.connectSocket(this)
         MyApplication.REF_SMART_APPLICATION!!.getSocketRequestManager()!!.connectSocket(this)
         changeScreenAsPerRideStatus()
@@ -1249,6 +1376,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
     }
 
     override fun onPause() {
+        stopLiveLocationUpdates()
         super.onPause()
         // MyApplication.REF_SMART_APPLICATION.getSocketManager().disconnectSocket();
         // MyApplication.REF_SMART_APPLICATION!!.getSocketRequestManager()!!.disconnectSocket()
@@ -1391,13 +1519,15 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                 textViewInRideState?.text = statusText
             }
 
-            textViewInRideDriverCarNumber?.text = info.driverCarNo
+            textViewInRideDriverCarNumber?.text =
+                info.vehicleNo?.takeIf { it.isNotBlank() && it != "null" } ?: info.driverCarNo
             textViewInRideDriverName?.text = info.userName
 
             if (info.userImage != null && info.userImage != "") {
                 userimage = info.userImage
                 imageViewInRideDriver?.let {
-                    Picasso.get().load(info.userImage)
+                    Glide.with(this)
+                        .load(info.userImage)
                         .error(R.drawable.ic_profile)
                         .placeholder(R.drawable.ic_profile)
                         .into(it)
@@ -2188,6 +2318,9 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                                                     driverLocationMarker!!
                                                 )
                                             }
+                                        } else if (driverLocationMarker != null) {
+                                            logger.d("observeUiState: Snapping driver marker to first live location")
+                                            driverLocationMarker?.position = newLoc
                                         }
                                     }
                                 }
@@ -2229,8 +2362,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
             this@ArrvingDriverActivity,
             OnSuccessListener { location: Location? ->
                 if (location != null) {
-                    save(this, Preferences.KEY_LATITUDE, location.latitude.toString())
-                    save(this, Preferences.KEY_LONGITUDE, location.longitude.toString())
+                    handleLiveUserLocation(location, "last_location")
                 } else {
                     locationManager = getSystemService(LOCATION_SERVICE) as LocationManager?
                     if (locationManager!!.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
@@ -2478,12 +2610,16 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
     }
 
     override fun onDestroy() {
+        stopLiveLocationUpdates()
         super.onDestroy()
         if (EventBus.getDefault().isRegistered(this)) {
             EventBus.getDefault().unregister(this)
         }
         cancelETATime()
-        recenterHandler.removeCallbacks(recenterRunnable)
+        recenterHandler.removeCallbacksAndMessages(null)
+        clearCancelHandler()
+        handlerHourly?.removeCallbacksAndMessages(null)
+        handlerHourly = null
         MyApplication.REF_SMART_APPLICATION?.getSocketManager()?.disconnectSocket()
     }
 
@@ -2500,6 +2636,12 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
             try {
                 val jObj = JSONObject(message)
                 val flag = jObj.optInt(NotificationConstant.Companion.KEY_FLAG)
+
+                if (flag == PushFlags.RIDE_REJECTED_BY_DRIVER.getOrdinal()) {
+                    logger.w("RIDE_REJECTED_BY_DRIVER via push map event. Navigating immediately to find driver.")
+                    navigateToFindDriverImmediately()
+                    return
+                }
                 
                 // Delegate to ViewModel for state updates
                 val dataMap = mutableMapOf<String, Any>()
@@ -2545,13 +2687,21 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
     fun onEvent(data: CustomerArrivedSocket) {
         logger.d("onEvent CustomerArrivedSocket: ${data.message}")
         try {
+            val jObj = JSONObject(data.message)
+            val flag = jObj.optInt(NotificationConstant.Companion.KEY_FLAG, 0)
+
+            // Short-circuit cancel flow: avoid parsing/refresh flicker and return instantly.
+            if (flag == PushFlags.RIDE_REJECTED_BY_DRIVER.getOrdinal()) {
+                logger.w("RIDE_REJECTED_BY_DRIVER via socket. Navigating immediately to find driver.")
+                navigateToFindDriverImmediately()
+                return
+            }
+
             // 1. Centralized parsing via ViewModel (GSON-based)
             val jsonObject = JsonParser.parseString(data.message).asJsonObject
             viewModel.parseEtaResponse(jsonObject)
 
             // 2. Delegate to ViewModel for state/navigation updates
-            val jObj = JSONObject(data.message)
-            val flag = jObj.optInt(NotificationConstant.Companion.KEY_FLAG, 0)
             val dataMap = mutableMapOf<String, Any>()
             jObj.keys().forEach { key -> dataMap[key] = jObj.get(key) }
             viewModel.handlePushEvent(flag, dataMap)
@@ -2676,6 +2826,30 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
             }
         } catch (e: Exception) {
             e.printStackTrace()
+        }
+    }
+
+    private fun navigateToFindDriverImmediately() {
+        if (isDriverCancelNavigationInProgress || isFinishing || isDestroyed) return
+        isDriverCancelNavigationInProgress = true
+        runOnUiThread {
+            GCMIntentService.startRing(this@ArrvingDriverActivity, 1)
+            val hasLastEngagement = get(mContext, Preferences.LAST_ENGAGEMENT_DATA).isNotEmpty()
+            logger.w(
+                "RideCancelNav: restoreSource=Socket/Push, " +
+                    "hasLastEngagement=$hasLastEngagement, target=Home(RideCancel), clearTask=true"
+            )
+            val intent = Intent(mContext, HomeActivity::class.java).apply {
+                putExtra("RideCancel", "Yes")
+                putExtra("RideCancelSource", "ARRIVING_SOCKET_PUSH")
+                addFlags(
+                    Intent.FLAG_ACTIVITY_CLEAR_TASK or
+                        Intent.FLAG_ACTIVITY_NEW_TASK
+                )
+            }
+            startActivity(intent)
+            overridePendingTransition(0, 0)
+            finish()
         }
     }
 
@@ -3295,21 +3469,45 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
             logger.e("filterPolylineData: source coords are 0,0 — skipping")
             return
         }
+        val routeKey = buildActiveRideRouteKey(srcLat, srcLng, dstLat, dstLng, currentStatus)
+        if (routeKey == inFlightPolylineRouteKey) {
+            logger.d("filterPolylineData: duplicate active-ride polyline skipped routeKey=$routeKey")
+            return
+        }
+        if (routeKey == cachedPolylineRouteKey && !cachedPolylinePoints.isNullOrEmpty()) {
+            logger.d("filterPolylineData: active-ride polyline cache HIT routeKey=$routeKey")
+            drawPolylineOnMap(cachedPolylinePoints!!, isZoomPerform)
+            return
+        }
+        inFlightPolylineRouteKey = routeKey
 
         val suffix = "$srcLng,$srcLat;$dstLng,$dstLat?overview=false&geometries=polyline&steps=true"
+        val providerSelection = LocationRoutingPolicy.selectPolylineProvider(
+            sourceLat = srcLat,
+            sourceLng = srcLng,
+            remotePolylineUrl = Constants.POLYLINE_URL,
+            openStreetPolylineUrl = Constants.OPEN_STREET_POLYLINE_URL
+        )
+        val osrmUrl = "${providerSelection.openStreetBaseUrl}/routed-car/route/v1/driving/$suffix"
 
-        // Step 1: Try Constants.POLYLINE_URL (remote ORS — e.g. map.inride-admin.com)
-        // Step 2: On any non-200 response → fall back to OPEN_STREET_POLYLINE_URL (routing.openstreetmap.de)
-        val remoteUrl = Constants.POLYLINE_URL.trim().trimEnd('/')
-        val fallbackUrl = Constants.OPEN_STREET_POLYLINE_URL.trim().trimEnd('/')
+        val countryForLog = if (providerSelection.isSaudiPickup) "SA" else "NON_SA"
+        logger.d(
+            "filterPolylineData: country=$countryForLog, selectedProvider=${providerSelection.selectedProvider}, src=($srcLat,$srcLng), dst=($dstLat,$dstLng)"
+        )
 
-        val primaryUrl = "$remoteUrl/$suffix"
-        val fallbackFullUrl = "$fallbackUrl/routed-car/route/v1/driving/$suffix"
+        if (providerSelection.isSaudiPickup && providerSelection.hasRemotePolylineUrl) {
+            val remoteUrl = "${providerSelection.remoteBaseUrl}/$suffix"
+            logger.d("filterPolylineData: remoteOrsUrl=$remoteUrl")
+            logger.d("filterPolylineData: osrmFallbackUrl=$osrmUrl")
+            callOrsPolyline(remoteUrl, osrmUrl, srcLat, srcLng, dstLat, dstLng, isZoomPerform, routeKey)
+        } else {
+            logger.d("filterPolylineData: nonSaudi -> osrmUrl=$osrmUrl")
+            callOsrmFallbackPolyline(osrmUrl, isZoomPerform, routeKey)
+        }
+    }
 
-        logger.d("filterPolylineData: primaryUrl=$primaryUrl")
-        logger.d("filterPolylineData: fallbackUrl=$fallbackFullUrl")
-
-        callOrsPolyline(primaryUrl, fallbackFullUrl, srcLat, srcLng, dstLat, dstLng, isZoomPerform)
+    private fun buildActiveRideRouteKey(srcLat: Double, srcLng: Double, dstLat: Double, dstLng: Double, status: Int): String {
+        return String.format(Locale.US, "%.5f,%.5f|%.5f,%.5f|%d", srcLat, srcLng, dstLat, dstLng, status)
     }
 
     /**
@@ -3324,7 +3522,8 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
         srcLng: Double,
         dstLat: Double,
         dstLng: Double,
-        isZoomPerform: Boolean
+        isZoomPerform: Boolean,
+        routeKey: String
     ) {
         if (!getInstance().isOnline()) return
         try {
@@ -3334,29 +3533,35 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                 override fun onResponse(call: Call<JsonObject?>, response: Response<JsonObject?>) {
                     logger.d("callOrsPolyline: primary response code=${response.code()}")
                     if (response.code() == 200 && response.body() != null) {
-                        val latLngList = getLatLngListFromOSM(response.body().toString())
-                        if (latLngList.isNotEmpty()) {
-                            drawPolylineOnMap(latLngList, isZoomPerform)
-                            return
+                        val bodyString = response.body().toString()
+                        lifecycleScope.launch {
+                            val latLngList = withContext(Dispatchers.Default) { getLatLngListFromOSM(bodyString) }
+                            if (latLngList.isNotEmpty()) {
+                                drawPolylineOnMap(latLngList, isZoomPerform, routeKey)
+                                return@launch
+                            }
+                            logger.d("callOrsPolyline: primary empty, falling back to $fallbackUrl")
+                            callOsrmFallbackPolyline(fallbackUrl, isZoomPerform, routeKey)
                         }
-                    }
-                    // Non-200 or empty → fall back to OSRM
-                    logger.d("callOrsPolyline: primary failed, falling back to $fallbackUrl")
-                    callOsrmFallbackPolyline(fallbackUrl, isZoomPerform)
-                }
-                override fun onFailure(call: Call<JsonObject?>, t: Throwable) {
-                    logger.e("callOrsPolyline: primary onFailure: ${t.message}")
-                    callOsrmFallbackPolyline(fallbackUrl, isZoomPerform)
-                }
-            })
-        } catch (e: Exception) {
-            logger.e("callOrsPolyline: exception: ${e.message}")
-            callOsrmFallbackPolyline(fallbackUrl, isZoomPerform)
-        }
-    }
+                        return
+	                    }
+	                    // Non-200 or empty → fall back to OSRM
+	                    logger.d("callOrsPolyline: primary failed, falling back to $fallbackUrl")
+	                    callOsrmFallbackPolyline(fallbackUrl, isZoomPerform, routeKey)
+	                }
+	                override fun onFailure(call: Call<JsonObject?>, t: Throwable) {
+	                    logger.e("callOrsPolyline: primary onFailure: ${t.message}")
+	                    callOsrmFallbackPolyline(fallbackUrl, isZoomPerform, routeKey)
+	                }
+	            })
+	        } catch (e: Exception) {
+	            logger.e("callOrsPolyline: exception: ${e.message}")
+	            callOsrmFallbackPolyline(fallbackUrl, isZoomPerform, routeKey)
+	        }
+	    }
 
-    /** Fallback: OSRM via routing.openstreetmap.de */
-    private fun callOsrmFallbackPolyline(fullUrl: String, isZoomPerform: Boolean) {
+	    /** Fallback: OSRM via routing.openstreetmap.de */
+	    private fun callOsrmFallbackPolyline(fullUrl: String, isZoomPerform: Boolean, routeKey: String) {
         if (!getInstance().isOnline()) return
         try {
             val apiInterface = ApiClient.client.create<ApiInterface>(ApiInterface::class.java)
@@ -3365,27 +3570,40 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                 override fun onResponse(call: Call<JsonObject?>, response: Response<JsonObject?>) {
                     logger.d("callOsrmFallbackPolyline: response code=${response.code()}")
                     if (response.code() == 200 && response.body() != null) {
-                        val latLngList = getLatLngListFromOSM(response.body().toString())
-                        if (latLngList.isNotEmpty()) {
-                            drawPolylineOnMap(latLngList, isZoomPerform)
-                            return
+                        val bodyString = response.body().toString()
+                        lifecycleScope.launch {
+                            val latLngList = withContext(Dispatchers.Default) { getLatLngListFromOSM(bodyString) }
+                            if (latLngList.isNotEmpty()) {
+                                drawPolylineOnMap(latLngList, isZoomPerform, routeKey)
+                                return@launch
+                            }
+                            logger.e("callOsrmFallbackPolyline: fallback returned empty route")
+                            if (inFlightPolylineRouteKey == routeKey) inFlightPolylineRouteKey = null
                         }
-                    }
-                    logger.e("callOsrmFallbackPolyline: fallback also failed, code=${response.code()}")
-                }
-                override fun onFailure(call: Call<JsonObject?>, t: Throwable) {
-                    logger.e("callOsrmFallbackPolyline: onFailure: ${t.message}")
-                }
-            })
-        } catch (e: Exception) {
-            logger.e("callOsrmFallbackPolyline: exception: ${e.message}")
-        }
-    }
+                        return
+	                    }
+	                    logger.e("callOsrmFallbackPolyline: fallback also failed, code=${response.code()}")
+                        if (inFlightPolylineRouteKey == routeKey) inFlightPolylineRouteKey = null
+	                }
+	                override fun onFailure(call: Call<JsonObject?>, t: Throwable) {
+	                    logger.e("callOsrmFallbackPolyline: onFailure: ${t.message}")
+                        if (inFlightPolylineRouteKey == routeKey) inFlightPolylineRouteKey = null
+	                }
+	            })
+	        } catch (e: Exception) {
+	            logger.e("callOsrmFallbackPolyline: exception: ${e.message}")
+            if (inFlightPolylineRouteKey == routeKey) inFlightPolylineRouteKey = null
+	        }
+	    }
 
-    /** Draws the polyline list on the map (must be called on UI thread via runOnUiThread). */
-    private fun drawPolylineOnMap(latLngList: List<LatLng>, isZoomPerform: Boolean) {
-        runOnUiThread {
-            try {
+	    /** Draws the polyline list on the map (must be called on UI thread via runOnUiThread). */
+	    private fun drawPolylineOnMap(latLngList: List<LatLng>, isZoomPerform: Boolean, routeKey: String? = null) {
+	        runOnUiThread {
+	            try {
+                    if (routeKey != null && routeKey != inFlightPolylineRouteKey && routeKey != cachedPolylineRouteKey) {
+                        logger.d("drawPolylineOnMap: stale route ignored routeKey=$routeKey")
+                        return@runOnUiThread
+                    }
                 pathToDropLocationPolylineOptions = PolylineOptions()
                 val color = if (currentStatus == EngagementStatus.ARRIVED.getOrdinal()) {
                     ContextCompat.getColor(mContext, R.color.dark_blue)
@@ -3409,9 +3627,14 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                     }
                     pathToDropLocationPolyline = newPolyline
                     
-                    logger.d("drawPolylineOnMap: polyline drawn, points=${latLngList.size}")
+	                    logger.d("drawPolylineOnMap: polyline drawn, points=${latLngList.size}")
+                        if (routeKey != null) {
+                            cachedPolylineRouteKey = routeKey
+                            cachedPolylinePoints = latLngList.map { LatLng(it.latitude, it.longitude) }
+                            if (inFlightPolylineRouteKey == routeKey) inFlightPolylineRouteKey = null
+                        }
 
-                    if (isZoomPerform) {
+	                    if (isZoomPerform) {
                         try {
                             val builder = LatLngBounds.Builder()
                             builder.include(latLngList[0])
@@ -3426,11 +3649,12 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                         }
                     }
                 }
-            } catch (e: Exception) {
-                logger.e("drawPolylineOnMap: exception: ${e.message}")
-            }
-        }
-    }
+	            } catch (e: Exception) {
+	                logger.e("drawPolylineOnMap: exception: ${e.message}")
+                    if (routeKey != null && inFlightPolylineRouteKey == routeKey) inFlightPolylineRouteKey = null
+	            }
+	        }
+	    }
 
 
 
@@ -5494,6 +5718,10 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
     var driverTimerTaskETA: TimerTask? = null
         fun startTimerForLookingDriver() {
             logger.d("startTimerForLookingDriver called")
+            // Cancel any existing timer before creating a new one.
+            // Without this guard, rapid calls accumulate multiple 1s-interval Timer
+            // threads that all run concurrently — draining CPU and battery.
+            cancelDriverTimer()
             progressLine?.max = 40
             timerDriver = Timer()
             driverTimerTaskETA = object : TimerTask() {
@@ -5823,9 +6051,19 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
                                                             mContext,
                                                             HomeActivity::class.java
                                                         )
+                                                        val hasLastEngagement = get(mContext, Preferences.LAST_ENGAGEMENT_DATA).isNotEmpty()
+                                                        logger.w(
+                                                            "RideCancelNav: restoreSource=LoginAccessToken(type=7), " +
+                                                                "hasLastEngagement=$hasLastEngagement, target=Home(RideCancel), clearTask=true"
+                                                        )
                                                         `in`.putExtra("RideCancel", "Yes")
+                                                        `in`.putExtra("RideCancelSource", "ARRIVING_LOGIN_ACCESS")
+                                                        `in`.addFlags(
+                                                            Intent.FLAG_ACTIVITY_CLEAR_TASK or
+                                                                Intent.FLAG_ACTIVITY_NEW_TASK
+                                                        )
                                                         startActivity(`in`)
-                                                        finishAffinity()
+                                                        finish()
                                                     } else {
                                                         RedirectToHome("1")
                                                     }
@@ -5946,13 +6184,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
         }
 
         override fun onLocationChanged(location: Location) {
-            logger.d("onLocationChanged: lat=${location.latitude}")
-            if (location != null) {
-                currentLatitude = location.latitude
-                currentLongitude = location.longitude
-                save(this@ArrvingDriverActivity, Preferences.KEY_LATITUDE, location.latitude.toString())
-                save(this@ArrvingDriverActivity, Preferences.KEY_LONGITUDE, location.longitude.toString())
-            }
+            handleLiveUserLocation(location, "base_location_listener")
         }
 
         override fun onProviderDisabled() {
@@ -5966,6 +6198,50 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
         }
 
         override fun onGpsStatusChanged(event: Int) {
+        }
+
+        private fun startLiveLocationUpdates() {
+            if (isLiveLocationUpdatesActive) return
+            if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED &&
+                ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED
+            ) {
+                logger.w("startLiveLocationUpdates: location permission not granted")
+                return
+            }
+            try {
+                fusedLocationClient?.requestLocationUpdates(
+                    liveLocationRequest,
+                    liveLocationCallback,
+                    Looper.getMainLooper()
+                )
+                isLiveLocationUpdatesActive = true
+                logger.d("startLiveLocationUpdates: started")
+            } catch (e: Exception) {
+                logger.e("startLiveLocationUpdates: failed", e)
+            }
+        }
+
+        private fun stopLiveLocationUpdates() {
+            if (!isLiveLocationUpdatesActive) return
+            try {
+                fusedLocationClient?.removeLocationUpdates(liveLocationCallback)
+            } catch (e: Exception) {
+                logger.e("stopLiveLocationUpdates: failed", e)
+            } finally {
+                isLiveLocationUpdatesActive = false
+            }
+        }
+
+        private fun handleLiveUserLocation(location: Location?, source: String) {
+            if (location == null) return
+            currentLatitude = location.latitude
+            currentLongitude = location.longitude
+            save(this@ArrvingDriverActivity, Preferences.KEY_LATITUDE, location.latitude.toString())
+            save(this@ArrvingDriverActivity, Preferences.KEY_LONGITUDE, location.longitude.toString())
+            logger.d(
+                "LIVE_LOCATION_UPDATE: source=$source, lat=${location.latitude}, lng=${location.longitude}, engagement_id=$engagementID"
+            )
+            viewModel.onCurrentLocationUpdate(location.latitude, location.longitude, source)
         }
 
         companion object {

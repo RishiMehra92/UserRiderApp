@@ -115,31 +115,39 @@ class WalletBalanceActivity : BaseComposeActivity() {
     private fun handleCashPaymentClick() {
         paymentPreference = "1"
         Preferences.save(this, Preferences.KEY_PAYMENT_PREFERENCE, paymentPreference)
+        if (isFromWhereTo) {
+            // Fast path: immediately return to caller, then sync preference in background.
+            closeWhereToScreenImmediately(paymentPreference)
+            window.decorView.post { updatePaymentPreferenceAPI() }
+            return
+        }
+
         uiState = uiState.copy(isWalletPaymentOn = false)
         updatePaymentPreferenceAPI()
-
-        if (isFromWhereTo) {
-            val resultIntent = Intent().apply {
-                putExtra("paymentPreference", paymentPreference)
-            }
-            setResult(1011, resultIntent)
-            finish()
-        }
     }
 
     private fun handleWalletToggle(isOn: Boolean) {
         paymentPreference = if (isOn) "2" else "1"
         Preferences.save(this, Preferences.KEY_PAYMENT_PREFERENCE, paymentPreference)
+        if (isFromWhereTo) {
+            // Fast path: immediately return to caller, then sync preference in background.
+            closeWhereToScreenImmediately(paymentPreference)
+            window.decorView.post { updatePaymentPreferenceAPI() }
+            return
+        }
+
         uiState = uiState.copy(isWalletPaymentOn = isOn)
         updatePaymentPreferenceAPI()
+    }
 
-        if (isFromWhereTo) {
-            val resultIntent = Intent().apply {
-                putExtra("paymentPreference", paymentPreference)
-            }
-            setResult(1011, resultIntent)
-            finish()
+    private fun closeWhereToScreenImmediately(preference: String) {
+        val resultIntent = Intent().apply {
+            putExtra("paymentPreference", preference)
         }
+        setResult(1011, resultIntent)
+        finish()
+        // Remove activity close animation for snappier UX when returning to Where-to.
+        overridePendingTransition(0, 0)
     }
 
     private fun updatePaymentPreferenceAPI() {

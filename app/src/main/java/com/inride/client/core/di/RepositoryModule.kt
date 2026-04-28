@@ -1,5 +1,6 @@
 package com.inride.client.core.di
 
+import android.content.Context
 import com.inride.client.core.network.retrofit.ApiInterface
 import com.inride.client.data.remote.GoogleMapsApiService
 import com.inride.client.data.remote.OpenStreetApiService
@@ -29,6 +30,7 @@ import com.inride.client.data.repository.SavedPlaceSearchRepository
 import com.inride.client.data.repository.WalletRepository
 import dagger.Module
 import dagger.Provides
+import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
@@ -109,8 +111,11 @@ object RepositoryModule {
 
     @Provides
     @Singleton
-    fun provideSavedLocationRepository(apiServiceNew: ApiInterface): SavedLocationRepository {
-        return SavedLocationRepository(apiServiceNew)
+    fun provideSavedLocationRepository(
+        @ApplicationContext appContext: Context,
+        apiServiceNew: ApiInterface
+    ): SavedLocationRepository {
+        return SavedLocationRepository(appContext, apiServiceNew)
     }
 
     @Provides
@@ -125,12 +130,19 @@ object RepositoryModule {
     @Provides
     @Singleton
     fun provideHomeRepository(
+        @ApplicationContext appContext: Context,
         apiServiceNew: ApiInterface,
         openStreetApiService: OpenStreetApiService,
         googleMapsApiService: GoogleMapsApiService,
         polylineApiService: PolylineApiService
     ): HomeRepository {
-        return HomeRepository(apiServiceNew, openStreetApiService, googleMapsApiService, polylineApiService)
+        return HomeRepository(
+            appContext,
+            apiServiceNew,
+            openStreetApiService,
+            googleMapsApiService,
+            polylineApiService
+        )
     }
 
     @Provides
@@ -154,11 +166,17 @@ object RepositoryModule {
     @Provides
     @Singleton
     fun provideChangeLocationRepository(
+        @ApplicationContext appContext: Context,
         apiServiceNew: ApiInterface,
         googleMapsApiService: GoogleMapsApiService,
         openStreetApiService: OpenStreetApiService
     ): ChangeLocationRepository {
-        return ChangeLocationRepository(apiServiceNew, googleMapsApiService, openStreetApiService)
+        return ChangeLocationRepository(
+            appContext,
+            apiServiceNew,
+            googleMapsApiService,
+            openStreetApiService
+        )
     }
 
     @Provides
@@ -180,12 +198,19 @@ object RepositoryModule {
     @Provides
     @Singleton
     fun provideScheduleRepository(
+        @ApplicationContext appContext: Context,
         apiServiceNew: ApiInterface,
         openStreetApiService: OpenStreetApiService,
         googleMapsApiService: GoogleMapsApiService,
         polylineApiService: PolylineApiService
     ): ScheduleRepository {
-        return ScheduleRepository(apiServiceNew, openStreetApiService, googleMapsApiService, polylineApiService)
+        return ScheduleRepository(
+            appContext,
+            apiServiceNew,
+            openStreetApiService,
+            googleMapsApiService,
+            polylineApiService
+        )
     }
 
     @Provides
@@ -199,9 +224,10 @@ object RepositoryModule {
     @Provides
     @Singleton
     fun provideRatingRepository(
-        apiServiceNew: ApiInterface
+        apiServiceNew: ApiInterface,
+        @ApplicationContext appContext: Context
     ): RatingRepository {
-        return RatingRepository(apiServiceNew)
+        return RatingRepository(apiServiceNew, appContext)
     }
 
     @Provides

@@ -25,16 +25,17 @@ class WhereToHelper {
         markersCustomers: ArrayList<Marker>,
         mContext: Context,
         currentLatitude: Double,
-        currentLongitude: Double
+        currentLongitude: Double,
+        cameraAnimDurationMs: Int = 800
     ) {
 
         var fromDriverLocal = false
         var appliedPromoLocal = 0
         binding!!.includeHomeInitial.whereToLayout!!.setVisibility(View.VISIBLE)
-        binding. menuImgView!!.visibility = View.VISIBLE
-        binding!!.txtMainHeading!!.visibility = View.VISIBLE
+        binding!!.rrBlurToolbar?.visibility = View.VISIBLE
+        binding!!.menuImgView?.visibility = View.VISIBLE
+        binding!!.txtMainHeading?.visibility = View.VISIBLE
         binding!!.includeFindDriver.relativeFindDriver!!.visibility = View.GONE
-        binding!!.rrBlurToolbar!!.visibility = View.VISIBLE
 
         if (pathToDropLocationPolyline != null) {
             pathToDropLocationPolyline!!.remove()
@@ -68,8 +69,17 @@ class WhereToHelper {
             lngToUse = Preferences.get(mContext, Preferences.KEY_LONGITUDE).toDouble()
         }
         val currentLocation = LatLng(latToUse, lngToUse)
-        mMap!!.moveCamera(CameraUpdateFactory.newLatLng(currentLocation))
-        mMap!!.animateCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 16.0f), 800, null)
+        if (cameraAnimDurationMs > 0) {
+            mMap!!.moveCamera(CameraUpdateFactory.newLatLng(currentLocation))
+            mMap!!.animateCamera(
+                CameraUpdateFactory.newLatLngZoom(currentLocation, 16.0f),
+                cameraAnimDurationMs,
+                null
+            )
+        } else {
+            // Instant transition for back/edit flows to avoid visible lag/flicker.
+            mMap!!.moveCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 16.0f))
+        }
 
         /*new Handler().postDelayed(new Runnable() {
             @Override

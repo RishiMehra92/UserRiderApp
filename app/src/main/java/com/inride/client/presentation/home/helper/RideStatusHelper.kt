@@ -8,6 +8,7 @@ import com.inride.client.domain.models.RideResponse.RideStatusResponse
 import com.inride.client.core.network.retrofit.ApiResponseFlags
 import com.inride.client.domain.models.EngagementStatus
 import com.inride.client.core.common.Preferences
+import com.inride.client.data.cache.FindDriverSessionCache
 import com.inride.client.presentation.arriving.ArrvingDriverActivity
 
 import com.inride.client.presentation.auth.login.ChooseLoginActivity
@@ -37,6 +38,7 @@ class RideStatusHelper(private val activity: HomeActivity) {
                 } else {
                     activity.cancelFindDriverETATime()
                     Preferences.save(activity.mContext, Preferences.LAST_ENGAGEMENT_DATA, "")
+                    FindDriverSessionCache.clearAll()
                     Handler().postDelayed(Runnable {
                         val intent = Intent(activity.mContext,  HomeActivity::class.java)
                         intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
@@ -49,6 +51,7 @@ class RideStatusHelper(private val activity: HomeActivity) {
             ) {
                 activity.cancelFindDriverETATime()
                 Preferences.save(activity.mContext, Preferences.LAST_ENGAGEMENT_DATA, "")
+                FindDriverSessionCache.clearAll()
                 val lastRide = mDataResponse.lastRide
                 val mLastRideData = gson.toJson(lastRide)
                 Preferences.save(activity.mContext, Preferences.LAST_RIDE_DATA, mLastRideData)
@@ -61,6 +64,7 @@ class RideStatusHelper(private val activity: HomeActivity) {
             } else {
                 activity.cancelFindDriverETATime()
                 Preferences.save(activity.mContext, Preferences.LAST_ENGAGEMENT_DATA, "")
+                FindDriverSessionCache.clearAll()
                 Handler().postDelayed(Runnable {
                     val intent = Intent(activity.mContext,  HomeActivity::class.java)
                     intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
@@ -72,6 +76,7 @@ class RideStatusHelper(private val activity: HomeActivity) {
             activity.cancelFindDriverETATime()
             val gson = Gson()
             Preferences.save(activity.mContext, Preferences.LAST_ENGAGEMENT_DATA, "")
+            FindDriverSessionCache.clearAll()
             val lastRide = mDataResponse.lastRide
             val mLastRideData = gson.toJson(lastRide)
             Preferences.save(activity.mContext, Preferences.LAST_RIDE_DATA, mLastRideData)
@@ -82,6 +87,7 @@ class RideStatusHelper(private val activity: HomeActivity) {
             activity.startActivity(intent)
         } else if (mDataResponse.flag == 101 || mDataResponse.flag == 401) {
             activity.cancelFindDriverETATime()
+            FindDriverSessionCache.clearAll()
             Toast.makeText(activity.mContext, mDataResponse.error, Toast.LENGTH_SHORT).show()
             val intent = Intent(activity.mContext, ChooseLoginActivity::class.java)
             intent.putExtra("no_anim", "yes")

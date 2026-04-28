@@ -8,10 +8,37 @@ import com.inride.client.presentation.home.HomeActivity
 
 class LocationDataHelper(private val activity: HomeActivity) {
     private val logger = AppLogger.create<LocationDataHelper>()
+    private val minReverseGeocodeDistanceKm = 0.2   // 200m
+    private val minReverseGeocodeIntervalMs = 60_000L // 60s
+    private var lastHandledLat = 0.0
+    private var lastHandledLng = 0.0
+    private var lastHandledAtMs = 0L
 
     fun onLocationChanged(location: Location) {
-        logger.e("lll ${location.latitude}")
+        if (Preferences.get(activity, Preferences.ACCESS_TOKEN).isBlank()) {
+            logger.d("onLocationChanged skipped: access token is empty (logged out)")
+            return
+        }
         if (location != null) {
+            val now = System.currentTimeMillis()
+            val distanceFromLastKm = if (lastHandledLat != 0.0 || lastHandledLng != 0.0) {
+                com.inride.client.core.util.HomeUtil.calculateDistance(
+                    lastHandledLat,
+                    lastHandledLng,
+                    location.latitude,
+                    location.longitude
+                )
+            } else {
+                Float.MAX_VALUE
+            }
+            if (distanceFromLastKm < 0.025f && now - lastHandledAtMs < 8_000L) {
+                logger.d("onLocationChanged skipped tiny/noisy update: distanceKm=$distanceFromLastKm")
+                return
+            }
+            lastHandledLat = location.latitude
+            lastHandledLng = location.longitude
+            lastHandledAtMs = now
+
             Preferences.save(activity, Preferences.KEY_LATITUDE, location.latitude.toString())
             Preferences.save(activity, Preferences.KEY_LONGITUDE, location.longitude.toString())
             
@@ -19,10 +46,17 @@ class LocationDataHelper(private val activity: HomeActivity) {
             activity.currentLatitude = location.latitude
             activity.currentLongitude = location.longitude
             
+            // If Find Driver / vehicle listing is open, keep pickup frozen to the
+            // selected route key to avoid post-cancel cache invalidation and
+            // repeated fare/polyline calls from live GPS drift.
+            if (activity.isFromDriver) {
+                logger.d("onLocationChanged: skipping source overwrite (FindDriver active)")
+            }
+
             // If the user is using "Current Location" (not a custom selection),
             // keep the source coordinates in sync with the live GPS fix.
-            val isCustom = Preferences.get(activity, Preferences.KEY_SOURCE_IS_CUSTOM) == "true"
-            if (!isCustom) {
+            val isCustom = activity.isPickupProtectedFromGpsOverwrite()
+            if (!isCustom && !activity.isFromDriver) {
                 activity.sourceLatitude = location.latitude
                 activity.sourceLongitude = location.longitude
                 // Also update the source preferences to ensure background APIs see the fresh data
@@ -38,13 +72,31 @@ class LocationDataHelper(private val activity: HomeActivity) {
                 lastGeocodeLat, lastGeocodeLng, location.latitude, location.longitude
             )
             
-            if (moveDistance > 0.2) { // 200 meters drift threshold
+            if (moveDistance > minReverseGeocodeDistanceKm) { // 200 meters drift threshold
                 logger.d("Location Drift Detected (${moveDistance} km): Invalidating cached address")
                 Preferences.save(activity, Preferences.KEY_CURRENT_LOCATION, "")
                 // Note: LAST_GEOCODE_LAT/LNG will be updated by OpenStreetGeoCodeHelper on next success
             }
-            
-            activity.filterReverseGeoCodeData(false, false)
+
+            // Reverse geocode only when needed:
+            // 1) first time (no last geocode anchor), or
+            // 2) location moved meaningfully since last geocode.
+            // Also apply a cooldown to avoid noisy repeated requests from frequent GPS updates.
+            val hasLastGeocodeAnchor = lastGeocodeLat != 0.0 && lastGeocodeLng != 0.0
+            val shouldReverseGeocode = !hasLastGeocodeAnchor || moveDistance > minReverseGeocodeDistanceKm
+            val lastGeocodeTs = Preferences.get(activity, "LAST_REVERSE_GEOCODE_TS").toLongOrNull() ?: 0L
+            val cooldownPassed = (now - lastGeocodeTs) >= minReverseGeocodeIntervalMs
+
+            if (shouldReverseGeocode && cooldownPassed) {
+                Preferences.save(activity, "LAST_REVERSE_GEOCODE_TS", now.toString())
+                logger.d("Reverse geocode trigger: hasAnchor=$hasLastGeocodeAnchor, moveDistanceKm=$moveDistance")
+                activity.filterReverseGeoCodeData(false, false)
+            } else {
+                logger.d(
+                    "Reverse geocode skipped: shouldReverseGeocode=$shouldReverseGeocode, " +
+                        "cooldownPassed=$cooldownPassed, moveDistanceKm=$moveDistance"
+                )
+            }
             LatLng(activity.currentLatitude, activity.currentLongitude)
 
             MarkerHelper().clearCurrentLocationMarker(activity.markersCurrentLocation)

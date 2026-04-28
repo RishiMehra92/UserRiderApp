@@ -16,6 +16,7 @@ import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.Marker
 import com.google.android.gms.maps.model.MarkerOptions
 import com.inride.client.domain.models.driveNearby.MapUtils.getCarBitmap
+import com.inride.client.domain.models.driveNearby.MapUtils.getCarDescriptor
 import com.inride.client.domain.models.regionfare.Driver
 import com.inride.client.domain.models.regionfare.Region
 import com.inride.client.R
@@ -35,9 +36,21 @@ class MarkerHelper {
         const val MARKER_SCALE = 0.60f
         /** Scale factor for arrived/schedule text markers (slightly larger for readability) */
         const val MARKER_SCALE_ARRIVED = 0.9f
+
+        // Cache ETA marker bitmaps by time string — values like "5", "8", "12" repeat
+        // on every 3-second watcher tick and every vehicle selection change.
+        private val storeMarkerCache = HashMap<String, Bitmap>()
+
+        /** Call from HomeActivity.onDestroy() to free cached bitmaps. */
+        fun clearCaches() {
+            storeMarkerCache.clear()
+            ArriveHelper.clearCaches()
+        }
     }
 
     fun createStoreMarker(time: String?, layoutInflater: LayoutInflater): Bitmap {
+        val cacheKey = time.orEmpty()
+        storeMarkerCache[cacheKey]?.let { return it }
         val markerLayout = layoutInflater.inflate(R.layout.store_marker_layout, null)
         val markerImage = markerLayout.findViewById<View?>(R.id.marker_image) as ImageView
         val markerRating = markerLayout.findViewById<View?>(R.id.marker_text) as TextView
@@ -67,7 +80,9 @@ class MarkerHelper {
         // Scale down the marker
         val scaledWidth = (bitmap.width * MARKER_SCALE).toInt()
         val scaledHeight = (bitmap.height * MARKER_SCALE).toInt()
-        return Bitmap.createScaledBitmap(bitmap, scaledWidth, scaledHeight, true)
+        val result = Bitmap.createScaledBitmap(bitmap, scaledWidth, scaledHeight, true)
+        storeMarkerCache[cacheKey] = result
+        return result
     }
 
     fun addSourceSetOnMapMarker(map: GoogleMap, latLng: LatLng, mContext: Context): Marker? {
@@ -123,12 +138,9 @@ class MarkerHelper {
 
       fun addCarMarkerAndGet(latLng: LatLng, mMap: GoogleMap?, mContext: Context? = null): Marker? {
         val contextToUse = mContext ?: (this as? Context) ?: throw IllegalStateException("addCarMarkerAndGet requires a Context")
-        val var10000 = BitmapDescriptorFactory.fromBitmap(getCarBitmap(contextToUse))
-        Intrinsics.checkNotNullExpressionValue(
-            var10000,
-            "BitmapDescriptorFactory.…Utils.getCarBitmap(this))"
-        )
-        val bitmapDescriptor = var10000
+        // FIX 5: Use cached BitmapDescriptor — avoids decoding + scaling the car bitmap
+        // on every driver marker add/update (was called per-driver on every 3s watcher tick).
+        val bitmapDescriptor = getCarDescriptor(contextToUse)
         val var3 = mMap
         if (var3 == null) {
             Intrinsics.throwUninitializedPropertyAccessException("googleMap")
@@ -262,17 +274,11 @@ class MarkerHelper {
                     "7", mContext, zoomLevel, driver, null, null
                 )
 
-                for (j in mDriverList.indices) {
-                    val otherDriver = mDriverList[j] ?: continue
-                    if (driver.driverId == otherDriver.driverId) {
-                        val newLatLng = LatLng(otherDriver.latitude ?: 0.0, otherDriver.longitude ?: 0.0)
-                        val currentMarker = driver.marker
-                        if (currentMarker != null) {
-                            AnnimationHelper().updateBusLocation(
-                                "2", pos, newLatLng, currentMarker, tvLogs
-                            )
-                        }
-                    }
+                val currentMarker = driver.marker
+                if (currentMarker != null) {
+                    AnnimationHelper().updateBusLocation(
+                        "2", currentMarker.position, pos, currentMarker, tvLogs
+                    )
                 }
             }
         }
@@ -429,4 +435,3 @@ class MarkerHelper {
     }
 
 }
-

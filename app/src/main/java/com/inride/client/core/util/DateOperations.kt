@@ -536,21 +536,18 @@ object DateOperations {
 
     @JvmStatic
     fun CurrentDateChange(time: String): String {
-        val inputPattern = "yyyy-MM-dd HH:mm a"
-        val outputPattern = "MM-dd HH:mm:ss a"
-
-        val inputFormat = SimpleDateFormat(inputPattern)
-        val outputFormat = SimpleDateFormat(outputPattern)
+        // Input is now "yyyy-MM-dd HH:mm:ss" (plain 24-hour, no AM/PM).
+        // Output must match what addCalendarFieldValueToDateTime expects: "yyyy-MM-dd HH:mm:ss".
+        val inputFormat  = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ENGLISH)
+        val outputFormat = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ENGLISH)
 
         return try {
             val date = inputFormat.parse(time)
-            val str = outputFormat.format(date!!)
-            val year = Calendar.getInstance()[Calendar.YEAR]
-            "$year-$str"
+            outputFormat.format(date!!)
         } catch (e: ParseException) {
             e.printStackTrace()
-            val year = Calendar.getInstance()[Calendar.YEAR]
-            "$year-$time"
+            // Fallback: return the original string so addCalendarFieldValueToDateTime can try
+            time
         }
     }
 

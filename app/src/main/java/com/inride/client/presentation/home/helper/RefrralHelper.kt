@@ -192,6 +192,7 @@ class RefrralHelper(private val activity: HomeActivity) {
                                 activity.behaviorConfirm?.state = BottomSheetBehavior.STATE_COLLAPSED
                                 // Skip shimmer — just update fares in-place after API response
                                 activity.apiHelper.callApiGetRegionFare(showShimmer = false)
+                                activity.refreshVehicleLists()
 
                                 // Play firework after sheet settles
                                 Handler(android.os.Looper.getMainLooper()).postDelayed({

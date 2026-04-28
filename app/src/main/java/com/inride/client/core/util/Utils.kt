@@ -70,6 +70,7 @@ object Utils {
             activity.runOnUiThread {
                 val intent = Intent(context, ChooseLoginActivity::class.java).apply {
                     putExtra("no_anim", "yes")
+                    putExtra(ChooseLoginActivity.EXTRA_SKIP_STARTUP_RETRY_DIALOG, true)
                     flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
                 }
                 context.startActivity(intent)
@@ -663,4 +664,3 @@ object Utils {
         }
     }
 }
-

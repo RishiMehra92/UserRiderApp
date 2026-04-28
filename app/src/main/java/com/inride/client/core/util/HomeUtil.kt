@@ -4,14 +4,13 @@ import android.content.Context
 import android.location.Location
 import android.text.TextUtils
 import android.widget.ImageView
+import com.bumptech.glide.Glide
 import com.inride.client.R
 import com.inride.client.core.common.Preferences
 import com.inride.client.core.common.Preferences.get
 import com.inride.client.core.network.retrofit.Constants
 import com.inride.client.core.util.LocaleHelper.getLanguage
 import com.inride.client.core.util.MyApplication.Companion.getInstance
-import com.squareup.picasso.Callback
-import com.squareup.picasso.Picasso
 import java.nio.charset.StandardCharsets
 
 /**
@@ -51,10 +50,10 @@ class HomeUtil {
             imageUrl: String?,
             resId: Int,
             loadingPlaceholder: Boolean,
-            callback: Callback?
+            callback: Any? = null
         ) {
-            if (!TextUtils.isEmpty(imageUrl)) {
-                Picasso.get()
+            if (context != null && !TextUtils.isEmpty(imageUrl)) {
+                Glide.with(context)
                     .load(imageUrl)
                     .error(R.drawable.ic_driver)
                     .placeholder(if (loadingPlaceholder) R.drawable.ic_vehicle_loader else resId)

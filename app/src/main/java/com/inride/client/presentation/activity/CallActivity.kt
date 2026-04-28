@@ -27,7 +27,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
-import androidx.localbroadcastmanager.content.LocalBroadcastManager
+
 import com.google.gson.Gson
 import com.google.gson.JsonObject
 import com.inride.client.R
@@ -42,7 +42,7 @@ import com.inride.client.presentation.activity.ui.CallUiState
 import com.inride.client.presentation.incomingcall.ChatNotificationRequest
 import com.inride.client.presentation.incomingcall.NotificationMessageRequest
 import com.inride.client.presentation.theme.InRideTheme
-import com.sip.app.EventManager
+
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
@@ -100,11 +100,6 @@ class CallActivity : BaseActivity() {
                 )
             }
         }
-
-        // Register broadcast receiver
-        LocalBroadcastManager.getInstance(this).registerReceiver(
-            mMessageReceiver, IntentFilter(EventManager.BROADCAST_EVENT)
-        )
 
         // Audio setup
         setupAudio()
@@ -170,7 +165,7 @@ class CallActivity : BaseActivity() {
 
     private fun acceptCall() {
         try {
-            MyApplication.eventManager?.accept()
+            // SIP removed — accept is a no-op
             stopRingtone()
             uiState = uiState.copy(isCallConnected = true)
         } catch (e: Exception) {
@@ -180,7 +175,7 @@ class CallActivity : BaseActivity() {
     }
 
     private fun rejectCall() {
-        MyApplication.eventManager?.reject()
+        // SIP removed — reject is a no-op
         finish()
     }
 
@@ -203,100 +198,24 @@ class CallActivity : BaseActivity() {
     }
 
     fun endCall() {
-        try {
-            MyApplication.eventManager?.hangup()
-        } catch (e: Exception) {
-            Toast.makeText(this, getString(R.string.something_went_wrong), Toast.LENGTH_SHORT).show()
-            e.printStackTrace()
-        }
+        // SIP removed — hangup is a no-op
+        finish()
     }
 
     // ── Broadcast Receiver ──
 
-    private val mMessageReceiver = object : BroadcastReceiver() {
-        override fun onReceive(context: Context?, intent: Intent) {
-            runOnUiThread {
-                val event = intent.getIntExtra(EventManager.BROADCAST_VALUE, -1)
-                when (event) {
-                    EventManager.REG_FAILED -> {
-                        uiState = uiState.copy(statusText = "Failed")
-                        Toast.makeText(this@CallActivity, getString(R.string.unable_to_connect_server), Toast.LENGTH_SHORT).show()
-                        finish()
-                    }
-                    EventManager.REGISTERED -> {
-                        informServerToSendPushToCallee()
-                        uiState = uiState.copy(statusText = "Registered")
-                    }
-                    EventManager.INCOMINGCALL -> {
-                        initiateRingtone()
-                        playRingtone()
-                        uiState = uiState.copy(statusText = "Incoming Call")
-                    }
-                    EventManager.RINGING -> {
-                        uiState = uiState.copy(statusText = "Ringing")
-                    }
-                    EventManager.CALL_PICKEDUP -> {
-                        stopRingtone()
-                        startTimer()
-                        uiState = uiState.copy(statusText = "Connected", isCallConnected = true)
-                    }
-                    EventManager.REMOTE_HANGUP -> {
-                        stopRingtone()
-                        uiState = uiState.copy(statusText = "Disconnected")
-                        finish()
-                    }
-                }
-            }
+    // ── Broadcast Receiver (SIP removed — placeholder kept for future use) ──
+    private val mMessageReceiver = object : android.content.BroadcastReceiver() {
+        override fun onReceive(context: android.content.Context?, intent: android.content.Intent) {
+            // SIP calls no longer handled
         }
     }
 
     // ── SIP Call Initiation ──
 
     private fun initiateCall() {
-        if (!MyApplication.getInstance().isOnline()) return
-
-        val apiInterface = ApiClient.client.create(ApiInterface::class.java)
-        val accessToken = Preferences.get(context, Preferences.ACCESS_TOKEN)
-        val sipServer = Preferences.get(context, Preferences.KEY_SIP_SERVER)
-        val otherUserDomain = "sip:$callerID@$sipServer"
-
-        val chatNotificationRequest = ChatNotificationRequest().apply {
-            access_token = accessToken
-            notification_flag = 1323
-            user_id = callerID.toInt()
-            sender_name = Preferences.get(this@CallActivity, Preferences.USER_NAME)
-            sender_image = Preferences.get(this@CallActivity, Preferences.USER_IMAGE)
-            notification_title = "Calling"
-            user_type = 0
-        }
-
-        val notificationMessageRequest = NotificationMessageRequest().apply {
-            myid = callerID
-            mypassword = callerID
-            domain = sipServer
-            otheruseruri = otherUserDomain
-            otherusername = Preferences.get(this@CallActivity, Preferences.USER_NAME)
-        }
-
-        chatNotificationRequest.notification_message = Gson().toJson(notificationMessageRequest)
-
-        apiInterface.sendChatNotification(chatNotificationRequest)
-            ?.enqueue(object : Callback<JsonObject?> {
-                override fun onResponse(call: Call<JsonObject?>, response: Response<JsonObject?>) {
-                    mainHandler.postDelayed({
-                        MyApplication.eventManager?.call(otherUserDomain)
-                        playOutgoingSound()
-                        initiateRingtone()
-                    }, 1000)
-                }
-
-                override fun onFailure(call: Call<JsonObject?>, t: Throwable) {
-                    t.printStackTrace()
-                    if (!isDialodShow()) {
-                        somethingWentWrongDialog()
-                    }
-                }
-            })
+        // SIP removed — outgoing call via SIP is no longer supported
+        finish()
     }
 
     private fun informServerToSendPushToCallee() {}
@@ -391,7 +310,6 @@ class CallActivity : BaseActivity() {
     // ── Lifecycle ──
 
     override fun onDestroy() {
-        LocalBroadcastManager.getInstance(this).unregisterReceiver(mMessageReceiver)
         activity = null
         mEchoCanceler?.release()
         mNoiseSuppressor?.release()

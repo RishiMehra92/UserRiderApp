@@ -112,6 +112,7 @@ import com.inride.client.presentation.startbid.ui.AcceptButtonWithTimer
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationServices
 import com.inride.client.core.common.Preferences
+import com.inride.client.core.common.PushFlags
 import com.inride.client.core.fcm.GCMIntentService
 import com.inride.client.core.fcm.NotificationConstant.Companion.KEY_FLAG
 import com.inride.client.core.fcm.NotificationConstant.Companion.KEY_MESSAGE
@@ -850,6 +851,23 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
             val jObj = JSONObject(msg)
             val flag = jObj.optInt(KEY_FLAG, -1)
             logger.w("SOCKET_REQUEST_DEBUG: Processing flag: $flag")
+
+            // Flag 7 — driver cancelled ride, return quickly to find-driver state on Home.
+            if (flag == PushFlags.RIDE_REJECTED_BY_DRIVER.getOrdinal()) {
+                logger.w("SOCKET_REQUEST_DEBUG: Driver cancelled ride (flag=7). Redirecting to Home find-driver.")
+                val homeIntent = Intent(this, HomeActivity::class.java).apply {
+                    putExtra("RideCancel", "Yes")
+                    addFlags(
+                        Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                            Intent.FLAG_ACTIVITY_SINGLE_TOP or
+                            Intent.FLAG_ACTIVITY_NEW_TASK
+                    )
+                }
+                startActivity(homeIntent)
+                overridePendingTransition(0, 0)
+                finish()
+                return
+            }
 
             // Flag 301 — new driver bid
             if (flag == 301) {

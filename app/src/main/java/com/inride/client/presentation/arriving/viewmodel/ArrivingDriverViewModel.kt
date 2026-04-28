@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.android.gms.maps.model.LatLng
 import com.google.gson.Gson
+import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 import com.inride.client.core.common.Preferences
 import com.inride.client.core.common.PushFlags
@@ -57,6 +58,10 @@ class ArrivingDriverViewModel @Inject constructor(
 
     private var etaPollingJob: Job? = null
     private val ETA_POLL_INTERVAL = 10_000L // 10 seconds
+    private val LIVE_LOCATION_FRESH_WINDOW_MS = 30_000L
+    private var latestUserLocation: LatLng? = null
+    private var latestUserLocationAtMs: Long = 0L
+    private var latestUserLocationSource: String = "none"
 
     // ─── Waiting Timer ─────────────────────────────────────────────────
 
@@ -133,6 +138,26 @@ class ArrivingDriverViewModel @Inject constructor(
                     && state.etaMinutes != "0" && state.etaMinutes != "1"
             val engagementEtaIsStale = rawEta <= 0
             val keepExistingEta = hasExistingEta && engagementEtaIsStale
+            val vehicleNo = engagement.vehicleNo?.takeIf { it.isNotBlank() && it != "null" }
+
+            val currentDriverLocation = state.driverLocation
+            val rawDriverLocation = parseLatLng(
+                engagement.currentLocationLatitude,
+                engagement.currentLocationLongitude
+            )
+            val resolvedDriverLocation = if (rawDriverLocation != null && currentDriverLocation != null) {
+                val threshold = getMovementThreshold()
+                if (isTinyMovement(currentDriverLocation, rawDriverLocation, threshold)) {
+                    currentDriverLocation
+                } else {
+                    rawDriverLocation
+                }
+            } else {
+                rawDriverLocation ?: currentDriverLocation
+            }
+            val driverLocationChanged = rawDriverLocation != null &&
+                currentDriverLocation != null &&
+                resolvedDriverLocation != currentDriverLocation
 
             state.copy(
                 ridePhase = phase,
@@ -155,13 +180,19 @@ class ArrivingDriverViewModel @Inject constructor(
                     imageUrl = engagement.userImage?.takeIf { it.isNotBlank() }
                         ?: engagement.driverImage ?: "",
                     rating = engagement.rating?.toString() ?: "",
-                    vehiclePlate = engagement.driverCarNo ?: "",
+                    vehiclePlate = vehicleNo
+                        ?: engagement.driverCarNo?.takeIf { it.isNotBlank() && it != "null" }
+                        ?: "",
+                    showSimpleVehiclePlate = vehicleNo != null,
                     // Fix: use vehicleName as fallback when vehicle_brand/model are absent.
                     vehicleBrand = engagement.vehicle_brand?.takeIf { it.isNotBlank() && it != "null" }
                         ?: engagement.vehicleName ?: "",
                     vehicleModel = engagement.vehicle_model?.takeIf { it.isNotBlank() && it != "null" } ?: "",
                     vehicleColor = engagement.vehicle_color?.takeIf { it.isNotBlank() && it != "null" } ?: "",
-                    carImageUrl = engagement.driverCarImage ?: ""
+                    carImageUrl = engagement.driverCarImage ?: "",
+                    plateStructure = engagement.plateStructure?.takeIf {
+                        it.numbers?.isNotEmpty() == true || it.alphabets?.isNotEmpty() == true
+                    }
                 ),
 
                 pickupLocation = parseLatLng(
@@ -170,18 +201,8 @@ class ArrivingDriverViewModel @Inject constructor(
                 dropLocation = parseLatLng(
                     engagement.opDropLatitude, engagement.opDropLongitude
                 ),
-                driverLocation = let {
-                    val rawLoc = parseLatLng(
-                        engagement.currentLocationLatitude, engagement.currentLocationLongitude
-                    )
-                    val currentLoc = _uiState.value.driverLocation
-                    if (rawLoc != null && currentLoc != null) {
-                        val threshold = getMovementThreshold()
-                        if (isTinyMovement(currentLoc, rawLoc, threshold)) {
-                            currentLoc
-                        } else rawLoc
-                    } else rawLoc ?: currentLoc
-                },
+                previousDriverLocation = if (driverLocationChanged) currentDriverLocation else state.previousDriverLocation,
+                driverLocation = resolvedDriverLocation,
 
                 fareAmount = engagement.final_settled_fare ?: "",
                 currency = engagement.currency ?: "",
@@ -422,6 +443,18 @@ class ArrivingDriverViewModel @Inject constructor(
         }
     }
 
+    fun onCurrentLocationUpdate(lat: Double, lng: Double, source: String) {
+        if (lat == 0.0 && lng == 0.0) return
+        latestUserLocation = LatLng(lat, lng)
+        latestUserLocationAtMs = System.currentTimeMillis()
+        latestUserLocationSource = source
+        repository.savePreference(Preferences.KEY_LATITUDE, lat.toString())
+        repository.savePreference(Preferences.KEY_LONGITUDE, lng.toString())
+        logger.d(
+            "onCurrentLocationUpdate: lat=$lat, lng=$lng, source=$source, engagement_id=${_uiState.value.engagementId}"
+        )
+    }
+
     fun stopEtaPolling() {
         etaPollingJob?.cancel()
         etaPollingJob = null
@@ -437,8 +470,14 @@ class ArrivingDriverViewModel @Inject constructor(
         if (state.engagementId.isBlank()) return
 
         val locale = repository.getPreference(Preferences.KEY_LANGUAGE)
-        val lat = repository.getPreference(Preferences.KEY_LATITUDE)
-        val lng = repository.getPreference(Preferences.KEY_LONGITUDE)
+        val resolvedLocation = resolveEtaRequestLocation()
+        val lat = resolvedLocation.first
+        val lng = resolvedLocation.second
+        val locationSource = resolvedLocation.third
+
+        logger.i(
+            "ETA_API_REQUEST: engagement_id=${state.engagementId}, latestLocationLat=$lat, latestLocationLng=$lng, source=$locationSource"
+        )
 
         repository.getDriverETA(state.engagementId, lat, lng, locale)
             .onSuccess { json ->
@@ -450,6 +489,23 @@ class ArrivingDriverViewModel @Inject constructor(
                 Log.e(TAG, "ETA fetch failed: ${e.message}")
                 incrementFailures("api_failure")
             }
+    }
+
+    private fun resolveEtaRequestLocation(): Triple<String, String, String> {
+        val now = System.currentTimeMillis()
+        val liveLoc = latestUserLocation
+        val liveIsFresh = liveLoc != null && (now - latestUserLocationAtMs) <= LIVE_LOCATION_FRESH_WINDOW_MS
+        if (liveIsFresh) {
+            return Triple(
+                liveLoc!!.latitude.toString(),
+                liveLoc.longitude.toString(),
+                "live_fused:$latestUserLocationSource"
+            )
+        }
+
+        val prefLat = repository.getPreference(Preferences.KEY_LATITUDE).ifBlank { "0.0" }
+        val prefLng = repository.getPreference(Preferences.KEY_LONGITUDE).ifBlank { "0.0" }
+        return Triple(prefLat, prefLng, "prefs_fallback")
     }
 
     private fun incrementFailures(reason: String) {
@@ -494,12 +550,12 @@ class ArrivingDriverViewModel @Inject constructor(
             // Check for nested "data" object (as seen in arriving.java)
             val data = json.getAsJsonObject("data") ?: json
 
-            val driverLat = data.get("start_latitude")?.asDouble
-            val driverLng = data.get("start_longitude")?.asDouble
-            val status = data.get("status")?.asInt
+            val driverLat = data.getNullableDouble("start_latitude")
+            val driverLng = data.getNullableDouble("start_longitude")
+            val status = data.getNullableInt("status")
 
             // Parse ride_time as Double and ceil, same as old Java code
-            val rideTimeRaw = data.get("ride_time")?.asDouble ?: 0.0
+            val rideTimeRaw = data.getNullableDouble("ride_time") ?: 0.0
             val rawMinutes = kotlin.math.ceil(rideTimeRaw).toInt()
             // Minimum 1 min — never show 0
             val rideTimeMinutes = if (rawMinutes <= 0) 1 else rawMinutes
@@ -553,6 +609,36 @@ class ArrivingDriverViewModel @Inject constructor(
         } catch (e: Exception) {
             Log.e(TAG, "Failed to parse ETA response", e)
         }
+    }
+
+    private fun JsonObject.getNullableDouble(key: String): Double? {
+        val element = get(key) ?: return null
+        if (element.isJsonNull) return null
+        return parseNullableDouble(element)
+    }
+
+    private fun JsonObject.getNullableInt(key: String): Int? {
+        val element = get(key) ?: return null
+        if (element.isJsonNull) return null
+        return runCatching {
+            val primitive = element.asJsonPrimitive
+            when {
+                primitive.isNumber -> primitive.asInt
+                primitive.isString -> primitive.asString.trim().takeIf { it.isNotEmpty() }?.toInt()
+                else -> null
+            }
+        }.getOrNull()
+    }
+
+    private fun parseNullableDouble(element: JsonElement): Double? {
+        return runCatching {
+            val primitive = element.asJsonPrimitive
+            when {
+                primitive.isNumber -> primitive.asDouble
+                primitive.isString -> primitive.asString.trim().takeIf { it.isNotEmpty() }?.toDouble()
+                else -> null
+            }
+        }.getOrNull()
     }
 
     // ─── Fare Management ────────────────────────────────────────────────
@@ -1070,4 +1156,3 @@ class ArrivingDriverViewModel @Inject constructor(
         stopEtaPolling()
     }
 }
-

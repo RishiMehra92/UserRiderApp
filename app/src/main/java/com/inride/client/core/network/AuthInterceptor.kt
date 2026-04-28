@@ -25,6 +25,8 @@ class AuthInterceptor(private val context: Context) : Interceptor {
     companion object {
         @Volatile
         private var isRedirecting = false
+        @Volatile
+        private var lastRedirectAtMs: Long = 0L
     }
 
     override fun intercept(chain: Interceptor.Chain): Response {
@@ -40,15 +42,29 @@ class AuthInterceptor(private val context: Context) : Interceptor {
             val path = request.url.encodedPath
             if (path.contains("verify_otp") || path.contains("send_otp") ||
                 path.contains("google_login") || path.contains("social_login") ||
+                path.contains("logout_user") || path.contains("delete_account") ||
                 (path.endsWith("/login") && !path.contains("access_token"))
             ) {
                 logger.d("Skipping redirect for auth endpoint: $path")
                 return response
             }
 
+            // If user is already logged out, avoid redirect loops.
+            val accessToken = Preferences.get(context, Preferences.ACCESS_TOKEN)
+            if (accessToken.isNullOrBlank()) {
+                logger.d("Skipping 401 redirect because access token is already cleared")
+                return response
+            }
+
             synchronized(this) {
                 if (!isRedirecting) {
+                    val now = System.currentTimeMillis()
+                    if (now - lastRedirectAtMs < 15_000L) {
+                        logger.d("Skipping duplicate 401 redirect within cooldown window")
+                        return response
+                    }
                     isRedirecting = true
+                    lastRedirectAtMs = now
                     try {
                         Preferences.clearPreference(context)
                         val intent = Intent(context, SessionExpiredActivity::class.java).apply {

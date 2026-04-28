@@ -18,7 +18,28 @@ import com.google.android.gms.maps.model.BitmapDescriptorFactory
 import com.inride.client.R
 
 class ArriveHelper {
+
+    companion object {
+        // Cache BitmapDescriptors by vector resource ID — same resId always produces
+        // the same scaled descriptor, so we only inflate+draw once per icon.
+        private val vectorDescriptorCache = HashMap<Int, BitmapDescriptor>()
+
+        // Cache text-label bitmaps by their display text — ETA/schedule strings repeat
+        // across region selections and 3-second watcher ticks.
+        private val arriveTextBitmapCache = HashMap<String, Bitmap>()
+        private val scheduleTextBitmapCache = HashMap<String, Bitmap>()
+
+        /** Call from HomeActivity.onDestroy() to free native Maps resources. */
+        fun clearCaches() {
+            vectorDescriptorCache.clear()
+            arriveTextBitmapCache.clear()
+            scheduleTextBitmapCache.clear()
+        }
+    }
+
     fun getArriveTextBitmapSvg(layoutInflater: LayoutInflater?, text: String?, fontSize: Int): Bitmap {
+        val cacheKey = "${text.orEmpty()}:$fontSize"
+        arriveTextBitmapCache[cacheKey]?.let { return it }
         val markerLayout = layoutInflater?.inflate(R.layout.arrived_marker_layout, null)
         val markerImage = markerLayout?.findViewById<View?>(R.id.marker_image) as ImageView
         val markerRating = markerLayout?.findViewById<View?>(R.id.marker_text) as TextView
@@ -40,7 +61,9 @@ class ArriveHelper {
         val scale = MarkerHelper.MARKER_SCALE_ARRIVED
         val scaledWidth = (bitmap.width * scale).toInt()
         val scaledHeight = (bitmap.height * scale).toInt()
-        return Bitmap.createScaledBitmap(bitmap, scaledWidth, scaledHeight, true)
+        val result = Bitmap.createScaledBitmap(bitmap, scaledWidth, scaledHeight, true)
+        arriveTextBitmapCache[cacheKey] = result
+        return result
     }
 
     fun getArriveTextBitmap(context: Context, text: String?, fontSize: Int): Bitmap {
@@ -97,6 +120,8 @@ class ArriveHelper {
         text: String?,
         fontSize: Int
     ): Bitmap {
+        val cacheKey = "${text.orEmpty()}:$fontSize"
+        scheduleTextBitmapCache[cacheKey]?.let { return it }
         val markerLayout = layoutInflater?.inflate(R.layout.schedule_marker_layout, null)
         val markerImage = markerLayout?.findViewById<View?>(R.id.marker_image) as ImageView
         val markerRating = markerLayout.findViewById<View?>(R.id.marker_text) as TextView
@@ -118,10 +143,13 @@ class ArriveHelper {
         val scale = MarkerHelper.MARKER_SCALE_ARRIVED
         val scaledWidth = (bitmap.width * scale).toInt()
         val scaledHeight = (bitmap.height * scale).toInt()
-        return Bitmap.createScaledBitmap(bitmap, scaledWidth, scaledHeight, true)
+        val result = Bitmap.createScaledBitmap(bitmap, scaledWidth, scaledHeight, true)
+        scheduleTextBitmapCache[cacheKey] = result
+        return result
     }
 
     fun bitmapDescriptorFromVector(mContext: Context, vectorResId: Int): BitmapDescriptor {
+        vectorDescriptorCache[vectorResId]?.let { return it }
         val vectorDrawable = ContextCompat.getDrawable(mContext, vectorResId)
         vectorDrawable!!.setBounds(
             0,
@@ -141,6 +169,8 @@ class ArriveHelper {
         val scaledWidth = (bitmap.width * scale).toInt()
         val scaledHeight = (bitmap.height * scale).toInt()
         val scaledBitmap = Bitmap.createScaledBitmap(bitmap, scaledWidth, scaledHeight, true)
-        return BitmapDescriptorFactory.fromBitmap(scaledBitmap)
+        val descriptor = BitmapDescriptorFactory.fromBitmap(scaledBitmap)
+        vectorDescriptorCache[vectorResId] = descriptor
+        return descriptor
     }
 }

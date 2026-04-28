@@ -18,8 +18,10 @@ import com.google.android.gms.auth.api.signin.GoogleSignIn
 import com.google.android.gms.auth.api.signin.GoogleSignInClient
 import com.google.android.gms.auth.api.signin.GoogleSignInOptions
 import com.google.android.gms.common.api.ApiException
+import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import com.google.gson.Gson
 import com.google.gson.JsonArray
+import com.google.gson.JsonParser
 import com.google.gson.reflect.TypeToken
 import com.inride.client.R
 import com.inride.client.core.util.MyApplication
@@ -35,6 +37,8 @@ import com.inride.client.presentation.auth.login.ui.BannerState
  import com.inride.client.core.base.BaseComposeActivity
 import com.inride.client.core.network.retrofit.ApiInterface
 import com.inride.client.presentation.components.CountryState
+import org.json.JSONObject
+import java.util.Locale
 
 
 @AndroidEntryPoint
@@ -53,11 +57,14 @@ class ChooseLoginActivity : BaseComposeActivity() {
     private var operatorComment by mutableStateOf("")
     private var bannerState by mutableStateOf<BannerState>(BannerState.Loading)
     private var countryState by mutableStateOf(CountryState())
+    private var isGoogleSignInLoading by mutableStateOf(false)
     private var dialogState by mutableStateOf<ChooseLoginDialogState>(ChooseLoginDialogState.None)
     private var isDialogShow = true
+    private var suppressStartupRetryDialog = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        suppressStartupRetryDialog = intent.getBooleanExtra(EXTRA_SKIP_STARTUP_RETRY_DIALOG, false)
 
         MyApplication.getInstance().mActivity = this
         setupGoogleSignIn()
@@ -70,6 +77,7 @@ class ChooseLoginActivity : BaseComposeActivity() {
                     operatorComment = operatorComment,
                     bannerState = bannerState,
                     countryState = countryState,
+                    isGoogleSignInLoading = isGoogleSignInLoading,
                     onPhoneClick = {
                         if (hasLocationPermission()) {
                             startActivity(Intent(this, LoginMobileActivity::class.java))
@@ -128,7 +136,6 @@ class ChooseLoginActivity : BaseComposeActivity() {
             }
         }
 
-        observeOperatorSettings()
         callDynamicImage()
     }
 
@@ -179,9 +186,9 @@ class ChooseLoginActivity : BaseComposeActivity() {
 
 
     private fun setupGoogleSignIn() {
-        val webClientId = getString(R.string.default_web_client_id)
         val gso = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
-            .requestIdToken(webClientId)
+            // We only need basic profile/email for pre-fill in this flow.
+            // Requesting ID token adds extra overhead and can delay sign-in UI.
             .requestEmail()
             .build()
         googleSignInClient = GoogleSignIn.getClient(this, gso)
@@ -190,6 +197,7 @@ class ChooseLoginActivity : BaseComposeActivity() {
     private val googleSignInLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
+        isGoogleSignInLoading = false
         try {
             val task = GoogleSignIn.getSignedInAccountFromIntent(result.data)
             val account = task.getResult(ApiException::class.java)
@@ -214,6 +222,7 @@ class ChooseLoginActivity : BaseComposeActivity() {
     }
 
     private fun launchGoogleSignIn() {
+        isGoogleSignInLoading = true
         val signInIntent = googleSignInClient.signInIntent
         googleSignInLauncher.launch(signInIntent)
     }
@@ -263,47 +272,71 @@ class ChooseLoginActivity : BaseComposeActivity() {
     private fun callDynamicImage() {
         // ── Load cached banners instantly ──────────────────────────
         loadCachedBanners()
-
-        if (!MyApplication.getInstance().isOnline()) {
-            if (bannerState is BannerState.Loading) {
-                bannerState = BannerState.Fallback
-            }
-            return
-        }
-
-        // Phase 2A: Skip API call if operator-settings cached within 24h
-        val cachedSettings = com.inride.client.data.cache.ApiCacheManager.get(
-            this,
-            com.inride.client.data.cache.ApiCacheManager.KEY_OPERATOR_SETTINGS_CACHE,
-            com.inride.client.data.cache.ApiCacheManager.KEY_OPERATOR_SETTINGS_TIMESTAMP,
-            com.inride.client.data.cache.ApiCacheManager.TTL_24_HOURS
-        )
-        if (cachedSettings != null) {
-            logger.d("operator-settings: using 24h cached response, skipping API call")
-            try {
-                val cachedJson = com.google.gson.JsonParser.parseString(cachedSettings).asJsonObject
-                handleOperatorSettingsSuccess(cachedJson)
-            } catch (e: Exception) {
-                logger.e("Cache parse error, fetching fresh", e)
-                fetchOperatorSettingsFromNetwork()
-            }
-            return
-        }
-
-        fetchOperatorSettingsFromNetwork()
+        loadLoginContentFromRemoteConfig()
     }
 
-    private fun fetchOperatorSettingsFromNetwork() {
+    private fun loadLoginContentFromRemoteConfig() {
+        val remoteConfig = FirebaseRemoteConfig.getInstance()
+
+        // First apply already-activated values (instant, no network wait)
+        applyLoginContentFromRemoteConfigString(remoteConfig.getString("customer_config_url_live"))
+
+        // Then refresh in background and re-apply if new data arrives
+        remoteConfig.fetchAndActivate().addOnCompleteListener { task ->
+            if (task.isSuccessful) {
+                applyLoginContentFromRemoteConfigString(remoteConfig.getString("customer_config_url_live"))
+            } else if (bannerState is BannerState.Loading) {
+                bannerState = BannerState.Fallback
+            }
+        }
+    }
+
+    private fun applyLoginContentFromRemoteConfigString(configString: String?) {
+        if (configString.isNullOrBlank()) return
         try {
-            val lang = Preferences.get(this, Preferences.KEY_LANGUAGE) ?: ""
-            val lat = Preferences.get(this, Preferences.KEY_LATITUDE) ?: ""
-            val lng = Preferences.get(this, Preferences.KEY_LONGITUDE) ?: ""
-            viewModel.fetchOperatorSettings(lang, lat, lng)
+            val json = JSONObject(configString)
+
+            // flash_data_ar.label/desc for Arabic, otherwise flash_data.
+            // Fallback chain keeps old behavior if Arabic block is absent.
+            val prefLang = Preferences.get(this, Preferences.KEY_LANGUAGE).orEmpty()
+            val effectiveLang = if (prefLang.isNotBlank()) prefLang else Locale.getDefault().language
+            val isArabic = effectiveLang.equals("ar", ignoreCase = true) ||
+                effectiveLang.startsWith("ar-", ignoreCase = true) ||
+                effectiveLang.startsWith("ar_", ignoreCase = true)
+            val flashData = if (isArabic) {
+                json.optJSONObject("flash_data_ar") ?: json.optJSONObject("flash_data")
+            } else {
+                json.optJSONObject("flash_data") ?: json.optJSONObject("flash_data_ar")
+            }
+            val label = flashData?.optString("label", "") ?: ""
+            val desc = flashData?.optString("desc", "") ?: ""
+            if (label.isNotBlank()) operatorLabel = label
+            if (desc.isNotBlank()) operatorComment = desc
+
+            // customer_flash_banners.android[0].bannerLink (plus full list for carousel)
+            val flashBanners = json.optJSONObject("customer_flash_banners")
+            val androidBanners = flashBanners?.optJSONArray("android")
+            val iosBanners = flashBanners?.optJSONArray("ios")
+            val bannerArray = androidBanners ?: iosBanners
+
+            if (bannerArray != null && bannerArray.length() > 0) {
+                val gsonArray = JsonParser.parseString(bannerArray.toString()).asJsonArray
+                setupBanners(gsonArray)
+            } else if (bannerState !is BannerState.Banners) {
+                bannerState = BannerState.Fallback
+            }
+
+            if (operatorLabel.isNotBlank()) {
+                Preferences.save(this, PREF_CACHED_OPERATOR_LABEL, operatorLabel)
+            }
+            if (operatorComment.isNotBlank()) {
+                Preferences.save(this, PREF_CACHED_OPERATOR_COMMENT, operatorComment)
+            }
         } catch (e: Exception) {
+            logger.e("Remote config login parse error", e)
             if (bannerState is BannerState.Loading) {
                 bannerState = BannerState.Fallback
             }
-            e.printStackTrace()
         }
     }
 
@@ -393,7 +426,7 @@ class ChooseLoginActivity : BaseComposeActivity() {
                 }
 
                 flag == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal() -> {
-                    if (isDialogShow) {
+                    if (isDialogShow && !suppressStartupRetryDialog) {
                         somethingWentWrongDialog()
                     }
                 }
@@ -515,6 +548,10 @@ class ChooseLoginActivity : BaseComposeActivity() {
             return
         }
         bannerState = BannerState.Fallback
+        if (suppressStartupRetryDialog) {
+            logger.d("Suppressing startup retry dialog (launched from logout/session flow)")
+            return
+        }
         somethingWentWrongDialog()
     }
 
@@ -530,6 +567,7 @@ class ChooseLoginActivity : BaseComposeActivity() {
         /** Preference keys for Google sign-in data (used by SignupName/SignupEmail to pre-fill) */
         const val PREF_GOOGLE_NAME = "google_signup_name"
         const val PREF_GOOGLE_EMAIL = "google_signup_email"
+        const val EXTRA_SKIP_STARTUP_RETRY_DIALOG = "extra_skip_startup_retry_dialog"
 
         /** Preference keys for banner caching */
         private const val PREF_CACHED_BANNER_URLS = "cached_banner_urls"

@@ -12,7 +12,10 @@ import androidx.annotation.RequiresPermission
 import androidx.core.app.ActivityCompat
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.gson.Gson
+import com.google.gson.GsonBuilder
+import com.google.gson.reflect.TypeToken
 import com.inride.client.domain.models.EngagementStatus
+import com.inride.client.domain.models.LoginOtp.LastEngagementInfo
 import com.inride.client.domain.models.RideResponse.RideStatusResponse
 import com.inride.client.domain.models.regionfare.Region
 import com.inride.client.core.common.Preferences
@@ -36,7 +39,11 @@ class DriverHelper(private val activity: HomeActivity) {
 
     // Open Find a Driver Layout
     fun openFindADriverScreen(isFrom: String) {
+        val lastConfirmedDestinationKey = "KEY_LAST_CONFIRMED_DESTINATION_NAME"
         activity.binding!!.includeFindDriver.relPromoCodeView.visibility = View.GONE
+        if (isFrom.equals("RIDE_CANCEL", ignoreCase = true)) {
+            activity.isRideCancelByUser = "Yes"
+        }
 
         // Check and show promo banner if available
         activity.refrralHelper.checkPromoAppliedStrip()
@@ -75,10 +82,16 @@ class DriverHelper(private val activity: HomeActivity) {
             }
         }
         activity.mDriverList!!.clear()
-        // Always clear map, polyline, and markers — including after ride cancel
-        activity.mMap!!.clear()
+        if (!isFrom.equals("RIDE_CANCEL", ignoreCase = true)) {
+            // Only clear map for non-cancel flows.
+            // For RIDE_CANCEL the map is freshly initialized and clearing it shows
+            // a world-map flash while tiles reload. filterPolylineData() below will
+            // draw the route on the clean map instead.
+            activity.mMap!!.clear()
+        }
         activity.markersCustomers.clear()
         activity.pathToDropLocationPolyline = null
+        activity.mapHelper.resetPolylineRequestState()
         // Reset marker tracking so refreshDriverMarkers() re-adds customer markers
         activity.resetLastRefreshedMarkerState()
         if (ActivityCompat.checkSelfPermission(
@@ -89,7 +102,9 @@ class DriverHelper(private val activity: HomeActivity) {
                 permission.ACCESS_COARSE_LOCATION
             ) == PackageManager.PERMISSION_GRANTED
         ) {
-            activity.mMap!!.isMyLocationEnabled = false
+            // Use ?. — for RIDE_CANCEL this is called directly from onCreate() before
+            // the GoogleMap callback fires, so mMap can legitimately be null here.
+            activity.mMap?.isMyLocationEnabled = false
         }
 
         activity.refreshVehicleLists()
@@ -180,6 +195,9 @@ class DriverHelper(private val activity: HomeActivity) {
                 Preferences.get(activity, Preferences.KEY_DESTINATION_LAT).toDoubleOrNull() ?: 0.0
             activity.destinationLongitude =
                 Preferences.get(activity, Preferences.KEY_DESTINATION_LONG).toDoubleOrNull() ?: 0.0
+            if (isFrom.equals("RIDE_CANCEL", ignoreCase = true)) {
+                restoreRideCancelRoute()
+            }
             logger.d("openFindADriverScreen: srcLat=${activity.sourceLatitude}, srcLng=${activity.sourceLongitude}, destLat=${activity.destinationLatitude}, destLng=${activity.destinationLongitude}")
         }
 
@@ -192,12 +210,16 @@ class DriverHelper(private val activity: HomeActivity) {
             val displayName = Preferences.get(activity, Preferences.KEY_DESTINATION_NAME_DISPLAY)
             activity.binding!!.includeFindDriver.textViewDestSearchNew!!.text = displayName
             activity.destinationSearchText = displayName ?: ""
+            if (!displayName.isNullOrBlank()) {
+                Preferences.save(activity, lastConfirmedDestinationKey, displayName)
+            }
         } else {
             activity.binding!!.includeFindDriver.textViewDestSearchNew!!.text = destinationName
             // Sync Preferences with the resolved name so downstream API calls also use it
             if (!destinationName.isNullOrEmpty()) {
                 activity.destinationSearchText = destinationName
                 Preferences.save(activity, Preferences.KEY_DESTINATION_NAME, destinationName)
+                Preferences.save(activity, lastConfirmedDestinationKey, destinationName)
             }
             logger.d("openFindADriverScreen: final destinationSearchText='${activity.destinationSearchText}'")
         }
@@ -205,7 +227,15 @@ class DriverHelper(private val activity: HomeActivity) {
             activity.callApiGetRegionFare()
         }
 
-        activity.setupGoogleMap(800)
+        activity.mapHelper.filterPolylineData()
+        if (!isFrom.equals("RIDE_CANCEL", ignoreCase = true)) {
+            // For RIDE_CANCEL the map is freshly initialised; calling setupGoogleMap()
+            // resets the camera to world view before tiles load (visible flash).
+            // filterPolylineData() above will animate to the saved route once tiles
+            // are ready, which is the same end-state without the flash.
+            activity.setupGoogleMap(800)
+        }
+        activity.updateHamburgerVisibilityForCurrentScreen()
 
         // filterPolylineData() is already called from the region fare API success callback
         // (ApiHelper → callApiGetRegionFare → onResponse → filterPolylineData).
@@ -213,6 +243,67 @@ class DriverHelper(private val activity: HomeActivity) {
         // that drew a straight line before the route polyline loaded.
 
          HomeActivity.behaviorInitial!!.setState(BottomSheetBehavior.STATE_COLLAPSED)
+    }
+
+    private fun restoreRideCancelRoute() {
+        val intent = activity.intent
+        var dropLat = intent.getDoubleExtra("RideCancelDropLat", 0.0)
+        var dropLng = intent.getDoubleExtra("RideCancelDropLng", 0.0)
+        var dropName = intent.getStringExtra("RideCancelDropName").orEmpty()
+        var pickupLat = intent.getDoubleExtra("RideCancelPickupLat", 0.0)
+        var pickupLng = intent.getDoubleExtra("RideCancelPickupLng", 0.0)
+        var pickupName = intent.getStringExtra("RideCancelPickupName").orEmpty()
+
+        if ((dropLat == 0.0 || dropLng == 0.0) || dropName.isBlank()) {
+            runCatching {
+                val lastEngData = Preferences.get(activity, Preferences.LAST_ENGAGEMENT_DATA)
+                if (lastEngData.isNotBlank()) {
+                    val info = GsonBuilder().create().fromJson(
+                        lastEngData,
+                        object : TypeToken<LastEngagementInfo>() {}.type
+                    ) as LastEngagementInfo
+                    if (dropLat == 0.0) dropLat = info.opDropLatitude ?: 0.0
+                    if (dropLng == 0.0) dropLng = info.opDropLongitude ?: 0.0
+                    if (dropName.isBlank()) dropName = info.dropLocationAddress.orEmpty()
+                    if (pickupLat == 0.0) pickupLat = info.pickupLatitude ?: 0.0
+                    if (pickupLng == 0.0) pickupLng = info.pickupLongitude ?: 0.0
+                    if (pickupName.isBlank()) pickupName = info.pickupLocationAddress.orEmpty()
+                }
+            }.onFailure {
+                logger.w("RideCancelRestore: failed to parse LAST_ENGAGEMENT_DATA fallback", it)
+            }
+        }
+
+        if (dropLat == 0.0 || dropLng == 0.0) {
+            logger.w("RideCancelRestore: missing drop coordinates, cannot restore destination")
+            return
+        }
+
+        if (activity.sourceLatitude == 0.0 && pickupLat != 0.0) {
+            activity.sourceLatitude = pickupLat
+            activity.sourceLongitude = pickupLng
+            Preferences.save(activity, Preferences.KEY_SOURCE_LAT, pickupLat.toString())
+            Preferences.save(activity, Preferences.KEY_SOURCE_LONG, pickupLng.toString())
+            if (pickupName.isNotBlank()) {
+                Preferences.save(activity, Preferences.KEY_SOURCE_NAME, pickupName)
+            }
+        }
+
+        activity.destinationLatitude = dropLat
+        activity.destinationLongitude = dropLng
+        activity.destinationSearchText = dropName
+        Preferences.save(activity, Preferences.KEY_DESTINATION_LAT, dropLat.toString())
+        Preferences.save(activity, Preferences.KEY_DESTINATION_LONG, dropLng.toString())
+        if (dropName.isNotBlank()) {
+            Preferences.save(activity, Preferences.KEY_DESTINATION_NAME, dropName)
+            Preferences.save(activity, Preferences.KEY_DESTINATION_NAME_DISPLAY, dropName)
+            Preferences.save(activity, "KEY_LAST_CONFIRMED_DESTINATION_NAME", dropName)
+        }
+
+        logger.w(
+            "RideCancelRestore: restored route dropLat=$dropLat, dropLng=$dropLng, " +
+                "dropName='$dropName'"
+        )
     }
 
     fun findDriverETATimerStart() {

@@ -26,6 +26,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Divider
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -67,6 +68,7 @@ fun ChooseLoginScreen(
     operatorComment: String,
     bannerState: BannerState,
     countryState: CountryState,
+    isGoogleSignInLoading: Boolean,
     onPhoneClick: () -> Unit,
     onGoogleSignIn: () -> Unit,
     onTermsClick: () -> Unit,
@@ -188,6 +190,15 @@ fun ChooseLoginScreen(
         Spacer(modifier = Modifier.height(10.dp))
 
         GoogleSignInButton(onClick = onGoogleSignIn)
+
+        if (isGoogleSignInLoading) {
+            Spacer(modifier = Modifier.height(8.dp))
+            CircularProgressIndicator(
+                modifier = Modifier.size(20.dp),
+                strokeWidth = 2.dp,
+                color = InRideColors.DarkBlue
+            )
+        }
 
         Spacer(modifier = Modifier.height(16.dp))
 
@@ -371,4 +382,3 @@ private fun GoogleSignInButton(onClick: () -> Unit) {
         )
     }
 }
-

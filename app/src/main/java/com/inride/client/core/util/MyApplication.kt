@@ -19,6 +19,7 @@ import com.facebook.appevents.AppEventsConstants
 import com.facebook.appevents.AppEventsLogger
 import com.google.android.gms.common.GooglePlayServicesNotAvailableException
 import com.google.android.gms.common.GooglePlayServicesRepairableException
+import com.google.android.gms.maps.MapsInitializer
 import com.google.android.gms.security.ProviderInstaller
 import com.google.firebase.messaging.FirebaseMessaging
 import com.google.gson.JsonObject
@@ -31,7 +32,7 @@ import com.inride.client.core.network.socket.SocketManager
 import com.inride.client.core.network.socket.SocketRequestManager
 import com.inride.client.core.network.socket.SocketConstant
 import com.inride.client.core.network.socket.SocketSessionController
-import com.sip.app.EventManager
+
 import io.socket.client.Socket
 import org.json.JSONObject
 import retrofit2.Call
@@ -124,6 +125,18 @@ open class MyApplication : MultiDexApplication(), Application.ActivityLifecycleC
             e.printStackTrace()
         } catch (e: GooglePlayServicesNotAvailableException) {
             e.printStackTrace()
+        }
+
+        // Warm up Google Maps renderer once at process start to reduce first map-open latency.
+        try {
+            MapsInitializer.initialize(
+                applicationContext,
+                MapsInitializer.Renderer.LATEST
+            ) { renderer ->
+                logger.d("MapWarmup: application renderer initialized: $renderer")
+            }
+        } catch (e: Exception) {
+            logger.w("MapWarmup: application renderer init failed", e)
         }
 
         if (isOnline()) {
@@ -339,36 +352,7 @@ open class MyApplication : MultiDexApplication(), Application.ActivityLifecycleC
         }
     }
 
-    val mMessageReceiver: BroadcastReceiver = object : BroadcastReceiver() {
-        override fun onReceive(context: Context, intent: Intent) {
-            mActivity?.runOnUiThread {
-                val event = intent.getIntExtra(EventManager.BROADCAST_VALUE, -1)
-                when (event) {
-                    EventManager.REG_FAILED -> {
-                        // Toast.makeText(mActivity , "Unable to connect with sip",Toast.LENGTH_SHORT).show();
-                    }
-                    EventManager.REGISTERED -> {
-                        // Toast.makeText(mActivity , "Registered",Toast.LENGTH_SHORT).show();
-                    }
-                    PushFlags.START_OUTGOING.value -> {
-                        // Toast.makeText(mActivity , "Outgoing",Toast.LENGTH_SHORT).show();
-                    }
-                    EventManager.INCOMINGCALL -> {
-                        // Toast.makeText(mActivity , "Incoming1",Toast.LENGTH_SHORT).show();
-                    }
-                    EventManager.RINGING -> {
-                        // Toast.makeText(mActivity , "Ringing",Toast.LENGTH_SHORT).show();
-                    }
-                    EventManager.CALL_PICKEDUP -> {
-                        // Toast.makeText(mActivity , "Call Picked",Toast.LENGTH_SHORT).show();
-                    }
-                    EventManager.REMOTE_HANGUP -> {
-                        // Toast.makeText(mActivity , "End",Toast.LENGTH_SHORT).show();
-                    }
-                }
-            }
-        }
-    }
+
 
     companion object {
         
@@ -387,8 +371,7 @@ open class MyApplication : MultiDexApplication(), Application.ActivityLifecycleC
         var mSocketManager5012: SocketRequestManager? = null
         var mSocketRequest5012: Socket? = null
         
-        @JvmField
-        var eventManager: com.sip.app.EventManager? = null
+
 
         @JvmField
         var lastNotificationSoundTime: Long = 0

@@ -6,10 +6,10 @@ import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.StateListDrawable
 import android.widget.ImageView
-
-import com.squareup.picasso.Picasso
-import com.squareup.picasso.Target
-
+import com.bumptech.glide.Glide
+import com.bumptech.glide.load.engine.DiskCacheStrategy
+import com.bumptech.glide.request.target.CustomTarget
+import com.bumptech.glide.request.transition.Transition
 
 class SelectorBitmapLoader(private val context: Context) {
 
@@ -19,26 +19,26 @@ class SelectorBitmapLoader(private val context: Context) {
     private var callback: Callback? = null
     private var setDrawable: Boolean = false
 
-    private val targetNormal: Target = object : Target {
-        override fun onBitmapLoaded(bitmap: Bitmap, loadedFrom: Picasso.LoadedFrom) {
-            bitmapNormal = bitmap
+    private val targetNormal = object : CustomTarget<Bitmap>() {
+        override fun onResourceReady(resource: Bitmap, transition: Transition<in Bitmap>?) {
+            bitmapNormal = resource
             checkAndSetSelector()
         }
 
-        override fun onBitmapFailed(e: Exception, errorDrawable: Drawable?) {}
-
-        override fun onPrepareLoad(drawable: Drawable?) {}
+        override fun onLoadCleared(placeholder: Drawable?) {
+            bitmapNormal = null
+        }
     }
 
-    private val targetPressed: Target = object : Target {
-        override fun onBitmapLoaded(bitmap: Bitmap, loadedFrom: Picasso.LoadedFrom) {
-            bitmapPressed = bitmap
+    private val targetPressed = object : CustomTarget<Bitmap>() {
+        override fun onResourceReady(resource: Bitmap, transition: Transition<in Bitmap>?) {
+            bitmapPressed = resource
             checkAndSetSelector()
         }
 
-        override fun onBitmapFailed(e: Exception, errorDrawable: Drawable?) {}
-
-        override fun onPrepareLoad(drawable: Drawable?) {}
+        override fun onLoadCleared(placeholder: Drawable?) {
+            bitmapPressed = null
+        }
     }
 
     fun loadSelector(
@@ -54,11 +54,17 @@ class SelectorBitmapLoader(private val context: Context) {
         this.bitmapPressed = null
         this.callback = callback
 
-        Picasso.get().cancelRequest(targetNormal)
-        Picasso.get().cancelRequest(targetPressed)
+        Glide.with(context).clear(targetNormal)
+        Glide.with(context).clear(targetPressed)
 
-        Picasso.get().load(urlNormal).into(targetNormal)
-        Picasso.get().load(urlPressed).into(targetPressed)
+        Glide.with(context).asBitmap().load(urlNormal)
+            .diskCacheStrategy(DiskCacheStrategy.AUTOMATIC)
+            .override(imageView.width.takeIf { it > 0 } ?: 160, imageView.height.takeIf { it > 0 } ?: 160)
+            .into(targetNormal)
+        Glide.with(context).asBitmap().load(urlPressed)
+            .diskCacheStrategy(DiskCacheStrategy.AUTOMATIC)
+            .override(imageView.width.takeIf { it > 0 } ?: 160, imageView.height.takeIf { it > 0 } ?: 160)
+            .into(targetPressed)
     }
 
     private fun checkAndSetSelector() {

@@ -10,7 +10,7 @@ import com.inride.client.core.common.Preferences
  *
  * Phase 2 optimization:
  * - operator-settings: 24h TTL
- * - city_address: 6h TTL
+ * - city_address: 24h TTL
  * - get_settings: 1h TTL
  */
 object ApiCacheManager {
@@ -35,13 +35,24 @@ object ApiCacheManager {
     const val KEY_LOGIN_DATA_TIMESTAMP = "cache_login_data_ts"
     const val KEY_PREFETCH_ADDRESS_CACHE = "prefetch_address_json"
     const val KEY_PREFETCH_ADDRESS_TIMESTAMP = "prefetch_address_ts"
+    const val KEY_FETCH_USER_ADDRESS_CACHE = "cache_fetch_user_address_json"
+    const val KEY_FETCH_USER_ADDRESS_TIMESTAMP = "cache_fetch_user_address_ts"
+    const val KEY_FETCH_USER_ADDRESS_SCHEDULE_CACHE = "cache_fetch_user_address_schedule_json"
+    const val KEY_FETCH_USER_ADDRESS_SCHEDULE_TIMESTAMP = "cache_fetch_user_address_schedule_ts"
+
+    // Ride reasons (get-ride-reason) — locale-aware, changes very infrequently
+    const val KEY_RIDE_REASONS_CACHE = "cache_ride_reasons_json"
+    const val KEY_RIDE_REASONS_TIMESTAMP = "cache_ride_reasons_ts"
+    const val KEY_RIDE_REASONS_LOCALE = "cache_ride_reasons_locale"
+    const val TTL_RIDE_REASONS = 24 * 60 * 60 * 1000L  // 24 hours
 
     /**
      * Save a JSON response to cache with current timestamp.
      */
     fun put(context: Context, cacheKey: String, timestampKey: String, jsonData: String) {
-        Preferences.save(context, cacheKey, jsonData)
-        Preferences.save(context, timestampKey, System.currentTimeMillis().toString())
+        // Use synchronous save to avoid losing cache when app/process is killed immediately after login.
+        Preferences.saveSync(context, cacheKey, jsonData)
+        Preferences.saveSync(context, timestampKey, System.currentTimeMillis().toString())
         logger.d("Cached $cacheKey (${jsonData.length} chars)")
     }
 
@@ -101,6 +112,10 @@ object ApiCacheManager {
         invalidate(context, KEY_CITY_ADDRESS_CACHE, KEY_CITY_ADDRESS_TIMESTAMP)
         invalidate(context, KEY_SETTINGS_CACHE, KEY_SETTINGS_TIMESTAMP)
         invalidate(context, KEY_PREFETCH_ADDRESS_CACHE, KEY_PREFETCH_ADDRESS_TIMESTAMP)
+        invalidate(context, KEY_FETCH_USER_ADDRESS_CACHE, KEY_FETCH_USER_ADDRESS_TIMESTAMP)
+        invalidate(context, KEY_FETCH_USER_ADDRESS_SCHEDULE_CACHE, KEY_FETCH_USER_ADDRESS_SCHEDULE_TIMESTAMP)
+        invalidate(context, KEY_RIDE_REASONS_CACHE, KEY_RIDE_REASONS_TIMESTAMP)
+        Preferences.save(context, KEY_RIDE_REASONS_LOCALE, "")
 
         // Clear localized data stored directly in preferences
         Preferences.save(context, Preferences.KEY_HOME_TAB_LIST, "")

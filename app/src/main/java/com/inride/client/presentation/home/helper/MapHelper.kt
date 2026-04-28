@@ -39,6 +39,7 @@ import com.google.android.gms.maps.model.MapStyleOptions
 import com.google.android.gms.maps.model.Marker
 import com.google.android.gms.maps.model.MarkerOptions
 import com.google.android.gms.maps.model.PatternItem
+import com.google.android.gms.maps.model.Polyline
 import com.google.android.gms.maps.model.PolylineOptions
 import com.google.android.gms.tasks.OnSuccessListener
 import com.google.gson.Gson
@@ -46,6 +47,7 @@ import com.google.gson.JsonObject
 import com.google.gson.reflect.TypeToken
 import com.google.maps.android.SphericalUtil
 import com.inride.client.domain.models.regionfare.Region
+import com.inride.client.domain.models.verifyOTP.Info
 import com.inride.client.domain.models.verifyOTP.MapPriority
 import com.inride.client.core.util.MyApplication
 import com.inride.client.R
@@ -53,12 +55,19 @@ import com.inride.client.core.network.retrofit.ApiClient
 import com.inride.client.core.network.retrofit.ApiInterface
 import com.inride.client.core.network.retrofit.Constants
 import com.inride.client.core.util.ASSL
+import com.inride.client.core.util.AddressUtil
+import com.inride.client.core.util.LocationRoutingPolicy
 import com.inride.client.core.common.MapStateListener
 import com.inride.client.core.common.Preferences
 import com.inride.client.core.common.ZoomIcon
 import com.inride.client.core.network.retrofit.ApiResponseFlags
 import com.inride.client.core.util.Utils
+import com.inride.client.data.cache.FindDriverSessionCache
 import com.inride.client.presentation.home.HomeActivity
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import androidx.lifecycle.lifecycleScope
 import org.json.JSONObject
 import retrofit2.Call
 import retrofit2.Callback
@@ -75,6 +84,34 @@ class MapHelper(val activity: HomeActivity) {
     // Debounce handler for place picker geocode calls on camera idle
     private val geocodeDebounceHandler = Handler(android.os.Looper.getMainLooper())
     private var geocodeDebounceRunnable: Runnable? = null
+    private var inFlightRouteKey: String? = null
+    private var lastSuccessfulRouteKey: String? = null
+    private var placeholderRouteKey: String? = null
+    private var placeholderPolyline: Polyline? = null
+    private var isRouteCameraAnimating: Boolean = false
+    private var cameraAnimationRouteKey: String? = null
+    private var pendingFinalRouteKey: String? = null
+    private var pendingFinalRoutePoints: List<LatLng>? = null
+
+    companion object {
+        // FIX 4: Cache Typeface so ResourcesCompat.getFont() only hits disk once per app session.
+        // Previously it was called for every ETA marker drawn (could be called 5–10x per second
+        // during driver list refresh).
+        @Volatile
+        private var cachedPoppinsTypeface: android.graphics.Typeface? = null
+
+        fun getPoppinsTypeface(context: Context): android.graphics.Typeface? {
+            return cachedPoppinsTypeface ?: synchronized(this) {
+                cachedPoppinsTypeface ?: ResourcesCompat.getFont(context, R.font.poppins_semibold)
+                    ?.also { cachedPoppinsTypeface = it }
+            }
+        }
+
+        /** Call from HomeActivity.onDestroy() to avoid leaking a stale Context reference. */
+        fun clearTypefaceCache() {
+            cachedPoppinsTypeface = null
+        }
+    }
 
     fun setupGoogleMap(durationMS: Int) {
         if (activity.mMap == null) return
@@ -218,87 +255,103 @@ class MapHelper(val activity: HomeActivity) {
             return
         }
         logger.d("filterPolylineData: src=(${activity.sourceLatitude},${activity.sourceLongitude}), dst=(${activity.destinationLatitude},${activity.destinationLongitude})")
+        val routeKey = buildRouteKey(
+            activity.sourceLatitude,
+            activity.sourceLongitude,
+            activity.destinationLatitude,
+            activity.destinationLongitude
+        )
 
-        val gson = Gson()
-        val mapSequenceData = Preferences.get(activity.mContext, Preferences.KEY_MAP_SEQUANCE)
-        if (mapSequenceData.isBlank()) {
-            logger.e("filterPolylineData: MAP_SEQUANCE is empty — cannot draw polyline")
+        // Country-based polyline routing is centralized in LocationRoutingPolicy.
+        val providerSelection = LocationRoutingPolicy.selectPolylineProvider(
+            sourceLat = activity.sourceLatitude,
+            sourceLng = activity.sourceLongitude,
+            remotePolylineUrl = Constants.POLYLINE_URL,
+            openStreetPolylineUrl = Constants.OPEN_STREET_POLYLINE_URL
+        )
+
+        val fallbackProviders = buildCountryPolylineFallback(
+            isSaudiPickup = providerSelection.isSaudiPickup,
+            remoteBaseUrl = providerSelection.remoteBaseUrl,
+            hasRemotePolylineUrl = providerSelection.hasRemotePolylineUrl
+        )
+
+        val selectedProvider = providerSelection.selectedProvider
+        val countryForLog = if (providerSelection.isSaudiPickup) "SA" else "NON_SA"
+        logger.d(
+            "filterPolylineData: country=$countryForLog, selectedProvider=$selectedProvider, routeKey=$routeKey"
+        )
+
+        if (shouldSkipDuplicateRoute(routeKey)) {
+            logger.d("filterPolylineData: skipping duplicate request routeKey=$routeKey")
             return
         }
-        if (mapSequenceData.isNotBlank()) {
-            val mapPriorityListType = object : TypeToken<ArrayList<MapPriority?>?>() {
-            }.type
-            val mapPolylineList =
-                gson.fromJson<ArrayList<MapPriority?>>(mapSequenceData, mapPriorityListType)
-            val modify =
-                gson.fromJson<ArrayList<MapPriority?>>(mapSequenceData, mapPriorityListType)
-            for (i in mapPolylineList.indices) {
-                val priorityOrder = mapPolylineList[i]?.priorityOrder ?: 1
-                modify[priorityOrder - 1] = mapPolylineList[i]
-            }
-            val linePosition = 0
 
-            if (modify.isNotEmpty()) {
-                // If POLYLINE_URL is set from remote config (not the default),
-                // always try OpenStreet (remote config URL) first, regardless of MAP_SEQUENCE
-                val hasRemotePolylineUrl = Constants.POLYLINE_URL.isNotBlank() &&
-                    Constants.POLYLINE_URL != Constants.OPEN_STREET_POLYLINE_URL
-                logger.d("filterPolylineData: hasRemotePolylineUrl=$hasRemotePolylineUrl, POLYLINE_URL=${Constants.POLYLINE_URL}")
+        val cachedPolylinePoints = FindDriverSessionCache.getPolyline(routeKey)
+        if (!cachedPolylinePoints.isNullOrEmpty()) {
+            logger.d(
+                "filterPolylineData: polyline cache HIT routeKey=$routeKey provider=${FindDriverSessionCache.getPolylineProvider(routeKey)}"
+            )
+            startPolylineRequest(routeKey)
+            drawOrUpdatePlaceholderPolyline(routeKey)
+            animateCameraForRoute(routeKey)
+            handleResolvedPolyline(cachedPolylinePoints, routeKey)
+            return
+        }
 
-                if (hasRemotePolylineUrl) {
-                    // Remote config POLYLINE_URL (ORS) — try it first (works in Saudi)
-                    // On failure, fallback starts from MAP_SEQUENCE[0] (linePosition = -1)
-                    // so India uses the full GOOGLE → OPENSTREET → SELFSERVER chain
-                    logger.d("filterPolylineData: using remote config POLYLINE_URL first")
-                    val cleanUrl = Constants.POLYLINE_URL.trimEnd('/')
-                    val urlTopass = com.inride.client.core.util.Utils.makeURLForSelf(
-                        cleanUrl,
-                        activity.sourceLatitude,
-                        activity.sourceLongitude,
-                        activity.destinationLatitude,
-                        activity.destinationLongitude
-                    )
-                    logger.d("filterPolylineData: ORS fullUrl=$urlTopass")
-                    // linePosition = -1 so callPolylineAterFail increments to 0 → tries modify[0] first
-                    callSelfDirection(urlTopass, -1, modify)
-                } else {
-                    // No remote config override — follow MAP_SEQUENCE priority
-                    val mapName = modify[0]!!.mapName
-                    logger.d("filterPolylineData: first priority mapName=$mapName")
-                    if (mapName.equals("GOOGLE", ignoreCase = true)) {
-                        val google_key = Preferences.get(activity.mContext, Preferences.KEY_GOOGLE_MAP_KEY)
-                        val urlTopass = com.inride.client.core.util.Utils.makeURL(
-                            google_key,
-                            activity.sourceLatitude,
-                            activity.sourceLongitude,
-                            activity.destinationLatitude,
-                            activity.destinationLongitude
-                        )
-                        callGoogleDirection(urlTopass, linePosition, modify)
-                        logger.i("GoogleAPIURL: $urlTopass")
-                    } else if (mapName.equals("OPENSTREET", ignoreCase = true)) {
-                        callApiOpenStreetPolyline(linePosition, modify)
-                    } else if (mapName.equals("SELFSERVER", ignoreCase = true)) {
-                        val selfServerUrl = modify[0]?.info?.url ?: ""
-                        val urlTopass = com.inride.client.core.util.Utils.makeURLForSelf(
-                            selfServerUrl,
-                            activity.sourceLatitude,
-                            activity.sourceLongitude,
-                            activity.destinationLatitude,
-                            activity.destinationLongitude
-                        )
-                        callSelfDirection(urlTopass, linePosition, modify)
-                        logger.i("SelfAPIURL: $urlTopass")
-                    }
-                }
-            }
+        startPolylineRequest(routeKey)
+        drawOrUpdatePlaceholderPolyline(routeKey)
+        animateCameraForRoute(routeKey)
+
+        if (providerSelection.isSaudiPickup && providerSelection.hasRemotePolylineUrl) {
+            val urlToPass = com.inride.client.core.util.Utils.makeURLForSelf(
+                providerSelection.remoteBaseUrl,
+                activity.sourceLatitude,
+                activity.sourceLongitude,
+                activity.destinationLatitude,
+                activity.destinationLongitude
+            )
+            logger.d("filterPolylineData: Saudi -> remote ORS url=$urlToPass")
+            callSelfDirection(urlToPass, -1, fallbackProviders, routeKey)
+        } else {
+            logger.d("filterPolylineData: Non-Saudi or no remote ORS -> OSM routing first")
+            callApiOpenStreetPolyline(-1, fallbackProviders, routeKey)
         }
     }
 
-    fun callPolylineAterFail(linePosition: Int, modify: ArrayList<MapPriority?>) {
+    private fun buildCountryPolylineFallback(
+        isSaudiPickup: Boolean,
+        remoteBaseUrl: String,
+        hasRemotePolylineUrl: Boolean
+    ): ArrayList<MapPriority?> {
+        val providers = arrayListOf<MapPriority?>()
+        if (isSaudiPickup) {
+            if (hasRemotePolylineUrl) {
+                providers.add(
+                    MapPriority(
+                        priorityOrder = 1,
+                        mapName = "SELFSERVER",
+                        info = Info(url = remoteBaseUrl)
+                    )
+                )
+            }
+            providers.add(MapPriority(priorityOrder = providers.size + 1, mapName = "OPENSTREET"))
+        } else {
+            // For non-Saudi requests, strictly use OSM and do not attempt ORS.
+            providers.add(MapPriority(priorityOrder = 1, mapName = "OPENSTREET"))
+        }
+        return providers
+    }
+
+    fun callPolylineAterFail(
+        linePosition: Int,
+        modify: ArrayList<MapPriority?>,
+        routeKey: String = buildCurrentRouteKey()
+    ) {
         val updatePosition = linePosition + 1
         if (updatePosition >= modify.size) {
             logger.e("callPolylineAterFail: all providers exhausted (position=$updatePosition, size=${modify.size})")
+            finishPolylineRequest(routeKey, success = false)
         } else {
             val mapName = modify[updatePosition]!!.mapName
             logger.d("callPolylineAterFail: trying next provider at position=$updatePosition, mapName=$mapName")
@@ -311,10 +364,10 @@ class MapHelper(val activity: HomeActivity) {
                     activity.destinationLatitude,
                     activity.destinationLongitude
                 )
-                callGoogleDirection(urlTopass, updatePosition, modify)
+                callGoogleDirection(urlTopass, updatePosition, modify, routeKey)
                 logger.i("GoogleAPIURL: $urlTopass")
             } else if (mapName.equals("OPENSTREET", ignoreCase = true)) {
-                callApiOpenStreetPolyline(updatePosition, modify)
+                callApiOpenStreetPolyline(updatePosition, modify, routeKey)
             } else if (mapName.equals("SELFSERVER", ignoreCase = true)) {
                 val selfServerUrl = modify[updatePosition]?.info?.url ?: ""
                 val urlTopass = com.inride.client.core.util.Utils.makeURLForSelf(
@@ -324,10 +377,22 @@ class MapHelper(val activity: HomeActivity) {
                     activity.destinationLatitude,
                     activity.destinationLongitude
                 )
-                callSelfDirection(urlTopass, updatePosition, modify)
+                callSelfDirection(urlTopass, updatePosition, modify, routeKey)
                 logger.i("SelfAPIURL: $urlTopass")
             }
         }
+    }
+
+    fun resetPolylineRequestState() {
+        inFlightRouteKey = null
+        lastSuccessfulRouteKey = null
+        placeholderRouteKey = null
+        isRouteCameraAnimating = false
+        cameraAnimationRouteKey = null
+        pendingFinalRouteKey = null
+        pendingFinalRoutePoints = null
+        placeholderPolyline?.remove()
+        placeholderPolyline = null
     }
 
     fun openPlacePicker() {
@@ -586,8 +651,8 @@ class MapHelper(val activity: HomeActivity) {
         textView.text = textToWrite
 
         textView.setTextSize(TypedValue.COMPLEX_UNIT_PX, (2 * fontSize.toFloat()).toInt().toFloat())
-        val typeface = ResourcesCompat.getFont(activity.mContext, R.font.poppins_semibold)
-        textView.setTypeface(typeface)
+        // FIX 4: Use cached typeface — avoids repeated disk reads on every marker draw.
+        textView.typeface = getPoppinsTypeface(context)
         textView.setPadding(0, 5, 0, 0)
         val boundsText = Rect()
         val width = (57.0f * 0.85 * 2).toInt()
@@ -864,9 +929,21 @@ class MapHelper(val activity: HomeActivity) {
 
         MarkerHelper().clearCurrentLocationMarker(activity.markersCurrentLocation)
 
-        activity.mMap!!.setMapStyle(MapStyleOptions.loadRawResourceStyle(activity, R.raw.map_style))
+        // FIX 3: Load map style JSON off the main thread (it's 7KB / 30-element JSON).
+        // loadRawResourceStyle() parses the file synchronously; doing it on Dispatchers.IO
+        // frees the main thread for the first map frame to render sooner.
+        activity.lifecycleScope.launch {
+            val styleOptions = withContext(Dispatchers.IO) {
+                MapStyleOptions.loadRawResourceStyle(activity, R.raw.map_style)
+            }
+            activity.mMap?.setMapStyle(styleOptions)
+        }
 
-        activity.mMap!!.animateCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 16.0f), 900, null)
+        // FIX 1: Use moveCamera (instant) instead of animateCamera(900ms).
+        // The 900ms animation was blocking onMapLoadedCallback from firing, keeping the
+        // placeholder visible for an extra second minimum. The polyline setup later
+        // (setupGoogleMap) already does a proper animated camera fit when a route is shown.
+        activity.mMap!!.moveCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 16.0f))
 
         activity.mMap!!.uiSettings.isMyLocationButtonEnabled = false
         activity.mMap!!.uiSettings.isCompassEnabled = false
@@ -882,8 +959,9 @@ class MapHelper(val activity: HomeActivity) {
 
         Preferences.save(activity.mContext, Preferences.KEY_SOURCE_LAT, activity.currentLatitude.toString() + "")
         Preferences.save(activity.mContext, Preferences.KEY_SOURCE_LONG, activity.currentLongitude.toString() + "")
-        activity.callGetSetting()
-        activity.callApiWhereToNearMe()
+        // FIX 2: API calls moved to onMapLoadedCallback in HomeActivity so they don't
+        // compete with tile network requests during the initial map render.
+        // See HomeActivity.onMapReady() where callGetSetting/callApiWhereToNearMe are now called.
 
         @Suppress("DEPRECATION")
         Handler().postDelayed({ activity.updateTabAddress() }, 500)
@@ -1010,7 +1088,10 @@ class MapHelper(val activity: HomeActivity) {
                 if (activity.placePickerState.skipInitialShimmer) {
                     activity.placePickerState.skipInitialShimmer = false
                 } else {
-                    // Cancel any pending geocode call and debounce by 150ms
+                    // FIX 6: Debounce increased from 150ms → 400ms.
+                    // 150ms was too short — the initial moveCamera() in onMapReady would
+                    // immediately trigger a reverse geocode API call on camera idle,
+                    // adding another network request during map startup.
                     geocodeDebounceRunnable?.let { geocodeDebounceHandler.removeCallbacks(it) }
                     val latLng = activity.mMap!!.cameraPosition.target
                     geocodeDebounceRunnable = Runnable {
@@ -1018,7 +1099,7 @@ class MapHelper(val activity: HomeActivity) {
                             callGetCityApiOnSetOnMap(latLng.latitude, latLng.longitude)
                         }
                     }
-                    geocodeDebounceHandler.postDelayed(geocodeDebounceRunnable!!, 150)
+                    geocodeDebounceHandler.postDelayed(geocodeDebounceRunnable!!, 400)
                 }
             }
         }
@@ -1177,275 +1258,356 @@ class MapHelper(val activity: HomeActivity) {
             })
     }
 
-    fun callApiOpenStreetPolyline(linePosition: Int, modify: ArrayList<MapPriority?>) {
-        activity.apiHelper.callApiOpenStreetPolyline(linePosition, modify)
+    fun callApiOpenStreetPolyline(
+        linePosition: Int,
+        modify: ArrayList<MapPriority?>,
+        routeKey: String = buildCurrentRouteKey()
+    ) {
+        if (!MyApplication.getInstance().isOnline()) {
+            callPolylineAterFail(linePosition, modify, routeKey)
+            return
+        }
+        try {
+            val baseUrl = Constants.ensureTrailingSlash(Constants.OPEN_STREET_POLYLINE_URL)
+            val fullUrl = "${baseUrl}routed-car/route/v1/driving/" +
+                "${activity.sourceLongitude},${activity.sourceLatitude}" +
+                ";${activity.destinationLongitude},${activity.destinationLatitude}" +
+                "?overview=false&geometries=polyline&steps=true"
+            logger.d("PolylineDebug OSM request routeKey=$routeKey url=$fullUrl")
+            val apiInterface = ApiClient.client.create<ApiInterface>(ApiInterface::class.java)
+            val resultCall = apiInterface.getGoogleDirection(fullUrl)
+            resultCall.enqueue(object : Callback<JsonObject?> {
+                override fun onResponse(call: Call<JsonObject?>, response: Response<JsonObject?>) {
+                    logger.d("PolylineDebug OSM onResponse: code=${response.code()}, routeKey=$routeKey")
+                    if (!response.isSuccessful || response.body() == null) {
+                        callPolylineAterFail(linePosition, modify, routeKey)
+                        return
+                    }
+                    val bodyString = response.body().toString()
+                    activity.lifecycleScope.launch {
+                        try {
+                            val points = withContext(Dispatchers.Default) {
+                                val mObj = JSONObject(bodyString)
+                                if (mObj.optString("code") == "NoRoute") {
+                                    emptyList()
+                                } else {
+                                    when {
+                                        mObj.has("routes") -> Utils.getLatLngListFromOSM(bodyString)
+                                        mObj.has("features") -> Utils.extractLatLngFromSelfServer(bodyString)
+                                        else -> emptyList()
+                                    }
+                                }
+                            }
+                            if (points.isNotEmpty()) {
+                                handleResolvedPolyline(points, routeKey)
+                            } else {
+                                callPolylineAterFail(linePosition, modify, routeKey)
+                            }
+                        } catch (e: Exception) {
+                            logger.e("PolylineDebug OSM parse failure", e)
+                            callPolylineAterFail(linePosition, modify, routeKey)
+                        }
+                    }
+                }
+
+                override fun onFailure(call: Call<JsonObject?>, t: Throwable) {
+                    logger.e("PolylineDebug OSM onFailure: ${t.message}")
+                    callPolylineAterFail(linePosition, modify, routeKey)
+                }
+            })
+        } catch (e: Exception) {
+            logger.e("PolylineDebug OSM exception", e)
+            callPolylineAterFail(linePosition, modify, routeKey)
+        }
     }
 
     fun callGoogleDirection(
         url: String?,
         linePosition: Int,
-        modify: ArrayList<MapPriority?>
+        modify: ArrayList<MapPriority?>,
+        routeKey: String = buildCurrentRouteKey()
     ) {
-        if (MyApplication.getInstance().isOnline()) {
-            try {
-                val apiInterface =
-                    ApiClient.client.create<ApiInterface>(ApiInterface::class.java)
-                logger.e("ForPolyLine Google")
-                val resultCall = apiInterface.getGoogleDirection(url)
-                resultCall.enqueue(object : Callback<JsonObject?> {
-                    override fun onResponse(
-                        call: Call<JsonObject?>,
-                        response: Response<JsonObject?>
-                    ) {
-                        logger.d("PolylineDebug Google onResponse: code=${response.code()}, isFromDriver=${activity.isFromDriver}, isToLong=${activity.isToLong}")
+        if (!MyApplication.getInstance().isOnline()) {
+            callPolylineAterFail(linePosition, modify, routeKey)
+            return
+        }
+        try {
+            val apiInterface = ApiClient.client.create<ApiInterface>(ApiInterface::class.java)
+            logger.d("PolylineDebug Google request routeKey=$routeKey url=$url")
+            val resultCall = apiInterface.getGoogleDirection(url)
+            resultCall.enqueue(object : Callback<JsonObject?> {
+                override fun onResponse(call: Call<JsonObject?>, response: Response<JsonObject?>) {
+                    logger.d("PolylineDebug Google onResponse: code=${response.code()}, routeKey=$routeKey")
+                    if (!response.isSuccessful || response.body() == null) {
+                        callPolylineAterFail(linePosition, modify, routeKey)
+                        return
+                    }
+                    val bodyString = response.body().toString()
+                    activity.lifecycleScope.launch {
                         try {
-                            if (!activity.isToLong) {
-                                if (response.code() == 400) {
-                                        val mObj = JSONObject(response.errorBody()!!.string())
-                                        if (mObj.getString("code") == "NoRoute") {
-                                        } else {
-                                            Toast.makeText(
-                                                activity.mContext,
-                                                response.errorBody()!!.string(),
-                                                Toast.LENGTH_SHORT
-                                            ).show()
-                                        }
-                                        callPolylineAterFail(linePosition, modify)
-                                    } else {
-                                        try {
-                                            val json = JSONObject(response.body().toString())
-                                            val routeArray = json.getJSONArray("routes")
-                                            if (routeArray.length() > 0) {
-                                                val routes = routeArray.getJSONObject(0)
-
-                                                val overviewPolylines = routes
-                                                    .getJSONObject("overview_polyline")
-                                                val encodedString =
-                                                    overviewPolylines.getString("points")
-                                                val mLatLongListForPolyline =
-                                                    com.inride.client.core.util.Utils.decodePoly(
-                                                        encodedString
-                                                    )
-                                                if (mLatLongListForPolyline.isNotEmpty()) {
-                                                    activity.runOnUiThread {
-                                                        try {
-                                                            if (activity.pathToDropLocationPolyline != null) {
-                                                                activity.pathToDropLocationPolyline!!.remove()
-                                                            }
-                                                            activity.pathToDropLocationPolylineOptions =
-                                                                PolylineOptions()
-
-                                                            activity.pathToDropLocationPolylineOptions!!.color(
-                                                                ContextCompat.getColor(
-                                                                    activity.mContext,
-                                                                    R.color.dark_blue
-                                                                )
-                                                            )
-                                                                .geodesic(true).zIndex(0f)
-
-                                                            activity.pathToDropLocationPolylineOptions!!.width(
-                                                                10f
-                                                            )
-
-                                                            for (z in mLatLongListForPolyline.indices) {
-                                                                activity.pathToDropLocationPolylineOptions!!.add(
-                                                                    mLatLongListForPolyline[z]!!
-                                                                )
-                                                            }
-
-                                                            if (activity.pathToDropLocationPolyline != null) {
-                                                                activity.pathToDropLocationPolyline!!.remove()
-                                                            }
-                                                            if (activity.mMap != null) {
-                                                                activity.pathToDropLocationPolyline =
-                                                                    activity.mMap!!.addPolyline(
-                                                                        activity.pathToDropLocationPolylineOptions!!
-                                                                    )
-
-                                                                activity.builder =
-                                                                    LatLngBounds.Builder()
-                                                                activity.builder!!.include(
-                                                                    mLatLongListForPolyline[0]!!
-                                                                ).include(
-                                                                    mLatLongListForPolyline[mLatLongListForPolyline.size - 1]!!
-                                                                )
-
-                                                                setupGoogleMap(800)
-                                                            } else {
-                                                                callPolylineAterFail(
-                                                                    linePosition,
-                                                                    modify
-                                                                )
-                                                            }
-                                                        } catch (e: Exception) {
-                                                            e.printStackTrace()
-                                                            callPolylineAterFail(
-                                                                linePosition,
-                                                                modify
-                                                            )
-                                                        }
-                                                    }
-                                                } else {
-                                                    callPolylineAterFail(linePosition, modify)
-                                                }
-                                            } else {
-                                                callPolylineAterFail(linePosition, modify)
-                                            }
-                                        } catch (e: Exception) {
-                                            e.printStackTrace()
-                                            callPolylineAterFail(linePosition, modify)
-                                        }
-                                    }
+                            val points = withContext(Dispatchers.Default) {
+                                val json = JSONObject(bodyString)
+                                val routes = json.optJSONArray("routes")
+                                if (routes == null || routes.length() == 0) {
+                                    emptyList()
+                                } else {
+                                    val encoded = routes.getJSONObject(0)
+                                        .optJSONObject("overview_polyline")
+                                        ?.optString("points")
+                                        .orEmpty()
+                                    if (encoded.isNotEmpty()) Utils.decodePoly(encoded) else emptyList()
                                 }
+                            }
+                            if (points.isNotEmpty()) {
+                                handleResolvedPolyline(points, routeKey)
+                            } else {
+                                callPolylineAterFail(linePosition, modify, routeKey)
+                            }
                         } catch (e: Exception) {
-                            e.printStackTrace()
-                            callPolylineAterFail(linePosition, modify)
+                            logger.e("PolylineDebug Google parse failure", e)
+                            callPolylineAterFail(linePosition, modify, routeKey)
                         }
                     }
+                }
 
-                    override fun onFailure(_call: Call<JsonObject?>, _t: Throwable) {
-                        logger.e("PolylineDebug Google onFailure: ${_t.message}")
-                        callPolylineAterFail(linePosition, modify)
-                    }
-                })
-            } catch (e: Exception) {
-                logger.e("PolylineDebug Google exception: ${e.message}")
-                callPolylineAterFail(linePosition, modify)
-            }
+                override fun onFailure(_call: Call<JsonObject?>, _t: Throwable) {
+                    logger.e("PolylineDebug Google onFailure: ${_t.message}")
+                    callPolylineAterFail(linePosition, modify, routeKey)
+                }
+            })
+        } catch (e: Exception) {
+            logger.e("PolylineDebug Google exception: ${e.message}")
+            callPolylineAterFail(linePosition, modify, routeKey)
         }
     }
 
     fun callSelfDirection(
         url: String?,
         linePosition: Int,
-        modify: ArrayList<MapPriority?>
+        modify: ArrayList<MapPriority?>,
+        routeKey: String = buildCurrentRouteKey()
     ) {
-        if (MyApplication.getInstance().isOnline()) {
-            try {
-                val apiInterface =
-                    ApiClient.client.create<ApiInterface>(ApiInterface::class.java)
-                val resultCall = apiInterface.getGoogleDirection(url)
-                logger.e("ForPolyLine Self Server")
-
-                resultCall.enqueue(object : Callback<JsonObject?> {
-                    override fun onResponse(
-                        call: Call<JsonObject?>,
-                        response: Response<JsonObject?>
-                    ) {
+        if (!MyApplication.getInstance().isOnline()) {
+            callPolylineAterFail(linePosition, modify, routeKey)
+            return
+        }
+        try {
+            val apiInterface = ApiClient.client.create<ApiInterface>(ApiInterface::class.java)
+            logger.d("PolylineDebug ORS request routeKey=$routeKey url=$url")
+            val resultCall = apiInterface.getGoogleDirection(url)
+            resultCall.enqueue(object : Callback<JsonObject?> {
+                override fun onResponse(call: Call<JsonObject?>, response: Response<JsonObject?>) {
+                    logger.d("PolylineDebug ORS onResponse: code=${response.code()}, routeKey=$routeKey")
+                    if (!response.isSuccessful || response.body() == null) {
+                        callPolylineAterFail(linePosition, modify, routeKey)
+                        return
+                    }
+                    val bodyString = response.body().toString()
+                    activity.lifecycleScope.launch {
                         try {
-                            val gsons = Gson()
-                            val successResponses = gsons.toJson(response.body())
-                            logger.e("SelfServer $successResponses")
-                            if (!activity.isToLong) {
-                                if (response.code() == 400) {
-                                        callPolylineAterFail(linePosition, modify)
-                                    } else if (response.code() == 200) {
-                                        try {
-                                            val jsonObject = JSONObject(response.body().toString())
-                                            if (jsonObject.has("features")) {
-                                                val featuresArray =
-                                                    jsonObject.getJSONArray("features")
-                                                if (featuresArray.length() > 0) {
-                                                    val mLatLongListForPolyline =
-                                                        com.inride.client.core.util.Utils.extractLatLngFromSelfServer(
-                                                            response.body().toString()
-                                                        )
-
-                                                    if (mLatLongListForPolyline.isNotEmpty()) {
-                                                        activity.runOnUiThread {
-                                                            try {
-                                                                if (activity.pathToDropLocationPolyline != null) {
-                                                                    activity.pathToDropLocationPolyline!!.remove()
-                                                                }
-                                                                activity.pathToDropLocationPolylineOptions =
-                                                                    PolylineOptions()
-
-                                                                activity.pathToDropLocationPolylineOptions!!.color(
-                                                                    ContextCompat.getColor(
-                                                                        activity.mContext,
-                                                                        R.color.dark_blue
-                                                                    )
-                                                                )
-                                                                    .geodesic(true).zIndex(0f)
-
-                                                                activity.pathToDropLocationPolylineOptions!!.width(
-                                                                    10f
-                                                                )
-
-                                                                for (z in mLatLongListForPolyline.indices) {
-                                                                    activity.pathToDropLocationPolylineOptions!!.add(
-                                                                        mLatLongListForPolyline[z]!!
-                                                                    )
-                                                                }
-
-                                                                if (activity.pathToDropLocationPolyline != null) {
-                                                                    activity.pathToDropLocationPolyline!!.remove()
-                                                                }
-                                                                if (activity.mMap != null) {
-                                                                    activity.pathToDropLocationPolyline =
-                                                                        activity.mMap!!.addPolyline(
-                                                                            activity.pathToDropLocationPolylineOptions!!
-                                                                        )
-
-                                                                    activity.builder =
-                                                                        LatLngBounds.Builder()
-                                                                    activity.builder!!.include(
-                                                                        mLatLongListForPolyline[0]!!
-                                                                    ).include(
-                                                                        mLatLongListForPolyline[mLatLongListForPolyline.size - 1]!!
-                                                                    )
-
-                                                                    setupGoogleMap(800)
-                                                                } else {
-                                                                    callPolylineAterFail(
-                                                                        linePosition,
-                                                                        modify
-                                                                    )
-                                                                }
-                                                            } catch (e: Exception) {
-                                                                e.printStackTrace()
-                                                                callPolylineAterFail(
-                                                                    linePosition,
-                                                                    modify
-                                                                )
-                                                            }
-                                                        }
-                                                    } else {
-                                                        callPolylineAterFail(linePosition, modify)
-                                                    }
-                                                } else {
-                                                    callPolylineAterFail(linePosition, modify)
-                                                }
-                                            } else {
-                                                callPolylineAterFail(linePosition, modify)
-                                            }
-                                        } catch (e: Exception) {
-                                            e.printStackTrace()
-                                            callPolylineAterFail(linePosition, modify)
-                                        }
-                                    } else {
-                                        callPolylineAterFail(linePosition, modify)
-                                    }
+                            val points = withContext(Dispatchers.Default) {
+                                val jsonObject = JSONObject(bodyString)
+                                if (jsonObject.has("features")) {
+                                    Utils.extractLatLngFromSelfServer(bodyString)
+                                } else {
+                                    emptyList()
+                                }
+                            }
+                            if (points.isNotEmpty()) {
+                                handleResolvedPolyline(points, routeKey)
+                            } else {
+                                callPolylineAterFail(linePosition, modify, routeKey)
                             }
                         } catch (e: Exception) {
-                            e.printStackTrace()
-                            callPolylineAterFail(linePosition, modify)
+                            logger.e("PolylineDebug ORS parse failure", e)
+                            callPolylineAterFail(linePosition, modify, routeKey)
                         }
                     }
+                }
 
-                    override fun onFailure(_call: Call<JsonObject?>, t: Throwable) {
-                        t.printStackTrace()
-                        logger.e("Fail_poliline Fail")
-                        callPolylineAterFail(linePosition, modify)
+                override fun onFailure(_call: Call<JsonObject?>, t: Throwable) {
+                    logger.e("PolylineDebug ORS onFailure: ${t.message}")
+                    callPolylineAterFail(linePosition, modify, routeKey)
+                }
+            })
+        } catch (e: Exception) {
+            logger.e("PolylineDebug ORS exception", e)
+            callPolylineAterFail(linePosition, modify, routeKey)
+        }
+    }
+
+    private fun buildCurrentRouteKey(): String {
+        return buildRouteKey(
+            activity.sourceLatitude,
+            activity.sourceLongitude,
+            activity.destinationLatitude,
+            activity.destinationLongitude
+        )
+    }
+
+    private fun buildRouteKey(srcLat: Double, srcLng: Double, dstLat: Double, dstLng: Double): String {
+        val pickupAddress = AddressUtil.getActualPickupAddress(activity.mContext)
+        val dropAddress = Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_NAME)
+            ?: activity.destinationSearchText
+        return FindDriverSessionCache.buildRouteKey(
+            sourceLat = srcLat,
+            sourceLng = srcLng,
+            destinationLat = dstLat,
+            destinationLng = dstLng,
+            pickupAddress = pickupAddress,
+            dropAddress = dropAddress
+        )
+    }
+
+    private fun shouldSkipDuplicateRoute(routeKey: String): Boolean {
+        if (routeKey == inFlightRouteKey) return true
+        if (routeKey == lastSuccessfulRouteKey && activity.pathToDropLocationPolyline?.isVisible == true) return true
+        return false
+    }
+
+    private fun startPolylineRequest(routeKey: String) {
+        inFlightRouteKey = routeKey
+        pendingFinalRouteKey = null
+        pendingFinalRoutePoints = null
+    }
+
+    private fun finishPolylineRequest(routeKey: String, success: Boolean) {
+        if (inFlightRouteKey == routeKey) inFlightRouteKey = null
+        if (success) {
+            lastSuccessfulRouteKey = routeKey
+        }
+    }
+
+    private fun drawOrUpdatePlaceholderPolyline(routeKey: String) {
+        if (activity.mMap == null) return
+        if (placeholderRouteKey == routeKey && placeholderPolyline != null) return
+        if (lastSuccessfulRouteKey != routeKey) {
+            activity.pathToDropLocationPolyline?.remove()
+            activity.pathToDropLocationPolyline = null
+        }
+        placeholderPolyline?.remove()
+        val src = LatLng(activity.sourceLatitude, activity.sourceLongitude)
+        val dst = LatLng(activity.destinationLatitude, activity.destinationLongitude)
+        val baseColor = ContextCompat.getColor(activity.mContext, R.color.dark_blue)
+        val placeholderColor = Color.argb(
+            120,
+            Color.red(baseColor),
+            Color.green(baseColor),
+            Color.blue(baseColor)
+        )
+        val options = PolylineOptions()
+            .add(src)
+            .add(dst)
+            .width(8f)
+            .color(placeholderColor)
+            .pattern(listOf(Dash(28f), Gap(18f)))
+            .geodesic(true)
+            .zIndex(0f)
+        placeholderPolyline = activity.mMap!!.addPolyline(options)
+        placeholderRouteKey = routeKey
+    }
+
+    private fun animateCameraForRoute(routeKey: String) {
+        if (activity.mMap == null) return
+        try {
+            val dp = activity.resources.displayMetrics.density
+            val sheetPeek = if (activity.behaviorConfirm != null && activity.behaviorConfirm!!.peekHeight > 0) {
+                activity.behaviorConfirm!!.peekHeight
+            } else {
+                (activity.screenHeight * 0.35f).toInt()
+            }
+            val bottom = sheetPeek + (8 * dp).toInt()
+            val destView = activity.binding?.includeFindDriver?.relativeLayoutConfirmBottom
+            val measuredHeight = if (destView != null && destView.visibility == View.VISIBLE && destView.height > 0) {
+                destView.height
+            } else 0
+            val top = maxOf(measuredHeight + (80 * dp).toInt(), (120 * dp).toInt())
+            val horizontal = (40 * dp).toInt()
+
+            val builder = LatLngBounds.Builder()
+                .include(LatLng(activity.sourceLatitude, activity.sourceLongitude))
+                .include(LatLng(activity.destinationLatitude, activity.destinationLongitude))
+            activity.mMap!!.setPadding(horizontal, top, horizontal, bottom)
+            isRouteCameraAnimating = true
+            cameraAnimationRouteKey = routeKey
+            activity.mMap!!.animateCamera(
+                CameraUpdateFactory.newLatLngBounds(builder.build(), (24 * dp).toInt()),
+                450,
+                object : GoogleMap.CancelableCallback {
+                    override fun onFinish() {
+                        onRouteCameraSettled(routeKey)
                     }
-                })
+
+                    override fun onCancel() {
+                        onRouteCameraSettled(routeKey)
+                    }
+                }
+            )
+        } catch (e: Exception) {
+            logger.e("animateCameraForRoute failed", e)
+            isRouteCameraAnimating = false
+            cameraAnimationRouteKey = null
+        }
+    }
+
+    private fun onRouteCameraSettled(routeKey: String) {
+        if (cameraAnimationRouteKey != routeKey) return
+        isRouteCameraAnimating = false
+        cameraAnimationRouteKey = null
+        if (pendingFinalRouteKey == routeKey && !pendingFinalRoutePoints.isNullOrEmpty()) {
+            drawFinalPolylineNow(pendingFinalRoutePoints!!, routeKey)
+            pendingFinalRouteKey = null
+            pendingFinalRoutePoints = null
+        }
+    }
+
+    private fun handleResolvedPolyline(points: List<LatLng>, routeKey: String) {
+        if (points.isEmpty()) {
+            finishPolylineRequest(routeKey, success = false)
+            return
+        }
+        if (routeKey != buildCurrentRouteKey()) {
+            logger.d("PolylineDebug: stale polyline response ignored routeKey=$routeKey")
+            finishPolylineRequest(routeKey, success = false)
+            return
+        }
+        if (isRouteCameraAnimating && cameraAnimationRouteKey == routeKey) {
+            pendingFinalRouteKey = routeKey
+            pendingFinalRoutePoints = points
+            return
+        }
+        drawFinalPolylineNow(points, routeKey)
+    }
+
+    private fun drawFinalPolylineNow(points: List<LatLng>, routeKey: String) {
+        if (activity.mMap == null) {
+            finishPolylineRequest(routeKey, success = false)
+            return
+        }
+        activity.runOnUiThread {
+            try {
+                placeholderPolyline?.remove()
+                placeholderPolyline = null
+                placeholderRouteKey = null
+                activity.pathToDropLocationPolyline?.remove()
+                val options = PolylineOptions()
+                    .color(ContextCompat.getColor(activity.mContext, R.color.dark_blue))
+                    .geodesic(true)
+                    .zIndex(0f)
+                    .width(10f)
+                points.forEach { options.add(it) }
+                activity.pathToDropLocationPolylineOptions = options
+                activity.pathToDropLocationPolyline = activity.mMap!!.addPolyline(options)
+                val provider = when {
+                    LocationRoutingPolicy.isSaudiArabiaCoordinate(activity.sourceLatitude, activity.sourceLongitude) -> "REMOTE_ORS_OR_FALLBACK"
+                    else -> "OSM"
+                }
+                FindDriverSessionCache.putPolyline(routeKey, points, provider)
+                finishPolylineRequest(routeKey, success = true)
             } catch (e: Exception) {
-                e.printStackTrace()
-                logger.e("Fail_poliline Fail")
-                callPolylineAterFail(linePosition, modify)
+                logger.e("drawFinalPolylineNow failed", e)
+                finishPolylineRequest(routeKey, success = false)
             }
         }
-
-
     }
 }

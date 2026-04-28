@@ -379,7 +379,7 @@ private fun CashPaymentRow(
 
         InRideRadioButton(
             isSelected = isSelected,
-            onClick = {   }
+            onClick = onClick
         )
 
 //        Image(

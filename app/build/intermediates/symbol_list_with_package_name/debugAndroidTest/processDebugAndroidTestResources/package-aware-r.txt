@@ -1,0 +1,3 @@
+com.inride.client.test
+style WhiteBackgroundDialogTheme
+style WhiteBackgroundTheme

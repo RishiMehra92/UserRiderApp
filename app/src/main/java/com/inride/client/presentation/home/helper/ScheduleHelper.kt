@@ -28,6 +28,13 @@ import java.util.Locale
 
 class ScheduleHelper(private val activity: HomeActivity) {
     private val logger = AppLogger.create<ScheduleHelper>()
+    private var liveAvailabilitySnapshot: Map<Int, LiveAvailability> = emptyMap()
+
+    private data class LiveAvailability(
+        val busy: Boolean,
+        val nearestDriverEta: Int?,
+        val nearestDriverDistance: String?
+    )
 
     fun setupScheduleClickListeners() {
         //aman schedule
@@ -54,7 +61,9 @@ class ScheduleHelper(private val activity: HomeActivity) {
                 @Suppress("UNCHECKED_CAST")
                 val selectedRegion = (activity.regions as? ArrayList<Region>)?.firstOrNull { it.isSelected }
                 if (selectedRegion != null) {
-                    callScheduleRideApi(selectedRegion)
+                    activity.ensureNotificationPermissionBeforeRide {
+                        callScheduleRideApi(selectedRegion)
+                    }
                 }
             }
         })
@@ -134,6 +143,7 @@ class ScheduleHelper(private val activity: HomeActivity) {
             activity.binding!!.includeFindDriver.llNowFindDSchedule!!.visibility = View.GONE
             activity.binding!!.includeFindDriver.txtfindDriverScheduleTime!!.visibility = View.VISIBLE
             activity.binding!!.includeFindDriver.txtfindDriverScheduleTime!!.text = activity.scheduleDateTime
+            hidePromoForSchedule()
         } else {
             activity.binding!!.includeHomeInitial.txtNewScheduleView!!.visibility = View.GONE
             activity.binding!!.includeHomeInitial.txtScheduleTimeView!!.visibility = View.VISIBLE
@@ -152,6 +162,7 @@ class ScheduleHelper(private val activity: HomeActivity) {
         )
 
         if (isFromFindDriver) {
+            captureLiveAvailabilitySnapshot()
             callApiGetRegionFareFromSchedule()
         } else {
             // Expand the existing Where To bottom sheet with destination focused
@@ -176,10 +187,94 @@ class ScheduleHelper(private val activity: HomeActivity) {
         if (isFromFindDriver) {
             activity.binding!!.includeFindDriver.llNowFindDSchedule!!.visibility = View.VISIBLE
             activity.binding!!.includeFindDriver.txtfindDriverScheduleTime!!.visibility = View.GONE
-            callApiGetRegionFareFromSchedule()
+            restorePromoAfterScheduleCancel()
+            restoreLiveAvailabilitySnapshot()
+            showCurrentVehicleListImmediately()
+            activity.callApiGetRegionFare(showShimmer = false)
         } else {
             activity.binding!!.includeHomeInitial.slidingLayoutInital!!.visibility = View.VISIBLE
         }
+    }
+
+    private fun captureLiveAvailabilitySnapshot() {
+        liveAvailabilitySnapshot = activity.regions
+            .filterNotNull()
+            .mapNotNull { region ->
+                val id = region.regionId ?: return@mapNotNull null
+                id to LiveAvailability(
+                    busy = region.busy,
+                    nearestDriverEta = region.nearestDriverEta,
+                    nearestDriverDistance = region.nearestDriverDistance
+                )
+            }
+            .toMap()
+        logger.d("ScheduleCancel: captured live availability for ${liveAvailabilitySnapshot.size} regions")
+    }
+
+    private fun restoreLiveAvailabilitySnapshot() {
+        if (liveAvailabilitySnapshot.isEmpty()) return
+        val restoreList: (ArrayList<Region?>) -> Unit = { list ->
+            list.filterNotNull().forEach { region ->
+                val availability = liveAvailabilitySnapshot[region.regionId] ?: return@forEach
+                region.busy = availability.busy
+                region.nearestDriverEta = availability.nearestDriverEta
+                region.nearestDriverDistance = availability.nearestDriverDistance
+            }
+        }
+        restoreList(activity.regions)
+        restoreList(activity.Oldregions)
+        restoreList(activity.Secondregions)
+        logger.d("ScheduleCancel: restored live availability snapshot")
+    }
+
+    private fun showCurrentVehicleListImmediately() {
+        activity.isRegionFareLoading = false
+        activity.shimmerLayout?.stopShimmer()
+        activity.binding!!.includeFindDriver.shimmerViewContainerCarList.stopShimmer()
+        activity.shimmer_view_container_two?.stopShimmer()
+        activity.shimmerLayout?.visibility = View.GONE
+        activity.binding!!.includeFindDriver.shimmerViewContainerCarList.visibility = View.GONE
+        activity.shimmer_view_dialogFindDriverConfirm?.visibility = View.GONE
+
+        activity.binding!!.includeFindDriver.rrPaymentView.visibility = View.VISIBLE
+        activity.binding!!.includeFindDriver.buttonConfirmRequest.visibility = View.VISIBLE
+        activity.binding!!.includeFindDriver.buttonConfirmSchedule.visibility = View.GONE
+        activity.binding!!.includeFindDriver.btnConfirmRequestDisabled.visibility = View.GONE
+
+        val currentState = activity.behaviorConfirm?.state
+        if (currentState == com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_HALF_EXPANDED ||
+            currentState == com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED
+        ) {
+            activity.recyclerViewVehicle?.visibility = View.VISIBLE
+            activity.recyclerViewVehicleSecond?.visibility = View.GONE
+        } else {
+            activity.recyclerViewVehicle?.visibility = View.GONE
+            activity.recyclerViewVehicleSecond?.visibility = View.VISIBLE
+        }
+        activity.refreshVehicleLists()
+        activity.refreshDriverMarkers()
+        activity.startDriverLookupPolling()
+    }
+
+    private fun hidePromoForSchedule() {
+        activity.binding!!.includeFindDriver.llPromoCode.visibility = View.GONE
+        activity.binding!!.includeFindDriver.relPromoCodeView.visibility = View.GONE
+        activity.promoHelper.hidePromoBanner()
+        logger.d("SchedulePromo: hidden promo UI while schedule ride is active")
+    }
+
+    private fun restorePromoAfterScheduleCancel() {
+        activity.binding!!.includeFindDriver.llPromoCode.visibility = View.VISIBLE
+        activity.binding!!.includeFindDriver.tvEnterCode.text =
+            if (activity.appliedPromo == 0) {
+                activity.getString(com.inride.client.R.string.enter_code)
+            } else {
+                activity.getString(com.inride.client.R.string.coupon_applied_new)
+            }
+        if (activity.appliedPromo == 0) {
+            activity.checkPromoAppliedStrip()
+        }
+        logger.d("SchedulePromo: restored promo UI after schedule cancel")
     }
 
     //new Schedule aman — Compose version
