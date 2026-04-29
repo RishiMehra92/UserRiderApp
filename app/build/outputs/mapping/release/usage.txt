@@ -73944,9 +73944,7 @@ com.inride.client.presentation.home.HomeActivity:
     public final androidx.recyclerview.widget.RecyclerView getRecyclerMenuList()
     public final java.util.ArrayList getRegionHourlyRate()
     public final java.util.List getRegionImages()
-    public final java.lang.String getRideDistance()
     public final com.inride.client.presentation.home.helper.RideStatusHelper getRideStatusHelper()
-    public final java.lang.String getRideTime()
     public final android.widget.RelativeLayout getRr_becomeDriverView()
     public final com.inride.client.presentation.home.helper.ScheduleHelper getScheduleHelper()
     public final com.inride.client.presentation.home.helper.SearchAutocompleteHelper getSearchAutocompleteHelper()
@@ -96331,11 +96329,7 @@ com.inride.client.domain.models.fetchaddress.Recent:
     public static final int $stable
 com.inride.client.domain.models.fetchaddress.SavedAddress:
     public static final int $stable
-com.inride.client.domain.models.hometab.Datum:
-    public static final int $stable
 com.inride.client.domain.models.hometab.HomeTabListModel:
-    public static final int $stable
-com.inride.client.domain.models.hometab.List:
     public static final int $stable
 com.inride.client.domain.models.hometab.MessageEvent:
     public final java.lang.String getMessage()
@@ -96595,6 +96589,8 @@ com.inride.client.presentation.home.helper.TabHelper:
 com.inride.client.presentation.home.helper.UserDataHelper:
     public static final int $stable
 com.inride.client.presentation.home.helper.VehicleSelectionHelper:
+    public static final int $stable
+com.inride.client.presentation.home.ui.WhereToUiState:
     public static final int $stable
 com.inride.client.presentation.lookingfordriver.LookingForDriverActivity:
     public static final int $stable
