@@ -27,6 +27,8 @@ class BottomSheetHelper(private val activity: HomeActivity) {
     // Shared base zoom for map zoom calculations across slide and state changes
     private var baseZoom: Float = -1f
     private var lastAppliedZoom: Float = -1f
+    private var isExpandedPrepared = false
+    private var isFocusRequestedOnSlide = false
 
     /**
      * Resolve destination text for edit flow and prevent accidental
@@ -63,8 +65,14 @@ class BottomSheetHelper(private val activity: HomeActivity) {
      * Never performs reverse geocode on the main thread.
      */
     private fun getCachedCurrentLocationLabel(): String {
-        val cached = Preferences.get(activity, Preferences.KEY_CURRENT_LOCATION) ?: ""
-        return if (cached.isNotBlank()) cached else activity.getString(R.string.current_location)
+        val label = activity.getString(R.string.current_location)
+        val savedName = Preferences.get(activity, Preferences.KEY_SOURCE_NAME)
+        val cachedGeocode = Preferences.get(activity, Preferences.KEY_CURRENT_LOCATION)
+        
+        android.util.Log.d("WhereToSmoothness", "getCachedCurrentLocationLabel: label='$label', savedName='$savedName', cachedGeocode='$cachedGeocode'")
+        
+        // Reverting to always show "Current Location" initially for smoothness as per user request
+        return label
     }
 
     /**
@@ -266,6 +274,8 @@ class BottomSheetHelper(private val activity: HomeActivity) {
 
                 if (newState == BottomSheetBehavior.STATE_COLLAPSED) {
                     logger.w("RideCancelRestore: BottomSheet COLLAPSED. isBackFromVehicleListing=${activity.isBackFromVehicleListing}")
+                    isExpandedPrepared = false
+                    isFocusRequestedOnSlide = false
                     activity.searchHelper.resetState()
                     activity.updateWhereToSlideOffset(0f)
                     activity.showInAppBannerIfNeeded()
@@ -372,6 +382,9 @@ class BottomSheetHelper(private val activity: HomeActivity) {
                     activity.updateWhereToSlideOffset(1f)
                     activity.hideInAppBanner()
 
+                    // Ensure state is prepared if slide was too fast for onSlide or if opened programmatically
+                    prepareWhereToForExpansion(activity.currentEditFocus)
+
                     if (isComposeActive) {
                         // Compose handles its own expanded UI — hide ALL XML content views
                         activity.binding!!.includeHomeInitial.llWhereTo.visibility = View.GONE
@@ -382,96 +395,6 @@ class BottomSheetHelper(private val activity: HomeActivity) {
                         activity.binding!!.includeHomeInitial.textScheduleTimeDate.visibility = View.GONE
                         activity.binding!!.includeHomeInitial.rrWhereTOBackground.background =
                             activity.getDrawable(R.drawable.plan_rounded_dialog)
-
-                        // Determine source text: "Current Location" unless user explicitly selected
-                        val srcName = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME) ?: ""
-                        val isCustomSrc = activity.isPickupProtectedFromGpsOverwrite()
-                        val srcText = if (isCustomSrc && srcName.isNotEmpty()
-                            && srcName != activity.getString(R.string.current_location)) srcName
-                            else activity.getString(R.string.current_location)
-
-                        // Refresh tab data and force recomposition — ensures items
-                        // show even on rapid repeated slide gestures
-                        activity.refreshWhereToTabs()
-
-                        // Restore schedule visibility and text on expand
-                        val expandScheduleText = if (activity.isScheduleON) activity.scheduleDateTime else ""
-
-                        if (activity.isBackFromVehicleListing) {
-                            // Back from vehicle listing — keep selected destination, focus with select-all
-                            activity.isBackFromVehicleListing = false
-                            val preservedSourceResults = activity.whereToState.sourceSearchResults
-                            val preservedDestinationResults = activity.whereToState.destinationSearchResults
-                            val lastConfirmedDestination = Preferences.get(activity.mContext, "KEY_LAST_CONFIRMED_DESTINATION_NAME") ?: ""
-                            val destDisplayName = Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_NAME_DISPLAY) ?: ""
-                            val destNameFromPrefs = if (lastConfirmedDestination.isNotBlank()) {
-                                lastConfirmedDestination
-                            } else if (destDisplayName.isNotBlank()) {
-                                destDisplayName
-                            } else {
-                                Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_NAME) ?: ""
-                            }
-                            val destName = resolveEditDestinationText(srcText, destNameFromPrefs)
-                            
-                            logger.d("RideCancelRestore: restoring destination='$destName' from preferences (BackFromVehicle path)")
-                            
-                            if (destName.isNotBlank()) {
-                                Preferences.save(activity.mContext, Preferences.KEY_DESTINATION_NAME, destName)
-                                Preferences.save(activity.mContext, Preferences.KEY_DESTINATION_NAME_DISPLAY, destName)
-                                Preferences.save(activity.mContext, "KEY_LAST_CONFIRMED_DESTINATION_NAME", destName)
-                            }
-                            activity.binding!!.includeHomeInitial.editTextSearchDestInitial.setText(destName)
-                            val destinationHasQuery = destName.trim().length >= 3
-                            val hasCachedDestinationResults = preservedDestinationResults.isNotEmpty()
-                            activity.whereToState = activity.whereToState.copy(
-                                sourceText = srcText,
-                                destinationText = destName,
-                                isSearching = destinationHasQuery && hasCachedDestinationResults,
-                                sourceSearchResults = preservedSourceResults,
-                                destinationSearchResults = preservedDestinationResults,
-                                sourceHasTyped = srcText.trim().length >= 3 && preservedSourceResults.isNotEmpty(),
-                                destinationHasTyped = destinationHasQuery && hasCachedDestinationResults,
-                                showCurrentLocation = false,
-                                requestDestinationFocus = true,
-                                isSourceFocused = false,
-                                isDestinationFocused = true,
-                                isStartSearchActive = false,
-                                isDestinationSearchActive = destinationHasQuery,
-                                isStartSearchInProgress = false,
-                                isDestinationSearchInProgress = destinationHasQuery && hasCachedDestinationResults,
-                                selectAllDestination = true,
-                                scheduleText = expandScheduleText
-                            )
-                        } else {
-                            // Normal expand — clear destination for fresh entry
-                            logger.d("RideCancelRestore: clearing destination for fresh entry (Normal path)")
-                            activity.binding!!.includeHomeInitial.editTextSearchDestInitial.setText("")
-                            Preferences.save(activity.mContext, Preferences.KEY_DESTINATION_NAME, "")
-                            Preferences.save(activity.mContext, Preferences.KEY_DESTINATION_NAME_DISPLAY, "")
-                            Preferences.save(activity.mContext, "KEY_LAST_CONFIRMED_DESTINATION_NAME", "")
-                            Preferences.save(activity.mContext, Preferences.KEY_DESTINATION_LAT, "0.0")
-                            Preferences.save(activity.mContext, Preferences.KEY_DESTINATION_LONG, "0.0")
-                            activity.destinationLatitude = 0.0
-                            activity.destinationLongitude = 0.0
-                            activity.whereToState = activity.whereToState.copy(
-                                sourceText = srcText,
-                                destinationText = "",
-                                isSearching = false,
-                                sourceSearchResults = emptyList(),
-                                destinationSearchResults = emptyList(),
-                                sourceHasTyped = false,
-                                destinationHasTyped = false,
-                                showCurrentLocation = false,
-                                requestDestinationFocus = true,
-                                scheduleText = expandScheduleText
-                            )
-                        }
-                        // Reset focus to destination
-                        activity.currentEditFocus = true
-
-                        // Force Compose layout pass — needed for rapid expand/collapse cycles
-                        // where ComposeView may not get an invalidation signal
-                        activity.forceComposeReLayout()
                     } else {
                         // XML-only path: original behavior
                         activity.binding!!.includeHomeInitial.llWhereTo.alpha = 0f
@@ -523,6 +446,19 @@ class BottomSheetHelper(private val activity: HomeActivity) {
                 // When Compose is active, it handles its own animations via slideOffset —
                 // skip all XML view manipulations to avoid visual overlap.
                 if (activity.isComposeWhereToActive()) {
+                    // Prepare expanded state (e.g. Current Location label) as soon as expansion starts
+                    // instead of waiting for 100% (STATE_EXPANDED). This makes the transition smooth.
+                    if (slideOffset > 0.05f) {
+                        prepareWhereToForExpansion(requestDestinationFocus = false)
+                    }
+
+                    // Request keyboard focus when the sheet is almost fully expanded (0.85).
+                    // This makes the keyboard appear to finish the slide animation smoothly.
+                    if (slideOffset > 0.85f && !isFocusRequestedOnSlide) {
+                        isFocusRequestedOnSlide = true
+                        activity.whereToState = activity.whereToState.copy(requestDestinationFocus = true)
+                    }
+
                     // Still update background shape for the bottom sheet container
                     if (slideOffset > 0.5f) {
                         activity.binding!!.includeHomeInitial.rrWhereTOBackground!!.background =
@@ -585,119 +521,6 @@ class BottomSheetHelper(private val activity: HomeActivity) {
             }
         })
 
-        HomeActivity.behaviorInitial!!.removeBottomSheetCallback(object : BottomSheetCallback() {
-            override fun onStateChanged(bottomSheet: View, newState: Int) {
-                if (newState == BottomSheetBehavior.STATE_COLLAPSED) {
-                    TransitionManager.beginDelayedTransition(activity.binding!!.includeHomeInitial.llWhereTo, AutoTransition())
-                    activity.binding!!.includeHomeInitial.llWhereTo.animate().alpha(1.0f).start()
-                    activity.binding!!.includeHomeInitial.llWhereDestinationForBottoms.animate().alpha(0.0f).start()
-                    activity.binding!!.includeHomeInitial.llWhereSourceForBottoms.animate().alpha(0.0f).start()
-                    activity.binding!!.includeHomeInitial.imgCollepseSheet.animate().alpha(0.0f).start()
-                    activity.binding!!.includeHomeInitial.textScheduleTimeDate.animate().alpha(0.0f).start()
-                    Utils.hideKeyboard(activity)
-                    activity.binding!!.includeHomeInitial.llWhereTo.visibility = View.VISIBLE
-                    activity.binding!!.includeHomeInitial.llWhereSourceForBottoms.visibility = View.GONE
-                    activity.binding!!.includeHomeInitial.llWhereDestinationForBottoms.visibility = View.GONE
-                    activity.binding!!.includeHomeInitial.editTextSearchDestInitial.clearFocus()
-                    logger.e("editTextSearchDestInitial2 KeyboardFocus: clear")
-                    activity.binding!!.includeHomeInitial.editTextSearchDestInitial.setText("")
-
-                    TransitionManager.beginDelayedTransition(
-                        activity.binding!!.includeHomeInitial.llWhereDestinationForBottoms,
-                        AutoTransition()
-                    )
-                    TransitionManager.beginDelayedTransition(
-                        activity.binding!!.includeHomeInitial.llWhereSourceForBottoms,
-                        AutoTransition()
-                    )
-                } else if (newState == BottomSheetBehavior.STATE_EXPANDED) {
-                    TransitionManager.beginDelayedTransition(activity.binding!!.includeHomeInitial.llWhereTo, AutoTransition())
-                    TransitionManager.beginDelayedTransition(
-                        activity.binding!!.includeHomeInitial.llWhereDestinationForBottoms,
-                        AutoTransition()
-                    )
-                    TransitionManager.beginDelayedTransition(
-                        activity.binding!!.includeHomeInitial.llWhereSourceForBottoms,
-                        AutoTransition()
-                    )
-
-                    activity.binding!!.includeHomeInitial.llWhereTo.animate().alpha(0.0f).start()
-                    activity.binding!!.includeHomeInitial.llWhereDestinationForBottoms.animate().alpha(1.0f).start()
-                    activity.binding!!.includeHomeInitial.llWhereSourceForBottoms.animate().alpha(1.0f).start()
-                    activity.binding!!.includeHomeInitial.imgCollepseSheet.animate().alpha(1.0f).start()
-                    activity.binding!!.includeHomeInitial.textScheduleTimeDate.animate().alpha(1.0f).start()
-
-                    activity.binding!!.includeHomeInitial.llWhereTo.visibility = View.GONE
-                    activity.binding!!.includeHomeInitial.llWhereSourceForBottoms.visibility = View.VISIBLE
-                    activity.binding!!.includeHomeInitial.llWhereDestinationForBottoms.visibility = View.VISIBLE
-
-                    // Delay keyboard until Set Destination slide-down animation completes
-                    Handler().postDelayed({
-                        activity.binding!!.includeHomeInitial.editTextSearchDestInitial.requestFocus()
-                        Utils.showKeyboard(activity, activity.binding!!.includeHomeInitial.editTextSearchDestInitial)
-                    }, 400)
-                }
-            }
-
-            override fun onSlide(bottomSheet: View, slideOffset: Float) {
-                if (slideOffset > 0.8) {
-                    activity.binding!!.includeHomeInitial.rrWhereTOBackground!!.background =
-                        activity.getDrawable(R.drawable.plan_rounded_dialog)
-                } else if (slideOffset > 0.7) {
-                    activity.binding!!.includeHomeInitial.llWhereTo.alpha = 0f
-                    activity.binding!!.includeHomeInitial.rrWhereTOBackground!!.background =
-                        activity.getDrawable(R.drawable.plan_rounded_dialog)
-                    activity.binding!!.includeHomeInitial.llWhereDestinationForBottoms.animate().alpha(1f).start()
-                    activity.binding!!.includeHomeInitial.llWhereSourceForBottoms.animate().alpha(1f).start()
-                    activity.binding!!.includeHomeInitial.imgCollepseSheet.animate().alpha(1f).start()
-                    activity.binding!!.includeHomeInitial.textScheduleTimeDate.animate().alpha(1f).start()
-                } else if (slideOffset > 0.6) {
-                    activity.binding!!.includeHomeInitial.llWhereTo.visibility = View.GONE
-                    activity.binding!!.includeHomeInitial.llWhereDestinationForBottoms.visibility = View.VISIBLE
-                    activity.binding!!.includeHomeInitial.llWhereSourceForBottoms.visibility = View.VISIBLE
-                    activity.binding!!.includeHomeInitial.imgCollepseSheet.visibility = View.VISIBLE
-                    activity.binding!!.includeHomeInitial.textScheduleTimeDate.visibility = View.VISIBLE
-
-                    activity.binding!!.includeHomeInitial.llWhereTo.alpha = 0.3f
-                    activity.binding!!.includeHomeInitial.rrWhereTOBackground!!.background =
-                        activity.getDrawable(R.drawable.rounded_dialog)
-                    activity.binding!!.includeHomeInitial.llWhereDestinationForBottoms.animate().alpha(0.5f).start()
-                    activity.binding!!.includeHomeInitial.llWhereSourceForBottoms.animate().alpha(0.5f).start()
-                    activity.binding!!.includeHomeInitial.imgCollepseSheet.animate().alpha(0.5f).start()
-                    activity.binding!!.includeHomeInitial.textScheduleTimeDate.animate().alpha(0.5f).start()
-                } else if (slideOffset > 0.5) {
-                    activity.binding!!.includeHomeInitial.llWhereTo.alpha = 0.5f
-                    activity.binding!!.includeHomeInitial.llWhereDestinationForBottoms.animate().alpha(0.5f).start()
-                    activity.binding!!.includeHomeInitial.llWhereSourceForBottoms.animate().alpha(0.5f).start()
-                    activity.binding!!.includeHomeInitial.imgCollepseSheet.animate().alpha(0.5f).start()
-                    activity.binding!!.includeHomeInitial.textScheduleTimeDate.animate().alpha(0.5f).start()
-                } else if (slideOffset > 0.4) {
-                    activity.binding!!.includeHomeInitial.llWhereTo.alpha = 0.7f
-                    activity.binding!!.includeHomeInitial.llWhereDestinationForBottoms.animate().alpha(0.4f).start()
-                    activity.binding!!.includeHomeInitial.llWhereSourceForBottoms.animate().alpha(0.4f).start()
-                    activity.binding!!.includeHomeInitial.imgCollepseSheet.animate().alpha(0.4f).start()
-                    activity.binding!!.includeHomeInitial.textScheduleTimeDate.animate().alpha(0.4f).start()
-                    activity.binding!!.includeHomeInitial.rrWhereTOBackground!!.background =
-                        activity.getDrawable(R.drawable.rounded_dialog)
-                } else if (slideOffset > 0.2) {
-                    activity.binding!!.includeHomeInitial.llWhereTo.alpha = 1f
-                    activity.binding!!.includeHomeInitial.llWhereDestinationForBottoms.animate().alpha(0.2f).start()
-                    activity.binding!!.includeHomeInitial.llWhereSourceForBottoms.animate().alpha(0.2f).start()
-                    activity.binding!!.includeHomeInitial.imgCollepseSheet.animate().alpha(0.2f).start()
-                    activity.binding!!.includeHomeInitial.textScheduleTimeDate.animate().alpha(0.2f).start()
-                    activity.binding!!.includeHomeInitial.rrWhereTOBackground!!.background =
-                        activity.getDrawable(R.drawable.rounded_dialog)
-                } else if (slideOffset.toDouble() == 0.0) {
-                    activity.binding!!.includeHomeInitial.llWhereTo.animate().alpha(1f)
-                    activity.binding!!.includeHomeInitial.rrWhereTOBackground!!.background =
-                        activity.getDrawable(R.drawable.rounded_dialog)
-                    activity.binding!!.includeHomeInitial.llWhereDestinationForBottoms.animate().alpha(0f).start()
-                    activity.binding!!.includeHomeInitial.llWhereSourceForBottoms.animate().alpha(0f).start()
-                    activity.binding!!.includeHomeInitial.imgCollepseSheet.animate().alpha(0f).start()
-                    activity.binding!!.includeHomeInitial.textScheduleTimeDate.animate().alpha(0f).start()
-                }
-            }
-        })
     }
 
     /**
@@ -708,12 +531,39 @@ class BottomSheetHelper(private val activity: HomeActivity) {
      */
     fun openWhereToBotoomSheet(focusDestination: Boolean = false) {
         try {
+            activity.currentEditFocus = focusDestination
+            isFocusRequestedOnSlide = true // Skip onSlide focus trigger if opened programmatically
+            
+            // Prepare the UI state immediately before starting the expand animation
+            // to ensure fields look correct from the very first frame of the slide.
+            prepareWhereToForExpansion(requestDestinationFocus = true)
+
+            // NOW expand the sheet
+            HomeActivity.behaviorInitial!!.setState(BottomSheetBehavior.STATE_EXPANDED)
+        } catch (e12: Exception) {
+            logger.e("Error opening Where To bottom sheet", e12)
+        }
+    }
+
+    /**
+     * Hydrates the Where To UI (both XML and Compose) with the correct source/destination
+     * values based on preferences, cached location, and ride restoration state.
+     * 
+     * This is called early during the slide transition to ensure a smooth, flicker-free
+     * experience where the user immediately sees "Current Location" instead of a raw address.
+     */
+    private fun prepareWhereToForExpansion(requestDestinationFocus: Boolean) {
+        if (isExpandedPrepared) return
+        isExpandedPrepared = true
+
+        val focusDestination = activity.currentEditFocus
+
+        try {
             val wasBackFromVehicleListing = activity.isBackFromVehicleListing
             if (!wasBackFromVehicleListing) {
                 activity.searchHelper.resetState()
             }
             activity.noRegionDriverHelper.dismiss()
-            activity.currentEditFocus = focusDestination
             activity.isBottomSheetSlide = true
 
             // Read Preferences for current state
@@ -726,41 +576,29 @@ class BottomSheetHelper(private val activity: HomeActivity) {
             } else {
                 Preferences.get(activity, Preferences.KEY_DESTINATION_NAME) ?: ""
             }
-            logger.d(
-                "openWhereToBotoomSheet: wasBackFromVehicleListing=$wasBackFromVehicleListing, " +
-                    "lastConfirmedDest='$lastConfirmedDestination', " +
-                    "savedDestDisplay='$savedDestDisplayName', " +
-                    "savedDest='${Preferences.get(activity, Preferences.KEY_DESTINATION_NAME)}'"
-            )
+
             val savedSourceName = Preferences.get(activity, Preferences.KEY_SOURCE_NAME) ?: ""
             val savedSourceLat = Preferences.get(activity, Preferences.KEY_SOURCE_LAT) ?: ""
             val savedSourceLng = Preferences.get(activity, Preferences.KEY_SOURCE_LONG) ?: ""
 
             // Determine source text: show saved custom address only if user explicitly selected it.
-            // If not custom, default to the "Current Location" label immediately to avoid
-            // flashing a previous address from a past ride session.
             val isSourceCustom = activity.isPickupProtectedFromGpsOverwrite()
-            val sourceTextToSet: String
-            if (isSourceCustom && savedSourceName.isNotEmpty()
+            val sourceTextToSet: String = if (isSourceCustom && savedSourceName.isNotEmpty()
                 && savedSourceName != activity.getString(R.string.current_location)) {
-                sourceTextToSet = savedSourceName
+                android.util.Log.d("WhereToSmoothness", "Using custom saved source: $savedSourceName")
+                savedSourceName
             } else {
-                // Prefer resolved cached current address to avoid showing raw "Current Location" label.
-                sourceTextToSet = getCachedCurrentLocationLabel()
+                val label = getCachedCurrentLocationLabel()
+                android.util.Log.d("WhereToSmoothness", "Using generic label for smoothness: $label")
+                label
             }
 
             // If coming back from vehicle listing, preserve the selected destination.
-            // Otherwise, clear destination for a fresh selection.
             val destTextToSet: String
             if (wasBackFromVehicleListing) {
-                // Priority: use persisted destination text from Preferences.
-                // Fallback to in-memory model only when prefs are empty.
-                val rawDestText = if (savedDestName.isNotBlank()) {
-                    savedDestName
-                } else {
-                    activity.selectedDestinationLocation?.address ?: ""
-                }
+                val rawDestText = if (savedDestName.isNotBlank()) savedDestName else activity.selectedDestinationLocation?.address ?: ""
                 destTextToSet = resolveEditDestinationText(sourceTextToSet, rawDestText)
+                
                 if (destTextToSet.isNotBlank()) {
                     Preferences.save(activity, Preferences.KEY_DESTINATION_NAME, destTextToSet)
                     Preferences.save(activity, Preferences.KEY_DESTINATION_NAME_DISPLAY, destTextToSet)
@@ -772,7 +610,6 @@ class BottomSheetHelper(private val activity: HomeActivity) {
                 activity.destinationLatitude = savedDestLat.toDoubleOrNull() ?: 0.0
                 activity.destinationLongitude = savedDestLng.toDoubleOrNull() ?: 0.0
                 
-                // Ensure LocationModel is populated if we only had Preferences
                 if (activity.selectedDestinationLocation == null && destTextToSet.isNotEmpty()) {
                     activity.selectedDestinationLocation = com.inride.client.domain.models.LocationModel(
                         address = destTextToSet,
@@ -782,7 +619,6 @@ class BottomSheetHelper(private val activity: HomeActivity) {
                     )
                 }
             } else {
-                // Normal expand — clear destination for fresh entry
                 destTextToSet = ""
                 activity.selectedDestinationLocation = null
                 Preferences.save(activity, Preferences.KEY_DESTINATION_NAME, "")
@@ -794,7 +630,6 @@ class BottomSheetHelper(private val activity: HomeActivity) {
                 activity.destinationLongitude = 0.0
             }
 
-            // Programmatic prefill should not trigger autocomplete API calls.
             activity.setSkipNextSearchTrigger(true)
 
             val preservedSourceResults = if (wasBackFromVehicleListing) activity.whereToState.sourceSearchResults else emptyList()
@@ -806,11 +641,12 @@ class BottomSheetHelper(private val activity: HomeActivity) {
                     (!focusDestination && sourceHasQuery && preservedSourceResults.isNotEmpty())
                 )
 
-            // Update XML EditText values BEFORE expanding so they are ready when sheet slides up
+            // Update XML EditText values
             activity.binding!!.includeHomeInitial.editTextSearchInitial.setText(sourceTextToSet)
             activity.binding!!.includeHomeInitial.editTextSearchDestInitial.setText(destTextToSet)
 
-            // Sync Compose state BEFORE expanding
+            // Sync Compose state
+            val expandScheduleText = if (activity.isScheduleON) activity.scheduleDateTime else ""
             activity.whereToState = activity.whereToState.copy(
                 sourceText = sourceTextToSet,
                 destinationText = destTextToSet,
@@ -820,36 +656,23 @@ class BottomSheetHelper(private val activity: HomeActivity) {
                 sourceHasTyped = sourceHasQuery && preservedSourceResults.isNotEmpty(),
                 destinationHasTyped = destinationHasQuery && preservedDestinationResults.isNotEmpty(),
                 showCurrentLocation = false,
-                requestDestinationFocus = true,
+                requestDestinationFocus = requestDestinationFocus,
                 isSourceFocused = !focusDestination,
                 isDestinationFocused = focusDestination,
                 isStartSearchActive = !focusDestination && sourceHasQuery,
                 isDestinationSearchActive = focusDestination && destinationHasQuery,
                 isStartSearchInProgress = !focusDestination && sourceHasQuery && preservedSourceResults.isNotEmpty(),
-                isDestinationSearchInProgress = focusDestination && destinationHasQuery && preservedDestinationResults.isNotEmpty()
+                isDestinationSearchInProgress = focusDestination && destinationHasQuery && preservedDestinationResults.isNotEmpty(),
+                scheduleText = expandScheduleText
             )
 
-            // Refresh tab data so items are always available
             activity.refreshWhereToTabs()
 
-            // NOW expand the sheet
-            activity.binding?.menuImgView?.visibility = View.GONE
-            activity.binding?.menuImgViewForNoInternet?.visibility = View.GONE
-            HomeActivity.behaviorInitial!!.setState(BottomSheetBehavior.STATE_EXPANDED)
-            activity.updateHamburgerVisibilityForCurrentScreen()
-
-            // IMPORTANT: coordinate decision MUST mirror the text decision above.
-            // isSourceCustom == true  → user explicitly picked a custom address → use saved coords.
-            // isSourceCustom == false → source is "Current Location" → ALWAYS use fresh GPS,
-            //   even if KEY_SOURCE_LAT contains stale coordinates from a previous session
-            //   in a different city/country (e.g. Saudi Arabia from a past booking).
+            // Coordinate sync
             if (isSourceCustom && savedSourceLat.isNotEmpty() && savedSourceLat != "0.0") {
-                // User explicitly selected a custom pickup — preserve those coordinates.
                 activity.sourceLatitude = savedSourceLat.toDoubleOrNull() ?: activity.currentLatitude
                 activity.sourceLongitude = savedSourceLng.toDoubleOrNull() ?: activity.currentLongitude
             } else {
-                // "Current Location" mode — always use fresh GPS and wipe any stale saved coords
-                // so they cannot leak into API calls or future sheet opens.
                 activity.sourceLatitude = activity.currentLatitude
                 activity.sourceLongitude = activity.currentLongitude
                 Preferences.save(activity, Preferences.KEY_SOURCE_LAT, activity.currentLatitude.toString())
@@ -857,7 +680,6 @@ class BottomSheetHelper(private val activity: HomeActivity) {
                 Preferences.save(activity, Preferences.KEY_SOURCE_NAME, sourceTextToSet)
             }
 
-            // When Compose is active, hide XML content views so they don't overlap
             if (activity.isComposeWhereToActive()) {
                 activity.binding!!.includeHomeInitial.llWhereTo.visibility = View.GONE
                 activity.binding!!.includeHomeInitial.vvLineinitial12.visibility = View.GONE
@@ -865,22 +687,16 @@ class BottomSheetHelper(private val activity: HomeActivity) {
                 activity.binding!!.includeHomeInitial.llWhereSourceForBottoms.visibility = View.GONE
                 activity.binding!!.includeHomeInitial.imgCollepseSheet.visibility = View.GONE
                 activity.binding!!.includeHomeInitial.textScheduleTimeDate.visibility = View.GONE
+                activity.binding?.menuImgView?.visibility = View.GONE
+                activity.binding?.menuImgViewForNoInternet?.visibility = View.GONE
             }
 
-            Handler().post {
-                logger.e("llWhereTo measuredHeight=${activity.binding!!.includeHomeInitial.topBarAnimation.measuredHeight}")
-                activity.topBehaviour!!.setPeekHeight(activity.binding!!.includeHomeInitial.topBarAnimation.measuredHeight)
-                activity.binding!!.includeHomeInitial.topBarAnimation.requestLayout()
-
-                // When Compose is active, focus is handled by Compose FocusRequester
-                if (!activity.isComposeWhereToActive() && focusDestination) {
-                    activity.binding!!.includeHomeInitial.editTextSearchDestInitial.requestFocus()
-                }
-            }
-            // Re-enable search trigger after programmatic text updates are done.
+            activity.updateHamburgerVisibilityForCurrentScreen()
+            activity.forceComposeReLayout()
+            
             Handler().post { activity.setSkipNextSearchTrigger(false) }
-        } catch (e12: Exception) {
-            logger.e("Error opening Where To bottom sheet", e12)
+        } catch (e: Exception) {
+            logger.e("Error preparing Where To expansion", e)
             activity.setSkipNextSearchTrigger(false)
         }
     }

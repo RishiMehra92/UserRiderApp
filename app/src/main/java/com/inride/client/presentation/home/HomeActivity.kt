@@ -1463,12 +1463,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             // BottomSheetHelper will restore destination text/coords when this flag is true.
             isBackFromVehicleListing = true
 
-            val cachedCurrent = Preferences.get(mContext, Preferences.KEY_CURRENT_LOCATION) ?: ""
-            val currentLocationAddress = if (cachedCurrent.isNotBlank()) {
-                cachedCurrent
-            } else {
-                getString(R.string.current_location)
-            }
+
 
             // Preserve custom pickup when editing from vehicle screen.
             val savedSourceName = Preferences.get(mContext, Preferences.KEY_SOURCE_NAME) ?: ""
@@ -1482,7 +1477,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 // Fallback to current location for non-custom pickup.
                 Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, currentLatitude.toString())
                 Preferences.save(mContext, Preferences.KEY_SOURCE_LONG, currentLongitude.toString())
-                Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, currentLocationAddress)
+                Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, AddressUtil.getCurrentLocationDisplayAddress(mContext, getString(R.string.current_location)))
                 updatePickupManualSelection(false)
                 sourceLatitude = currentLatitude
                 sourceLongitude = currentLongitude
@@ -1512,11 +1507,13 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 Preferences.get(mContext, Preferences.KEY_DESTINATION_NAME) ?: ""
             }
 
-            // Keep destination visible in Edit screen and pre-select text for quick replace.
-            val sourceTextForEdit = if (isSourceCustom && savedSourceName.isNotBlank()) {
+            // Use "Current Location" label for UI smoothness when returning from vehicle screen,
+            // unless the user explicitly selected a custom pickup location.
+            val sourceTextForEdit = if (isSourceCustom && savedSourceName.isNotBlank()
+                && savedSourceName != getString(R.string.current_location)) {
                 savedSourceName
             } else {
-                currentLocationAddress
+                getString(R.string.current_location)
             }
             binding!!.includeHomeInitial.editTextSearchInitial.setText(sourceTextForEdit)
             binding!!.includeHomeInitial.editTextSearchDestInitial.setText(savedDestName)
@@ -1762,6 +1759,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         }
 
         binding!!.includeHomeInitial.imgCollepseSheet.setSafeOnClickListener {
+            android.util.Log.i("RideCancelRestore", "Cross button clicked: returning to Home from WhereTo")
             try {
                 val imm = getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager
                 imm.hideSoftInputFromWindow(
@@ -1774,16 +1772,23 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             if (fromDriver) {
                 openFindADriverScreen("fromDriver")
             } else {
-                // Set current location as source
+                // Set current location as source — only if current GPS is valid
                 val currentLocLabel = getString(R.string.current_location)
                 val currentLocationAddress = AddressUtil.getCurrentLocationDisplayAddress(mContext, currentLocLabel)
+                
+                if (currentLatitude != 0.0 && currentLongitude != 0.0) {
+                    Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, currentLatitude.toString())
+                    Preferences.save(mContext, Preferences.KEY_SOURCE_LONG, currentLongitude.toString())
+                    sourceLatitude = currentLatitude
+                    sourceLongitude = currentLongitude
+                    android.util.Log.d("RideCancelRestore", "Cross click: Reset source to current GPS ($currentLatitude, $currentLongitude)")
+                } else {
+                    android.util.Log.w("RideCancelRestore", "Cross click: current GPS invalid (0,0), keeping last known source ($sourceLatitude, $sourceLongitude)")
+                }
+                
                 Preferences.save(mContext, Preferences.SELECTED_PLACE, "SEARCHING")
-                Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, currentLatitude.toString())
-                Preferences.save(mContext, Preferences.KEY_SOURCE_LONG, currentLongitude.toString())
                 Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, currentLocationAddress)
                 updatePickupManualSelection(false)
-                sourceLatitude = currentLatitude
-                sourceLongitude = currentLongitude
 
                 // Cancel schedule if active — reset to initial schedule icon
                 if (isScheduleON) {
@@ -1802,14 +1807,14 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                     pathToDropLocationPolyline = null
                 }
 
-                // Update WhereTo source field with "Current Location"
+                // Update WhereTo source field with "Current Location" label for UI smoothness
                 whereToState = whereToState.copy(
-                    sourceText = currentLocationAddress,
+                    sourceText = currentLocLabel,
                     destinationText = "",
                     showCurrentLocation = false,
                     scheduleText = ""
                 )
-                binding?.includeHomeInitial?.editTextSearchInitial?.setText(currentLocationAddress)
+                binding?.includeHomeInitial?.editTextSearchInitial?.setText(currentLocLabel)
 
                 // Clear destination data
                 Preferences.save(mContext, Preferences.KEY_DESTINATION_LAT, "")
@@ -1821,6 +1826,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 destinationLongitude = 0.0
 
                 behaviorInitial!!.setState(BottomSheetBehavior.STATE_COLLAPSED)
+                android.util.Log.i("RideCancelRestore", "Home page restored (Collapsed state)")
             }
             fromDriver = false
         }
@@ -4689,66 +4695,72 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
      * Uses HomeViewModel for the polling loop.
      */
     fun startDriverLookupPolling() {
-        val params = HashMap<String, String>()
-        params["client_id"] = "EEBUOvQq7RRJBxJm"
-        params["access_token"] = Preferences.get(mContext, Preferences.ACCESS_TOKEN)
-        params["operator_token"] = "249469694e7e17f335cf23e203dd64ba"
-        params["drop_location_address"] = AddressUtil.resolveAndSyncDestinationAddress(
-            mContext, destinationLatitude, destinationLongitude
-        )
-        params["ride_distance"] = rideDistance
-        params["pickup_location_address"] = AddressUtil.getActualPickupAddress(mContext)
-        params["ride_time"] = rideTime
-        params["requestType"] = "LOOP"
+        lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            val params = HashMap<String, String>()
+            params["client_id"] = "EEBUOvQq7RRJBxJm"
+            params["access_token"] = Preferences.get(mContext, Preferences.ACCESS_TOKEN)
+            params["operator_token"] = "249469694e7e17f335cf23e203dd64ba"
+            params["drop_location_address"] = AddressUtil.resolveAndSyncDestinationAddress(
+                mContext, destinationLatitude, destinationLongitude
+            )
+            params["ride_distance"] = rideDistance
+            params["pickup_location_address"] = AddressUtil.getActualPickupAddress(mContext)
+            params["ride_time"] = rideTime
+            params["requestType"] = "LOOP"
+            
+            android.util.Log.d("RideCancelRestore", "Polling started: pickup='${params["pickup_location_address"]}', drop='${params["drop_location_address"]}'")
 
-        if (sourceLatitude != 0.0 && sourceLongitude != 0.0) {
-            params["latitude"] = sourceLatitude.toString()
-            params["longitude"] = sourceLongitude.toString()
-        }
-        if (!isFromDriver) {
-            // On Home/Where-To, prefer current live coordinates.
-            // Fallback to source/persisted source if current is not ready yet.
-            val savedSourceLat = Preferences.get(mContext, Preferences.KEY_SOURCE_LAT)?.toDoubleOrNull() ?: 0.0
-            val savedSourceLng = Preferences.get(mContext, Preferences.KEY_SOURCE_LONG)?.toDoubleOrNull() ?: 0.0
-            val effectiveLat = when {
-                currentLatitude != 0.0 -> currentLatitude
-                sourceLatitude != 0.0 -> sourceLatitude
-                else -> savedSourceLat
+            if (sourceLatitude != 0.0 && sourceLongitude != 0.0) {
+                params["latitude"] = sourceLatitude.toString()
+                params["longitude"] = sourceLongitude.toString()
             }
-            val effectiveLng = when {
-                currentLongitude != 0.0 -> currentLongitude
-                sourceLongitude != 0.0 -> sourceLongitude
-                else -> savedSourceLng
+            if (!isFromDriver) {
+                // On Home/Where-To, prefer current live coordinates.
+                // Fallback to source/persisted source if current is not ready yet.
+                val savedSourceLat = Preferences.get(mContext, Preferences.KEY_SOURCE_LAT)?.toDoubleOrNull() ?: 0.0
+                val savedSourceLng = Preferences.get(mContext, Preferences.KEY_SOURCE_LONG)?.toDoubleOrNull() ?: 0.0
+                val effectiveLat = when {
+                    currentLatitude != 0.0 -> currentLatitude
+                    sourceLatitude != 0.0 -> sourceLatitude
+                    else -> savedSourceLat
+                }
+                val effectiveLng = when {
+                    currentLongitude != 0.0 -> currentLongitude
+                    sourceLongitude != 0.0 -> sourceLongitude
+                    else -> savedSourceLng
+                }
+                if (effectiveLat != 0.0 && effectiveLng != 0.0) {
+                    params["latitude"] = effectiveLat.toString()
+                    params["longitude"] = effectiveLng.toString()
+                }
             }
-            if (effectiveLat != 0.0 && effectiveLng != 0.0) {
-                params["latitude"] = effectiveLat.toString()
-                params["longitude"] = effectiveLng.toString()
+            if (destinationLatitude != 0.0 && destinationLongitude != 0.0) {
+                params["op_drop_latitude"] = destinationLatitude.toString()
+                params["op_drop_longitude"] = destinationLongitude.toString()
             }
-        }
-        if (destinationLatitude != 0.0 && destinationLongitude != 0.0) {
-            params["op_drop_latitude"] = destinationLatitude.toString()
-            params["op_drop_longitude"] = destinationLongitude.toString()
-        }
 
-        if (isScheduleON) {
-            params["start_date"] = scheduleDateTimeFormate
-            params["promo_to_apply"] = "-1"
-            params["promo_applied"] = "0"
-        } else {
-            if (appliedPromo != 0) {
-                params["promo_to_apply"] = appliedPromo.toString()
-                params["promo_applied"] = "1"
-            } else {
+            if (isScheduleON) {
+                params["start_date"] = scheduleDateTimeFormate
                 params["promo_to_apply"] = "-1"
                 params["promo_applied"] = "0"
+            } else {
+                if (appliedPromo != 0) {
+                    params["promo_to_apply"] = appliedPromo.toString()
+                    params["promo_applied"] = "1"
+                } else {
+                    params["promo_to_apply"] = "-1"
+                    params["promo_applied"] = "0"
+                }
+            }
+            
+            // Add common device params
+            val helper = HomeUtil()
+            helper.putDefaultParams(params)
+
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                homeViewModel.startDriverLookupPolling(params)
             }
         }
-        
-        // Add common device params
-        val helper = HomeUtil()
-        helper.putDefaultParams(params)
-
-        homeViewModel.startDriverLookupPolling(params)
     }
 
     fun stopDriverLookupPolling() {
@@ -5651,6 +5663,9 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         // Hide compose overlay and clear place text
         placePickerState.isVisible = false
         binding!!.composePlacePicker.visibility = View.GONE
+        
+        // Disable blue dot when exiting Set on map
+        mMap?.isMyLocationEnabled = false
 
         // ── ALWAYS use current camera position as the definitive lat/lng ──
         // The user sees a pin at the map center — that IS the selected location.
@@ -5720,7 +5735,6 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 requestDestinationFocus = true
             )
         } else if (manageState == ApiResponseFlags.OPEN_PLACE_DEST) {
-            binding!!.includeHomeInitial.whereToLayout.setVisibility(View.VISIBLE)
             Preferences.save(mContext, Preferences.KEY_DESTINATION_LAT, selectedLatSetOnMap.toString())
             Preferences.save(mContext, Preferences.KEY_DESTINATION_LONG, selectedLongSetOnMap.toString())
             Preferences.save(mContext, Preferences.KEY_DESTINATION_NAME, selectedPlaceSetOnMap)
@@ -5728,16 +5742,6 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
 
             Preferences.save(mContext, Preferences.SELECTED_PLACE, "PLACE_CLICK")
             Preferences.saveInt(mContext, Preferences.SELECTED_PLACE_LENGTH, selectedPlaceSetOnMap.length)
-            binding!!.includeHomeInitial.editTextSearchDestInitial.setText(selectedPlaceSetOnMap)
-            whereToState = whereToState.copy(
-                destinationText = selectedPlaceSetOnMap,
-                showCurrentLocation = false,
-                isSearching = false,
-                sourceSearchResults = emptyList(),
-                destinationSearchResults = emptyList(),
-                sourceHasTyped = false,
-                destinationHasTyped = false
-            )
             destinationLatitude = selectedLatSetOnMap
             destinationLongitude = selectedLongSetOnMap
 
@@ -5758,9 +5762,9 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 }
             }
 
-            android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
-                openFindADriverScreen("OPEN_PLACE_DEST")
-            }, 300)
+            // Transition directly to Find Driver screen instead of showing WhereTo briefly (Requirement)
+            openFindADriverScreen("OPEN_PLACE_DEST")
+
         } else if (manageState == ApiResponseFlags.OPEN_PLACE_SOURCE_MAPMARKER) {
             binding!!.includeFindDriver.relativeFindDriver.visibility = View.VISIBLE
             binding!!.menuImgView.visibility = View.GONE
@@ -5826,6 +5830,9 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         // Hide compose overlay
         placePickerState.isVisible = false
         binding!!.composePlacePicker.visibility = View.GONE
+        
+        // Disable blue dot when exiting Set on map
+        mMap?.isMyLocationEnabled = false
 
         binding!!.drawerLayout.fitsSystemWindows = true
         updateNativeRecenterVisibility(true)
@@ -5840,8 +5847,8 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         binding!!.txtMainHeading.visibility = View.VISIBLE
         updateHamburgerVisibilityForCurrentScreen()
         
-        // Restore blue dot state based on current ride panel (Requirement)
-        mMap?.isMyLocationEnabled = (rideStateManager.currentPanel == com.inride.client.presentation.home.helper.HomeRidePanel.IDLE)
+        // Restore blue dot state — set to false to ensure it ONLY appears in Set on map screen (Requirement)
+        mMap?.isMyLocationEnabled = false
 
 
         if (manageState == ApiResponseFlags.OPEN_PLACE_SOURCE) {

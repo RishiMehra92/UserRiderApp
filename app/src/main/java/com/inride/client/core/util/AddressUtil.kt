@@ -75,9 +75,17 @@ object AddressUtil {
         }
 
         try {
-            // Wait up to 5 seconds for any thread to finish
-            latch.await(5, TimeUnit.SECONDS)
-            // Even if latch didn't count down (timeout), return whatever result we got (likely empty)
+            // CRITICAL: If called on the Main Thread, we must NOT block for long.
+            // The system ANR threshold is 5s. If this takes 5s, it's a guaranteed crash.
+            val isMainThread = android.os.Looper.myLooper() == android.os.Looper.getMainLooper()
+            val timeout = if (isMainThread) 800L else 5000L
+            
+            if (isMainThread) {
+                logger.w("CRITICAL: fetchAddressSync called on MAIN THREAD. Capping timeout to ${timeout}ms to avoid ANR.")
+            }
+
+            // Wait for any thread to finish
+            latch.await(timeout, TimeUnit.MILLISECONDS)
         } catch (_: InterruptedException) {
             logger.e("fetchAddressSync interrupted")
         }
@@ -164,6 +172,7 @@ object AddressUtil {
         // to avoid "Chandigarh fallback" issues where a stale cached address persists.
         if (lat != 0.0 && lng != 0.0) {
             val resolved = fetchAddressSync(lat, lng)
+            android.util.Log.d("WhereToSmoothness", "getCurrentLocationDisplayAddress: Resolved fresh address='$resolved' for lat=$lat, lng=$lng")
             if (resolved.isNotBlank()) {
                 syncPickupAddress(context, resolved, isRealCurrentLocation = true)
                 return resolved
@@ -172,6 +181,7 @@ object AddressUtil {
 
         // Fallback 1: Use cached geocoded address if it exists and isn't a placeholder
         val cachedAddress = Preferences.get(context, Preferences.KEY_CURRENT_LOCATION) ?: ""
+        android.util.Log.d("WhereToSmoothness", "getCurrentLocationDisplayAddress: Falling back to cache='$cachedAddress'")
         if (!isPlaceHolderLabel(cachedAddress, context) && cachedAddress.isNotBlank()) {
             return cachedAddress
         }

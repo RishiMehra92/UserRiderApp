@@ -204,7 +204,7 @@ fun WhereToCard(
             }
             // Explicitly show keyboard — on rapid slides the auto-show from focus
             // can be suppressed by the previous collapse's hideKeyboard call
-            kotlinx.coroutines.delay(100L)
+            kotlinx.coroutines.delay(10L)
             keyboardController?.show()
             callbacks.onDestinationFocusConsumed()
         }

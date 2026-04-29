@@ -134,7 +134,7 @@ class BackButtonHelper(private val activity: HomeActivity) {
                 activity.isRideCancelByUser = ""
                 activity.intent?.removeExtra("RideCancel")
                 activity.intent?.removeExtra("RideCancelSource")
-                logger.d("RideCancelRestore: navigating to WhereToExpanded (isBackFromVehicleListing=true)")
+                android.util.Log.i("RideCancelRestore", "Back arrow clicked (FindDriver): Returning to expanded WhereTo for rebooking. source='${activity.whereToState.sourceText}', dest='${activity.destinationSearchText}'")
                 return false
             }
 
@@ -174,16 +174,23 @@ class BackButtonHelper(private val activity: HomeActivity) {
             if (isSourceCustomForCoords && savedSourceLat.isNotEmpty() && savedSourceLat != "0.0") {
                 activity.sourceLatitude = savedSourceLat.toDoubleOrNull() ?: activity.currentLatitude
                 activity.sourceLongitude = savedSourceLng.toDoubleOrNull() ?: activity.currentLongitude
+                android.util.Log.d("RideCancelRestore", "Back (Normal): Restored custom source ($savedSourceLat, $savedSourceLng)")
             } else {
-                // "Current Location" — always reset to GPS and wipe stale prefs
-                activity.sourceLatitude = activity.currentLatitude
-                activity.sourceLongitude = activity.currentLongitude
+                // "Current Location" — always reset to GPS (if valid) and wipe stale prefs
+                if (activity.currentLatitude != 0.0 && activity.currentLongitude != 0.0) {
+                    activity.sourceLatitude = activity.currentLatitude
+                    activity.sourceLongitude = activity.currentLongitude
+                    Preferences.save(activity.mContext, Preferences.KEY_SOURCE_LAT, activity.currentLatitude.toString())
+                    Preferences.save(activity.mContext, Preferences.KEY_SOURCE_LONG, activity.currentLongitude.toString())
+                    android.util.Log.d("RideCancelRestore", "Back (Normal): Reset source to fresh GPS (${activity.currentLatitude}, ${activity.currentLongitude})")
+                } else {
+                    android.util.Log.w("RideCancelRestore", "Back (Normal): GPS invalid (0,0), keeping last known source (${activity.sourceLatitude}, ${activity.sourceLongitude})")
+                }
+                
                 val currentResolved = AddressUtil.getCurrentLocationDisplayAddress(
                     activity.mContext,
                     activity.mContext.getString(com.inride.client.R.string.current_location)
                 )
-                Preferences.save(activity.mContext, Preferences.KEY_SOURCE_LAT, activity.currentLatitude.toString())
-                Preferences.save(activity.mContext, Preferences.KEY_SOURCE_LONG, activity.currentLongitude.toString())
                 Preferences.save(activity.mContext, Preferences.KEY_SOURCE_NAME, currentResolved)
                 activity.updatePickupManualSelection(false)
             }

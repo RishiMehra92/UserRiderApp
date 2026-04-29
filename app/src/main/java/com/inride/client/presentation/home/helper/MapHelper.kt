@@ -428,7 +428,10 @@ class MapHelper(val activity: HomeActivity) {
 
     fun openPlacePicker() {
         activity.showLocation(false)
-        activity.mMap?.isMyLocationEnabled = true // Enable blue dot in Set on map (Requirement)
+        // Enable blue dot in Set on map (Requirement) with permission safety check
+        if (ActivityCompat.checkSelfPermission(activity, android.Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
+            activity.mMap?.isMyLocationEnabled = true
+        }
         activity.binding!!.includeHomeInitial.whereToLayout.setVisibility(View.GONE)
         // Also hide the Compose Where-To card so it doesn't overlap the place picker
         activity.showComposeWhereToSheet(false)

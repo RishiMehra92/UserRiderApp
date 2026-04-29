@@ -276,9 +276,12 @@ class OpenStreetGeoCodeHelper(private val activity: HomeActivity) {
             // Background reverse geocode refresh (non set-on-map):
             // never overwrite custom pickup selected by the user.
             if (!isSourceCustom) {
+                android.util.Log.d("WhereToSmoothness", "handleGeocodeResult: Syncing resolved address='$splitName', but SKIPPING UI update to preserve 'Current Location' for smoothness.")
                 AddressUtil.syncPickupAddress(activity.mContext, splitName)
-                activity.binding!!.includeHomeInitial.editTextSearchInitial!!.setText(splitName)
-                activity.whereToState = activity.whereToState.copy(sourceText = splitName)
+                
+                // Do NOT overwrite the "Current Location" label in the UI automatically.
+                // This prevents the flickering/stuttering where the text changes a few seconds after opening.
+                
                 // Only auto-shift focus if the user is actively using the search UI,
                 // not for periodic background location updates.
                 if (!isFromResume && HomeActivity.behaviorInitial?.state != BottomSheetBehavior.STATE_HIDDEN) {
