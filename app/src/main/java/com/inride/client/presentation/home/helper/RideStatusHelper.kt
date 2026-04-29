@@ -9,7 +9,7 @@ import com.inride.client.core.network.retrofit.ApiResponseFlags
 import com.inride.client.domain.models.EngagementStatus
 import com.inride.client.core.common.Preferences
 import com.inride.client.data.cache.FindDriverSessionCache
-import com.inride.client.presentation.arriving.ArrvingDriverActivity
+
 
 import com.inride.client.presentation.auth.login.ChooseLoginActivity
 import com.inride.client.presentation.home.HomeActivity
@@ -31,20 +31,15 @@ class RideStatusHelper(private val activity: HomeActivity) {
                 if (EngagementStatus.ACCEPTED.getOrdinal() == lastEngagementInfo.status || EngagementStatus.STARTED.getOrdinal() == lastEngagementInfo.status || EngagementStatus.RIDE_ON_RIDE.getOrdinal() == lastEngagementInfo.status || EngagementStatus.ARRIVED.getOrdinal() == lastEngagementInfo.status) {
                     activity.cancelFindDriverETATime()
                     Preferences.save(activity.mContext, Preferences.LAST_ENGAGEMENT_DATA, mLastEngagmentData)
-                    val i = Intent(activity.mContext, ArrvingDriverActivity::class.java)
-                    i.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
-                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    activity.startActivity(i)
+                    activity.rideStateManager.restoreFromEngagement(lastEngagementInfo.status)
                 } else {
                     activity.cancelFindDriverETATime()
-                    Preferences.save(activity.mContext, Preferences.LAST_ENGAGEMENT_DATA, "")
-                    FindDriverSessionCache.clearAll()
-                    Handler().postDelayed(Runnable {
-                        val intent = Intent(activity.mContext,  HomeActivity::class.java)
-                        intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
-                        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                        activity.startActivity(intent)
-                    }, 1000)
+                    Preferences.save(activity.mContext, Preferences.LAST_ENGAGEMENT_DATA, mLastEngagmentData)
+                    
+                    // Optimization: Immediately show vehicle list from cache instead of restarting activity
+                    activity.runOnUiThread {
+                        activity.openFindADriverScreen("RIDE_CANCEL")
+                    }
                 }
             } else if (mDataResponse != null &&
                 mDataResponse.flag == 134
@@ -56,7 +51,7 @@ class RideStatusHelper(private val activity: HomeActivity) {
                 val mLastRideData = gson.toJson(lastRide)
                 Preferences.save(activity.mContext, Preferences.LAST_RIDE_DATA, mLastRideData)
 
-                ArrvingDriverActivity.cancelETATime()
+
                 val intent = Intent(activity.mContext, RatingScreenActivity::class.java)
                 intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -80,7 +75,7 @@ class RideStatusHelper(private val activity: HomeActivity) {
             val lastRide = mDataResponse.lastRide
             val mLastRideData = gson.toJson(lastRide)
             Preferences.save(activity.mContext, Preferences.LAST_RIDE_DATA, mLastRideData)
-            ArrvingDriverActivity.cancelETATime()
+
             val intent = Intent(activity.mContext, RatingScreenActivity::class.java)
             intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

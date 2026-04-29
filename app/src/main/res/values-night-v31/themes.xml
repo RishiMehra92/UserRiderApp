@@ -24,6 +24,12 @@
         <item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item>
         <item name="android:windowSplashScreenAnimationDuration">0</item>
     </style>
+    
+    <!-- Home-specific theme: white background to prevent dark_blue flash during launch/restoration -->
+    <style name="Theme.Bee.Home" parent="Theme.Bee">
+        <item name="android:windowBackground">@color/white</item>
+        <item name="android:windowSplashScreenBackground">@color/white</item>
+    </style>
 
     <!-- Splash-specific theme for Android 12+ night: dark blue matches custom splash so no flash -->
     <style name="Theme.Bee.Splash" parent="Theme.Bee">

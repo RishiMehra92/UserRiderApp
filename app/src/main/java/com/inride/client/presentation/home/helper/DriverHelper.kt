@@ -23,7 +23,7 @@ import com.inride.client.core.util.AddressUtil
 import com.inride.client.presentation.auth.login.ChooseLoginActivity
 import com.inride.client.presentation.rating.RatingScreenActivity
 import com.inride.client.core.network.retrofit.ApiResponseFlags
-import com.inride.client.presentation.arriving.ArrvingDriverActivity
+
 import com.inride.client.presentation.home.HomeActivity
 
 import java.util.Timer
@@ -87,7 +87,13 @@ class DriverHelper(private val activity: HomeActivity) {
             // For RIDE_CANCEL the map is freshly initialized and clearing it shows
             // a world-map flash while tiles reload. filterPolylineData() below will
             // draw the route on the clean map instead.
-            activity.mMap!!.clear()
+            android.util.Log.d("MapClear", "MapClear: DriverHelper line 90 currentPanel=${activity.rideStateManager.currentPanel} caller=${Thread.currentThread().stackTrace[3].methodName}")
+            if (activity.isSingleMapRidePanelActive()) {
+                logger.d("MapClear: skipped clear in openFindADriverScreen because ride is active")
+            } else {
+                activity.mMap!!.clear()
+                activity.activeRideMapHelper.resetMarkerReferences()
+            }
         }
         activity.markersCustomers.clear()
         activity.pathToDropLocationPolyline = null
@@ -187,15 +193,19 @@ class DriverHelper(private val activity: HomeActivity) {
             // Reset Book Again flag after processing
             activity.intent.putExtra("isFromBookAgain", false)
         } else {
-            activity.sourceLatitude =
-                Preferences.get(activity, Preferences.KEY_SOURCE_LAT).toDoubleOrNull() ?: 0.0
-            activity.sourceLongitude =
-                Preferences.get(activity, Preferences.KEY_SOURCE_LONG).toDoubleOrNull() ?: 0.0
+            val cachedSrcLat = Preferences.get(activity, Preferences.KEY_SOURCE_LAT).toDoubleOrNull() ?: 0.0
+            val cachedSrcLng = Preferences.get(activity, Preferences.KEY_SOURCE_LONG).toDoubleOrNull() ?: 0.0
+            
+            // If cached pickup is invalid, fallback to current GPS to avoid (0,0) glitch
+            activity.sourceLatitude = if (cachedSrcLat != 0.0) cachedSrcLat else activity.currentLatitude
+            activity.sourceLongitude = if (cachedSrcLng != 0.0) cachedSrcLng else activity.currentLongitude
+            
             activity.destinationLatitude =
                 Preferences.get(activity, Preferences.KEY_DESTINATION_LAT).toDoubleOrNull() ?: 0.0
             activity.destinationLongitude =
                 Preferences.get(activity, Preferences.KEY_DESTINATION_LONG).toDoubleOrNull() ?: 0.0
-            if (isFrom.equals("RIDE_CANCEL", ignoreCase = true)) {
+            
+            if (isFrom.equals("RIDE_CANCEL", ignoreCase = true) || isFrom.equals("RIDE_CANCEL_SOCKET", ignoreCase = true)) {
                 restoreRideCancelRoute()
             }
             logger.d("openFindADriverScreen: srcLat=${activity.sourceLatitude}, srcLng=${activity.sourceLongitude}, destLat=${activity.destinationLatitude}, destLng=${activity.destinationLongitude}")
@@ -223,18 +233,22 @@ class DriverHelper(private val activity: HomeActivity) {
             }
             logger.d("openFindADriverScreen: final destinationSearchText='${activity.destinationSearchText}'")
         }
-        if (activity.binding!!.includeFindDriver.relativeFindDriver!!.visibility == View.VISIBLE) {
+        if (activity.binding!!.includeFindDriver.relativeFindDriver!!.visibility == View.VISIBLE &&
+            !activity.isSingleMapRidePanelActive()
+        ) {
             activity.callApiGetRegionFare()
+        } else if (activity.isSingleMapRidePanelActive()) {
+            logger.w("openFindADriverScreen: skipped region fare because active ride panel=${activity.rideStateManager.currentPanel}")
         }
 
         activity.mapHelper.filterPolylineData()
-        if (!isFrom.equals("RIDE_CANCEL", ignoreCase = true)) {
+        /* if (!isFrom.equals("RIDE_CANCEL", ignoreCase = true)) {
             // For RIDE_CANCEL the map is freshly initialised; calling setupGoogleMap()
             // resets the camera to world view before tiles load (visible flash).
             // filterPolylineData() above will animate to the saved route once tiles
             // are ready, which is the same end-state without the flash.
             activity.setupGoogleMap(800)
-        }
+        } */
         activity.updateHamburgerVisibilityForCurrentScreen()
 
         // filterPolylineData() is already called from the region fare API success callback
@@ -274,8 +288,14 @@ class DriverHelper(private val activity: HomeActivity) {
             }
         }
 
+        logger.w(
+            "RideCancelRestore: recovered from cache/intent: " +
+                "pickupLat=$pickupLat, pickupLng=$pickupLng, pickupName='$pickupName', " +
+                "dropLat=$dropLat, dropLng=$dropLng, dropName='$dropName'"
+        )
+
         if (dropLat == 0.0 || dropLng == 0.0) {
-            logger.w("RideCancelRestore: missing drop coordinates, cannot restore destination")
+            logger.w("RideCancelRestore: CRITICAL - missing drop coordinates, cannot restore destination UI")
             return
         }
 
@@ -292,6 +312,15 @@ class DriverHelper(private val activity: HomeActivity) {
         activity.destinationLatitude = dropLat
         activity.destinationLongitude = dropLng
         activity.destinationSearchText = dropName
+        
+        // Explicitly sync the recovered data into the Compose WhereTo state
+        // to ensure it appears in the edit fields when the sheet expands.
+        activity.whereToState = activity.whereToState.copy(
+            sourceText = if (pickupName.isNotBlank()) pickupName else activity.whereToState.sourceText,
+            destinationText = dropName,
+            isSearching = false
+        )
+
         Preferences.save(activity, Preferences.KEY_DESTINATION_LAT, dropLat.toString())
         Preferences.save(activity, Preferences.KEY_DESTINATION_LONG, dropLng.toString())
         if (dropName.isNotBlank()) {
@@ -301,8 +330,8 @@ class DriverHelper(private val activity: HomeActivity) {
         }
 
         logger.w(
-            "RideCancelRestore: restored route dropLat=$dropLat, dropLng=$dropLng, " +
-                "dropName='$dropName'"
+            "RideCancelRestore: UI state applied - destinationSearchText='${activity.destinationSearchText}', " +
+                "whereToState.destinationText='${activity.whereToState.destinationText}'"
         )
     }
 
@@ -312,16 +341,12 @@ class DriverHelper(private val activity: HomeActivity) {
             findDriverETATimerTaskETA = object : TimerTask() {
                 override fun run() {
                     try {
-                        logger.d("MarkerDebug Timer tick - rideTime='${activity.rideTime}', isFromDriver=${activity.isFromDriver}")
                         if (activity.rideTime == "") {
-                            logger.d("MarkerDebug Timer -> callApiWhereToDriverLookUpLoop")
                             activity.runOnUiThread { callApiWhereToDriverLookUpLoop() }
                         } else {
                             if (!activity.isComposePlacePickerVisible()) {
-                                logger.d("MarkerDebug Timer -> callGetDriverLookUpLoop")
                                 callGetDriverLookUpLoop()
                             } else {
-                                logger.d("MarkerDebug Timer -> SKIPPED (PlacePicker visible)")
                             }
                         }
                     } catch (e: Exception) {
@@ -434,10 +459,7 @@ class DriverHelper(private val activity: HomeActivity) {
                         Preferences.LAST_ENGAGEMENT_DATA,
                         mLastEngagmentData
                     )
-                    val i = Intent(activity.mContext, ArrvingDriverActivity::class.java)
-                    i.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
-                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    activity.startActivity(i)
+                    activity.rideStateManager.restoreFromEngagement(lastEngagementInfo.status)
                 } else {
                     cancelFindDriverETATime()
                     Preferences.save(activity.mContext, Preferences.LAST_ENGAGEMENT_DATA, "")
@@ -457,7 +479,7 @@ class DriverHelper(private val activity: HomeActivity) {
                 val mLastRideData = gson.toJson(lastRide)
                 Preferences.save(activity.mContext, Preferences.LAST_RIDE_DATA, mLastRideData)
 
-                ArrvingDriverActivity.cancelETATime()
+
                 val intent = Intent(activity.mContext, RatingScreenActivity::class.java)
                 intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -479,7 +501,7 @@ class DriverHelper(private val activity: HomeActivity) {
             val lastRide = mDataResponse.lastRide
             val mLastRideData = gson.toJson(lastRide)
             Preferences.save(activity.mContext, Preferences.LAST_RIDE_DATA, mLastRideData)
-            ArrvingDriverActivity.cancelETATime()
+
             val intent = Intent(activity.mContext, RatingScreenActivity::class.java)
             intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

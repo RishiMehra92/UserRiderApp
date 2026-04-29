@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <!-- Google Map fragment (TouchableMapFragment for drag detection) -->
+    <fragment
+        android:id="@+id/map"
+        android:name="com.inride.client.core.common.TouchableMapFragment"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        tools:context=".presentation.placepicker.PlacePickerActivity" />
+
+    <!-- Map placeholder shown while Google Map loads, auto zoom-out animation -->
+    <ImageView
+        android:id="@+id/mapPlaceholder"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="centerCrop"
+        android:src="@drawable/map"
+        android:visibility="gone" />
+
+    <!-- Full-screen Compose overlay for all UI (buttons, marker, bottom panel) -->
+    <androidx.compose.ui.platform.ComposeView
+        android:id="@+id/composeOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+</FrameLayout>

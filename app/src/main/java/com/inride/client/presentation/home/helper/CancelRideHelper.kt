@@ -178,7 +178,14 @@ class CancelRideHelper(private val activity: Activity) {
             }
 
             HomeUtil().putDefaultParams(params)
-            logger.i("CancelRide params: ${JSONObject(params as Map<Any, Any>)}")
+            val paramsJson = JSONObject(params as Map<Any, Any>)
+            logger.i("RideCancelRestore: customer-initiated cancellation. Params: $paramsJson")
+            
+            if (cancelledRideInfo != null) {
+                logger.d("RideCancelRestore: recovered session data for rebooking - pickup='${cancelledRideInfo.pickupLocationAddress}', drop='${cancelledRideInfo.dropLocationAddress}'")
+            } else {
+                logger.w("RideCancelRestore: no session data found in preferences to preserve for rebooking")
+            }
 
             val resultCall = apiInterface.cancelRideByCustomer(params)
             resultCall.enqueue(object : Callback<SettleUserDebt> {
@@ -200,18 +207,24 @@ class CancelRideHelper(private val activity: Activity) {
                             }
                             ApiResponseFlags.RIDE_CANCELLED_BY_CUSTOMER.getOrdinal() == flag -> {
                                 dismiss()
-                                logger.w("RideCancelNav: source=CancelRideHelper, target=Home(RideCancel), clearTask=true")
-                                val intent = Intent(activity, HomeActivity::class.java).apply {
-                                    putExtra("RideCancel", "Yes")
-                                    putExtra("RideCancelSource", "HOME_CANCEL_HELPER")
-                                    putRideCancelRestoreExtras(this, cancelledRideInfo)
-                                    addFlags(
-                                        Intent.FLAG_ACTIVITY_CLEAR_TASK or
-                                            Intent.FLAG_ACTIVITY_NEW_TASK
-                                    )
+                                if (activity is HomeActivity) {
+                                    activity.intent.putExtra("RideCancel", "Yes")
+                                    activity.intent.putExtra("RideCancelSource", "HOME_CANCEL_HELPER")
+                                    putRideCancelRestoreExtras(activity.intent, cancelledRideInfo)
+                                    activity.openFindADriverScreen("RIDE_CANCEL")
+                                } else {
+                                    logger.w("RideCancelNav: source=CancelRideHelper, target=Home(RideCancel), clearTask=true")
+                                    val intent = Intent(activity, HomeActivity::class.java).apply {
+                                        putExtra("RideCancel", "Yes")
+                                        putExtra("RideCancelSource", "HOME_CANCEL_HELPER")
+                                        putRideCancelRestoreExtras(this, cancelledRideInfo)
+                                        addFlags(
+                                            Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or
+                                                    Intent.FLAG_ACTIVITY_NEW_TASK
+                                        )
+                                    }
+                                    activity.startActivity(intent)
                                 }
-                                activity.startActivity(intent)
-                                activity.finish()
                             }
                             response.body()?.flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                             response.body()?.flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal() -> {
@@ -226,18 +239,24 @@ class CancelRideHelper(private val activity: Activity) {
                             }
                             else -> {
                                 dismiss()
-                                logger.w("RideCancelNav: source=CancelRideHelper(fallback), target=Home(RideCancel), clearTask=true")
-                                val intent = Intent(activity, HomeActivity::class.java).apply {
-                                    putExtra("RideCancel", "Yes")
-                                    putExtra("RideCancelSource", "HOME_CANCEL_HELPER_FALLBACK")
-                                    putRideCancelRestoreExtras(this, cancelledRideInfo)
-                                    addFlags(
-                                        Intent.FLAG_ACTIVITY_CLEAR_TASK or
-                                            Intent.FLAG_ACTIVITY_NEW_TASK
-                                    )
+                                if (activity is HomeActivity) {
+                                    activity.intent.putExtra("RideCancel", "Yes")
+                                    activity.intent.putExtra("RideCancelSource", "HOME_CANCEL_HELPER_FALLBACK")
+                                    putRideCancelRestoreExtras(activity.intent, cancelledRideInfo)
+                                    activity.openFindADriverScreen("RIDE_CANCEL")
+                                } else {
+                                    logger.w("RideCancelNav: source=CancelRideHelper(fallback), target=Home(RideCancel), clearTask=true")
+                                    val intent = Intent(activity, HomeActivity::class.java).apply {
+                                        putExtra("RideCancel", "Yes")
+                                        putExtra("RideCancelSource", "HOME_CANCEL_HELPER_FALLBACK")
+                                        putRideCancelRestoreExtras(this, cancelledRideInfo)
+                                        addFlags(
+                                            Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or
+                                                    Intent.FLAG_ACTIVITY_NEW_TASK
+                                        )
+                                    }
+                                    activity.startActivity(intent)
                                 }
-                                activity.startActivity(intent)
-                                activity.finish()
                             }
                         }
                     } catch (e: Exception) {

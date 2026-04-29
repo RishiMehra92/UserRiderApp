@@ -33,7 +33,7 @@ import com.inride.client.presentation.auth.signup.SignupNameActivity
 import com.inride.client.presentation.rating.RatingScreenActivity
 import com.inride.client.core.network.retrofit.ApiResponseFlags
 import com.inride.client.core.network.retrofit.Constants
-import com.inride.client.presentation.arriving.ArrvingDriverActivity
+
 
 
 import dagger.hilt.android.AndroidEntryPoint
@@ -521,10 +521,10 @@ class OTPConfirmScreen : BaseComposeActivity() {
                 if (lastEngagement != null) {
                     val engagementJson = gson.toJson(lastEngagement)
                     val isActiveRide =
-                        EngagementStatus.ACCEPTED.ordinal == lastEngagement.status ||
-                        EngagementStatus.STARTED.ordinal == lastEngagement.status ||
-                        EngagementStatus.RIDE_ON_RIDE.ordinal == lastEngagement.status ||
-                        EngagementStatus.ARRIVED.ordinal == lastEngagement.status
+                        EngagementStatus.ACCEPTED.getOrdinal() == lastEngagement.status ||
+                        EngagementStatus.STARTED.getOrdinal() == lastEngagement.status ||
+                        EngagementStatus.RIDE_ON_RIDE.getOrdinal() == lastEngagement.status ||
+                        EngagementStatus.ARRIVED.getOrdinal() == lastEngagement.status
 
                     if (isActiveRide) {
                         NavigationInfo.ActiveRide(engagementJson)
@@ -603,15 +603,18 @@ class OTPConfirmScreen : BaseComposeActivity() {
         // CASE 2: Existing user — navigate based on pre-computed info
         when (navInfo) {
             is NavigationInfo.ActiveRide -> {
-                Preferences.save(this, Preferences.LAST_ENGAGEMENT_DATA, navInfo.engagementJson)
-                startActivity(Intent(this, ArrvingDriverActivity::class.java))
+                Preferences.saveSync(this, Preferences.LAST_ENGAGEMENT_DATA, navInfo.engagementJson)
+                val intent = Intent(this, HomeActivity::class.java).apply {
+                    putExtra("RestoreActiveRide", true)
+                }
+                startActivity(intent)
                 finishAffinity()
             }
 
             is NavigationInfo.Rating -> {
                 Preferences.save(this, Preferences.LAST_ENGAGEMENT_DATA, "")
                 Preferences.save(this, Preferences.LAST_RIDE_DATA, navInfo.lastRideJson)
-                ArrvingDriverActivity.cancelETATime()
+
                 startActivity(Intent(this, RatingScreenActivity::class.java))
                 finishAffinity()
             }

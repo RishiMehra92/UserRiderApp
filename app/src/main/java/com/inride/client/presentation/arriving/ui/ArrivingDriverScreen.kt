@@ -33,12 +33,17 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.border
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.KeyboardArrowLeft
 import com.inride.client.R
 import com.inride.client.presentation.arriving.model.ArrivingUiState
 import com.inride.client.presentation.arriving.model.RidePhase
 import com.inride.client.presentation.arriving.viewmodel.ArrivingDriverViewModel
-import com.inride.client.presentation.home.ui.PlacePickerOverlay
-import com.inride.client.presentation.home.ui.PlacePickerState
+import com.inride.client.presentation.components.PoppinsText
 
 // Consistent scrim color used across all modal bottom sheets —
 // matches the dark overlay style visible when the system share sheet opens
@@ -48,7 +53,6 @@ private val SheetScrimColor = Color(0x99000000)
 @Composable
 fun ArrivingDriverScreen(
     viewModel: ArrivingDriverViewModel,
-    placePickerState: PlacePickerState,
     onCallDriver: () -> Unit,
     onCancelRide: () -> Unit,
     onChat: () -> Unit,
@@ -68,9 +72,6 @@ fun ArrivingDriverScreen(
     onMyLocationClick: () -> Unit,
     onDismissUpdateFare: () -> Unit,
     onConfirmUpdateFare: (newFare: String) -> Unit,
-    onPlacePickerBack: () -> Unit,
-    onPlacePickerMyLocation: () -> Unit,
-    onPlacePickerConfirm: () -> Unit,
     onBottomSheetHeightChanged: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -78,7 +79,6 @@ fun ArrivingDriverScreen(
 
     ArrivingDriverScreenContent(
         state = state,
-        placePickerState = placePickerState,
         onCallDriver = onCallDriver,
         onCancelRide = onCancelRide,
         onChat = onChat,
@@ -98,9 +98,6 @@ fun ArrivingDriverScreen(
         onMyLocationClick = onMyLocationClick,
         onDismissUpdateFare = onDismissUpdateFare,
         onConfirmUpdateFare = onConfirmUpdateFare,
-        onPlacePickerBack = onPlacePickerBack,
-        onPlacePickerMyLocation = onPlacePickerMyLocation,
-        onPlacePickerConfirm = onPlacePickerConfirm,
         onBottomSheetHeightChanged = onBottomSheetHeightChanged,
         modifier = modifier
     )
@@ -110,7 +107,6 @@ fun ArrivingDriverScreen(
 @Composable
 fun ArrivingDriverScreenContent(
     state: ArrivingUiState,
-    placePickerState: PlacePickerState,
     onCallDriver: () -> Unit,
     onCancelRide: () -> Unit,
     onChat: () -> Unit,
@@ -130,9 +126,6 @@ fun ArrivingDriverScreenContent(
     onMyLocationClick: () -> Unit,
     onDismissUpdateFare: () -> Unit,
     onConfirmUpdateFare: (newFare: String) -> Unit,
-    onPlacePickerBack: () -> Unit,
-    onPlacePickerMyLocation: () -> Unit,
-    onPlacePickerConfirm: () -> Unit,
     onBottomSheetHeightChanged: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -146,8 +139,12 @@ fun ArrivingDriverScreenContent(
     val configuration = LocalConfiguration.current
     val peekHeight = (configuration.screenHeightDp * 0.48f).dp
     val maxHeight = (configuration.screenHeightDp * 0.75f).dp
+    val density = androidx.compose.ui.platform.LocalDensity.current
 
     Box(modifier = modifier.fillMaxSize()) {
+        // ── Back Button Removed ──
+
+
          BottomSheetScaffold(
             scaffoldState = scaffoldState,
             sheetPeekHeight = peekHeight,
@@ -170,7 +167,7 @@ fun ArrivingDriverScreenContent(
                         .heightIn(max = maxHeight)
                         .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
                         .background(
-                            if (showWarning) Color(0xFF706FC8)
+                            if (showWarning) Color(0xFF6362C1)
                             else Color.Transparent
                         )
                 ) {
@@ -312,14 +309,5 @@ fun ArrivingDriverScreenContent(
                 )
             }
         }
-
-        // ── Place Picker Overlay (Set on Map for updating pickup location) ──
-        PlacePickerOverlay(
-            state = placePickerState,
-            onBackClick = onPlacePickerBack,
-            onMyLocationClick = onPlacePickerMyLocation,
-            onConfirmClick = onPlacePickerConfirm,
-            onNoRegionConfirmClick = onPlacePickerBack
-        )
     }
 }

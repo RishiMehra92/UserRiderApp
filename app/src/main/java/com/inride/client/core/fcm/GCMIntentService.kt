@@ -53,7 +53,6 @@ import com.inride.client.presentation.startbid.StartBidActivity
 import com.inride.client.presentation.wallet.WalletBalanceActivity
 import com.inride.client.core.network.retrofit.ApiClient
  import com.inride.client.core.network.retrofit.ApiResponseFlags
-import com.inride.client.presentation.arriving.ArrvingDriverActivity
 import com.inride.client.presentation.supportchat.SupportChatActivity
 
 import org.greenrobot.eventbus.EventBus
@@ -76,7 +75,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
 
             val notificationIntent: Intent = if (Preferences.get(context, Preferences.ACCESS_TOKEN) != "") {
                 logger.i("GCMIntentService : notificationManager :1")
-                Intent(context, ArrvingDriverActivity::class.java)
+                Intent(context, HomeActivity::class.java).apply { putExtra("RestoreActiveRide", true) }
             } else {
                 logger.i("GCMIntentService : notificationManager :2")
                 Intent(context, ChooseLoginActivity::class.java)
@@ -298,7 +297,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                     PushFlags.RIDE_ACCEPTED.getOrdinal(),
                     PushFlags.DRIVER_ARRIVED.getOrdinal(),
                     PushFlags.RIDE_STARTED.getOrdinal(),
-                    PushFlags.ACCEPTED_RIDE_OF_RIDE.getOrdinal() -> Intent(context, ArrvingDriverActivity::class.java)
+                    PushFlags.ACCEPTED_RIDE_OF_RIDE.getOrdinal() -> Intent(context, HomeActivity::class.java).apply { putExtra("RestoreActiveRide", true) }
                     PushFlags.RIDE_ENDED.getOrdinal() -> Intent(context, RatingScreenActivity::class.java)
                     PushFlags.RIDE_REJECTED_BY_DRIVER.getOrdinal() -> Intent(context, HomeActivity::class.java).apply {
                         putExtra("RideCancel", "Yes")
@@ -617,19 +616,11 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                                     EngagementStatus.RIDE_ON_RIDE.getOrdinal() == lastEngagementInfo.status ||
                                     EngagementStatus.ARRIVED.getOrdinal() == lastEngagementInfo.status
                                 ) {
+                                    android.util.Log.d("CRITICAL_FLOW", "GCMIntentService: Background Status Sync: Active Ride Found (${lastEngagementInfo.status})")
                                     Preferences.save(mContext, Preferences.LAST_ENGAGEMENT_DATA, mLastEngagmentData)
-                                    val i = Intent(mContext, ArrvingDriverActivity::class.java)
-                                    i.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
-                                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                    startActivity(i)
                                 } else {
+                                    android.util.Log.d("CRITICAL_FLOW", "GCMIntentService: Background Status Sync: No Active Ride")
                                     Preferences.save(mContext, Preferences.LAST_ENGAGEMENT_DATA, "")
-                                    Handler(Looper.getMainLooper()).postDelayed({
-                                        val intent = Intent(mContext, HomeActivity::class.java)
-                                        intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
-                                        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                        startActivity(intent)
-                                    }, 1000)
                                 }
                             } else if (body.flag == 134) {
                                 Preferences.save(mContext, Preferences.LAST_ENGAGEMENT_DATA, "")
@@ -637,7 +628,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                                 val mLastRideData = gson.toJson(lastRide)
                                 Preferences.save(mContext, Preferences.LAST_RIDE_DATA, mLastRideData)
 
-                                ArrvingDriverActivity.cancelETATime()
+
                                 // Clear persisted engagement ID as we are moving to rating
                                 MyApplication.mSocketManager5009?.clearEngagement()
                                 
@@ -646,13 +637,8 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                                 startActivity(intent)
                             } else {
+                                android.util.Log.d("CRITICAL_FLOW", "GCMIntentService: Background Status Sync: Ride finished or other flag")
                                 Preferences.save(mContext, Preferences.LAST_ENGAGEMENT_DATA, "")
-                                Handler(Looper.getMainLooper()).postDelayed({
-                                    val intent = Intent(mContext, HomeActivity::class.java)
-                                    intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
-                                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                    startActivity(intent)
-                                }, 1000)
                             }
                         } else if (ApiResponseFlags.ACTION_RIDE.getOrdinal() == body.flag) {
                             if (Preferences.get(mContext, Preferences.ENCRYPTION_URLS).orEmpty().contains("get_current_user_status")) {
@@ -668,7 +654,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                             val lastRide = body.lastRide
                             val mLastRideData = gson.toJson(lastRide)
                             Preferences.save(mContext, Preferences.LAST_RIDE_DATA, mLastRideData)
-                            ArrvingDriverActivity.cancelETATime()
+
                             val intent = Intent(mContext, RatingScreenActivity::class.java)
                             intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
                             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -747,19 +733,11 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                     EngagementStatus.RIDE_ON_RIDE.getOrdinal() == lastEngagementInfo.status ||
                     EngagementStatus.ARRIVED.getOrdinal() == lastEngagementInfo.status
                 ) {
+                    android.util.Log.d("CRITICAL_FLOW", "GCMIntentService: Background Decrypt Sync: Active Ride Found (${lastEngagementInfo.status})")
                     Preferences.save(mContext, Preferences.LAST_ENGAGEMENT_DATA, mLastEngagmentData)
-                    val i = Intent(mContext, ArrvingDriverActivity::class.java)
-                    i.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
-                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    startActivity(i)
                 } else {
+                    android.util.Log.d("CRITICAL_FLOW", "GCMIntentService: Background Decrypt Sync: No Active Ride")
                     Preferences.save(mContext, Preferences.LAST_ENGAGEMENT_DATA, "")
-                    Handler(Looper.getMainLooper()).postDelayed({
-                        val intent = Intent(mContext, HomeActivity::class.java)
-                        intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
-                        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                        startActivity(intent)
-                    }, 1000)
                 }
             } else if (mDataResponse.flag == 134) {
                 Preferences.save(mContext, Preferences.LAST_ENGAGEMENT_DATA, "")
@@ -767,19 +745,14 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                 val mLastRideData = gson.toJson(lastRide)
                 Preferences.save(mContext, Preferences.LAST_RIDE_DATA, mLastRideData)
 
-                ArrvingDriverActivity.cancelETATime()
+
                 val intent = Intent(mContext, RatingScreenActivity::class.java)
                 intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 startActivity(intent)
             } else {
+                android.util.Log.d("CRITICAL_FLOW", "GCMIntentService: Background Decrypt Sync: Ride finished or other flag")
                 Preferences.save(mContext, Preferences.LAST_ENGAGEMENT_DATA, "")
-                Handler(Looper.getMainLooper()).postDelayed({
-                    val intent = Intent(mContext, HomeActivity::class.java)
-                    intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
-                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    startActivity(intent)
-                }, 1000)
             }
         } else if (mDataResponse.flag == 134) {
             val gson = Gson()
@@ -787,7 +760,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             val lastRide = mDataResponse.lastRide
             val mLastRideData = gson.toJson(lastRide)
             Preferences.save(mContext, Preferences.LAST_RIDE_DATA, mLastRideData)
-            ArrvingDriverActivity.cancelETATime()
+
             val intent = Intent(mContext, RatingScreenActivity::class.java)
             intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

@@ -1,33 +1,40 @@
 package com.inride.client.presentation.home.helper
 
 import android.os.Handler
-import com.inride.client.core.util.AppLogger
+import android.os.Looper
 import android.view.View
 import com.google.android.material.bottomsheet.BottomSheetBehavior
-import com.inride.client.core.util.Utils
+import com.inride.client.R
 import com.inride.client.core.common.Preferences
-import com.inride.client.core.common.TopSheetBehavior
 import com.inride.client.core.util.AddressUtil
+import com.inride.client.core.util.AppLogger
+import com.inride.client.core.util.Utils
+import com.inride.client.core.common.TopSheetBehavior
 import com.inride.client.presentation.home.HomeActivity
+import com.inride.client.presentation.home.helper.HomeRidePanel
 
 class BackButtonHelper(private val activity: HomeActivity) {
     private val logger = AppLogger.create<BackButtonHelper>()
 
-    // Guard against double-tap on the back button.
-    // When the vehicle list is dismissed on the first tap, the view transitions to GONE
-    // immediately. A second tap arriving within BACK_DEBOUNCE_MS would no longer see
-    // relativeFindDriver as VISIBLE, fall through to the else branch, and end up calling
+    // Use a simple timestamp debounce to prevent rapid double-tap from leaking
     // super.onBackPressed() on the DrawerLayout — which opens the side menu.
     private var lastBackPressMs = 0L
-    private val BACK_DEBOUNCE_MS = 500L
+    private val BACK_DEBOUNCE_MS = 1000L
 
     fun handleBackPressedWithResult(): Boolean {
-        val now = System.currentTimeMillis()
+        val now = android.os.SystemClock.elapsedRealtime()
+        
         if (now - lastBackPressMs < BACK_DEBOUNCE_MS) {
             logger.d("BackButton: double-tap ignored (${now - lastBackPressMs}ms since last press)")
             return false // consume silently — no-op
         }
         lastBackPressMs = now
+        
+        // Restrict back press during an active ride (Requirement: "restrict back until ride end")
+        if (activity.isSingleMapRidePanelActive()) {
+            logger.d("BackButton restricted: ride is active")
+            return false // Consume the back press, do nothing
+        }
 
         // Highest-priority back behavior: if Set On Map (Compose place picker) is open,
         // close it and restore the previous screen instead of finishing the activity.
@@ -57,25 +64,10 @@ class BackButtonHelper(private val activity: HomeActivity) {
             activity.appliedPromo = 0 // Reset applied promo code
             activity.binding!!.includeFindDriver.tvEnterCode.text = activity.mContext.getString(com.inride.client.R.string.enter_code)
             
-            // clear promo from regions to avoid showing promo rates
-            if (activity.regions != null) {
-                for (region in activity.regions) region?.promo_applied = 0
-            }
-            if (activity.Oldregions != null) {
-                for (region in activity.Oldregions) region?.promo_applied = 0
-            }
-            if (activity.Secondregions != null) {
-                for (region in activity.Secondregions) region?.promo_applied = 0
-            }
-            
-            // Re-show promo strip/banner since appliedPromo is reset
-            activity.checkPromoAppliedStrip()
-            
-            MarkerHelper().clearCustomerMarkers(activity.markersCustomers)
-
-            activity.rideTime = ""
-            activity.rideDistance = ""
             if (activity.mDriverList != null && activity.mDriverList!!.size > 0) {
+                for (driver in activity.mDriverList!!) {
+                    driver?.marker?.remove()
+                }
                 activity.mDriverList!!.clear()
             }
 
@@ -85,7 +77,10 @@ class BackButtonHelper(private val activity: HomeActivity) {
             activity.suppressHamburgerTapFor(600)
 
             activity.noRegionDriverHelper.dismiss()
+            
+            // Otherwise return to the collapsed initial screen
             WhereToHelper().whereToInitialScreen(
+                activity,
                 activity.fromDriver,
                 activity.appliedPromo,
                 activity.binding,
@@ -95,27 +90,30 @@ class BackButtonHelper(private val activity: HomeActivity) {
                 activity.mContext,
                 activity.currentLatitude,
                 activity.currentLongitude,
-                cameraAnimDurationMs = 0
+                cameraAnimDurationMs = 0,
+                showToolbar = false
             )
             activity.pathToDropLocationPolyline = null
 
-            // Ride-cancel rebooking flow: skip collapsed intermediate state and
-            // return to a clean Where-To collapsed state.
+            // Ride-cancel rebooking flow: return to the expanded Where-To screen
+            // so the user can edit their source/destination before re-requesting.
             if (!activity.isRideCancelByUser.isNullOrEmpty()) {
-                logger.d(
-                    "BackButton RideCancel: clearing stale search/edit state, " +
-                        "behaviorInitial=${HomeActivity.behaviorInitial?.state}, " +
-                        "behaviorConfirm=${activity.behaviorConfirm?.state}, " +
-                        "slideOffset=${activity.whereToState.slideOffset}"
+                logger.w(
+                    "RideCancelRestore: back arrow clicked on FindDriver screen. " +
+                        "source='${activity.whereToState.sourceText}', " +
+                        "destSearchText='${activity.destinationSearchText}', " +
+                        "whereToDestText='${activity.whereToState.destinationText}'"
                 )
-                activity.isBackFromVehicleListing = false
+                // Set this to true so BottomSheetHelper restores the destination name from preferences
+                activity.isBackFromVehicleListing = true
                 activity.currentEditFocus = true
-                activity.destinationSearchText = ""
                 activity.searchHelper.resetState()
 
-                // Preserve destinationText — same route the user just cancelled,
-                // so the WhereTO card can show it in the collapsed state.
+                // Populate Where-To state with recovered coordinates/names immediately
+                // destinationSearchText was populated in DriverHelper.openFindADriverScreen
                 activity.whereToState = activity.whereToState.copy(
+                    sourceText = activity.whereToState.sourceText,
+                    destinationText = activity.destinationSearchText,
                     isSearching = false,
                     sourceSearchResults = emptyList(),
                     destinationSearchResults = emptyList(),
@@ -127,17 +125,16 @@ class BackButtonHelper(private val activity: HomeActivity) {
                     isDestinationSearchInProgress = false,
                     showCurrentLocation = false
                 )
-                activity.binding?.includeHomeInitial?.editTextSearchDestInitial?.setText("")
 
-                // Make whereToLayout visible BEFORE collapsing the sheet so the
-                // "Where To?" bar appears immediately (Bug 5 fix).
+                // Expand the sheet to show the addresses as requested
                 activity.binding?.includeHomeInitial?.whereToLayout?.visibility = android.view.View.VISIBLE
-                HomeActivity.behaviorInitial?.setState(com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_COLLAPSED)
+                activity.showComposeWhereToSheet(true)
+                HomeActivity.behaviorInitial?.setState(com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED)
 
                 activity.isRideCancelByUser = ""
                 activity.intent?.removeExtra("RideCancel")
                 activity.intent?.removeExtra("RideCancelSource")
-                logger.d("BackButton RideCancel: destination=WhereToCollapsed (clean)")
+                logger.d("RideCancelRestore: navigating to WhereToExpanded (isBackFromVehicleListing=true)")
                 return false
             }
 
@@ -145,9 +142,15 @@ class BackButtonHelper(private val activity: HomeActivity) {
             // On the vehicle-list back path we suppress it immediately and
             // reveal it only after Compose has finished its first draw cycle,
             // so the hamburger and WhereTO card appear together (no flash).
+            activity.suppressDrawerOpenFor(2500)
             activity.binding!!.rrBlurToolbar?.visibility = android.view.View.GONE
             activity.binding!!.menuImgView?.visibility = android.view.View.GONE
             activity.binding!!.txtMainHeading?.visibility = android.view.View.GONE
+
+            // Reveal the hamburger icon after the transition is settled (Bug fix for missing icon)
+            android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                activity.updateHamburgerVisibilityForCurrentScreen()
+            }, 1500)
 
             // Keep the selected destination — don't clear it.
             // When user later expands the sheet, STATE_EXPANDED will see the flag
@@ -214,6 +217,25 @@ class BackButtonHelper(private val activity: HomeActivity) {
             TabHelper(activity).updateTabAddress()
             activity.refreshWhereToTabs()
 
+            val isFromSearch = activity.openFindDriverFrom == "COMPOSE_WHERE_TO" || 
+                              activity.openFindDriverFrom == "KEYBOARD_DONE"
+
+            if (isFromSearch) {
+                // Return to expanded search panel if we came from search or tabs
+                activity.isBackFromVehicleListing = true
+                
+                // Ensure container visibility before expansion
+                activity.binding?.includeHomeInitial?.whereToLayout?.visibility = android.view.View.VISIBLE
+                activity.binding?.includeFindDriver?.relativeFindDriver?.visibility = android.view.View.GONE
+                activity.showComposeWhereToSheet(true)
+                
+                activity.openWhereToBotoomSheet(focusDestination = true)
+                
+                // Force a re-layout to ensure Compose catches the visibility change
+                activity.forceComposeReLayout()
+                return false
+            }
+
             // Collapse the sheet to show initial "Where To?" bar
             HomeActivity.behaviorInitial!!.setState(BottomSheetBehavior.STATE_COLLAPSED)
 
@@ -229,33 +251,29 @@ class BackButtonHelper(private val activity: HomeActivity) {
             android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
                 activity.refreshWhereToTabs()
                 activity.forceComposeReLayout()
-                activity.showCurrentLocationAndCenter()
-                activity.showHamburgerAfterComposeRender()
-            }, 50)
-
-            // Defer geocode call until after the transition is visually complete so it
-            // doesn't compete with the Compose layout pass on the main thread.
-            android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
-                activity.filterReverseGeoCodeData(false, false)
-            }, 200)
-
+            }, 500)
             return false
-        } else {
-            activity.isBackButtonPress = true
-            Handler().postDelayed({
-                activity.isBackPress = false
-                activity.isBackButtonPress = false
-            }, 300)
+        }
+
+        if (activity.rideStateManager.currentPanel != HomeRidePanel.IDLE) {
+            // Hardware back from any active ride panel (Bidding, Active, etc.)
+            // resets the UI back to the initial home state.
+            activity.rideStateManager.setPanel(HomeRidePanel.IDLE)
+            return false
+        }
+
+        if (activity.binding!!.includeHomeInitial.editTextSearchDestInitial.hasFocus() || activity.binding!!.includeHomeInitial.editTextSearchInitial.hasFocus()) {
+            activity.binding!!.includeHomeInitial.editTextSearchInitial.clearFocus()
             Utils.hideKeyboard(activity)
             activity.binding!!.includeHomeInitial.editTextSearchDestInitial.clearFocus()
 
             if (activity.isComposePlacePickerVisible()) {
-                activity.binding!!.includeMapIcon.imgCurrentLocation.visibility = View.GONE
+                activity.updateNativeRecenterVisibility(false)
                 activity.binding!!.includeMapIcon.googleLogo.visibility = View.GONE
                 val padding = (activity.screenHeight / 100.0f).toInt() * 40
                 activity.mMap!!.setPadding(0, 0, 0, padding)
             } else {
-                activity.binding!!.includeMapIcon.imgCurrentLocation.visibility = View.VISIBLE
+                activity.updateNativeRecenterVisibility(true)
                 activity.binding!!.includeMapIcon.googleLogo.visibility = View.GONE
             }
 
@@ -266,17 +284,22 @@ class BackButtonHelper(private val activity: HomeActivity) {
             } else {
                 return true
             }
+        } else {
+            return true
         }
     }
 
     fun backFromSearchToInitial() {
         try {
             activity.setUpTopAndBottomBehaviourPeekHght()
-            Handler().postDelayed({
+            activity.suppressDrawerOpenFor(2500)
+            Handler(android.os.Looper.getMainLooper()).postDelayed({
                 activity.binding!!.includeHomeInitial.llSearchView.visibility = View.GONE
                 activity.binding!!.includeHomeInitial.linearRecentView.visibility = View.GONE
                 // Hardware back from "Where to" should return map focus to current location.
                 activity.showCurrentLocationAndCenter()
+                activity.binding!!.rrBlurToolbar?.visibility = View.VISIBLE
+                activity.updateHamburgerVisibilityForCurrentScreen()
             }, 100)
         } catch (e: Exception) {
             logger.e("Error during backFromSearchToInitial", e)

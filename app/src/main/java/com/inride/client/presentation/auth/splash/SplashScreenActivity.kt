@@ -51,7 +51,7 @@ import com.inride.client.core.network.retrofit.ApiResponseFlags
 import com.inride.client.core.network.retrofit.Constants
 import com.inride.client.core.network.socket.SocketConstant
 import com.inride.client.core.network.socket.SocketSessionController
-import com.inride.client.presentation.arriving.ArrvingDriverActivity
+
 
 import dagger.hilt.android.AndroidEntryPoint
 import org.json.JSONObject
@@ -1001,7 +1001,7 @@ class SplashScreenActivity : BaseComposeActivity() {
                         status == EngagementStatus.RIDE_ON_RIDE.getOrdinal() ||
                         status == EngagementStatus.ARRIVED.getOrdinal()
                     ) {
-                        Preferences.save(this, Preferences.LAST_ENGAGEMENT_DATA, engagementJson)
+                        Preferences.saveSync(this, Preferences.LAST_ENGAGEMENT_DATA, engagementJson)
 
                         // Immediately join the engagement room to start listening for ETA
                         lastEngagement.engagementId?.let { id ->
@@ -1011,7 +1011,10 @@ class SplashScreenActivity : BaseComposeActivity() {
                         if (isNavigating) return
                         isNavigating = true
                         navigateWhenReady {
-                            startActivity(Intent(this, ArrvingDriverActivity::class.java))
+                            val intent = Intent(this, HomeActivity::class.java).apply {
+                                putExtra("RestoreActiveRide", true)
+                            }
+                            startActivity(intent)
                             finishAffinity()
                         }
                     } else {
@@ -1028,7 +1031,10 @@ class SplashScreenActivity : BaseComposeActivity() {
                     if (isNavigating) return
                     isNavigating = true
                     navigateWhenReady {
-                        startActivity(Intent(this, ArrvingDriverActivity::class.java))
+                        val intent = Intent(this, HomeActivity::class.java).apply {
+                            putExtra("RestoreActiveRide", true)
+                        }
+                        startActivity(intent)
                         finishAffinity()
                     }
                 } else {
@@ -1040,7 +1046,7 @@ class SplashScreenActivity : BaseComposeActivity() {
                 Preferences.save(this, Preferences.LAST_ENGAGEMENT_DATA, "")
                 val lastRide = userStatus.lastRide
                 Preferences.save(this, Preferences.LAST_RIDE_DATA, gson.toJson(lastRide))
-                ArrvingDriverActivity.cancelETATime()
+
                 if (isNavigating) return
                 isNavigating = true
                 navigateWhenReady {

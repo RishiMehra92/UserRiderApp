@@ -42,7 +42,7 @@ import com.inride.client.presentation.theme.noRippleClickable
                 modifier = Modifier
                     .size(20.dp)
                     .align(Alignment.CenterStart)
-                // .clickable { onBackClick() }
+                    .noRippleClickable { onBackClick() }
             )
 
             // Destination text - truly centered

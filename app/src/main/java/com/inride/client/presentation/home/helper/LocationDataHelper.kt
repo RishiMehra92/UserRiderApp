@@ -39,12 +39,14 @@ class LocationDataHelper(private val activity: HomeActivity) {
             lastHandledLng = location.longitude
             lastHandledAtMs = now
 
-            Preferences.save(activity, Preferences.KEY_LATITUDE, location.latitude.toString())
-            Preferences.save(activity, Preferences.KEY_LONGITUDE, location.longitude.toString())
-            
-            // Update HomeActivity variables directly from the fresh location object
-            activity.currentLatitude = location.latitude
-            activity.currentLongitude = location.longitude
+            if (location.latitude != 0.0 && location.longitude != 0.0) {
+                Preferences.save(activity, Preferences.KEY_LATITUDE, location.latitude.toString())
+                Preferences.save(activity, Preferences.KEY_LONGITUDE, location.longitude.toString())
+                
+                // Update HomeActivity variables directly from the fresh location object
+                activity.currentLatitude = location.latitude
+                activity.currentLongitude = location.longitude
+            }
             
             // If Find Driver / vehicle listing is open, keep pickup frozen to the
             // selected route key to avoid post-cancel cache invalidation and

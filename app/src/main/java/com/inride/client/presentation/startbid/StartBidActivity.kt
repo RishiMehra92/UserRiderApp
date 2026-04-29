@@ -133,7 +133,7 @@ import com.inride.client.domain.models.verifyOTP.MORE_OFFER
 import com.inride.client.domain.models.verifyOTP.MapPriority
 import com.inride.client.domain.models.verifyOTP.UserCurrentStatus
 import com.inride.client.presentation.activity.SessionExpiredActivity
-import com.inride.client.presentation.arriving.ArrvingDriverActivity
+
 import com.inride.client.presentation.home.HomeActivity
 import dagger.hilt.android.AndroidEntryPoint
 import org.greenrobot.eventbus.EventBus
@@ -910,8 +910,10 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
                 // even if the status field is not explicitly included in the socket JSON payload.
                 cancelDriverETATime()
                 Preferences.save(this, Preferences.LAST_ENGAGEMENT_DATA, data.message ?: "")
-                val i = Intent(this, ArrvingDriverActivity::class.java)
-                i.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_NEW_TASK)
+                val i = Intent(this, HomeActivity::class.java).apply {
+                    putExtra("RestoreActiveRide", true)
+                    addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
                 startActivity(i)
             }
 
@@ -1595,8 +1597,10 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
                     cancelDriverETATime()
                     val engData = gson.toJson(lastEngagement)
                     Preferences.save(this, Preferences.LAST_ENGAGEMENT_DATA, engData)
-                    val i = Intent(this, ArrvingDriverActivity::class.java)
-                    i.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_NEW_TASK)
+                    val i = Intent(this, HomeActivity::class.java).apply {
+                        putExtra("RestoreActiveRide", true)
+                        addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_NEW_TASK)
+                    }
                     startActivity(i)
                     activeBid.clear()
                     driverList.clear()
@@ -1628,8 +1632,10 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
                 ) {
                     cancelDriverETATime()
                     Preferences.save(this, Preferences.LAST_ENGAGEMENT_DATA, engData)
-                    val i = Intent(this, ArrvingDriverActivity::class.java)
-                    i.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_NEW_TASK)
+                    val i = Intent(this, HomeActivity::class.java).apply {
+                        putExtra("RestoreActiveRide", true)
+                        addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_NEW_TASK)
+                    }
                     startActivity(i)
                     activeBid.clear()
                     driverList.clear()
@@ -1647,7 +1653,7 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
             Preferences.save(this, Preferences.LAST_ENGAGEMENT_DATA, "")
             val lastRide = response.lastRide
             Preferences.save(this, Preferences.LAST_RIDE_DATA, gson.toJson(lastRide))
-            ArrvingDriverActivity.cancelETATime()
+
             val intent = Intent(this, RatingScreenActivity::class.java)
             intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_NEW_TASK)
             startActivity(intent)

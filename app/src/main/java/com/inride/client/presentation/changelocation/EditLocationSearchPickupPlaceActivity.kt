@@ -22,11 +22,12 @@ import com.inride.client.core.util.Utils
 import com.inride.client.core.base.BaseComposeActivity
 
 import com.inride.client.core.common.Preferences
+import com.inride.client.presentation.home.HomeActivity
 import com.inride.client.presentation.placepicker.legacy.MapType
 import com.inride.client.data.remote.response.RecentSearchModel
 import com.inride.client.data.remote.response.autocompleteResponse.Prediction
 import com.inride.client.core.network.retrofit.Constants
-import com.inride.client.presentation.arriving.ArrvingDriverActivity
+
 
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
@@ -290,8 +291,9 @@ class EditLocationSearchPickupPlaceActivity : BaseComposeActivity() {
                         uiState = uiState.copy(showFareDialog = false, fareDialogData = null)
                         val intent = Intent(
                             this@EditLocationSearchPickupPlaceActivity,
-                            ArrvingDriverActivity::class.java
+                            HomeActivity::class.java
                         )
+                        intent.putExtra("RestoreActiveRide", true)
                         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
                         startActivity(intent)
                     }

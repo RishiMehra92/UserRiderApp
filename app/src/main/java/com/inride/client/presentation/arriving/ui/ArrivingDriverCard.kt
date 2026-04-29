@@ -180,31 +180,30 @@ private fun ArrivingInfoCard(state: ArrivingUiState) {
             .fillMaxWidth()
             .padding(start = 16.dp, end = 16.dp, bottom = 10.dp)
     ) {
-        // ETA status — full width
-        val statusText = when {
-            state.etaLabel.isNotBlank() -> state.etaLabel
-            state.ridePhase == RidePhase.ARRIVED -> "Arrived for pickup"
-            state.ridePhase == RidePhase.STARTED -> "Driving to destination"
-            else -> "Arriving"
-        }
-        PoppinsText(
-            text = statusText,
-            fontSize = 18.sp,
-            fontWeight = FontWeight.Bold,
-            color = Color.Black
-        )
-
-        Spacer(modifier = Modifier.height(4.dp))
-
-        // Vehicle details (left) + License plate (right)
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.Top
         ) {
-            // Left side: vehicle brand/model + color
+            // Left side: ETA + Vehicle details
             Column(modifier = Modifier.weight(1f)) {
-                if (state.driverInfo.vehicleBrand.isNotBlank() || state.driverInfo.vehicleModel.isNotBlank()) {
+                // ETA status
+                val statusText = when {
+                    state.etaLabel.isNotBlank() -> state.etaLabel
+                    state.ridePhase == RidePhase.ARRIVED -> "Arrived for pickup"
+                    state.ridePhase == RidePhase.STARTED -> "Driving to destination"
+                    else -> "Arriving"
+                }
+                PoppinsText(
+                    text = statusText,
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.Black
+                )
+
+                Spacer(modifier = Modifier.height(6.dp))
+
+                if (state.driverInfo.vehicleBrand.isNotBlank() || state.driverInfo.vehicleModel.isNotBlank() || state.isLoading) {
                     PoppinsText(
                         text = buildString {
                             append("Vehicle - ")
@@ -213,33 +212,35 @@ private fun ArrivingInfoCard(state: ArrivingUiState) {
                                 if (state.driverInfo.vehicleBrand.isNotBlank()) append(" ")
                                 append(state.driverInfo.vehicleModel)
                             }
+                            if (state.isLoading && state.driverInfo.vehicleBrand.isBlank()) append("BMW Series i") 
                         },
-                        fontWeight = FontWeight.SemiBold,
+                        fontWeight = FontWeight.Medium,
                         fontSize = 13.sp,
                         color = InRideColors.Black
                     )
                 }
 
-                if (state.driverInfo.vehicleColor.isNotBlank()) {
+                if (state.driverInfo.vehicleColor.isNotBlank() || state.isLoading) {
                     PoppinsText(
-                        text = "Color - ${state.driverInfo.vehicleColor}",
+                        text = "Color - ${state.driverInfo.vehicleColor.ifBlank { "Black" }}",
                         fontSize = 13.sp,
-                        fontWeight = FontWeight.SemiBold,
+                        fontWeight = FontWeight.Medium,
                         color = InRideColors.Black
-
                     )
                 }
             }
 
             // Right side: License plate box
             val ps = state.driverInfo.plateStructure
-            when {
-                ps != null ->
-                    StructuredLicensePlate(plateStructure = ps)
-                state.driverInfo.vehiclePlate.isNotBlank() && state.driverInfo.showSimpleVehiclePlate ->
-                    SimpleVehiclePlateBadge(plate = state.driverInfo.vehiclePlate)
-                state.driverInfo.vehiclePlate.isNotBlank() ->
-                    LicensePlateBox(plate = state.driverInfo.vehiclePlate)
+            Box(modifier = Modifier.padding(top = 2.dp)) {
+                when {
+                    ps != null ->
+                        StructuredLicensePlate(plateStructure = ps)
+                    state.driverInfo.vehiclePlate.isNotBlank() && state.driverInfo.showSimpleVehiclePlate ->
+                        SimpleVehiclePlateBadge(plate = state.driverInfo.vehiclePlate)
+                    state.driverInfo.vehiclePlate.isNotBlank() || state.isLoading ->
+                        LicensePlateBox(plate = state.driverInfo.vehiclePlate.ifBlank { "ABC 1234" })
+                }
             }
         }
     }
@@ -482,8 +483,8 @@ fun WarningBanner(message: String) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .background(InRideColors.BlueLight)
-            .padding(horizontal = 10.dp, vertical = 3.dp),
+            .background(Color(0xFF6362C1))
+            .padding(horizontal = 12.dp, vertical = 8.dp),
         contentAlignment = Alignment.Center
     ) {
         PoppinsText(
@@ -749,12 +750,18 @@ private fun RideDetailsCard(
     ) {
         // ── Pickup row: icon + address in same Row ──
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(
-                painter = painterResource(R.drawable.ic_current_location),
-                contentDescription = null,
-                modifier = Modifier.size(20.dp),
-                tint = Color.Unspecified
-            )
+            Box(
+                modifier = Modifier
+                    .size(20.dp)
+                    .background(InRideColors.BlueLight, CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(6.dp)
+                        .background(Color.White, CircleShape)
+                )
+            }
             Spacer(modifier = Modifier.width(12.dp))
             PoppinsText(
                 text = state.pickupAddress.ifBlank { "Pickup location" },
@@ -808,12 +815,18 @@ private fun RideDetailsCard(
 
         // ── Drop row: icon + address in same Row ──
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(
-                painter = painterResource(R.drawable.ic_search_place),
-                contentDescription = null,
-                modifier = Modifier.size(20.dp),
-                tint = Color.Unspecified
-            )
+            Box(
+                modifier = Modifier
+                    .size(20.dp)
+                    .background(InRideColors.BlueLight, RoundedCornerShape(2.dp)),
+                contentAlignment = Alignment.Center
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(6.dp)
+                        .background(Color.White, RoundedCornerShape(1.dp))
+                )
+            }
             Spacer(modifier = Modifier.width(12.dp))
             PoppinsText(
                 text = state.dropAddress.ifBlank { "Drop location" },

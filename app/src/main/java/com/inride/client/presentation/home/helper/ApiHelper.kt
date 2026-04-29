@@ -59,7 +59,7 @@ import com.inride.client.core.network.retrofit.Constants
 import com.inride.client.presentation.auth.login.ChooseLoginActivity
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.inride.client.core.util.AddressUtil
-import com.inride.client.presentation.arriving.ArrvingDriverActivity
+
 import com.inride.client.presentation.home.HomeActivity
 
 import org.json.JSONArray
@@ -903,8 +903,14 @@ class ApiHelper(private val activity: HomeActivity) {
     }
 
     fun callApiWhereToNearMe() {
+        if (activity.isSingleMapRidePanelActive()) {
+            logger.d("callApiWhereToNearMe skipped: ride is active (phase=${activity.arrivingViewModel.uiState.value.ridePhase})")
+            return
+        }
         logger.w("callApiWhereToNearMe internal debug")
+        android.util.Log.d("MapClear", "MapClear: ApiHelper line 907 currentPanel=${activity.rideStateManager.currentPanel} caller=${Thread.currentThread().stackTrace[3].methodName}")
         activity.mMap!!.clear()
+        activity.activeRideMapHelper.resetMarkerReferences()
         activity.pathToDropLocationPolyline = null
         MarkerHelper().clearCustomerMarkers(activity.markersCustomers)
 
@@ -1288,7 +1294,7 @@ class ApiHelper(private val activity: HomeActivity) {
 
         stopRegionFareLoadingUi()
 
-        activity.binding!!.includeMapIcon.imgCurrentLocation.visibility = View.VISIBLE
+        activity.updateNativeRecenterVisibility(true)
         activity.binding!!.includeMapIcon.googleLogo.visibility = View.GONE
         activity.rideTime = cachedResponse.customerrideTime.toString()
         activity.rideDistance = cachedResponse.customerRideDistance.toString()
@@ -1365,6 +1371,10 @@ class ApiHelper(private val activity: HomeActivity) {
 
     @JvmOverloads
     fun callApiGetRegionFare(showShimmer: Boolean = true) {
+        if (activity.isSingleMapRidePanelActive()) {
+            logger.w("RegionFareAPI skipped: active ride panel=${activity.rideStateManager.currentPanel}")
+            return
+        }
         activity.isPromoVisible = false
         // Save selected region index before API call to preserve selection
         val savedSelectedIndex = activity.regions.indexOfFirst { it?.isSelected == true }
@@ -1512,7 +1522,7 @@ class ApiHelper(private val activity: HomeActivity) {
                                             logger.d("RegionFare cache STORE routeKey=$routeCacheKey")
                                         }
                                     }
-                                    activity.binding!!.includeMapIcon.imgCurrentLocation.visibility = View.VISIBLE
+                                    activity.updateNativeRecenterVisibility(true)
                                     activity.binding!!.includeMapIcon.googleLogo.visibility = View.GONE
                                     activity.rideTime = response.body()!!.customerrideTime.toString() + ""
                                     activity.rideDistance = response.body()!!.customerRideDistance.toString() + ""
@@ -1836,7 +1846,7 @@ class ApiHelper(private val activity: HomeActivity) {
                                     activity.isRegionFareLoading = false
                                     if (!activity.noRegionDriverHelper.isVisible) {
                                         activity.isToLong = true
-                                        activity.binding!!.includeMapIcon.imgCurrentLocation.visibility = View.GONE
+                                        activity.updateNativeRecenterVisibility(false)
                                         activity.noRegionDriverHelper.show(
                                             title = response.body()!!.message ?: "InRide does not operate in this area",
                                             targetHeightPx = activity.behaviorConfirm?.peekHeight ?: 0
@@ -1988,7 +1998,7 @@ class ApiHelper(private val activity: HomeActivity) {
 
                             try {
                                 if (response.body()!!.flag == 200) {
-                                    activity.binding!!.includeMapIcon.imgCurrentLocation.visibility = View.VISIBLE
+                                    activity.updateNativeRecenterVisibility(true)
                                     activity.binding!!.includeMapIcon.googleLogo.visibility = View.GONE
                                     activity.rideTime = response.body()!!.customerrideTime.toString() + ""
                                     activity.rideDistance = response.body()!!.customerRideDistance.toString() + ""
@@ -2613,10 +2623,7 @@ class ApiHelper(private val activity: HomeActivity) {
                                 ) {
                                     activity.cancelFindDriverETATime()
                                     Preferences.save(activity.mContext, Preferences.LAST_ENGAGEMENT_DATA, mLastEngagmentData)
-                                    val i = Intent(activity.mContext, ArrvingDriverActivity::class.java)
-                                    i.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
-                                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                    activity.startActivity(i)
+                                    activity.rideStateManager.restoreFromEngagement(lastEngagementInfo.status)
                                 } else {
                                     activity.cancelFindDriverETATime()
                                     Preferences.save(activity.mContext, Preferences.LAST_ENGAGEMENT_DATA, "")
@@ -2634,7 +2641,7 @@ class ApiHelper(private val activity: HomeActivity) {
                                 val mLastRideData = gson.toJson(lastRide)
                                 Preferences.save(activity.mContext, Preferences.LAST_RIDE_DATA, mLastRideData)
 
-                                ArrvingDriverActivity.cancelETATime()
+
                                 val intent = Intent(activity.mContext, RatingScreenActivity::class.java)
                                 intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
                                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -2677,7 +2684,7 @@ class ApiHelper(private val activity: HomeActivity) {
                             val lastRide = response.body()!!.lastRide
                             val mLastRideData = gson.toJson(lastRide)
                             Preferences.save(activity.mContext, Preferences.LAST_RIDE_DATA, mLastRideData)
-                            ArrvingDriverActivity.cancelETATime()
+
                             val intent = Intent(activity.mContext, RatingScreenActivity::class.java)
                             intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
                             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

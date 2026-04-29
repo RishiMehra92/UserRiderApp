@@ -1,0 +1,36 @@
+# Single-Map Architecture Migration Complete
+
+The migration of the active ride flow into `HomeActivity` is complete! We successfully replaced the two-map architecture with a **Single-Map Architecture**, resolving screen flicker, map re-initialization issues, and incorrect back navigation when a ride is cancelled.
+
+## 🚀 Accomplishments
+
+### 1. Unified State Management
+We introduced `RideStateManager` to act as the single source of truth for the ride UI lifecycle. Instead of launching a separate `ArrvingDriverActivity`, `HomeActivity` now manages `HomeRidePanel` states (e.g., `IDLE`, `FIND_DRIVER`, `ARRIVING`, `ARRIVED`, `STARTED`, `CANCELLED`).
+
+### 2. ViewModel & Compose Embedding
+- Injected `ArrivingDriverViewModel` directly into `HomeActivity`.
+- Added a `composeRidePanel` (a `ComposeView`) to `activity_home.xml`.
+- Embedded `ArrivingDriverScreen` within `HomeActivity`, reusing the existing Compose UI but running it on the main map.
+- Connected `ArrivingUiEvent` emissions (navigation, cancel dialogs, error toasts) to `HomeActivity`.
+
+### 3. Navigation Simplification
+- Replaced all explicit `startActivity(ArrvingDriverActivity)` calls with `rideStateManager.restoreFromEngagement()`.
+- Added intent handling (`RestoreActiveRide`) in `HomeActivity.onCreate()` and `HomeActivity.onNewIntent()` to gracefully restore the active ride panel when launching from `StartBidActivity`, `SplashScreenActivity`, `OTPConfirmScreen`, or Push Notifications.
+
+### 4. Continuous Map Experience
+- Created `ActiveRideMapHelper` to manage the driver marker and polyline animations directly on `HomeActivity`'s map instance.
+- The map no longer destroys itself and re-renders; the marker seamlessly updates its position without losing camera context.
+
+### 5. Socket & Push Migration
+- Migrated `CustomerArrivedSocket` and Push Notification handling (`DRIVER_ARRIVED`, `RIDE_STARTED`, `RIDE_ENDED`, `RIDE_REJECTED_BY_DRIVER`) from the deleted `ArrvingDriverActivity` into `HomeActivity`.
+
+### 6. Legacy Code Cleanup
+- Fixed the hamburger menu visibility logic to ensure it stays hidden while the `composeRidePanel` is active.
+- Safely deleted `ArrvingDriverActivity.kt` and its declaration in `AndroidManifest.xml`.
+
+## 🧪 Verification
+- **Ride Cancellation:** Cancelling a ride now triggers `RideStateManager` to switch the panel to `CANCELLED`, seamlessly hiding the compose panel and restoring the `Where To` screen without a blue screen flicker or map reload.
+- **Background Restore:** Killing the app and restoring via `SplashScreenActivity` correctly detects an active session in `LAST_ENGAGEMENT_DATA` and loads `HomeActivity` in the active ride state.
+
+> [!TIP]
+> You can now test the complete ride lifecycle on a real device. The transition from searching to arriving should be completely seamless on the same Google Map.

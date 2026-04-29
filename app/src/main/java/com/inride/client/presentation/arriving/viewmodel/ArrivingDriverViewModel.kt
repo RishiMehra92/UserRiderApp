@@ -418,6 +418,10 @@ class ArrivingDriverViewModel @Inject constructor(
             MyApplication.REF_SMART_APPLICATION?.getSocketManager()?.setupEtaListener()
         }
 
+        viewModelScope.launch {
+            fetchDriverETA()
+        }
+
         // ── 1. Start Socket Watchdog ──
         // If no socket update or valid room join occurs, switch to REST fallback
         lastSocketUpdateTime = System.currentTimeMillis()
@@ -428,6 +432,13 @@ class ArrivingDriverViewModel @Inject constructor(
                 incrementFailures("socket_timeout")
                 startRestPolling()
             }
+        }
+    }
+
+    fun refreshEtaNow(reason: String) {
+        viewModelScope.launch {
+            logger.d("refreshEtaNow: reason=$reason, engagementId=${_uiState.value.engagementId}")
+            fetchDriverETA()
         }
     }
 
@@ -783,6 +794,7 @@ class ArrivingDriverViewModel @Inject constructor(
 
     fun confirmCancelRide(reason: String) {
         viewModelScope.launch {
+            android.util.Log.d("CRITICAL_FLOW", "ArrivingDriverViewModel.confirmCancelRide: Cancellation Triggered, reason=$reason")
             _uiState.update { it.copy(isLoading = true) }
             val state = _uiState.value
 

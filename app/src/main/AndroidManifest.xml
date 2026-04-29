@@ -269,6 +269,7 @@
             android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|uiMode|screenSize|smallestScreenSize"
             android:exported="true"
             android:screenOrientation="portrait"
+            android:theme="@style/Theme.Bee.Home"
             android:windowSoftInputMode="stateAlwaysHidden|adjustPan" />
 
 
@@ -329,11 +330,7 @@
             android:screenOrientation="portrait" />
 
 
-        <activity
-            android:name=".presentation.arriving.ArrvingDriverActivity"
-            android:clearTaskOnLaunch="true"
-            android:exported="true"
-            android:screenOrientation="portrait" />
+
         <activity
             android:name=".presentation.webview.WebViewInvoiceActivity"
             android:clearTaskOnLaunch="true"

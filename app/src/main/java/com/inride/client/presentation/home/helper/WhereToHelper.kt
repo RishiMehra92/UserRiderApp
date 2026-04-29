@@ -17,6 +17,7 @@ import kotlin.text.toDouble
 class WhereToHelper {
 
     fun whereToInitialScreen(
+        activity: com.inride.client.presentation.home.HomeActivity,
         fromDriver: Boolean,
         appliedPromo: Int,
         binding: ActivityHomeBinding?,
@@ -26,22 +27,32 @@ class WhereToHelper {
         mContext: Context,
         currentLatitude: Double,
         currentLongitude: Double,
-        cameraAnimDurationMs: Int = 800
+        cameraAnimDurationMs: Int = 800,
+        showToolbar: Boolean = true
     ) {
 
         var fromDriverLocal = false
         var appliedPromoLocal = 0
         binding!!.includeHomeInitial.whereToLayout!!.setVisibility(View.VISIBLE)
-        binding!!.rrBlurToolbar?.visibility = View.VISIBLE
-        binding!!.menuImgView?.visibility = View.VISIBLE
-        binding!!.txtMainHeading?.visibility = View.VISIBLE
+        activity.showComposeWhereToSheet(true)
+        if (showToolbar) {
+            binding!!.rrBlurToolbar?.visibility = View.VISIBLE
+            binding!!.menuImgView?.visibility = View.VISIBLE
+            binding!!.txtMainHeading?.visibility = View.VISIBLE
+        }
         binding!!.includeFindDriver.relativeFindDriver!!.visibility = View.GONE
 
         if (pathToDropLocationPolyline != null) {
             pathToDropLocationPolyline!!.remove()
         }
         MarkerHelper(). clearCustomerMarkers(markersCustomers)
-        mMap!!.clear()
+        android.util.Log.d("MapClear", "MapClear: WhereToHelper line 44 currentPanel=${activity.rideStateManager.currentPanel} caller=${Thread.currentThread().stackTrace[3].methodName}")
+        if (activity.isSingleMapRidePanelActive()) {
+            android.util.Log.d("MapClear", "MapClear: WhereToHelper skipped mMap.clear() because ride is active")
+        } else {
+            mMap!!.clear()
+            activity.activeRideMapHelper.resetMarkerReferences()
+        }
 
         if (ActivityCompat.checkSelfPermission(
                 mContext,
@@ -51,23 +62,29 @@ class WhereToHelper {
                 permission.ACCESS_COARSE_LOCATION
             ) != PackageManager.PERMISSION_GRANTED
         ) {
-            // TODO: Consider calling
-            //    ActivityCompat#requestPermissions
-            // here to request the missing permissions, and then overriding
-            //   public void onRequestPermissionsResult(int requestCode, String[] permissions,
-            //                                          int[] grantResults)
-            // to handle the case where the user grants the permission. See the documentation
-            // for ActivityCompat#requestPermissions for more details.
             return
         }
-        mMap!!.isMyLocationEnabled = true
+        if (!activity.isSingleMapRidePanelActive()) {
+            mMap!!.isMyLocationEnabled = true
+        } else {
+            mMap!!.isMyLocationEnabled = false
+        }
 
         var latToUse = currentLatitude
         var lngToUse = currentLongitude
-        if (Preferences.get(mContext, Preferences.KEY_LATITUDE) != "") {
-            latToUse = Preferences.get(mContext, Preferences.KEY_LATITUDE).toDouble()
-            lngToUse = Preferences.get(mContext, Preferences.KEY_LONGITUDE).toDouble()
+        val prefLatStr = Preferences.get(mContext, Preferences.KEY_LATITUDE)
+        val prefLngStr = Preferences.get(mContext, Preferences.KEY_LONGITUDE)
+        
+        if (!prefLatStr.isNullOrEmpty() && prefLatStr != "0.0" && prefLatStr != "0") {
+            latToUse = prefLatStr.toDoubleOrNull() ?: currentLatitude
+            lngToUse = prefLngStr.toDoubleOrNull() ?: currentLongitude
         }
+        
+        // Final safety: if still 0.0, don't move camera to Atlantic Ocean
+        if (latToUse == 0.0 || lngToUse == 0.0) {
+            return
+        }
+        
         val currentLocation = LatLng(latToUse, lngToUse)
         if (cameraAnimDurationMs > 0) {
             mMap!!.moveCamera(CameraUpdateFactory.newLatLng(currentLocation))
@@ -77,28 +94,7 @@ class WhereToHelper {
                 null
             )
         } else {
-            // Instant transition for back/edit flows to avoid visible lag/flicker.
             mMap!!.moveCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 16.0f))
         }
-
-        /*new Handler().postDelayed(new Runnable() {
-            @Override
-            public void run() {
-                if (pathToDropLocationPolyline != null) {
-                    pathToDropLocationPolyline.remove();
-                }
-                mMap.clear();
-                clearCustomerMarkers();
-                mMap.setMyLocationEnabled(true);
-
-                if (!Preferences.get(mContext, Preferences.KEY_LATITUDE).equals("")) {
-                    currentLatitude = Double.parseDouble(Preferences.get(mContext, Preferences.KEY_LATITUDE));
-                    currentLongitude = Double.parseDouble(Preferences.get(mContext, Preferences.KEY_LONGITUDE));
-                }
-                LatLng currentLocation = new LatLng(currentLatitude, currentLongitude);
-                mMap.moveCamera(CameraUpdateFactory.newLatLng(currentLocation));
-                mMap.animateCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 14.0f), 800, null);
-            }
-        },800);*/
     }
 }

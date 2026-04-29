@@ -88,7 +88,6 @@ class SideDrawerHelper(private val activity: HomeActivity) {
 
     private fun openDrawerFromHamburger() {
         if (activity.isDrawerOpenSuppressed()) {
-            logger.d("openDrawerFromHamburger: ignored due to back-transition cooldown")
             return
         }
         val drawer = activity.drawerLayout ?: return

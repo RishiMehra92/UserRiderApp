@@ -165,7 +165,7 @@ class BottomSheetHelper(private val activity: HomeActivity) {
                         activity.recyclerViewVehicleSecond!!.alpha = 1f
                         activity.isupDonw = false
 
-                        activity.binding!!.includeMapIcon.imgCurrentLocation.visibility = View.VISIBLE
+                        activity.updateNativeRecenterVisibility(true)
                     }
                     BottomSheetBehavior.STATE_EXPANDED -> {
                         // Expanded (75% max): full vehicle list, payment hidden
@@ -180,7 +180,7 @@ class BottomSheetHelper(private val activity: HomeActivity) {
                         activity.recyclerViewVehicle!!.alpha = 1f
                         activity.isupDonw = true
 
-                        activity.binding!!.includeMapIcon.imgCurrentLocation.visibility = View.GONE
+                        activity.updateNativeRecenterVisibility(false)
                     }
                 }
                 if (activity.promoBannerState.isVisible) {
@@ -265,7 +265,7 @@ class BottomSheetHelper(private val activity: HomeActivity) {
                 val isComposeActive = activity.isComposeWhereToActive()
 
                 if (newState == BottomSheetBehavior.STATE_COLLAPSED) {
-                    logger.e("BottomSheetBehavior STATE_COLLAPSED")
+                    logger.w("RideCancelRestore: BottomSheet COLLAPSED. isBackFromVehicleListing=${activity.isBackFromVehicleListing}")
                     activity.searchHelper.resetState()
                     activity.updateWhereToSlideOffset(0f)
                     activity.showInAppBannerIfNeeded()
@@ -317,11 +317,16 @@ class BottomSheetHelper(private val activity: HomeActivity) {
                         }
 
                         // Sync global state and preferences to Current Location
-                        activity.sourceLatitude = activity.currentLatitude
-                        activity.sourceLongitude = activity.currentLongitude
-                        Preferences.save(activity, Preferences.KEY_SOURCE_LAT, activity.currentLatitude.toString())
-                        Preferences.save(activity, Preferences.KEY_SOURCE_LONG, activity.currentLongitude.toString())
-                        Preferences.save(activity, Preferences.KEY_SOURCE_NAME, freshCurrentAddress)
+                        if (activity.currentLatitude != 0.0 && activity.currentLongitude != 0.0) {
+                            activity.sourceLatitude = activity.currentLatitude
+                            activity.sourceLongitude = activity.currentLongitude
+                            Preferences.save(activity, Preferences.KEY_SOURCE_LAT, activity.currentLatitude.toString())
+                            Preferences.save(activity, Preferences.KEY_SOURCE_LONG, activity.currentLongitude.toString())
+                            Preferences.save(activity, Preferences.KEY_SOURCE_NAME, freshCurrentAddress)
+                            logger.d("RideCancelRestore: synced source to live GPS (${activity.currentLatitude}, ${activity.currentLongitude})")
+                        } else {
+                            logger.w("RideCancelRestore: skipped source sync to (0,0) guard - maintaining last valid: (${activity.sourceLatitude}, ${activity.sourceLongitude})")
+                        }
                         activity.updatePickupManualSelection(false)
 
                         activity.binding!!.includeHomeInitial.editTextSearchDestInitial.clearFocus()
@@ -363,7 +368,7 @@ class BottomSheetHelper(private val activity: HomeActivity) {
                         activity.getDrawable(R.drawable.rounded_dialog)
                     activity.updateHamburgerVisibilityForCurrentScreen()
                 } else if (newState == BottomSheetBehavior.STATE_EXPANDED) {
-                    logger.e("BottomSheetBehavior STATE_EXPANDED")
+                    logger.w("RideCancelRestore: BottomSheet EXPANDED. isBackFromVehicleListing=${activity.isBackFromVehicleListing}")
                     activity.updateWhereToSlideOffset(1f)
                     activity.hideInAppBanner()
 
@@ -407,6 +412,9 @@ class BottomSheetHelper(private val activity: HomeActivity) {
                                 Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_NAME) ?: ""
                             }
                             val destName = resolveEditDestinationText(srcText, destNameFromPrefs)
+                            
+                            logger.d("RideCancelRestore: restoring destination='$destName' from preferences (BackFromVehicle path)")
+                            
                             if (destName.isNotBlank()) {
                                 Preferences.save(activity.mContext, Preferences.KEY_DESTINATION_NAME, destName)
                                 Preferences.save(activity.mContext, Preferences.KEY_DESTINATION_NAME_DISPLAY, destName)
@@ -436,6 +444,7 @@ class BottomSheetHelper(private val activity: HomeActivity) {
                             )
                         } else {
                             // Normal expand — clear destination for fresh entry
+                            logger.d("RideCancelRestore: clearing destination for fresh entry (Normal path)")
                             activity.binding!!.includeHomeInitial.editTextSearchDestInitial.setText("")
                             Preferences.save(activity.mContext, Preferences.KEY_DESTINATION_NAME, "")
                             Preferences.save(activity.mContext, Preferences.KEY_DESTINATION_NAME_DISPLAY, "")

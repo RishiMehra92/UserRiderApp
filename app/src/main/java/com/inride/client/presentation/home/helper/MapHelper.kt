@@ -27,6 +27,9 @@ import android.widget.Toast
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
 import com.google.android.gms.maps.model.BitmapDescriptor
@@ -89,6 +92,7 @@ class MapHelper(val activity: HomeActivity) {
     private var placeholderRouteKey: String? = null
     private var placeholderPolyline: Polyline? = null
     private var isRouteCameraAnimating: Boolean = false
+    private var isRouteDelayActive: Boolean = false
     private var cameraAnimationRouteKey: String? = null
     private var pendingFinalRouteKey: String? = null
     private var pendingFinalRoutePoints: List<LatLng>? = null
@@ -151,12 +155,27 @@ class MapHelper(val activity: HomeActivity) {
 
         // Build bounds from source, destination AND all polyline points
         val builder = LatLngBounds.Builder()
-        builder.include(LatLng(activity.sourceLatitude, activity.sourceLongitude))
-        builder.include(LatLng(activity.destinationLatitude, activity.destinationLongitude))
+        var hasValidPoints = false
+        
+        if (activity.sourceLatitude != 0.0 && activity.sourceLongitude != 0.0) {
+            builder.include(LatLng(activity.sourceLatitude, activity.sourceLongitude))
+            hasValidPoints = true
+        }
+        
+        if (activity.destinationLatitude != 0.0 && activity.destinationLongitude != 0.0) {
+            builder.include(LatLng(activity.destinationLatitude, activity.destinationLongitude))
+            hasValidPoints = true
+        }
 
         // Include polyline points so curved routes aren't clipped
         activity.pathToDropLocationPolyline?.points?.forEach { point ->
             builder.include(point)
+            hasValidPoints = true
+        }
+
+        if (!hasValidPoints) {
+            logger.w("RideCancelRestore: applyMapBoundsAndPadding skipped - no valid coordinates")
+            return
         }
 
         // Map padding pushes the "visible area" inward so bounds fit above the sheet
@@ -164,11 +183,24 @@ class MapHelper(val activity: HomeActivity) {
 
         // Extra internal padding to keep markers away from edges — reduces zoom
         val boundsInternalPadding = (24 * dp).toInt()
-        activity.mMap!!.animateCamera(
-            CameraUpdateFactory.newLatLngBounds(builder.build(), boundsInternalPadding),
-            durationMS,
-            null
-        )
+        
+        try {
+            val bounds = builder.build()
+            activity.mMap!!.animateCamera(
+                CameraUpdateFactory.newLatLngBounds(bounds, boundsInternalPadding),
+                durationMS,
+                null
+            )
+        } catch (e: Exception) {
+            logger.e("RideCancelRestore: applyMapBoundsAndPadding failed to build bounds", e)
+            if (activity.sourceLatitude != 0.0) {
+                activity.mMap!!.animateCamera(
+                    CameraUpdateFactory.newLatLngZoom(LatLng(activity.sourceLatitude, activity.sourceLongitude), 16f),
+                    durationMS,
+                    null
+                )
+            }
+        }
     }
 
     fun setupCurrentLocationButton() {
@@ -293,14 +325,12 @@ class MapHelper(val activity: HomeActivity) {
                 "filterPolylineData: polyline cache HIT routeKey=$routeKey provider=${FindDriverSessionCache.getPolylineProvider(routeKey)}"
             )
             startPolylineRequest(routeKey)
-            drawOrUpdatePlaceholderPolyline(routeKey)
             animateCameraForRoute(routeKey)
             handleResolvedPolyline(cachedPolylinePoints, routeKey)
             return
         }
 
         startPolylineRequest(routeKey)
-        drawOrUpdatePlaceholderPolyline(routeKey)
         animateCameraForRoute(routeKey)
 
         if (providerSelection.isSaudiPickup && providerSelection.hasRemotePolylineUrl) {
@@ -388,6 +418,7 @@ class MapHelper(val activity: HomeActivity) {
         lastSuccessfulRouteKey = null
         placeholderRouteKey = null
         isRouteCameraAnimating = false
+        isRouteDelayActive = false
         cameraAnimationRouteKey = null
         pendingFinalRouteKey = null
         pendingFinalRoutePoints = null
@@ -397,6 +428,7 @@ class MapHelper(val activity: HomeActivity) {
 
     fun openPlacePicker() {
         activity.showLocation(false)
+        activity.mMap?.isMyLocationEnabled = true // Enable blue dot in Set on map (Requirement)
         activity.binding!!.includeHomeInitial.whereToLayout.setVisibility(View.GONE)
         // Also hide the Compose Where-To card so it doesn't overlap the place picker
         activity.showComposeWhereToSheet(false)
@@ -482,7 +514,7 @@ class MapHelper(val activity: HomeActivity) {
         }
         MarkerHelper().clearCustomerMarkers(activity.markersCustomers)
         activity.isFromMarkerClick = false
-        activity.binding!!.includeMapIcon.imgCurrentLocation.visibility = View.GONE
+        activity.updateNativeRecenterVisibility(false)
         activity.binding!!.includeMapIcon.googleLogo.visibility = View.GONE
         activity.binding!!.rrBlurToolbar.visibility = View.GONE
         activity.manageState = ApiResponseFlags.OPEN_PLACE_SOURCE
@@ -501,7 +533,7 @@ class MapHelper(val activity: HomeActivity) {
         }
         MarkerHelper().clearCustomerMarkers(activity.markersCustomers)
         activity.isFromMarkerClick = false
-        activity.binding!!.includeMapIcon.imgCurrentLocation.visibility = View.GONE
+        activity.updateNativeRecenterVisibility(false)
         activity.binding!!.includeMapIcon.googleLogo.visibility = View.GONE
         activity.binding!!.rrBlurToolbar.visibility = View.GONE
         activity.manageState = ApiResponseFlags.OPEN_PLACE_DEST
@@ -561,9 +593,15 @@ class MapHelper(val activity: HomeActivity) {
             builder.include(pi)
         }
         
-        activity.mMap!!.clear()
-        activity.pathToDropLocationPolyline = null
-        activity.resetLastRefreshedMarkerState()
+        logger.d("MapClear: MapHelper line 564 currentPanel=${activity.rideStateManager.currentPanel} caller=${Thread.currentThread().stackTrace[3].methodName}")
+        if (activity.isSingleMapRidePanelActive()) {
+            logger.d("MapClear: showCurvedPolyline skipped mMap.clear() because ride is active")
+        } else {
+            activity.mMap!!.clear()
+            activity.activeRideMapHelper.resetMarkerReferences()
+            activity.pathToDropLocationPolyline = null
+            activity.resetLastRefreshedMarkerState()
+        }
         AddCustomerHelper().addCustomerPointNoneA(activity.mMap!!, p1, activity.mContext)
         AddCustomerHelper().addCustomerPointNoneB(activity.mMap!!, p2, activity.mContext)
 
@@ -806,7 +844,7 @@ class MapHelper(val activity: HomeActivity) {
 
         activity.binding!!.includeHomeInitial.whereToLayout.setVisibility(View.GONE)
         activity.menuImgView!!.visibility = View.GONE
-        activity.binding!!.includeMapIcon.imgCurrentLocation.visibility = View.GONE
+        activity.updateNativeRecenterVisibility(false)
         activity.binding!!.includeMapIcon.googleLogo.visibility = View.GONE
         activity.binding!!.txtMainHeading.visibility = View.GONE
         activity.binding!!.includeFindDriver.relativeFindDriver.visibility = View.GONE
@@ -859,7 +897,7 @@ class MapHelper(val activity: HomeActivity) {
 
         logger.d("longitude: ${activity.destinationLatitude}")
         activity.binding!!.includeHomeInitial.whereToLayout!!.setVisibility(View.GONE)
-        activity.binding!!.includeMapIcon.imgCurrentLocation.visibility = View.GONE
+        activity.updateNativeRecenterVisibility(false)
         activity.binding!!.includeMapIcon.googleLogo.visibility = View.GONE
         activity.menuImgView!!.visibility = View.GONE
         activity.binding!!.txtMainHeading!!.visibility = View.GONE
@@ -951,7 +989,11 @@ class MapHelper(val activity: HomeActivity) {
         
         if (ActivityCompat.checkSelfPermission(activity, permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED || 
             ActivityCompat.checkSelfPermission(activity, permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
-            activity.mMap!!.isMyLocationEnabled = true
+            if (!activity.isSingleMapRidePanelActive()) {
+                activity.mMap!!.isMyLocationEnabled = true
+            } else {
+                activity.mMap!!.isMyLocationEnabled = false
+            }
         }
 
         activity.mMap!!.uiSettings.isScrollGesturesEnabled = false
@@ -1002,7 +1044,11 @@ class MapHelper(val activity: HomeActivity) {
         ) {
             return
         }
-        activity.mMap!!.isMyLocationEnabled = true
+        if (!activity.isSingleMapRidePanelActive()) {
+            activity.mMap!!.isMyLocationEnabled = true
+        } else {
+            activity.mMap!!.isMyLocationEnabled = false
+        }
 
         activity.mMap!!.setOnCameraMoveListener {
             // Place picker (Compose): show shadow during camera move.
@@ -1532,7 +1578,7 @@ class MapHelper(val activity: HomeActivity) {
             cameraAnimationRouteKey = routeKey
             activity.mMap!!.animateCamera(
                 CameraUpdateFactory.newLatLngBounds(builder.build(), (24 * dp).toInt()),
-                450,
+                800,
                 object : GoogleMap.CancelableCallback {
                     override fun onFinish() {
                         onRouteCameraSettled(routeKey)
@@ -1553,11 +1599,22 @@ class MapHelper(val activity: HomeActivity) {
     private fun onRouteCameraSettled(routeKey: String) {
         if (cameraAnimationRouteKey != routeKey) return
         isRouteCameraAnimating = false
-        cameraAnimationRouteKey = null
-        if (pendingFinalRouteKey == routeKey && !pendingFinalRoutePoints.isNullOrEmpty()) {
-            drawFinalPolylineNow(pendingFinalRoutePoints!!, routeKey)
-            pendingFinalRouteKey = null
-            pendingFinalRoutePoints = null
+        
+        // Start post-animation delay (Requirement: "delay to generate the polyline once the animate camera finished")
+        isRouteDelayActive = true
+        activity.lifecycleScope.launch {
+            delay(500)
+            isRouteDelayActive = false
+            cameraAnimationRouteKey = null // Clear only after delay
+            
+            if (pendingFinalRouteKey == routeKey && !pendingFinalRoutePoints.isNullOrEmpty()) {
+                drawFinalPolylineNow(pendingFinalRoutePoints!!, routeKey)
+                pendingFinalRouteKey = null
+                pendingFinalRoutePoints = null
+            } else if (placeholderRouteKey == null && buildCurrentRouteKey() == routeKey) {
+                // If final points haven't arrived yet, draw the placeholder
+                drawOrUpdatePlaceholderPolyline(routeKey)
+            }
         }
     }
 
@@ -1571,7 +1628,7 @@ class MapHelper(val activity: HomeActivity) {
             finishPolylineRequest(routeKey, success = false)
             return
         }
-        if (isRouteCameraAnimating && cameraAnimationRouteKey == routeKey) {
+        if ((isRouteCameraAnimating || isRouteDelayActive) && cameraAnimationRouteKey == routeKey) {
             pendingFinalRouteKey = routeKey
             pendingFinalRoutePoints = points
             return

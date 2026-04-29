@@ -26,6 +26,7 @@
         <item name="android:maxHeight">8dp</item>
     </style>
 
-
-
+    <style name="Theme.Bee.Home" parent="Theme.Bee">
+        <item name="android:windowBackground">@color/white</item>
+    </style>
 </resources>

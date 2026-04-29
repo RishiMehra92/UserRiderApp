@@ -27,6 +27,11 @@
         <item name="android:windowBackground">@color/white</item>
     </style>
 
+    <!-- Home-specific theme: white background to prevent dark_blue flash during launch/restoration -->
+    <style name="Theme.Bee.Home" parent="Theme.Bee">
+        <item name="android:windowBackground">@color/white</item>
+    </style>
+
 
     <!-- Splash-specific theme: matches splash Compose background so no blank flash -->
     <style name="Theme.Bee.Splash" parent="Theme.Bee">

@@ -71,7 +71,7 @@ import com.inride.client.core.network.retrofit.ApiInterface
 import com.inride.client.core.network.retrofit.ApiResponseFlags
 import com.inride.client.core.util.AddressUtil
 import com.inride.client.core.util.Utils
-import com.inride.client.presentation.arriving.ArrvingDriverActivity
+import com.inride.client.presentation.home.HomeActivity
 import dagger.hilt.android.AndroidEntryPoint
 import org.json.JSONObject
 import retrofit2.Call
@@ -509,8 +509,11 @@ class OfferYourFareActivity : AppCompatActivity(), Internetchange {
                         startActivity(
                             Intent(
                                 this,
-                                ArrvingDriverActivity::class.java
-                            ).apply { addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_NEW_TASK) })
+                                HomeActivity::class.java
+                            ).apply { 
+                                putExtra("RestoreActiveRide", true)
+                                addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_NEW_TASK) 
+                            })
                     }
                 }
             }

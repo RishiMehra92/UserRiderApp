@@ -24,23 +24,18 @@ object ZoomIcon {
         pastLatLngRide: LatLng?,
         newLatLngRide: LatLng?
     ) {
-        AppLogger.create(ZoomIcon::class.java).e("setIconAsPerZoomLevel: ${mMarkerList.driverId},${mMarkerList.marker?.isVisible}")
 
         when {
             zoomLevel <= 12 -> {
-                AppLogger.create(ZoomIcon::class.java).e("zoomLevel 120: $zoomLevel")
                 loadIconWithSize(mContext, mMarkerList, pastLatLngRide, newLatLngRide, 35, 67)
             }
             zoomLevel <= 14 -> {
-                AppLogger.create(ZoomIcon::class.java).e("zoomLevel14: $zoomLevel")
                 loadIconWithSize(mContext, mMarkerList, pastLatLngRide, newLatLngRide, 40, 76)
             }
             zoomLevel <= 16 -> {
-                AppLogger.create(ZoomIcon::class.java).e("zoomLevel16: $zoomLevel")
                 loadIconWithSize(mContext, mMarkerList, pastLatLngRide, newLatLngRide, 50, 95)
             }
             zoomLevel <= 21 -> {
-                AppLogger.create(ZoomIcon::class.java).e("zoomLevel18: $zoomLevel")
                 loadIconWithSize(mContext, mMarkerList, pastLatLngRide, newLatLngRide, 60, 114)
             }
         }
@@ -54,24 +49,18 @@ object ZoomIcon {
         pastLatLngRide: LatLng?,
         newLatLngRide: LatLng?
     ) {
-        AppLogger.create(ZoomIcon::class.java).e("setIconAsPerZoomLevelCategory: $type,${mMarkerList.driverId},${mMarkerList.marker?.isVisible}")
 
         when {
             zoomLevel <= 12 -> {
-                AppLogger.create(ZoomIcon::class.java).e("zoomLevel 120: $zoomLevel")
-                AppLogger.create(ZoomIcon::class.java).e("zoomLevel 120 historyIcon: ${mMarkerList.historyIcon}")
                 loadIconWithSizeCategory(mContext, mMarkerList, pastLatLngRide, newLatLngRide, 35, 67)
             }
             zoomLevel <= 14 -> {
-                AppLogger.create(ZoomIcon::class.java).e("zoomLevel14: $zoomLevel")
                 loadIconWithSizeCategory(mContext, mMarkerList, pastLatLngRide, newLatLngRide, 40, 76)
             }
             zoomLevel <= 16 -> {
-                AppLogger.create(ZoomIcon::class.java).e("zoomLevel16: $zoomLevel")
                 loadIconWithSizeCategory(mContext, mMarkerList, pastLatLngRide, newLatLngRide, 50, 95)
             }
             zoomLevel <= 21 -> {
-                AppLogger.create(ZoomIcon::class.java).e("zoomLevel18: $zoomLevel")
                 loadIconWithSizeCategory(mContext, mMarkerList, pastLatLngRide, newLatLngRide, 60, 114)
             }
         }
@@ -103,11 +92,9 @@ object ZoomIcon {
                     } catch (e: Exception) {
                         e.printStackTrace()
                     }
-                    AppLogger.create(ZoomIcon::class.java).e("onResourceReady")
                 }
 
                 override fun onLoadCleared(@Nullable placeholder: Drawable?) {
-                    AppLogger.create(ZoomIcon::class.java).e("onLoadCleared")
                 }
             })
     }
@@ -138,11 +125,9 @@ object ZoomIcon {
                     } catch (e: Exception) {
                         e.printStackTrace()
                     }
-                    AppLogger.create(ZoomIcon::class.java).e("onResourceReady_Category")
                 }
 
                 override fun onLoadCleared(@Nullable placeholder: Drawable?) {
-                    AppLogger.create(ZoomIcon::class.java).e("onLoadCleared_Category")
                 }
             })
     }

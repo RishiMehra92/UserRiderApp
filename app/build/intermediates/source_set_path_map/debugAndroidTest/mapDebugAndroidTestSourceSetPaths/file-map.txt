@@ -1,0 +1,7 @@
+com.inride.client.test.app-jetified-annotation-experimental-1.4.1-0 /Users/shubhamjain/.gradle/caches/8.9/transforms/03033a47ff9686a9f37df5c4e7c9bf0d/transformed/jetified-annotation-experimental-1.4.1/res
+com.inride.client.test.app-jetified-core-1.5.0-1 /Users/shubhamjain/.gradle/caches/8.9/transforms/23ae013095b11518471940beb5a42c2d/transformed/jetified-core-1.5.0/res
+com.inride.client.test.app-jetified-tracing-1.2.0-2 /Users/shubhamjain/.gradle/caches/8.9/transforms/b64c784492aea4a9e54ca4e537b0248f/transformed/jetified-tracing-1.2.0/res
+com.inride.client.test.app-androidTest-3 /Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/build/generated/res/resValues/androidTest/debug
+com.inride.client.test.app-mergeDebugAndroidTestResources-4 /Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/build/intermediates/incremental/debugAndroidTest/mergeDebugAndroidTestResources/merged.dir
+com.inride.client.test.app-mergeDebugAndroidTestResources-5 /Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/build/intermediates/incremental/debugAndroidTest/mergeDebugAndroidTestResources/stripped.dir
+com.inride.client.test.app-debugAndroidTest-6 /Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/build/intermediates/merged_res/debugAndroidTest/mergeDebugAndroidTestResources

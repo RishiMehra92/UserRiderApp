@@ -1,0 +1,531 @@
+package com.inride.client.presentation.home.helper
+
+import android.graphics.Bitmap
+import android.graphics.drawable.Drawable
+import android.util.Property
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.lifecycleScope
+import com.bumptech.glide.Glide
+import com.bumptech.glide.request.target.CustomTarget
+import com.bumptech.glide.request.transition.Transition
+import com.google.android.gms.maps.CameraUpdateFactory
+import com.google.android.gms.maps.model.BitmapDescriptorFactory
+import com.google.android.gms.maps.model.LatLng
+import com.google.android.gms.maps.model.LatLngBounds
+import com.google.android.gms.maps.model.Marker
+import com.google.android.gms.maps.model.MarkerOptions
+import com.google.android.gms.maps.model.Polyline
+import com.google.android.gms.maps.model.PolylineOptions
+import com.google.gson.JsonObject
+import com.inride.client.R
+import com.inride.client.core.network.retrofit.ApiClient
+import com.inride.client.core.network.retrofit.ApiInterface
+import com.inride.client.core.network.retrofit.Constants
+import com.inride.client.core.util.AppLogger
+import com.inride.client.core.util.LocationRoutingPolicy
+import com.inride.client.core.util.MyApplication
+import com.inride.client.core.util.Utils
+import com.inride.client.domain.models.verifyOTP.MapPriority
+import com.inride.client.presentation.home.HomeActivity
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.json.JSONObject
+import retrofit2.Call
+import retrofit2.Callback
+import retrofit2.Response
+
+/**
+ * Handles map operations during an active ride (arriving/arrived/started) on the HomeActivity map.
+ * Reuses the same routing policy as Find Driver: Saudi -> remote config polyline URL first,
+ * Non-Saudi -> OSM routing directly.
+ */
+class ActiveRideMapHelper(private val activity: HomeActivity) {
+
+    private val logger = AppLogger.create<ActiveRideMapHelper>()
+
+    private var driverMarker: Marker? = null
+    private var pickupMarker: Marker? = null
+    private var activeRidePolyline: Polyline? = null
+    private var lastPolylineSrc: LatLng? = null
+    private var lastPolylineDst: LatLng? = null
+    private var inFlightRouteKey: String? = null
+    private var lastResolvedRouteKey: String? = null
+    private var lastLoadedIconUrl: String? = null
+
+    fun updateDriverMarker(lat: Double, lng: Double, rotation: Float = 0f, iconUrl: String? = null) {
+        val latLng = LatLng(lat, lng)
+        val map = activity.mMap ?: return
+        logger.d("ActiveRide updateDriverMarker lat=$lat lng=$lng rotation=$rotation")
+
+        driverMarker?.remove()
+        val markerOptions = MarkerOptions()
+            .position(latLng)
+            .flat(true)
+            .rotation(rotation)
+            .anchor(0.5f, 0.5f)
+            .zIndex(100f)
+            .icon(BitmapDescriptorFactory.fromResource(R.drawable.ic_car_marker))
+
+        driverMarker = map.addMarker(markerOptions)
+        logger.d("ActiveRide driverMarker recreated=${driverMarker != null}")
+        maybeLoadDriverIcon(iconUrl)
+    }
+
+    fun fitBoundsForActiveRide(
+        driverLocation: LatLng?,
+        pickupLocation: LatLng?,
+        dropLocation: LatLng?,
+        status: Int
+    ) {
+        val map = activity.mMap ?: return
+        val builder = LatLngBounds.Builder()
+        var hasPoints = false
+
+        if (status == 1 || status == 20 || status == 14) {
+            if (driverLocation != null) {
+                builder.include(driverLocation)
+                hasPoints = true
+            }
+            if (pickupLocation != null) {
+                builder.include(pickupLocation)
+                hasPoints = true
+            }
+        } else if (status == 2) {
+            if (driverLocation != null) {
+                builder.include(driverLocation)
+                hasPoints = true
+            }
+            if (dropLocation != null) {
+                builder.include(dropLocation)
+                hasPoints = true
+            }
+        }
+
+        activeRidePolyline?.points?.forEach { point ->
+            builder.include(point)
+            hasPoints = true
+        }
+
+        if (!hasPoints) return
+
+        try {
+            val topPadding = (activity.screenHeight * 0.10f).toInt()
+            val bottomPadding = (activity.screenHeight * 0.38f).toInt()
+            val horizontalPadding = (activity.screenHeight * 0.05f).toInt()
+            map.setPadding(horizontalPadding, topPadding, horizontalPadding, bottomPadding)
+            val bounds = builder.build()
+            map.animateCamera(
+                CameraUpdateFactory.newLatLngBounds(bounds, (activity.screenHeight * 0.08f).toInt())
+            )
+        } catch (e: Exception) {
+            logger.e("Error adjusting active ride bounds", e)
+        }
+    }
+
+    fun clearActiveRideMapData() {
+        logger.d("ActiveRide clearActiveRideMapData called by ${Thread.currentThread().stackTrace[3].methodName}")
+        driverMarker?.remove()
+        driverMarker = null
+        pickupMarker?.remove()
+        pickupMarker = null
+        activeRidePolyline?.remove()
+        activeRidePolyline = null
+        lastPolylineSrc = null
+        lastPolylineDst = null
+        inFlightRouteKey = null
+        lastResolvedRouteKey = null
+        lastLoadedIconUrl = null
+    }
+
+    fun resetMarkerReferences() {
+        logger.d("ActiveRide resetMarkerReferences: nulling out zombie markers")
+        driverMarker = null
+        pickupMarker = null
+        activeRidePolyline = null
+        lastResolvedRouteKey = null
+        inFlightRouteKey = null
+    }
+
+    fun updateRidePolyline(src: LatLng?, dst: LatLng?) {
+        if (src == null || dst == null) {
+            logger.w("ActiveRide polyline skipped: src/dst null src=$src dst=$dst")
+            return
+        }
+        if (src.latitude == 0.0 || src.longitude == 0.0) {
+            logger.w("ActiveRide polyline skipped: invalid src=${src.latitude},${src.longitude}")
+            return
+        }
+        if (dst.latitude == 0.0 || dst.longitude == 0.0) {
+            logger.w("ActiveRide polyline skipped: invalid dst=${dst.latitude},${dst.longitude}")
+            return
+        }
+
+        val routeKey = buildRouteKey(src, dst)
+        if (routeKey == inFlightRouteKey) {
+            logger.d("ActiveRide polyline skipped: already in flight routeKey=$routeKey")
+            return
+        }
+        if (routeKey == lastResolvedRouteKey && activeRidePolyline != null) {
+            logger.d("ActiveRide polyline skipped: already rendered routeKey=$routeKey")
+            return
+        }
+
+        if (lastPolylineSrc != null && lastPolylineDst != null) {
+            val srcDistKm = Utils.distanceFrom_in_Km(
+                src.latitude,
+                src.longitude,
+                lastPolylineSrc!!.latitude,
+                lastPolylineSrc!!.longitude
+            )
+            val dstDistKm = Utils.distanceFrom_in_Km(
+                dst.latitude,
+                dst.longitude,
+                lastPolylineDst!!.latitude,
+                lastPolylineDst!!.longitude
+            )
+            if (srcDistKm < 0.01 && dstDistKm < 0.01 && activeRidePolyline != null) {
+                logger.d("ActiveRide polyline skipped: movement below threshold srcDistKm=$srcDistKm dstDistKm=$dstDistKm")
+                return
+            }
+        }
+
+        lastPolylineSrc = src
+        lastPolylineDst = dst
+        inFlightRouteKey = routeKey
+
+        val providerSelection = LocationRoutingPolicy.selectPolylineProvider(
+            sourceLat = src.latitude,
+            sourceLng = src.longitude,
+            remotePolylineUrl = Constants.POLYLINE_URL,
+            openStreetPolylineUrl = Constants.OPEN_STREET_POLYLINE_URL
+        )
+        val fallbackProviders = buildPolylineFallback(providerSelection)
+
+        logger.d(
+            "ActiveRide polyline request routeKey=$routeKey provider=${providerSelection.selectedProvider} " +
+                "src=${src.latitude},${src.longitude} dst=${dst.latitude},${dst.longitude}"
+        )
+
+        if (providerSelection.isSaudiPickup && providerSelection.hasRemotePolylineUrl) {
+            val url = Utils.makeURLForSelf(
+                providerSelection.remoteBaseUrl,
+                src.latitude,
+                src.longitude,
+                dst.latitude,
+                dst.longitude
+            )
+            callSelfDirection(url, -1, fallbackProviders, routeKey)
+        } else {
+            callApiOpenStreetPolyline(src, dst, -1, fallbackProviders, routeKey)
+        }
+    }
+
+    fun updatePickupMarker(location: LatLng?, etaText: String?) {
+        val map = activity.mMap ?: return
+        if (location == null || (location.latitude == 0.0 && location.longitude == 0.0)) {
+            logger.w("ActiveRide pickupMarker skipped: invalid location=$location eta=$etaText")
+            return
+        }
+        logger.d("ActiveRide updatePickupMarker location=${location.latitude},${location.longitude} eta=$etaText")
+
+        pickupMarker?.remove()
+        val markerBitmap = MarkerHelper().createStoreMarker(etaText.orEmpty(), activity.layoutInflater)
+        val markerOptions = MarkerOptions()
+            .position(location)
+            .zIndex(99f)
+            .anchor(0.5f, 1f)
+            .icon(BitmapDescriptorFactory.fromBitmap(markerBitmap))
+        pickupMarker = map.addMarker(markerOptions)
+        logger.d("ActiveRide pickupMarker recreated=${pickupMarker != null}")
+    }
+
+    fun removePickupMarker() {
+        logger.d("ActiveRide removePickupMarker called")
+        pickupMarker?.remove()
+        pickupMarker = null
+    }
+
+    fun removeActiveRidePolyline() {
+        activeRidePolyline?.remove()
+        activeRidePolyline = null
+        inFlightRouteKey = null
+        lastResolvedRouteKey = null
+    }
+
+    private fun buildPolylineFallback(
+        providerSelection: LocationRoutingPolicy.PolylineProviderSelection
+    ): ArrayList<MapPriority?> {
+        val providers = arrayListOf<MapPriority?>()
+        if (providerSelection.isSaudiPickup) {
+            if (providerSelection.hasRemotePolylineUrl) {
+                providers.add(
+                    MapPriority(
+                        priorityOrder = 1,
+                        mapName = "SELFSERVER",
+                        info = com.inride.client.domain.models.verifyOTP.Info(
+                            url = providerSelection.remoteBaseUrl
+                        )
+                    )
+                )
+            }
+            providers.add(MapPriority(priorityOrder = providers.size + 1, mapName = "OPENSTREET"))
+        } else {
+            providers.add(MapPriority(priorityOrder = 1, mapName = "OPENSTREET"))
+        }
+        return providers
+    }
+
+    private fun callPolylineAfterFail(
+        src: LatLng,
+        dst: LatLng,
+        linePosition: Int,
+        providers: ArrayList<MapPriority?>,
+        routeKey: String
+    ) {
+        val nextPosition = linePosition + 1
+        if (nextPosition >= providers.size) {
+            logger.w("ActiveRide polyline providers exhausted for routeKey=$routeKey")
+            if (inFlightRouteKey == routeKey) {
+                inFlightRouteKey = null
+            }
+            return
+        }
+
+        when (providers[nextPosition]?.mapName?.uppercase()) {
+            "SELFSERVER" -> {
+                val remoteBaseUrl = providers[nextPosition]?.info?.url.orEmpty()
+                val url = Utils.makeURLForSelf(
+                    remoteBaseUrl,
+                    src.latitude,
+                    src.longitude,
+                    dst.latitude,
+                    dst.longitude
+                )
+                callSelfDirection(url, nextPosition, providers, routeKey)
+            }
+            else -> callApiOpenStreetPolyline(src, dst, nextPosition, providers, routeKey)
+        }
+    }
+
+    private fun callApiOpenStreetPolyline(
+        src: LatLng,
+        dst: LatLng,
+        linePosition: Int,
+        providers: ArrayList<MapPriority?>,
+        routeKey: String
+    ) {
+        if (!MyApplication.getInstance().isOnline()) {
+            callPolylineAfterFail(src, dst, linePosition, providers, routeKey)
+            return
+        }
+
+        val baseUrl = Constants.ensureTrailingSlash(Constants.OPEN_STREET_POLYLINE_URL)
+        val fullUrl = "${baseUrl}routed-car/route/v1/driving/" +
+            "${src.longitude},${src.latitude};${dst.longitude},${dst.latitude}" +
+            "?overview=false&geometries=polyline&steps=true"
+
+        ApiClient.client.create(ApiInterface::class.java)
+            .getGoogleDirection(fullUrl)
+            .enqueue(object : Callback<JsonObject> {
+                override fun onResponse(call: Call<JsonObject>, response: Response<JsonObject>) {
+                    if (!response.isSuccessful || response.body() == null) {
+                        callPolylineAfterFail(src, dst, linePosition, providers, routeKey)
+                        return
+                    }
+
+                    val bodyString = response.body().toString()
+                    activity.lifecycleScope.launch {
+                        try {
+                            val points = withContext(Dispatchers.Default) {
+                                val jsonObject = JSONObject(bodyString)
+                                when {
+                                    jsonObject.optString("code") == "NoRoute" -> emptyList()
+                                    jsonObject.has("routes") -> Utils.getLatLngListFromOSM(bodyString)
+                                    jsonObject.has("features") -> Utils.extractLatLngFromSelfServer(bodyString)
+                                    else -> emptyList()
+                                }
+                            }
+                            handleResolvedPolyline(routeKey, points)
+                        } catch (e: Exception) {
+                            logger.e("ActiveRide OSM polyline parse failure", e)
+                            callPolylineAfterFail(src, dst, linePosition, providers, routeKey)
+                        }
+                    }
+                }
+
+                override fun onFailure(call: Call<JsonObject>, t: Throwable) {
+                    logger.e("ActiveRide OSM polyline failure", t)
+                    callPolylineAfterFail(src, dst, linePosition, providers, routeKey)
+                }
+            })
+    }
+
+    private fun callSelfDirection(
+        url: String,
+        linePosition: Int,
+        providers: ArrayList<MapPriority?>,
+        routeKey: String
+    ) {
+        if (!MyApplication.getInstance().isOnline()) {
+            val src = lastPolylineSrc ?: return
+            val dst = lastPolylineDst ?: return
+            callPolylineAfterFail(src, dst, linePosition, providers, routeKey)
+            return
+        }
+
+        ApiClient.client.create(ApiInterface::class.java)
+            .getGoogleDirection(url)
+            .enqueue(object : Callback<JsonObject> {
+                override fun onResponse(call: Call<JsonObject>, response: Response<JsonObject>) {
+                    if (!response.isSuccessful || response.body() == null) {
+                        val src = lastPolylineSrc ?: return
+                        val dst = lastPolylineDst ?: return
+                        callPolylineAfterFail(src, dst, linePosition, providers, routeKey)
+                        return
+                    }
+
+                    val bodyString = response.body().toString()
+                    activity.lifecycleScope.launch {
+                        try {
+                            val points = withContext(Dispatchers.Default) {
+                                val jsonObject = JSONObject(bodyString)
+                                if (jsonObject.has("features")) {
+                                    Utils.extractLatLngFromSelfServer(bodyString)
+                                } else {
+                                    emptyList()
+                                }
+                            }
+                            if (points.isNotEmpty()) {
+                                handleResolvedPolyline(routeKey, points)
+                            } else {
+                                val src = lastPolylineSrc ?: return@launch
+                                val dst = lastPolylineDst ?: return@launch
+                                callPolylineAfterFail(src, dst, linePosition, providers, routeKey)
+                            }
+                        } catch (e: Exception) {
+                            logger.e("ActiveRide Saudi polyline parse failure", e)
+                            val src = lastPolylineSrc ?: return@launch
+                            val dst = lastPolylineDst ?: return@launch
+                            callPolylineAfterFail(src, dst, linePosition, providers, routeKey)
+                        }
+                    }
+                }
+
+                override fun onFailure(call: Call<JsonObject>, t: Throwable) {
+                    logger.e("ActiveRide Saudi polyline failure", t)
+                    val src = lastPolylineSrc ?: return
+                    val dst = lastPolylineDst ?: return
+                    callPolylineAfterFail(src, dst, linePosition, providers, routeKey)
+                }
+            })
+    }
+
+    private fun handleResolvedPolyline(routeKey: String, points: List<LatLng>) {
+        if (routeKey != buildRouteKey(lastPolylineSrc, lastPolylineDst)) {
+            logger.d("Ignoring stale active ride polyline for routeKey=$routeKey")
+            if (inFlightRouteKey == routeKey) {
+                inFlightRouteKey = null
+            }
+            return
+        }
+        if (points.isEmpty()) {
+            logger.w("ActiveRide polyline resolved empty routeKey=$routeKey")
+            if (inFlightRouteKey == routeKey) {
+                inFlightRouteKey = null
+            }
+            return
+        }
+
+        logger.d("ActiveRide polyline resolved routeKey=$routeKey points=${points.size}")
+        drawPolyline(points)
+        lastResolvedRouteKey = routeKey
+        if (inFlightRouteKey == routeKey) {
+            inFlightRouteKey = null
+        }
+    }
+
+    private fun drawPolyline(points: List<LatLng>) {
+        activity.runOnUiThread {
+            activeRidePolyline?.remove()
+            val options = PolylineOptions()
+                .color(ContextCompat.getColor(activity, R.color.dark_blue))
+                .width(10f)
+                .geodesic(true)
+                .zIndex(1f)
+
+            points.forEach { options.add(it) }
+            activeRidePolyline = activity.mMap?.addPolyline(options)
+            logger.d("ActiveRide polyline drawn points=${points.size} created=${activeRidePolyline != null}")
+            activity.recenterActiveRideMap()
+        }
+    }
+
+    private fun maybeLoadDriverIcon(iconUrl: String?) {
+        val normalizedUrl = iconUrl?.trim().orEmpty()
+        if (normalizedUrl.isBlank()) {
+            logger.d("ActiveRide driver icon: keeping default drawable because url is blank")
+            return
+        }
+        if (normalizedUrl.contains("user.png", ignoreCase = true)) {
+            logger.d("ActiveRide driver icon: keeping default drawable because url looks like placeholder image")
+            return
+        }
+        if (normalizedUrl == lastLoadedIconUrl) return
+
+        lastLoadedIconUrl = normalizedUrl
+        Glide.with(activity)
+            .asBitmap()
+            .load(normalizedUrl)
+            .into(object : CustomTarget<Bitmap>(60, 114) {
+                override fun onResourceReady(resource: Bitmap, transition: Transition<in Bitmap>?) {
+                    logger.d("ActiveRide driver icon loaded from url")
+                    driverMarker?.setIcon(BitmapDescriptorFactory.fromBitmap(resource))
+                }
+
+                override fun onLoadCleared(placeholder: Drawable?) = Unit
+            })
+    }
+
+    private fun buildRouteKey(src: LatLng?, dst: LatLng?): String {
+        if (src == null || dst == null) return ""
+        return "${src.latitude},${src.longitude}->${dst.latitude},${dst.longitude}"
+    }
+
+    private fun animateMarkerToICS(
+        marker: Marker?,
+        finalPosition: LatLng,
+        latLngInterpolator: MapInterpolator
+    ) {
+        if (marker == null) return
+
+        val typeEvaluator = android.animation.TypeEvaluator<LatLng> { fraction, startValue, endValue ->
+            latLngInterpolator.interpolate(fraction, startValue, endValue)
+        }
+        val property = Property.of(Marker::class.java, LatLng::class.java, "position")
+        val animator = android.animation.ObjectAnimator.ofObject(
+            marker,
+            property,
+            typeEvaluator,
+            finalPosition
+        )
+        animator.duration = 2000
+        animator.start()
+    }
+
+    interface MapInterpolator {
+        fun interpolate(fraction: Float, a: LatLng, b: LatLng): LatLng
+
+        class LinearFixed : MapInterpolator {
+            override fun interpolate(fraction: Float, a: LatLng, b: LatLng): LatLng {
+                val lat = (b.latitude - a.latitude) * fraction + a.latitude
+                var lngDelta = b.longitude - a.longitude
+                if (kotlin.math.abs(lngDelta) > 180) {
+                    lngDelta -= kotlin.math.sign(lngDelta) * 360
+                }
+                val lng = lngDelta * fraction + a.longitude
+                return LatLng(lat, lng)
+            }
+        }
+    }
+}
