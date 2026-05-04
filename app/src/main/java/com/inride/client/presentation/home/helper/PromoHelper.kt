@@ -15,18 +15,28 @@ class PromoHelper(private val activity: HomeActivity) {
 
     fun showPromoBanner(state: PromoBannerUiState) {
         logger.d("showPromoBanner: title=${state.title}")
+        val wasVisible = activity.isPromoVisible
         activity.promoBannerState = state
         activity.isPromoVisible = state.isVisible
         activity.binding?.includeFindDriver?.composePromoBanner?.visibility =
             if (state.isVisible) View.VISIBLE else View.GONE
         activity.binding?.includeFindDriver?.composePromoBanner?.alpha = 1f
+
+        if (wasVisible != state.isVisible) {
+            activity.mapHelper.updateFindDriverCameraBoundsDebounced(if (state.isVisible) "promo_visible" else "promo_hidden")
+        }
     }
 
     fun showOutstandingTopBanner(state: PromoBannerUiState) {
         logger.d("showOutstandingTopBanner: title=${state.title}")
+        val wasVisible = activity.binding?.includeFindDriver?.composeOutstandingTopBanner?.visibility == View.VISIBLE
         activity.outstandingTopBannerState = state
         activity.binding?.includeFindDriver?.composeOutstandingTopBanner?.visibility =
             if (state.isVisible) View.VISIBLE else View.GONE
+
+        if (wasVisible != state.isVisible) {
+            activity.mapHelper.updateFindDriverCameraBoundsDebounced(if (state.isVisible) "outstanding_visible" else "outstanding_hidden")
+        }
     }
 
     fun updateVehicleListContainerStyle(isExpanded: Boolean) {
@@ -36,16 +46,25 @@ class PromoHelper(private val activity: HomeActivity) {
 
     fun hidePromoBanner() {
         logger.d("hidePromoBanner: Hiding promo banners")
+        val wasVisible = activity.isPromoVisible
         activity.isPromoVisible = false
         activity.promoBannerState = activity.promoBannerState.copy(isVisible = false, isOutstanding = false)
         activity.binding?.includeFindDriver?.composePromoBanner?.visibility = View.GONE
-        // Hide the actual views/compose states related to promos
+        
+        if (wasVisible) {
+            activity.mapHelper.updateFindDriverCameraBoundsDebounced("promo_hidden")
+        }
     }
 
     fun hideOutstandingTopBanner() {
         logger.d("hideOutstandingTopBanner: Hiding top banner")
+        val wasVisible = activity.binding?.includeFindDriver?.composeOutstandingTopBanner?.visibility == View.VISIBLE
         activity.outstandingTopBannerState = activity.outstandingTopBannerState.copy(isVisible = false)
         activity.binding?.includeFindDriver?.composeOutstandingTopBanner?.visibility = View.GONE
+
+        if (wasVisible) {
+            activity.mapHelper.updateFindDriverCameraBoundsDebounced("outstanding_hidden")
+        }
     }
 
     /**
