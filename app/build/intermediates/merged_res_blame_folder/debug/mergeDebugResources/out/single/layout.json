@@ -64,10 +64,6 @@
         "source": "/Users/shubhamjain/.gradle/daemon/8.9/com.inride.client.app-main-121:/layout/destination_marker_layout.xml"
     },
     {
-        "merged": "com.inride.client.app-mergeDebugResources-118:/layout/activity_home.xml",
-        "source": "com.inride.client.app-main-121:/layout/activity_home.xml"
-    },
-    {
         "merged": "/Users/shubhamjain/.gradle/daemon/8.9/com.inride.client.app-mergeDebugResources-118:/layout/activity_arriving_driver.xml",
         "source": "/Users/shubhamjain/.gradle/daemon/8.9/com.inride.client.app-main-121:/layout/activity_arriving_driver.xml"
     },

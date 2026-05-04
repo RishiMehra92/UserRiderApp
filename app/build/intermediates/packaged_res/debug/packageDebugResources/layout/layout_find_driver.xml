@@ -426,7 +426,9 @@
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:id="@+id/slidingLayoutConfirm"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
+                app:behavior_fitToContents="false"
+                app:behavior_expandedOffset="120dp"
+                android:layout_height="@dimen/_320sdp"
                 android:background="@drawable/rounded_dialog"
                 android:elevation="@dimen/_8sdp"
                 android:clipToOutline="true"
@@ -1067,7 +1069,7 @@
                 android:id="@+id/slidingLayoutBottomConfirm"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:behavior_peekHeight="@dimen/_170sdp"
+                app:behavior_peekHeight="@dimen/_120sdp"
                 app:behavior_hideable="false"
                 android:visibility="visible"
                 app:layout_behavior="@string/bottom_sheet_behavior">

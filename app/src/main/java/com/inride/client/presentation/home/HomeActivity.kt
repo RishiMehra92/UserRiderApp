@@ -30,6 +30,7 @@ import android.view.Menu
 import android.view.MotionEvent
 import android.view.View
 import android.view.View.OnFocusChangeListener
+import android.view.ViewGroup
 import android.view.WindowManager
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
@@ -177,7 +178,6 @@ import android.view.Gravity
 import com.inride.client.presentation.theme.InRideTheme
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
-import android.view.ViewGroup
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.collectAsState
@@ -1171,18 +1171,32 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 }
             }
         })
+        // Step 6 Fix: Avoid large blank space by wrapping content and tightening vertical alignment.
+        // Make the XML containers wrap their content so they don't reserve extra white space.
+        val llParams = binding!!.includeFindDriver.llConfirmScreen.layoutParams as ConstraintLayout.LayoutParams
+        llParams.height = ViewGroup.LayoutParams.WRAP_CONTENT
+        // Remove bottom constraint to prevent the container from centering vertically in the sheet.
+        llParams.bottomToBottom = ConstraintLayout.LayoutParams.UNSET
+        binding!!.includeFindDriver.llConfirmScreen.layoutParams = llParams
+
+        binding!!.includeFindDriver.rlVehicleListContainer.layoutParams.height = ViewGroup.LayoutParams.WRAP_CONTENT
+        binding!!.includeFindDriver.composeVehicleListSecond.layoutParams.height = ViewGroup.LayoutParams.WRAP_CONTENT
+
         val paymentPeek = behaviorConfirmButton!!.peekHeight // from XML _170sdp
         val sdp5 = (5f * dp).toInt()
 
-        // Content above payment bar: containerPad(8) + handle(4) + optionsGap(_5sdp) + rideOptions(~44dp) + listGap(_5sdp) + extraBuffer(2dp)
-        val topStaticPx = (58 * dp).toInt() + (2 * sdp5)
+        // Content above payment bar: containerPad(8) + handle(4) + optionsGap(_5sdp) + rideOptions(~44dp) + listGap(_5sdp)
+        // Reduced from 54dp to 46dp for a tighter fit.
+        val topStaticPx = (46 * dp).toInt() + (2 * sdp5)
 
-        // 1 Item height = ~86dp to ensure no clipping bounds
-        val singleItemPx = (86 * dp).toInt()
+        // 1.5 items height = ~110dp (tighter than 117dp to ensure no gap)
+        val itemHintPx = (110 * dp).toInt()
 
-        val oneItemPx = topStaticPx + singleItemPx
+        val totalVehicleContentPx = topStaticPx + itemHintPx
 
-        behaviorConfirm!!.peekHeight = paymentPeek + oneItemPx
+        // Total peek = PaymentPeek + VehicleContent.
+        // Significant reduction to ensure the vehicle list and payment section are compact.
+        behaviorConfirm!!.peekHeight = paymentPeek + totalVehicleContentPx
         behaviorConfirmButton!!.maxHeight = 300 * 3
         behaviorConfirmButton!!.isDraggable = false
         // Set initial container style (no promo at startup)
@@ -5569,7 +5583,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                     regions = secondDisplayRegions,
                     currency = mCurrency ?: "",
                     isScheduleOn = isScheduleON,
-                    maxItems = 1,
+                    maxItems = 2,
                     isSecondList = true,
                     isBottomSheetExpanded = false, // collapsed list never scrolls internally
                     callbacks = vehicleSelectionHelper.createVehicleListCallbacks(isSecondList = true),

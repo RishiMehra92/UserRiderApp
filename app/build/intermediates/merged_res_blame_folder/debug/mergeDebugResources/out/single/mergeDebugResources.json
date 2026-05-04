@@ -84,10 +84,6 @@
         "source": "/Users/shubhamjain/.gradle/daemon/8.9/com.inride.client.app-main-121:/drawable/bg_menu_item_color_black.xml"
     },
     {
-        "merged": "com.inride.client.app-debug-119:/layout_activity_home.xml.flat",
-        "source": "com.inride.client.app-main-121:/layout/activity_home.xml"
-    },
-    {
         "merged": "/Users/shubhamjain/.gradle/daemon/8.9/com.inride.client.app-debug-119:/drawable_ic_seat_new.xml.flat",
         "source": "/Users/shubhamjain/.gradle/daemon/8.9/com.inride.client.app-main-121:/drawable/ic_seat_new.xml"
     },
@@ -106,10 +102,6 @@
     {
         "merged": "/Users/shubhamjain/.gradle/daemon/8.9/com.inride.client.app-debug-119:/drawable_discount_new.xml.flat",
         "source": "/Users/shubhamjain/.gradle/daemon/8.9/com.inride.client.app-main-121:/drawable/discount_new.xml"
-    },
-    {
-        "merged": "com.inride.client.app-debug-119:/drawable_rounded_dialog.xml.flat",
-        "source": "com.inride.client.app-main-121:/drawable/rounded_dialog.xml"
     },
     {
         "merged": "/Users/shubhamjain/.gradle/daemon/8.9/com.inride.client.app-debug-119:/raw_fail_transaction.json.flat",
@@ -324,12 +316,12 @@
         "source": "/Users/shubhamjain/.gradle/daemon/8.9/com.inride.client.app-main-121:/xml/remote_config_defaults.xml"
     },
     {
-        "merged": "/Users/shubhamjain/.gradle/daemon/8.9/com.inride.client.app-debug-119:/drawable_notification_small_ic.png.flat",
-        "source": "/Users/shubhamjain/.gradle/daemon/8.9/com.inride.client.app-main-121:/drawable/notification_small_ic.png"
-    },
-    {
         "merged": "/Users/shubhamjain/.gradle/daemon/8.9/com.inride.client.app-debug-119:/layout_activity_home.xml.flat",
         "source": "/Users/shubhamjain/.gradle/daemon/8.9/com.inride.client.app-main-121:/layout/activity_home.xml"
+    },
+    {
+        "merged": "/Users/shubhamjain/.gradle/daemon/8.9/com.inride.client.app-debug-119:/drawable_notification_small_ic.png.flat",
+        "source": "/Users/shubhamjain/.gradle/daemon/8.9/com.inride.client.app-main-121:/drawable/notification_small_ic.png"
     },
     {
         "merged": "/Users/shubhamjain/.gradle/daemon/8.9/com.inride.client.app-debug-119:/drawable_share_ride_details.xml.flat",
@@ -412,12 +404,12 @@
         "source": "/Users/shubhamjain/.gradle/daemon/8.9/com.inride.client.app-main-121:/drawable/ic_selected_cards.xml"
     },
     {
-        "merged": "/Users/shubhamjain/.gradle/daemon/8.9/com.inride.client.app-debug-119:/drawable_contact_icon_ic.xml.flat",
-        "source": "/Users/shubhamjain/.gradle/daemon/8.9/com.inride.client.app-main-121:/drawable/contact_icon_ic.xml"
-    },
-    {
         "merged": "/Users/shubhamjain/.gradle/daemon/8.9/com.inride.client.app-debug-119:/drawable_search.xml.flat",
         "source": "/Users/shubhamjain/.gradle/daemon/8.9/com.inride.client.app-main-121:/drawable/search.xml"
+    },
+    {
+        "merged": "/Users/shubhamjain/.gradle/daemon/8.9/com.inride.client.app-debug-119:/drawable_contact_icon_ic.xml.flat",
+        "source": "/Users/shubhamjain/.gradle/daemon/8.9/com.inride.client.app-main-121:/drawable/contact_icon_ic.xml"
     },
     {
         "merged": "/Users/shubhamjain/.gradle/daemon/8.9/com.inride.client.app-debug-119:/drawable_ic_save_location_place.xml.flat",
@@ -654,10 +646,6 @@
     {
         "merged": "/Users/shubhamjain/.gradle/daemon/8.9/com.inride.client.app-debug-119:/drawable-v24_flag_eg_new.png.flat",
         "source": "/Users/shubhamjain/.gradle/daemon/8.9/com.inride.client.app-main-121:/drawable-v24/flag_eg_new.png"
-    },
-    {
-        "merged": "com.inride.client.app-debug-119:/drawable_find_driver_sheet_bg.xml.flat",
-        "source": "com.inride.client.app-main-121:/drawable/find_driver_sheet_bg.xml"
     },
     {
         "merged": "/Users/shubhamjain/.gradle/daemon/8.9/com.inride.client.app-debug-119:/drawable_ror.png.flat",
@@ -1850,6 +1838,10 @@
     {
         "merged": "/Users/shubhamjain/.gradle/daemon/8.9/com.inride.client.app-debug-119:/drawable_call_icon_ic.xml.flat",
         "source": "/Users/shubhamjain/.gradle/daemon/8.9/com.inride.client.app-main-121:/drawable/call_icon_ic.xml"
+    },
+    {
+        "merged": "/Users/shubhamjain/.gradle/daemon/8.9/com.inride.client.app-debug-119:/drawable_find_driver_sheet_bg.xml.flat",
+        "source": "/Users/shubhamjain/.gradle/daemon/8.9/com.inride.client.app-main-121:/drawable/find_driver_sheet_bg.xml"
     },
     {
         "merged": "/Users/shubhamjain/.gradle/daemon/8.9/com.inride.client.app-debug-119:/drawable_ic_gps.png.flat",

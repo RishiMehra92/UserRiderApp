@@ -3,12 +3,14 @@ package com.inride.client.presentation.home.ui
 import android.content.Context
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.rememberNestedScrollInteropConnection
+import androidx.compose.ui.unit.dp
 import com.google.common.reflect.TypeToken
 import com.google.gson.GsonBuilder
 import com.inride.client.domain.models.regionfare.Region
@@ -73,7 +75,11 @@ fun VehicleRegionList(
         // NO nested scroll interop. All touch/drag gestures pass through
         // to the parent View system.
         Column(
-            modifier = modifier.fillMaxWidth()
+            modifier = if (isSecondList && maxItems == 2) {
+                modifier.fillMaxWidth().heightIn(max = 132.dp)
+            } else {
+                modifier.fillMaxWidth()
+            }
         ) {
             displayRegions.forEachIndexed { index, region ->
                 VehicleRegionItemContent(

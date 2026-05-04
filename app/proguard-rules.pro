@@ -22,7 +22,17 @@
 }
 
 # Driver lookup response models are used heavily in polling/socket parsing.
--keep class com.inride.client.data.remote.response.driverLook.** { *; }
+-keep class com.inride.client.data.remote.response.** { *; }
+
+# Domain models (API requests and responses)
+-keep class com.inride.client.domain.models.** { *; }
+-keepclassmembers class com.inride.client.domain.models.** {
+    <fields>;
+    <methods>;
+}
+
+# Core database models
+-keep class com.inride.client.core.database.** { *; }
 
 # EventBus
 -keepclassmembers class * {
