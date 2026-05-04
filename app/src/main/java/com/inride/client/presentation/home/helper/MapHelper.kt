@@ -97,6 +97,10 @@ class MapHelper(val activity: HomeActivity) {
     private var pendingFinalRouteKey: String? = null
     private var pendingFinalRoutePoints: List<LatLng>? = null
 
+    // Debounce handler for Find Driver camera updates to prevent jumping/repeated loops
+    private val findDriverCameraHandler = Handler(android.os.Looper.getMainLooper())
+    private var findDriverCameraRunnable: Runnable? = null
+
     companion object {
         // FIX 4: Cache Typeface so ResourcesCompat.getFont() only hits disk once per app session.
         // Previously it was called for every ETA marker drawn (could be called 5–10x per second
@@ -139,7 +143,7 @@ class MapHelper(val activity: HomeActivity) {
         val binding = activity.binding ?: return
         val include = binding.includeFindDriver
 
-        logger.d("MapCameraUpdate: reason=$reason")
+        android.util.Log.d("CAMERA_FIND_DRIVER", "animate reason=$reason")
 
         // 1. Collect points for bounds
         val builder = LatLngBounds.Builder()
@@ -179,12 +183,14 @@ class MapHelper(val activity: HomeActivity) {
         var top = (20 * dp).toInt()
         
         if (binding.rrBlurToolbar.visibility == View.VISIBLE) {
-            top += binding.rrBlurToolbar.height
+            // Use safe default (56dp) if view not yet measured
+            top += if (binding.rrBlurToolbar.height > 0) binding.rrBlurToolbar.height else (56 * dp).toInt()
         }
         
         if (include.composeOutstandingTopBanner.visibility == View.VISIBLE) {
             // Include height + extra gap
-            top += include.composeOutstandingTopBanner.height + (10 * dp).toInt()
+            top += if (include.composeOutstandingTopBanner.height > 0) include.composeOutstandingTopBanner.height else (40 * dp).toInt()
+            top += (10 * dp).toInt()
         }
         
         // --- Bottom Padding ---
@@ -195,7 +201,7 @@ class MapHelper(val activity: HomeActivity) {
         val sheetHeight = if (sheetTop > 0 && sheetTop < screenHeight) {
             screenHeight - sheetTop
         } else {
-            // Fallback to peek height
+            // Fallback to peek height or 35% screen
             if (activity.behaviorConfirm != null && activity.behaviorConfirm!!.peekHeight > 0) {
                 activity.behaviorConfirm!!.peekHeight
             } else {
@@ -207,12 +213,15 @@ class MapHelper(val activity: HomeActivity) {
         
         // Promo banner (anchored above sheet)
         if (include.composePromoBanner.visibility == View.VISIBLE) {
-            bottom += include.composePromoBanner.height + (8 * dp).toInt()
+            // Safe default (70dp) for promo banner
+            bottom += if (include.composePromoBanner.height > 0) include.composePromoBanner.height else (70 * dp).toInt()
+            bottom += (8 * dp).toInt()
         }
         
         // Busy/NoRegion banner (also anchored above sheet)
         if (include.llNoRegionFound.visibility == View.VISIBLE) {
-            bottom += include.llNoRegionFound.height + (8 * dp).toInt()
+            bottom += if (include.llNoRegionFound.height > 0) include.llNoRegionFound.height else (50 * dp).toInt()
+            bottom += (8 * dp).toInt()
         }
         
         // Extra safe margin at bottom
@@ -242,6 +251,15 @@ class MapHelper(val activity: HomeActivity) {
                 map.animateCamera(CameraUpdateFactory.newLatLngZoom(LatLng(srcLat, srcLng), 16f))
             }
         }
+    }
+
+    fun updateFindDriverCameraBoundsDebounced(reason: String, durationMS: Int = 1000) {
+        findDriverCameraRunnable?.let { findDriverCameraHandler.removeCallbacks(it) }
+        val newRunnable = Runnable {
+            updateFindDriverCameraBounds(reason, durationMS)
+        }
+        findDriverCameraRunnable = newRunnable
+        findDriverCameraHandler.postDelayed(newRunnable, 250)
     }
 
     private fun applyMapBoundsAndPadding(durationMS: Int) {
@@ -1578,6 +1596,9 @@ class MapHelper(val activity: HomeActivity) {
             val markerB = AddCustomerHelper().addCustomerPointB(activity.mContext, map, LatLng(activity.destinationLatitude, activity.destinationLongitude), "NA", activity.layoutInflater)
             if (markerB != null) activity.markersCustomers.add(markerB)
         }
+
+        // Requirement Step 3: Animate to show initial markers smoothly
+        updateFindDriverCameraBoundsDebounced("markers_initial")
     }
 
     private fun buildCurrentRouteKey(): String {
@@ -1807,6 +1828,9 @@ class MapHelper(val activity: HomeActivity) {
                 }
                 FindDriverSessionCache.putPolyline(routeKey, points, provider)
                 finishPolylineRequest(routeKey, success = true)
+
+                // Requirement Step 3: Animate to show full route smoothly
+                updateFindDriverCameraBoundsDebounced("polyline_ready")
             } catch (e: Exception) {
                 logger.e("drawFinalPolylineNow failed", e)
                 finishPolylineRequest(routeKey, success = false)
