@@ -1,3 +1,0 @@
-<resources>
-  <string name="com.google.firebase.crashlytics.version_control_info">"repositories {\n  system: GIT\n  local_root_path: \"$PROJECT_DIR\"\n  revision: \"7c754b3785819077778c7e536a49e67513f34948\"\n}\n"</string>
-</resources>

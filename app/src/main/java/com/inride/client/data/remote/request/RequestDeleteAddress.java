@@ -5,16 +5,26 @@ package com.inride.client.data.remote.request;
  */
 public class RequestDeleteAddress {
 
+    @com.google.gson.annotations.SerializedName("access_token")
     private String access_token;
+    @com.google.gson.annotations.SerializedName("address_id")
     private String address_id;
+    @com.google.gson.annotations.SerializedName("operator_token")
     private String operator_token;
+    @com.google.gson.annotations.SerializedName("client_id")
     private String client_id;
+    @com.google.gson.annotations.SerializedName("locale")
     private String locale;
 
+    @com.google.gson.annotations.SerializedName("app_version")
     private String app_version;
+    @com.google.gson.annotations.SerializedName("login_type")
     private String login_type;
+    @com.google.gson.annotations.SerializedName("latitude")
     private String latitude;
+    @com.google.gson.annotations.SerializedName("device_type")
     private String device_type;
+    @com.google.gson.annotations.SerializedName("longitude")
     private String longitude;
 
     public String getApp_version() {

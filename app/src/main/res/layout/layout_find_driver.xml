@@ -428,7 +428,7 @@
                 android:layout_width="match_parent"
                 app:behavior_fitToContents="false"
                 app:behavior_expandedOffset="120dp"
-                android:layout_height="@dimen/_320sdp"
+                android:layout_height="@dimen/_350sdp"
                 android:background="@drawable/rounded_dialog"
                 android:elevation="@dimen/_8sdp"
                 android:clipToOutline="true"
