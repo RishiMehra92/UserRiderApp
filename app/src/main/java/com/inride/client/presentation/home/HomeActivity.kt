@@ -1078,41 +1078,19 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         setupPromoCodeSheet()
         setupPlacePickerCompose()
         // ComposeViews don't need LayoutManager — handled by LazyColumn internally
-        behaviorConfirm = BottomSheetBehavior.from<ConstraintLayout?>(binding!!.includeFindDriver.slidingLayoutConfirm)
+        behaviorConfirm = BottomSheetBehavior.from(binding!!.includeFindDriver.llConfirmScreen)
         behaviorConfirmButton =
-            BottomSheetBehavior.from<ConstraintLayout?>(binding!!.includeFindDriver.slidingLayoutBottomConfirm)
-        try {
-            binding!!.getRoot().findViewById<ShimmerFrameLayout>(R.id.shimmer_view_container_car_list).setShimmer(AlphaHighlightBuilder().setDuration(2000L).build())
-            binding!!.includeFindDriver.shimmerViewContainerCarList.setShimmer(
-                AlphaHighlightBuilder().setDuration(2000L).build()
-            )
-            binding!!.getRoot().findViewById<ShimmerFrameLayout>(R.id.shimmer_view_container_two).setShimmer(
-                AlphaHighlightBuilder().setDuration(2000L).build()
-            )
-        } catch (e: Exception) {
-            logger.e("Exception occurred", e)
-        }
-        // 2-state bottom sheet: collapsed (peek) → expanded (capped at 75% screen).
-        // isFitToContents = true gives only collapsed + expanded (no half-expanded step).
-        // maxHeight caps expansion so the sheet never goes beyond 75%.
-        behaviorConfirm!!.isFitToContents = true
-        behaviorConfirm!!.maxHeight = (screenHeight * 0.75f).toInt()
+            BottomSheetBehavior.from(binding!!.includeFindDriver.llPaymentArea)
 
-        val dp = resources.displayMetrics.density
-        val paymentPeek = behaviorConfirmButton!!.peekHeight // from XML _170sdp
-        val sdp5 = (5f * dp).toInt()
+        behaviorConfirm!!.isHideable = false
+        behaviorConfirm!!.peekHeight = resources.getDimensionPixelSize(R.dimen._300sdp)
+        behaviorConfirm!!.state = BottomSheetBehavior.STATE_COLLAPSED
 
-        // Content above payment bar: containerPad(8) + handle(4) + optionsGap(_5sdp) + rideOptions(~44dp) + listGap(_5sdp) + extraBuffer(2dp)
-        val topStaticPx = (58 * dp).toInt() + (2 * sdp5)
-
-        // 1 Item height = ~86dp to ensure no clipping bounds
-        val singleItemPx = (86 * dp).toInt()
-
-        val oneItemPx = topStaticPx + singleItemPx
-
-        behaviorConfirm!!.peekHeight = paymentPeek + oneItemPx
-        behaviorConfirmButton!!.maxHeight = 300 * 3
+        behaviorConfirmButton!!.isHideable = false
+        behaviorConfirmButton!!.peekHeight = resources.getDimensionPixelSize(R.dimen._170sdp)
+        behaviorConfirmButton!!.state = BottomSheetBehavior.STATE_EXPANDED
         behaviorConfirmButton!!.isDraggable = false
+
         // Set initial container style (no promo at startup)
         promoHelper.updateVehicleListContainerStyle(false)
 
@@ -5424,7 +5402,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                     regions = secondDisplayRegions,
                     currency = mCurrency ?: "",
                     isScheduleOn = isScheduleON,
-                    maxItems = 3,
+
                     isSecondList = true,
                     isBottomSheetExpanded = false, // collapsed list never scrolls internally
                     callbacks = vehicleSelectionHelper.createVehicleListCallbacks(isSecondList = true),

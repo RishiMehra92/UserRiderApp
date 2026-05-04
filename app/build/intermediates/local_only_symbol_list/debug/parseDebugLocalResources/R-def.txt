@@ -562,7 +562,6 @@ id composePlacePicker
 id composePromoBanner
 id composeRideOptions
 id composeRidePanel
-id composeUnifiedFindDriver
 id composeVehicleList
 id composeVehicleListSecond
 id confirmScreenTextViewPoolInfo1
@@ -641,6 +640,7 @@ id llDataFounOnSetOnMap
 id llDestination
 id llNoLocationOnSetOnMap
 id llNoRegionFound
+id llPaymentArea
 id llPaymentDialog
 id llPlacePickerMain
 id llPromoCode
@@ -735,7 +735,6 @@ id shimmer_view_container_two
 id shimmer_view_dialog
 id shimmer_view_dialogFindDriverConfirm
 id shimmer_view_home
-id slidingLayoutBottomConfirm
 id slidingLayoutConfirm
 id slidingLayoutInital
 id swipe_layout

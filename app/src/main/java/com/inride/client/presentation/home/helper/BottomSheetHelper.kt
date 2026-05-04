@@ -140,10 +140,8 @@ class BottomSheetHelper(private val activity: HomeActivity) {
                         BottomSheetBehavior.STATE_COLLAPSED -> {
                             activity.behaviorConfirmButton!!.isHideable = false
                             activity.behaviorConfirmButton!!.setState(BottomSheetBehavior.STATE_EXPANDED)
-                            activity.binding!!.includeFindDriver.slidingLayoutBottomConfirm.alpha = 1f
                         }
                         BottomSheetBehavior.STATE_EXPANDED -> {
-                            // Expanded at 75% — hide payment bar
                             activity.behaviorConfirmButton!!.isHideable = true
                             activity.behaviorConfirmButton!!.setState(BottomSheetBehavior.STATE_HIDDEN)
                         }
@@ -160,11 +158,9 @@ class BottomSheetHelper(private val activity: HomeActivity) {
                         return
                     }
                     BottomSheetBehavior.STATE_COLLAPSED -> {
-                        // Collapsed: show collapsed list + payment visible
                         activity.isVehicleSheetExpanded = false
                         activity.behaviorConfirmButton!!.isHideable = false
                         activity.behaviorConfirmButton!!.setState(BottomSheetBehavior.STATE_EXPANDED)
-                        activity.binding!!.includeFindDriver.slidingLayoutBottomConfirm.alpha = 1f
                         activity.refreshVehicleLists()
 
                         activity.recyclerViewVehicle!!.visibility = View.GONE
@@ -172,11 +168,8 @@ class BottomSheetHelper(private val activity: HomeActivity) {
                         activity.recyclerViewVehicleSecond!!.visibility = View.VISIBLE
                         activity.recyclerViewVehicleSecond!!.alpha = 1f
                         activity.isupDonw = false
-
-                        activity.updateNativeRecenterVisibility(true)
                     }
                     BottomSheetBehavior.STATE_EXPANDED -> {
-                        // Expanded (75% max): full vehicle list, payment hidden
                         activity.isVehicleSheetExpanded = true
                         activity.behaviorConfirmButton!!.isHideable = true
                         activity.behaviorConfirmButton!!.setState(BottomSheetBehavior.STATE_HIDDEN)
@@ -187,32 +180,15 @@ class BottomSheetHelper(private val activity: HomeActivity) {
                         activity.recyclerViewVehicle!!.visibility = View.VISIBLE
                         activity.recyclerViewVehicle!!.alpha = 1f
                         activity.isupDonw = true
-
-                        activity.updateNativeRecenterVisibility(false)
                     }
-                }
-                if (activity.promoBannerState.isVisible) {
-                    activity.binding!!.includeFindDriver.composePromoBanner.visibility = View.VISIBLE
-                    activity.binding!!.includeFindDriver.composePromoBanner.alpha = 1f
                 }
             }
 
             override fun onSlide(bottomSheet: View, slideOffset: Float) {
-                if (activity.promoBannerState.isVisible) {
-                    activity.binding!!.includeFindDriver.composePromoBanner.alpha = 1f
-                }
-
                 // Crossfade: collapsed list → full list between 0.0 → 0.3
                 val listSwapProgress = (slideOffset / 0.3f).coerceIn(0f, 1f)
                 activity.recyclerViewVehicleSecond!!.alpha = 1f - listSwapProgress
                 activity.recyclerViewVehicle!!.alpha = listSwapProgress
-
-                // Payment section: fade out as sheet expands (0.5→1.0)
-                try {
-                    val paymentAlpha = ((1f - slideOffset) / 0.5f).coerceIn(0f, 1f)
-                    activity.binding!!.includeFindDriver.slidingLayoutBottomConfirm.alpha =
-                        if (slideOffset > 0.5f) paymentAlpha else 1f
-                } catch (_: Exception) {}
 
                 // Slide current location button with bottom sheet
                 try {
@@ -233,6 +209,7 @@ class BottomSheetHelper(private val activity: HomeActivity) {
                 activity.isupDonw = slideOffset > 0.1f
             }
         })
+
         activity.behaviorConfirmButton!!.addBottomSheetCallback(object : BottomSheetCallback() {
             override fun onStateChanged(bottomSheet: View, newState: Int) {
             }
