@@ -175,6 +175,9 @@ class BottomSheetHelper(private val activity: HomeActivity) {
                         activity.isupDonw = false
 
                         activity.updateNativeRecenterVisibility(true)
+
+                        // Requirement Step 5: Recenter map for collapsed sheet
+                        activity.mapHelper.updateFindDriverCameraBoundsDebounced("bottom_sheet_collapsed")
                     }
                     BottomSheetBehavior.STATE_EXPANDED -> {
                         // Expanded (75% max): full vehicle list, payment hidden
@@ -190,6 +193,9 @@ class BottomSheetHelper(private val activity: HomeActivity) {
                         activity.isupDonw = true
 
                         activity.updateNativeRecenterVisibility(false)
+
+                        // Requirement Step 5: Recenter map for expanded sheet
+                        activity.mapHelper.updateFindDriverCameraBoundsDebounced("bottom_sheet_expanded")
                     }
                 }
                 if (activity.promoBannerState.isVisible) {
@@ -232,6 +238,9 @@ class BottomSheetHelper(private val activity: HomeActivity) {
                 } catch (_: Exception) {}
 
                 activity.isupDonw = slideOffset > 0.1f
+
+                // Requirement Step 5: Smoothly recenter while sliding (debounced to avoid jitter)
+                activity.mapHelper.updateFindDriverCameraBoundsDebounced("bottom_sheet_sliding")
             }
         })
         activity.behaviorConfirmButton!!.addBottomSheetCallback(object : BottomSheetCallback() {
