@@ -304,6 +304,9 @@ class MapHelper(val activity: HomeActivity) {
         // Reset the "too long" flag so polyline can be drawn for the new route
         activity.isToLong = false
 
+        // Requirement Step 2: Plot markers immediately before starting polyline fetch
+        plotFindDriverMarkersImmediate()
+
         // Fallback to Preferences if activity coordinates are not yet set (0.0)
         if (activity.sourceLatitude == 0.0 || activity.sourceLongitude == 0.0) {
             val savedLat = Preferences.get(activity.mContext, Preferences.KEY_LATITUDE).toDoubleOrNull() ?: 0.0
@@ -1549,6 +1552,31 @@ class MapHelper(val activity: HomeActivity) {
         } catch (e: Exception) {
             logger.e("PolylineDebug ORS exception", e)
             callPolylineAterFail(linePosition, modify, routeKey)
+        }
+    }
+
+    private fun plotFindDriverMarkersImmediate() {
+        val map = activity.mMap ?: return
+
+        // Only plot immediate placeholders if we don't have final regions/ETAs yet
+        // (If regions are populated, changeTimeInMarkerRegion will handle the markers)
+        if (activity.regions.isNotEmpty()) return
+
+        // Clear previous markers (including placeholders from DriverHelper)
+        activity.markersCustomers.forEach { it.remove() }
+        activity.markersCustomers.clear()
+
+        if (activity.sourceLatitude != 0.0 && activity.sourceLongitude != 0.0) {
+            val markerA = if (activity.isScheduleON) {
+                AddCustomerHelper().addCustomerSchedulePointA(map, LatLng(activity.sourceLatitude, activity.sourceLongitude), activity.scheduleDateTime, activity.layoutInflater)
+            } else {
+                AddCustomerHelper().addCustomerPointA(map, LatLng(activity.sourceLatitude, activity.sourceLongitude), "NA", activity.layoutInflater)
+            }
+            if (markerA != null) activity.markersCustomers.add(markerA)
+        }
+        if (activity.destinationLatitude != 0.0 && activity.destinationLongitude != 0.0) {
+            val markerB = AddCustomerHelper().addCustomerPointB(activity.mContext, map, LatLng(activity.destinationLatitude, activity.destinationLongitude), "NA", activity.layoutInflater)
+            if (markerB != null) activity.markersCustomers.add(markerB)
         }
     }
 
