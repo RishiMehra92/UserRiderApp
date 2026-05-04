@@ -110,9 +110,14 @@ data class ArrivingUiState(
     val shareEncryptedId: String = "",
 
     // Connection & Retries
+    val isSocketEtaActive: Boolean = false,
+    val etaSource: String = "API", // "API" or "SOCKET"
     val apiRetryCount: Int = 0,
     val socketRetryCount: Int = 0,
     val showTryAgainDialog: Boolean = false,
+
+    // Callback timer
+    val callbackTimerSeconds: Int = 0,
 
     // Error
     val errorMessage: String? = null

@@ -32,6 +32,7 @@ fun VehicleRegionList(
     regions: List<Region>,
     currency: String,
     isScheduleOn: Boolean,
+    maxItems: Int = Int.MAX_VALUE,
     isSecondList: Boolean = false,
     isBottomSheetExpanded: Boolean = false,
     callbacks: VehicleRegionListCallbacks = VehicleRegionListCallbacks(),
@@ -39,13 +40,17 @@ fun VehicleRegionList(
 ) {
     // Defensive copy — the backing ArrayList may be mutated on another thread while
     // LazyColumn is measuring, causing IndexOutOfBoundsException.
-    val displayRegions = regions.toList()
+    val displayRegions = if (maxItems < regions.size) {
+        regions.take(maxItems)
+    } else {
+        regions.toList()
+    }
 
     // When this is the full list, use LazyColumn with nested scroll interop
     // so the list structure stays stable across drag gestures.
     // We toggle `userScrollEnabled` based on expansion state to prevent
     // internal scrolling while the sheet is collapsed or dragging.
-    if (!isSecondList) {
+    if (maxItems == Int.MAX_VALUE) {
         val nestedScrollInterop = rememberNestedScrollInteropConnection()
         LazyColumn(
             modifier = modifier
@@ -112,11 +117,7 @@ private fun VehicleRegionItemContent(
             VehicleRegionDisplayData()
         },
         onItemClick = {
-            if (isSecondList && index == 2) {
-                callbacks.onExpandBottomSheet()
-            } else {
-                callbacks.onRegionSelected(index)
-            }
+            callbacks.onRegionSelected(index)
         },
         onInfoClick = {
             callbacks.onInfoClick(region, region.isHourly)

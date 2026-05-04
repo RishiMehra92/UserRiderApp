@@ -105,6 +105,13 @@ class LocationDataHelper(private val activity: HomeActivity) {
         }
     }
 
+    fun getCurrentLocation(): LatLng? {
+        if (lastHandledLat != 0.0 && lastHandledLng != 0.0) {
+            return LatLng(lastHandledLat, lastHandledLng)
+        }
+        return null
+    }
+
     fun callGetCityApiOnSetOnMap(selectedLat: Double, selectLong: Double) {
         activity.selectedLatSetOnMap = selectedLat
         activity.selectedLongSetOnMap = selectLong

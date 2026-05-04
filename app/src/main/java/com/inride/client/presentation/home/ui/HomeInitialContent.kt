@@ -99,6 +99,8 @@ data class WhereToUiState(
     val destinationSearchResults: List<SearchResultItem> = emptyList(),
     /** Set to true to request keyboard focus on the destination field (auto-reset after focus). */
     val requestDestinationFocus: Boolean = false,
+    /** Set to true to request keyboard focus on the source field (auto-reset after focus). */
+    val requestSourceFocus: Boolean = false,
     /** Show "Current Location" item in list — only when source field is cleared. */
     val showCurrentLocation: Boolean = false,
     /** Set to true to select all text in destination field (e.g. when returning from edit). */
@@ -158,6 +160,8 @@ data class HomeInitialCallbacks(
     val onSearchResultSaveClick: (SearchResultItem) -> Unit = {},
     /** Called after destination focus request has been consumed to reset the flag. */
     val onDestinationFocusConsumed: () -> Unit = {},
+    /** Called after source focus request has been consumed to reset the flag. */
+    val onSourceFocusConsumed: () -> Unit = {},
     /** Called after selectAll on destination has been consumed to reset the flag. */
     val onSelectAllDestinationConsumed: () -> Unit = {},
     /** Called after selectAll on source has been consumed to reset the flag. */
@@ -176,39 +180,55 @@ fun WhereToCard(
     val offset = state.slideOffset
     val density = LocalDensity.current
 
-    // FocusRequester for auto-focusing destination field when sheet expands
+    // FocusRequesters for auto-focusing fields when sheet expands
     val destinationFocusRequester = remember { FocusRequester() }
+    val sourceFocusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
 
-    // Auto-focus destination when requestDestinationFocus is set.
-    // Retry with increasing delay because expanded content may not be composed yet
-    // on rapid collapse→expand gestures.
-    LaunchedEffect(state.requestDestinationFocus) {
-        if (state.requestDestinationFocus) {
+    // Auto-focus logic when requestDestinationFocus or requestSourceFocus is set.
+    LaunchedEffect(state.requestDestinationFocus, state.requestSourceFocus) {
+        val focusRequester = when {
+            state.requestDestinationFocus -> destinationFocusRequester
+            state.requestSourceFocus -> sourceFocusRequester
+            else -> null
+        }
+
+        if (focusRequester != null) {
+            val label = if (state.requestDestinationFocus) "destination" else "source"
+            android.util.Log.i("WhereToCard", "LaunchedEffect: Focus request triggered for $label")
             var focused = false
-            // Try up to 4 times with increasing delays (0, 100, 200, 300 ms)
+            
             for (attempt in 0..3) {
                 if (attempt > 0) kotlinx.coroutines.delay(100L * attempt)
                 try {
-                    destinationFocusRequester.requestFocus()
+                    focusRequester.requestFocus()
                     focused = true
+                    android.util.Log.d("WhereToCard", "Focus granted to $label on attempt $attempt")
                     break
-                } catch (_: Exception) {
-                    // FocusRequester may not be attached yet if expanded content isn't composed
+                } catch (e: Exception) {
+                    android.util.Log.w("WhereToCard", "Focus request failed for $label on attempt $attempt: ${e.message}")
                 }
             }
             if (!focused) {
-                // Final fallback — wait longer for composition to settle
                 kotlinx.coroutines.delay(500L)
-                try { destinationFocusRequester.requestFocus() } catch (_: Exception) {}
+                try { 
+                    focusRequester.requestFocus() 
+                    android.util.Log.d("WhereToCard", "Focus granted to $label on final fallback")
+                } catch (_: Exception) {
+                    android.util.Log.e("WhereToCard", "Focus request failed for $label finally")
+                }
             }
-            // Explicitly show keyboard — on rapid slides the auto-show from focus
-            // can be suppressed by the previous collapse's hideKeyboard call
-            kotlinx.coroutines.delay(10L)
+            
+            kotlinx.coroutines.delay(100L)
             keyboardController?.show()
-            callbacks.onDestinationFocusConsumed()
+            android.util.Log.d("WhereToCard", "Keyboard show() called for $label")
+            
+            if (state.requestDestinationFocus) callbacks.onDestinationFocusConsumed()
+            else callbacks.onSourceFocusConsumed()
         }
     }
+
+
 
     // Collapsed "Where To?" bar: fades out faster (done by 0.6)
     val collapsedAlpha = (1f - (offset / 0.4f)).coerceIn(0f, 1f)
@@ -277,7 +297,8 @@ fun WhereToCard(
                         ExpandedSearchPanel(
                             state = state,
                             callbacks = callbacks,
-                            destinationFocusRequester = destinationFocusRequester
+                            destinationFocusRequester = destinationFocusRequester,
+                            sourceFocusRequester = sourceFocusRequester
                         )
                     }
                 }
@@ -426,6 +447,7 @@ private fun ExpandedSearchPanel(
     state: WhereToUiState,
     callbacks: HomeInitialCallbacks,
     destinationFocusRequester: FocusRequester,
+    sourceFocusRequester: FocusRequester,
     modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
@@ -480,6 +502,7 @@ private fun ExpandedSearchPanel(
             onSwapClick = callbacks.onSwapClick,
             onKeyboardDone = callbacks.onKeyboardDone,
             destinationFocusRequester = destinationFocusRequester,
+            sourceFocusRequester = sourceFocusRequester,
             selectAllDestination = state.selectAllDestination,
             onSelectAllConsumed = callbacks.onSelectAllDestinationConsumed,
             selectAllSource = state.selectAllSource,
@@ -504,6 +527,7 @@ private fun SearchInputCard(
     onSwapClick: () -> Unit,
     onKeyboardDone: () -> Unit = {},
     destinationFocusRequester: FocusRequester = remember { FocusRequester() },
+    sourceFocusRequester: FocusRequester = remember { FocusRequester() },
     selectAllDestination: Boolean = false,
     onSelectAllConsumed: () -> Unit = {},
     selectAllSource: Boolean = false,
@@ -535,6 +559,7 @@ private fun SearchInputCard(
                 onFocused = onSourceFocused,
                 onClearClick = onSourceClearClick,
                 onKeyboardDone = onKeyboardDone,
+                focusRequester = sourceFocusRequester,
                 selectAll = selectAllSource,
                 onSelectAllConsumed = onSelectAllSourceConsumed
             )

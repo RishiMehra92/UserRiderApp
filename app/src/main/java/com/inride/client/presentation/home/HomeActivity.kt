@@ -108,11 +108,15 @@ import com.inride.client.databinding.ActivityHomeBinding
 import com.inride.client.core.location.IBaseLocationListener
 import com.inride.client.presentation.wallet.AddDifferenceWalletActivity
 import com.inride.client.presentation.wallet.WalletBalanceActivity
+import com.inride.client.presentation.wallet.RechargeWalletActivity
 import com.inride.client.core.receiver.MyReceiver
 import com.inride.client.core.network.socket.CustomerRequestSocket
 import com.inride.client.presentation.home.helper.RideStateManager
+import com.inride.client.presentation.home.helper.HomeRidePanel
 import com.inride.client.presentation.home.helper.ActiveRideMapHelper
 import com.makeramen.roundedimageview.RoundedImageView
+import com.google.gson.reflect.TypeToken
+import com.inride.client.domain.models.hometab.AddressUpdateEvent
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
@@ -160,6 +164,7 @@ import com.inride.client.presentation.home.ui.PromoCodeBottomSheet
 import com.inride.client.presentation.home.ui.PromoCodeSheetState
 import com.inride.client.presentation.home.helper.CancelRideHelper
 import com.inride.client.presentation.home.helper.NoRegionDriverHelper
+import com.inride.client.presentation.home.ui.OutstandingBalanceDialog
 import com.inride.client.presentation.home.ui.BottomPaymentBar
 import com.inride.client.presentation.home.ui.PaymentUiState
 import com.inride.client.presentation.home.ui.InAppStoryViewer
@@ -340,6 +345,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         pendingRideCreationAction = null
     }
     var currentEditFocus: Boolean = true
+    private var lastPauseTime: Long = 0
     /** When true, the next text-change callback should NOT trigger search (programmatic setText). */
     private var skipNextSearchTrigger = false
     fun getSkipNextSearchTrigger() = skipNextSearchTrigger
@@ -347,6 +353,9 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
     fun suppressDrawerOpenFor(ms: Long) {
         val duration = ms.coerceAtLeast(0L)
         suppressDrawerOpenUntilMs = SystemClock.elapsedRealtime() + duration
+        Handler(Looper.getMainLooper()).postDelayed({
+            updateHamburgerVisibilityForCurrentScreen()
+        }, duration + 50)
     }
     fun isDrawerOpenSuppressed(): Boolean {
         val now = SystemClock.elapsedRealtime()
@@ -478,9 +487,14 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
     var selectedSourceLocation by mutableStateOf<LocationModel?>(null)
     var selectedDestinationLocation by mutableStateOf<LocationModel?>(null)
 
+    // API-fetched Saved and Recent addresses (Phase 1A)
+    var apiSavedAddresses by mutableStateOf<kotlin.collections.List<SavedAddress>>(emptyList())
+    var apiRecentAddresses by mutableStateOf<kotlin.collections.List<Recent>>(emptyList())
+
     @JvmField
     var fromDriver: Boolean = false
     var isPromoVisible: Boolean = false
+    var showOutstandingBalanceDialog by mutableStateOf(false)
 
     var pathToDropLocationPolylineOptions: PolylineOptions? = null
     var pathToDropLocationPolyline: Polyline? = null
@@ -517,9 +531,11 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
     }
 
     fun isSingleMapRidePanelActive(): Boolean {
-        return rideStateManager.currentPanel == com.inride.client.presentation.home.helper.HomeRidePanel.ARRIVING ||
-            rideStateManager.currentPanel == com.inride.client.presentation.home.helper.HomeRidePanel.ARRIVED ||
-            rideStateManager.currentPanel == com.inride.client.presentation.home.helper.HomeRidePanel.STARTED
+        val panel = rideStateManager.currentPanel
+        return panel == com.inride.client.presentation.home.helper.HomeRidePanel.ARRIVING ||
+            panel == com.inride.client.presentation.home.helper.HomeRidePanel.ARRIVED ||
+            panel == com.inride.client.presentation.home.helper.HomeRidePanel.STARTED ||
+            panel == com.inride.client.presentation.home.helper.HomeRidePanel.ENDED
     }
 
     /**
@@ -604,7 +620,9 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
 
     // ─── Compose Promo Banner State ─────────────────────────
     var composePromoBanner: ComposeView? = null
+    var composeOutstandingTopBanner: ComposeView? = null
     var promoBannerState by mutableStateOf(PromoBannerUiState())
+    var outstandingTopBannerState by mutableStateOf(PromoBannerUiState())
 
     // ─── Compose Payment Section State ───────────────────────
     private var composePaymentSection: ComposeView? = null
@@ -674,6 +692,16 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         if (!rideCancel.isNullOrEmpty()) {
             isRideCancelByUser = rideCancel
             handleRideCancelIntent(intent)
+        }
+
+        // Handle Book Again
+        val isFromBookAgain = intent.getBooleanExtra("isFromBookAgain", false)
+        if (isFromBookAgain) {
+            val pLat = intent.getDoubleExtra("pickupLatitude", 0.0)
+            val pLng = intent.getDoubleExtra("pickupLongitude", 0.0)
+            val dLat = intent.getDoubleExtra("dropLatitude", 0.0)
+            val dLong = intent.getDoubleExtra("dropLongitude", 0.0)
+            openFindADriverScreen("BOOK_AGAIN")
         }
 
         val restoreRideFromIntent = intent.getBooleanExtra("RestoreActiveRide", false)
@@ -815,6 +843,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         // Phase 1: Observe ViewModel coroutine results
         observeHomeViewModelStates()
         observeArrivingViewModelStates()
+        setupUniversalDialogs()
 
         // StrictMode: detect main-thread disk/network violations in debug builds only.
         // Never disable StrictMode in release — violations must be fixed, not silenced.
@@ -1038,59 +1067,124 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         if (isRideCancelByUser.isNullOrEmpty() && rideStateManager.currentPanel == com.inride.client.presentation.home.helper.HomeRidePanel.IDLE) {
             animateWhereToBottomSheet()
         }
-        binding!!.includeHomeInitial.shimmerViewHome.setShimmer(
-            AlphaHighlightBuilder().setDuration(
-                2000L
-            ).build()
-        )
+        // Shimmer deferred to avoid lag during startup animation
+        lifecycleScope.launch {
+            delay(500)
+            binding?.includeHomeInitial?.shimmerViewHome?.setShimmer(
+                AlphaHighlightBuilder().setDuration(2000L).build()
+            )
+        }
 
         //****** Find a driver ********//
         composeDestSearchBar = binding!!.includeFindDriver.composeDestSearchBar
 
-        setupDestSearchBarCompose()
+        // Defer heavy Compose initializations to keep main thread free for entrance animation
         composeRideOptions = binding!!.includeFindDriver.composeRideOptions
-        setupRideOptionsCompose()
         composePromoBanner = binding!!.includeFindDriver.composePromoBanner
-        setupPromoBannerCompose()
+        composeOutstandingTopBanner = binding!!.includeFindDriver.composeOutstandingTopBanner
         composeVehicleList = binding!!.includeFindDriver.composeVehicleList
         composeVehicleListSecond = binding!!.includeFindDriver.composeVehicleListSecond
         recyclerViewVehicle = composeVehicleList
         recyclerViewVehicleSecond = composeVehicleListSecond
-        // Set shimmer content for vehicle list shimmer placeholder
-        // Ensure lifecycle + saved-state owners are set so ComposeView can create a Recomposer
-        binding!!.includeFindDriver.shimmerComposeCarList.setViewTreeLifecycleOwner(this@HomeActivity)
-        binding!!.includeFindDriver.shimmerComposeCarList.setViewTreeSavedStateRegistryOwner(this@HomeActivity)
-        binding!!.includeFindDriver.shimmerComposeCarList.setContent {
-            InRideTheme {
-                com.inride.client.presentation.shimmer.ShimmerCarList()
-            }
-        }
-        // Set shimmer content for find driver confirm dialog shimmer
-        binding!!.includeFindDriver.shimmerComposeFindDriver.setViewTreeLifecycleOwner(this@HomeActivity)
-        binding!!.includeFindDriver.shimmerComposeFindDriver.setViewTreeSavedStateRegistryOwner(this@HomeActivity)
-        binding!!.includeFindDriver.shimmerComposeFindDriver.setContent {
-            InRideTheme {
-                com.inride.client.presentation.shimmer.ShimmerFindDriverDialog()
-            }
-        }
         composePaymentSection = binding!!.includeFindDriver.composePaymentSection
-        setupPaymentComposeSection()
-        setupPromoCodeSheet()
-        setupPlacePickerCompose()
+
+        lifecycleScope.launch {
+            delay(150)
+            setupDestSearchBarCompose()
+            setupRideOptionsCompose()
+            setupPromoBannerCompose()
+            setupOutstandingTopBannerCompose()
+            setupPaymentComposeSection()
+            setupPromoCodeSheet()
+            setupPlacePickerCompose()
+
+            // Set shimmer content for vehicle list shimmer placeholder
+            binding?.includeFindDriver?.shimmerComposeCarList?.apply {
+                setViewTreeLifecycleOwner(this@HomeActivity)
+                setViewTreeSavedStateRegistryOwner(this@HomeActivity)
+                setContent {
+                    InRideTheme {
+                        com.inride.client.presentation.shimmer.ShimmerCarList()
+                    }
+                }
+            }
+            // Set shimmer content for find driver confirm dialog shimmer
+            binding?.includeFindDriver?.shimmerComposeFindDriver?.apply {
+                setViewTreeLifecycleOwner(this@HomeActivity)
+                setViewTreeSavedStateRegistryOwner(this@HomeActivity)
+                setContent {
+                    InRideTheme {
+                        com.inride.client.presentation.shimmer.ShimmerFindDriverDialog()
+                    }
+                }
+            }
+
+            try {
+                binding?.getRoot()?.findViewById<ShimmerFrameLayout>(R.id.shimmer_view_container_car_list)
+                    ?.setShimmer(AlphaHighlightBuilder().setDuration(2000L).build())
+                binding?.includeFindDriver?.shimmerViewContainerCarList?.setShimmer(
+                    AlphaHighlightBuilder().setDuration(2000L).build()
+                )
+                binding?.getRoot()?.findViewById<ShimmerFrameLayout>(R.id.shimmer_view_container_two)
+                    ?.setShimmer(
+                        AlphaHighlightBuilder().setDuration(2000L).build()
+                    )
+            } catch (e: Exception) {
+                logger.e("Exception occurred in deferred shimmer setup", e)
+            }
+        }
         // ComposeViews don't need LayoutManager — handled by LazyColumn internally
-        behaviorConfirm = BottomSheetBehavior.from(binding!!.includeFindDriver.llConfirmScreen)
+        behaviorConfirm = BottomSheetBehavior.from<ConstraintLayout?>(binding!!.includeFindDriver.slidingLayoutConfirm)
         behaviorConfirmButton =
-            BottomSheetBehavior.from(binding!!.includeFindDriver.llPaymentArea)
+            BottomSheetBehavior.from<ConstraintLayout?>(binding!!.includeFindDriver.slidingLayoutBottomConfirm)
 
-        behaviorConfirm!!.isHideable = false
-        behaviorConfirm!!.peekHeight = resources.getDimensionPixelSize(R.dimen._300sdp)
-        behaviorConfirm!!.state = BottomSheetBehavior.STATE_COLLAPSED
+        // 2-state bottom sheet: collapsed (peek) → expanded (capped at 75% screen).
+        // isFitToContents = true gives only collapsed + expanded (no half-expanded step).
+        // maxHeight caps expansion so the sheet never goes beyond 75%.
+        behaviorConfirm!!.isFitToContents = true
+        behaviorConfirm!!.maxHeight = (screenHeight * 0.75f).toInt()
 
-        behaviorConfirmButton!!.isHideable = false
-        behaviorConfirmButton!!.peekHeight = resources.getDimensionPixelSize(R.dimen._170sdp)
-        behaviorConfirmButton!!.state = BottomSheetBehavior.STATE_EXPANDED
+        val dp = resources.displayMetrics.density
+
+        // --- DEBOUNCED CAMERA UPDATES FOR FIND DRIVER SHEET ---
+        var lastSheetTopForCamera = -1
+        val cameraDebounceHandler = Handler(Looper.getMainLooper())
+        val cameraDebounceRunnable = Runnable {
+            mapHelper.updateFindDriverCameraBounds("SheetSlideDebounce")
+        }
+
+        behaviorConfirm!!.addBottomSheetCallback(object : BottomSheetBehavior.BottomSheetCallback() {
+            override fun onStateChanged(bottomSheet: View, newState: Int) {
+                if (newState == BottomSheetBehavior.STATE_EXPANDED || newState == BottomSheetBehavior.STATE_COLLAPSED) {
+                    cameraDebounceHandler.removeCallbacks(cameraDebounceRunnable)
+                    mapHelper.updateFindDriverCameraBounds("SheetStateChanged")
+                }
+            }
+
+            override fun onSlide(bottomSheet: View, slideOffset: Float) {
+                val currentTop = bottomSheet.top
+                // Only recenter on meaningful height change (>15dp)
+                if (lastSheetTopForCamera == -1 || Math.abs(lastSheetTopForCamera - currentTop) > (15 * dp)) {
+                    lastSheetTopForCamera = currentTop
+                    cameraDebounceHandler.removeCallbacks(cameraDebounceRunnable)
+                    cameraDebounceHandler.postDelayed(cameraDebounceRunnable, 250)
+                }
+            }
+        })
+        val paymentPeek = behaviorConfirmButton!!.peekHeight // from XML _170sdp
+        val sdp5 = (5f * dp).toInt()
+
+        // Content above payment bar: containerPad(8) + handle(4) + optionsGap(_5sdp) + rideOptions(~44dp) + listGap(_5sdp) + extraBuffer(2dp)
+        val topStaticPx = (58 * dp).toInt() + (2 * sdp5)
+
+        // 1 Item height = ~86dp to ensure no clipping bounds
+        val singleItemPx = (86 * dp).toInt()
+
+        val oneItemPx = topStaticPx + singleItemPx
+
+        behaviorConfirm!!.peekHeight = paymentPeek + oneItemPx
+        behaviorConfirmButton!!.maxHeight = 300 * 3
         behaviorConfirmButton!!.isDraggable = false
-
         // Set initial container style (no promo at startup)
         promoHelper.updateVehicleListContainerStyle(false)
 
@@ -1208,10 +1302,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             override fun onPlaceSelected(place: Place) {
                 val latitude = place.latLng.latitude
                 val longitude = place.latLng.longitude
-                logger.d("MapClear: mMap!!.clear() called at line 1170 (onPlaceSelected) currentPanel=${rideStateManager.currentPanel} caller=${Thread.currentThread().stackTrace[3].methodName}")
-                if (isSingleMapRidePanelActive()) {
-                    logger.d("MapClear: skipped clear in onPlaceSelected because ride is active")
-                } else {
+                if (!isSingleMapRidePanelActive()) {
                     mMap!!.clear()
                     activeRideMapHelper.resetMarkerReferences()
                 }
@@ -1234,300 +1325,21 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             }
         })
 
-        // Confirm and Back listeners now handled by Compose callbacks:
-        // onPlacePickerConfirmClick() and onPlacePickerBackClick()
-
         binding!!.includeFindDriver.imgDestinationBack.setOnSingleClickListener(1200L) {
-            // Prevent rapid second tap from opening the hamburger drawer
-            // when this screen transitions back.
-            suppressDrawerOpenFor(2500L)
-            suppressHamburgerTapFor(1500L)
-            hideHamburgerTemporarily(1500L)
-            AppToast.dismissComposeToast(this@HomeActivity)
-            val lastConfirmedDestinationKey = "KEY_LAST_CONFIRMED_DESTINATION_NAME"
-            val driverScreenDestination = binding!!.includeFindDriver.textViewDestSearchNew?.text?.toString()?.trim().orEmpty()
-            if (driverScreenDestination.isNotEmpty()) {
-                Preferences.save(mContext, lastConfirmedDestinationKey, driverScreenDestination)
-            }
-            logger.d(
-                "ToolbarBack(imgDestinationBack): driverDest='$driverScreenDestination', " +
-                    "prefDest='${Preferences.get(mContext, Preferences.KEY_DESTINATION_NAME)}', " +
-                    "prefDestDisplay='${Preferences.get(mContext, Preferences.KEY_DESTINATION_NAME_DISPLAY)}', " +
-                    "prefLastConfirmed='${Preferences.get(mContext, lastConfirmedDestinationKey)}'"
-            )
-            isFromDriver = false
-            // Stop driver polling & marker watcher so they don't redraw polyline
-            cancelFindDriverETATime()
-            MarkerHelper().clearCustomerMarkers(markersCustomers)
-            rideTime = ""
-            rideDistance = ""
-            if (mDriverList != null && mDriverList!!.size > 0) {
-                for (driver in mDriverList!!) {
-                    driver?.marker?.remove()
-                }
-                mDriverList!!.clear()
-            }
-
-            // Only reset source to current GPS if user hadn't selected a custom source.
-            // If the user selected a specific pickup address, preserve it.
-            val savedSourceName = Preferences.get(mContext, Preferences.KEY_SOURCE_NAME) ?: ""
-            if (savedSourceName.isEmpty() || savedSourceName == getString(R.string.current_location)) {
-                Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, currentLatitude.toString())
-                Preferences.save(mContext, Preferences.KEY_SOURCE_LONG, currentLongitude.toString())
-            }
-
-            filterReverseGeoCodeData(false, false)
-            noRegionDriverHelper.dismiss()
-            appliedPromo = 0
-            for (r in regions) r?.promo_applied = 0
-            for (r in Oldregions) r?.promo_applied = 0
-            for (r in Secondregions) r?.promo_applied = 0
-            checkPromoAppliedStrip()
-            binding!!.includeFindDriver.tvEnterCode.text = mContext.getString(R.string.enter_code)
-            
-            WhereToHelper().whereToInitialScreen(
-                this@HomeActivity,
-                isFromDriver,
-                appliedPromo,
-                binding,
-                pathToDropLocationPolyline,
-                mMap,
-                markersCustomers,
-                mContext,
-                currentLatitude,
-                currentLongitude,
-                cameraAnimDurationMs = 0,
-                showToolbar = false
-            )
-            pathToDropLocationPolyline = null
-
-            // Ride-cancel rebooking flow: skip collapsed intermediate state and
-            // open Start/Destination edit directly.
-            if (!isRideCancelByUser.isNullOrEmpty()) {
-                logger.w("RideCancelRestore: ToolbarBack clicked. Setting isBackFromVehicleListing=true to preserve addresses.")
-                isBackFromVehicleListing = true
-                openWhereToBotoomSheet(focusDestination = true)
-                isRideCancelByUser = ""
-                intent?.removeExtra("RideCancel")
-                return@setOnSingleClickListener
-            }
-
-            // Mark as coming back from vehicle listing so when user later expands
-            // the sheet, destination is preserved instead of cleared
-            isBackFromVehicleListing = true
-
-            // Restore destination lat/lng from Preferences
-            val savedDestLat = Preferences.get(mContext, Preferences.KEY_DESTINATION_LAT) ?: "0.0"
-            val savedDestLng = Preferences.get(mContext, Preferences.KEY_DESTINATION_LONG) ?: "0.0"
-            destinationLatitude = savedDestLat.toDoubleOrNull() ?: 0.0
-            destinationLongitude = savedDestLng.toDoubleOrNull() ?: 0.0
-
-            // Sync Compose state — keep destination from Preferences
-            // (reuse savedSourceName from the guard check above)
-            val lastConfirmedDestination = Preferences.get(mContext, "KEY_LAST_CONFIRMED_DESTINATION_NAME") ?: ""
-            val savedDestDisplayName = Preferences.get(mContext, Preferences.KEY_DESTINATION_NAME_DISPLAY) ?: ""
-            val savedDestName = if (lastConfirmedDestination.isNotBlank()) {
-                lastConfirmedDestination
-            } else if (savedDestDisplayName.isNotBlank()) {
-                savedDestDisplayName
-            } else {
-                Preferences.get(mContext, Preferences.KEY_DESTINATION_NAME) ?: ""
-            }
-            val sourceText = if (savedSourceName.isNotEmpty()) savedSourceName
-                else getString(R.string.current_location)
-            whereToState = whereToState.copy(
-                sourceText = sourceText,
-                destinationText = savedDestName,
-                isSearching = false,
-                sourceSearchResults = emptyList(),
-                destinationSearchResults = emptyList(),
-                sourceHasTyped = false,
-                destinationHasTyped = false
-            )
-
-            // Restore tab data and sync Compose UI
-            TabHelper(this).updateTabAddress()
-            refreshWhereToTabs()
-
-            val isFromSearch = openFindDriverFrom == "COMPOSE_WHERE_TO" || 
-                              openFindDriverFrom == "KEYBOARD_DONE"
-
-            if (isFromSearch) {
-                // Return to expanded search panel if we came from search or tabs
-                isBackFromVehicleListing = true
-                
-                // Ensure container visibility before expansion
-                binding?.includeHomeInitial?.whereToLayout?.visibility = android.view.View.VISIBLE
-                binding?.includeFindDriver?.relativeFindDriver?.visibility = android.view.View.GONE
-                showComposeWhereToSheet(true)
-                
-                openWhereToBotoomSheet(focusDestination = true)
-                
-                // Force a re-layout to ensure Compose catches the visibility change
-                forceComposeReLayout()
-                return@setOnSingleClickListener
-            }
-
-            // Reset bottom sheet to collapsed so it doesn't cover the menu icon
-            behaviorInitial?.state = BottomSheetBehavior.STATE_COLLAPSED
-
-            regions.clear()
-            Oldregions.clear()
-            Secondregions.clear()
-            if (vehiclesRegionAdapter != null) {
-                refreshVehicleLists()
-            }
-            shimmerLayout?.visibility = View.VISIBLE
-            shimmerLayout?.startShimmer()
-            binding!!.includeFindDriver.shimmerViewContainerCarList.visibility = View.VISIBLE
-            binding!!.includeFindDriver.shimmerViewContainerCarList.startShimmer()
-            shimmer_view_dialogFindDriverConfirm?.visibility = View.VISIBLE
-            logger.d("MapClear: mMap!!.clear() called at line 1317 (WhereToInitialScreen block) currentPanel=${rideStateManager.currentPanel} caller=${Thread.currentThread().stackTrace[3].methodName}")
-            if (isSingleMapRidePanelActive()) {
-                logger.d("MapClear: skipped clear in WhereToInitialScreen because ride is active")
-            } else {
-                mMap!!.clear()
-                activeRideMapHelper.resetMarkerReferences()
-                pathToDropLocationPolyline = null
-            }
-            setupCurrentLocationButton()
+            onBackPressed()
         }
-        // btnChangeRegion click is now handled by noRegionDriverHelper's onChangeDestination callback
 
         binding!!.includeFindDriver.imgDestinationRight.setSafeOnClickListener {
-            AppToast.dismissComposeToast(this@HomeActivity)
-            val lastConfirmedDestinationKey = "KEY_LAST_CONFIRMED_DESTINATION_NAME"
-            val driverScreenDestination = binding!!.includeFindDriver.textViewDestSearchNew?.text?.toString()?.trim().orEmpty()
-            if (driverScreenDestination.isNotEmpty()) {
-                Preferences.save(mContext, lastConfirmedDestinationKey, driverScreenDestination)
-                Preferences.save(mContext, Preferences.KEY_DESTINATION_NAME, driverScreenDestination)
-                Preferences.save(mContext, Preferences.KEY_DESTINATION_NAME_DISPLAY, driverScreenDestination)
-            }
-            logger.d(
-                "ToolbarBack(imgDestinationRight): driverDest='$driverScreenDestination', " +
-                    "prefDest='${Preferences.get(mContext, Preferences.KEY_DESTINATION_NAME)}', " +
-                    "prefDestDisplay='${Preferences.get(mContext, Preferences.KEY_DESTINATION_NAME_DISPLAY)}', " +
-                    "prefLastConfirmed='${Preferences.get(mContext, lastConfirmedDestinationKey)}'"
-            )
-            // Stop driver polling & marker watcher so they don't redraw polyline
-            cancelFindDriverETATime()
-            rideTime = ""
-            rideDistance = ""
-            noRegionDriverHelper.dismiss()
-            appliedPromo = 0
-            for (r in regions) r?.promo_applied = 0
-            for (r in Oldregions) r?.promo_applied = 0
-            for (r in Secondregions) r?.promo_applied = 0
-            checkPromoAppliedStrip()
-            binding!!.includeFindDriver.tvEnterCode.text = mContext.getString(R.string.enter_code)
-
-            WhereToHelper().whereToInitialScreen(
-                this@HomeActivity,
-                isFromDriver,
-                appliedPromo,
-                binding,
-                pathToDropLocationPolyline,
-                mMap,
-                markersCustomers,
-                mContext,
-                currentLatitude,
-                currentLongitude,
-                cameraAnimDurationMs = 0,
-                showToolbar = false
-            )
-            pathToDropLocationPolyline = null
-
-            // Edit flow: preserve previously selected destination.
-            // BottomSheetHelper will restore destination text/coords when this flag is true.
-            isBackFromVehicleListing = true
-
-
-
-            // Preserve custom pickup when editing from vehicle screen.
-            val savedSourceName = Preferences.get(mContext, Preferences.KEY_SOURCE_NAME) ?: ""
-            val savedSourceLat = Preferences.get(mContext, Preferences.KEY_SOURCE_LAT) ?: ""
-            val savedSourceLng = Preferences.get(mContext, Preferences.KEY_SOURCE_LONG) ?: ""
-            val isSourceCustom = isPickupProtectedFromGpsOverwrite()
-            if (isSourceCustom && savedSourceName.isNotBlank() && savedSourceLat.isNotBlank() && savedSourceLat != "0.0") {
-                sourceLatitude = savedSourceLat.toDoubleOrNull() ?: currentLatitude
-                sourceLongitude = savedSourceLng.toDoubleOrNull() ?: currentLongitude
-            } else {
-                // Fallback to current location for non-custom pickup.
-                Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, currentLatitude.toString())
-                Preferences.save(mContext, Preferences.KEY_SOURCE_LONG, currentLongitude.toString())
-                Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, AddressUtil.getCurrentLocationDisplayAddress(mContext, getString(R.string.current_location)))
-                updatePickupManualSelection(false)
-                sourceLatitude = currentLatitude
-                sourceLongitude = currentLongitude
-            }
-
-            // Keep destination coordinates from existing selection.
-            val savedDestLat = Preferences.get(mContext, Preferences.KEY_DESTINATION_LAT) ?: "0.0"
-            val savedDestLng = Preferences.get(mContext, Preferences.KEY_DESTINATION_LONG) ?: "0.0"
-            destinationLatitude = savedDestLat.toDoubleOrNull() ?: 0.0
-            destinationLongitude = savedDestLng.toDoubleOrNull() ?: 0.0
-
-            // Open Where To sheet with destination focused
-            fromDriver = false
-            isFromDriver = false
-            openWhereToBotoomSheet(focusDestination = true)
-
-            rideTime = ""
-            rideDistance = ""
-
-            val lastConfirmedDestination = Preferences.get(mContext, lastConfirmedDestinationKey) ?: ""
-            val savedDestDisplayName = Preferences.get(mContext, Preferences.KEY_DESTINATION_NAME_DISPLAY) ?: ""
-            val savedDestName = if (lastConfirmedDestination.isNotBlank()) {
-                lastConfirmedDestination
-            } else if (savedDestDisplayName.isNotBlank()) {
-                savedDestDisplayName
-            } else {
-                Preferences.get(mContext, Preferences.KEY_DESTINATION_NAME) ?: ""
-            }
-
-            // Use "Current Location" label for UI smoothness when returning from vehicle screen,
-            // unless the user explicitly selected a custom pickup location.
-            val sourceTextForEdit = if (isSourceCustom && savedSourceName.isNotBlank()
-                && savedSourceName != getString(R.string.current_location)) {
-                savedSourceName
-            } else {
-                getString(R.string.current_location)
-            }
-            binding!!.includeHomeInitial.editTextSearchInitial.setText(sourceTextForEdit)
-            binding!!.includeHomeInitial.editTextSearchDestInitial.setText(savedDestName)
-            whereToState = whereToState.copy(
-                sourceText = sourceTextForEdit,
-                destinationText = savedDestName,
-                isSearching = false,
-                sourceSearchResults = emptyList(),
-                destinationSearchResults = emptyList(),
-                sourceHasTyped = false,
-                destinationHasTyped = false,
-                selectAllDestination = savedDestName.isNotBlank(),
-                selectAllSource = false,
-                requestDestinationFocus = true
-            )
-
-            // Hide search view since destination is already selected
-            Handler(Looper.getMainLooper()).postDelayed({
-                binding!!.includeHomeInitial.llSearchView.visibility = View.GONE
-            }, 500)
-
-            //linearRecentView.setVisibility(View.VISIBLE);
-            regions.clear()
-            Oldregions.clear()
-            Secondregions.clear()
-            if (vehiclesRegionAdapter != null) {
-                refreshVehicleLists()
-            }
-
-            shimmerLayout?.visibility = View.VISIBLE
-            shimmerLayout?.startShimmer()
-            binding!!.includeFindDriver.shimmerViewContainerCarList.visibility = View.VISIBLE
-            binding!!.includeFindDriver.shimmerViewContainerCarList.startShimmer()
-            shimmer_view_dialogFindDriverConfirm?.visibility = View.VISIBLE
+            onBackPressed()
         }
+
+
         binding!!.includeFindDriver.buttonConfirmRequest.setOnSingleClickListener {
+            val balanceFloat = Preferences.getDouble(mContext, Preferences.WALLET_BALANCE)
+            if (balanceFloat < 0) {
+                showOutstandingBalanceDialog = true
+                return@setOnSingleClickListener
+            }
             ensureNotificationPermissionBeforeRide {
                 // Find selected region from Compose-managed region lists
                 @Suppress("UNCHECKED_CAST")
@@ -1538,108 +1350,20 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                     // Busy validation applies to "Now" rides only.
                     if (!isScheduleON && nearestDriverEta != null && nearestDriverEta == 0) {
                         val title = selectedRegion.regionName + " " + getString(R.string.cars_busy)
-                        AppToast.showComposeToast(
-                            activity = this@HomeActivity,
-                            message = title,
-                            backgroundColor = InRideColors.DarkBlue,
-                            showInCenter = true
-                        )
+                        showBusyBanner(title)
                     } else {
                         if (selectedRegion.promo_applied != 0) {
                             val walletBala = Preferences.getDouble(mContext, Preferences.WALLET_BALANCE)
                             val farePrice = selectedRegion.after_promo_fare
 
-                            if (Preferences.get(mContext, Preferences.KEY_PAYMENT_PREFERENCE)
-                                    .equals("2", ignoreCase = true)
-                            ) {
-                                if (walletBala >= (farePrice ?: 0.0)) {
-                                    logger.e("Yaad: Hourly=${selectedRegion.isHourly}")
-                                    if (selectedRegion.isHourly) {
-                                        callApiStartBidHourly(selectedRegion, binding!!.includeFindDriver.buttonConfirmRequest)
-                                    } else {
-                                    callApiStartBid(
-                                            selectedRegion,
-                                            selectedRegion.after_promo_fare,
-                                            binding!!.includeFindDriver.buttonConfirmRequest
-                                        )
-                                    }
-                                } else {
-                                    logger.e("Yaad 22: Hourly=${selectedRegion.isHourly}")
-                                    if (selectedRegion.isHourly) {
-                                        callApiStartBidHourly(selectedRegion, binding!!.includeFindDriver.buttonConfirmRequest)
-                                    } else {
-                                        val amountToBeAdd = (farePrice ?: 0.0) - walletBala.toDouble()
-                                        val mAmt = ceil(amountToBeAdd).toInt()
-                                        val `in` =
-                                            Intent(mContext, AddDifferenceWalletActivity::class.java)
-                                        `in`.putExtra("amountAdd", mAmt.toString() + "")
-                                        `in`.putExtra(
-                                            "rideDistance",
-                                            selectedRegion.rideDistance.toString() + ""
-                                        )
-                                        `in`.putExtra("sourceLatitude", sourceLatitude.toString() + "")
-                                        `in`.putExtra(
-                                            "sourceLongitude",
-                                            sourceLongitude.toString() + ""
-                                        )
-                                        `in`.putExtra(
-                                            "destinationLatitude",
-                                            destinationLatitude.toString() + ""
-                                        )
-                                        `in`.putExtra(
-                                            "destinationLongitude",
-                                            destinationLongitude.toString() + ""
-                                        )
-                                        `in`.putExtra(
-                                            "regionId",
-                                            selectedRegion.regionId.toString() + ""
-                                        )
-                                        `in`.putExtra(
-                                            "vehicleTax",
-                                            selectedRegion.vehicleTax.toString() + ""
-                                        )
-                                        `in`.putExtra(
-                                            "customerBaseFare",
-                                            selectedRegion.fare.toString() + ""
-                                        )
-                                        `in`.putExtra(
-                                            "fare",
-                                            selectedRegion.after_promo_fare.toString() + ""
-                                        )
-                                        `in`.putExtra(
-                                            "biddingStructure",
-                                            selectedRegion.bidding_structure + ""
-                                        )
-                                        `in`.putExtra("nearestDriverEta", mAmt.toString() + "")
-                                        `in`.putExtra("maxFare", selectedRegion.maxFare.toString() + "")
-                                        `in`.putExtra("minFare", selectedRegion.minFare.toString() + "")
-                                        `in`.putExtra(
-                                            "slot_matched",
-                                            selectedRegion.minFare.toString() + ""
-                                        )
-                                        `in`.putExtra(
-                                            "slot_hour",
-                                            selectedRegion.minFare.toString() + ""
-                                        )
-                                        `in`.putExtra("mCurrency", mCurrency + "")
-                                        `in`.putExtra(
-                                            "fareInterval",
-                                            selectedRegion.fareInterval.toString() + ""
-                                        )
-                                        `in`.putExtra("appliedPromo", appliedPromo)
-                                        startActivity(`in`)
-                                    }
-                                }
+                            if (selectedRegion.isHourly) {
+                                callApiStartBidHourly(selectedRegion, binding!!.includeFindDriver.buttonConfirmRequest)
                             } else {
-                                if (selectedRegion.isHourly) {
-                                    callApiStartBidHourly(selectedRegion, binding!!.includeFindDriver.buttonConfirmRequest)
-                                } else {
-                                    callApiStartBid(
-                                        selectedRegion,
-                                        selectedRegion.after_promo_fare,
-                                        binding!!.includeFindDriver.buttonConfirmRequest
-                                    )
-                                }
+                                callApiStartBid(
+                                    selectedRegion,
+                                    selectedRegion.after_promo_fare,
+                                    binding!!.includeFindDriver.buttonConfirmRequest
+                                )
                             }
                         } else {
                             logger.e("Yaad 33: Hourly=${selectedRegion.isHourly}")
@@ -1672,7 +1396,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                     recenterActiveRideMap()
                     return@setOnSingleClickListener
                 }
-                if (binding!!.includeFindDriver.relativeFindDriver.visibility == View.VISIBLE) {
+                if (binding!!.includeFindDriver.relativeFindDriver.visibility == View.VISIBLE || isFromDriver) {
                     var _bottom = 30
                     if (promoBannerState.isVisible) {
                         _bottom = (screenHeight / 100.0f).toInt() * 48
@@ -1681,32 +1405,29 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                     }
                     val top = (screenHeight / 100.0f).toInt() * 11
                     val padding = (screenHeight / 100.0f).toInt() * 11
-                    logger.e("MapPadding step 3")
+                    logger.e("MapPadding step 3: source($sourceLatitude, $sourceLongitude), dest($destinationLatitude, $destinationLongitude)")
                     mMap!!.setPadding(80, top, 80, _bottom)
 
-                    logger.e("Google-Animater entry 12")
                     if (mMap != null) {
-                        // Build bounds from the route endpoints.
-                        // `builder` (class field) was never assigned — the local assignments
-                        // in manageState shadow it. Rebuild on-the-fly from saved prefs.
-                        val routeBuilder = builder ?: run {
-                            val srcLat = Preferences.get(mContext, Preferences.KEY_SOURCE_LAT).toDoubleOrNull() ?: 0.0
-                            val srcLng = Preferences.get(mContext, Preferences.KEY_SOURCE_LONG).toDoubleOrNull() ?: 0.0
-                            val dstLat = Preferences.get(mContext, Preferences.KEY_DESTINATION_LAT).toDoubleOrNull() ?: 0.0
-                            val dstLng = Preferences.get(mContext, Preferences.KEY_DESTINATION_LONG).toDoubleOrNull() ?: 0.0
-                            if (srcLat != 0.0 && dstLat != 0.0) {
-                                LatLngBounds.Builder()
-                                    .include(LatLng(srcLat, srcLng))
-                                    .include(LatLng(dstLat, dstLng))
-                            } else null
-                        }
-                        if (routeBuilder != null) {
+                        // Priority: use current activity variables, fallback to preferences
+                        val srcLat = if (sourceLatitude != 0.0) sourceLatitude else (Preferences.get(mContext, Preferences.KEY_SOURCE_LAT).toDoubleOrNull() ?: 0.0)
+                        val srcLng = if (sourceLongitude != 0.0) sourceLongitude else (Preferences.get(mContext, Preferences.KEY_SOURCE_LONG).toDoubleOrNull() ?: 0.0)
+                        val dstLat = if (destinationLatitude != 0.0) destinationLatitude else (Preferences.get(mContext, Preferences.KEY_DESTINATION_LAT).toDoubleOrNull() ?: 0.0)
+                        val dstLng = if (destinationLongitude != 0.0) destinationLongitude else (Preferences.get(mContext, Preferences.KEY_DESTINATION_LONG).toDoubleOrNull() ?: 0.0)
+
+                        if (srcLat != 0.0 && dstLat != 0.0) {
+                            val routeBounds = LatLngBounds.Builder()
+                                .include(LatLng(srcLat, srcLng))
+                                .include(LatLng(dstLat, dstLng))
+                                .build()
+
                             mMap!!.animateCamera(
-                                CameraUpdateFactory.newLatLngBounds(
-                                    routeBuilder.build(),
-                                    padding
-                                ), 1000, null
+                                CameraUpdateFactory.newLatLngBounds(routeBounds, padding),
+                                1000,
+                                null
                             )
+                        } else {
+                            showCurrentLocationAndCenter()
                         }
                     }
                 } else {
@@ -1832,10 +1553,18 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             handleRideCancelIntent(intent)
         }
 
+        // Handle Book Again on creation
+        val isFromBookAgain = intent.getBooleanExtra("isFromBookAgain", false)
+        if (isFromBookAgain) {
+            openFindADriverScreen("BOOK_AGAIN")
+        }
         // Show whereToLayout after all view setup completes.
-        // Always make it visible — openFindADriverScreen will hide it again when FindDriver
-        // takes over, and BackButtonHelper will restore it when user goes back.
-        binding!!.includeHomeInitial.whereToLayout.visibility = View.VISIBLE
+        // If we are already in FindDriver mode (e.g. from BOOK_AGAIN), keep it hidden.
+        if (!isFromDriver && !isFromBookAgain && !intent.hasExtra("pickupLatitude")) {
+            binding!!.includeHomeInitial.whereToLayout.visibility = View.VISIBLE
+        } else {
+            binding!!.includeHomeInitial.whereToLayout.visibility = View.GONE
+        }
 
         logger.d("HomeTime: before Compose setup took ${System.currentTimeMillis() - homeStart}ms")
         setupComposeHomeContent()
@@ -1855,6 +1584,29 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             }
         } catch (e: Exception) {
             logger.e("HomeActivity EventBus register error", e)
+        }
+
+        // Restore API addresses from cache if memory state is empty (Phase 1A restoration)
+        if (apiSavedAddresses.isEmpty() && apiRecentAddresses.isEmpty()) {
+            val gson = Gson()
+            val savedJson = Preferences.get(mContext, "KEY_API_SAVED_ADDRESSES")
+            val recentJson = Preferences.get(mContext, "KEY_API_RECENT_ADDRESSES")
+            
+            if (!savedJson.isNullOrEmpty()) {
+                try {
+                    val listType = object : TypeToken<kotlin.collections.List<SavedAddress>>() {}.type
+                    apiSavedAddresses = gson.fromJson(savedJson, listType)
+                } catch (e: Exception) { logger.e("Restore saved cache failed", e) }
+            }
+            if (!recentJson.isNullOrEmpty()) {
+                try {
+                    val listType = object : TypeToken<kotlin.collections.List<Recent>>() {}.type
+                    apiRecentAddresses = gson.fromJson(recentJson, listType)
+                } catch (e: Exception) { logger.e("Restore recent cache failed", e) }
+            }
+            if (apiSavedAddresses.isNotEmpty() || apiRecentAddresses.isNotEmpty()) {
+                refreshWhereToTabs()
+            }
         }
 
         logger.d("HomeTime: onCreate DONE took ${System.currentTimeMillis() - homeStart}ms")
@@ -1933,14 +1685,14 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                             arrivingViewModel.requestCancelRide()
                         }
                     },
-                    onEmergencyAssist = { arrivingViewModel.showEmergencySheet() },
+                    onEmergencyAssist = {
+                        arrivingViewModel.dismissSafetySheet()
+                        Utils.openCallIntent(this@HomeActivity, "911")
+                    },
                     onShareTripDetails = { arrivingViewModel.onShareRideClicked() },
-                    onInRideSupport = { arrivingViewModel.onChatClicked() },
+                    onInRideSupport = { arrivingViewModel.requestCallback() },
                     onEmergencyCall = {
-                        val emergencyNumber = arrivingState.emergencyNumber
-                        if (emergencyNumber.isNotBlank()) {
-                            Utils.openCallIntent(this@HomeActivity, emergencyNumber)
-                        }
+                        Utils.openCallIntent(this@HomeActivity, "911")
                     },
                     onDismissSafety = { arrivingViewModel.dismissSafetySheet() },
                     onDismissEmergency = { arrivingViewModel.dismissEmergencySheet() },
@@ -1954,6 +1706,91 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                     }
                 )
             }
+        }
+    }
+
+    private fun setupUniversalDialogs() {
+        val composeUniversalDialog = findViewById<ComposeView>(R.id.composeUniversalDialog)
+        composeUniversalDialog.setViewTreeLifecycleOwner(this)
+        composeUniversalDialog.setViewTreeSavedStateRegistryOwner(this)
+        composeUniversalDialog.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+        composeUniversalDialog.setContent {
+            InRideTheme {
+                if (showOutstandingBalanceDialog) {
+                    val rawBalance = try { Preferences.get(mContext, Preferences.WALLET_BALANCE) } catch (e: Exception) { "0" }
+                    OutstandingBalanceDialog(
+                        amount = rawBalance,
+                        currency = mCurrency ?: "",
+                        onPayNow = {
+                            showOutstandingBalanceDialog = false
+                            val rawBalance = try { Preferences.get(mContext, Preferences.WALLET_BALANCE) } catch (e: Exception) { "0" }
+                            val numericBalance = rawBalance.replace("-", "").replace(mCurrency ?: "", "").trim()
+                            val intent = Intent(mContext, RechargeWalletActivity::class.java)
+                            intent.putExtra("amountAdd", numericBalance)
+                            startActivity(intent)
+                        },
+                        onCancel = {
+                            showOutstandingBalanceDialog = false
+                        }
+                    )
+                }
+            }
+        }
+    }
+
+    /**
+     * Clears all temporary ride/route markers and polylines from the map.
+     * Used when returning to the Home screen (IDLE state).
+     */
+    fun clearHomeMapMarkers() {
+        if (mMap == null) return
+        android.util.Log.d("MAP_MARKER_TRACE", "CLEAR method=clearHomeMapMarkers panel=${rideStateManager.currentPanel}")
+
+        // 1. Aggressive map clear to remove all untracked markers and polylines
+        mMap?.clear()
+
+        // 2. Clear tracked lists to keep state in sync
+        MarkerHelper().clearCustomerMarkers(markersCustomers, rideStateManager.currentPanel.name)
+        MarkerHelper().clearCurrentLocationMarker(markersCurrentLocation)
+        
+        // 3. Explicitly remove and clear nearby drivers
+        if (mDriverList != null) {
+            for (driver in mDriverList!!) {
+                if (driver?.marker != null) {
+                    android.util.Log.d("MAP_MARKER_TRACE", "REMOVE markerType=driver method=clearHomeMapMarkers panel=${rideStateManager.currentPanel} marker=${driver.marker.hashCode()}")
+                }
+                driver?.marker?.remove()
+                driver?.marker = null
+            }
+            mDriverList!!.clear()
+        }
+
+        // 4. Reset polyline references
+        pathToDropLocationPolyline = null
+        pathToDropLocationPolylineOptions = null
+
+        // 5. Reset ActiveRideMapHelper internal references
+        activeRideMapHelper.clearActiveRideMapData()
+
+        // 6. Restore blue dot current location
+        if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
+            mMap?.isMyLocationEnabled = true
+        }
+
+        // 7. Reset coordinates and preferences if in IDLE state
+        if (rideStateManager.currentPanel == HomeRidePanel.IDLE) {
+            destinationLatitude = 0.0
+            destinationLongitude = 0.0
+            
+            // Clear the saved destination preferences so next expansion starts fresh
+            Preferences.save(mContext, Preferences.KEY_DESTINATION_LAT, "0.0")
+            Preferences.save(mContext, Preferences.KEY_DESTINATION_LONG, "0.0")
+            Preferences.save(mContext, Preferences.KEY_DESTINATION_NAME, "")
+            Preferences.save(mContext, Preferences.KEY_DESTINATION_NAME_DISPLAY, "")
+            Preferences.save(mContext, "KEY_LAST_CONFIRMED_DESTINATION_NAME", "")
+            
+            // Reset marker refresh state so transition back to search flow is fresh
+            resetLastRefreshedMarkerState()
         }
     }
 
@@ -2342,10 +2179,10 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
     private fun createWhereToCallbacks(): HomeInitialCallbacks {
         return HomeInitialCallbacks(
             onWhereToClick = {
-                // Expand the Where To sheet — the BottomSheetBehavior handles the slide
+                // Expand the Where To sheet — focus on destination (user tapped "Where To?")
                 hideInAppBanner()
                 searchHelper.resetState()
-                openWhereToBotoomSheet()
+                openWhereToBotoomSheet(focusDestination = true)
             },
             onScheduleClick = {
                 openScheduleDialog()
@@ -2353,24 +2190,16 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             onBackClick = {
                 // Reset Book Again flag so it doesn't re-trigger on next expand/resume
                 intent.putExtra("isFromBookAgain", false)
+                // User explicitly closed the sheet — next open must be a fresh search, not a restore
+                isBackFromVehicleListing = false
 
                 // Close the Where-To experience — clear search state and collapse
                 searchHelper.resetState()
                 val currentLocLabel = getString(R.string.current_location)
                 val currentLocationAddress = AddressUtil.getCurrentLocationDisplayAddress(mContext, currentLocLabel)
 
-                // Returning to Home default state: remove route visuals and destination selection.
-                MarkerHelper().clearCustomerMarkers(markersCustomers)
-                pathToDropLocationPolyline?.remove()
-                pathToDropLocationPolyline = null
-                destinationLatitude = 0.0
-                destinationLongitude = 0.0
-                selectedDestinationLocation = null
-                Preferences.save(mContext, Preferences.KEY_DESTINATION_NAME, "")
-                Preferences.save(mContext, Preferences.KEY_DESTINATION_NAME_DISPLAY, "")
-                Preferences.save(mContext, "KEY_LAST_CONFIRMED_DESTINATION_NAME", "")
-                Preferences.save(mContext, Preferences.KEY_DESTINATION_LAT, "0.0")
-                Preferences.save(mContext, Preferences.KEY_DESTINATION_LONG, "0.0")
+                // Returning to Home default state: remove all route visuals and reset map.
+                clearHomeMapMarkers()
 
                 // Home default pickup should be current location.
                 sourceLatitude = currentLatitude
@@ -2412,6 +2241,8 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                     binding?.includeHomeInitial?.txtNewScheduleView?.visibility = View.VISIBLE
                     binding?.includeHomeInitial?.txtScheduleTimeView?.visibility = View.GONE
                 }
+                // Final state reset to Home/IDLE
+                rideStateManager.setPanel(HomeRidePanel.IDLE)
 
                 binding?.root?.postDelayed({
                     behaviorInitial?.state = BottomSheetBehavior.STATE_COLLAPSED
@@ -2766,6 +2597,12 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 logger.v("WhereToCompose: onDestinationFocusConsumed - setting currentEditFocus=true")
                 currentEditFocus = true
             },
+            onSourceFocusConsumed = {
+                whereToState = whereToState.copy(requestSourceFocus = false)
+                logger.v("WhereToCompose: onSourceFocusConsumed - setting currentEditFocus=false")
+                currentEditFocus = false
+            },
+
             onSelectAllDestinationConsumed = {
                 whereToState = whereToState.copy(selectAllDestination = false)
             },
@@ -3394,8 +3231,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
     }
 
     fun refreshWhereToTabs() {
-        // If homeTabListModel is empty, try restoring from Preferences cache
-        // (same pattern as TabHelper.updateTabAddress())
+        // 1. Start with city_address tabs (if homeTabListModel is empty, try restoring from cache)
         if (homeTabListModel.isNullOrEmpty()) {
             val cachedJson = Preferences.get(mContext, Preferences.KEY_HOME_TAB_LIST)
             if (cachedJson.isNotEmpty()) {
@@ -3415,7 +3251,85 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             }
         }
 
-        val tabs = homeTabListModel?.filterNotNull() ?: emptyList()
+        // Filter out existing "Saved" or "Recent" tabs from city_address to avoid duplicates
+        val filteredCityTabs = (homeTabListModel?.filterNotNull() ?: emptyList()).filter { datum ->
+            !datum.typeName.equals("Saved", ignoreCase = true) && 
+            !datum.typeName.equals("Recent", ignoreCase = true)
+        }
+        
+        val tabs = mutableListOf<Datum>()
+
+        // 2. Inject "Saved" tab from API (Requirement: first tab)
+        if (apiSavedAddresses.isNotEmpty()) {
+            val savedDatum = Datum().apply {
+                typeName = getString(R.string.saved)
+                typeId = -2 // Internal ID for Saved
+                list = apiSavedAddresses.map { apiItem: SavedAddress ->
+                    com.inride.client.domain.models.hometab.List().apply {
+                        addressName = apiItem.instr // Short name (e.g. "Home")
+                        addressDes = apiItem.addr  // Full address
+                        latitude = apiItem.lat
+                        longitude = apiItem.lng
+                        addressID = apiItem.id ?: 0
+                        isFavorite = true
+                    }
+                }
+            }
+            tabs.add(savedDatum)
+        }
+
+        // 3. Inject "Recent" tab from API (Requirement: second tab)
+        if (apiRecentAddresses.isNotEmpty()) {
+            val recentDatum = Datum().apply {
+                typeName = getString(R.string.recent)
+                typeId = -1 // Internal ID for Recent
+                list = apiRecentAddresses.map { apiItem: Recent ->
+                    com.inride.client.domain.models.hometab.List().apply {
+                        addressName = apiItem.instr // Short name
+                        addressDes = apiItem.addr  // Full address
+                        latitude = apiItem.lat
+                        longitude = apiItem.lng
+                        addressID = apiItem.id ?: 0
+                        isFavorite = false
+                    }
+                }
+            }
+            tabs.add(recentDatum)
+        } else {
+            // Fallback to local preferences if API Recent is empty
+            val recentSearchJson = Preferences.get(mContext, Preferences.KEY_RECENT_SEARCH)
+            if (recentSearchJson.isNotEmpty()) {
+                try {
+                    val gson = com.google.gson.GsonBuilder().create()
+                    val recentArray: ArrayList<com.inride.client.data.remote.response.RecentSearchModel> = gson.fromJson(
+                        recentSearchJson,
+                        object : com.google.common.reflect.TypeToken<ArrayList<com.inride.client.data.remote.response.RecentSearchModel>>() {}.type
+                    )
+                    
+                    if (recentArray.isNotEmpty()) {
+                        val recentDatum = Datum().apply {
+                            typeName = "Recent"
+                            typeId = -1
+                            list = recentArray.map { model ->
+                                com.inride.client.domain.models.hometab.List().apply {
+                                    addressName = model.name
+                                    addressDes = model.address
+                                    latitude = model.latitude
+                                    longitude = model.longitude
+                                    isFavorite = false
+                                }
+                            }
+                        }
+                        tabs.add(recentDatum)
+                    }
+                } catch (e: Exception) {
+                    logger.e("WhereToCompose: Failed to inject local Recent tab", e)
+                }
+            }
+        }
+
+        // 4. Add the rest of the city tabs
+        tabs.addAll(filteredCityTabs)
 
         // Process Metro Station tabs (ID 13, 20, 22): load local data, calculate distance and sort
         tabs.forEach { datum ->
@@ -3439,7 +3353,6 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                             item.latitude = jsonObject.optDouble("latitude")
                             item.longitude = jsonObject.optDouble("longitude")
 
-                            // Calculate distance from current location
                             val dist = com.inride.client.core.util.HomeUtil.calculateDistance(
                                 currentLatitude, currentLongitude,
                                 item.latitude, item.longitude
@@ -3468,7 +3381,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             }
         }
 
-        logger.v("WhereToCompose: refreshWhereToTabs - ${tabs.size} tabs, items=${tabs.map { "${it.typeName}:${it.list?.size}" }}")
+        logger.v("WhereToCompose: refreshWhereToTabs - ${tabs.size} tabs")
 
         val currentLocation = AddressUtil.getCurrentLocationDisplayAddress(
             mContext,
@@ -3500,8 +3413,13 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
      * Show/hide the Compose Where-To sheet.
      */
     fun showComposeWhereToSheet(visible: Boolean) {
+        logger.i("WhereTo: showComposeWhereToSheet($visible)")
+        if (visible) {
+            binding?.includeHomeInitial?.whereToLayout?.visibility = View.VISIBLE
+        }
         composeHomeInitial?.visibility = if (visible) View.VISIBLE else View.GONE
     }
+
 
     /**
      * Force the ComposeView to re-measure and re-render.
@@ -3641,6 +3559,19 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
 
     // Open Find a Driver Layout
     fun openFindADriverScreen(isFrom: String) {
+        // Save current destination to Recent search (local + backend)
+        val destName = Preferences.get(mContext, Preferences.KEY_DESTINATION_NAME) ?: ""
+        val destDisplay = Preferences.get(mContext, Preferences.KEY_DESTINATION_NAME_DISPLAY) ?: ""
+        val destLat = (Preferences.get(mContext, Preferences.KEY_DESTINATION_LAT) ?: "0.0").toDoubleOrNull() ?: 0.0
+        val destLng = (Preferences.get(mContext, Preferences.KEY_DESTINATION_LONG) ?: "0.0").toDoubleOrNull() ?: 0.0
+
+        if (destLat != 0.0 && destName.isNotEmpty()) {
+             Utils.addRecentSearch(mContext, destDisplay.ifEmpty { destName }, destName, destLat, destLng)
+             prependRecentAddress(destName, destLat, destLng)
+             // Fire-and-forget: save to backend as RECENT so it appears in the user's recent list
+             saveDestinationAsRecent(destDisplay.ifEmpty { destName }, destLat, destLng)
+        }
+
         openFindDriverFrom = isFrom
         wasSheetExpanded = behaviorInitial?.state == com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED
         rideStateManager.setPanel(com.inride.client.presentation.home.helper.HomeRidePanel.FIND_DRIVER)
@@ -3649,13 +3580,38 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         }
         isFromDriver = true
         driverHelper.openFindADriverScreen(isFrom)
+        
+        // Heart of the application: ensure driver lookup polling is active on this screen
+        startDriverLookupPolling()
+    }
+
+    /**
+     * Fire-and-forget backend call to persist the selected destination as a RECENT address.
+     * Called every time the user proceeds to Find a Driver so the backend recent list stays in sync.
+     */
+    private fun saveDestinationAsRecent(address: String, lat: Double, lng: Double) {
+        if (!MyApplication.getInstance().isOnline()) return
+        if (address.isBlank() || lat == 0.0 || lng == 0.0) return
+        val params = HashMap<String, String>().apply {
+            put("address", address)
+            put("instructions", address)
+            put("latitude", lat.toString())
+            put("longitude", lng.toString())
+            put("type", "RECENT")
+            put("google_place_id", "")
+            put("access_token", Preferences.get(mContext, Preferences.ACCESS_TOKEN) ?: "")
+            HomeUtil().putDefaultParams(this)
+        }
+        Utils.saveAddress(mContext, params)
     }
 
     fun cancelFindDriverETATime() {
         driverHelper.cancelFindDriverETATime()
+        arrivingViewModel.stopEtaPolling() // Ensure Compose-based polling also stops
         stopDriverLookupPolling()
         stopMarkerWatcher()
     }
+
 
     fun setupCurrentLocationButton() {
         mapHelper.setupCurrentLocationButton()
@@ -3702,6 +3658,15 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
 
     override fun onResume() {
         super.onResume()
+        val now = System.currentTimeMillis()
+        if (lastPauseTime != 0L && (now - lastPauseTime) > 2000) {
+            if (rideStateManager.isRideActive()) {
+                android.util.Log.d("LIFECYCLE", "🔄 App Resume - refreshing active ride status")
+                refreshActiveRideStatus()
+            }
+        }
+        android.util.Log.d("LIFECYCLE", "▶️ App Foreground - reconnect socket")
+        android.util.Log.d("MAP_MARKER_TRACE", "RESUME panel=${rideStateManager.currentPanel}")
         updateHamburgerVisibilityForCurrentScreen()
         window.decorView.post {
             val imm = getSystemService(INPUT_METHOD_SERVICE) as? InputMethodManager
@@ -3736,6 +3701,11 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         reloadHomeTabListFromCache()
         refreshWhereToTabs()
 
+        // Safety cleanup: Ensure no stale route overlays persist on Home screen (IDLE state)
+        if (rideStateManager.currentPanel == HomeRidePanel.IDLE) {
+            clearHomeMapMarkers()
+        }
+
         // Re-read payment preference in case it was changed in WalletBalanceActivity
         val savedPayment = Preferences.get(mContext, Preferences.KEY_PAYMENT_PREFERENCE)
         if (!savedPayment.isNullOrEmpty() && savedPayment != paymentPrereference) {
@@ -3760,6 +3730,12 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 lastHomeRecenterAtMs = now
             }
         }
+    }
+
+    override fun onPause() {
+        super.onPause()
+        lastPauseTime = System.currentTimeMillis()
+        android.util.Log.d("LIFECYCLE", "⏸️ App Background - disconnect socket")
     }
 
     /**
@@ -3890,6 +3866,10 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         state: com.inride.client.presentation.arriving.model.ArrivingUiState,
         recenter: Boolean = false
     ) {
+        if (state.engagementId.isNotBlank()) {
+            stopDriverLookupPolling()
+        }
+        
         if (!isSingleMapRidePanelActive()) {
             logger.d("RideMapRender skipped: ride panel inactive")
             return
@@ -3943,7 +3923,8 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 lat = driverLat,
                 lng = driverLng,
                 rotation = driverRot,
-                iconUrl = state.driverInfo.carImageUrl
+                iconUrl = state.driverInfo.carImageUrl,
+                isSocketSource = state.etaSource == "SOCKET"
             )
 
             if (targetLocation != null) {
@@ -3964,6 +3945,30 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 status = state.currentStatus
             )
         }
+    }
+
+    private fun refreshActiveRideStatus() {
+        if (!MyApplication.getInstance().isOnline()) return
+
+        val params = HashMap<String, String>()
+        params["access_token"] = Preferences.get(mContext, Preferences.ACCESS_TOKEN)
+        params["device_name"] = MyApplication.getInstance().deviceName()
+        params["os_version"] = MyApplication.getInstance().osVersion()
+        params["country"] = MyApplication.getInstance().country()
+        params["login_type"] = "0"
+        params["pickup_location_address"] = AddressUtil.getActualPickupAddress(mContext)
+
+        val currentLoc = locationDataHelper.getCurrentLocation()
+        if (currentLoc != null) {
+            params["latitude"] = currentLoc.latitude.toString()
+            params["longitude"] = currentLoc.longitude.toString()
+        } else {
+            params["latitude"] = Preferences.get(mContext, Preferences.KEY_LATITUDE)
+            params["longitude"] = Preferences.get(mContext, Preferences.KEY_LONGITUDE)
+        }
+
+        HomeUtil().putDefaultParams(params)
+        homeViewModel.refreshRideStatus(params)
     }
 
     /**
@@ -4080,6 +4085,61 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 }
             }
         }
+
+        // ── ride status refresh result (on resume) ──
+        lifecycleScope.launch {
+            homeViewModel.rideStatusState.collect { result ->
+                if (result is BaseResult.Success) {
+                    val body = result.data
+                    val flag = body.flag ?: 0
+                    val gson = Gson()
+                    
+                    if (flag == 132 || flag == 105) { // Active engagement
+                        val engagementInfo = body.lastEngagementInfo
+                        if (engagementInfo != null && engagementInfo.isNotEmpty()) {
+                            val lastEngagementInfo = engagementInfo[0]
+                            val lastEngagementData = gson.toJson(lastEngagementInfo)
+                            
+                            val status = lastEngagementInfo.status
+                            if (status == com.inride.client.domain.models.EngagementStatus.ACCEPTED.getOrdinal() ||
+                                status == com.inride.client.domain.models.EngagementStatus.STARTED.getOrdinal() ||
+                                status == com.inride.client.domain.models.EngagementStatus.RIDE_ON_RIDE.getOrdinal() ||
+                                status == com.inride.client.domain.models.EngagementStatus.ARRIVED.getOrdinal()
+                            ) {
+                                android.util.Log.d("LIFECYCLE", "🔄 Ride status sync: restoring engagement with status $status")
+                                Preferences.save(mContext, Preferences.LAST_ENGAGEMENT_DATA, lastEngagementData)
+                                rideStateManager.restoreFromEngagement(status)
+                                
+                                // Re-sync socket engagement room
+                                val engagementId = lastEngagementInfo.engagementId
+                                if (engagementId != null) {
+                                    MyApplication.REF_SMART_APPLICATION?.getSocketManager()?.prepareEngagement(engagementId)
+                                }
+                            } else {
+                                Preferences.save(mContext, Preferences.LAST_ENGAGEMENT_DATA, "")
+                                rideStateManager.setPanel(com.inride.client.presentation.home.helper.HomeRidePanel.IDLE)
+                            }
+                        }
+                    } else if (flag == 134) { // Ride completed, move to rating
+                        val lastRide = body.lastRide
+                        if (lastRide != null) {
+                            val lastRideData = gson.toJson(lastRide)
+                            Preferences.save(mContext, Preferences.LAST_RIDE_DATA, lastRideData)
+                            Preferences.save(mContext, Preferences.LAST_ENGAGEMENT_DATA, "")
+                            
+                            val intent = Intent(mContext, com.inride.client.presentation.rating.RatingScreenActivity::class.java).apply {
+                                putExtra("LastRideJson", lastRideData)
+                                addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+                                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            }
+                            startActivity(intent)
+                        }
+                    } else if (flag == 401 || flag == 101) {
+                        logoutUser()
+                    }
+                }
+            }
+        }
     }
 
     /**
@@ -4115,6 +4175,9 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 logger.d("WhereToCompose: processHomeTabListResponse tab[$i] items=${mHomeTabInside.size}, names=${mHomeTabInside.map { it.addressName }}")
             }
         }
+        
+        // Refresh Compose UI tabs to include city_address result
+        refreshWhereToTabs()
 
         val gson = GsonBuilder().create()
         val myJson = gson.toJson(homeTabListModel)
@@ -4268,6 +4331,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 }
                 Preferences.save(mContext, Preferences.WALLET_BALANCE, walletBalance)
                 logger.d("HomeVM: Wallet balance - $walletBalance")
+                promoHelper.refreshBanners()
             }
         } catch (e: Exception) {
             logger.e("Exception occurred", e)
@@ -4291,54 +4355,81 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         mSavedAddress: MutableList<SavedAddress?>,
         mRecentUsed: MutableList<Recent?>
     ) {
-        ArrayList<Datum?>()
+        // Store API addresses for refreshWhereToTabs to use
+        apiSavedAddresses = mSavedAddress.filterNotNull()
+        apiRecentAddresses = mRecentUsed.filterNotNull()
+        
+        Log.d("SAVED_DEBUG", "setupRecentLocationOnHome: API savedAddress count = ${apiSavedAddresses.size}")
+        Log.d("SAVED_DEBUG", "setupRecentLocationOnHome: API recentUsed count = ${apiRecentAddresses.size}")
+        logger.d("WhereToCompose: setupRecentLocationOnHome saved=${apiSavedAddresses.size}, recent=${apiRecentAddresses.size}")
 
-        if (mSavedAddress.isNotEmpty()) {
-            val mSavedAddressModel = Datum()
-            mSavedAddressModel.typeId = -2
-            mSavedAddressModel.typeName = getString(R.string.saved)
-            val mHomeList = ArrayList<com.inride.client.domain.models.hometab.List>()
+        // Persist to cache (Phase 1A restoration)
+        saveAddressCache()
 
-            for (i in mSavedAddress.indices) {
-                val mList = com.inride.client.domain.models.hometab.List()
-                mList.addressDes = mSavedAddress[i]!!.instr
-                mList.addressName = mSavedAddress[i]!!.addr
-                mList.latitude = mSavedAddress[i]!!.lat
-                mList.longitude = mSavedAddress[i]!!.lng
-                mList.addressID = mSavedAddress[i]!!.id ?: 0
-                mList.isFavorite = true
-                mHomeList.add(mList)
-            }
-            mSavedAddressModel.list = mHomeList
-            homeTabListModel!!.add(0, mSavedAddressModel)
-        }
-
-        if (mRecentUsed.isNotEmpty()) {
-            val recentSearchModel = Datum()
-            recentSearchModel.typeId = -1
-            recentSearchModel.typeName = getString(R.string.recent)
-
-            val mHomeList = ArrayList<com.inride.client.domain.models.hometab.List>()
-            for (i in mRecentUsed.indices) {
-                val mList = com.inride.client.domain.models.hometab.List()
-                mList.addressDes = mRecentUsed[i]!!.instr
-                mList.addressName = mRecentUsed[i]!!.addr
-                mList.latitude = mRecentUsed[i]!!.lat
-                mList.longitude = mRecentUsed[i]!!.lng
-                mList.addressID = mRecentUsed[i]!!.id ?: 0
-                mHomeList.add(mList)
-            }
-
-            recentSearchModel.list = mHomeList
-            if (mSavedAddress.size == 0) {
-                homeTabListModel!!.add(0, recentSearchModel)
-            } else {
-                homeTabListModel!!.add(1, recentSearchModel)
-            }
-        }
-        // Sync local address updates to Compose UI immediately
+        // Build/Refresh the tabs list in Compose UI
         refreshWhereToTabs()
-        // Note: city_address already running in parallel, no need to call again
+    }
+
+    /**
+     * Persists current Saved and Recent API addresses to SharedPreferences.
+     */
+    private fun saveAddressCache() {
+        val gson = Gson()
+        Preferences.save(mContext, "KEY_API_SAVED_ADDRESSES", gson.toJson(apiSavedAddresses))
+        Preferences.save(mContext, "KEY_API_RECENT_ADDRESSES", gson.toJson(apiRecentAddresses))
+        Log.d("SAVED_DEBUG", "saveAddressCache: Saved ${apiSavedAddresses.size} addresses to KEY_API_SAVED_ADDRESSES")
+    }
+
+    /**
+     * Adds a newly searched address to the top of the Recent list.
+     */
+    fun prependRecentAddress(address: String, lat: Double, lng: Double, placeId: String = "") {
+        val newRecent = Recent().apply {
+            this.addr = address
+            this.instr = if (address.contains(",")) address.split(",")[0] else address
+            this.lat = lat
+            this.lng = lng
+            this.googlePlaceId = placeId
+            this.type = "RECENT"
+        }
+
+        val currentList = apiRecentAddresses.toMutableList()
+        // Remove existing to avoid duplicates, then add at top
+        currentList.removeAll { (it.lat == lat && it.lng == lng) || it.addr == address }
+        currentList.add(0, newRecent)
+        
+        if (currentList.size > 10) {
+            currentList.removeAt(currentList.size - 1)
+        }
+        
+        apiRecentAddresses = currentList
+        saveAddressCache()
+        refreshWhereToTabs()
+    }
+
+    /**
+     * Adds a newly saved address to the top of the Saved list.
+     */
+    fun prependSavedAddress(saved: SavedAddress) {
+        val currentList = apiSavedAddresses.toMutableList()
+        // Remove existing to avoid duplicates, then add at top
+        currentList.removeAll { (it.lat == saved.lat && it.lng == saved.lng) || it.id == saved.id }
+        currentList.add(0, saved)
+        
+        apiSavedAddresses = currentList
+        saveAddressCache()
+        refreshWhereToTabs()
+    }
+
+    @Subscribe(threadMode = ThreadMode.MAIN)
+    fun onAddressUpdateEvent(event: AddressUpdateEvent) {
+        logger.d("onAddressUpdateEvent: type=${event.type}")
+        if (event.type == "SAVED" && event.savedAddress != null) {
+            prependSavedAddress(event.savedAddress)
+        } else if (event.type == "RECENT" && event.recent != null) {
+            val r = event.recent
+            prependRecentAddress(r.addr ?: "", r.lat ?: 0.0, r.lng ?: 0.0, r.googlePlaceId ?: "")
+        }
     }
 
     fun callHomeTabList() {
@@ -4514,6 +4605,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
 
     public override fun onStart() {
         super.onStart()
+        android.util.Log.d("MAP_MARKER_TRACE", "START panel=${rideStateManager.currentPanel}")
         // EventBus is now registered in onCreate / unregistered in onDestroy.
         startDriverLookupPolling()
         val blackListApi = Preferences.get(mContext, Preferences.KEY_BLACKLIST_API)
@@ -4586,6 +4678,15 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                     PushFlags.RIDE_ENDED.getOrdinal(),
                     PushFlags.ACCEPTED_RIDE_OF_RIDE.getOrdinal(),
                     PushFlags.UPDATE_FARE_REQUEST.getOrdinal() -> {
+                        if (flag == PushFlags.DRIVER_ARRIVED.getOrdinal()) {
+                            // Mark arrival time locally if not already set
+                            if (Preferences.get(this@HomeActivity, Preferences.RIDE_ARRIVED_TIME).isEmpty()) {
+                                val sdf = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.ENGLISH)
+                                val nowStr = sdf.format(java.util.Date())
+                                Preferences.save(this@HomeActivity, Preferences.RIDE_ARRIVED_TIME, nowStr)
+                                logger.d("onEvent: Saved local arrival time via socket/push: $nowStr")
+                            }
+                        }
                         com.inride.client.core.fcm.GCMIntentService.startRing(this@HomeActivity, 1)
                         if (flag == PushFlags.RIDE_REJECTED_BY_DRIVER.getOrdinal()) {
                             val title = jObj.optString(
@@ -4622,7 +4723,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
 
             // 1. Centralized parsing via ViewModel
             val jsonObject = com.google.gson.JsonParser.parseString(data.message).asJsonObject
-            arrivingViewModel.parseEtaResponse(jsonObject)
+            arrivingViewModel.parseEtaResponse(jsonObject, isFromSocket = true)
 
             // 2. Delegate to ViewModel for state/navigation updates
             val dataMap = mutableMapOf<String, Any>()
@@ -4638,6 +4739,13 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 // somethingWentWrongDialog()
             }
             if (PushFlags.DRIVER_ARRIVED.getOrdinal() == flag) {
+                // Mark arrival time locally if not already set
+                if (Preferences.get(this@HomeActivity, Preferences.RIDE_ARRIVED_TIME).isEmpty()) {
+                    val sdf = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.ENGLISH)
+                    val nowStr = sdf.format(java.util.Date())
+                    Preferences.save(this@HomeActivity, Preferences.RIDE_ARRIVED_TIME, nowStr)
+                    logger.d("onEvent CustomerArrivedSocket: Saved local arrival time: $nowStr")
+                }
                 com.inride.client.core.fcm.GCMIntentService.startRing(this@HomeActivity, 1)
             }
             if (PushFlags.RIDE_STARTED.getOrdinal() == flag) {
@@ -4673,6 +4781,13 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
      * Uses HomeViewModel for the polling loop.
      */
     fun startDriverLookupPolling() {
+        val isActive = isSingleMapRidePanelActive()
+        android.util.Log.d("RideCancelRestore", "startDriverLookupPolling: called. isSingleMapRidePanelActive=$isActive, currentPanel=${rideStateManager.currentPanel}")
+        if (isActive) {
+            android.util.Log.d("RideCancelRestore", "startDriverLookupPolling: Skipping because an active ride is being displayed.")
+            return
+        }
+
         lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
             val params = HashMap<String, String>()
             params["client_id"] = "EEBUOvQq7RRJBxJm"
@@ -4911,6 +5026,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
      */
     fun refreshDriverMarkers() {
         try {
+            android.util.Log.d("MAP_MARKER_TRACE", "REFRESH method=refreshDriverMarkers panel=${rideStateManager.currentPanel}")
             if (isSingleMapRidePanelActive()) {
                 return
             }
@@ -4931,8 +5047,15 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             // Update driver car markers
             MarkerHelper().updateDriverMarkerForRegion(
                 mMap, selectedRegion, mDriverList, mContext, pastLatLngRide,
-                newLatLngRide, binding?.tvLogs
+                newLatLngRide, binding?.tvLogs, rideStateManager.currentPanel.name
             )
+
+            // Requirement: On Home screen (IDLE state), do NOT add customer source/destination markers.
+            // These markers (ic_source_no_driver, etc.) should only appear during search or ride flows.
+            if (rideStateManager.currentPanel == HomeRidePanel.IDLE) {
+                MarkerHelper().clearCustomerMarkers(markersCustomers, "IDLE_REFRESH")
+                return
+            }
 
             // Update customer source/destination markers to reflect busy status change
             // (ic_source_no_driver ↔ ETA marker)
@@ -5266,8 +5389,8 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 // Slide up smoothly, then reveal the current location button
                 whereToLayout.animate()
                     .translationY(0f)
-                    .setDuration(600)
-                    .setStartDelay(300)
+                    .setDuration(350)
+                    .setStartDelay(100)
                     .setInterpolator(android.view.animation.DecelerateInterpolator(1.5f))
                     .withEndAction {
                         // Show current location button only after sheet is fully visible
@@ -5287,11 +5410,13 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 DestinationSearchBar(
                     destinationText = destinationSearchText,
                     onBackClick = {
+                        hideBusyBanner()
                         suppressDrawerOpenFor(2500L)
                         // Same logic as imgDestinationBack click
                         binding!!.includeFindDriver.imgDestinationBack.performClick()
                     },
                     onEditClick = {
+                        hideBusyBanner()
                         // Same logic as imgDestinationRight click
                         binding!!.includeFindDriver.imgDestinationRight.performClick()
                     }
@@ -5333,6 +5458,11 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                         state = state,
                         onApplyClick = {
                             refrralHelper.applyPromoBanner()
+                        },
+                        onClick = {
+                            if (state.isOutstanding) {
+                                showOutstandingBalanceDialog = true
+                            }
                         }
                     )
                 }
@@ -5342,6 +5472,43 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         binding?.includeFindDriver?.composePromoBanner?.visibility =
             if (promoBannerState.isVisible) View.VISIBLE else View.GONE
         binding?.includeFindDriver?.composePromoBanner?.alpha = 1f
+        
+        if (promoBannerState.isVisible) {
+            binding?.includeFindDriver?.composePromoBanner?.post {
+                mapHelper.updateFindDriverCameraBounds("PromoBannerShown")
+            }
+        }
+        updateBannerStacking()
+    }
+
+    private fun setupOutstandingTopBannerCompose() {
+        composeOutstandingTopBanner?.setViewTreeLifecycleOwner(this)
+        composeOutstandingTopBanner?.setViewTreeSavedStateRegistryOwner(this)
+        composeOutstandingTopBanner?.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+        composeOutstandingTopBanner?.setContent {
+            InRideTheme {
+                val state = outstandingTopBannerState
+                if (state.isVisible) {
+                    PromoBanner(
+                        state = state,
+                        onApplyClick = {},
+                        onClick = {
+                            if (state.isOutstanding) {
+                                showOutstandingBalanceDialog = true
+                            }
+                        }
+                    )
+                }
+            }
+        }
+        binding?.includeFindDriver?.composeOutstandingTopBanner?.visibility =
+            if (outstandingTopBannerState.isVisible) View.VISIBLE else View.GONE
+            
+        if (outstandingTopBannerState.isVisible) {
+            binding?.includeFindDriver?.composeOutstandingTopBanner?.post {
+                mapHelper.updateFindDriverCameraBounds("OutstandingBannerShown")
+            }
+        }
     }
 
     /**
@@ -5402,7 +5569,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                     regions = secondDisplayRegions,
                     currency = mCurrency ?: "",
                     isScheduleOn = isScheduleON,
-
+                    maxItems = 1,
                     isSecondList = true,
                     isBottomSheetExpanded = false, // collapsed list never scrolls internally
                     callbacks = vehicleSelectionHelper.createVehicleListCallbacks(isSecondList = true),
@@ -5413,6 +5580,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
     }
 
     fun handleRegionSelected(index: Int, isSecondList: Boolean) {
+        hideBusyBanner()
         vehicleSelectionHelper.handleRegionSelected(index, isSecondList)
     }
 
@@ -5726,6 +5894,8 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             // Set destination search text immediately so it's ready when vehicle listing shows
             destinationSearchText = selectedPlaceSetOnMap
             logger.d("SetOnMap: OPEN_PLACE_DEST - destinationSearchText='$destinationSearchText', selectedPlaceSetOnMap='$selectedPlaceSetOnMap'")
+            hideBusyBanner()
+            binding!!.includeFindDriver.relativeFindDriver.visibility = View.VISIBLE
 
             // Ensure source has valid coordinates before opening vehicle listing
             val srcLat = Preferences.get(mContext, Preferences.KEY_SOURCE_LAT) ?: "0.0"
@@ -5996,10 +6166,47 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         )
     }
 
+    fun showBusyBanner(title: String) {
+        binding?.includeFindDriver?.let { include ->
+            include.llNoRegionFound.visibility = View.VISIBLE
+            include.tvNoRegionTitle.text = title
+            updateBannerStacking()
+            mapHelper.updateFindDriverCameraBounds("BusyBannerShown")
+
+            // Auto-hide after 4.5 seconds
+            include.llNoRegionFound.removeCallbacks(hideBusyBannerRunnable)
+            include.llNoRegionFound.postDelayed(hideBusyBannerRunnable, 4500L)
+        }
+    }
+
+    private val hideBusyBannerRunnable = Runnable {
+        hideBusyBanner()
+    }
+
+    fun hideBusyBanner() {
+        binding?.includeFindDriver?.let { include ->
+            if (include.llNoRegionFound.visibility == View.VISIBLE) {
+                include.llNoRegionFound.visibility = View.GONE
+                include.llNoRegionFound.removeCallbacks(hideBusyBannerRunnable)
+                updateBannerStacking()
+                mapHelper.updateFindDriverCameraBounds("BusyBannerHidden")
+            }
+        }
+    }
+
+    fun updateBannerStacking() {
+        binding?.includeFindDriver?.let { include ->
+            val busyVisible = include.llNoRegionFound.visibility == View.VISIBLE
+            val promoVisible = include.composePromoBanner.visibility == View.VISIBLE
+            
+            // Spacer is visible only when BOTH banners are shown to provide the gap
+            include.bannerSpacer.visibility = if (busyVisible && promoVisible) View.VISIBLE else View.GONE
+        }
+    }
+
     companion object {
         private val ALL_PERMISSIONS_RESULT = 101
         var behaviorInitial: BottomSheetBehavior<*>? = null
         var whereToKeyboardMode: WhereToKeyboardMode? = null
-
     }
 }

@@ -281,6 +281,51 @@ object Utils {
         }
     }
 
+    /**
+     * Adds a search result to the local recent searches list (limit 10).
+     * If already exists, moves it to the end (most recent).
+     */
+    @JvmStatic
+    fun addRecentSearch(context: Context, name: String, address: String, lat: Double, lng: Double) {
+        if (lat == 0.0 || lng == 0.0 || name.isEmpty()) return
+        
+        val recentSearchJson = Preferences.get(context, Preferences.KEY_RECENT_SEARCH)
+        val gson = GsonBuilder().create()
+        val mRecentArray: ArrayList<RecentSearchModel>
+        
+        if (recentSearchJson.isNullOrEmpty()) {
+            mRecentArray = ArrayList()
+        } else {
+            mRecentArray = gson.fromJson(recentSearchJson, object : TypeToken<List<RecentSearchModel>>() {}.type) ?: ArrayList()
+        }
+
+        // Check for duplicates by coordinates or name
+        val existingIndex = mRecentArray.indexOfFirst { 
+            (Math.abs(it.latitude - lat) < 0.0001 && Math.abs(it.longitude - lng) < 0.0001) || it.name == name
+        }
+
+        if (existingIndex != -1) {
+            // Already exists - move to top (most recent)
+            val existing = mRecentArray.removeAt(existingIndex)
+            mRecentArray.add(0, existing)
+        } else {
+            // New record - limit to 10
+            if (mRecentArray.size >= 10) {
+                mRecentArray.removeAt(mRecentArray.size - 1)
+            }
+            val mRecentSearchModel = RecentSearchModel().apply {
+                this.latitude = lat
+                this.longitude = lng
+                this.name = if (name.contains(",")) name.split(",")[0] else name
+                this.address = address
+                this.type = "recent"
+            }
+            mRecentArray.add(0, mRecentSearchModel)
+        }
+        Preferences.save(context, Preferences.KEY_RECENT_SEARCH, gson.toJson(mRecentArray))
+    }
+
+
     @JvmStatic
     fun setSavedAddressOnLocalHomeTab(context: Context, list: com.inride.client.domain.models.hometab.List, typee: String) {
         val homeTabListJson = Preferences.get(context, Preferences.KEY_HOME_TAB_LIST)
@@ -327,7 +372,7 @@ object Utils {
                             addressDes = context.getString(com.inride.client.R.string.set_location_on_map)
                         })
                     }
-                    mHomeTabInside.add(2, list)
+                    mHomeTabInside.add(0, list)
                 } else {
                     val newInside = mutableListOf<com.inride.client.domain.models.hometab.List>().apply {
                         add(com.inride.client.domain.models.hometab.List().apply {
@@ -657,6 +702,28 @@ object Utils {
                                 addressID = response.body()?.getAsJsonObject("data")?.get("insertedId")?.asInt ?: 0
                             }
                             setSavedAddressOnLocalHomeTab(context, mList, "Saved")
+                            
+                            // Also update KEY_API_SAVED_ADDRESSES
+                            val savedJson = Preferences.get(context, "KEY_API_SAVED_ADDRESSES")
+                            val gson = GsonBuilder().create()
+                            val listType = object : TypeToken<List<com.inride.client.domain.models.fetchaddress.SavedAddress>>() {}.type
+                            val apiList: MutableList<com.inride.client.domain.models.fetchaddress.SavedAddress> = if (savedJson.isNotEmpty()) {
+                                try {
+                                    gson.fromJson(savedJson, listType) ?: mutableListOf()
+                                } catch (_: Exception) { mutableListOf() }
+                            } else {
+                                mutableListOf()
+                            }
+                            
+                            val newItem = com.inride.client.domain.models.fetchaddress.SavedAddress().apply {
+                                id = mList.addressID
+                                instr = mList.addressDes
+                                addr = mList.addressName
+                                lat = mList.latitude
+                                lng = mList.longitude
+                            }
+                            apiList.add(0, newItem)
+                            Preferences.save(context, "KEY_API_SAVED_ADDRESSES", gson.toJson(apiList))
                             
                             (context as? HomeActivity)?.updateTabAddress()
                             onPlaceUpdated?.invoke()

@@ -57,7 +57,7 @@ class ArrivingDriverViewModel @Inject constructor(
     // ─── ETA Polling ────────────────────────────────────────────────────
 
     private var etaPollingJob: Job? = null
-    private val ETA_POLL_INTERVAL = 10_000L // 10 seconds
+    private val ETA_POLL_INTERVAL = 10_000L // 10 seconds for REST fallback
     private val LIVE_LOCATION_FRESH_WINDOW_MS = 30_000L
     private var latestUserLocation: LatLng? = null
     private var latestUserLocationAtMs: Long = 0L
@@ -71,6 +71,8 @@ class ArrivingDriverViewModel @Inject constructor(
     private var lastSocketUpdateTime: Long = 0
     private var failoverWatchdogJob: Job? = null
     private val SOCKET_WATCHDOG_TIMEOUT = 15_000L // 15 seconds
+
+    private var callbackTimerJob: Job? = null
 
     // ─── Initialization ─────────────────────────────────────────────────
 
@@ -108,6 +110,12 @@ class ArrivingDriverViewModel @Inject constructor(
                 else -> {
                     _uiState.update { it.copy(isLoading = false) }
                 }
+            }
+
+            // Restore callback timer if active
+            val callbackExpiry = repository.getPreference(Preferences.KEY_CALLBACK_REQUEST_TIME).toLongOrNull() ?: 0L
+            if (callbackExpiry > System.currentTimeMillis()) {
+                startCallbackTimer(callbackExpiry)
             }
         }
     }
@@ -234,8 +242,8 @@ class ArrivingDriverViewModel @Inject constructor(
                 hasPromo = !engagement.promotion.isNullOrBlank() || !engagement.coupon.isNullOrBlank(),
 
                 // Additional fields for Compose UI
-                customerWarning = engagement.customer_ride_warning ?: "",
-                showCustomerWarning = !engagement.customer_ride_warning.isNullOrBlank(),
+                customerWarning = engagement.customer_ride_warning?.takeIf { it.isNotBlank() } ?: state.customerWarning,
+                showCustomerWarning = (engagement.customer_ride_warning?.isNotBlank() ?: false) || state.showCustomerWarning,
                 totalMessages = engagement.total_messages ?: 0,
                 isSlotMatched = (engagement.slot_matched ?: 0) != 0,
                 canEditDestination = status == 1 || status == 14 || status == 2,
@@ -259,8 +267,8 @@ class ArrivingDriverViewModel @Inject constructor(
             )
         }
 
-        // Start ETA polling when driver is en route
-        if (phase == RidePhase.ACCEPTED || phase == RidePhase.STARTED || phase == RidePhase.RIDE_ON_RIDE) {
+        // Start ETA polling when driver is en route or at pickup
+        if (phase == RidePhase.ACCEPTED || phase == RidePhase.STARTED || phase == RidePhase.RIDE_ON_RIDE || phase == RidePhase.ARRIVED) {
             startEtaPolling()
         }
 
@@ -269,6 +277,7 @@ class ArrivingDriverViewModel @Inject constructor(
             startWaitingTimer(engagement)
         } else {
             stopWaitingTimer()
+            repository.savePreference(Preferences.RIDE_ARRIVED_TIME, "") // Clear local arrival time
             _uiState.update { it.copy(waitingTimeInfo = WaitingTimeInfo()) }
         }
     }
@@ -331,22 +340,55 @@ class ArrivingDriverViewModel @Inject constructor(
         waitingTimerJob?.cancel()
 
         val arrivedAtStr = engagement.arrived_at
-        if (arrivedAtStr.isNullOrBlank()) {
-            Log.w(TAG, "startWaitingTimer: arrived_at is null/blank, skipping")
-            return
-        }
-
-        // Free waiting time from backend in minutes (default 3 min = 180 sec)
-        val freeMinutes = engagement.fareDetails?.cancelThresholdTime ?: 3
+        // 1. Determine free waiting duration from backend
+        // (Use driverWaitTimeAfterArrival as priority, fallback to cancelThresholdTime)
+        val fareDetails = engagement.fareDetails
+        val freeMinutes = fareDetails?.driverWaitTimeAfterArrival 
+            ?: fareDetails?.cancelThresholdTime 
+            ?: 3
         val freeMillis = freeMinutes * 60 * 1000L
 
-        // Parse arrived_at timestamp using default timezone as the server sends local time
-        val arrivedAtMillis = try {
-            val sdf = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.ENGLISH)
-            sdf.parse(arrivedAtStr)?.time ?: return
-        } catch (e: Exception) {
-            Log.e(TAG, "startWaitingTimer: Failed to parse arrived_at=$arrivedAtStr", e)
-            return
+        val sdf = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.ENGLISH)
+        val now = System.currentTimeMillis()
+
+        Log.d(TAG, "startWaitingTimer: server arrivedAtStr=$arrivedAtStr")
+
+        // 2. Determine arrival timestamp (Local Persisted vs Server vs Current)
+        var arrivedAtMillis: Long = 0L
+
+        // Priority 1: Use locally persisted "first seen" arrival time (most reliable for local countdown)
+        val savedArrivedAt = repository.getPreference(Preferences.RIDE_ARRIVED_TIME)
+        if (savedArrivedAt.isNotBlank()) {
+            try {
+                arrivedAtMillis = sdf.parse(savedArrivedAt)?.time ?: 0L
+                if (arrivedAtMillis > 0) {
+                    Log.d(TAG, "startWaitingTimer: Using locally saved arrival time: $savedArrivedAt")
+                }
+            } catch (e: Exception) {
+                Log.e(TAG, "startWaitingTimer: Failed to parse saved arrival time=$savedArrivedAt", e)
+            }
+        }
+
+        if (arrivedAtMillis <= 0L && !arrivedAtStr.isNullOrBlank() && arrivedAtStr != "0000-00-00 00:00:00") {
+            // Priority 2: Use server provided timestamp if no local time exists
+            try {
+                arrivedAtMillis = sdf.parse(arrivedAtStr)?.time ?: 0L
+                if (arrivedAtMillis > 0) {
+                    Log.d(TAG, "startWaitingTimer: Using server provided arrival time: $arrivedAtStr")
+                    // Save it to keep persistence
+                    repository.savePreference(Preferences.RIDE_ARRIVED_TIME, arrivedAtStr)
+                }
+            } catch (e: Exception) {
+                Log.e(TAG, "startWaitingTimer: Failed to parse arrived_at=$arrivedAtStr", e)
+            }
+        }
+
+        if (arrivedAtMillis <= 0L) {
+            // Priority 3: First time seeing 'ARRIVED' status — save current time
+            arrivedAtMillis = now
+            val nowStr = sdf.format(java.util.Date(now))
+            repository.savePreference(Preferences.RIDE_ARRIVED_TIME, nowStr)
+            Log.i(TAG, "startWaitingTimer: Missing server timestamp. Marking arrival locally at $nowStr")
         }
 
         waitingTimerJob = viewModelScope.launch {
@@ -409,31 +451,50 @@ class ArrivingDriverViewModel @Inject constructor(
     // ─── ETA Polling ───────────────────────────────────────────────────
 
     fun startEtaPolling() {
+        android.util.Log.d("ETA_FLOW", "🚀 startEtaPolling called with engagementId=${_uiState.value.engagementId}")
         stopEtaPolling()
         
+        // 1. Start REST API polling as initial primary source
+        startRestPolling()
+
+        // 2. Initialize Sockets and join engagement room
         val engagementIdInt = _uiState.value.engagementId.toIntOrNull()
         if (engagementIdInt != null) {
             logger.d("startEtaPolling: Initializing Sockets for engagement $engagementIdInt")
-            MyApplication.REF_SMART_APPLICATION?.getSocketManager()?.joinEngagement(engagementIdInt)
-            MyApplication.REF_SMART_APPLICATION?.getSocketManager()?.setupEtaListener()
+            MyApplication.REF_SMART_APPLICATION?.getSocketManager()?.prepareEngagement(engagementIdInt)
         }
 
-        viewModelScope.launch {
-            fetchDriverETA()
-        }
+        // 3. Start watchdog to monitor socket activity
+        startSocketWatchdog()
+    }
 
-        // ── 1. Start Socket Watchdog ──
-        // If no socket update or valid room join occurs, switch to REST fallback
-        lastSocketUpdateTime = System.currentTimeMillis()
+    private fun startSocketWatchdog() {
+        failoverWatchdogJob?.cancel()
         failoverWatchdogJob = viewModelScope.launch {
-            delay(SOCKET_WATCHDOG_TIMEOUT)
-            if (isActive && System.currentTimeMillis() - lastSocketUpdateTime >= SOCKET_WATCHDOG_TIMEOUT) {
-                logger.w("Socket watchdog triggered: No updates for ${SOCKET_WATCHDOG_TIMEOUT}ms. Falling back to REST.")
-                incrementFailures("socket_timeout")
-                startRestPolling()
+            while (isActive) {
+                delay(SOCKET_WATCHDOG_TIMEOUT)
+                val lastUpdate = lastSocketUpdateTime
+                val now = System.currentTimeMillis()
+                
+                // If socket is supposed to be active but hasn't sent updates for 15s,
+                // or if it never started and we're still waiting, ensure REST is running.
+                if (now - lastUpdate > SOCKET_WATCHDOG_TIMEOUT) {
+                    if (_uiState.value.isSocketEtaActive) {
+                        android.util.Log.d("ETA_FLOW", "🔄 Socket timeout → fallback to API")
+                        logger.w("SOCKET_WATCHDOG: Socket timed out. Falling back to REST API.")
+                        _uiState.update { it.copy(isSocketEtaActive = false, etaSource = "API") }
+                    }
+                    
+                    if (etaPollingJob == null || etaPollingJob?.isActive == false) {
+                        logger.i("SOCKET_WATCHDOG: Restarting REST polling.")
+                        startRestPolling()
+                    }
+                }
             }
         }
     }
+
+
 
     fun refreshEtaNow(reason: String) {
         viewModelScope.launch {
@@ -445,6 +506,7 @@ class ArrivingDriverViewModel @Inject constructor(
     private fun startRestPolling() {
         if (etaPollingJob?.isActive == true) return
         
+        android.util.Log.d("ETA_FLOW", "▶️ API Polling Started")
         logger.i("startRestPolling: Initiating REST API polling fallback")
         etaPollingJob = viewModelScope.launch {
             while (isActive) {
@@ -467,6 +529,7 @@ class ArrivingDriverViewModel @Inject constructor(
     }
 
     fun stopEtaPolling() {
+        android.util.Log.d("ETA_FLOW", "⏹️ API Polling Stopped (Socket Active)")
         etaPollingJob?.cancel()
         etaPollingJob = null
         
@@ -478,7 +541,12 @@ class ArrivingDriverViewModel @Inject constructor(
 
     private suspend fun fetchDriverETA() {
         val state = _uiState.value
-        if (state.engagementId.isBlank()) return
+
+
+        if (state.engagementId.isBlank()) {
+            logger.w("fetchDriverETA: engagementId is blank, skipping API call.")
+            return
+        }
 
         val locale = repository.getPreference(Preferences.KEY_LANGUAGE)
         val resolvedLocation = resolveEtaRequestLocation()
@@ -486,17 +554,26 @@ class ArrivingDriverViewModel @Inject constructor(
         val lng = resolvedLocation.second
         val locationSource = resolvedLocation.third
 
+        android.util.Log.d("ETA_API", "📡 Calling get-driver-eta API")
         logger.i(
             "ETA_API_REQUEST: engagement_id=${state.engagementId}, latestLocationLat=$lat, latestLocationLng=$lng, source=$locationSource"
         )
 
         repository.getDriverETA(state.engagementId, lat, lng, locale)
             .onSuccess { json ->
+                android.util.Log.d("ETA_API", "✅ API Response: $json")
+                try {
+                    val data = json.getAsJsonObject("data") ?: json
+                    val dLat = data.get("start_latitude")?.asDouble
+                    val dLng = data.get("start_longitude")?.asDouble
+                    android.util.Log.d("ETA_API", "📍 Driver Location (API): lat=$dLat lng=$dLng")
+                } catch (e: Exception) {}
                 // On any successful API response, reset retry counters for that path
                 _uiState.update { it.copy(apiRetryCount = 0) }
                 parseEtaResponse(json)
             }
             .onFailure { e ->
+                android.util.Log.d("ETA_API", "❌ API Error: ${e.message}")
                 Log.e(TAG, "ETA fetch failed: ${e.message}")
                 incrementFailures("api_failure")
             }
@@ -556,13 +633,27 @@ class ArrivingDriverViewModel @Inject constructor(
         startEtaPolling()
     }
 
-    fun parseEtaResponse(json: JsonObject) {
+    fun parseEtaResponse(json: JsonObject, isFromSocket: Boolean = false) {
+        if (isFromSocket) {
+            lastSocketUpdateTime = System.currentTimeMillis()
+            if (!_uiState.value.isSocketEtaActive) {
+                android.util.Log.d("ETA_FLOW", "🔄 Switching to SOCKET updates")
+                logger.i("SOCKET_FALLBACK: Received first socket ETA. Stopping REST polling.")
+                _uiState.update { it.copy(isSocketEtaActive = true, etaSource = "SOCKET") }
+                etaPollingJob?.cancel()
+                etaPollingJob = null
+            }
+        }
+
         try {
             // Check for nested "data" object (as seen in arriving.java)
             val data = json.getAsJsonObject("data") ?: json
 
-            val driverLat = data.getNullableDouble("start_latitude")
-            val driverLng = data.getNullableDouble("start_longitude")
+            val driverLat = data.getNullableDouble("latitude")
+            val driverLng = data.getNullableDouble("longitude")
+            
+            android.util.Log.d("ETA_API", "Parsed DRIVER lat=$driverLat lng=$driverLng")
+            android.util.Log.d("ETA_API", "Pickup lat=${data.getNullableDouble("start_latitude")} lng=${data.getNullableDouble("start_longitude")}")
             val status = data.getNullableInt("status")
 
             // Parse ride_time as Double and ceil, same as old Java code
@@ -600,6 +691,7 @@ class ArrivingDriverViewModel @Inject constructor(
                     state.copy(
                         etaMinutes = updatedEtaMinutes,
                         etaLabel = updatedEtaLabel,
+                        etaSource = if (isFromSocket) "SOCKET" else "API",
                         previousDriverLocation = state.driverLocation,
                         driverLocation = newDriverLocation ?: state.driverLocation
                     )
@@ -607,7 +699,8 @@ class ArrivingDriverViewModel @Inject constructor(
                     // Tiny movement — update ETA only, keep location stable to avoid jitter
                     state.copy(
                         etaMinutes = updatedEtaMinutes,
-                        etaLabel = updatedEtaLabel
+                        etaLabel = updatedEtaLabel,
+                        etaSource = if (isFromSocket) "SOCKET" else "API"
                     )
                 }
             }
@@ -826,11 +919,17 @@ class ArrivingDriverViewModel @Inject constructor(
     // ─── Session Refresh ────────────────────────────────────────────────
 
     fun refreshSession() {
+        val state = _uiState.value
+        if (state.engagementId.isBlank() && state.sessionId.isBlank()) {
+            logger.w("refreshSession: No active engagement or session, skipping refresh.")
+            return
+        }
         viewModelScope.launch {
             _uiState.update { it.copy(isRefreshing = true) }
             _uiEvents.emit(ArrivingUiEvent.RefreshLoginSession)
         }
     }
+
 
     /**
      * Called from Activity after loginWithAccessToken succeeds.
@@ -858,6 +957,7 @@ class ArrivingDriverViewModel @Inject constructor(
                                     repository.savePreference(Preferences.LAST_RIDE_DATA, lastRideJson)
                                     repository.savePreference(Preferences.LAST_ENGAGEMENT_DATA, "")
                                     stopEtaPolling()
+                                    stopCallbackTimer()
                                     _uiEvents.emit(ArrivingUiEvent.NavigateToRating(lastRideJson))
                                 } else {
                                     Log.i(TAG, "Rating data (lastRide) missing for status 3. Falling back to Home or wait for next manual refresh.")
@@ -885,12 +985,14 @@ class ArrivingDriverViewModel @Inject constructor(
                         repository.savePreference(Preferences.LAST_RIDE_DATA, lastRideJson)
                         repository.savePreference(Preferences.LAST_ENGAGEMENT_DATA, "")
                         stopEtaPolling()
+                        stopCallbackTimer()
                         _uiEvents.emit(ArrivingUiEvent.NavigateToRating(lastRideJson))
                     }
                     else -> {
                         // No active ride → go home
                         repository.savePreference(Preferences.LAST_ENGAGEMENT_DATA, "")
                         stopEtaPolling()
+                        stopCallbackTimer()
                         _uiEvents.emit(ArrivingUiEvent.NavigateToHome())
                     }
                 }
@@ -991,7 +1093,7 @@ class ArrivingDriverViewModel @Inject constructor(
             state.waitingTimeInfo.showPaidWaiting) {
             20.0 // Lock car with high threshold while waiting
         } else {
-            1.5 // Standard smooth tracking
+            0.5 // More sensitive tracking to prevent 'stuck' behavior
         }
     }
 
@@ -1114,11 +1216,16 @@ class ArrivingDriverViewModel @Inject constructor(
     }
 
     private fun clearRideData() {
+        Log.i(TAG, "clearRideData: Stopping all polling and clearing ride state.")
+        stopEtaPolling()
+        stopCallbackTimer()
+        repository.savePreference(Preferences.RIDE_ARRIVED_TIME, "")
         repository.savePreference(Preferences.LAST_ENGAGEMENT_DATA, "")
         repository.savePreference(Preferences.LAST_SESSION_DATA, "")
         repository.savePreference(Preferences.KEY_EMERGENCY, "0")
         _uiState.update { ArrivingUiState() }
     }
+
 
     // ─── Address updates from Activity results ──────────────────────────
 
@@ -1159,6 +1266,40 @@ class ArrivingDriverViewModel @Inject constructor(
                 append("Track: https://inride.com/track/${state.shareEncryptedId}")
             }
         }
+    }
+
+    // ─── Callback Request ───
+
+    fun requestCallback() {
+        val currentTime = System.currentTimeMillis()
+        val expiryTime = currentTime + 5 * 60 * 1000 // 5 minutes
+        repository.savePreference(Preferences.KEY_CALLBACK_REQUEST_TIME, expiryTime.toString())
+        startCallbackTimer(expiryTime)
+        _uiState.update { it.copy(showSafetySheet = false) }
+    }
+
+    private fun startCallbackTimer(expiryTime: Long) {
+        callbackTimerJob?.cancel()
+        callbackTimerJob = viewModelScope.launch {
+            while (isActive) {
+                val now = System.currentTimeMillis()
+                val remainingSeconds = ((expiryTime - now) / 1000).toInt()
+                if (remainingSeconds <= 0) {
+                    _uiState.update { it.copy(callbackTimerSeconds = 0) }
+                    repository.savePreference(Preferences.KEY_CALLBACK_REQUEST_TIME, "0")
+                    break
+                }
+                _uiState.update { it.copy(callbackTimerSeconds = remainingSeconds) }
+                delay(1000L)
+            }
+        }
+    }
+
+    fun stopCallbackTimer() {
+        callbackTimerJob?.cancel()
+        callbackTimerJob = null
+        repository.savePreference(Preferences.KEY_CALLBACK_REQUEST_TIME, "0")
+        _uiState.update { it.copy(callbackTimerSeconds = 0) }
     }
 
     // ─── Lifecycle ──────────────────────────────────────────────────────

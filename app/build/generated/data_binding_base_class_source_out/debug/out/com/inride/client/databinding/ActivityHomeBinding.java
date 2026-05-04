@@ -40,6 +40,9 @@ public final class ActivityHomeBinding implements ViewBinding {
   public final ComposeView composeRidePanel;
 
   @NonNull
+  public final ComposeView composeUniversalDialog;
+
+  @NonNull
   public final DrawerLayout drawerLayout;
 
   @NonNull
@@ -87,8 +90,8 @@ public final class ActivityHomeBinding implements ViewBinding {
   private ActivityHomeBinding(@NonNull DrawerLayout rootView,
       @NonNull ComposeView composeDrawerContent, @NonNull ComposeView composeNoInternetBanner,
       @NonNull ComposeView composeOfferFare, @NonNull ComposeView composePlacePicker,
-      @NonNull ComposeView composeRidePanel, @NonNull DrawerLayout drawerLayout,
-      @NonNull LayoutFindDriverBinding includeFindDriver,
+      @NonNull ComposeView composeRidePanel, @NonNull ComposeView composeUniversalDialog,
+      @NonNull DrawerLayout drawerLayout, @NonNull LayoutFindDriverBinding includeFindDriver,
       @NonNull LayoutHomeActivityInitialBinding includeHomeInitial,
       @NonNull MapIconShowBinding includeMapIcon, @NonNull ImageView mapPlaceholder,
       @NonNull ImageView menuImgView, @NonNull ImageView menuImgViewForNoInternet,
@@ -102,6 +105,7 @@ public final class ActivityHomeBinding implements ViewBinding {
     this.composeOfferFare = composeOfferFare;
     this.composePlacePicker = composePlacePicker;
     this.composeRidePanel = composeRidePanel;
+    this.composeUniversalDialog = composeUniversalDialog;
     this.drawerLayout = drawerLayout;
     this.includeFindDriver = includeFindDriver;
     this.includeHomeInitial = includeHomeInitial;
@@ -173,6 +177,12 @@ public final class ActivityHomeBinding implements ViewBinding {
       id = R.id.composeRidePanel;
       ComposeView composeRidePanel = ViewBindings.findChildViewById(rootView, id);
       if (composeRidePanel == null) {
+        break missingId;
+      }
+
+      id = R.id.composeUniversalDialog;
+      ComposeView composeUniversalDialog = ViewBindings.findChildViewById(rootView, id);
+      if (composeUniversalDialog == null) {
         break missingId;
       }
 
@@ -267,10 +277,10 @@ public final class ActivityHomeBinding implements ViewBinding {
 
       return new ActivityHomeBinding((DrawerLayout) rootView, composeDrawerContent,
           composeNoInternetBanner, composeOfferFare, composePlacePicker, composeRidePanel,
-          drawerLayout, binding_includeFindDriver, binding_includeHomeInitial,
-          binding_includeMapIcon, mapPlaceholder, menuImgView, menuImgViewForNoInternet,
-          navigationView, relInternet, rrBlurToolbar, scView, textView3, tvInternetMessagr, tvLogs,
-          txtMainHeading);
+          composeUniversalDialog, drawerLayout, binding_includeFindDriver,
+          binding_includeHomeInitial, binding_includeMapIcon, mapPlaceholder, menuImgView,
+          menuImgViewForNoInternet, navigationView, relInternet, rrBlurToolbar, scView, textView3,
+          tvInternetMessagr, tvLogs, txtMainHeading);
     }
     String missingId = rootView.getResources().getResourceName(id);
     throw new NullPointerException("Missing required view with ID: ".concat(missingId));

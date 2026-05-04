@@ -28,6 +28,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -58,6 +59,7 @@ data class PromoBannerUiState(
     val description: String = "",
     val imageUrl: String = "",
     val isApplied: Boolean = false,
+    val isOutstanding: Boolean = false,
     val backgroundColorHex: String = ""  // e.g. "#678f0f" from popup_colur_code
 )
 
@@ -73,6 +75,7 @@ data class PaymentUiState(
 fun PromoBanner(
     state: PromoBannerUiState,
     onApplyClick: () -> Unit,
+    onClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
 
@@ -94,65 +97,82 @@ fun PromoBanner(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
-            .background(bgColor)
-            .padding(horizontal = 12.dp, vertical = 5.dp)
-            .padding(top = 4.dp, bottom = 4.dp),
+            .clickable { onClick() }
+            .then(
+                if (state.isOutstanding) {
+                    Modifier
+                        .padding(horizontal = 16.dp) // Margin from screen edges
+                        .shadow(elevation = 8.dp, shape = RoundedCornerShape(12.dp))
+                        .background(
+                            color = InRideColors.DarkBlue,
+                            shape = RoundedCornerShape(12.dp)
+                        )
+                } else {
+                    Modifier
+                        .clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp))
+                        .background(bgColor)
+                }
+            )
+            .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // Promo image
-        AsyncImage(
-            model = ImageRequest.Builder(context)
-                .data(state.imageUrl.ifEmpty { null })
-                .crossfade(true)
-                .build(),
-            contentDescription = "Promo",
-//            placeholder = painterResource(R.drawable.discount),
-//            error = painterResource(R.drawable.discount),
-            modifier = Modifier
-                .size(36.dp)
-                .clip(RoundedCornerShape(6.dp)),
-            contentScale = ContentScale.Crop
-        )
+        if (!state.isOutstanding) {
+            // Promo image
+            AsyncImage(
+                model = ImageRequest.Builder(context)
+                    .data(state.imageUrl.ifEmpty { null })
+                    .crossfade(true)
+                    .build(),
+                contentDescription = "Promo",
+                modifier = Modifier
+                    .size(36.dp)
+                    .clip(RoundedCornerShape(6.dp)),
+                contentScale = ContentScale.Crop
+            )
 
-        Spacer(modifier = Modifier.width(8.dp))
+            Spacer(modifier = Modifier.width(8.dp))
+        }
 
         // Title + description
         Column(modifier = Modifier.weight(1f)) {
             PoppinsText(
                 text = state.title,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 12.sp,
+                fontWeight = FontWeight.Medium,
+                fontSize = if (state.isOutstanding) 15.sp else 12.sp,
                 color = Color.White,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-            PoppinsText(
-                text = state.description,
-                fontSize = 10.sp,
-                color = Color.White.copy(alpha = 0.9f),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
+            if (!state.isOutstanding && state.description.isNotEmpty()) {
+                PoppinsText(
+                    text = state.description,
+                    fontSize = 10.sp,
+                    color = Color.White.copy(alpha = 0.9f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
         }
 
-        Spacer(modifier = Modifier.width(6.dp))
+        if (!state.isOutstanding) {
+            Spacer(modifier = Modifier.width(6.dp))
 
-        // Apply Code button
-        Box(
-            modifier = Modifier
-                .clip(RoundedCornerShape(100.dp))
-                .background(Color.White)
-                .clickable { onApplyClick() }
-                .padding(horizontal = 10.dp, vertical = 5.dp)
-        ) {
-            PoppinsText(
-                text = if (state.isApplied) stringResource(R.string.applied)
-                else stringResource(R.string.apply_code),
-                fontSize = 11.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = bgColor
-            )
+            // Apply Code button
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(100.dp))
+                    .background(Color.White)
+                    .clickable { onApplyClick() }
+                    .padding(horizontal = 10.dp, vertical = 5.dp)
+            ) {
+                PoppinsText(
+                    text = if (state.isApplied) stringResource(R.string.applied)
+                    else stringResource(R.string.apply_code),
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = bgColor
+                )
+            }
         }
     }
 }

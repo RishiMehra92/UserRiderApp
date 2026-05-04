@@ -12,6 +12,7 @@ import com.inride.client.core.util.Utils
 import com.inride.client.core.common.TopSheetBehavior
 import com.inride.client.presentation.home.HomeActivity
 import com.inride.client.presentation.home.helper.HomeRidePanel
+import com.inride.client.presentation.home.helper.MarkerHelper
 
 class BackButtonHelper(private val activity: HomeActivity) {
     private val logger = AppLogger.create<BackButtonHelper>()
@@ -22,7 +23,9 @@ class BackButtonHelper(private val activity: HomeActivity) {
     private val BACK_DEBOUNCE_MS = 1000L
 
     fun handleBackPressedWithResult(): Boolean {
+        logger.i("BackButton: handleBackPressedWithResult - relativeFindDriver=${activity.binding?.includeFindDriver?.relativeFindDriver?.visibility}, openFindDriverFrom='${activity.openFindDriverFrom}'")
         val now = android.os.SystemClock.elapsedRealtime()
+
         
         if (now - lastBackPressMs < BACK_DEBOUNCE_MS) {
             logger.d("BackButton: double-tap ignored (${now - lastBackPressMs}ms since last press)")
@@ -49,8 +52,12 @@ class BackButtonHelper(private val activity: HomeActivity) {
             }
             activity.isOfferFareShow = false
         }
+        logger.i("BackButton: Entry - relativeFindDriver.visibility=${activity.binding?.includeFindDriver?.relativeFindDriver?.visibility}, HomeRidePanel=${activity.rideStateManager.currentPanel}")
         if (activity.binding!!.includeFindDriver.relativeFindDriver.visibility == View.VISIBLE) {
+
+            logger.i("BackButton: handleBackPressed - FindDriver panel is VISIBLE. openFindDriverFrom='${activity.openFindDriverFrom}'")
             // Silently collapse the confirm/fare sheet if expanded — don't stop here.
+
             // Previously this returned false and forced the user to tap a second time.
             // Now we collapse it instantly and fall through so a single back tap always
             // lands directly on the home screen (no intermediate state visible).
@@ -78,7 +85,49 @@ class BackButtonHelper(private val activity: HomeActivity) {
 
             activity.noRegionDriverHelper.dismiss()
             
-            // Otherwise return to the collapsed initial screen
+            // Check if we should return to the EXPANDED search panel (Search flows or Ride Cancel)
+            val isFromSearch = activity.openFindDriverFrom.startsWith("COMPOSE_") || 
+                              activity.openFindDriverFrom == "KEYBOARD_DONE" ||
+                              activity.openFindDriverFrom.startsWith("OPEN_PLACE_")
+            val isRideCancel = !activity.isRideCancelByUser.isNullOrEmpty()
+
+
+            logger.i("BackButton: handleBackPressed (FIND_DRIVER) - openFindDriverFrom='${activity.openFindDriverFrom}', isFromSearch=$isFromSearch, isRideCancel=$isRideCancel")
+
+            if (isFromSearch || isRideCancel) {
+                logger.i("BackButton: Triggering search-flow restoration (Expanded WhereTo)")
+                
+                // For Ride Cancel, we need some extra logging and state sync
+                if (isRideCancel) {
+                    logger.w("RideCancelRestore: back arrow clicked. source='${activity.whereToState.sourceText}', dest='${activity.destinationSearchText}'")
+                    activity.isRideCancelByUser = ""
+                    activity.intent?.removeExtra("RideCancel")
+                    activity.intent?.removeExtra("RideCancelSource")
+                }
+
+                activity.isBackFromVehicleListing = true
+                activity.currentEditFocus = true
+                
+                // Clear map overlays immediately upon returning to search panel
+                activity.clearHomeMapMarkers()
+                
+                // Transition to IDLE so refresh cycle stops adding pins
+                activity.rideStateManager.setPanel(HomeRidePanel.IDLE)
+
+                // Ensure container visibility before expansion
+                activity.binding?.includeHomeInitial?.whereToLayout?.visibility = android.view.View.VISIBLE
+                activity.binding?.includeFindDriver?.relativeFindDriver?.visibility = android.view.View.GONE
+                activity.showComposeWhereToSheet(true)
+                
+                // Expansion hydrates fields from Preferences automatically
+                activity.openWhereToBotoomSheet(focusDestination = true)
+                
+                activity.forceComposeReLayout()
+                return false
+            }
+
+            // Otherwise return to the COLLAPSED initial screen (Generic home)
+            logger.i("BackButton: Returning to collapsed Home (Legacy flow)")
             WhereToHelper().whereToInitialScreen(
                 activity,
                 activity.fromDriver,
@@ -94,157 +143,21 @@ class BackButtonHelper(private val activity: HomeActivity) {
                 showToolbar = false
             )
             activity.pathToDropLocationPolyline = null
-
-            // Ride-cancel rebooking flow: return to the expanded Where-To screen
-            // so the user can edit their source/destination before re-requesting.
-            if (!activity.isRideCancelByUser.isNullOrEmpty()) {
-                logger.w(
-                    "RideCancelRestore: back arrow clicked on FindDriver screen. " +
-                        "source='${activity.whereToState.sourceText}', " +
-                        "destSearchText='${activity.destinationSearchText}', " +
-                        "whereToDestText='${activity.whereToState.destinationText}'"
-                )
-                // Set this to true so BottomSheetHelper restores the destination name from preferences
-                activity.isBackFromVehicleListing = true
-                activity.currentEditFocus = true
-                activity.searchHelper.resetState()
-
-                // Populate Where-To state with recovered coordinates/names immediately
-                // destinationSearchText was populated in DriverHelper.openFindADriverScreen
-                activity.whereToState = activity.whereToState.copy(
-                    sourceText = activity.whereToState.sourceText,
-                    destinationText = activity.destinationSearchText,
-                    isSearching = false,
-                    sourceSearchResults = emptyList(),
-                    destinationSearchResults = emptyList(),
-                    sourceHasTyped = false,
-                    destinationHasTyped = false,
-                    isStartSearchActive = false,
-                    isDestinationSearchActive = false,
-                    isStartSearchInProgress = false,
-                    isDestinationSearchInProgress = false,
-                    showCurrentLocation = false
-                )
-
-                // Expand the sheet to show the addresses as requested
-                activity.binding?.includeHomeInitial?.whereToLayout?.visibility = android.view.View.VISIBLE
-                activity.showComposeWhereToSheet(true)
-                HomeActivity.behaviorInitial?.setState(com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED)
-
-                activity.isRideCancelByUser = ""
-                activity.intent?.removeExtra("RideCancel")
-                activity.intent?.removeExtra("RideCancelSource")
-                android.util.Log.i("RideCancelRestore", "Back arrow clicked (FindDriver): Returning to expanded WhereTo for rebooking. source='${activity.whereToState.sourceText}', dest='${activity.destinationSearchText}'")
-                return false
-            }
-
-            // whereToInitialScreen() shows the toolbar for all callers.
-            // On the vehicle-list back path we suppress it immediately and
-            // reveal it only after Compose has finished its first draw cycle,
-            // so the hamburger and WhereTO card appear together (no flash).
-            activity.suppressDrawerOpenFor(2500)
-            activity.binding!!.rrBlurToolbar?.visibility = android.view.View.GONE
-            activity.binding!!.menuImgView?.visibility = android.view.View.GONE
-            activity.binding!!.txtMainHeading?.visibility = android.view.View.GONE
-
-            // Reveal the hamburger icon after the transition is settled (Bug fix for missing icon)
-            android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
-                activity.updateHamburgerVisibilityForCurrentScreen()
-            }, 1500)
-
-            // Keep the selected destination — don't clear it.
-            // When user later expands the sheet, STATE_EXPANDED will see the flag
-            // and preserve destination instead of clearing it.
+            
+            // Transition to IDLE so refresh cycle stops adding pins
+            activity.rideStateManager.setPanel(HomeRidePanel.IDLE)
+            
+            // Sync Compose state — ensure isBackFromVehicleListing is true for BottomSheetHelper
             activity.isBackFromVehicleListing = true
-
-            // Restore destination lat/lng from Preferences so handleWhereToItemClick()
-            // knows destination is already set when user edits source field
-            val savedDestLat = Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_LAT) ?: "0.0"
-            val savedDestLng = Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_LONG) ?: "0.0"
-            activity.destinationLatitude = savedDestLat.toDoubleOrNull() ?: 0.0
-            activity.destinationLongitude = savedDestLng.toDoubleOrNull() ?: 0.0
-
-            // Restore source coordinates — must mirror the source text decision:
-            // Only use saved coordinates when the user explicitly set a custom pickup.
-            // When showing "Current Location", always use fresh GPS to avoid stale
-            // coordinates from a previous booking in a different city/country.
-            val savedSourceLat = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_LAT) ?: ""
-            val savedSourceLng = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_LONG) ?: ""
-            val isSourceCustomForCoords = activity.isPickupProtectedFromGpsOverwrite()
-            if (isSourceCustomForCoords && savedSourceLat.isNotEmpty() && savedSourceLat != "0.0") {
-                activity.sourceLatitude = savedSourceLat.toDoubleOrNull() ?: activity.currentLatitude
-                activity.sourceLongitude = savedSourceLng.toDoubleOrNull() ?: activity.currentLongitude
-                android.util.Log.d("RideCancelRestore", "Back (Normal): Restored custom source ($savedSourceLat, $savedSourceLng)")
-            } else {
-                // "Current Location" — always reset to GPS (if valid) and wipe stale prefs
-                if (activity.currentLatitude != 0.0 && activity.currentLongitude != 0.0) {
-                    activity.sourceLatitude = activity.currentLatitude
-                    activity.sourceLongitude = activity.currentLongitude
-                    Preferences.save(activity.mContext, Preferences.KEY_SOURCE_LAT, activity.currentLatitude.toString())
-                    Preferences.save(activity.mContext, Preferences.KEY_SOURCE_LONG, activity.currentLongitude.toString())
-                    android.util.Log.d("RideCancelRestore", "Back (Normal): Reset source to fresh GPS (${activity.currentLatitude}, ${activity.currentLongitude})")
-                } else {
-                    android.util.Log.w("RideCancelRestore", "Back (Normal): GPS invalid (0,0), keeping last known source (${activity.sourceLatitude}, ${activity.sourceLongitude})")
-                }
-                
-                val currentResolved = AddressUtil.getCurrentLocationDisplayAddress(
-                    activity.mContext,
-                    activity.mContext.getString(com.inride.client.R.string.current_location)
-                )
-                Preferences.save(activity.mContext, Preferences.KEY_SOURCE_NAME, currentResolved)
-                activity.updatePickupManualSelection(false)
-            }
-
-            // Sync Compose state — keep destination from Preferences
-            val savedSourceName = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME) ?: ""
-            val lastConfirmedDestination = Preferences.get(activity.mContext, "KEY_LAST_CONFIRMED_DESTINATION_NAME") ?: ""
-            val savedDestDisplayName = Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_NAME_DISPLAY) ?: ""
-            val savedDestName = if (lastConfirmedDestination.isNotBlank()) {
-                lastConfirmedDestination
-            } else if (savedDestDisplayName.isNotBlank()) {
-                savedDestDisplayName
-            } else {
-                Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_NAME) ?: ""
-            }
-            val isSourceCustom = activity.isPickupProtectedFromGpsOverwrite()
-            val sourceText = if (isSourceCustom && savedSourceName.isNotEmpty()
-                && savedSourceName != activity.mContext.getString(com.inride.client.R.string.current_location))
-                savedSourceName
-                else activity.mContext.getString(com.inride.client.R.string.current_location)
-            activity.whereToState = activity.whereToState.copy(
-                sourceText = sourceText,
-                destinationText = savedDestName,
-                isSearching = false,
-                sourceSearchResults = activity.whereToState.sourceSearchResults,
-                destinationSearchResults = activity.whereToState.destinationSearchResults,
-                showCurrentLocation = false
-            )
 
             // Restore tab data and sync Compose UI
             TabHelper(activity).updateTabAddress()
             activity.refreshWhereToTabs()
 
-            val isFromSearch = activity.openFindDriverFrom == "COMPOSE_WHERE_TO" || 
-                              activity.openFindDriverFrom == "KEYBOARD_DONE"
-
-            if (isFromSearch) {
-                // Return to expanded search panel if we came from search or tabs
-                activity.isBackFromVehicleListing = true
-                
-                // Ensure container visibility before expansion
-                activity.binding?.includeHomeInitial?.whereToLayout?.visibility = android.view.View.VISIBLE
-                activity.binding?.includeFindDriver?.relativeFindDriver?.visibility = android.view.View.GONE
-                activity.showComposeWhereToSheet(true)
-                
-                activity.openWhereToBotoomSheet(focusDestination = true)
-                
-                // Force a re-layout to ensure Compose catches the visibility change
-                activity.forceComposeReLayout()
-                return false
-            }
-
             // Collapse the sheet to show initial "Where To?" bar
-            HomeActivity.behaviorInitial!!.setState(BottomSheetBehavior.STATE_COLLAPSED)
+            HomeActivity.behaviorInitial?.isHideable = false
+            HomeActivity.behaviorInitial?.setState(BottomSheetBehavior.STATE_COLLAPSED)
+
 
             // Re-suppress after setState() — the onStateChanged callback may try to show
             // the toolbar. Keep everything hidden until showHamburgerAfterComposeRender().
@@ -258,8 +171,10 @@ class BackButtonHelper(private val activity: HomeActivity) {
             android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
                 activity.refreshWhereToTabs()
                 activity.forceComposeReLayout()
+                activity.showHamburgerAfterComposeRender()
             }, 500)
             return false
+
         }
 
         if (activity.rideStateManager.currentPanel != HomeRidePanel.IDLE) {
@@ -292,12 +207,29 @@ class BackButtonHelper(private val activity: HomeActivity) {
                 return true
             }
         } else {
+            // The Compose WhereToCard uses BasicTextField which does NOT transfer focus to
+            // the XML EditTexts above. When the sheet is EXPANDED (Set Destination screen),
+            // neither XML field reports hasFocus() = true, so we fall here.
+            // Without this guard, super.onBackPressed() fires and finishes the activity
+            // (returning the user to the session/login screen instead of Home).
+            if (HomeActivity.behaviorInitial?.state == BottomSheetBehavior.STATE_EXPANDED) {
+                logger.d("BackButton: Compose sheet is EXPANDED with no XML focus — collapsing to Home")
+                Utils.hideKeyboard(activity)
+                backFromSearchToInitial()
+                return false
+            }
             return true
         }
     }
 
     fun backFromSearchToInitial() {
         try {
+            // Clear route polyline and customer/ETA markers so the home map is clean
+            activity.rideStateManager.setPanel(HomeRidePanel.IDLE)
+            MarkerHelper().clearCustomerMarkers(activity.markersCustomers)
+            activity.pathToDropLocationPolyline?.remove()
+            activity.pathToDropLocationPolyline = null
+
             activity.setUpTopAndBottomBehaviourPeekHght()
             activity.suppressDrawerOpenFor(2500)
             Handler(android.os.Looper.getMainLooper()).postDelayed({

@@ -47,6 +47,7 @@ import com.inride.client.presentation.adapters.GoogleMapAutocompleteAdapter
 import com.inride.client.presentation.adapters.SelfSearchAutocompleteAdapter
 import com.inride.client.presentation.adapters.ViewPager2Adapter
 import com.inride.client.core.common.Preferences
+import com.inride.client.presentation.wallet.AddDifferenceWalletActivity
 import com.inride.client.core.common.ZoomIcon
 import com.inride.client.data.cache.FindDriverSessionCache
  import com.inride.client.presentation.rating.RatingScreenActivity
@@ -61,6 +62,7 @@ import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.inride.client.core.util.AddressUtil
 
 import com.inride.client.presentation.home.HomeActivity
+import com.inride.client.presentation.home.ui.PromoBannerUiState
 
 import org.json.JSONArray
 import org.json.JSONObject
@@ -903,12 +905,11 @@ class ApiHelper(private val activity: HomeActivity) {
     }
 
     fun callApiWhereToNearMe() {
-        if (activity.isSingleMapRidePanelActive()) {
-            logger.d("callApiWhereToNearMe skipped: ride is active (phase=${activity.arrivingViewModel.uiState.value.ridePhase})")
+        if (activity.isSingleMapRidePanelActive() || activity.isFromDriver) {
+            logger.d("callApiWhereToNearMe skipped: ride is active or FindDriver is already open")
             return
         }
         logger.w("callApiWhereToNearMe internal debug")
-        android.util.Log.d("MapClear", "MapClear: ApiHelper line 907 currentPanel=${activity.rideStateManager.currentPanel} caller=${Thread.currentThread().stackTrace[3].methodName}")
         activity.mMap!!.clear()
         activity.activeRideMapHelper.resetMarkerReferences()
         activity.pathToDropLocationPolyline = null
@@ -1281,8 +1282,11 @@ class ApiHelper(private val activity: HomeActivity) {
             val walletBalanceValue = jObjData?.optString("wallet_balance")
                 ?: jObjData?.optString("wallet_balace")
                 ?: "0"
-            val walletBalanceFloat = walletBalanceValue.toFloatOrNull() ?: 0f
-            Preferences.saveFloat(activity.mContext, Preferences.WALLET_BALANCE, walletBalanceFloat)
+            // Robust parsing: remove all characters except digits, dot, and minus sign
+            val cleanBalance = walletBalanceValue.replace(Regex("[^-0-9.]"), "")
+            val walletBalanceFloat = cleanBalance.toFloatOrNull() ?: 0f
+            Preferences.save(activity.mContext, Preferences.WALLET_BALANCE, walletBalanceValue)
+            activity.promoHelper.refreshBanners()
         }
     }
 
@@ -3137,7 +3141,65 @@ class ApiHelper(private val activity: HomeActivity) {
         }
     }
 
+    fun handleWalletValidation(
+        region: Region,
+        fare: Double,
+        button: TextView?,
+        onSuccess: () -> Unit
+    ) {
+        val paymentPref = Preferences.get(activity.mContext, Preferences.KEY_PAYMENT_PREFERENCE)
+        if (paymentPref == "2") { // Wallet
+            val walletBala = Preferences.getDouble(activity.mContext, Preferences.WALLET_BALANCE)
+            if (walletBala >= fare) {
+                onSuccess()
+            } else {
+                // Redirect to Add Funds
+                val amountToBeAdd = fare - walletBala
+                val mAmt = kotlin.math.ceil(amountToBeAdd).toInt()
+                
+                android.util.Log.d("WALLET_VAL", "Insufficient balance for Wallet payment. Fare: $fare, Balance: $walletBala. Redirecting to Add Funds with difference: $mAmt")
+                
+                val intent = Intent(activity.mContext, AddDifferenceWalletActivity::class.java).apply {
+                    putExtra("amountAdd", "$mAmt")
+                    putExtra("rideDistance", "${region.rideDistance}")
+                    putExtra("sourceLatitude", "${activity.sourceLatitude}")
+                    putExtra("sourceLongitude", "${activity.sourceLongitude}")
+                    putExtra("destinationLatitude", "${activity.destinationLatitude}")
+                    putExtra("destinationLongitude", "${activity.destinationLongitude}")
+                    putExtra("regionId", "${region.regionId}")
+                    putExtra("vehicleTax", "${region.vehicleTax}")
+                    putExtra("customerBaseFare", "${region.fare}")
+                    putExtra("fare", "$fare")
+                    putExtra("biddingStructure", "${region.bidding_structure}")
+                    putExtra("nearestDriverEta", "$mAmt")
+                    putExtra("maxFare", "${region.maxFare}")
+                    putExtra("minFare", "${region.minFare}")
+                    putExtra("mCurrency", activity.mCurrency)
+                    putExtra("fareInterval", "${region.fareInterval}")
+                    putExtra("appliedPromo", activity.appliedPromo)
+                    putExtra("isHourly", region.isHourly)
+                    putExtra("slot_matched", "${region.selected_slot_matched}")
+                    putExtra("slot_hour", "${region.slot_hour}")
+                }
+                activity.startActivity(intent)
+            }
+        } else {
+            // Cash or other
+            onSuccess()
+        }
+    }
+
     fun callApiStartBid(
+        mRegionObj: Region,
+        enteredAmount: Double?,
+        buttonConfirmRequest: TextView
+    ) {
+        handleWalletValidation(mRegionObj, enteredAmount ?: 0.0, buttonConfirmRequest) {
+            executeStartBidApi(mRegionObj, enteredAmount, buttonConfirmRequest)
+        }
+    }
+
+    private fun executeStartBidApi(
         mRegionObj: Region,
         enteredAmount: Double?,
         buttonConfirmRequest: TextView
@@ -3298,6 +3360,13 @@ class ApiHelper(private val activity: HomeActivity) {
     }
 
     fun callApiStartBidHourly(mRegionObj: Region, buttonConfirmRequest: TextView) {
+        val fare = mRegionObj.slot_fare?.toDoubleOrNull() ?: 0.0
+        handleWalletValidation(mRegionObj, fare, buttonConfirmRequest) {
+            executeStartBidHourlyApi(mRegionObj, buttonConfirmRequest)
+        }
+    }
+
+    private fun executeStartBidHourlyApi(mRegionObj: Region, buttonConfirmRequest: TextView) {
         if (MyApplication.getInstance().isOnline()) {
             try {
                 val apiInterface = ApiClient.client.create<ApiInterface>(ApiInterface::class.java)

@@ -1,6 +1,7 @@
 package com.inride.client.presentation.auth.account
 
 import android.app.AlertDialog
+import android.app.Activity
 import android.content.Intent
 import android.content.res.Configuration
 import android.os.Bundle
@@ -11,8 +12,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.google.gson.JsonObject
-import com.inride.client.core.util.HomeUtil
 import com.inride.client.R
+import android.util.Log
+import com.inride.client.core.util.HomeUtil
 import com.inride.client.core.util.MyApplication
 import com.inride.client.core.util.Utils
 import com.inride.client.presentation.activity.SessionExpiredActivity
@@ -25,6 +27,9 @@ import com.inride.client.presentation.savedlocation.SavedLocationActivity
 import com.inride.client.presentation.auth.splash.SplashScreenActivity
 import com.inride.client.core.network.retrofit.ApiResponseFlags
 import com.inride.client.core.network.retrofit.Constants
+import com.inride.client.domain.models.fetchaddress.SavedAddress
+import com.google.gson.reflect.TypeToken
+import com.google.gson.GsonBuilder
 import dagger.hilt.android.AndroidEntryPoint
 import java.util.Locale
 import com.inride.client.presentation.auth.account.ui.AccountScreen
@@ -39,6 +44,7 @@ import com.inride.client.data.remote.request.RequestDeleteAddress
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
+import androidx.activity.result.contract.ActivityResultContracts
 
 /**
  * MVVM + Hilt + Compose replacement for AccountActivity.
@@ -51,6 +57,15 @@ class AccountActivity : BaseComposeActivity() {
 
     // ── Compose State ────────────────────────────────────────
     private var uiState by mutableStateOf(AccountUiState())
+
+    private val savedLocationLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            Log.d("SAVED_DEBUG", "savedLocationLauncher: Data changed, refreshing UI")
+            refreshUiState()
+        }
+    }
 
 
     companion object {
@@ -85,10 +100,12 @@ class AccountActivity : BaseComposeActivity() {
                         overridePendingTransition(R.anim.right_in, R.anim.right_out)
                     },
                     onAddFavLocationClick = {
-                        startActivity(Intent(this,  AddSavedPlaceActivity::class.java))
+                        val intent = Intent(this, AddSavedPlaceActivity::class.java)
+                        savedLocationLauncher.launch(intent)
                     },
                     onManageSavedLocationClick = {
-                        startActivity(Intent(this, SavedLocationActivity::class.java))
+                        val intent = Intent(this, SavedLocationActivity::class.java)
+                        savedLocationLauncher.launch(intent)
                     },
                     onChangeLanguageClick = {
                         startActivity(Intent(this, ChangeLanguageActivity::class.java))
@@ -162,15 +179,42 @@ class AccountActivity : BaseComposeActivity() {
             false
         }
 
-        // Saved locations
-        val savedLocalList = Utils.getSavedAddres(this) ?: emptyList()
-        val savedItems = savedLocalList.map { item ->
-            SavedLocationItem(
-                addressId = item.addressID,
-                addressName = item.addressName ?: "",
-                addressDescription = item.addressDes ?: ""
-            )
+        // Saved locations from KEY_API_SAVED_ADDRESSES (Phase 1A source of truth)
+        val savedJson = Preferences.get(this, "KEY_API_SAVED_ADDRESSES")
+        Log.d("SAVED_DEBUG", "refreshUiState: KEY_API_SAVED_ADDRESSES raw length = ${savedJson.length}")
+        
+        val savedItems = if (savedJson.isNotEmpty()) {
+            try {
+                val gson = GsonBuilder().create()
+                val listType = object : TypeToken<List<SavedAddress>>() {}.type
+                val apiList: List<SavedAddress> = gson.fromJson(savedJson, listType) ?: emptyList()
+                Log.d("SAVED_DEBUG", "refreshUiState: Deserialized KEY_API_SAVED_ADDRESSES count = ${apiList.size}")
+                
+                apiList.map { item ->
+                    SavedLocationItem(
+                        addressId = item.id ?: 0,
+                        addressName = item.instr ?: "",
+                        addressDescription = item.addr ?: ""
+                    )
+                }
+            } catch (e: Exception) {
+                Log.e("SAVED_DEBUG", "refreshUiState: Error parsing KEY_API_SAVED_ADDRESSES", e)
+                emptyList()
+            }
+        } else {
+            // Fallback to Utils (KEY_HOME_TAB_LIST) if API cache is empty
+            val fallback = Utils.getSavedAddres(this) ?: emptyList()
+            Log.d("SAVED_DEBUG", "refreshUiState: KEY_API_SAVED_ADDRESSES empty, fallback to Utils count = ${fallback.size}")
+            fallback.map { item ->
+                SavedLocationItem(
+                    addressId = item.addressID,
+                    addressName = item.addressName ?: "",
+                    addressDescription = item.addressDes ?: ""
+                )
+            }
         }
+        
+        Log.d("SAVED_DEBUG", "refreshUiState: Final mapped savedLocations count = ${savedItems.size}")
 
         uiState = uiState.copy(
             userName = userName,
@@ -437,6 +481,29 @@ class AccountActivity : BaseComposeActivity() {
                     try {
                         if (response.code() == 200) {
                             Utils.deleteSavedAddres(this@AccountActivity, item.addressId, "Saved")
+                            
+                            // Also update KEY_API_SAVED_ADDRESSES
+                            val savedJson = Preferences.get(this@AccountActivity, "KEY_API_SAVED_ADDRESSES")
+                            if (savedJson.isNotEmpty()) {
+                                try {
+                                    val gson = GsonBuilder().create()
+                                    val listType = object : TypeToken<List<SavedAddress>>() {}.type
+                                    val apiList: MutableList<SavedAddress> = gson.fromJson(savedJson, listType) ?: mutableListOf()
+                                    
+                                    val iterator = apiList.iterator()
+                                    while (iterator.hasNext()) {
+                                        if (iterator.next().id == item.addressId) {
+                                            iterator.remove()
+                                            break
+                                        }
+                                    }
+                                    Preferences.save(this@AccountActivity, "KEY_API_SAVED_ADDRESSES", gson.toJson(apiList))
+                                    Log.d("SAVED_DEBUG", "onResponse: Removed id ${item.addressId} from KEY_API_SAVED_ADDRESSES. New count = ${apiList.size}")
+                                } catch (e: Exception) {
+                                    Log.e("SAVED_DEBUG", "onResponse: Error updating KEY_API_SAVED_ADDRESSES after delete", e)
+                                }
+                            }
+                            
                             refreshUiState()
                         } else if (response.code() == 401 || response.code() == 101) {
                             logoutUser()

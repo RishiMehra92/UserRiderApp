@@ -34,11 +34,21 @@ class VehicleSelectionHelper(private val activity: HomeActivity) {
         val targetList = (activity.regions as? ArrayList<Region>) ?: return
 
         if (index in targetList.indices && targetList[index].isSelected) {
-            // Already selected — open Compose vehicle detail bottom sheet
-            val region = targetList[index]
-            activity.regionDetailSheetRegion = region
-            activity.regionDetailSheetIsHourly = region.isHourly
+            if (isSecondList) {
+                // If clicked in collapsed list, always expand to show all categories
+                activity.behaviorConfirm?.state = BottomSheetBehavior.STATE_EXPANDED
+            } else {
+                // Already selected in full list — open Compose vehicle detail bottom sheet
+                val region = targetList[index]
+                activity.regionDetailSheetRegion = region
+                activity.regionDetailSheetIsHourly = region.isHourly
+            }
             return
+        }
+
+        if (isSecondList) {
+            // Even if selecting a new region from the collapsed list, expand it so user sees all options
+            activity.behaviorConfirm?.state = BottomSheetBehavior.STATE_EXPANDED
         }
 
         activity.regions.filterNotNull().forEach { it.isSelected = false }

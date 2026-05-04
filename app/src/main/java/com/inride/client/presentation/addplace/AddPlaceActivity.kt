@@ -187,6 +187,41 @@ class AddPlaceActivity : BaseComposeActivity() {
                 addressID = dataObj.getInt("insertedId")
             }
             Utils.setSavedAddressOnLocalHomeTab(this, mList, "Saved")
+            
+            // Sync KEY_API_SAVED_ADDRESSES cache
+            val savedJson = Preferences.get(this, "KEY_API_SAVED_ADDRESSES")
+            val gson = com.google.gson.GsonBuilder().create()
+            val listType = object : com.google.gson.reflect.TypeToken<kotlin.collections.List<com.inride.client.domain.models.fetchaddress.SavedAddress>>() {}.type
+            val apiList: MutableList<com.inride.client.domain.models.fetchaddress.SavedAddress> = if (savedJson.isNotEmpty()) {
+                try {
+                    gson.fromJson(savedJson, listType) ?: mutableListOf()
+                } catch (_: Exception) { mutableListOf() }
+            } else {
+                mutableListOf()
+            }
+            
+            val newItem = com.inride.client.domain.models.fetchaddress.SavedAddress().apply {
+                id = mList.addressID
+                instr = mList.addressName
+                addr = mList.addressDes
+                lat = mList.latitude
+                lng = mList.longitude
+            }
+            apiList.add(0, newItem)
+            Preferences.save(this, "KEY_API_SAVED_ADDRESSES", gson.toJson(apiList))
+            Log.d("SAVED_DEBUG", "handleSaveSuccess: Added id ${mList.addressID} to KEY_API_SAVED_ADDRESSES. New count = ${apiList.size}")
+
+            val savedAddress = com.inride.client.domain.models.fetchaddress.SavedAddress(
+                id = mList.addressID,
+                type = "SAVED",
+                instr = mList.addressName,
+                addr = mList.addressDes,
+                lat = mList.latitude,
+                lng = mList.longitude
+            )
+            org.greenrobot.eventbus.EventBus.getDefault().post(
+                com.inride.client.domain.models.hometab.AddressUpdateEvent("SAVED", savedAddress = savedAddress)
+            )
 
             if (uiState.isSavedLocation) {
                 setResult(RESULT_OK)

@@ -92,7 +92,7 @@ class MarkerHelper {
         return map.addMarker(markerOptions)
     }
 
-    fun addCurrentLocationMarker(map: GoogleMap, latLng: LatLng, mContext: Context): Marker? {
+    fun addCurrentLocationMarker(map: GoogleMap, latLng: LatLng, mContext: Context, panel: String = "UNKNOWN"): Marker? {
         Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, latLng.latitude.toString() + "")
         Preferences.save(mContext, Preferences.KEY_SOURCE_LONG, latLng.longitude.toString() + "")
 
@@ -101,12 +101,15 @@ class MarkerHelper {
             .title(mContext.getString(R.string.current_location))
             .snippet("Current")
             .icon(ArriveHelper().bitmapDescriptorFromVector(mContext, R.drawable.current_location_pin))
-        return map.addMarker(markerOptions)
+        val marker = map.addMarker(markerOptions)
+        android.util.Log.d("MAP_MARKER_TRACE", "ADD markerType=current_location method=addCurrentLocationMarker panel=$panel lat=${latLng.latitude} lng=${latLng.longitude} marker=${marker?.hashCode()}")
+        return marker
     }
 
-    fun clearCustomerMarkers(markersCustomers: ArrayList<Marker>) {
+    fun clearCustomerMarkers(markersCustomers: ArrayList<Marker>, panel: String = "UNKNOWN") {
         for (marker in markersCustomers) {
-            marker.remove()
+            android.util.Log.d("MAP_MARKER_TRACE", "REMOVE markerType=customer method=clearCustomerMarkers panel=$panel marker=${marker?.hashCode()}")
+            marker?.remove()
         }
         markersCustomers.clear()
     }
@@ -114,9 +117,10 @@ class MarkerHelper {
     fun addCustomerMarker(
         type: String?,
         marker: Marker?,
-        markersCustomers: ArrayList<Marker>
+        markersCustomers: ArrayList<Marker>,
+        panel: String = "UNKNOWN"
     ) {
-        logger.e("addCustomerMarker: type=$type")
+        android.util.Log.d("MAP_MARKER_TRACE", "TRACK markerType=customer type=$type method=addCustomerMarker panel=$panel marker=${marker?.hashCode()}")
         markersCustomers.add(marker!!)
     }
       fun clearCurrentLocationMarker(markersCurrentLocation: ArrayList<Marker>) {
@@ -187,7 +191,8 @@ class MarkerHelper {
         mContext: Context,
         pastLatLngRide: LatLng?,
         newLatLngRide: LatLng?,
-        tvLogs: TextView?
+        tvLogs: TextView?,
+        panel: String = "UNKNOWN"
     ) {
         if (mMap == null || mDriverList == null) return
 
@@ -226,6 +231,7 @@ class MarkerHelper {
                     // Reuse marker if exists, otherwise create
                     if (driver.marker == null) {
                         driver.marker = MarkerHelper().addCarMarkerAndGet(pos, mMap, mContext)
+                        android.util.Log.d("MAP_MARKER_TRACE", "ADD markerType=driver method=updateDriverMarkerForRegion panel=$panel lat=${pos.latitude} lng=${pos.longitude} marker=${driver.marker?.hashCode()}")
                     } else {
                         driver.marker?.position = pos
                     }
@@ -266,6 +272,7 @@ class MarkerHelper {
 
                 if (driver.marker == null) {
                     driver.marker = MarkerHelper().addCarMarkerAndGet(pos, mMap, mContext)
+                    android.util.Log.d("MAP_MARKER_TRACE", "ADD markerType=driver_all method=updateDriverMarkerForRegion panel=$panel lat=${pos.latitude} lng=${pos.longitude} marker=${driver.marker?.hashCode()}")
                 } else {
                     driver.marker?.position = pos
                 }
@@ -297,7 +304,8 @@ class MarkerHelper {
         mMap: GoogleMap?,
         mContext: Context,
         markersCustomers: ArrayList<Marker>,
-        layoutInflater: LayoutInflater
+        layoutInflater: LayoutInflater,
+        panel: String = "UNKNOWN"
     ) {
         logger.d("changeTimeInMarkerRegion called - type=$type, pos=$pos, srcLat=$sourceLatitude, srcLng=$sourceLongitude, destLat=$destinationLatitude, destLng=$destinationLongitude, isSchedule=$isScheduleON, mapNull=${mMap == null}, regionsSize=${regions?.size}")
          val currentLocationz = LatLng(sourceLatitude, sourceLongitude)
@@ -312,7 +320,7 @@ class MarkerHelper {
                     break
                 }
             }
-            clearCustomerMarkers(markersCustomers)
+            clearCustomerMarkers(markersCustomers, "CHANGE_TIME_$panel")
             if (!isScheduleON) {
                 if (regions[pos]?.busy == true) {
                     MarkerHelper().addCustomerMarker(

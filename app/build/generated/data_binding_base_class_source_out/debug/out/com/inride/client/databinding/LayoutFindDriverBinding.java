@@ -35,6 +35,9 @@ public final class LayoutFindDriverBinding implements ViewBinding {
   public final RelativeLayout RRLoader;
 
   @NonNull
+  public final View bannerSpacer;
+
+  @NonNull
   public final TextView btnApplyPromoCodeTop;
 
   @NonNull
@@ -59,6 +62,9 @@ public final class LayoutFindDriverBinding implements ViewBinding {
   public final ComposeView composeDestSearchBar;
 
   @NonNull
+  public final ComposeView composeOutstandingTopBanner;
+
+  @NonNull
   public final ComposeView composePaymentSection;
 
   @NonNull
@@ -66,6 +72,9 @@ public final class LayoutFindDriverBinding implements ViewBinding {
 
   @NonNull
   public final ComposeView composeRideOptions;
+
+  @NonNull
+  public final ComposeView composeUnifiedFindDriver;
 
   @NonNull
   public final ComposeView composeVehicleList;
@@ -161,6 +170,9 @@ public final class LayoutFindDriverBinding implements ViewBinding {
   public final LinearLayout llFinddriverScheduleride;
 
   @NonNull
+  public final LinearLayout llFloatingOverlays;
+
+  @NonNull
   public final LinearLayout llHourlyBack;
 
   @NonNull
@@ -171,9 +183,6 @@ public final class LayoutFindDriverBinding implements ViewBinding {
 
   @NonNull
   public final LinearLayout llNowFindDSchedule;
-
-  @NonNull
-  public final ConstraintLayout llPaymentArea;
 
   @NonNull
   public final LinearLayout llPaymentDialog;
@@ -258,6 +267,9 @@ public final class LayoutFindDriverBinding implements ViewBinding {
 
   @NonNull
   public final ConstraintLayout shimmerViewDialogFindDriverConfirm;
+
+  @NonNull
+  public final ConstraintLayout slidingLayoutBottomConfirm;
 
   @NonNull
   public final ConstraintLayout slidingLayoutConfirm;
@@ -345,31 +357,32 @@ public final class LayoutFindDriverBinding implements ViewBinding {
 
   private LayoutFindDriverBinding(@NonNull RelativeLayout rootView,
       @NonNull RelativeLayout FailDialog, @NonNull RelativeLayout RRLoader,
-      @NonNull TextView btnApplyPromoCodeTop, @NonNull TextView btnChangeRegion,
-      @NonNull TextView btnConfirmRequestDisabled, @NonNull TextView buttonConfirmRequest,
-      @NonNull RelativeLayout buttonConfirmRequestDisable, @NonNull TextView buttonConfirmSchedule,
-      @NonNull RelativeLayout clickOFBackgroundMap, @NonNull ComposeView composeDestSearchBar,
+      @NonNull View bannerSpacer, @NonNull TextView btnApplyPromoCodeTop,
+      @NonNull TextView btnChangeRegion, @NonNull TextView btnConfirmRequestDisabled,
+      @NonNull TextView buttonConfirmRequest, @NonNull RelativeLayout buttonConfirmRequestDisable,
+      @NonNull TextView buttonConfirmSchedule, @NonNull RelativeLayout clickOFBackgroundMap,
+      @NonNull ComposeView composeDestSearchBar, @NonNull ComposeView composeOutstandingTopBanner,
       @NonNull ComposeView composePaymentSection, @NonNull ComposeView composePromoBanner,
-      @NonNull ComposeView composeRideOptions, @NonNull ComposeView composeVehicleList,
-      @NonNull ComposeView composeVehicleListSecond, @NonNull ConstraintLayout confirmDropLayout,
-      @NonNull EditText editTextSearchConfirm, @NonNull EditText editTextSearchDestConfirm,
-      @NonNull LottieAnimationView fireworkNew, @NonNull ImageView imageViewBackSearchConfirm,
-      @NonNull ImageView imageViewPaymentModeConfirm, @NonNull ImageView imageViewSearchConfirm,
-      @NonNull ImageView imgBackDriver, @NonNull ImageView imgCard,
-      @NonNull ImageView imgConfirmLine, @NonNull ImageView imgConfirmLine2,
-      @NonNull RelativeLayout imgDestinationBack, @NonNull RelativeLayout imgDestinationRight,
-      @NonNull RelativeLayout imgDestinationRightNew, @NonNull ImageView imgDimmer,
-      @NonNull ImageView imgIconSourceConfirm, @NonNull ImageView imgPromoIcon,
-      @NonNull LinearLayout imgSetOnMapDestinationConfirm,
+      @NonNull ComposeView composeRideOptions, @NonNull ComposeView composeUnifiedFindDriver,
+      @NonNull ComposeView composeVehicleList, @NonNull ComposeView composeVehicleListSecond,
+      @NonNull ConstraintLayout confirmDropLayout, @NonNull EditText editTextSearchConfirm,
+      @NonNull EditText editTextSearchDestConfirm, @NonNull LottieAnimationView fireworkNew,
+      @NonNull ImageView imageViewBackSearchConfirm, @NonNull ImageView imageViewPaymentModeConfirm,
+      @NonNull ImageView imageViewSearchConfirm, @NonNull ImageView imgBackDriver,
+      @NonNull ImageView imgCard, @NonNull ImageView imgConfirmLine,
+      @NonNull ImageView imgConfirmLine2, @NonNull RelativeLayout imgDestinationBack,
+      @NonNull RelativeLayout imgDestinationRight, @NonNull RelativeLayout imgDestinationRightNew,
+      @NonNull ImageView imgDimmer, @NonNull ImageView imgIconSourceConfirm,
+      @NonNull ImageView imgPromoIcon, @NonNull LinearLayout imgSetOnMapDestinationConfirm,
       @NonNull LinearLayout imgSetOnMapSourceConfirm,
       @NonNull RelativeLayout linearLayoutOfferConfirm, @NonNull RelativeLayout llCashBackDriver,
       @NonNull LinearLayout llConfirmCurrentLocation,
       @NonNull LinearLayout llConfirmDestinationBottom, @NonNull LinearLayout llConfirmRecent,
       @NonNull LinearLayout llConfirmScreen, @NonNull LinearLayout llConfirmSearchView,
       @NonNull LinearLayout llConfirmSetOnMapSource, @NonNull LinearLayout llConfirmSource,
-      @NonNull LinearLayout llFinddriverScheduleride, @NonNull LinearLayout llHourlyBack,
-      @NonNull LinearLayout llHourlyRide, @NonNull RelativeLayout llNoRegionFound,
-      @NonNull LinearLayout llNowFindDSchedule, @NonNull ConstraintLayout llPaymentArea,
+      @NonNull LinearLayout llFinddriverScheduleride, @NonNull LinearLayout llFloatingOverlays,
+      @NonNull LinearLayout llHourlyBack, @NonNull LinearLayout llHourlyRide,
+      @NonNull RelativeLayout llNoRegionFound, @NonNull LinearLayout llNowFindDSchedule,
       @NonNull LinearLayout llPaymentDialog, @NonNull LinearLayout llPromoCode,
       @NonNull LinearLayout llRideDetails, @NonNull LinearLayout llTopConfirm,
       @NonNull LinearLayout llbottom, @NonNull FrameLayout noRegionDriverInfoLayout,
@@ -389,6 +402,7 @@ public final class LayoutFindDriverBinding implements ViewBinding {
       @NonNull ShimmerFrameLayout shimmerViewContainerCarList,
       @NonNull ShimmerFrameLayout shimmerViewContainerTwo,
       @NonNull ConstraintLayout shimmerViewDialogFindDriverConfirm,
+      @NonNull ConstraintLayout slidingLayoutBottomConfirm,
       @NonNull ConstraintLayout slidingLayoutConfirm, @NonNull RelativeLayout swipeLayoutDriver,
       @NonNull TextView textViewDestSearchNew, @NonNull TextView textViewInitialSearchNew,
       @NonNull TextView textViewOffersConfirm, @NonNull TextView textViewPaymentModeValueConfirm,
@@ -406,6 +420,7 @@ public final class LayoutFindDriverBinding implements ViewBinding {
     this.rootView = rootView;
     this.FailDialog = FailDialog;
     this.RRLoader = RRLoader;
+    this.bannerSpacer = bannerSpacer;
     this.btnApplyPromoCodeTop = btnApplyPromoCodeTop;
     this.btnChangeRegion = btnChangeRegion;
     this.btnConfirmRequestDisabled = btnConfirmRequestDisabled;
@@ -414,9 +429,11 @@ public final class LayoutFindDriverBinding implements ViewBinding {
     this.buttonConfirmSchedule = buttonConfirmSchedule;
     this.clickOFBackgroundMap = clickOFBackgroundMap;
     this.composeDestSearchBar = composeDestSearchBar;
+    this.composeOutstandingTopBanner = composeOutstandingTopBanner;
     this.composePaymentSection = composePaymentSection;
     this.composePromoBanner = composePromoBanner;
     this.composeRideOptions = composeRideOptions;
+    this.composeUnifiedFindDriver = composeUnifiedFindDriver;
     this.composeVehicleList = composeVehicleList;
     this.composeVehicleListSecond = composeVehicleListSecond;
     this.confirmDropLayout = confirmDropLayout;
@@ -448,11 +465,11 @@ public final class LayoutFindDriverBinding implements ViewBinding {
     this.llConfirmSetOnMapSource = llConfirmSetOnMapSource;
     this.llConfirmSource = llConfirmSource;
     this.llFinddriverScheduleride = llFinddriverScheduleride;
+    this.llFloatingOverlays = llFloatingOverlays;
     this.llHourlyBack = llHourlyBack;
     this.llHourlyRide = llHourlyRide;
     this.llNoRegionFound = llNoRegionFound;
     this.llNowFindDSchedule = llNowFindDSchedule;
-    this.llPaymentArea = llPaymentArea;
     this.llPaymentDialog = llPaymentDialog;
     this.llPromoCode = llPromoCode;
     this.llRideDetails = llRideDetails;
@@ -481,6 +498,7 @@ public final class LayoutFindDriverBinding implements ViewBinding {
     this.shimmerViewContainerCarList = shimmerViewContainerCarList;
     this.shimmerViewContainerTwo = shimmerViewContainerTwo;
     this.shimmerViewDialogFindDriverConfirm = shimmerViewDialogFindDriverConfirm;
+    this.slidingLayoutBottomConfirm = slidingLayoutBottomConfirm;
     this.slidingLayoutConfirm = slidingLayoutConfirm;
     this.swipeLayoutDriver = swipeLayoutDriver;
     this.textViewDestSearchNew = textViewDestSearchNew;
@@ -550,6 +568,12 @@ public final class LayoutFindDriverBinding implements ViewBinding {
         break missingId;
       }
 
+      id = R.id.bannerSpacer;
+      View bannerSpacer = ViewBindings.findChildViewById(rootView, id);
+      if (bannerSpacer == null) {
+        break missingId;
+      }
+
       id = R.id.btnApplyPromoCodeTop;
       TextView btnApplyPromoCodeTop = ViewBindings.findChildViewById(rootView, id);
       if (btnApplyPromoCodeTop == null) {
@@ -598,6 +622,12 @@ public final class LayoutFindDriverBinding implements ViewBinding {
         break missingId;
       }
 
+      id = R.id.composeOutstandingTopBanner;
+      ComposeView composeOutstandingTopBanner = ViewBindings.findChildViewById(rootView, id);
+      if (composeOutstandingTopBanner == null) {
+        break missingId;
+      }
+
       id = R.id.composePaymentSection;
       ComposeView composePaymentSection = ViewBindings.findChildViewById(rootView, id);
       if (composePaymentSection == null) {
@@ -613,6 +643,12 @@ public final class LayoutFindDriverBinding implements ViewBinding {
       id = R.id.composeRideOptions;
       ComposeView composeRideOptions = ViewBindings.findChildViewById(rootView, id);
       if (composeRideOptions == null) {
+        break missingId;
+      }
+
+      id = R.id.composeUnifiedFindDriver;
+      ComposeView composeUnifiedFindDriver = ViewBindings.findChildViewById(rootView, id);
+      if (composeUnifiedFindDriver == null) {
         break missingId;
       }
 
@@ -802,6 +838,12 @@ public final class LayoutFindDriverBinding implements ViewBinding {
         break missingId;
       }
 
+      id = R.id.llFloatingOverlays;
+      LinearLayout llFloatingOverlays = ViewBindings.findChildViewById(rootView, id);
+      if (llFloatingOverlays == null) {
+        break missingId;
+      }
+
       id = R.id.ll_hourly_back;
       LinearLayout llHourlyBack = ViewBindings.findChildViewById(rootView, id);
       if (llHourlyBack == null) {
@@ -823,12 +865,6 @@ public final class LayoutFindDriverBinding implements ViewBinding {
       id = R.id.ll_now_findD_schedule;
       LinearLayout llNowFindDSchedule = ViewBindings.findChildViewById(rootView, id);
       if (llNowFindDSchedule == null) {
-        break missingId;
-      }
-
-      id = R.id.llPaymentArea;
-      ConstraintLayout llPaymentArea = ViewBindings.findChildViewById(rootView, id);
-      if (llPaymentArea == null) {
         break missingId;
       }
 
@@ -993,6 +1029,12 @@ public final class LayoutFindDriverBinding implements ViewBinding {
       id = R.id.shimmer_view_dialogFindDriverConfirm;
       ConstraintLayout shimmerViewDialogFindDriverConfirm = ViewBindings.findChildViewById(rootView, id);
       if (shimmerViewDialogFindDriverConfirm == null) {
+        break missingId;
+      }
+
+      id = R.id.slidingLayoutBottomConfirm;
+      ConstraintLayout slidingLayoutBottomConfirm = ViewBindings.findChildViewById(rootView, id);
+      if (slidingLayoutBottomConfirm == null) {
         break missingId;
       }
 
@@ -1165,9 +1207,10 @@ public final class LayoutFindDriverBinding implements ViewBinding {
       }
 
       return new LayoutFindDriverBinding((RelativeLayout) rootView, FailDialog, RRLoader,
-          btnApplyPromoCodeTop, btnChangeRegion, btnConfirmRequestDisabled, buttonConfirmRequest,
-          buttonConfirmRequestDisable, buttonConfirmSchedule, clickOFBackgroundMap,
-          composeDestSearchBar, composePaymentSection, composePromoBanner, composeRideOptions,
+          bannerSpacer, btnApplyPromoCodeTop, btnChangeRegion, btnConfirmRequestDisabled,
+          buttonConfirmRequest, buttonConfirmRequestDisable, buttonConfirmSchedule,
+          clickOFBackgroundMap, composeDestSearchBar, composeOutstandingTopBanner,
+          composePaymentSection, composePromoBanner, composeRideOptions, composeUnifiedFindDriver,
           composeVehicleList, composeVehicleListSecond, confirmDropLayout, editTextSearchConfirm,
           editTextSearchDestConfirm, fireworkNew, imageViewBackSearchConfirm,
           imageViewPaymentModeConfirm, imageViewSearchConfirm, imgBackDriver, imgCard,
@@ -1176,8 +1219,8 @@ public final class LayoutFindDriverBinding implements ViewBinding {
           imgSetOnMapDestinationConfirm, imgSetOnMapSourceConfirm, linearLayoutOfferConfirm,
           llCashBackDriver, llConfirmCurrentLocation, llConfirmDestinationBottom, llConfirmRecent,
           llConfirmScreen, llConfirmSearchView, llConfirmSetOnMapSource, llConfirmSource,
-          llFinddriverScheduleride, llHourlyBack, llHourlyRide, llNoRegionFound, llNowFindDSchedule,
-          llPaymentArea, llPaymentDialog, llPromoCode, llRideDetails, llTopConfirm, llbottom,
+          llFinddriverScheduleride, llFloatingOverlays, llHourlyBack, llHourlyRide, llNoRegionFound,
+          llNowFindDSchedule, llPaymentDialog, llPromoCode, llRideDetails, llTopConfirm, llbottom,
           noRegionDriverInfoLayout, recyclerConfirmAutoCompleteSearch, recyclerConfirmRecentPlace,
           recyclerConfirmSavedPlace, relBottomConfirm, relDestinationConfirm, relPromoCodeView,
           relSourceConfirm, relativeFindDriver, relativeLayoutConfirmBottom,
@@ -1185,13 +1228,13 @@ public final class LayoutFindDriverBinding implements ViewBinding {
           relativeLayoutPoolInfoBarConfirm, relativeLayoutSearchContainerNew,
           rlVehicleListContainer, rrBackimgDriver, rrPaymentView, selectedDate,
           shimmerComposeCarList, shimmerComposeFindDriver, shimmerViewContainerCarList,
-          shimmerViewContainerTwo, shimmerViewDialogFindDriverConfirm, slidingLayoutConfirm,
-          swipeLayoutDriver, textViewDestSearchNew, textViewInitialSearchNew, textViewOffersConfirm,
-          textViewPaymentModeValueConfirm, textViewTitleConfirm, toolbarShedow, tvBeePayment,
-          tvConfirmMyLocation, tvConfirmRecentAddresses, tvConfirmSavedPlace,
-          tvConfirmSetOnMapSource, tvCouponCode, tvCouponCodeDesc, tvCouponCodeTitle, tvEnterCode,
-          tvNoDriverSubTitle, tvNoRegionTitle, tvNodriverTitle, tvRideDetail,
-          txtCashbackTitleDriver, txtDescriptionDriver, txtRideLeftDriver,
+          shimmerViewContainerTwo, shimmerViewDialogFindDriverConfirm, slidingLayoutBottomConfirm,
+          slidingLayoutConfirm, swipeLayoutDriver, textViewDestSearchNew, textViewInitialSearchNew,
+          textViewOffersConfirm, textViewPaymentModeValueConfirm, textViewTitleConfirm,
+          toolbarShedow, tvBeePayment, tvConfirmMyLocation, tvConfirmRecentAddresses,
+          tvConfirmSavedPlace, tvConfirmSetOnMapSource, tvCouponCode, tvCouponCodeDesc,
+          tvCouponCodeTitle, tvEnterCode, tvNoDriverSubTitle, tvNoRegionTitle, tvNodriverTitle,
+          tvRideDetail, txtCashbackTitleDriver, txtDescriptionDriver, txtRideLeftDriver,
           txtfindDriverScheduleTime, vvConfrimLine, vvCouponCodeConfirm, vvPlace);
     }
     String missingId = rootView.getResources().getResourceName(id);

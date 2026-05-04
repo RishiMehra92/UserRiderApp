@@ -166,8 +166,12 @@ class CancelRideHelper(private val activity: Activity) {
                     object : TypeToken<LastEngagementInfo>() {}.type
                 ) as LastEngagementInfo
                 cancelledRideInfo = lastEngagementInfo
-                params["op_drop_latitude"] = lastEngagementInfo.opDropLatitude.toString()
-                params["op_drop_longitude"] = lastEngagementInfo.opDropLongitude.toString()
+                lastEngagementInfo.opDropLatitude?.let { 
+                    if (it != 0.0) params["op_drop_latitude"] = it.toString() 
+                }
+                lastEngagementInfo.opDropLongitude?.let { 
+                    if (it != 0.0) params["op_drop_longitude"] = it.toString() 
+                }
             }
 
             params["latitude"] = Preferences.get(activity, Preferences.KEY_LATITUDE)
@@ -208,6 +212,10 @@ class CancelRideHelper(private val activity: Activity) {
                             ApiResponseFlags.RIDE_CANCELLED_BY_CUSTOMER.getOrdinal() == flag -> {
                                 dismiss()
                                 if (activity is HomeActivity) {
+                                    // Stop get-driver-eta polling (Timer + coroutine) before
+                                    // transitioning so the cancelled ride's ETA requests don't
+                                    // keep firing on the new Find Driver screen.
+                                    activity.cancelFindDriverETATime()
                                     activity.intent.putExtra("RideCancel", "Yes")
                                     activity.intent.putExtra("RideCancelSource", "HOME_CANCEL_HELPER")
                                     putRideCancelRestoreExtras(activity.intent, cancelledRideInfo)
@@ -240,6 +248,8 @@ class CancelRideHelper(private val activity: Activity) {
                             else -> {
                                 dismiss()
                                 if (activity is HomeActivity) {
+                                    // Stop get-driver-eta polling before transitioning (fallback path).
+                                    activity.cancelFindDriverETATime()
                                     activity.intent.putExtra("RideCancel", "Yes")
                                     activity.intent.putExtra("RideCancelSource", "HOME_CANCEL_HELPER_FALLBACK")
                                     putRideCancelRestoreExtras(activity.intent, cancelledRideInfo)

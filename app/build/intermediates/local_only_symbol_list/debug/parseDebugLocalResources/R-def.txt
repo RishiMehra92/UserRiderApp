@@ -284,6 +284,7 @@ drawable empty_star_ic
 drawable endride_black_star
 drawable endride_black_starnew
 drawable face
+drawable find_driver_sheet_bg
 drawable flag_arabic
 drawable flag_eg_new
 drawable flag_english
@@ -534,6 +535,7 @@ font poppins_semibold
 id Fail_dialog
 id RR_Loader
 id assigningLayout
+id bannerSpacer
 id btnApplyPromoCodeTop
 id btnBack
 id btnBackSetOnMap
@@ -556,12 +558,15 @@ id composeDestSearchBar
 id composeDrawerContent
 id composeNoInternetBanner
 id composeOfferFare
+id composeOutstandingTopBanner
 id composeOverlay
 id composePaymentSection
 id composePlacePicker
 id composePromoBanner
 id composeRideOptions
 id composeRidePanel
+id composeUnifiedFindDriver
+id composeUniversalDialog
 id composeVehicleList
 id composeVehicleListSecond
 id confirmScreenTextViewPoolInfo1
@@ -638,9 +643,9 @@ id llConfirmSetOnMapSource
 id llConfirmSource
 id llDataFounOnSetOnMap
 id llDestination
+id llFloatingOverlays
 id llNoLocationOnSetOnMap
 id llNoRegionFound
-id llPaymentArea
 id llPaymentDialog
 id llPlacePickerMain
 id llPromoCode
@@ -735,6 +740,7 @@ id shimmer_view_container_two
 id shimmer_view_dialog
 id shimmer_view_dialogFindDriverConfirm
 id shimmer_view_home
+id slidingLayoutBottomConfirm
 id slidingLayoutConfirm
 id slidingLayoutInital
 id swipe_layout
@@ -1726,6 +1732,10 @@ string others
 string otp_cant_be_empty
 string otp_sent_successfully
 string out_station
+string outstanding
+string outstanding_amount_label
+string outstanding_description
+string outstanding_title
 string package_rate_format
 string package_starting_at
 string paid_time
@@ -1738,6 +1748,7 @@ string pay_colon
 string pay_for_tip_using
 string pay_for_your_rides_using
 string pay_later
+string pay_now
 string pay_online
 string pay_transactions
 string pay_unsuccessful_message
@@ -2310,6 +2321,7 @@ string yesterday
 string you_can_accept_or_decline_bids_from_drivers
 string you_can_add_only_three_contacts
 string you_cant_select_more_images_format
+string you_have
 string you_have_already_created_multiple_accounts_format
 string you_have_disabled_jugnoo_emergency
 string you_have_disabled_permission_format

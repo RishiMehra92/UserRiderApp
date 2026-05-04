@@ -89,6 +89,7 @@ class EditLocationSearchPickupPlaceActivity : BaseComposeActivity() {
                         handleSearchQuery(query, "destination")
                     },
                     onSourceFocused = {
+                        logger.d("FocusDebug — Activity: onSourceFocused() called")
                         currentSearchSourceType = "source"
                         uiState = uiState.copy(
                             isSourceFocused = true,
@@ -97,6 +98,7 @@ class EditLocationSearchPickupPlaceActivity : BaseComposeActivity() {
                         )
                     },
                     onDestinationFocused = {
+                        logger.d("FocusDebug — Activity: onDestinationFocused() called")
                         currentSearchSourceType = "destination"
                         uiState = uiState.copy(
                             isSourceFocused = false,

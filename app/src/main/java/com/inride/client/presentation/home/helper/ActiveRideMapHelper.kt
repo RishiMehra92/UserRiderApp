@@ -52,25 +52,62 @@ class ActiveRideMapHelper(private val activity: HomeActivity) {
     private var inFlightRouteKey: String? = null
     private var lastResolvedRouteKey: String? = null
     private var lastLoadedIconUrl: String? = null
+    private var markerAnimator: android.animation.ValueAnimator? = null
+    private var rotationAnimator: android.animation.ValueAnimator? = null
 
-    fun updateDriverMarker(lat: Double, lng: Double, rotation: Float = 0f, iconUrl: String? = null) {
+    fun updateDriverMarker(lat: Double, lng: Double, rotation: Float = 0f, iconUrl: String? = null, isSocketSource: Boolean = false) {
         val latLng = LatLng(lat, lng)
         val map = activity.mMap ?: return
-        logger.d("ActiveRide updateDriverMarker lat=$lat lng=$lng rotation=$rotation")
-
-        driverMarker?.remove()
-        val markerOptions = MarkerOptions()
-            .position(latLng)
-            .flat(true)
-            .rotation(rotation)
-            .anchor(0.5f, 0.5f)
-            .zIndex(100f)
-            .icon(BitmapDescriptorFactory.fromResource(R.drawable.ic_car_marker))
-
-        driverMarker = map.addMarker(markerOptions)
-        logger.d("ActiveRide driverMarker recreated=${driverMarker != null}")
-        maybeLoadDriverIcon(iconUrl)
+        
+        if (driverMarker == null) {
+            logger.d("ActiveRide updateDriverMarker: Creating new marker at lat=$lat lng=$lng")
+            val markerOptions = MarkerOptions()
+                .position(latLng)
+                .flat(true)
+                .rotation(rotation)
+                .anchor(0.5f, 0.5f)
+                .zIndex(100f)
+                .icon(BitmapDescriptorFactory.fromResource(R.drawable.ic_car_marker))
+            driverMarker = map.addMarker(markerOptions)
+            maybeLoadDriverIcon(iconUrl)
+        } else {
+            // Smoothly move position
+            animateMarkerToICS(
+                marker = driverMarker,
+                finalPosition = latLng,
+                latLngInterpolator = MapInterpolator.LinearFixed(),
+                isSocketSource = isSocketSource
+            )
+            
+            // Smoothly animate rotation
+            animateMarkerRotation(driverMarker, rotation)
+            
+            // Periodically refresh icon if URL changed
+            maybeLoadDriverIcon(iconUrl)
+        }
     }
+
+    private fun animateMarkerRotation(marker: Marker?, targetRotation: Float) {
+        if (marker == null) return
+        val startRotation = marker.rotation
+        var delta = targetRotation - startRotation
+        
+        // Normalize delta to take the shortest path
+        if (delta > 180) delta -= 360
+        if (delta < -180) delta += 360
+        
+        val finalRotation = startRotation + delta
+        
+        rotationAnimator?.cancel()
+        rotationAnimator = android.animation.ValueAnimator.ofFloat(startRotation, finalRotation).apply {
+            duration = 2000 // 2 seconds for rotation
+            addUpdateListener { animation ->
+                marker.rotation = animation.animatedValue as Float
+            }
+            start()
+        }
+    }
+
 
     fun fitBoundsForActiveRide(
         driverLocation: LatLng?,
@@ -237,11 +274,12 @@ class ActiveRideMapHelper(private val activity: HomeActivity) {
             .anchor(0.5f, 1f)
             .icon(BitmapDescriptorFactory.fromBitmap(markerBitmap))
         pickupMarker = map.addMarker(markerOptions)
+        android.util.Log.d("MAP_MARKER_TRACE", "ADD markerType=active_pickup method=updatePickupMarker lat=${location.latitude} lng=${location.longitude} marker=${pickupMarker?.hashCode()} eta=$etaText")
         logger.d("ActiveRide pickupMarker recreated=${pickupMarker != null}")
     }
 
     fun removePickupMarker() {
-        logger.d("ActiveRide removePickupMarker called")
+        android.util.Log.d("MAP_MARKER_TRACE", "REMOVE markerType=active_pickup method=removePickupMarker marker=${pickupMarker?.hashCode()}")
         pickupMarker?.remove()
         pickupMarker = null
     }
@@ -495,23 +533,25 @@ class ActiveRideMapHelper(private val activity: HomeActivity) {
     private fun animateMarkerToICS(
         marker: Marker?,
         finalPosition: LatLng,
-        latLngInterpolator: MapInterpolator
+        latLngInterpolator: MapInterpolator,
+        isSocketSource: Boolean = false
     ) {
         if (marker == null) return
-
-        val typeEvaluator = android.animation.TypeEvaluator<LatLng> { fraction, startValue, endValue ->
-            latLngInterpolator.interpolate(fraction, startValue, endValue)
+        val startPosition = marker.position
+        
+        markerAnimator?.cancel()
+        markerAnimator = android.animation.ValueAnimator.ofFloat(0f, 1f).apply {
+            // API polling is 10s -> 9s animation. Socket is ~2-5s -> 5s animation.
+            duration = if (isSocketSource) 5000L else 9000L 
+            addUpdateListener { animation ->
+                val fraction = animation.animatedFraction
+                val currentPosition = latLngInterpolator.interpolate(fraction, startPosition, finalPosition)
+                marker.position = currentPosition
+            }
+            start()
         }
-        val property = Property.of(Marker::class.java, LatLng::class.java, "position")
-        val animator = android.animation.ObjectAnimator.ofObject(
-            marker,
-            property,
-            typeEvaluator,
-            finalPosition
-        )
-        animator.duration = 2000
-        animator.start()
     }
+
 
     interface MapInterpolator {
         fun interpolate(fraction: Float, a: LatLng, b: LatLng): LatLng

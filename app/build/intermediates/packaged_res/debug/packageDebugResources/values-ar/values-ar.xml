@@ -831,6 +831,10 @@
     <string name="otp_cant_be_empty">لا يمكن ان يكون الرقم السري المتغير خالياً</string>
     <string name="otp_sent_successfully">تم إرسال الرقم السري المتغير بنجاح</string>
     <string name="out_station">خارج المحطة</string>
+    <string name="outstanding">مستحق</string>
+    <string name="outstanding_amount_label">المبلغ المطلوب:</string>
+    <string name="outstanding_description">يرجى تسديد رصيد رحلتك السابقة قبل حجز رحلة جديدة.</string>
+    <string name="outstanding_title">يرجى سداد المبلغ المستحق</string>
     <string name="package_rate_format">سعر الباقة  %s</string>
     <string name="package_starting_at">الباقة تبدأ من</string>
     <string name="paid_time">إنتظار مدفوع الأجر</string>
@@ -843,6 +847,7 @@
     <string name="pay_for_tip_using">ادفع الاكرامية بإستخدام</string>
     <string name="pay_for_your_rides_using">اختر طريقة الدفع لرحلتك</string>
     <string name="pay_later">نقداً</string>
+    <string name="pay_now">ادفع الآن</string>
     <string name="pay_online">الدفع عبر الإنترنت</string>
     <string name="pay_transactions">دفع المعاملة</string>
     <string name="pay_unsuccessful_message">مدفوعاتك عبر UVA لم تنجح. في حال تم خصم أي أموال من حسابك المصرفي ، فسيتم إضافتها تلقائيًا في بعض الوقت.</string>
@@ -1405,6 +1410,7 @@
     <string name="you_can_accept_or_decline_bids_from_drivers">يمكنك قبول أو رفض العروض \nمن السائقين</string>
     <string name="you_can_add_only_three_contacts">يمكنك إضافة ثلاثة جهات اتصال فقط.</string>
     <string name="you_cant_select_more_images_format">لا يمكنك تحديد أكثر من صورة  %s</string>
+    <string name="you_have">لديك</string>
     <string name="you_have_already_created_multiple_accounts_format">لقد أنشأت بالفعل حسابات  %s من هذا الجهاز. يرجى توضيح سبب إنشاء حساب جديد.</string>
     <string name="you_have_disabled_jugnoo_emergency">لقد قمت بتعطيل وضع الطوارئ \n</string>
     <string name="you_have_disabled_permission_format">لقد عطلت الإذن إلى  %s. يرجى التمكين من إعدادات التطبيق للسماح بالوصول.</string>

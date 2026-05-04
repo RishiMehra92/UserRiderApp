@@ -99,7 +99,11 @@ object NetworkModule {
                         val originalPath = original.url.encodedPath
 
                         val finalPath = if (basePath.isNotEmpty() && basePath != "/") {
-                            basePath + originalPath
+                            if (originalPath.startsWith("$basePath/") || originalPath == basePath) {
+                                originalPath
+                            } else {
+                                basePath + originalPath
+                            }
                         } else {
                             originalPath
                         }

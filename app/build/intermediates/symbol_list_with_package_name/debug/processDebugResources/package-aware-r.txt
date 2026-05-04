@@ -5065,6 +5065,7 @@ drawable endride_black_star
 drawable endride_black_starnew
 drawable expand
 drawable face
+drawable find_driver_sheet_bg
 drawable flag_ac
 drawable flag_ad
 drawable flag_ae
@@ -5913,6 +5914,7 @@ id autoCompleteToStart
 id auto_clear_focus_behavior_tag
 id automatic
 id back_button
+id bannerSpacer
 id barrier
 id baseline
 id beginOnFirstDraw
@@ -6031,12 +6033,15 @@ id composeDestSearchBar
 id composeDrawerContent
 id composeNoInternetBanner
 id composeOfferFare
+id composeOutstandingTopBanner
 id composeOverlay
 id composePaymentSection
 id composePlacePicker
 id composePromoBanner
 id composeRideOptions
 id composeRidePanel
+id composeUnifiedFindDriver
+id composeUniversalDialog
 id composeVehicleList
 id composeVehicleListSecond
 id compose_prefetch_scheduler
@@ -6331,9 +6336,9 @@ id llConfirmSetOnMapSource
 id llConfirmSource
 id llDataFounOnSetOnMap
 id llDestination
+id llFloatingOverlays
 id llNoLocationOnSetOnMap
 id llNoRegionFound
-id llPaymentArea
 id llPaymentDialog
 id llPlacePickerMain
 id llPromoCode
@@ -6748,6 +6753,7 @@ id sin
 id skipCollapsed
 id skipped
 id slide
+id slidingLayoutBottomConfirm
 id slidingLayoutConfirm
 id slidingLayoutInital
 id sliding_pane_detail_container
@@ -8684,6 +8690,10 @@ string others
 string otp_cant_be_empty
 string otp_sent_successfully
 string out_station
+string outstanding
+string outstanding_amount_label
+string outstanding_description
+string outstanding_title
 string package_rate_format
 string package_starting_at
 string paid_time
@@ -8701,6 +8711,7 @@ string pay_colon
 string pay_for_tip_using
 string pay_for_your_rides_using
 string pay_later
+string pay_now
 string pay_online
 string pay_transactions
 string pay_unsuccessful_message
@@ -9469,6 +9480,7 @@ string yesterday
 string you_can_accept_or_decline_bids_from_drivers
 string you_can_add_only_three_contacts
 string you_cant_select_more_images_format
+string you_have
 string you_have_already_created_multiple_accounts_format
 string you_have_disabled_jugnoo_emergency
 string you_have_disabled_permission_format

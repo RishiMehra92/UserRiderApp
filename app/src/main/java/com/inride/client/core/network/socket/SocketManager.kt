@@ -27,9 +27,12 @@ class SocketManager {
     private var emitSuccessCallback_ReceiveMessage: EmitSuccessCallback_ReceiveMessage? = null
     private var emitSuccessCallback_ListOfMessages: EmitSuccessCallback_ListOfMessages? = null
     private var activeEngagementId: Int? = null
+    private var isJoined = false
+    private var isListenerAttached = false
 
     private val onConnected = Emitter.Listener { args ->
         isConnecting = false
+        android.util.Log.d("SOCKET_TRACE", "✅ Socket Connected")
         val userId = Preferences.get(MyApplication.getInstance(), Preferences.KEY_USER_ID)
         logger.w("5009 socket connected Socket_ID: ${mSocket?.id()} User_ID: $userId URL: ${SocketConstant.SERVER_URL}")
         
@@ -40,7 +43,19 @@ class SocketManager {
         val idToJoin = if (persistedId != 0) persistedId else activeEngagementId
         
         idToJoin?.let { id ->
-            joinEngagement(id)
+            if (!isJoined) {
+                joinEngagement(id)
+                isJoined = true
+            } else {
+                android.util.Log.d("SOCKET_TRACE", "🚫 Skipping duplicate join")
+            }
+
+            if (!isListenerAttached) {
+                setupEtaListener()
+                isListenerAttached = true
+            } else {
+                android.util.Log.d("SOCKET_TRACE", "🚫 Skipping duplicate listener")
+            }
         }
     }
     val onPing = Emitter.Listener { args ->
@@ -51,8 +66,12 @@ class SocketManager {
     }
     val onDisconnect = Emitter.Listener { args ->
         isConnecting = false
+        android.util.Log.d("SOCKET_TRACE", "❌ Socket Disconnected")
         val userId = Preferences.get(MyApplication.getInstance(), Preferences.KEY_USER_ID)
         logger.w("5009 socket disconnect Socket_ID: ${mSocket?.id()} User_ID: $userId URL: ${SocketConstant.SERVER_URL}")
+        
+        isJoined = false
+        isListenerAttached = false
         
         // Notify UI about disconnection
         EventBus.getDefault().post(SocketConnectionStatusEvent(5009, false))
@@ -60,6 +79,7 @@ class SocketManager {
     private val onConnectError = Emitter.Listener { args ->
         isConnecting = false
         val error = if (args.isNotEmpty()) args[0] else "Unknown error"
+        android.util.Log.d("SOCKET_TRACE", "⚠️ Socket Error: $error")
         logger.w("SOCKET_DEBUG: !!! RIDES SOCKET (5009) CONNECTION ERROR !!! Detail: $error")
         
         // Notify UI about connection error/failure
@@ -91,6 +111,16 @@ class SocketManager {
         logger.d("SOCKET_DEBUG: Received 'get_driver_eta_response' event")
         try {
             val responseData = args[0].toString()
+            android.util.Log.d("SOCKET_TRACE", "📍 ETA SOCKET RESPONSE: $responseData")
+            try {
+                val jObj = JSONObject(responseData)
+                val data = jObj.optJSONObject("data") ?: jObj
+                val lat = data.optDouble("latitude")
+                val lng = data.optDouble("longitude")
+                android.util.Log.d("SOCKET_TRACE", "📍 Driver Location (Socket): lat=$lat lng=$lng")
+            } catch (e: Exception) {
+                // Parse error log already handled below
+            }
             logger.w("SOCKET_DEBUG: onGetDriverETA data: $responseData")
             
           //  if (Preferences.getBool(MyApplication.getInstance(), Preferences.KEY_IS_SOCKET)) {
@@ -219,6 +249,7 @@ class SocketManager {
 
             val fullUrl = SocketConstant.SERVER_URL
             val path = SocketConstant.CHAT_SOCKET_PATH ?: "/socket.io/"
+            android.util.Log.d("SOCKET_TRACE", "🔌 Attempting socket connect to $fullUrl")
             logger.w("SOCKET_DEBUG: Preparing connection to $fullUrl with path '$path'")
 
             if (!SocketConstant.CHAT_SOCKET_PATH.isNullOrEmpty()) {
@@ -249,6 +280,23 @@ class SocketManager {
     }
 
 
+    fun prepareEngagement(engagementId: Int) {
+        if (engagementId == 0) return
+        this.activeEngagementId = engagementId
+        Preferences.saveInt(MyApplication.getInstance(), Preferences.KEY_ACTIVE_ENGAGEMENT_ID, engagementId)
+        
+        if (isSocketConnected()) {
+            if (!isJoined) {
+                joinEngagement(engagementId)
+                isJoined = true
+            } else {
+                android.util.Log.d("SOCKET_TRACE", "🚫 Skipping duplicate join")
+            }
+        } else {
+            connectSocket(MyApplication.getInstance())
+        }
+    }
+
     fun joinEngagement(engagementId: Int) {
         if (engagementId == 0) return
         this.activeEngagementId = engagementId
@@ -256,14 +304,16 @@ class SocketManager {
         Preferences.saveInt(MyApplication.getInstance(), Preferences.KEY_ACTIVE_ENGAGEMENT_ID, engagementId)
         
         val json = JSONObject().apply {
-            put("engagement_id", engagementId)
+            put("engagement_id", engagementId.toString())
         }
+        android.util.Log.d("SOCKET_TRACE", "📡 Joining room: engagement_id=$engagementId")
 
         val isConnected = mSocket != null && mSocket!!.connected()
 
         if (isConnected) {
             mSocket?.emit("join_engagement_room", json, object : Ack {
                 override fun call(vararg args: Any) {
+                    android.util.Log.d("SOCKET_TRACE", "📡 join_engagement_room emitted")
                     val userId = Preferences.get(MyApplication.getInstance(), Preferences.KEY_USER_ID)
                     logger.w("room connected Socket_ID: ${mSocket?.id()} User_ID: $userId URL: ${SocketConstant.SERVER_URL}")
                 }
@@ -282,6 +332,7 @@ class SocketManager {
     }
 
     fun setupEtaListener() {
+        android.util.Log.d("SOCKET_TRACE", "👂 Setting ETA listener")
         mSocket?.off("get_driver_eta_response", onGetDriverETA) // ensure no duplicates
         mSocket?.on("get_driver_eta_response", onGetDriverETA)
     }

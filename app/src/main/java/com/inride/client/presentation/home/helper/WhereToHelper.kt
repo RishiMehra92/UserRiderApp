@@ -35,24 +35,23 @@ class WhereToHelper {
         var appliedPromoLocal = 0
         binding!!.includeHomeInitial.whereToLayout!!.setVisibility(View.VISIBLE)
         activity.showComposeWhereToSheet(true)
+        android.util.Log.i("WhereToHelper", "whereToInitialScreen: whereToLayout=VISIBLE, showComposeWhereToSheet=true, showToolbar=$showToolbar")
+
         if (showToolbar) {
             binding!!.rrBlurToolbar?.visibility = View.VISIBLE
             binding!!.menuImgView?.visibility = View.VISIBLE
             binding!!.txtMainHeading?.visibility = View.VISIBLE
         }
         binding!!.includeFindDriver.relativeFindDriver!!.visibility = View.GONE
+        android.util.Log.i("WhereToHelper", "whereToInitialScreen: relativeFindDriver=GONE")
+
 
         if (pathToDropLocationPolyline != null) {
             pathToDropLocationPolyline!!.remove()
         }
-        MarkerHelper(). clearCustomerMarkers(markersCustomers)
-        android.util.Log.d("MapClear", "MapClear: WhereToHelper line 44 currentPanel=${activity.rideStateManager.currentPanel} caller=${Thread.currentThread().stackTrace[3].methodName}")
-        if (activity.isSingleMapRidePanelActive()) {
-            android.util.Log.d("MapClear", "MapClear: WhereToHelper skipped mMap.clear() because ride is active")
-        } else {
-            mMap!!.clear()
-            activity.activeRideMapHelper.resetMarkerReferences()
-        }
+        
+        // Unified map cleanup for Home screen
+        activity.clearHomeMapMarkers()
 
         if (ActivityCompat.checkSelfPermission(
                 mContext,

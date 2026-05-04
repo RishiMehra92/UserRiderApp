@@ -29,6 +29,12 @@
 
     <string name="confirm">Confirm</string>
     <string name="confirm_request">Confirm Request</string>
+    <string name="you_have">You have</string>
+    <string name="outstanding">outstanding</string>
+    <string name="outstanding_title">Please pay your outstanding balance</string>
+    <string name="outstanding_amount_label">Amount due</string>
+    <string name="outstanding_description">Please clear your previous ride balance before booking a new ride.</string>
+    <string name="pay_now">Pay now</string>
 
     <string name="enter_code">Enter Code</string>
     <string name="done">Done</string>

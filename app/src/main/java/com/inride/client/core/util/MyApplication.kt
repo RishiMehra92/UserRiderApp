@@ -164,7 +164,7 @@ open class MyApplication : MultiDexApplication(), Application.ActivityLifecycleC
                 } else {
                     logger.i("Debug build detected. Preserving session for v$currentVersion")
                 }
-                Preferences.saveIntSync(this, Preferences.KEY_VERSION_CODE, currentVersion)
+                Preferences.saveInt(this, Preferences.KEY_VERSION_CODE, currentVersion)
             }
         } catch (e: Exception) {
             logger.e("Failed to check version for cache clearing", e)

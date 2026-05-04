@@ -29,6 +29,7 @@ class BottomSheetHelper(private val activity: HomeActivity) {
     private var lastAppliedZoom: Float = -1f
     private var isExpandedPrepared = false
     private var isFocusRequestedOnSlide = false
+    private var desiredFocusAfterExpand: Boolean? = null
 
     /**
      * Resolve destination text for edit flow and prevent accidental
@@ -140,8 +141,10 @@ class BottomSheetHelper(private val activity: HomeActivity) {
                         BottomSheetBehavior.STATE_COLLAPSED -> {
                             activity.behaviorConfirmButton!!.isHideable = false
                             activity.behaviorConfirmButton!!.setState(BottomSheetBehavior.STATE_EXPANDED)
+                            activity.binding!!.includeFindDriver.slidingLayoutBottomConfirm.alpha = 1f
                         }
                         BottomSheetBehavior.STATE_EXPANDED -> {
+                            // Expanded at 75% — hide payment bar
                             activity.behaviorConfirmButton!!.isHideable = true
                             activity.behaviorConfirmButton!!.setState(BottomSheetBehavior.STATE_HIDDEN)
                         }
@@ -158,9 +161,11 @@ class BottomSheetHelper(private val activity: HomeActivity) {
                         return
                     }
                     BottomSheetBehavior.STATE_COLLAPSED -> {
+                        // Collapsed: show collapsed list + payment visible
                         activity.isVehicleSheetExpanded = false
                         activity.behaviorConfirmButton!!.isHideable = false
                         activity.behaviorConfirmButton!!.setState(BottomSheetBehavior.STATE_EXPANDED)
+                        activity.binding!!.includeFindDriver.slidingLayoutBottomConfirm.alpha = 1f
                         activity.refreshVehicleLists()
 
                         activity.recyclerViewVehicle!!.visibility = View.GONE
@@ -168,8 +173,11 @@ class BottomSheetHelper(private val activity: HomeActivity) {
                         activity.recyclerViewVehicleSecond!!.visibility = View.VISIBLE
                         activity.recyclerViewVehicleSecond!!.alpha = 1f
                         activity.isupDonw = false
+
+                        activity.updateNativeRecenterVisibility(true)
                     }
                     BottomSheetBehavior.STATE_EXPANDED -> {
+                        // Expanded (75% max): full vehicle list, payment hidden
                         activity.isVehicleSheetExpanded = true
                         activity.behaviorConfirmButton!!.isHideable = true
                         activity.behaviorConfirmButton!!.setState(BottomSheetBehavior.STATE_HIDDEN)
@@ -180,15 +188,32 @@ class BottomSheetHelper(private val activity: HomeActivity) {
                         activity.recyclerViewVehicle!!.visibility = View.VISIBLE
                         activity.recyclerViewVehicle!!.alpha = 1f
                         activity.isupDonw = true
+
+                        activity.updateNativeRecenterVisibility(false)
                     }
+                }
+                if (activity.promoBannerState.isVisible) {
+                    activity.binding!!.includeFindDriver.composePromoBanner.visibility = View.VISIBLE
+                    activity.binding!!.includeFindDriver.composePromoBanner.alpha = 1f
                 }
             }
 
             override fun onSlide(bottomSheet: View, slideOffset: Float) {
+                if (activity.promoBannerState.isVisible) {
+                    activity.binding!!.includeFindDriver.composePromoBanner.alpha = 1f
+                }
+
                 // Crossfade: collapsed list → full list between 0.0 → 0.3
                 val listSwapProgress = (slideOffset / 0.3f).coerceIn(0f, 1f)
                 activity.recyclerViewVehicleSecond!!.alpha = 1f - listSwapProgress
                 activity.recyclerViewVehicle!!.alpha = listSwapProgress
+
+                // Payment section: fade out as sheet expands (0.5→1.0)
+                try {
+                    val paymentAlpha = ((1f - slideOffset) / 0.5f).coerceIn(0f, 1f)
+                    activity.binding!!.includeFindDriver.slidingLayoutBottomConfirm.alpha =
+                        if (slideOffset > 0.5f) paymentAlpha else 1f
+                } catch (_: Exception) {}
 
                 // Slide current location button with bottom sheet
                 try {
@@ -209,7 +234,6 @@ class BottomSheetHelper(private val activity: HomeActivity) {
                 activity.isupDonw = slideOffset > 0.1f
             }
         })
-
         activity.behaviorConfirmButton!!.addBottomSheetCallback(object : BottomSheetCallback() {
             override fun onStateChanged(bottomSheet: View, newState: Int) {
             }
@@ -433,8 +457,21 @@ class BottomSheetHelper(private val activity: HomeActivity) {
                     // This makes the keyboard appear to finish the slide animation smoothly.
                     if (slideOffset > 0.85f && !isFocusRequestedOnSlide) {
                         isFocusRequestedOnSlide = true
-                        activity.whereToState = activity.whereToState.copy(requestDestinationFocus = true)
+                        
+                        // Use the preserved intent if available, otherwise fallback to current activity state.
+                        // This prevents transient focus-grabs by other fields during expansion from 
+                        // overriding the user's actual target.
+                        val targetFocusIsDest = desiredFocusAfterExpand ?: activity.currentEditFocus
+                        
+                        activity.whereToState = if (targetFocusIsDest) {
+                            activity.whereToState.copy(requestDestinationFocus = true, requestSourceFocus = false)
+                        } else {
+                            activity.whereToState.copy(requestSourceFocus = true, requestDestinationFocus = false)
+                        }
+                        logger.d("BottomSheetHelper: onSlide 0.85 - Triggering focus request (dest=$targetFocusIsDest, intent=$desiredFocusAfterExpand)")
+                        desiredFocusAfterExpand = null // Consumed
                     }
+
 
                     // Still update background shape for the bottom sheet container
                     if (slideOffset > 0.5f) {
@@ -509,16 +546,35 @@ class BottomSheetHelper(private val activity: HomeActivity) {
     fun openWhereToBotoomSheet(focusDestination: Boolean = false) {
         try {
             activity.currentEditFocus = focusDestination
-            isFocusRequestedOnSlide = true // Skip onSlide focus trigger if opened programmatically
+            desiredFocusAfterExpand = focusDestination
+            isFocusRequestedOnSlide = false // Allow onSlide to trigger focus at the end of animation
             
             // Prepare the UI state immediately before starting the expand animation
             // to ensure fields look correct from the very first frame of the slide.
-            prepareWhereToForExpansion(requestDestinationFocus = true)
+            // We pass requestDestinationFocus=false here because we want to trigger it 
+            // only when the sheet is actually visible/expanded (via onSlide or immediate if already expanded).
+            prepareWhereToForExpansion(requestDestinationFocus = false)
 
-            // NOW expand the sheet
-            HomeActivity.behaviorInitial!!.setState(BottomSheetBehavior.STATE_EXPANDED)
-        } catch (e12: Exception) {
-            logger.e("Error opening Where To bottom sheet", e12)
+            if (HomeActivity.behaviorInitial!!.state == BottomSheetBehavior.STATE_EXPANDED) {
+                // Already expanded, trigger focus immediately
+                isFocusRequestedOnSlide = true
+                activity.whereToState = if (focusDestination) {
+                    activity.whereToState.copy(requestDestinationFocus = true, requestSourceFocus = false)
+                } else {
+                    activity.whereToState.copy(requestSourceFocus = true, requestDestinationFocus = false)
+                }
+                desiredFocusAfterExpand = null // Consumed
+            } else {
+
+                // NOW expand the sheet
+                HomeActivity.behaviorInitial!!.setState(BottomSheetBehavior.STATE_EXPANDED)
+            }
+
+            if (activity.binding!!.includeHomeInitial.whereToLayout.visibility != View.VISIBLE) {
+                activity.binding!!.includeHomeInitial.whereToLayout.visibility = View.VISIBLE
+            }
+        } catch (e: Exception) {
+            logger.e("Error opening Where To bottom sheet", e)
         }
     }
 
@@ -537,6 +593,9 @@ class BottomSheetHelper(private val activity: HomeActivity) {
 
         try {
             val wasBackFromVehicleListing = activity.isBackFromVehicleListing
+            // Consume the flag immediately — it applies to this single expansion only.
+            // Without this, a second "Where To?" open after X would still see the flag as true.
+            activity.isBackFromVehicleListing = false
             if (!wasBackFromVehicleListing) {
                 activity.searchHelper.resetState()
             }

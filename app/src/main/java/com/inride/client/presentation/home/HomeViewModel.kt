@@ -192,6 +192,7 @@ class HomeViewModel @Inject constructor(
 
         driverLookupJob = viewModelScope.launch {
             while (true) {
+                Log.d(TAG, "driverLookupJob: Loop iteration running")
                 val socketManager = MyApplication.getInstance().getSocketRequestManager()
                 
                 if (socketManager != null && socketManager.isSocketConnected()) {
@@ -262,6 +263,17 @@ class HomeViewModel @Inject constructor(
             _promoCodeState.emit(BaseResult.Loading)
             val result = homeRepository.enterPromoCodeHome(params)
             _promoCodeState.emit(result)
+        }
+    }
+
+    private val _rideStatusState = MutableSharedFlow<BaseResult<RideStatusResponse>>()
+    val rideStatusState: SharedFlow<BaseResult<RideStatusResponse>> = _rideStatusState.asSharedFlow()
+
+    fun refreshRideStatus(params: Map<String, String>) {
+        viewModelScope.launch {
+            // Non-blocking fetch for status refresh
+            val result = homeRepository.getUserCurrentStatus(params)
+            _rideStatusState.emit(result)
         }
     }
 }

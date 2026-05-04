@@ -17,7 +17,11 @@ import com.inride.client.core.util.AppLogger
 import android.view.View
 import android.view.WindowManager
 import androidx.activity.viewModels
+import androidx.lifecycle.lifecycleScope
 import com.inride.client.core.base.BaseComposeActivity
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 // installSplashScreen removed — using custom Lottie splash directly
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -132,7 +136,6 @@ class SplashScreenActivity : BaseComposeActivity() {
         splashStartTime = System.currentTimeMillis()
        // Log.d(TAG, "⏱ onCreate START")
         setupStatusBar()
-        prewarmMapRenderer()
 
         // ── Compose UI ──────────────────────────────────────────
         setThemedContent {
@@ -202,7 +205,7 @@ class SplashScreenActivity : BaseComposeActivity() {
         Preferences.saveBool(this, Preferences.IS_POPUP_DISPLAYED, false)
         Preferences.save(this, Preferences.POPUP_URL, "")
 
-        FirebaseApp.initializeApp(this)
+        // FirebaseApp.initializeApp(this) removed — redundant with auto-init
         fetchDeviceToken()
 
         Preferences.saveBool(this, Preferences.KEY_DISPLAY_POPUP_IMAGE, false)
@@ -261,18 +264,7 @@ class SplashScreenActivity : BaseComposeActivity() {
         // Do not connect sockets here: wait for remote config + session controller flow.
     }
 
-    private fun prewarmMapRenderer() {
-        try {
-            MapsInitializer.initialize(
-                applicationContext,
-                MapsInitializer.Renderer.LATEST
-            ) { renderer ->
-                logger.d("MapWarmup: splash renderer initialized: $renderer")
-            }
-        } catch (e: Exception) {
-            logger.w("MapWarmup: splash renderer init failed", e)
-        }
-    }
+    // prewarmMapRenderer removed — redundant with MyApplication init
 
     // ─────────────────────────────────────────────────────────────
     // OBSERVE VIEWMODEL
@@ -836,90 +828,96 @@ class SplashScreenActivity : BaseComposeActivity() {
     }
 
     private fun processSuccessResponse(response: VerifyOTPResponse) {
-        val gson = Gson()
+        // Move heavy decryption and parsing to background thread
+        lifecycleScope.launch(Dispatchers.Default) {
+            val gson = Gson()
 
-        val encryptionUrls = Preferences.get(this, Preferences.ENCRYPTION_URLS).orEmpty()
-        if (encryptionUrls.contains("login_using_access_token")) {
-            try {
-                val decryptedData = EncryptionUtils.decrypt(response.encryptedData ?: "")
-                if (!decryptedData.isNullOrEmpty()) {
-                    val datum = gson.fromJson(decryptedData, Datum::class.java)
-                    response.data = datum
+            val encryptionUrls = Preferences.get(this@SplashScreenActivity, Preferences.ENCRYPTION_URLS).orEmpty()
+            if (encryptionUrls.contains("login_using_access_token")) {
+                try {
+                    val decryptedData = EncryptionUtils.decrypt(response.encryptedData ?: "")
+                    if (!decryptedData.isNullOrEmpty()) {
+                        val datum = gson.fromJson(decryptedData, Datum::class.java)
+                        response.data = datum
+                    }
+                } catch (e: Exception) {
+                    logger.e("processSuccessResponse: decryption failed", e)
                 }
-            } catch (e: Exception) {
-                logger.e("processSuccessResponse: decryption failed", e)
+            }
+
+            if (response.data == null && !response.encryptedData.isNullOrEmpty()) {
+                try {
+                    val decryptedData = EncryptionUtils.decrypt(response.encryptedData ?: "")
+                    if (!decryptedData.isNullOrEmpty()) {
+                        val datum = gson.fromJson(decryptedData, Datum::class.java)
+                        response.data = datum
+                    }
+                } catch (e: Exception) {
+                    logger.e("processSuccessResponse: fallback decryption failed", e)
+                }
+            }
+
+            // Continue processing on main thread for UI/Navigation logic
+            withContext(Dispatchers.Main) {
+                val data = response.data
+                if (data == null) {
+                    tryAgainDialog()
+                    return@withContext
+                }
+
+                val preBatch = HashMap<String, Any>()
+
+                val lang = (if (!data.locale.isNullOrEmpty()) data.locale
+                else Preferences.get(this@SplashScreenActivity, Preferences.KEY_LANGUAGE).let {
+                    if (it.isNullOrEmpty()) LocaleHelper.getLanguage(MyApplication.getInstance()) else it
+                }) ?: ""
+                preBatch[Preferences.KEY_LANGUAGE] = lang
+                changeLang()
+
+                preBatch[Preferences.KEY_MAP_SEQUANCE] =
+                    if (data.mapPriority != null) gson.toJson(data.mapPriority) else ""
+
+                if (data.APP_TEXT != null) {
+                    preBatch[Preferences.KEY_SESSION_TEXT] = gson.toJson(data.APP_TEXT?.session_text)
+                    preBatch[Preferences.KEY_MORE_OFFER] = gson.toJson(data.APP_TEXT?.more_offer)
+                } else {
+                    preBatch[Preferences.KEY_MORE_OFFER] = ""
+                }
+
+                preBatch[Preferences.KEY_PROMO_SETTING] =
+                    if (data.promo_code_setting != null) gson.toJson(data.promo_code_setting) else ""
+                preBatch[Preferences.KEY_Reverse_SEQUANCE] =
+                    if (data.reverseApiPriority != null) gson.toJson(data.reverseApiPriority) else ""
+                preBatch[Preferences.KEY_SEARCH_SEQUANCE] =
+                    if (data.searchPriority != null) gson.toJson(data.searchPriority) else ""
+                preBatch[Preferences.MIN_RECHARGE] = data.min_recharge_amount
+
+                Preferences.saveBatch(this@SplashScreenActivity, preBatch)
+
+                val isNewUser = data.is_new_user
+                if (isNewUser != null && isNewUser) {
+                    if (isNavigating) return@withContext
+                    isNavigating = true
+                    navigateWhenReady {
+                        val intent = Intent(this@SplashScreenActivity, SignupNameActivity::class.java)
+                        intent.putExtra("phoneNumber", data.phoneNo)
+                        startActivity(intent)
+                        finish()
+                    }
+                    return@withContext
+                }
+
+                saveUserDataToPreferences(data, response, gson)
+                SocketSessionController.connectIfEligible(this@SplashScreenActivity, "login_success")
+
+                Preferences.save(
+                    this@SplashScreenActivity, ApiCacheManager.KEY_LOGIN_DATA_TIMESTAMP,
+                    System.currentTimeMillis().toString()
+                )
+
+                handleEngagementStatus(data, response, gson)
             }
         }
-
-        if (response.data == null && !response.encryptedData.isNullOrEmpty()) {
-            try {
-                val decryptedData = EncryptionUtils.decrypt(response.encryptedData ?: "")
-                if (!decryptedData.isNullOrEmpty()) {
-                    val datum = gson.fromJson(decryptedData, Datum::class.java)
-                    response.data = datum
-                }
-            } catch (e: Exception) {
-                logger.e("processSuccessResponse: fallback decryption failed", e)
-            }
-        }
-
-        val data = response.data
-        if (data == null) {
-            tryAgainDialog()
-            return
-        }
-
-        val preBatch = HashMap<String, Any>()
-
-        val lang = (if (!data.locale.isNullOrEmpty()) data.locale
-        else Preferences.get(this, Preferences.KEY_LANGUAGE).let {
-            if (it.isNullOrEmpty()) LocaleHelper.getLanguage(MyApplication.getInstance()) else it
-        }) ?: ""
-        preBatch[Preferences.KEY_LANGUAGE] = lang
-        changeLang()
-
-        preBatch[Preferences.KEY_MAP_SEQUANCE] =
-            if (data.mapPriority != null) gson.toJson(data.mapPriority) else ""
-
-        if (data.APP_TEXT != null) {
-            preBatch[Preferences.KEY_SESSION_TEXT] = gson.toJson(data.APP_TEXT?.session_text)
-            preBatch[Preferences.KEY_MORE_OFFER] = gson.toJson(data.APP_TEXT?.more_offer)
-        } else {
-            preBatch[Preferences.KEY_MORE_OFFER] = ""
-        }
-
-        preBatch[Preferences.KEY_PROMO_SETTING] =
-            if (data.promo_code_setting != null) gson.toJson(data.promo_code_setting) else ""
-        preBatch[Preferences.KEY_Reverse_SEQUANCE] =
-            if (data.reverseApiPriority != null) gson.toJson(data.reverseApiPriority) else ""
-        preBatch[Preferences.KEY_SEARCH_SEQUANCE] =
-            if (data.searchPriority != null) gson.toJson(data.searchPriority) else ""
-        preBatch[Preferences.MIN_RECHARGE] = data.min_recharge_amount
-
-        Preferences.saveBatch(this, preBatch)
-
-        val isNewUser = data.is_new_user
-        if (isNewUser != null && isNewUser) {
-        if (isNavigating) return
-        isNavigating = true
-        navigateWhenReady {
-            val intent = Intent(this, SignupNameActivity::class.java)
-            intent.putExtra("phoneNumber", data.phoneNo)
-            startActivity(intent)
-            finish()
-        }
-            return
-        }
-
-        saveUserDataToPreferences(data, response, gson)
-        SocketSessionController.connectIfEligible(this, "login_success")
-
-        Preferences.save(
-            this, ApiCacheManager.KEY_LOGIN_DATA_TIMESTAMP,
-            System.currentTimeMillis().toString()
-        )
-
-        handleEngagementStatus(data, response, gson)
     }
 
     private fun saveUserDataToPreferences(data: Datum, response: VerifyOTPResponse, gson: Gson) {
@@ -1037,10 +1035,20 @@ class SplashScreenActivity : BaseComposeActivity() {
                         startActivity(intent)
                         finishAffinity()
                     }
+                } else if (userStatus.flag == 105 || userStatus.flag == 402) {
+                    // Restore active bidding session (Requirement)
+                    if (isNavigating) return
+                    isNavigating = true
+                    navigateWhenReady {
+                        val intent = Intent(this, com.inride.client.presentation.startbid.StartBidActivity::class.java)
+                        startActivity(intent)
+                        finishAffinity()
+                    }
                 } else {
                     redirectToHome("1")
                 }
             }
+
 
             userStatus != null && userStatus.flag == 134 -> {
                 Preferences.save(this, Preferences.LAST_ENGAGEMENT_DATA, "")
@@ -1072,7 +1080,11 @@ class SplashScreenActivity : BaseComposeActivity() {
         if (urlRetryIndex < baseUrls.size && urlRetryCount < maxUrlRetries) {
             val nextUrl = baseUrls[urlRetryIndex]
             switchBaseUrl(nextUrl)
-            callLoginViaViewModel()
+            
+            // Add a small delay to prevent tight-looping on the main thread if API fails instantly
+            handler.postDelayed({
+                callLoginViaViewModel()
+            }, 1000)
         } else {
             resetRetryState()
             tryAgainDialog()

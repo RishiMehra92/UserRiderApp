@@ -3,7 +3,6 @@
     <!-- Shadow layer at top -->
     <item>
         <shape android:shape="rectangle">
-            <padding android:top="@dimen/_3sdp" />
             <gradient
                 android:angle="90"
                 android:endColor="@color/transparent"

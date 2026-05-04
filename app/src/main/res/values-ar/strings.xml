@@ -32,6 +32,12 @@
     <string name="phone_number">رقم الهاتف</string>
     <string name="confirm">تأكيد</string>
     <string name="confirm_request">تأكيد الطلب</string>
+    <string name="you_have">لديك</string>
+    <string name="outstanding">مستحق</string>
+    <string name="outstanding_title">يرجى سداد المبلغ المستحق</string>
+    <string name="outstanding_amount_label">المبلغ المطلوب:</string>
+    <string name="outstanding_description">يرجى تسديد رصيد رحلتك السابقة قبل حجز رحلة جديدة.</string>
+    <string name="pay_now">ادفع الآن</string>
 
     <string name="enter_code">أدخل كود الإحالة</string>
     <string name="done">تأكيد</string>

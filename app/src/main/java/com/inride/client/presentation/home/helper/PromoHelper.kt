@@ -3,6 +3,11 @@ package com.inride.client.presentation.home.helper
 import com.inride.client.presentation.home.HomeActivity
 import com.inride.client.core.util.AppLogger
 import com.inride.client.presentation.home.ui.PromoBannerUiState
+import com.inride.client.core.common.Preferences
+import com.google.gson.GsonBuilder
+import com.google.gson.reflect.TypeToken
+import com.inride.client.domain.models.verifyOTP.PromoSetting
+import com.inride.client.R
 import android.view.View
 
 class PromoHelper(private val activity: HomeActivity) {
@@ -17,6 +22,13 @@ class PromoHelper(private val activity: HomeActivity) {
         activity.binding?.includeFindDriver?.composePromoBanner?.alpha = 1f
     }
 
+    fun showOutstandingTopBanner(state: PromoBannerUiState) {
+        logger.d("showOutstandingTopBanner: title=${state.title}")
+        activity.outstandingTopBannerState = state
+        activity.binding?.includeFindDriver?.composeOutstandingTopBanner?.visibility =
+            if (state.isVisible) View.VISIBLE else View.GONE
+    }
+
     fun updateVehicleListContainerStyle(isExpanded: Boolean) {
         logger.d("updateVehicleListContainerStyle: isExpanded=$isExpanded")
         // Logic to update UI styles based on sheet state
@@ -25,8 +37,84 @@ class PromoHelper(private val activity: HomeActivity) {
     fun hidePromoBanner() {
         logger.d("hidePromoBanner: Hiding promo banners")
         activity.isPromoVisible = false
-        activity.promoBannerState = activity.promoBannerState.copy(isVisible = false)
+        activity.promoBannerState = activity.promoBannerState.copy(isVisible = false, isOutstanding = false)
         activity.binding?.includeFindDriver?.composePromoBanner?.visibility = View.GONE
         // Hide the actual views/compose states related to promos
+    }
+
+    fun hideOutstandingTopBanner() {
+        logger.d("hideOutstandingTopBanner: Hiding top banner")
+        activity.outstandingTopBannerState = activity.outstandingTopBannerState.copy(isVisible = false)
+        activity.binding?.includeFindDriver?.composeOutstandingTopBanner?.visibility = View.GONE
+    }
+
+    /**
+     * Re-evaluates both outstanding balance and promo availability to decide
+     * which banner should be shown and where (top vs bottom).
+     */
+    fun refreshBanners() {
+        val balanceFloat = Preferences.getDouble(activity.mContext, Preferences.WALLET_BALANCE)
+        val hasOutstanding = balanceFloat < 0
+
+        var promoSetting: PromoSetting? = null
+        val promoJson = Preferences.get(activity.mContext, Preferences.KEY_PROMO_SETTING)
+        if (!promoJson.isNullOrEmpty()) {
+            try {
+                promoSetting = GsonBuilder().create().fromJson<PromoSetting>(
+                    promoJson,
+                    object : TypeToken<PromoSetting?>() {}.type
+                )
+            } catch (e: Exception) {
+                logger.e("Failed to parse promo settings", e)
+            }
+        }
+
+        val hasPromo = (promoSetting != null && promoSetting.promo_id != 0 && activity.appliedPromo == 0) || activity.isPromoVisible
+
+        if (hasOutstanding) {
+            val rawBalance = try { Preferences.get(activity.mContext, Preferences.WALLET_BALANCE) } catch (e: Exception) { balanceFloat.toString() }
+            val message = "${activity.getString(R.string.you_have)} ${activity.mCurrency} $rawBalance ${activity.getString(R.string.outstanding)}"
+            val outstandingState = PromoBannerUiState(
+                isVisible = true,
+                title = message,
+                isOutstanding = true,
+                backgroundColorHex = "#002366"
+            )
+
+            // Always show outstanding at top as per new priority (Top Toolbar > Outstanding > Map > ...)
+            showOutstandingTopBanner(outstandingState)
+
+            if (hasPromo) {
+                showPromoBanner(
+                    PromoBannerUiState(
+                        isVisible = true,
+                        title = promoSetting?.promo_title ?: "",
+                        description = promoSetting?.promo_desc ?: "",
+                        imageUrl = promoSetting?.promo_icon ?: "",
+                        isApplied = false,
+                        backgroundColorHex = promoSetting?.popup_colur_code ?: ""
+                    )
+                )
+            } else {
+                hidePromoBanner()
+            }
+        } else {
+            // No outstanding balance
+            hideOutstandingTopBanner()
+            if (hasPromo) {
+                showPromoBanner(
+                    PromoBannerUiState(
+                        isVisible = true,
+                        title = promoSetting?.promo_title ?: "",
+                        description = promoSetting?.promo_desc ?: "",
+                        imageUrl = promoSetting?.promo_icon ?: "",
+                        isApplied = false,
+                        backgroundColorHex = promoSetting?.popup_colur_code ?: ""
+                    )
+                )
+            } else {
+                hidePromoBanner()
+            }
+        }
     }
 }

@@ -23,6 +23,7 @@ import com.inride.client.core.util.AddressUtil
 import com.inride.client.presentation.auth.login.ChooseLoginActivity
 import com.inride.client.presentation.rating.RatingScreenActivity
 import com.inride.client.core.network.retrofit.ApiResponseFlags
+import com.google.android.gms.maps.model.LatLng
 
 import com.inride.client.presentation.home.HomeActivity
 
@@ -39,7 +40,9 @@ class DriverHelper(private val activity: HomeActivity) {
 
     // Open Find a Driver Layout
     fun openFindADriverScreen(isFrom: String) {
+        logger.i("openFindADriverScreen: isFrom='$isFrom'")
         val lastConfirmedDestinationKey = "KEY_LAST_CONFIRMED_DESTINATION_NAME"
+
         activity.binding!!.includeFindDriver.relPromoCodeView.visibility = View.GONE
         if (isFrom.equals("RIDE_CANCEL", ignoreCase = true)) {
             activity.isRideCancelByUser = "Yes"
@@ -73,25 +76,22 @@ class DriverHelper(private val activity: HomeActivity) {
         activity.Oldregions.clear()
         activity.Secondregions.clear()
 
-        if (activity.mDriverList!!.isNotEmpty()) {
-            for (i in activity.mDriverList!!.indices) {
-                val driver = activity.mDriverList!![i]
-                if (driver != null && driver.marker != null) {
-                    driver.marker?.remove()
+        if (activity.mDriverList != null) {
+            if (activity.mDriverList!!.isNotEmpty()) {
+                for (i in activity.mDriverList!!.indices) {
+                    val driver = activity.mDriverList!![i]
+                    driver?.marker?.remove()
                 }
             }
+            activity.mDriverList!!.clear()
         }
-        activity.mDriverList!!.clear()
         if (!isFrom.equals("RIDE_CANCEL", ignoreCase = true)) {
             // Only clear map for non-cancel flows.
             // For RIDE_CANCEL the map is freshly initialized and clearing it shows
             // a world-map flash while tiles reload. filterPolylineData() below will
             // draw the route on the clean map instead.
-            android.util.Log.d("MapClear", "MapClear: DriverHelper line 90 currentPanel=${activity.rideStateManager.currentPanel} caller=${Thread.currentThread().stackTrace[3].methodName}")
-            if (activity.isSingleMapRidePanelActive()) {
-                logger.d("MapClear: skipped clear in openFindADriverScreen because ride is active")
-            } else {
-                activity.mMap!!.clear()
+            if (!activity.isSingleMapRidePanelActive()) {
+                activity.mMap?.clear()
                 activity.activeRideMapHelper.resetMarkerReferences()
             }
         }
@@ -141,6 +141,7 @@ class DriverHelper(private val activity: HomeActivity) {
             val intentSrcLat = activity.intent.getDoubleExtra("pickupLatitude", 0.0)
             val intentSrcLng = activity.intent.getDoubleExtra("pickupLongitude", 0.0)
 
+
             if (intentSrcLat != 0.0) {
                 activity.sourceLatitude = intentSrcLat
                 activity.sourceLongitude = intentSrcLng
@@ -158,6 +159,7 @@ class DriverHelper(private val activity: HomeActivity) {
                 "dropLongitude",
                 Preferences.get(activity, Preferences.KEY_DESTINATION_LONG).toDoubleOrNull() ?: 0.0
             )
+
 
             // Resolve Pickup Name
             val resolvedPickup = AddressUtil.fetchAddressSync(activity.sourceLatitude, activity.sourceLongitude).ifBlank {
@@ -241,14 +243,22 @@ class DriverHelper(private val activity: HomeActivity) {
             logger.w("openFindADriverScreen: skipped region fare because active ride panel=${activity.rideStateManager.currentPanel}")
         }
 
+        // Plot markers immediately for instant visual feedback
+        activity.mMap?.let { map ->
+            if (activity.sourceLatitude != 0.0 && activity.sourceLongitude != 0.0) {
+                val markerA = AddCustomerHelper().addCustomerPointNoneA(map, LatLng(activity.sourceLatitude, activity.sourceLongitude), activity)
+                if (markerA != null) activity.markersCustomers.add(markerA)
+            }
+            if (activity.destinationLatitude != 0.0 && activity.destinationLongitude != 0.0) {
+                val markerB = AddCustomerHelper().addCustomerPointNoneB(map, LatLng(activity.destinationLatitude, activity.destinationLongitude), activity)
+                if (markerB != null) activity.markersCustomers.add(markerB)
+            }
+        }
+
+        // Trigger immediate camera update to show the markers
+        activity.mapHelper.updateFindDriverCameraBounds("InitialMarkersPlot", isImmediate = true)
+
         activity.mapHelper.filterPolylineData()
-        /* if (!isFrom.equals("RIDE_CANCEL", ignoreCase = true)) {
-            // For RIDE_CANCEL the map is freshly initialised; calling setupGoogleMap()
-            // resets the camera to world view before tiles load (visible flash).
-            // filterPolylineData() above will animate to the saved route once tiles
-            // are ready, which is the same end-state without the flash.
-            activity.setupGoogleMap(800)
-        } */
         activity.updateHamburgerVisibilityForCurrentScreen()
 
         // filterPolylineData() is already called from the region fare API success callback

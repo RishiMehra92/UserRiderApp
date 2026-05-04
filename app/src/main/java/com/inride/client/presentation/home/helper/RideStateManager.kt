@@ -26,6 +26,7 @@ class RideStateManager(private val activity: HomeActivity) {
         private set
 
     fun setPanel(panel: HomeRidePanel) {
+        android.util.Log.d("RideStateManager", "setPanel: Transitioning from $currentPanel to $panel")
         currentPanel = panel
 
         when (panel) {
@@ -35,7 +36,12 @@ class RideStateManager(private val activity: HomeActivity) {
                 activity.binding?.includeHomeInitial?.whereToLayout?.visibility = View.VISIBLE
                 activity.binding?.includeFindDriver?.relativeFindDriver?.visibility = View.GONE
                 activity.binding?.composeRidePanel?.visibility = View.GONE
+                
+                // Comprehensive map cleanup for Home screen
+                activity.clearHomeMapMarkers()
+                
                 activity.mMap?.isMyLocationEnabled = true
+                activity.showCurrentLocationAndCenter()
                 activity.updateNativeRecenterVisibility(true)
                 activity.updateHamburgerVisibilityForCurrentScreen()
             }
@@ -51,6 +57,7 @@ class RideStateManager(private val activity: HomeActivity) {
             HomeRidePanel.ARRIVED, 
             HomeRidePanel.STARTED,
             HomeRidePanel.ENDED -> {
+                activity.stopDriverLookupPolling()
                 MarkerHelper().clearCustomerMarkers(activity.markersCustomers)
                 if (activity.pathToDropLocationPolyline != null) {
                     activity.pathToDropLocationPolyline?.remove()
@@ -77,6 +84,13 @@ class RideStateManager(private val activity: HomeActivity) {
             }
             else -> {}
         }
+    }
+
+    fun isRideActive(): Boolean {
+        return currentPanel == HomeRidePanel.ARRIVING ||
+               currentPanel == HomeRidePanel.ARRIVED ||
+               currentPanel == HomeRidePanel.STARTED ||
+               currentPanel == HomeRidePanel.SEARCHING
     }
 
     /**

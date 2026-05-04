@@ -271,8 +271,8 @@ class RideDetailActivity : BaseActivity(), OnMapReadyCallback {
             } ?: emptyList()
 
             // Coordinates
-            sourceLatitude = data.pickupLatitude
-            sourceLongitude = data.pickupLongitude
+            sourceLatitude = if (data.pickupLatitude != null && data.pickupLatitude != 0.0) data.pickupLatitude else data.request_latitude
+            sourceLongitude = if (data.pickupLatitude != null && data.pickupLatitude != 0.0) data.pickupLongitude else data.request_longitude
             dropLatitude = if (data.dropLatitude != 0.0) data.dropLatitude else data.op_drop_latitude
             dropLongitude = if (data.dropLongitude != 0.0) data.dropLongitude else data.op_drop_longitude
 
@@ -393,6 +393,7 @@ class RideDetailActivity : BaseActivity(), OnMapReadyCallback {
         val dLong = dropLongitude ?: 0.0
         val pLat = sourceLatitude ?: 0.0
         val pLong = sourceLongitude ?: 0.0
+
 
         val intent = Intent(this, HomeActivity::class.java).apply {
             putExtra("isFromBookAgain", true)

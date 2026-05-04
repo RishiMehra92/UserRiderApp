@@ -18,6 +18,7 @@ object Preferences {
     @JvmField var COUNTRY_CODE = "COUNTRY_CODE"
     @JvmField var KEY_IP_ADDRESS = "KEY_IP_ADDRESS"
     @JvmField var KEY_EMERGENCY = "KEY_EMERGENCY"
+    @JvmField var KEY_CALLBACK_REQUEST_TIME = "KEY_CALLBACK_REQUEST_TIME"
     @JvmField var KEY_UNIQUECODE = "KEY_UNIQUECODE"
     @JvmField var KEY_RECENT_SEARCH = "KEY_RECENT_SEARCH"
     @JvmField var KEY_HOME_TAB_LIST = "KEY_HOME_TAB_LIST"
@@ -123,6 +124,11 @@ object Preferences {
     @JvmField var REMOTE_SOCKET_REQUEST_URL = "REMOTE_SOCKET_REQUEST_URL"
     @JvmField var REMOTE_CHAT_SOCKET_PATH = "REMOTE_CHAT_SOCKET_PATH"
     @JvmField var REMOTE_RIDES_SOCKET_PATH = "REMOTE_RIDES_SOCKET_PATH"
+    
+    @JvmField var KEY_ORIGINAL_MIN_FARE = "KEY_ORIGINAL_MIN_FARE"
+    @JvmField var KEY_ORIGINAL_MAX_FARE = "KEY_ORIGINAL_MAX_FARE"
+    @JvmField var KEY_ORIGINAL_ENTERED_AMOUNT = "KEY_ORIGINAL_ENTERED_AMOUNT"
+    @JvmField var RATING_SUBMITTED_ID = "RATING_SUBMITTED_ID"
 
     @JvmStatic
     fun save(context: Context, key: String, value: String) {
@@ -253,18 +259,21 @@ object Preferences {
         val language = get(context, KEY_LANGUAGE)
 
         sp = context.getSharedPreferences(APP_PREF, Context.MODE_PRIVATE)
-        sp!!.edit().clear().apply()
+        val edit = sp!!.edit()
+        edit.clear()
 
-        // Restore basic config and session
-        save(context, COUNTRY_FLAG, countryFlag)
-        save(context, COUNTRY_CODE, countryCode)
-        save(context, USER_MOBILE, mobileNumber)
-        save(context, REMOTE_BASE_URL, remoteBaseUrl)
+        // Restore basic config and session in the SAME batch
+        edit.putString(COUNTRY_FLAG, countryFlag)
+        edit.putString(COUNTRY_CODE, countryCode)
+        edit.putString(USER_MOBILE, mobileNumber)
+        edit.putString(REMOTE_BASE_URL, remoteBaseUrl)
         
-        if (accessToken.isNotEmpty()) save(context, ACCESS_TOKEN, accessToken)
-        if (userId.isNotEmpty()) save(context, KEY_USER_ID, userId)
-        if (isLogin.isNotEmpty()) save(context, com.inride.client.core.network.retrofit.Constants.Is_login, isLogin)
-        if (language.isNotEmpty()) save(context, KEY_LANGUAGE, language)
+        if (accessToken.isNotEmpty()) edit.putString(ACCESS_TOKEN, accessToken)
+        if (userId.isNotEmpty()) edit.putString(KEY_USER_ID, userId)
+        if (isLogin.isNotEmpty()) edit.putString(com.inride.client.core.network.retrofit.Constants.Is_login, isLogin)
+        if (language.isNotEmpty()) edit.putString(KEY_LANGUAGE, language)
+        
+        edit.apply()
     }
 
     @JvmStatic

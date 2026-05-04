@@ -1012,6 +1012,10 @@
     <string name="otp_cant_be_empty">OTP can\'t be empty</string>
     <string name="otp_sent_successfully">OTP sent successfully</string>
     <string name="out_station">Out Station</string>
+    <string name="outstanding">outstanding</string>
+    <string name="outstanding_amount_label">Amount due</string>
+    <string name="outstanding_description">Please clear your previous ride balance before booking a new ride.</string>
+    <string name="outstanding_title">Please pay your outstanding balance</string>
     <string name="package_rate_format">Package Rate: %s</string>
     <string name="package_starting_at">Package starting at</string>
     <string name="paid_time">Paid Waiting</string>
@@ -1024,6 +1028,7 @@
     <string name="pay_for_tip_using">Pay for tip using</string>
     <string name="pay_for_your_rides_using">Pay Using</string>
     <string name="pay_later">Pay Later</string>
+    <string name="pay_now">Pay now</string>
     <string name="pay_online">Pay Online</string>
     <string name="pay_transactions">Pay Transactions</string>
     <string name="pay_unsuccessful_message">Your payment via Jugnoo Pay was unsuccessful. In case, any money was debited from your bank account, it will be auto-credited in some time.</string>
@@ -1596,6 +1601,7 @@
     <string name="you_can_accept_or_decline_bids_from_drivers">You can accept or decline offers\nfrom drivers</string>
     <string name="you_can_add_only_three_contacts">You can add only three contacts.</string>
     <string name="you_cant_select_more_images_format">You cannot select more than %s image(s)</string>
+    <string name="you_have">You have</string>
     <string name="you_have_already_created_multiple_accounts_format">You have already created %s accounts from this device. Please explain the reason for creating a new account.</string>
     <string name="you_have_disabled_jugnoo_emergency">You have disabled the %s\nEmergency mode</string>
     <string name="you_have_disabled_permission_format">You have disabled the permission to %s. Please enable from app settings to allow access.</string>

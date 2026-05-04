@@ -165,8 +165,8 @@ class OfferYourFareActivity : AppCompatActivity(), Internetchange {
         val region = regionObj ?: return
         val bidText = biddingText ?: return
 
-        // Always show recommended fare, never show error messages in the UI
-        isError = false
+        // Update isError based on bounds, but keep recommended fare text visible
+        isError = newFare < minFare || newFare > maxFare
         recommendedTitle = bidText.recommendedFare?.title ?: ""
         recommendedDesc = bidText.recommendedFare?.desc ?: ""
     }
@@ -181,6 +181,16 @@ class OfferYourFareActivity : AppCompatActivity(), Internetchange {
         if (fareText.isEmpty()) return
         val enteredFare = fareText.toDoubleOrNull() ?: return
         val region = regionObj ?: return
+
+        // Enforce min/max fare bounds
+        if (enteredFare < minFare || enteredFare > maxFare) {
+            Toast.makeText(
+                this,
+                "Fare must be between $currency$minFare and $currency$maxFare",
+                Toast.LENGTH_SHORT
+            ).show()
+            return
+        }
 
         Utils.hideKeyboard(this)
         isLoading = true

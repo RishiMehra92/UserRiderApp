@@ -120,87 +120,132 @@ class MapHelper(val activity: HomeActivity) {
     fun setupGoogleMap(durationMS: Int) {
         if (activity.mMap == null) return
 
-        // Post to ensure views are measured (especially Compose DestinationSearchBar)
-        val destView = activity.binding?.includeFindDriver?.relativeLayoutConfirmBottom
-        destView?.post {
-            applyMapBoundsAndPadding(durationMS)
-        } ?: applyMapBoundsAndPadding(durationMS)
+        // Post to ensure views are measured
+        activity.binding?.includeFindDriver?.relativeFindDriver?.post {
+            updateFindDriverCameraBounds("InitialSetup", durationMS = durationMS)
+        }
     }
 
-    private fun applyMapBoundsAndPadding(durationMS: Int) {
-        if (activity.mMap == null) return
+    /**
+     * Centralized camera control for Find Driver screen.
+     * Calculates dynamic bounds and padding based on UI element heights.
+     */
+    fun updateFindDriverCameraBounds(
+        reason: String,
+        durationMS: Int = 1000,
+        isImmediate: Boolean = false
+    ) {
+        val map = activity.mMap ?: return
+        val binding = activity.binding ?: return
+        val include = binding.includeFindDriver
 
-        val dp = activity.resources.displayMetrics.density
+        logger.d("MapCameraUpdate: reason=$reason")
 
-        // Use actual bottom sheet peek height for bottom padding
-        val sheetPeek = if (activity.behaviorConfirm != null && activity.behaviorConfirm!!.peekHeight > 0) {
-            activity.behaviorConfirm!!.peekHeight
-        } else {
-            (activity.screenHeight * 0.35f).toInt() // Reduced fallback from 45% to 35%
-        }
-        // Add smaller gap so bottom logo/marker isn't too high above the sheet
-        val bottom = sheetPeek + (8 * dp).toInt() // Reduced from 20dp to 8dp
-
-        // Top padding: DestinationSearchBar height + extra space for source marker
-        val destView = activity.binding?.includeFindDriver?.relativeLayoutConfirmBottom
-        val measuredHeight = if (destView != null && destView.visibility == View.VISIBLE && destView.height > 0) {
-            destView.height
-        } else {
-            0
-        }
-        // Minimum top padding = 14sdp margin + search bar (~48dp) + marker pin height + gap
-        val minTopPadding = (120 * dp).toInt()
-        val top = maxOf(measuredHeight + (80 * dp).toInt(), minTopPadding)
-        val horizontal = (40 * dp).toInt()
-
-        // Build bounds from source, destination AND all polyline points
+        // 1. Collect points for bounds
         val builder = LatLngBounds.Builder()
-        var hasValidPoints = false
-        
-        if (activity.sourceLatitude != 0.0 && activity.sourceLongitude != 0.0) {
-            builder.include(LatLng(activity.sourceLatitude, activity.sourceLongitude))
-            hasValidPoints = true
+        var hasPoints = false
+
+        val srcLat = activity.sourceLatitude
+        val srcLng = activity.sourceLongitude
+        val dstLat = activity.destinationLatitude
+        val dstLng = activity.destinationLongitude
+
+        if (srcLat != 0.0 && srcLng != 0.0) {
+            builder.include(LatLng(srcLat, srcLng))
+            hasPoints = true
         }
-        
-        if (activity.destinationLatitude != 0.0 && activity.destinationLongitude != 0.0) {
-            builder.include(LatLng(activity.destinationLatitude, activity.destinationLongitude))
-            hasValidPoints = true
+        if (dstLat != 0.0 && dstLng != 0.0) {
+            builder.include(LatLng(dstLat, dstLng))
+            hasPoints = true
         }
 
         // Include polyline points so curved routes aren't clipped
         activity.pathToDropLocationPolyline?.points?.forEach { point ->
             builder.include(point)
-            hasValidPoints = true
+            hasPoints = true
         }
 
-        if (!hasValidPoints) {
-            logger.w("RideCancelRestore: applyMapBoundsAndPadding skipped - no valid coordinates")
+        if (!hasPoints) {
+            logger.w("MapCameraUpdate: skipped - no valid coordinates")
             return
         }
 
-        // Map padding pushes the "visible area" inward so bounds fit above the sheet
-        activity.mMap!!.setPadding(horizontal, top, horizontal, bottom)
+        // 2. Calculate Dynamic Padding
+        val dp = activity.resources.displayMetrics.density
+        val screenHeight = activity.screenHeight
 
-        // Extra internal padding to keep markers away from edges — reduces zoom
-        val boundsInternalPadding = (24 * dp).toInt()
+        // --- Top Padding ---
+        // Base margin + Toolbar + Outstanding Banner
+        var top = (20 * dp).toInt()
         
+        if (binding.rrBlurToolbar.visibility == View.VISIBLE) {
+            top += binding.rrBlurToolbar.height
+        }
+        
+        if (include.composeOutstandingTopBanner.visibility == View.VISIBLE) {
+            // Include height + extra gap
+            top += include.composeOutstandingTopBanner.height + (10 * dp).toInt()
+        }
+        
+        // --- Bottom Padding ---
+        // Bottom Sheet Height + Promo Banner + Busy Banner
+        
+        // Current sheet height from bottom
+        val sheetTop = include.slidingLayoutConfirm.top
+        val sheetHeight = if (sheetTop > 0 && sheetTop < screenHeight) {
+            screenHeight - sheetTop
+        } else {
+            // Fallback to peek height
+            if (activity.behaviorConfirm != null && activity.behaviorConfirm!!.peekHeight > 0) {
+                activity.behaviorConfirm!!.peekHeight
+            } else {
+                (screenHeight * 0.35f).toInt()
+            }
+        }
+        
+        var bottom = sheetHeight
+        
+        // Promo banner (anchored above sheet)
+        if (include.composePromoBanner.visibility == View.VISIBLE) {
+            bottom += include.composePromoBanner.height + (8 * dp).toInt()
+        }
+        
+        // Busy/NoRegion banner (also anchored above sheet)
+        if (include.llNoRegionFound.visibility == View.VISIBLE) {
+            bottom += include.llNoRegionFound.height + (8 * dp).toInt()
+        }
+        
+        // Extra safe margin at bottom
+        bottom += (12 * dp).toInt()
+
+        val horizontal = (45 * dp).toInt()
+
+        // 3. Apply Padding & Animate
         try {
+            map.setPadding(horizontal, top, horizontal, bottom)
+            
+            val boundsInternalPadding = (32 * dp).toInt()
             val bounds = builder.build()
-            activity.mMap!!.animateCamera(
-                CameraUpdateFactory.newLatLngBounds(bounds, boundsInternalPadding),
-                durationMS,
-                null
-            )
-        } catch (e: Exception) {
-            logger.e("RideCancelRestore: applyMapBoundsAndPadding failed to build bounds", e)
-            if (activity.sourceLatitude != 0.0) {
-                activity.mMap!!.animateCamera(
-                    CameraUpdateFactory.newLatLngZoom(LatLng(activity.sourceLatitude, activity.sourceLongitude), 16f),
+            
+            if (isImmediate) {
+                map.moveCamera(CameraUpdateFactory.newLatLngBounds(bounds, boundsInternalPadding))
+            } else {
+                map.animateCamera(
+                    CameraUpdateFactory.newLatLngBounds(bounds, boundsInternalPadding),
                     durationMS,
                     null
                 )
             }
+        } catch (e: Exception) {
+            logger.e("MapCameraUpdate: failed to animate bounds", e)
+            if (srcLat != 0.0) {
+                map.animateCamera(CameraUpdateFactory.newLatLngZoom(LatLng(srcLat, srcLng), 16f))
+            }
         }
+    }
+
+    private fun applyMapBoundsAndPadding(durationMS: Int) {
+        updateFindDriverCameraBounds("LegacyApply", durationMS = durationMS)
     }
 
     fun setupCurrentLocationButton() {
@@ -325,13 +370,13 @@ class MapHelper(val activity: HomeActivity) {
                 "filterPolylineData: polyline cache HIT routeKey=$routeKey provider=${FindDriverSessionCache.getPolylineProvider(routeKey)}"
             )
             startPolylineRequest(routeKey)
-            animateCameraForRoute(routeKey)
             handleResolvedPolyline(cachedPolylinePoints, routeKey)
             return
         }
 
         startPolylineRequest(routeKey)
-        animateCameraForRoute(routeKey)
+        // Recenter immediately when polyline fetch starts to show markers properly
+        updateFindDriverCameraBounds("RouteFetchStarted")
 
         if (providerSelection.isSaudiPickup && providerSelection.hasRemotePolylineUrl) {
             val urlToPass = com.inride.client.core.util.Utils.makeURLForSelf(
@@ -596,17 +641,18 @@ class MapHelper(val activity: HomeActivity) {
             builder.include(pi)
         }
         
-        logger.d("MapClear: MapHelper line 564 currentPanel=${activity.rideStateManager.currentPanel} caller=${Thread.currentThread().stackTrace[3].methodName}")
-        if (activity.isSingleMapRidePanelActive()) {
-            logger.d("MapClear: showCurvedPolyline skipped mMap.clear() because ride is active")
-        } else {
+        if (!activity.isSingleMapRidePanelActive()) {
             activity.mMap!!.clear()
             activity.activeRideMapHelper.resetMarkerReferences()
             activity.pathToDropLocationPolyline = null
             activity.resetLastRefreshedMarkerState()
         }
-        AddCustomerHelper().addCustomerPointNoneA(activity.mMap!!, p1, activity.mContext)
-        AddCustomerHelper().addCustomerPointNoneB(activity.mMap!!, p2, activity.mContext)
+        val markerA = AddCustomerHelper().addCustomerPointNoneA(activity.mMap!!, p1, activity.mContext)
+        val markerB = AddCustomerHelper().addCustomerPointNoneB(activity.mMap!!, p2, activity.mContext)
+        
+        // Track markers for cleanup
+        if (markerA != null) activity.markersCustomers.add(markerA)
+        if (markerB != null) activity.markersCustomers.add(markerB)
 
         val dp = activity.resources.displayMetrics.density
         // Use actual bottom sheet peek height for bottom padding
@@ -624,7 +670,9 @@ class MapHelper(val activity: HomeActivity) {
 
         logger.d("Google-Animater: 11")
         activity.mMap!!.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), (40 * dp).toInt()), 800, null)
-        activity.mMap!!.addPolyline(
+        
+        // Store polyline reference for cleanup
+        activity.pathToDropLocationPolyline = activity.mMap!!.addPolyline(
             options.width(10f).color(activity.getColor(R.color.dark_blue)).geodesic(false).pattern(pattern)
         )
     }
@@ -984,7 +1032,26 @@ class MapHelper(val activity: HomeActivity) {
         // The 900ms animation was blocking onMapLoadedCallback from firing, keeping the
         // placeholder visible for an extra second minimum. The polyline setup later
         // (setupGoogleMap) already does a proper animated camera fit when a route is shown.
-        activity.mMap!!.moveCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 16.0f))
+        val isFromBookAgain = activity.intent.getBooleanExtra("isFromBookAgain", false)
+        if (isFromBookAgain) {
+            val intentSrcLat = activity.intent.getDoubleExtra("pickupLatitude", 0.0)
+            val intentSrcLng = activity.intent.getDoubleExtra("pickupLongitude", 0.0)
+            val intentDropLat = activity.intent.getDoubleExtra("dropLatitude", 0.0)
+            val intentDropLng = activity.intent.getDoubleExtra("dropLongitude", 0.0)
+            
+            if (intentSrcLat != 0.0 && intentSrcLng != 0.0) {
+                val center = LatLng(intentSrcLat, intentSrcLng)
+                activity.mMap!!.moveCamera(CameraUpdateFactory.newLatLngZoom(center, 12f))
+            } else {
+                activity.mMap!!.moveCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 16.0f))
+            }
+
+            // Fix: Re-trigger polyline and marker updates now that map is ready
+            activity.filterPolylineData()
+            activity.refreshDriverMarkers()
+        } else {
+            activity.mMap!!.moveCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 16.0f))
+        }
 
         activity.mMap!!.uiSettings.isMyLocationButtonEnabled = false
         activity.mMap!!.uiSettings.isCompassEnabled = false
@@ -1576,22 +1643,70 @@ class MapHelper(val activity: HomeActivity) {
             val builder = LatLngBounds.Builder()
                 .include(LatLng(activity.sourceLatitude, activity.sourceLongitude))
                 .include(LatLng(activity.destinationLatitude, activity.destinationLongitude))
+            val bounds = builder.build()
+            
             activity.mMap!!.setPadding(horizontal, top, horizontal, bottom)
             isRouteCameraAnimating = true
             cameraAnimationRouteKey = routeKey
-            activity.mMap!!.animateCamera(
-                CameraUpdateFactory.newLatLngBounds(builder.build(), (24 * dp).toInt()),
-                800,
-                object : GoogleMap.CancelableCallback {
-                    override fun onFinish() {
-                        onRouteCameraSettled(routeKey)
-                    }
-
-                    override fun onCancel() {
+            
+            val performCameraMove = {
+                try {
+                    activity.mMap!!.animateCamera(
+                        CameraUpdateFactory.newLatLngBounds(bounds, (24 * dp).toInt()),
+                        800,
+                        object : GoogleMap.CancelableCallback {
+                            override fun onFinish() {
+                                onRouteCameraSettled(routeKey)
+                            }
+                            override fun onCancel() {
+                                onRouteCameraSettled(routeKey)
+                            }
+                        }
+                    )
+                } catch (e: Exception) {
+                    logger.e("animateCameraForRoute bounds failed, falling back to center zoom", e)
+                    try {
+                        val centerLat = (activity.sourceLatitude + activity.destinationLatitude) / 2.0
+                        val centerLng = (activity.sourceLongitude + activity.destinationLongitude) / 2.0
+                        val center = LatLng(centerLat, centerLng)
+                        activity.mMap!!.animateCamera(
+                            CameraUpdateFactory.newLatLngZoom(center, 12f),
+                            800,
+                            object : GoogleMap.CancelableCallback {
+                                override fun onFinish() { onRouteCameraSettled(routeKey) }
+                                override fun onCancel() { onRouteCameraSettled(routeKey) }
+                            }
+                        )
+                    } catch (e2: Exception) {
+                        logger.e("animateCameraForRoute fallback failed", e2)
                         onRouteCameraSettled(routeKey)
                     }
                 }
-            )
+            }
+
+            val mapFragment = activity.supportFragmentManager.findFragmentById(R.id.googleMap)
+            val mapView = mapFragment?.view
+            val mapWidth = mapView?.width ?: 0
+            val mapHeight = mapView?.height ?: 0
+
+            if (mapWidth > 0 && mapHeight > 0) {
+                performCameraMove()
+            } else if (mapView != null) {
+                // Wait for layout using ViewTreeObserver
+                mapView.viewTreeObserver.addOnGlobalLayoutListener(object : android.view.ViewTreeObserver.OnGlobalLayoutListener {
+                    override fun onGlobalLayout() {
+                        if (mapView.width > 0 && mapView.height > 0) {
+                            mapView.viewTreeObserver.removeOnGlobalLayoutListener(this)
+                            performCameraMove()
+                        }
+                    }
+                })
+            } else {
+                // Fallback if view is null
+                activity.mMap!!.setOnMapLoadedCallback {
+                    performCameraMove()
+                }
+            }
         } catch (e: Exception) {
             logger.e("animateCameraForRoute failed", e)
             isRouteCameraAnimating = false

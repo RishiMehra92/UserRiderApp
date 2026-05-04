@@ -45,6 +45,7 @@ import com.inride.client.core.fcm.NotificationConstant.Companion.KEY_TAB_INDEX
 import com.inride.client.core.fcm.NotificationConstant.Companion.KEY_TITLE
 import com.inride.client.core.fcm.NotificationConstant.Companion.NOTIF_CHANNEL_DEFAULT
 import com.inride.client.core.fcm.NotificationConstant.Companion.NOTIF_CHANNEL_SILENT
+import com.inride.client.core.fcm.NotificationConstant.Companion.RATING_NOTIFICATION_ID
 import com.inride.client.presentation.auth.login.ChooseLoginActivity
 import com.inride.client.presentation.home.HomeActivity
 import com.inride.client.presentation.notification.NotificationCenterActivity
@@ -342,9 +343,10 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                 builder.priority = if (isHighPriorityFlag) NotificationCompat.PRIORITY_HIGH else NotificationCompat.PRIORITY_DEFAULT
             }
             val notification = builder.build()
+            val finalNotifId = if (flag == PushFlags.RIDE_ENDED.getOrdinal()) RATING_NOTIFICATION_ID else 2090
 
             if (MyApplication.appMinimized) {
-                notificationManager.notify(2090, notification)
+                notificationManager.notify(finalNotifId, notification)
                 if (ringType > 0) {
                     Handler(Looper.getMainLooper()).postDelayed({
                         startRing(context, ringType)
@@ -479,6 +481,12 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                         }
                         PushFlags.DRIVER_ARRIVED.getOrdinal() -> {
                             logger.i("DRIVER_ARRIVED")
+                            // Mark arrival time locally to avoid timezone mismatches with server
+                            val sdf = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.ENGLISH)
+                            val nowStr = sdf.format(java.util.Date())
+                            Preferences.save(this, Preferences.RIDE_ARRIVED_TIME, nowStr)
+                            logger.d("DRIVER_ARRIVED: Saved local arrival time for timer: $nowStr")
+                            
                             notificationManager(this, title, message1, playSound, flag)
                             callApiLoginAccessToken(this)
                         }

@@ -100,39 +100,7 @@ class RefrralHelper(private val activity: HomeActivity) {
     }
 
     fun checkPromoAppliedStrip() {
-        if (Preferences.get(activity.mContext, Preferences.KEY_PROMO_SETTING) != "") {
-            val gsonpromo = GsonBuilder().create()
-            val promoSetting = gsonpromo.fromJson<PromoSetting>(
-                Preferences.get(
-                    activity.mContext,
-                    Preferences.KEY_PROMO_SETTING
-                ), object : TypeToken<PromoSetting?>() {
-                }.type
-            )
-
-            if (promoSetting.promo_id != 0) {
-                // IMPORTANT: Only reset and show the banner if NO promo is currently applied
-                if (activity.appliedPromo == 0) {
-                    activity.binding!!.includeFindDriver.tvEnterCode!!.text =
-                        activity.mContext.getString(R.string.enter_code)
-
-                    // Show Compose promo banner
-                    activity.promoHelper.showPromoBanner(
-                        PromoBannerUiState(
-                            isVisible = true,
-                            title = promoSetting.promo_title ?: "",
-                            description = promoSetting.promo_desc ?: "",
-                            imageUrl = promoSetting.promo_icon ?: "",
-                            isApplied = false,
-                            backgroundColorHex = promoSetting.popup_colur_code ?: ""
-                        )
-                    )
-                    activity.setupGoogleMap(800)
-                }
-            } else {
-                activity.promoHelper.hidePromoBanner()
-            }
-        }
+        activity.promoHelper.refreshBanners()
     }
 
     /**

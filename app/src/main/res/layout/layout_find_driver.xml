@@ -151,51 +151,74 @@
         <androidx.coordinatorlayout.widget.CoordinatorLayout
             android:layout_width="match_parent"
             android:layout_height="match_parent">
-            <RelativeLayout
-                android:id="@+id/llNoRegionFound"
+
+            <androidx.compose.ui.platform.ComposeView
+                android:id="@+id/composeOutstandingTopBanner"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_gravity="top"
-                android:paddingBottom="@dimen/_10sdp"
                 android:layout_marginStart="@dimen/_15sdp"
                 android:layout_marginEnd="@dimen/_15sdp"
-                android:layout_marginBottom="@dimen/_20sdp"
-                android:visibility="gone"
+                android:layout_marginTop="@dimen/_58sdp"
+                android:elevation="10dp"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:id="@+id/llFloatingOverlays"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="top"
+                android:orientation="vertical"
                 app:layout_anchor="@+id/slidingLayoutConfirm"
                 app:layout_anchorGravity="top">
 
-
-                <LinearLayout
+                <RelativeLayout
+                    android:id="@+id/llNoRegionFound"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:background="@drawable/rounded_dialog_dark_blue"
-                    android:orientation="vertical">
+                    android:layout_marginStart="@dimen/_15sdp"
+                    android:layout_marginEnd="@dimen/_15sdp"
+                    android:layout_marginBottom="0dp"
+                    android:visibility="gone">
 
-                    <TextView
-                        android:layoutDirection="locale"
-                        android:id="@+id/tvNoRegionTitle"
-                        android:layout_width="wrap_content"
+                    <LinearLayout
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/poppins_regular"
-                        android:gravity="start"
-                        android:paddingStart="@dimen/_10sdp"
-                        android:paddingEnd="@dimen/_10sdp"
-                        tools:text="Tet"
-                        android:paddingTop="@dimen/_8sdp"
-                        android:paddingBottom="@dimen/_8sdp"
-                        android:textColor="@color/white"
-                        android:textSize="@dimen/_14sdp">
+                        android:background="@drawable/rounded_dialog_dark_blue"
+                        android:orientation="vertical">
 
-                    </TextView>
+                        <TextView
+                            android:layoutDirection="locale"
+                            android:id="@+id/tvNoRegionTitle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/poppins_regular"
+                            android:gravity="start"
+                            android:paddingStart="@dimen/_10sdp"
+                            android:paddingEnd="@dimen/_10sdp"
+                            tools:text="Tet"
+                            android:paddingTop="@dimen/_8sdp"
+                            android:paddingBottom="@dimen/_8sdp"
+                            android:textColor="@color/white"
+                            android:textSize="@dimen/_14sdp" />
+                    </LinearLayout>
+                </RelativeLayout>
 
+                <View
+                    android:id="@+id/bannerSpacer"
+                    android:layout_width="match_parent"
+                    android:layout_height="10dp"
+                    android:visibility="gone" />
 
+                <androidx.compose.ui.platform.ComposeView
+                    android:id="@+id/composePromoBanner"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="0dp"
+                    android:visibility="gone" />
 
-                </LinearLayout>
+            </LinearLayout>
 
-
-
-
-            </RelativeLayout>
             <!--app:layout_behavior="@string/top_sheet_behavior"-->
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:id="@+id/confirm_drop_layout"
@@ -406,13 +429,23 @@
                 android:layout_height="match_parent"
                 android:background="@drawable/rounded_dialog"
                 android:elevation="@dimen/_8sdp"
+                android:clipToOutline="true"
                 app:behavior_peekHeight="@dimen/_300sdp"
                 android:visibility="visible"
                 android:focusable="true"
                 app:behavior_hideable="false"
                 app:layout_behavior="@string/bottom_sheet_behavior">
 
-
+                <!-- Unified Compose sheet: renders ALL content (promo + vehicles + payment + button) -->
+                <androidx.compose.ui.platform.ComposeView
+                    android:id="@+id/composeUnifiedFindDriver"
+                    android:layout_width="0dp"
+                    android:layout_height="0dp"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    android:visibility="gone" />
 
                 <RelativeLayout
                     android:id="@+id/relativeLayoutPoolInfoBarConfirm"
@@ -462,12 +495,6 @@
                             android:visibility="gone" />
                     </RelativeLayout>
 
-                    <androidx.compose.ui.platform.ComposeView
-                        android:id="@+id/composePromoBanner"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_below="@+id/relPromoCodeView"
-                        android:visibility="gone" />
 
                     <RelativeLayout
                         android:id="@+id/swipe_layout_driver"
@@ -1037,7 +1064,7 @@
             android:layout_height="wrap_content">
 
             <androidx.constraintlayout.widget.ConstraintLayout
-                android:id="@+id/llPaymentArea"
+                android:id="@+id/slidingLayoutBottomConfirm"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:behavior_peekHeight="@dimen/_170sdp"

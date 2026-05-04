@@ -188,6 +188,11 @@
             android:layout_height="match_parent"
             android:visibility="gone"
             android:elevation="10dp" />
+        <androidx.compose.ui.platform.ComposeView
+            android:id="@+id/composeUniversalDialog"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:elevation="9999dp" />
     </androidx.constraintlayout.widget.ConstraintLayout>
     <!--    android:layout_gravity="start _230sdp"-->
     <com.google.android.material.navigation.NavigationView

@@ -154,41 +154,31 @@ class ApiClient : Application() {
         private fun createBasePathInterceptor(): Interceptor {
             return Interceptor { chain: Interceptor.Chain? ->
                 val original = chain!!.request()
+                val originalUrl = original.url.toString()
                 val currentBaseUrl = Constants.BASE_URL
-                if (currentBaseUrl != null && !currentBaseUrl.isEmpty()) {
+                if (!currentBaseUrl.isNullOrEmpty()) {
                     try {
-                        val newBaseUrl: HttpUrl? = currentBaseUrl.toHttpUrlOrNull()
-                        if (newBaseUrl != null) {
-                            // Skip rewriting for @Url requests targeting external hosts
-                            // (e.g. ORS polyline, Google Directions, SelfServer)
-                            if (original.url.host != newBaseUrl.host) {
-                                return@Interceptor chain.proceed(original)
+                        val newBaseUrl = currentBaseUrl.toHttpUrlOrNull()
+                        if (newBaseUrl != null && original.url.host == newBaseUrl.host) {
+                            val pathOrig = original.url.encodedPath
+                            var path = pathOrig
+
+                            // Safety check: Collapse any doubled /engagement/ segments
+                            if (path.contains("/engagement/engagement/")) {
+                                path = path.replace("/engagement/engagement/", "/engagement/")
                             }
-                            var basePath = newBaseUrl.encodedPath
-                            if (basePath.endsWith("/")) {
-                                basePath = basePath.substring(0, basePath.length - 1)
-                            }
-                            val originalPath = original.url.encodedPath
-                            val finalPath: String?
-                            // Only prepend basePath if the original path doesn't already
-                            // start with it (Retrofit's baseUrl resolution may have
-                            // already included it, so avoid double-pathing).
-                            if (basePath.isNotEmpty() && basePath != "/" && !originalPath.startsWith(basePath)) {
-                                finalPath = basePath + originalPath
-                            } else {
-                                finalPath = originalPath
-                            }
+
                             val newUrl = original.url.newBuilder()
                                 .scheme(newBaseUrl.scheme)
                                 .host(newBaseUrl.host)
                                 .port(newBaseUrl.port)
-                                .encodedPath(finalPath)
+                                .encodedPath(path)
                                 .build()
-                            val newRequest = original.newBuilder().url(newUrl).build()
-                            return@Interceptor chain.proceed(newRequest)
+
+                            return@Interceptor chain.proceed(original.newBuilder().url(newUrl).build())
                         }
                     } catch (e: Exception) {
-                        logger.e("Invalid BASE_URL: $currentBaseUrl", e)
+                        logger.e("Intercept error", e)
                     }
                 }
                 chain.proceed(original)

@@ -190,6 +190,9 @@ import com.inride.client.presentation.ticket.ui.RideItemUi
     private fun mapRideGroups(data: ArrayList<Datum>): List<RideGroupUi> {
         return data.map { datum ->
             val rides = datum.data?.map { rideInfo ->
+                val effectivePickupLat = (if (rideInfo.pickupLatitude != null && rideInfo.pickupLatitude != 0.0) rideInfo.pickupLatitude else rideInfo.request_latitude) ?: 0.0
+                val effectivePickupLng = (if (rideInfo.pickupLatitude != null && rideInfo.pickupLatitude != 0.0) rideInfo.pickupLongitude else rideInfo.request_longitude) ?: 0.0
+
                 RideItemUi(
                     engagementId = rideInfo.engagementId ?: 0,
                     pickupAddress = rideInfo.pickupLocationAddress ?: "",
@@ -200,6 +203,8 @@ import com.inride.client.presentation.ticket.ui.RideItemUi
                     currency = rideInfo.currency ?: "",
                     historyIconUrl = rideInfo.historyIcon ?: "",
                     status = rideInfo.status ?: 0,
+                    pickupLatitude = effectivePickupLat,
+                    pickupLongitude = effectivePickupLng,
                     dropLatitude = rideInfo.dropLatitude ?: 0.0,
                     dropLongitude = rideInfo.dropLongitude ?: 0.0,
                     opDropLatitude = rideInfo.op_drop_latitude ?: 0.0,
@@ -235,6 +240,8 @@ import com.inride.client.presentation.ticket.ui.RideItemUi
             putExtra("isFromBookAgain", true)
             putExtra("dropLatitude", effectiveDropLat)
             putExtra("dropLongitude", effectiveDropLng)
+            putExtra("pickupLatitude", ride.pickupLatitude)
+            putExtra("pickupLongitude", ride.pickupLongitude)
         }
         startActivity(intent)
     }

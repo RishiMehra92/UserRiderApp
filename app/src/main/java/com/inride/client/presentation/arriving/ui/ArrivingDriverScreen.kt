@@ -142,6 +142,29 @@ fun ArrivingDriverScreenContent(
     val density = androidx.compose.ui.platform.LocalDensity.current
 
     Box(modifier = modifier.fillMaxSize()) {
+        // ── Callback Timer Bar ──
+        if (state.callbackTimerSeconds > 0) {
+            val minutes = state.callbackTimerSeconds / 60
+            val seconds = state.callbackTimerSeconds % 60
+            val timeStr = String.format("%02d:%02d", minutes, seconds)
+            
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(55.dp)
+                    .background(Color.Red)
+                    .padding(top = 12.dp)
+                    .padding(horizontal = 16.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                PoppinsText(
+                    text = "Request Callback: $timeStr",
+                    color = Color.White,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 16.sp
+                )
+            }
+        }
         // ── Back Button Removed ──
 
 

@@ -230,6 +230,8 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
     private var mReceiver: BroadcastReceiver? = null
 
     private var socketDebugOverlay: SocketDebugOverlay? = null
+    private var isNavigatingToHome = false
+
 
     // ════════════════════════════════════════════════════════════════
     // onCreate
@@ -276,10 +278,6 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
 
     override fun onResume() {
         super.onResume()
-        if (showMoreOffersDialog) {
-            navigateToHome()
-            return
-        }
         MyApplication.REF_SMART_APPLICATION?.getSocketRequestManager()?.connectSocket(this)
         callApiLoginAccessToken()
     }
@@ -318,9 +316,13 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
 
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
+        if (showMoreOffersDialog || showDriverListDialog) {
+            // Restrict back button on Timeout or Driver List screens (Requirement)
+            return
+        }
         super.onBackPressed()
-        // Prevent back unless explicitly allowed
     }
+
 
     override fun onInternetStateChange(status: Boolean?) {
          // Optionally react to internet changes
@@ -351,6 +353,11 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
             maxFare = intent.getDoubleExtra("maxFare", 0.0)
             fareInterval = intent.getDoubleExtra("fare_interval", 0.0)
             regionId = intent.getIntExtra("region_id", 0)
+
+            // Persist original values to ensure they survive app kills
+            if (minFare > 0.0) Preferences.saveFloat(this, Preferences.KEY_ORIGINAL_MIN_FARE, minFare.toFloat())
+            if (maxFare > 0.0) Preferences.saveFloat(this, Preferences.KEY_ORIGINAL_MAX_FARE, maxFare.toFloat())
+            if (enteredAmount > 0.0) Preferences.saveFloat(this, Preferences.KEY_ORIGINAL_ENTERED_AMOUNT, enteredAmount.toFloat())
             customerVat = intent.getIntExtra("customer_vat", 0)
             rideTime = intent.getStringExtra("ride_time")
             driverEta = intent.getStringExtra("driver_eta_time")
@@ -365,8 +372,11 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
             Preferences.save(this, Preferences.DRIVER_ETA, rideTime ?: "")
             Preferences.save(this, Preferences.RIDE_TIME, driverEta ?: "")
 
-            // Clear stale session data so it doesn't interfere
+            // Clear stale session and original data so it doesn't interfere with new ride
             Preferences.save(this, Preferences.LAST_SESSION_DATA, "")
+            Preferences.save(this, Preferences.KEY_ORIGINAL_MIN_FARE, "0")
+            Preferences.save(this, Preferences.KEY_ORIGINAL_MAX_FARE, "0")
+            Preferences.save(this, Preferences.KEY_ORIGINAL_ENTERED_AMOUNT, "0")
 
             val timerStr = Preferences.get(this, Preferences.SESSION_TIMER) ?: "0"
             initialTimer = timerStr.toIntOrNull() ?: 0
@@ -399,9 +409,30 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
                     distanceValue = "10"
                     sessionId = ucs.sessionId ?: 0
                     currency = ucs.currency ?: ""
-                    enteredAmount = ucs.finalSettledFare ?: 0.0
-                    minFare = ucs.min_fare ?: 0.0
-                    maxFare = ucs.max_fare ?: 0.0
+                    
+                    // Prioritize preserved original values over dynamic session data
+                    val originalMin = Preferences.getDouble(this, Preferences.KEY_ORIGINAL_MIN_FARE).toDouble()
+                    val originalMax = Preferences.getDouble(this, Preferences.KEY_ORIGINAL_MAX_FARE).toDouble()
+                    val originalAmount = Preferences.getDouble(this, Preferences.KEY_ORIGINAL_ENTERED_AMOUNT).toDouble()
+                    
+                    enteredAmount = if (originalAmount > 0.0) originalAmount else (ucs.finalSettledFare ?: 0.0)
+                    
+                    val newMinFare = ucs.min_fare ?: 0.0
+                    if (originalMin > 0.0) {
+                        minFare = originalMin
+                    } else if (minFare <= 0.0 && newMinFare > 0.0) {
+                        minFare = newMinFare
+                        Preferences.saveFloat(this, Preferences.KEY_ORIGINAL_MIN_FARE, minFare.toFloat())
+                    }
+                    
+                    val newMaxFare = ucs.max_fare ?: 0.0
+                    if (originalMax > 0.0) {
+                        maxFare = originalMax
+                    } else if (maxFare <= 0.0 && newMaxFare > 0.0) {
+                        maxFare = newMaxFare
+                        Preferences.saveFloat(this, Preferences.KEY_ORIGINAL_MAX_FARE, maxFare.toFloat())
+                    }
+
                     fareInterval = ucs.fare_interval ?: 0.0
                     regionId = ucs.regionId ?: 0
                     customerVat = ucs.customer_vat ?: 0
@@ -433,7 +464,8 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
                     } 
                     // Priority 2: Logic-based Dialogs (More Offers/Try Again)
                     else if (ucs.flag == 402 || sessionStarted > initialTimer) {
-                        navigateToHome()
+                        logger.d("StartBid: flag=402 or timeout in parseIntentOrSession. Staying on TryAgain screen. sessionStarted=$sessionStarted, initialTimer=$initialTimer")
+                        showMoreOffersDialogWithType("3")
                     } else if (ucs.flag == 105) {
                         showDriverListDialog = true
                         showFarePanel = false
@@ -642,6 +674,9 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
                     isCancelConfirmLoading = false
                     cancelDriverETATime()
                     Preferences.save(this, Preferences.LAST_SESSION_DATA, "")
+                    Preferences.save(this, Preferences.KEY_ORIGINAL_MIN_FARE, "0")
+                    Preferences.save(this, Preferences.KEY_ORIGINAL_MAX_FARE, "0")
+                    Preferences.save(this, Preferences.KEY_ORIGINAL_ENTERED_AMOUNT, "0")
                     showDriverListDialog = false
                     showMoreOffersDialog = false
                     showCancelConfirmDialog = false
@@ -682,7 +717,11 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
         // ── Cancel Bid (Missed) ──
         viewModel.cancelBidMissedState.observe(this) { _ ->
             // Bidding session missed call handled - just a background notification to server.
-            // No UI change needed here as showMoreOffersDialogWithType already triggers the sheet.
+            // Clear cache to prevent stale session restoration.
+            Preferences.save(this, Preferences.LAST_SESSION_DATA, "")
+            Preferences.save(this, Preferences.KEY_ORIGINAL_MIN_FARE, "0")
+            Preferences.save(this, Preferences.KEY_ORIGINAL_MAX_FARE, "0")
+            Preferences.save(this, Preferences.KEY_ORIGINAL_ENTERED_AMOUNT, "0")
         }
 
         // ── Accept Driver ──
@@ -1510,7 +1549,7 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
 
     private fun handleUserStatusResponse(response: RideStatusResponse) {
         val gson = Gson()
-        logger.d("handleUserStatusResponse: flag=${response.flag}")
+        logger.d("StartBid: handleUserStatusResponse - flag=${response.flag}, sessionId=${response.sessionId}, sessionStarted=${response.sessionStarted}")
 
         // Synchronize ride coordinates and session data from response
         val wasMissingCoordinates = sourceLatitude == 0.0
@@ -1530,9 +1569,20 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
         }
         sessionId = response.sessionId ?: sessionId
         currency = response.currency ?: currency
-        enteredAmount = response.finalSettledFare ?: enteredAmount
-        minFare = response.min_fare ?: minFare
-        maxFare = response.max_fare ?: maxFare
+        enteredAmount = if (enteredAmount <= 0.0) (response.finalSettledFare ?: enteredAmount) else enteredAmount
+        
+        val responseMinFare = response.min_fare ?: 0.0
+        // Lock fare bounds once set (either from intent or first valid status)
+        if (minFare <= 0.0 && responseMinFare > 0.0) {
+            minFare = responseMinFare
+            Preferences.saveFloat(this, Preferences.KEY_ORIGINAL_MIN_FARE, minFare.toFloat())
+        }
+        
+        val responseMaxFare = response.max_fare ?: 0.0
+        if (maxFare <= 0.0 && responseMaxFare > 0.0) {
+            maxFare = responseMaxFare
+            Preferences.saveFloat(this, Preferences.KEY_ORIGINAL_MAX_FARE, maxFare.toFloat())
+        }
         fareInterval = response.fare_interval ?: fareInterval
         regionId = response.regionId ?: regionId
         customerVat = response.customer_vat ?: customerVat
@@ -1572,12 +1622,16 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
             }
         }
 
-        // Flag 402 — bidding session timed out / no drivers found → navigate home as per requirement
+        // Flag 402 — bidding session timed out / no drivers found
         if (response.flag == 402) {
-            logger.d("Flag 402: navigating to home instead of showing Try Again dialog")
-            navigateToHome()
+            logger.d("StartBid: flag=402 (Timeout) received. sessionStarted=${response.sessionStarted}, initialTimer=$initialTimer. Staying on TryAgain screen.")
+            
+            // Show Try Again dialog and STAY on screen (Requirement)
+            showMoreOffersDialogWithType("3")
             return
         }
+
+
 
         // Flag 105 — active bidding session (drivers may still be bidding)
         if (response.flag == 105) {
@@ -1682,9 +1736,15 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
     }
 
     private fun navigateToHome() {
+        if (isNavigatingToHome) return
+        isNavigatingToHome = true
+        logger.d("StartBid: navigateToHome called, will navigate in 1s")
         cancelDriverETATime()
         Preferences.save(this, Preferences.LAST_ENGAGEMENT_DATA, "")
         Preferences.save(this, Preferences.LAST_SESSION_DATA, "")
+        Preferences.save(this, Preferences.KEY_ORIGINAL_MIN_FARE, "0")
+        Preferences.save(this, Preferences.KEY_ORIGINAL_MAX_FARE, "0")
+        Preferences.save(this, Preferences.KEY_ORIGINAL_ENTERED_AMOUNT, "0")
         Handler(Looper.getMainLooper()).postDelayed({
             val intent = Intent(this,  HomeActivity::class.java)
             intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_NEW_TASK)
