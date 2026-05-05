@@ -470,7 +470,7 @@ class LoginMobileActivity : BaseComposeActivity() {
         AlertDialog.Builder(this)
             .setTitle(getString(R.string.something_went_wrong))
             .setMessage(getString(R.string.please_check_your_internet_connection_and_try_again))
-            .setPositiveButton("Close") { dialog, _ -> dialog.dismiss() }
+            .setPositiveButton(R.string.close) { dialog, _ -> dialog.dismiss() }
             .setCancelable(false)
             .show()
     }
@@ -579,11 +579,11 @@ class LoginMobileActivity : BaseComposeActivity() {
 
     private fun showPermissionRationaleDialog() {
         AlertDialog.Builder(this)
-            .setMessage("These permissions are mandatory for the application. Please allow access.")
-            .setPositiveButton("OK") { _, _ ->
+            .setMessage(R.string.permissions_mandatory)
+            .setPositiveButton(R.string.ok) { _, _ ->
                 permissionLauncher.launch(permissionsRejected.toTypedArray())
             }
-            .setNegativeButton("Cancel", null)
+            .setNegativeButton(R.string.cancel, null)
             .create()
             .show()
     }

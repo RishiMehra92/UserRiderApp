@@ -417,6 +417,7 @@
     <string name="clear_text_end_icon_content_description">محو النص</string>
     <string name="click_here">إضغط هنا</string>
     <string name="click_to_add_vehicle_number">انقر لإضافة رقم المركبة</string>
+    <string name="close">إغلاق</string>
     <string msgid="406453423630273620" name="close_drawer">"إغلاق قائمة التنقل"</string>
     <string msgid="7573152094250666567" name="close_sheet">"إغلاق الورقة"</string>
     <string name="close_to_point_of_interest">لقد لاحظنا أن موقع طلبك قريب جدًا من نقطة هامه. \nهل تريد أن تطلب \nالركوب من هناك؟</string>
@@ -1384,6 +1385,7 @@
     <string name="perm_location_rational_splash_jugnoo">سيحتاج  %s إلى إذن الموقع ليظهر لك السائقين الأقرب أو الخدمات القريبة.</string>
     <string name="permission_denied_contacts">تم رفض إذن قراءة جهات الاتصال</string>
     <string name="permission_necessary">التصريح ضروري</string>
+    <string name="permissions_mandatory">هذه الأذونات إلزامية للتطبيق. يرجى السماح بالوصول.</string>
     <string name="permissions_required">مطلوب إذن</string>
     <string name="phone">الهاتف:</string>
     <string name="phone_empty_error">رقم الهاتف لا يمكن أن يكون فارغا</string>

@@ -1136,6 +1136,7 @@ string claim_gift
 string clear
 string click_here
 string click_to_add_vehicle_number
+string close
 string close_to_point_of_interest
 string close_to_saved_location
 string closed
@@ -1809,6 +1810,7 @@ string perm_location_rational_splash
 string perm_location_rational_splash_jugnoo
 string permission_denied_contacts
 string permission_necessary
+string permissions_mandatory
 string permissions_required
 string phone
 string phone_empty_error

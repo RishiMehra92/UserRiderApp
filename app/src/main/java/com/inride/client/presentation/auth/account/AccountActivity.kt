@@ -535,7 +535,7 @@ class AccountActivity : BaseComposeActivity() {
         AlertDialog.Builder(this)
             .setTitle(getString(R.string.something_went_wrong))
             .setMessage(getString(R.string.please_check_your_internet_connection_and_try_again))
-            .setPositiveButton("Close") { dialog, _which -> dialog.dismiss() }
+            .setPositiveButton(R.string.close) { dialog, _which -> dialog.dismiss() }
             .setCancelable(false)
             .show()
     }

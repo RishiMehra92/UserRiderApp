@@ -155,7 +155,7 @@ class RequestPayoutActivity : AppCompatActivity() {
         }
 
         if (uiState.selectedMethod.isEmpty()) {
-            Toast.makeText(this, "Please select a withdrawal method", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.please_select_withdrawal_method), Toast.LENGTH_SHORT).show()
             return
         }
 

@@ -403,6 +403,7 @@
     <string name="clear">Clear</string>
     <string name="click_here">Click here</string>
     <string name="click_to_add_vehicle_number">Click to add Vehicle number</string>
+    <string name="close">Close</string>
     <string name="close_to_point_of_interest">We noticed your request location is very close to a point of interest.\nDo you want to request\npickup there?</string>
     <string name="close_to_saved_location">We noticed your request location is very close to a saved location.\nDo you want to request\npickup there?</string>
     <string name="closed">Close</string>
@@ -1078,6 +1079,7 @@
     <string name="perm_location_rational_splash_jugnoo">%s would need location permission to show you nearby drivers or services.</string>
     <string name="permission_denied_contacts">Permission denied to read contacts</string>
     <string name="permission_necessary">Permission necessary</string>
+    <string name="permissions_mandatory">These permissions are mandatory for the application. Please allow access.</string>
     <string name="permissions_required">Permissions Required</string>
     <string name="phone">Phone:</string>
     <string name="phone_empty_error">Phone number can\'t be empty</string>

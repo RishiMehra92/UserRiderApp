@@ -214,7 +214,7 @@ class WebViewInvoiceActivity : BaseActivity() {
         try {
             startActivity(Intent.createChooser(shareIntent, "Share PDF using"))
         } catch (e: ActivityNotFoundException) {
-            Toast.makeText(this, "No app found to share PDF", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.no_app_found_share_pdf), Toast.LENGTH_SHORT).show()
         }
     }
 

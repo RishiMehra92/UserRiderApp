@@ -212,7 +212,7 @@ class SupportChatActivity : BaseComposeActivity(),
                 sendFileToS3(File(path), "Audio")
                 uiState = uiState.copy(showRecordingPanel = false)
             } else {
-                Toast.makeText(this, "Something went wrong. Please record again", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getString(R.string.something_went_wrong_record_again), Toast.LENGTH_SHORT).show()
             }
         } else {
             // Send text message

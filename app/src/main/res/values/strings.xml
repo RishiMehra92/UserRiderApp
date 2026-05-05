@@ -1813,4 +1813,6 @@
     <string name="share_ride_details">Share ride details</string>
     <string name="please_wait_finding_driver">Please wait while we find a driver for you</string>
     <string name="driver_finishing_another_ride">Your driver is finishing another ride nearby</string>
+    <string name="close">Close</string>
+    <string name="permissions_mandatory">These permissions are mandatory for the application. Please allow access.</string>
 </resources>

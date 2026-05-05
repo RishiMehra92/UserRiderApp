@@ -150,7 +150,7 @@ class SaveLocationActivity : BaseComposeActivity() {
     }
 
     private fun openMapPicker() {
-        Toast.makeText(this, "Map picker not implemented", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, getString(R.string.map_picker_not_implemented), Toast.LENGTH_SHORT).show()
     }
 
     private fun filterSearchAutocompleteApi(searchKey: String, sourceType: String) {

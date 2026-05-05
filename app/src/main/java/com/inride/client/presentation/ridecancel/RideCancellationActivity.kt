@@ -279,7 +279,7 @@ class RideCancellationActivity : BaseActivity() {
             } catch (e: Exception) {
                 logger.e("CancelRide error", e)
                 isLoadingState = false
-                Toast.makeText(mContext, "Exception", Toast.LENGTH_SHORT).show()
+                Toast.makeText(mContext, getString(R.string.exception_occurred), Toast.LENGTH_SHORT).show()
             }
         }
     }

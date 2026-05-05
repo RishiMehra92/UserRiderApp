@@ -1733,5 +1733,7 @@
     <string name="share_ride_details">مشاركة تفاصيل الرحلة</string>
     <string name="please_wait_finding_driver">يرجى الانتظار بينما نجد لك سائقًا</string>
     <string name="driver_finishing_another_ride">سائقك ينهي رحلة أخرى قريبة</string>
+    <string name="close">إغلاق</string>
+    <string name="permissions_mandatory">هذه الأذونات إلزامية للتطبيق. يرجى السماح بالوصول.</string>
 </resources>
 

@@ -492,7 +492,7 @@ class EditDestinationHelper(
 
         val intent = com.inride.client.presentation.placepicker.PlacePickerNew.IntentBuilder()
             .setLatLong(dropLat, dropLng)
-            .setTitle("Drop Location")
+            .setTitle(activity.getString(R.string.drop_location))
             .setMapZoom(17f)
             .setMapRawResourceStyle(R.raw.map_style)
             .setMapType(com.inride.client.presentation.placepicker.legacy.MapType.NORMAL)

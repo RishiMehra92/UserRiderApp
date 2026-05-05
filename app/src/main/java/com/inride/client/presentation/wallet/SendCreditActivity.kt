@@ -1,5 +1,6 @@
 package com.inride.client.presentation.wallet
 
+import com.inride.client.R
 import com.inride.client.presentation.wallet.viewmodel.WalletViewModel
 import com.inride.client.presentation.wallet.ui.*
 import android.content.Intent
@@ -64,7 +65,7 @@ class SendCreditActivity : BaseComposeActivity() {
 
         fromType = intent.getStringExtra("From") ?: "send_credits"
         val isSend = fromType == "send_credits" ||
-                fromType == getString(com.inride.client.R.string.send_credits)
+                fromType == getString(R.string.send_credits)
 
         // Clear previous credit user data
         Preferences.save(this, Preferences.CreditUserName, "")
@@ -162,7 +163,7 @@ class SendCreditActivity : BaseComposeActivity() {
         }
 
         if (uiState.selectedPhone.isEmpty()) {
-            Toast.makeText(this, "Please select a contact", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.please_select_contact), Toast.LENGTH_SHORT).show()
             return
         }
 
@@ -209,7 +210,7 @@ class SendCreditActivity : BaseComposeActivity() {
                         }
                         else -> {
                             uiState = uiState.copy(isLoading = false)
-                            Toast.makeText(this, "User check failed", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(this, getString(R.string.user_check_failed), Toast.LENGTH_SHORT).show()
                         }
                     }
                 }
