@@ -1,0 +1,9 @@
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <corners
+        android:bottomLeftRadius="@dimen/payment_sdk_card_corner_radius"
+        android:bottomRightRadius="@dimen/payment_sdk_card_corner_radius"
+        android:topLeftRadius="0dp"
+        android:topRightRadius="0dp" />
+    <solid android:color="@color/payment_sdk_primary_color" />
+</shape>

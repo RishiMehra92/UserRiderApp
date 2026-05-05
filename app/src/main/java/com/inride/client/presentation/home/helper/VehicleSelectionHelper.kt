@@ -33,53 +33,46 @@ class VehicleSelectionHelper(private val activity: HomeActivity) {
         @Suppress("UNCHECKED_CAST")
         val targetList = (activity.regions as? ArrayList<Region>) ?: return
 
-        if (index in targetList.indices && targetList[index].isSelected) {
-            if (isSecondList) {
-                // If clicked in collapsed list, always expand to show all categories
-                activity.behaviorConfirm?.state = BottomSheetBehavior.STATE_EXPANDED
-            } else {
-                // Already selected in full list — open Compose vehicle detail bottom sheet
-                val region = targetList[index]
-                activity.regionDetailSheetRegion = region
-                activity.regionDetailSheetIsHourly = region.isHourly
-            }
+        if (index !in targetList.indices) return
+        val region = targetList[index]
+
+        // Requirement: Open the detail popup immediately on any category tap
+        activity.regionDetailSheetRegion = region
+        activity.regionDetailSheetIsHourly = region.isHourly
+
+        // If already selected, we are done (popup is opened)
+        if (region.isSelected) {
             return
         }
 
-        if (isSecondList) {
-            // Even if selecting a new region from the collapsed list, expand it so user sees all options
-            activity.behaviorConfirm?.state = BottomSheetBehavior.STATE_EXPANDED
-        }
-
+        // Selection update logic (maintained as per requirement, but removed expansion)
         activity.regions.filterNotNull().forEach { it.isSelected = false }
         activity.Oldregions.filterNotNull().forEach { it.isSelected = false }
         activity.Secondregions.filterNotNull().forEach { it.isSelected = false }
 
-        if (index in targetList.indices) {
-            targetList[index].isSelected = true
-            
-            // Sync selection state to other lists
-            activity.Oldregions.getOrNull(index)?.isSelected = true
-            activity.Secondregions.getOrNull(index)?.isSelected = true
-            
-            activity.changeConfirmButtonName(targetList[index].regionName)
-            MarkerHelper().changeTimeInMarkerRegion(
-                "1",
-                @Suppress("UNCHECKED_CAST")
-                (activity.regions as? MutableList<Region?>),
-                index,
-                activity.sourceLatitude,
-                activity.sourceLongitude,
-                activity.destinationLatitude,
-                activity.destinationLongitude,
-                activity.isScheduleON,
-                activity.scheduleDateTime,
-                activity.mMap,
-                activity,
-                activity.markersCustomers,
-                activity.layoutInflater
-            )
-        }
+        region.isSelected = true
+        
+        // Sync selection state to other lists
+        activity.Oldregions.getOrNull(index)?.isSelected = true
+        activity.Secondregions.getOrNull(index)?.isSelected = true
+        
+        activity.changeConfirmButtonName(region.regionName)
+        MarkerHelper().changeTimeInMarkerRegion(
+            "1",
+            @Suppress("UNCHECKED_CAST")
+            (activity.regions as? MutableList<Region?>),
+            index,
+            activity.sourceLatitude,
+            activity.sourceLongitude,
+            activity.destinationLatitude,
+            activity.destinationLongitude,
+            activity.isScheduleON,
+            activity.scheduleDateTime,
+            activity.mMap,
+            activity,
+            activity.markersCustomers,
+            activity.layoutInflater
+        )
         activity.refreshVehicleLists()
     }
 

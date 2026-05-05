@@ -1,0 +1,1796 @@
+1<?xml version="1.0" encoding="utf-8"?>
+2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+3    package="com.inride.client"
+4    android:versionCode="568"
+5    android:versionName="1.0.68" >
+6
+7    <uses-sdk
+8        android:minSdkVersion="28"
+9        android:targetSdkVersion="35" />
+10
+11    <uses-feature
+11-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:6:5-8:36
+12        android:name="android.hardware.camera"
+12-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:7:9-47
+13        android:required="false" />
+13-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:8:9-33
+14
+15    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+15-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:10:5-81
+15-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:10:22-78
+16    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+16-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:11:5-79
+16-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:11:22-76
+17    <uses-permission android:name="android.permission.INTERNET" />
+17-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:12:5-67
+17-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:12:22-64
+18    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+18-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:13:5-79
+18-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:13:22-76
+19    <uses-permission android:name="android.permission.READ_PRIVILEGED_PHONE_STATE" />
+19-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:15:5-17:47
+19-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:16:9-70
+20    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+20-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:18:5-81
+20-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:18:22-78
+21    <uses-permission android:name="android.permission.CAMERA" />
+21-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:19:5-65
+21-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:19:22-62
+22    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+22-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:20:5-75
+22-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:20:22-72
+23    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+23-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:21:5-78
+23-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:21:22-75
+24    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+24-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:22:5-85
+24-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:22:22-82
+25    <uses-permission android:name="android.permission.WAKE_LOCK" />
+25-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:23:5-68
+25-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:23:22-65
+26    <uses-permission android:name="android.permission.VIBRATE" />
+26-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:24:5-66
+26-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:24:22-63
+27    <uses-permission android:name="android.permission.READ_CONTACTS" />
+27-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:28:5-88
+27-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:28:22-69
+28    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+28-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:31:5-71
+28-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:31:22-68
+29    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+29-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:32:5-77
+29-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:32:22-74
+30    <uses-permission
+30-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:33:5-35:38
+31        android:name="android.permission.READ_EXTERNAL_STORAGE"
+31-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:34:9-64
+32        android:maxSdkVersion="32" />
+32-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:35:9-35
+33
+34    <queries>
+34-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:40:5-42:15
+35        <package android:name="com.google.android.gms" />
+35-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:41:9-58
+35-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:41:18-55
+36
+37        <intent>
+37-->[com.vanniktech:android-image-cropper:4.3.3] /Users/shubhamjain/.gradle/caches/8.9/transforms/805656c6761a823f430d5a894ef97199/transformed/jetified-android-image-cropper-4.3.3/AndroidManifest.xml:10:9-16:18
+38            <action android:name="android.intent.action.GET_CONTENT" />
+38-->[com.vanniktech:android-image-cropper:4.3.3] /Users/shubhamjain/.gradle/caches/8.9/transforms/805656c6761a823f430d5a894ef97199/transformed/jetified-android-image-cropper-4.3.3/AndroidManifest.xml:11:13-72
+38-->[com.vanniktech:android-image-cropper:4.3.3] /Users/shubhamjain/.gradle/caches/8.9/transforms/805656c6761a823f430d5a894ef97199/transformed/jetified-android-image-cropper-4.3.3/AndroidManifest.xml:11:21-69
+39
+40            <category android:name="android.intent.category.OPENABLE" />
+40-->[com.vanniktech:android-image-cropper:4.3.3] /Users/shubhamjain/.gradle/caches/8.9/transforms/805656c6761a823f430d5a894ef97199/transformed/jetified-android-image-cropper-4.3.3/AndroidManifest.xml:13:13-73
+40-->[com.vanniktech:android-image-cropper:4.3.3] /Users/shubhamjain/.gradle/caches/8.9/transforms/805656c6761a823f430d5a894ef97199/transformed/jetified-android-image-cropper-4.3.3/AndroidManifest.xml:13:23-70
+41
+42            <data android:mimeType="*/*" />
+42-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:125:17-127:55
+43        </intent>
+44        <intent>
+44-->[com.vanniktech:android-image-cropper:4.3.3] /Users/shubhamjain/.gradle/caches/8.9/transforms/805656c6761a823f430d5a894ef97199/transformed/jetified-android-image-cropper-4.3.3/AndroidManifest.xml:17:9-19:18
+45            <action android:name="android.media.action.IMAGE_CAPTURE" />
+45-->[com.vanniktech:android-image-cropper:4.3.3] /Users/shubhamjain/.gradle/caches/8.9/transforms/805656c6761a823f430d5a894ef97199/transformed/jetified-android-image-cropper-4.3.3/AndroidManifest.xml:18:13-73
+45-->[com.vanniktech:android-image-cropper:4.3.3] /Users/shubhamjain/.gradle/caches/8.9/transforms/805656c6761a823f430d5a894ef97199/transformed/jetified-android-image-cropper-4.3.3/AndroidManifest.xml:18:21-70
+46        </intent>
+47
+48        <package android:name="com.facebook.katana" /> <!-- Needs to be explicitly declared on Android R+ -->
+48-->[com.facebook.android:facebook-common:15.2.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/c1d3f6c4e37a45007ed322b505c60c25/transformed/jetified-facebook-common-15.2.0/AndroidManifest.xml:18:9-55
+48-->[com.facebook.android:facebook-common:15.2.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/c1d3f6c4e37a45007ed322b505c60c25/transformed/jetified-facebook-common-15.2.0/AndroidManifest.xml:18:18-52
+49        <package android:name="com.google.android.apps.maps" />
+49-->[com.google.android.gms:play-services-maps:18.0.2] /Users/shubhamjain/.gradle/caches/8.9/transforms/131071f8a5b206ed65ffc586c72cc192/transformed/jetified-play-services-maps-18.0.2/AndroidManifest.xml:33:9-64
+49-->[com.google.android.gms:play-services-maps:18.0.2] /Users/shubhamjain/.gradle/caches/8.9/transforms/131071f8a5b206ed65ffc586c72cc192/transformed/jetified-play-services-maps-18.0.2/AndroidManifest.xml:33:18-61
+50    </queries>
+51
+52    <uses-permission android:name="android.permission.USE_FINGERPRINT" />
+52-->[oppwa.mobile-3.6.0-release.aar] /Users/shubhamjain/.gradle/caches/8.9/transforms/1814210ce52e294c2a3738555982b825/transformed/jetified-oppwa.mobile-3.6.0-release/AndroidManifest.xml:11:5-74
+52-->[oppwa.mobile-3.6.0-release.aar] /Users/shubhamjain/.gradle/caches/8.9/transforms/1814210ce52e294c2a3738555982b825/transformed/jetified-oppwa.mobile-3.6.0-release/AndroidManifest.xml:11:22-71
+53    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+53-->[oppwa.mobile-3.6.0-release.aar] /Users/shubhamjain/.gradle/caches/8.9/transforms/1814210ce52e294c2a3738555982b825/transformed/jetified-oppwa.mobile-3.6.0-release/AndroidManifest.xml:14:5-76
+53-->[oppwa.mobile-3.6.0-release.aar] /Users/shubhamjain/.gradle/caches/8.9/transforms/1814210ce52e294c2a3738555982b825/transformed/jetified-oppwa.mobile-3.6.0-release/AndroidManifest.xml:14:22-73
+54    <uses-permission android:name="android.permission.USE_SIP" />
+54-->[sip.aar] /Users/shubhamjain/.gradle/caches/8.9/transforms/a72526843afa73f36394062339cb68f7/transformed/jetified-sip/AndroidManifest.xml:9:5-66
+54-->[sip.aar] /Users/shubhamjain/.gradle/caches/8.9/transforms/a72526843afa73f36394062339cb68f7/transformed/jetified-sip/AndroidManifest.xml:9:22-63
+55    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+55-->[sip.aar] /Users/shubhamjain/.gradle/caches/8.9/transforms/a72526843afa73f36394062339cb68f7/transformed/jetified-sip/AndroidManifest.xml:13:5-80
+55-->[sip.aar] /Users/shubhamjain/.gradle/caches/8.9/transforms/a72526843afa73f36394062339cb68f7/transformed/jetified-sip/AndroidManifest.xml:13:22-77
+56    <uses-permission android:name="android.permission.FLASHLIGHT" />
+56-->[com.paytabs:payment-sdk:6.7.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/f170729bed5a29962a7af9a49f7ac7d6/transformed/jetified-payment-sdk-6.7.0/AndroidManifest.xml:15:5-69
+56-->[com.paytabs:payment-sdk:6.7.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/f170729bed5a29962a7af9a49f7ac7d6/transformed/jetified-payment-sdk-6.7.0/AndroidManifest.xml:15:22-66
+57
+58    <uses-feature
+58-->[com.paytabs:payment-sdk:6.7.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/f170729bed5a29962a7af9a49f7ac7d6/transformed/jetified-payment-sdk-6.7.0/AndroidManifest.xml:20:5-22:36
+59        android:name="android.hardware.camera.autofocus"
+59-->[com.paytabs:payment-sdk:6.7.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/f170729bed5a29962a7af9a49f7ac7d6/transformed/jetified-payment-sdk-6.7.0/AndroidManifest.xml:21:9-57
+60        android:required="false" />
+60-->[com.paytabs:payment-sdk:6.7.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/f170729bed5a29962a7af9a49f7ac7d6/transformed/jetified-payment-sdk-6.7.0/AndroidManifest.xml:22:9-33
+61    <uses-feature
+61-->[com.google.android.gms:play-services-maps:18.0.2] /Users/shubhamjain/.gradle/caches/8.9/transforms/131071f8a5b206ed65ffc586c72cc192/transformed/jetified-play-services-maps-18.0.2/AndroidManifest.xml:26:5-28:35
+62        android:glEsVersion="0x00020000"
+62-->[com.google.android.gms:play-services-maps:18.0.2] /Users/shubhamjain/.gradle/caches/8.9/transforms/131071f8a5b206ed65ffc586c72cc192/transformed/jetified-play-services-maps-18.0.2/AndroidManifest.xml:27:9-41
+63        android:required="true" /> <!-- Required by older versions of Google Play services to create IID tokens -->
+63-->[com.google.android.gms:play-services-maps:18.0.2] /Users/shubhamjain/.gradle/caches/8.9/transforms/131071f8a5b206ed65ffc586c72cc192/transformed/jetified-play-services-maps-18.0.2/AndroidManifest.xml:28:9-32
+64    <uses-permission android:name="com.google.android.c2dm.permission.RECEIVE" />
+64-->[com.google.firebase:firebase-messaging:24.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/2057649414b76a136b4033adab67d4f8/transformed/jetified-firebase-messaging-24.0.0/AndroidManifest.xml:26:5-82
+64-->[com.google.firebase:firebase-messaging:24.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/2057649414b76a136b4033adab67d4f8/transformed/jetified-firebase-messaging-24.0.0/AndroidManifest.xml:26:22-79
+65    <uses-permission android:name="android.permission.ACCESS_ADSERVICES_ATTRIBUTION" />
+65-->[com.google.android.gms:play-services-measurement-api:22.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/47796d9cd968658a10b2c7b32f4515ac/transformed/jetified-play-services-measurement-api-22.0.0/AndroidManifest.xml:26:5-88
+65-->[com.google.android.gms:play-services-measurement-api:22.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/47796d9cd968658a10b2c7b32f4515ac/transformed/jetified-play-services-measurement-api-22.0.0/AndroidManifest.xml:26:22-85
+66    <uses-permission android:name="android.permission.ACCESS_ADSERVICES_AD_ID" />
+66-->[com.google.android.gms:play-services-measurement-api:22.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/47796d9cd968658a10b2c7b32f4515ac/transformed/jetified-play-services-measurement-api-22.0.0/AndroidManifest.xml:27:5-82
+66-->[com.google.android.gms:play-services-measurement-api:22.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/47796d9cd968658a10b2c7b32f4515ac/transformed/jetified-play-services-measurement-api-22.0.0/AndroidManifest.xml:27:22-79
+67    <uses-permission android:name="com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE" />
+67-->[com.google.android.gms:play-services-measurement:22.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/c2cf5eacc5904e7fd9f166a1a4cd6415/transformed/jetified-play-services-measurement-22.0.0/AndroidManifest.xml:26:5-110
+67-->[com.google.android.gms:play-services-measurement:22.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/c2cf5eacc5904e7fd9f166a1a4cd6415/transformed/jetified-play-services-measurement-22.0.0/AndroidManifest.xml:26:22-107
+68
+69    <permission
+69-->[androidx.core:core:1.15.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/7c0b3c328d7f066959cd1cbc4516e8d3/transformed/core-1.15.0/AndroidManifest.xml:22:5-24:47
+70        android:name="com.inride.client.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+70-->[androidx.core:core:1.15.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/7c0b3c328d7f066959cd1cbc4516e8d3/transformed/core-1.15.0/AndroidManifest.xml:23:9-81
+71        android:protectionLevel="signature" />
+71-->[androidx.core:core:1.15.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/7c0b3c328d7f066959cd1cbc4516e8d3/transformed/core-1.15.0/AndroidManifest.xml:24:9-44
+72
+73    <uses-permission android:name="com.inride.client.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
+73-->[androidx.core:core:1.15.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/7c0b3c328d7f066959cd1cbc4516e8d3/transformed/core-1.15.0/AndroidManifest.xml:26:5-97
+73-->[androidx.core:core:1.15.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/7c0b3c328d7f066959cd1cbc4516e8d3/transformed/core-1.15.0/AndroidManifest.xml:26:22-94
+74    <!--
+75 android:icon="@mipmap/ic_launcher"
+76     android:roundIcon="@mipmap/ic_launcher_round"
+77    -->
+78    <application
+78-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:47:5-651:19
+79        android:name="com.inride.client.InRideApplication"
+79-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:48:9-42
+80        android:allowBackup="false"
+80-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:49:9-36
+81        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+81-->[androidx.core:core:1.15.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/7c0b3c328d7f066959cd1cbc4516e8d3/transformed/core-1.15.0/AndroidManifest.xml:28:18-86
+82        android:dataExtractionRules="@xml/data_extraction_rules"
+82-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:50:9-65
+83        android:debuggable="true"
+84        android:extractNativeLibs="false"
+84-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:51:9-42
+85        android:fullBackupContent="false"
+85-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:52:9-42
+86        android:icon="@mipmap/ic_launcher"
+86-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:53:9-43
+87        android:label="@string/app_name"
+87-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:54:9-41
+88        android:largeHeap="true"
+88-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:55:9-33
+89        android:networkSecurityConfig="@xml/network_security_config"
+89-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:56:9-69
+90        android:requestLegacyExternalStorage="true"
+90-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:57:9-52
+91        android:roundIcon="@mipmap/ic_launcher_round"
+91-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:58:9-54
+92        android:supportsRtl="true"
+92-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:59:9-35
+93        android:theme="@style/Theme.Bee"
+93-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:60:9-41
+94        android:usesCleartextTraffic="true" >
+94-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:61:9-44
+95        <activity
+95-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:69:9-71:40
+96            android:name="com.inride.client.presentation.wallet.PayToWallet"
+96-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:70:13-60
+97            android:exported="false" />
+97-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:71:13-37
+98        <!-- PayActivity removed, replaced by PayActivity -->
+99
+100        <meta-data
+100-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:74:9-76:56
+101            android:name="com.google.firebase.messaging.default_notification_icon"
+101-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:75:13-83
+102            android:resource="@drawable/ic_launcher" />
+102-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:76:13-53
+103
+104        <activity
+104-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:78:9-83:55
+105            android:name="com.inride.client.presentation.offeryourfare.OfferYourFareActivity"
+105-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:79:13-77
+106            android:clearTaskOnLaunch="true"
+106-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:80:13-45
+107            android:exported="false"
+107-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:81:13-37
+108            android:screenOrientation="portrait"
+108-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:82:13-49
+109            android:windowSoftInputMode="adjustPan" />
+109-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:83:13-52
+110        <activity
+110-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:84:9-88:52
+111            android:name="com.inride.client.presentation.activity.SendEmailActivity"
+111-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:85:13-68
+112            android:clearTaskOnLaunch="true"
+112-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:86:13-45
+113            android:exported="false"
+113-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:87:13-37
+114            android:screenOrientation="portrait" />
+114-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:88:13-49
+115        <activity
+115-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:90:9-97:20
+116            android:name="com.inride.client.presentation.activity.ChatActivity"
+116-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:91:13-63
+117            android:exported="true"
+117-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:92:13-36
+118            android:screenOrientation="portrait"
+118-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:93:13-49
+119            android:windowSoftInputMode="adjustResize" >
+119-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:94:13-55
+120        </activity>
+121        <activity
+121-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:100:9-104:58
+122            android:name="com.inride.client.presentation.supportchat.SupportChatActivity"
+122-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:101:13-73
+123            android:exported="false"
+123-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:102:13-37
+124            android:screenOrientation="portrait"
+124-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:103:13-49
+125            android:windowSoftInputMode="adjustResize" />
+125-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:104:13-55
+126        <activity
+126-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:106:9-109:52
+127            android:name="com.inride.client.presentation.activity.SelectCountryActivity"
+127-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:107:13-72
+128            android:exported="true"
+128-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:108:13-36
+129            android:screenOrientation="portrait" />
+129-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:109:13-49
+130        <activity
+130-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:110:9-113:52
+131            android:name="com.inride.client.presentation.activity.SessionExpiredActivity"
+131-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:111:13-73
+132            android:exported="true"
+132-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:112:13-36
+133            android:screenOrientation="portrait" />
+133-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:113:13-49
+134
+135        <receiver
+135-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:115:9-117:39
+136            android:name="com.inride.client.presentation.hyper.receiver.CheckoutBroadcastReceiver"
+136-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:116:13-82
+137            android:exported="true" />
+137-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:117:13-36
+138
+139        <activity
+139-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:119:9-134:20
+140            android:name="com.inride.client.presentation.hyper.activity.CustomUIActivity"
+140-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:120:13-73
+141            android:exported="true"
+141-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:121:13-36
+142            android:launchMode="singleTask"
+142-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:122:13-44
+143            android:screenOrientation="portrait" >
+143-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:123:13-49
+144            <intent-filter>
+144-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:124:13-133:29
+145                <data android:scheme="@string/custom_ui_callback_scheme" />
+145-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:125:17-127:55
+145-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:126:21-71
+146
+147                <action android:name="android.intent.action.VIEW" />
+147-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:129:17-69
+147-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:129:25-66
+148
+149                <category android:name="android.intent.category.DEFAULT" />
+149-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:131:17-76
+149-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:131:27-73
+150                <category android:name="android.intent.category.BROWSABLE" />
+150-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:132:17-78
+150-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:132:27-75
+151            </intent-filter>
+152        </activity>
+153        <activity
+153-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:136:9-140:52
+154            android:name="com.inride.client.presentation.ticket.TicketActivity"
+154-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:137:13-63
+155            android:exported="true"
+155-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:138:13-36
+156            android:screenOrientation="portrait"
+156-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:140:13-49
+157            android:theme="@style/Theme.Bee.Auth" />
+157-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:139:13-50
+158        <activity
+158-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:142:9-146:52
+159            android:name="com.inride.client.presentation.ticket.TicketListActivity"
+159-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:143:13-67
+160            android:clearTaskOnLaunch="true"
+160-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:144:13-45
+161            android:exported="false"
+161-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:145:13-37
+162            android:screenOrientation="portrait" />
+162-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:146:13-49
+163        <activity
+163-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:148:9-151:52
+164            android:name="com.inride.client.presentation.ticket.TicketDetailsActivity"
+164-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:149:13-70
+165            android:exported="false"
+165-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:150:13-37
+166            android:screenOrientation="portrait" />
+166-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:151:13-49
+167
+168        <!-- NEW migrated Location Permission screen (Kotlin + Hilt) - LAUNCHER -->
+169        <activity
+169-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:155:9-166:20
+170            android:name="com.inride.client.presentation.auth.location.LocationPermissionActivity"
+170-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:156:13-82
+171            android:exported="true"
+171-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:157:13-36
+172            android:screenOrientation="portrait"
+172-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:158:13-49
+173            android:theme="@style/Theme.Bee.Splash"
+173-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:159:13-52
+174            android:windowSoftInputMode="stateHidden" >
+174-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:160:13-54
+175            <intent-filter>
+175-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:161:13-165:29
+176                <action android:name="android.intent.action.MAIN" />
+176-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:162:17-69
+176-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:162:25-66
+177
+178                <category android:name="android.intent.category.LAUNCHER" />
+178-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:164:17-77
+178-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:164:27-74
+179            </intent-filter>
+180        </activity>
+181
+182        <!-- NEW migrated Splash screen (MVVM + Hilt) -->
+183        <activity
+183-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:169:9-174:66
+184            android:name="com.inride.client.presentation.auth.splash.SplashScreenActivity"
+184-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:170:13-74
+185            android:exported="true"
+185-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:171:13-36
+186            android:screenOrientation="portrait"
+186-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:172:13-49
+187            android:theme="@style/Theme.Bee.Splash"
+187-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:173:13-52
+188            android:windowSoftInputMode="stateHidden" />
+188-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:174:13-54
+189
+190        <!-- NEW migrated ChooseLogin screen (MVVM + Hilt) -->
+191        <activity
+191-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:177:9-181:62
+192            android:name="com.inride.client.presentation.auth.login.ChooseLoginActivity"
+192-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:178:13-72
+193            android:exported="true"
+193-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:179:13-36
+194            android:screenOrientation="portrait"
+194-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:180:13-49
+195            android:theme="@style/Theme.Bee.Auth" />
+195-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:181:13-50
+196
+197        <!-- NEW migrated LoginMobile screen (MVVM + Hilt) -->
+198        <activity
+198-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:184:9-189:80
+199            android:name="com.inride.client.presentation.auth.login.LoginMobileActivity"
+199-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:185:13-72
+200            android:exported="true"
+200-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:186:13-36
+201            android:screenOrientation="portrait"
+201-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:187:13-49
+202            android:theme="@style/Theme.Bee.Auth"
+202-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:188:13-50
+203            android:windowSoftInputMode="stateVisible|adjustResize" />
+203-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:189:13-68
+204
+205        <!-- NEW migrated OTPConfirmScreen (MVVM + Hilt) -->
+206        <activity
+206-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:192:9-197:80
+207            android:name="com.inride.client.presentation.auth.otp.OTPConfirmScreen"
+207-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:193:13-67
+208            android:exported="true"
+208-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:194:13-36
+209            android:screenOrientation="portrait"
+209-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:195:13-49
+210            android:theme="@style/Theme.Bee.Auth"
+210-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:196:13-50
+211            android:windowSoftInputMode="stateVisible|adjustResize" />
+211-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:197:13-68
+212
+213        <!-- NEW migrated SignupName screen (Hilt) -->
+214        <activity
+214-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:200:9-205:80
+215            android:name="com.inride.client.presentation.auth.signup.SignupNameActivity"
+215-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:201:13-72
+216            android:exported="true"
+216-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:202:13-36
+217            android:screenOrientation="portrait"
+217-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:203:13-49
+218            android:theme="@style/Theme.Bee.Auth"
+218-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:204:13-50
+219            android:windowSoftInputMode="stateVisible|adjustResize" />
+219-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:205:13-68
+220
+221        <!-- NEW migrated SignupEmail screen (MVVM + Hilt) -->
+222        <activity
+222-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:208:9-213:80
+223            android:name="com.inride.client.presentation.auth.signup.SignupEmailActivity"
+223-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:209:13-73
+224            android:exported="true"
+224-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:210:13-36
+225            android:screenOrientation="portrait"
+225-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:211:13-49
+226            android:theme="@style/Theme.Bee.Auth"
+226-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:212:13-50
+227            android:windowSoftInputMode="stateVisible|adjustResize" />
+227-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:213:13-68
+228
+229        <!-- NEW migrated VerifyEmail screen (MVVM + Hilt) -->
+230        <activity
+230-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:216:9-222:80
+231            android:name="com.inride.client.presentation.auth.verifyemail.VerifyEmailActivity"
+231-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:217:13-78
+232            android:clearTaskOnLaunch="true"
+232-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:218:13-45
+233            android:exported="false"
+233-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:219:13-37
+234            android:screenOrientation="portrait"
+234-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:220:13-49
+235            android:theme="@style/Theme.Bee.Auth"
+235-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:221:13-50
+236            android:windowSoftInputMode="stateVisible|adjustResize" />
+236-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:222:13-68
+237
+238        <!-- NEW migrated Account screen (MVVM + Hilt) -->
+239        <activity
+239-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:225:9-228:61
+240            android:name="com.inride.client.presentation.auth.account.AccountActivity"
+240-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:226:13-70
+241            android:exported="false"
+241-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:227:13-37
+242            android:screenOrientation="portrait" />
+242-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:228:13-49
+243
+244        <!-- NEW migrated ChangeLanguage screen (MVVM + Hilt) -->
+245        <activity
+245-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:231:9-234:61
+246            android:name="com.inride.client.presentation.auth.account.changelanguage.ChangeLanguageActivity"
+246-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:232:13-92
+247            android:exported="false"
+247-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:233:13-37
+248            android:screenOrientation="portrait" />
+248-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:234:13-49
+249
+250        <!-- NEW migrated EditAccount screen (MVVM + Hilt) -->
+251        <activity
+251-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:237:9-240:61
+252            android:name="com.inride.client.presentation.auth.account.editaccount.EditAccountActivity"
+252-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:238:13-86
+253            android:exported="false"
+253-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:239:13-37
+254            android:screenOrientation="portrait" />
+254-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:240:13-49
+255
+256        <!-- NEW migrated EnterPromocode screen (MVVM + Hilt) -->
+257        <activity
+257-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:243:9-246:61
+258            android:name="com.inride.client.presentation.promocode.EnterPromocodeActivity"
+258-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:244:13-74
+259            android:exported="false"
+259-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:245:13-37
+260            android:screenOrientation="portrait" />
+260-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:246:13-49
+261
+262        <!-- NEW migrated SavedLocation screen (MVVM + Hilt) -->
+263        <activity
+263-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:249:9-252:61
+264            android:name="com.inride.client.presentation.savedlocation.SavedLocationActivity"
+264-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:250:13-77
+265            android:exported="false"
+265-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:251:13-37
+266            android:screenOrientation="portrait" />
+266-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:252:13-49
+267
+268        <!-- NEW migrated PlacePicker screen (MVVM + Hilt) -->
+269        <activity
+269-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:255:9-258:61
+270            android:name="com.inride.client.presentation.placepicker.PlacePickerActivity"
+270-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:256:13-73
+271            android:exported="false"
+271-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:257:13-37
+272            android:screenOrientation="portrait" />
+272-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:258:13-49
+273
+274        <!-- NEW migrated ConfirmPickupPicker screen (MVVM + Hilt) -->
+275        <activity
+275-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:261:9-264:61
+276            android:name="com.inride.client.presentation.placepicker.ConfirmPickupPickerActivity"
+276-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:262:13-81
+277            android:exported="false"
+277-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:263:13-37
+278            android:screenOrientation="portrait" />
+278-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:264:13-49
+279        <activity
+279-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:266:9-273:73
+280            android:name="com.inride.client.presentation.home.HomeActivity"
+280-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:267:13-59
+281            android:clearTaskOnLaunch="true"
+281-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:268:13-45
+282            android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|uiMode|screenSize|smallestScreenSize"
+282-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:269:13-122
+283            android:exported="true"
+283-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:270:13-36
+284            android:screenOrientation="portrait"
+284-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:271:13-49
+285            android:theme="@style/Theme.Bee.Home"
+285-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:272:13-50
+286            android:windowSoftInputMode="stateAlwaysHidden|adjustPan" />
+286-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:273:13-70
+287
+288        <meta-data
+288-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:276:9-278:59
+289            android:name="com.google.android.geo.API_KEY"
+289-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:277:13-58
+290            android:value="@string/google_maps_api_key" />
+290-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:278:13-56
+291
+292        <activity
+292-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:280:9-283:59
+293            android:name="com.canhub.cropper.CropImageActivity"
+293-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:281:13-64
+294            android:exported="true"
+294-->[com.vanniktech:android-image-cropper:4.3.3] /Users/shubhamjain/.gradle/caches/8.9/transforms/805656c6761a823f430d5a894ef97199/transformed/jetified-android-image-cropper-4.3.3/AndroidManifest.xml:35:13-36
+295            android:screenOrientation="portrait"
+295-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:282:13-49
+296            android:theme="@style/Base.Theme.AppCompat" />
+296-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:283:13-56
+297        <activity
+297-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:285:9-291:71
+298            android:name="com.inride.client.presentation.promotion.PromotionActivity"
+298-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:286:13-69
+299            android:clearTaskOnLaunch="true"
+299-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:287:13-45
+300            android:exported="true"
+300-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:288:13-36
+301            android:screenOrientation="portrait"
+301-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:289:13-49
+302            android:theme="@style/Theme.Bee.Auth"
+302-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:290:13-50
+303            android:windowSoftInputMode="stateVisible|adjustResize" />
+303-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:291:13-68
+304        <activity
+304-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:293:9-297:52
+305            android:name="com.inride.client.presentation.promotion.PromotionDescriptionActivity"
+305-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:294:13-80
+306            android:clearTaskOnLaunch="true"
+306-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:295:13-45
+307            android:exported="false"
+307-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:296:13-37
+308            android:screenOrientation="portrait" />
+308-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:297:13-49
+309        <activity
+309-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:299:9-303:52
+310            android:name="com.inride.client.presentation.placepicker.legacy.ConfirmPickupPickerActivity"
+310-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:300:13-88
+311            android:clearTaskOnLaunch="true"
+311-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:301:13-45
+312            android:exported="false"
+312-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:302:13-37
+313            android:screenOrientation="portrait" />
+313-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:303:13-49
+314        <activity
+314-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:305:9-310:57
+315            android:name="com.inride.client.presentation.placepicker.legacy.PlacePickerActivity"
+315-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:306:13-80
+316            android:clearTaskOnLaunch="true"
+316-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:307:13-45
+317            android:exported="false"
+317-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:308:13-37
+318            android:screenOrientation="portrait"
+318-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:309:13-49
+319            android:windowSoftInputMode="stateHidden" />
+319-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:310:13-54
+320        <activity
+320-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:312:9-315:52
+321            android:name="com.inride.client.presentation.lookingfordriver.LookingForDriverActivity"
+321-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:313:13-83
+322            android:exported="false"
+322-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:314:13-37
+323            android:screenOrientation="portrait" />
+323-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:315:13-49
+324        <activity
+324-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:317:9-322:71
+325            android:name="com.inride.client.presentation.addplace.AddPlaceActivity"
+325-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:318:13-67
+326            android:clearTaskOnLaunch="true"
+326-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:319:13-45
+327            android:exported="false"
+327-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:320:13-37
+328            android:screenOrientation="portrait"
+328-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:321:13-49
+329            android:windowSoftInputMode="stateVisible|adjustResize" />
+329-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:322:13-68
+330        <activity
+330-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:326:9-330:52
+331            android:name="com.inride.client.presentation.wallet.WalletRechargeWebviewActivity"
+331-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:327:13-78
+332            android:clearTaskOnLaunch="true"
+332-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:328:13-45
+333            android:exported="false"
+333-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:329:13-37
+334            android:screenOrientation="portrait" />
+334-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:330:13-49
+335        <activity
+335-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:334:9-338:52
+336            android:name="com.inride.client.presentation.webview.WebViewInvoiceActivity"
+336-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:335:13-72
+337            android:clearTaskOnLaunch="true"
+337-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:336:13-45
+338            android:exported="false"
+338-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:337:13-37
+339            android:screenOrientation="portrait" />
+339-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:338:13-49
+340        <activity
+340-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:340:9-344:52
+341            android:name="com.inride.client.presentation.support.SupportRideIssuesActivity"
+341-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:341:13-75
+342            android:clearTaskOnLaunch="true"
+342-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:342:13-45
+343            android:exported="false"
+343-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:343:13-37
+344            android:screenOrientation="portrait" />
+344-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:344:13-49
+345        <activity
+345-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:346:9-350:52
+346            android:name="com.inride.client.presentation.rideissuesupport.RideSuccessIssueSupportActivity"
+346-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:347:13-90
+347            android:clearTaskOnLaunch="true"
+347-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:348:13-45
+348            android:exported="false"
+348-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:349:13-37
+349            android:screenOrientation="portrait" />
+349-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:350:13-49
+350        <activity
+350-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:351:9-355:52
+351            android:name="com.inride.client.presentation.rideissuesupport.RideCancelIssueActivity"
+351-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:352:13-82
+352            android:clearTaskOnLaunch="true"
+352-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:353:13-45
+353            android:exported="false"
+353-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:354:13-37
+354            android:screenOrientation="portrait" />
+354-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:355:13-49
+355        <activity
+355-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:357:9-362:52
+356            android:name="com.inride.client.presentation.rating.RatingScreenActivity"
+356-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:358:13-69
+357            android:clearTaskOnLaunch="true"
+357-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:359:13-45
+358            android:exported="false"
+358-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:360:13-37
+359            android:launchMode="singleTask"
+359-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:361:13-44
+360            android:screenOrientation="portrait" />
+360-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:362:13-49
+361        <activity
+361-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:365:9-369:52
+362            android:name="com.inride.client.presentation.webview.TermaConditionActivity"
+362-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:366:13-72
+363            android:clearTaskOnLaunch="true"
+363-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:367:13-45
+364            android:exported="false"
+364-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:368:13-37
+365            android:screenOrientation="portrait" />
+365-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:369:13-49
+366
+367        <service
+367-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:371:9-377:19
+368            android:name="com.inride.client.core.fcm.GCMIntentService"
+368-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:372:13-54
+369            android:exported="false" >
+369-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:373:13-37
+370            <intent-filter>
+370-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:374:13-376:29
+371                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+371-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:375:17-78
+371-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:375:25-75
+372            </intent-filter>
+373        </service>
+374
+375        <meta-data
+375-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:379:9-381:43
+376            android:name="com.google.firebase.messaging.default_notification_channel_id"
+376-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:380:13-89
+377            android:value="default_010" />
+377-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:381:13-40
+378
+379        <activity
+379-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:383:9-387:52
+380            android:name="com.inride.client.presentation.ridecancel.RideCancellationActivity"
+380-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:384:13-77
+381            android:clearTaskOnLaunch="true"
+381-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:385:13-45
+382            android:exported="false"
+382-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:386:13-37
+383            android:screenOrientation="portrait" />
+383-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:387:13-49
+384        <activity
+384-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:389:9-393:68
+385            android:name="com.inride.client.presentation.schedule.ScheduleSearchPickupPlaceActivity"
+385-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:390:13-84
+386            android:exported="false"
+386-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:391:13-37
+387            android:screenOrientation="portrait"
+387-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:392:13-49
+388            android:windowSoftInputMode="adjustPan|stateVisible" />
+388-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:393:13-65
+389        <activity
+389-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:394:9-397:52
+390            android:name="com.inride.client.presentation.schedule.SchedulePlacePickerActivity"
+390-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:395:13-78
+391            android:exported="false"
+391-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:396:13-37
+392            android:screenOrientation="portrait" />
+392-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:397:13-49
+393        <activity
+393-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:398:9-401:52
+394            android:name="com.inride.client.presentation.schedule.ScheduleConfirmRequestActivity"
+394-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:399:13-81
+395            android:exported="false"
+395-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:400:13-37
+396            android:screenOrientation="portrait" />
+396-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:401:13-49
+397        <activity
+397-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:402:9-405:52
+398            android:name="com.inride.client.presentation.ridehistory.RideTransactionsActivity"
+398-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:403:13-78
+399            android:exported="false"
+399-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:404:13-37
+400            android:screenOrientation="portrait" />
+400-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:405:13-49
+401        <activity
+401-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:406:9-409:52
+402            android:name="com.inride.client.presentation.ridehistory.RideDetailActivity"
+402-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:407:13-72
+403            android:exported="false"
+403-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:408:13-37
+404            android:screenOrientation="portrait" />
+404-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:409:13-49
+405        <activity
+405-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:410:9-414:52
+406            android:name="com.inride.client.presentation.ridehistory.ScheduleRideDetailsActivity"
+406-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:411:13-81
+407            android:exported="false"
+407-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:412:13-37
+408            android:screenOrientation="portrait"
+408-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:414:13-49
+409            android:theme="@style/Theme.Bee.Auth" />
+409-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:413:13-50
+410
+411        <!-- Wallet New Activities -->
+412        <activity
+412-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:417:9-422:70
+413            android:name="com.inride.client.presentation.wallet.WalletBalanceActivity"
+413-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:418:13-70
+414            android:exported="false"
+414-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:419:13-37
+415            android:screenOrientation="portrait"
+415-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:420:13-49
+416            android:theme="@style/Theme.Bee.Auth"
+416-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:421:13-50
+417            android:windowSoftInputMode="stateHidden|adjustResize" />
+417-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:422:13-67
+418        <activity
+418-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:423:9-428:71
+419            android:name="com.inride.client.presentation.wallet.RechargeWalletActivity"
+419-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:424:13-71
+420            android:exported="false"
+420-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:425:13-37
+421            android:screenOrientation="portrait"
+421-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:426:13-49
+422            android:theme="@style/Theme.Bee.Auth"
+422-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:427:13-50
+423            android:windowSoftInputMode="stateVisible|adjustResize" />
+423-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:428:13-68
+424        <activity
+424-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:429:9-434:71
+425            android:name="com.inride.client.presentation.wallet.SendCreditActivity"
+425-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:430:13-67
+426            android:exported="false"
+426-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:431:13-37
+427            android:screenOrientation="portrait"
+427-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:432:13-49
+428            android:theme="@style/Theme.Bee.Auth"
+428-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:433:13-50
+429            android:windowSoftInputMode="stateVisible|adjustResize" />
+429-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:434:13-68
+430        <activity
+430-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:435:9-439:52
+431            android:name="com.inride.client.presentation.wallet.WalletTransactionActivity"
+431-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:436:13-74
+432            android:exported="false"
+432-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:438:13-37
+433            android:screenOrientation="portrait"
+433-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:439:13-49
+434            android:theme="@style/Theme.Bee.Auth" />
+434-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:437:13-50
+435        <activity
+435-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:440:9-444:52
+436            android:name="com.inride.client.presentation.wallet.TransferHistoryActivity"
+436-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:441:13-72
+437            android:exported="false"
+437-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:443:13-37
+438            android:screenOrientation="portrait"
+438-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:444:13-49
+439            android:theme="@style/Theme.Bee.Auth" />
+439-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:442:13-50
+440        <activity
+440-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:445:9-448:52
+441            android:name="com.inride.client.presentation.wallet.PayActivity"
+441-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:446:13-60
+442            android:exported="false"
+442-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:447:13-37
+443            android:screenOrientation="portrait" />
+443-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:448:13-49
+444        <activity
+444-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:449:9-452:52
+445            android:name="com.inride.client.presentation.wallet.MoneyTransferSuccessActivity"
+445-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:450:13-77
+446            android:exported="false"
+446-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:451:13-37
+447            android:screenOrientation="portrait" />
+447-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:452:13-49
+448        <activity
+448-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:453:9-456:52
+449            android:name="com.inride.client.presentation.wallet.AccessContactActivity"
+449-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:454:13-70
+450            android:exported="false"
+450-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:455:13-37
+451            android:screenOrientation="portrait" />
+451-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:456:13-49
+452        <activity
+452-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:457:9-462:71
+453            android:name="com.inride.client.presentation.wallet.AddNotesActivity"
+453-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:458:13-65
+454            android:exported="false"
+454-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:459:13-37
+455            android:screenOrientation="portrait"
+455-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:460:13-49
+456            android:theme="@style/Theme.Bee.Auth"
+456-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:461:13-50
+457            android:windowSoftInputMode="stateVisible|adjustResize" />
+457-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:462:13-68
+458        <activity
+458-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:463:9-466:52
+459            android:name="com.inride.client.presentation.wallet.WebViewAddCardActivity"
+459-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:464:13-71
+460            android:exported="false"
+460-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:465:13-37
+461            android:screenOrientation="portrait" />
+461-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:466:13-49
+462        <activity
+462-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:467:9-470:52
+463            android:name="com.inride.client.presentation.wallet.AddCardsActivity"
+463-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:468:13-65
+464            android:exported="false"
+464-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:469:13-37
+465            android:screenOrientation="portrait" />
+465-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:470:13-49
+466        <activity
+466-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:471:9-475:70
+467            android:name="com.inride.client.presentation.wallet.AddDifferenceWalletActivity"
+467-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:472:13-76
+468            android:exported="false"
+468-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:473:13-37
+469            android:screenOrientation="portrait"
+469-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:474:13-49
+470            android:windowSoftInputMode="stateHidden|adjustResize" />
+470-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:475:13-67
+471        <activity
+471-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:476:9-480:52
+472            android:name="com.inride.client.presentation.wallet.PayoutHistoryActivity"
+472-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:477:13-70
+473            android:exported="false"
+473-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:479:13-37
+474            android:screenOrientation="portrait"
+474-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:480:13-49
+475            android:theme="@style/Theme.Bee.Auth" />
+475-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:478:13-50
+476        <activity
+476-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:481:9-486:71
+477            android:name="com.inride.client.presentation.wallet.RequestPayoutActivity"
+477-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:482:13-70
+478            android:exported="false"
+478-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:484:13-37
+479            android:screenOrientation="portrait"
+479-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:485:13-49
+480            android:theme="@style/Theme.Bee.Auth"
+480-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:483:13-50
+481            android:windowSoftInputMode="stateVisible|adjustResize" />
+481-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:486:13-68
+482        <activity
+482-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:487:9-493:15
+483            android:name="com.inride.client.presentation.wallet.BankWithdrawalActivity"
+483-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:488:13-71
+484            android:exported="false"
+484-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:490:13-37
+485            android:screenOrientation="portrait"
+485-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:491:13-49
+486            android:theme="@style/Theme.Bee.Auth"
+486-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:489:13-50
+487            android:windowSoftInputMode="stateVisible|adjustResize" />
+487-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:492:13-68
+488        <activity
+488-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:494:9-498:52
+489            android:name="com.inride.client.presentation.wallet.AddFundsActivity"
+489-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:495:13-65
+490            android:exported="false"
+490-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:497:13-37
+491            android:screenOrientation="portrait"
+491-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:498:13-49
+492            android:theme="@style/Theme.Bee.Auth" />
+492-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:496:13-50
+493        <activity
+493-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:501:9-507:71
+494            android:name="com.inride.client.presentation.activity.SaveLocationActivity"
+494-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:502:13-71
+495            android:clearTaskOnLaunch="true"
+495-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:503:13-45
+496            android:exported="false"
+496-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:504:13-37
+497            android:screenOrientation="portrait"
+497-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:505:13-49
+498            android:theme="@style/Theme.Bee.Auth"
+498-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:506:13-50
+499            android:windowSoftInputMode="stateVisible|adjustResize" />
+499-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:507:13-68
+500        <activity
+500-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:508:9-514:71
+501            android:name="com.inride.client.presentation.savedplace.AddSavedPlaceActivity"
+501-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:509:13-74
+502            android:clearTaskOnLaunch="true"
+502-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:510:13-45
+503            android:exported="false"
+503-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:511:13-37
+504            android:screenOrientation="portrait"
+504-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:512:13-49
+505            android:theme="@style/Theme.Bee.Auth"
+505-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:513:13-50
+506            android:windowSoftInputMode="stateVisible|adjustResize" />
+506-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:514:13-68
+507        <activity
+507-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:516:9-521:58
+508            android:name="com.inride.client.presentation.changelocation.ChangeDropLocationActivity"
+508-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:517:13-83
+509            android:exported="false"
+509-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:518:13-37
+510            android:screenOrientation="portrait"
+510-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:519:13-49
+511            android:theme="@style/Theme.Bee.BottomSheet"
+511-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:520:13-57
+512            android:windowSoftInputMode="adjustResize" />
+512-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:521:13-55
+513        <activity
+513-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:523:9-526:52
+514            android:name="com.inride.client.presentation.changelocation.PickupDropAddSelectActivity"
+514-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:524:13-84
+515            android:exported="false"
+515-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:525:13-37
+516            android:screenOrientation="portrait" />
+516-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:526:13-49
+517        <activity
+517-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:528:9-532:57
+518            android:name="com.inride.client.presentation.changelocation.EditLocationSearchPickupPlaceActivity"
+518-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:529:13-94
+519            android:exported="false"
+519-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:530:13-37
+520            android:screenOrientation="portrait"
+520-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:531:13-49
+521            android:windowSoftInputMode="stateHidden" />
+521-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:532:13-54
+522        <activity
+522-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:534:9-539:57
+523            android:name="com.inride.client.presentation.promotion.PromotionDetailActivity"
+523-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:535:13-75
+524            android:clearTaskOnLaunch="true"
+524-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:536:13-45
+525            android:exported="false"
+525-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:537:13-37
+526            android:screenOrientation="portrait"
+526-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:538:13-49
+527            android:windowSoftInputMode="stateHidden" />
+527-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:539:13-54
+528        <activity
+528-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:541:9-546:57
+529            android:name="com.inride.client.presentation.startbid.StartBidActivity"
+529-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:542:13-67
+530            android:clearTaskOnLaunch="true"
+530-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:543:13-45
+531            android:exported="true"
+531-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:544:13-36
+532            android:screenOrientation="portrait"
+532-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:545:13-49
+533            android:windowSoftInputMode="stateHidden" />
+533-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:546:13-54
+534        <activity
+534-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:547:9-550:52
+535            android:name="com.inride.client.presentation.activity.NoInternetActivity"
+535-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:548:13-69
+536            android:exported="true"
+536-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:549:13-36
+537            android:screenOrientation="portrait" />
+537-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:550:13-49
+538        <activity
+538-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:553:9-556:52
+539            android:name="com.inride.client.presentation.webview.WebViewActivity"
+539-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:554:13-65
+540            android:exported="false"
+540-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:555:13-37
+541            android:screenOrientation="portrait" />
+541-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:556:13-49
+542        <activity
+542-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:558:9-562:48
+543            android:name="com.inride.client.presentation.help.GetHelpActivity"
+543-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:559:13-62
+544            android:exported="true"
+544-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:560:13-36
+545            android:screenOrientation="portrait"
+545-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:561:13-49
+546            android:theme="@style/Theme.Bee" />
+546-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:562:13-45
+547        <activity
+547-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:563:9-567:48
+548            android:name="com.inride.client.presentation.help.ReportIssueVoiceActivity"
+548-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:564:13-71
+549            android:exported="true"
+549-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:565:13-36
+550            android:screenOrientation="portrait"
+550-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:566:13-49
+551            android:theme="@style/Theme.Bee" />
+551-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:567:13-45
+552        <activity
+552-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:568:9-571:53
+553            android:name="com.inride.client.core.database.AndroidDatabaseManager"
+553-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:569:13-65
+554            android:exported="true"
+554-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:570:13-36
+555            android:screenOrientation="landscape" />
+555-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:571:13-50
+556        <activity
+556-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:573:9-576:52
+557            android:name="com.inride.client.presentation.activity.CallActivity"
+557-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:574:13-63
+558            android:exported="false"
+558-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:575:13-37
+559            android:screenOrientation="portrait" />
+559-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:576:13-49
+560        <activity
+560-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:579:9-582:52
+561            android:name="com.inride.client.presentation.notification.NotificationCenterActivity"
+561-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:580:13-81
+562            android:exported="false"
+562-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:581:13-37
+563            android:screenOrientation="portrait" />
+563-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:582:13-49
+564        <activity
+564-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:584:9-587:52
+565            android:name="com.inride.client.presentation.activity.NotificationImageActivity"
+565-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:585:13-76
+566            android:exported="false"
+566-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:586:13-37
+567            android:screenOrientation="portrait" />
+567-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:587:13-49
+568
+569        <receiver
+569-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:589:9-595:20
+570            android:name="com.inride.client.presentation.incomingcall.IncomingBroadCastReceiver"
+570-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:590:13-80
+571            android:exported="true" >
+571-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:591:13-36
+572            <intent-filter>
+572-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:592:13-594:29
+573                <action android:name="RECEIVE_CALL" />
+573-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:593:17-55
+573-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:593:25-52
+574            </intent-filter>
+575        </receiver>
+576
+577        <service
+577-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:597:9-600:56
+578            android:name="com.inride.client.presentation.incomingcall.IncomingService"
+578-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:598:13-70
+579            android:exported="false"
+579-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:599:13-37
+580            android:foregroundServiceType="location" />
+580-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:600:13-53
+581
+582        <receiver
+582-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:603:9-613:20
+583            android:name="com.inride.client.core.receiver.MyReceiver"
+583-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:604:13-53
+584            android:exported="true" >
+584-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:605:13-36
+585            <intent-filter>
+585-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:607:13-612:29
+586                <action android:name="android.net.conn.CONNECTIVITY_CHANGE" />
+586-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:608:17-610:50
+586-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:609:21-72
+587                <action android:name="android.net.wifi.WIFI_STATE_CHANGED" />
+587-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:611:17-78
+587-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:611:25-75
+588            </intent-filter>
+589        </receiver>
+590        <receiver android:name="com.inride.client.presentation.incomingcall.VoIPCallReceiver" />
+590-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:615:9-89
+590-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:615:19-77
+591        <receiver android:name="com.inride.client.presentation.incomingcall.CallActionReceiver" />
+591-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:616:9-91
+591-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:616:19-79
+592
+593        <service
+593-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:618:9-622:56
+594            android:name="com.inride.client.core.locationservice.ForegroundLocationService"
+594-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:619:13-75
+595            android:enabled="true"
+595-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:620:13-35
+596            android:exported="true"
+596-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:621:13-36
+597            android:foregroundServiceType="location" />
+597-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:622:13-53
+598        <service android:name="com.inride.client.core.util.AppKillService" />
+598-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:623:9-61
+598-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:623:18-58
+599
+600        <meta-data
+600-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:625:9-627:56
+601            android:name="com.facebook.sdk.ApplicationId"
+601-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:626:13-58
+602            android:value="@string/fb_ApplicationID" />
+602-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:627:13-53
+603        <meta-data
+603-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:628:9-630:54
+604            android:name="com.facebook.sdk.ClientToken"
+604-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:629:13-56
+605            android:value="@string/fb_ClientToken" />
+605-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:630:13-51
+606
+607        <provider
+607-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:632:9-635:39
+608            android:name="com.facebook.FacebookContentProvider"
+608-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:633:13-64
+609            android:authorities="com.inride.client.FacebookContentProvider"
+609-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:634:13-76
+610            android:exported="true" />
+610-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:635:13-36
+611
+612        <meta-data
+612-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:636:9-638:37
+613            android:name="com.facebook.sdk.AutoLogAppEventsEnabled"
+613-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:637:13-68
+614            android:value="false" />
+614-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:638:13-34
+615
+616        <provider
+616-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:640:9-649:20
+617            android:name="androidx.core.content.FileProvider"
+617-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:641:13-62
+618            android:authorities="com.inride.client.provider"
+618-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:642:13-61
+619            android:exported="false"
+619-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:643:13-37
+620            android:grantUriPermissions="true" >
+620-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:644:13-47
+621            <meta-data
+621-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:645:13-648:52
+622                android:name="android.support.FILE_PROVIDER_PATHS"
+622-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:646:17-67
+623                android:resource="@xml/provider_paths" />
+623-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:647:17-55
+624        </provider>
+625
+626        <!-- Enables the Google Pay API, Deprecated, should be declared on app level -->
+627        <meta-data
+627-->[oppwa.mobile-3.6.0-release.aar] /Users/shubhamjain/.gradle/caches/8.9/transforms/1814210ce52e294c2a3738555982b825/transformed/jetified-oppwa.mobile-3.6.0-release/AndroidManifest.xml:19:9-21:36
+628            android:name="com.google.android.gms.wallet.api.enabled"
+628-->[oppwa.mobile-3.6.0-release.aar] /Users/shubhamjain/.gradle/caches/8.9/transforms/1814210ce52e294c2a3738555982b825/transformed/jetified-oppwa.mobile-3.6.0-release/AndroidManifest.xml:20:13-69
+629            android:value="true" /> <!-- mobile.connect.checkout activity -->
+629-->[oppwa.mobile-3.6.0-release.aar] /Users/shubhamjain/.gradle/caches/8.9/transforms/1814210ce52e294c2a3738555982b825/transformed/jetified-oppwa.mobile-3.6.0-release/AndroidManifest.xml:21:13-33
+630        <activity
+630-->[oppwa.mobile-3.6.0-release.aar] /Users/shubhamjain/.gradle/caches/8.9/transforms/1814210ce52e294c2a3738555982b825/transformed/jetified-oppwa.mobile-3.6.0-release/AndroidManifest.xml:25:9-30:58
+631            android:name="com.oppwa.mobile.connect.checkout.dialog.CheckoutActivity"
+631-->[oppwa.mobile-3.6.0-release.aar] /Users/shubhamjain/.gradle/caches/8.9/transforms/1814210ce52e294c2a3738555982b825/transformed/jetified-oppwa.mobile-3.6.0-release/AndroidManifest.xml:26:13-85
+632            android:configChanges="orientation"
+632-->[oppwa.mobile-3.6.0-release.aar] /Users/shubhamjain/.gradle/caches/8.9/transforms/1814210ce52e294c2a3738555982b825/transformed/jetified-oppwa.mobile-3.6.0-release/AndroidManifest.xml:27:13-48
+633            android:exported="false"
+633-->[oppwa.mobile-3.6.0-release.aar] /Users/shubhamjain/.gradle/caches/8.9/transforms/1814210ce52e294c2a3738555982b825/transformed/jetified-oppwa.mobile-3.6.0-release/AndroidManifest.xml:28:13-37
+634            android:theme="@style/Theme.Checkout.Light"
+634-->[oppwa.mobile-3.6.0-release.aar] /Users/shubhamjain/.gradle/caches/8.9/transforms/1814210ce52e294c2a3738555982b825/transformed/jetified-oppwa.mobile-3.6.0-release/AndroidManifest.xml:29:13-56
+635            android:windowSoftInputMode="adjustResize" /> <!-- mobile.connect.checkout service -->
+635-->[oppwa.mobile-3.6.0-release.aar] /Users/shubhamjain/.gradle/caches/8.9/transforms/1814210ce52e294c2a3738555982b825/transformed/jetified-oppwa.mobile-3.6.0-release/AndroidManifest.xml:30:13-55
+636        <service
+636-->[oppwa.mobile-3.6.0-release.aar] /Users/shubhamjain/.gradle/caches/8.9/transforms/1814210ce52e294c2a3738555982b825/transformed/jetified-oppwa.mobile-3.6.0-release/AndroidManifest.xml:33:9-35:40
+637            android:name="com.oppwa.mobile.connect.service.ConnectService"
+637-->[oppwa.mobile-3.6.0-release.aar] /Users/shubhamjain/.gradle/caches/8.9/transforms/1814210ce52e294c2a3738555982b825/transformed/jetified-oppwa.mobile-3.6.0-release/AndroidManifest.xml:34:13-75
+638            android:exported="false" />
+638-->[oppwa.mobile-3.6.0-release.aar] /Users/shubhamjain/.gradle/caches/8.9/transforms/1814210ce52e294c2a3738555982b825/transformed/jetified-oppwa.mobile-3.6.0-release/AndroidManifest.xml:35:13-37
+639
+640        <provider
+640-->[com.vanniktech:android-image-cropper:4.3.3] /Users/shubhamjain/.gradle/caches/8.9/transforms/805656c6761a823f430d5a894ef97199/transformed/jetified-android-image-cropper-4.3.3/AndroidManifest.xml:23:9-31:20
+641            android:name="com.canhub.cropper.CropFileProvider"
+641-->[com.vanniktech:android-image-cropper:4.3.3] /Users/shubhamjain/.gradle/caches/8.9/transforms/805656c6761a823f430d5a894ef97199/transformed/jetified-android-image-cropper-4.3.3/AndroidManifest.xml:24:13-63
+642            android:authorities="com.inride.client.cropper.fileprovider"
+642-->[com.vanniktech:android-image-cropper:4.3.3] /Users/shubhamjain/.gradle/caches/8.9/transforms/805656c6761a823f430d5a894ef97199/transformed/jetified-android-image-cropper-4.3.3/AndroidManifest.xml:25:13-72
+643            android:exported="false"
+643-->[com.vanniktech:android-image-cropper:4.3.3] /Users/shubhamjain/.gradle/caches/8.9/transforms/805656c6761a823f430d5a894ef97199/transformed/jetified-android-image-cropper-4.3.3/AndroidManifest.xml:26:13-37
+644            android:grantUriPermissions="true" >
+644-->[com.vanniktech:android-image-cropper:4.3.3] /Users/shubhamjain/.gradle/caches/8.9/transforms/805656c6761a823f430d5a894ef97199/transformed/jetified-android-image-cropper-4.3.3/AndroidManifest.xml:27:13-47
+645            <meta-data
+645-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:645:13-648:52
+646                android:name="android.support.FILE_PROVIDER_PATHS"
+646-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:646:17-67
+647                android:resource="@xml/library_file_paths" />
+647-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:647:17-55
+648        </provider>
+649
+650        <activity
+650-->[com.paytabs:payment-sdk:6.7.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/f170729bed5a29962a7af9a49f7ac7d6/transformed/jetified-payment-sdk-6.7.0/AndroidManifest.xml:29:9-33:54
+651            android:name="com.payment.paymentsdk.PaymentSdkActivity"
+651-->[com.paytabs:payment-sdk:6.7.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/f170729bed5a29962a7af9a49f7ac7d6/transformed/jetified-payment-sdk-6.7.0/AndroidManifest.xml:30:13-69
+652            android:exported="true"
+652-->[com.paytabs:payment-sdk:6.7.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/f170729bed5a29962a7af9a49f7ac7d6/transformed/jetified-payment-sdk-6.7.0/AndroidManifest.xml:31:13-36
+653            android:screenOrientation="portrait"
+653-->[com.paytabs:payment-sdk:6.7.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/f170729bed5a29962a7af9a49f7ac7d6/transformed/jetified-payment-sdk-6.7.0/AndroidManifest.xml:32:13-49
+654            android:theme="@style/PaymentSdkTheme" />
+654-->[com.paytabs:payment-sdk:6.7.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/f170729bed5a29962a7af9a49f7ac7d6/transformed/jetified-payment-sdk-6.7.0/AndroidManifest.xml:33:13-51
+655        <activity
+655-->[com.paytabs:payment-sdk:6.7.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/f170729bed5a29962a7af9a49f7ac7d6/transformed/jetified-payment-sdk-6.7.0/AndroidManifest.xml:34:9-43:20
+656            android:name="com.payment.paymentsdk.save_cards.presentation.ui.SavedCardsActivity"
+656-->[com.paytabs:payment-sdk:6.7.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/f170729bed5a29962a7af9a49f7ac7d6/transformed/jetified-payment-sdk-6.7.0/AndroidManifest.xml:35:13-96
+657            android:exported="false"
+657-->[com.paytabs:payment-sdk:6.7.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/f170729bed5a29962a7af9a49f7ac7d6/transformed/jetified-payment-sdk-6.7.0/AndroidManifest.xml:36:13-37
+658            android:parentActivityName="com.payment.paymentsdk.PaymentSdkActivity"
+658-->[com.paytabs:payment-sdk:6.7.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/f170729bed5a29962a7af9a49f7ac7d6/transformed/jetified-payment-sdk-6.7.0/AndroidManifest.xml:37:13-83
+659            android:screenOrientation="unspecified"
+659-->[com.paytabs:payment-sdk:6.7.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/f170729bed5a29962a7af9a49f7ac7d6/transformed/jetified-payment-sdk-6.7.0/AndroidManifest.xml:38:13-52
+660            android:theme="@style/Theme.AppCompat.Translucent" >
+660-->[com.paytabs:payment-sdk:6.7.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/f170729bed5a29962a7af9a49f7ac7d6/transformed/jetified-payment-sdk-6.7.0/AndroidManifest.xml:39:13-63
+661            <meta-data
+661-->[com.paytabs:payment-sdk:6.7.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/f170729bed5a29962a7af9a49f7ac7d6/transformed/jetified-payment-sdk-6.7.0/AndroidManifest.xml:40:13-42:55
+662                android:name="android.support.PARENT_ACTIVITY"
+662-->[com.paytabs:payment-sdk:6.7.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/f170729bed5a29962a7af9a49f7ac7d6/transformed/jetified-payment-sdk-6.7.0/AndroidManifest.xml:41:17-63
+663                android:value=".PaymentSdkActivity" />
+663-->[com.paytabs:payment-sdk:6.7.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/f170729bed5a29962a7af9a49f7ac7d6/transformed/jetified-payment-sdk-6.7.0/AndroidManifest.xml:42:17-52
+664        </activity>
+665        <activity
+665-->[com.paytabs:payment-sdk:6.7.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/f170729bed5a29962a7af9a49f7ac7d6/transformed/jetified-payment-sdk-6.7.0/AndroidManifest.xml:44:9-46:58
+666            android:name="com.payment.paymentsdk.QuerySdkActivity"
+666-->[com.paytabs:payment-sdk:6.7.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/f170729bed5a29962a7af9a49f7ac7d6/transformed/jetified-payment-sdk-6.7.0/AndroidManifest.xml:45:13-67
+667            android:theme="@style/Theme.PtTransparent" />
+667-->[com.paytabs:payment-sdk:6.7.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/f170729bed5a29962a7af9a49f7ac7d6/transformed/jetified-payment-sdk-6.7.0/AndroidManifest.xml:46:13-55
+668        <activity
+668-->[com.paytabs:payment-sdk:6.7.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/f170729bed5a29962a7af9a49f7ac7d6/transformed/jetified-payment-sdk-6.7.0/AndroidManifest.xml:47:9-50:58
+669            android:name="com.getbouncer.cardscan.ui.CardScanActivity"
+669-->[com.paytabs:payment-sdk:6.7.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/f170729bed5a29962a7af9a49f7ac7d6/transformed/jetified-payment-sdk-6.7.0/AndroidManifest.xml:48:13-71
+670            android:screenOrientation="nosensor"
+670-->[com.paytabs:payment-sdk:6.7.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/f170729bed5a29962a7af9a49f7ac7d6/transformed/jetified-payment-sdk-6.7.0/AndroidManifest.xml:49:13-49
+671            android:theme="@style/BouncerDefaultTheme" />
+671-->[com.paytabs:payment-sdk:6.7.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/f170729bed5a29962a7af9a49f7ac7d6/transformed/jetified-payment-sdk-6.7.0/AndroidManifest.xml:50:13-55
+672        <activity
+672-->[com.google.android.libraries.places:places:3.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/a936749b4fdec643fba3e84276259264/transformed/jetified-places-3.0.0/AndroidManifest.xml:15:9-21:20
+673            android:name="com.google.android.libraries.places.widget.AutocompleteActivity"
+673-->[com.google.android.libraries.places:places:3.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/a936749b4fdec643fba3e84276259264/transformed/jetified-places-3.0.0/AndroidManifest.xml:16:13-91
+674            android:exported="false"
+674-->[com.google.android.libraries.places:places:3.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/a936749b4fdec643fba3e84276259264/transformed/jetified-places-3.0.0/AndroidManifest.xml:17:13-37
+675            android:label="@string/places_autocomplete_label"
+675-->[com.google.android.libraries.places:places:3.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/a936749b4fdec643fba3e84276259264/transformed/jetified-places-3.0.0/AndroidManifest.xml:18:13-62
+676            android:theme="@style/PlacesAutocompleteOverlay"
+676-->[com.google.android.libraries.places:places:3.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/a936749b4fdec643fba3e84276259264/transformed/jetified-places-3.0.0/AndroidManifest.xml:19:13-61
+677            android:windowSoftInputMode="adjustResize" >
+677-->[com.google.android.libraries.places:places:3.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/a936749b4fdec643fba3e84276259264/transformed/jetified-places-3.0.0/AndroidManifest.xml:20:13-55
+678        </activity>
+679
+680        <service
+680-->[com.google.firebase:firebase-perf:21.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/e1fcb2432c46f1ba51eddef87245a4e1/transformed/jetified-firebase-perf-21.0.0/AndroidManifest.xml:11:9-20:19
+681            android:name="com.google.firebase.components.ComponentDiscoveryService"
+681-->[com.google.firebase:firebase-perf:21.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/e1fcb2432c46f1ba51eddef87245a4e1/transformed/jetified-firebase-perf-21.0.0/AndroidManifest.xml:12:13-84
+682            android:directBootAware="true"
+682-->[com.google.firebase:firebase-common:21.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/ccc1b1afb90380ff8314247387b9e1f6/transformed/jetified-firebase-common-21.0.0/AndroidManifest.xml:32:13-43
+683            android:exported="false" >
+683-->[com.google.firebase:firebase-perf:21.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/e1fcb2432c46f1ba51eddef87245a4e1/transformed/jetified-firebase-perf-21.0.0/AndroidManifest.xml:13:13-37
+684            <meta-data
+684-->[com.google.firebase:firebase-perf:21.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/e1fcb2432c46f1ba51eddef87245a4e1/transformed/jetified-firebase-perf-21.0.0/AndroidManifest.xml:14:13-16:85
+685                android:name="com.google.firebase.components:com.google.firebase.perf.FirebasePerfKtxRegistrar"
+685-->[com.google.firebase:firebase-perf:21.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/e1fcb2432c46f1ba51eddef87245a4e1/transformed/jetified-firebase-perf-21.0.0/AndroidManifest.xml:15:17-112
+686                android:value="com.google.firebase.components.ComponentRegistrar" />
+686-->[com.google.firebase:firebase-perf:21.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/e1fcb2432c46f1ba51eddef87245a4e1/transformed/jetified-firebase-perf-21.0.0/AndroidManifest.xml:16:17-82
+687            <meta-data
+687-->[com.google.firebase:firebase-perf:21.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/e1fcb2432c46f1ba51eddef87245a4e1/transformed/jetified-firebase-perf-21.0.0/AndroidManifest.xml:17:13-19:85
+688                android:name="com.google.firebase.components:com.google.firebase.perf.FirebasePerfRegistrar"
+688-->[com.google.firebase:firebase-perf:21.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/e1fcb2432c46f1ba51eddef87245a4e1/transformed/jetified-firebase-perf-21.0.0/AndroidManifest.xml:18:17-109
+689                android:value="com.google.firebase.components.ComponentRegistrar" />
+689-->[com.google.firebase:firebase-perf:21.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/e1fcb2432c46f1ba51eddef87245a4e1/transformed/jetified-firebase-perf-21.0.0/AndroidManifest.xml:19:17-82
+690            <meta-data
+690-->[com.google.firebase:firebase-firestore:25.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/e14246574dd203d11b49758bb7f4d043/transformed/jetified-firebase-firestore-25.0.0/AndroidManifest.xml:17:13-19:85
+691                android:name="com.google.firebase.components:com.google.firebase.firestore.FirebaseFirestoreKtxRegistrar"
+691-->[com.google.firebase:firebase-firestore:25.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/e14246574dd203d11b49758bb7f4d043/transformed/jetified-firebase-firestore-25.0.0/AndroidManifest.xml:18:17-122
+692                android:value="com.google.firebase.components.ComponentRegistrar" />
+692-->[com.google.firebase:firebase-firestore:25.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/e14246574dd203d11b49758bb7f4d043/transformed/jetified-firebase-firestore-25.0.0/AndroidManifest.xml:19:17-82
+693            <meta-data
+693-->[com.google.firebase:firebase-firestore:25.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/e14246574dd203d11b49758bb7f4d043/transformed/jetified-firebase-firestore-25.0.0/AndroidManifest.xml:20:13-22:85
+694                android:name="com.google.firebase.components:com.google.firebase.firestore.FirestoreRegistrar"
+694-->[com.google.firebase:firebase-firestore:25.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/e14246574dd203d11b49758bb7f4d043/transformed/jetified-firebase-firestore-25.0.0/AndroidManifest.xml:21:17-111
+695                android:value="com.google.firebase.components.ComponentRegistrar" />
+695-->[com.google.firebase:firebase-firestore:25.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/e14246574dd203d11b49758bb7f4d043/transformed/jetified-firebase-firestore-25.0.0/AndroidManifest.xml:22:17-82
+696            <meta-data
+696-->[com.google.firebase:firebase-messaging:24.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/2057649414b76a136b4033adab67d4f8/transformed/jetified-firebase-messaging-24.0.0/AndroidManifest.xml:57:13-59:85
+697                android:name="com.google.firebase.components:com.google.firebase.messaging.FirebaseMessagingKtxRegistrar"
+697-->[com.google.firebase:firebase-messaging:24.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/2057649414b76a136b4033adab67d4f8/transformed/jetified-firebase-messaging-24.0.0/AndroidManifest.xml:58:17-122
+698                android:value="com.google.firebase.components.ComponentRegistrar" />
+698-->[com.google.firebase:firebase-messaging:24.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/2057649414b76a136b4033adab67d4f8/transformed/jetified-firebase-messaging-24.0.0/AndroidManifest.xml:59:17-82
+699            <meta-data
+699-->[com.google.firebase:firebase-messaging:24.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/2057649414b76a136b4033adab67d4f8/transformed/jetified-firebase-messaging-24.0.0/AndroidManifest.xml:60:13-62:85
+700                android:name="com.google.firebase.components:com.google.firebase.messaging.FirebaseMessagingRegistrar"
+700-->[com.google.firebase:firebase-messaging:24.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/2057649414b76a136b4033adab67d4f8/transformed/jetified-firebase-messaging-24.0.0/AndroidManifest.xml:61:17-119
+701                android:value="com.google.firebase.components.ComponentRegistrar" />
+701-->[com.google.firebase:firebase-messaging:24.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/2057649414b76a136b4033adab67d4f8/transformed/jetified-firebase-messaging-24.0.0/AndroidManifest.xml:62:17-82
+702            <meta-data
+702-->[com.google.firebase:firebase-config-ktx:22.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/ecfb693b73207115ba33dd61ad65dfd3/transformed/jetified-firebase-config-ktx-22.0.0/AndroidManifest.xml:12:13-14:85
+703                android:name="com.google.firebase.components:com.google.firebase.remoteconfig.ktx.FirebaseConfigLegacyRegistrar"
+703-->[com.google.firebase:firebase-config-ktx:22.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/ecfb693b73207115ba33dd61ad65dfd3/transformed/jetified-firebase-config-ktx-22.0.0/AndroidManifest.xml:13:17-129
+704                android:value="com.google.firebase.components.ComponentRegistrar" />
+704-->[com.google.firebase:firebase-config-ktx:22.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/ecfb693b73207115ba33dd61ad65dfd3/transformed/jetified-firebase-config-ktx-22.0.0/AndroidManifest.xml:14:17-82
+705            <meta-data
+705-->[com.google.firebase:firebase-analytics-ktx:22.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/0c990705e8afbb0bb6a8d6c3caa8b55c/transformed/jetified-firebase-analytics-ktx-22.0.0/AndroidManifest.xml:11:13-13:85
+706                android:name="com.google.firebase.components:com.google.firebase.analytics.ktx.FirebaseAnalyticsLegacyRegistrar"
+706-->[com.google.firebase:firebase-analytics-ktx:22.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/0c990705e8afbb0bb6a8d6c3caa8b55c/transformed/jetified-firebase-analytics-ktx-22.0.0/AndroidManifest.xml:12:17-129
+707                android:value="com.google.firebase.components.ComponentRegistrar" />
+707-->[com.google.firebase:firebase-analytics-ktx:22.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/0c990705e8afbb0bb6a8d6c3caa8b55c/transformed/jetified-firebase-analytics-ktx-22.0.0/AndroidManifest.xml:13:17-82
+708            <meta-data
+708-->[com.google.firebase:firebase-crashlytics:19.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/ef1e66f32e7f217a76d3b554872e7ae1/transformed/jetified-firebase-crashlytics-19.0.0/AndroidManifest.xml:15:13-17:85
+709                android:name="com.google.firebase.components:com.google.firebase.crashlytics.FirebaseCrashlyticsKtxRegistrar"
+709-->[com.google.firebase:firebase-crashlytics:19.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/ef1e66f32e7f217a76d3b554872e7ae1/transformed/jetified-firebase-crashlytics-19.0.0/AndroidManifest.xml:16:17-126
+710                android:value="com.google.firebase.components.ComponentRegistrar" />
+710-->[com.google.firebase:firebase-crashlytics:19.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/ef1e66f32e7f217a76d3b554872e7ae1/transformed/jetified-firebase-crashlytics-19.0.0/AndroidManifest.xml:17:17-82
+711            <meta-data
+711-->[com.google.firebase:firebase-crashlytics:19.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/ef1e66f32e7f217a76d3b554872e7ae1/transformed/jetified-firebase-crashlytics-19.0.0/AndroidManifest.xml:18:13-20:85
+712                android:name="com.google.firebase.components:com.google.firebase.crashlytics.CrashlyticsRegistrar"
+712-->[com.google.firebase:firebase-crashlytics:19.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/ef1e66f32e7f217a76d3b554872e7ae1/transformed/jetified-firebase-crashlytics-19.0.0/AndroidManifest.xml:19:17-115
+713                android:value="com.google.firebase.components.ComponentRegistrar" />
+713-->[com.google.firebase:firebase-crashlytics:19.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/ef1e66f32e7f217a76d3b554872e7ae1/transformed/jetified-firebase-crashlytics-19.0.0/AndroidManifest.xml:20:17-82
+714            <meta-data
+714-->[com.google.firebase:firebase-sessions:2.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/648a11c27b2a4f4808f54866b8285550/transformed/jetified-firebase-sessions-2.0.0/AndroidManifest.xml:29:13-31:85
+715                android:name="com.google.firebase.components:com.google.firebase.sessions.FirebaseSessionsRegistrar"
+715-->[com.google.firebase:firebase-sessions:2.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/648a11c27b2a4f4808f54866b8285550/transformed/jetified-firebase-sessions-2.0.0/AndroidManifest.xml:30:17-117
+716                android:value="com.google.firebase.components.ComponentRegistrar" />
+716-->[com.google.firebase:firebase-sessions:2.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/648a11c27b2a4f4808f54866b8285550/transformed/jetified-firebase-sessions-2.0.0/AndroidManifest.xml:31:17-82
+717            <meta-data
+717-->[com.google.firebase:firebase-config:22.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/6d169a6d746cbd44c0535cd2d1ee12f7/transformed/jetified-firebase-config-22.0.0/AndroidManifest.xml:29:13-31:85
+718                android:name="com.google.firebase.components:com.google.firebase.remoteconfig.FirebaseRemoteConfigKtxRegistrar"
+718-->[com.google.firebase:firebase-config:22.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/6d169a6d746cbd44c0535cd2d1ee12f7/transformed/jetified-firebase-config-22.0.0/AndroidManifest.xml:30:17-128
+719                android:value="com.google.firebase.components.ComponentRegistrar" />
+719-->[com.google.firebase:firebase-config:22.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/6d169a6d746cbd44c0535cd2d1ee12f7/transformed/jetified-firebase-config-22.0.0/AndroidManifest.xml:31:17-82
+720            <meta-data
+720-->[com.google.firebase:firebase-config:22.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/6d169a6d746cbd44c0535cd2d1ee12f7/transformed/jetified-firebase-config-22.0.0/AndroidManifest.xml:32:13-34:85
+721                android:name="com.google.firebase.components:com.google.firebase.remoteconfig.RemoteConfigRegistrar"
+721-->[com.google.firebase:firebase-config:22.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/6d169a6d746cbd44c0535cd2d1ee12f7/transformed/jetified-firebase-config-22.0.0/AndroidManifest.xml:33:17-117
+722                android:value="com.google.firebase.components.ComponentRegistrar" />
+722-->[com.google.firebase:firebase-config:22.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/6d169a6d746cbd44c0535cd2d1ee12f7/transformed/jetified-firebase-config-22.0.0/AndroidManifest.xml:34:17-82
+723            <meta-data
+723-->[com.google.android.gms:play-services-measurement-api:22.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/47796d9cd968658a10b2c7b32f4515ac/transformed/jetified-play-services-measurement-api-22.0.0/AndroidManifest.xml:37:13-39:85
+724                android:name="com.google.firebase.components:com.google.firebase.analytics.connector.internal.AnalyticsConnectorRegistrar"
+724-->[com.google.android.gms:play-services-measurement-api:22.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/47796d9cd968658a10b2c7b32f4515ac/transformed/jetified-play-services-measurement-api-22.0.0/AndroidManifest.xml:38:17-139
+725                android:value="com.google.firebase.components.ComponentRegistrar" />
+725-->[com.google.android.gms:play-services-measurement-api:22.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/47796d9cd968658a10b2c7b32f4515ac/transformed/jetified-play-services-measurement-api-22.0.0/AndroidManifest.xml:39:17-82
+726            <meta-data
+726-->[com.google.firebase:firebase-installations:18.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/3145f8a54ec00235405be45d35f94ffd/transformed/jetified-firebase-installations-18.0.0/AndroidManifest.xml:15:13-17:85
+727                android:name="com.google.firebase.components:com.google.firebase.installations.FirebaseInstallationsKtxRegistrar"
+727-->[com.google.firebase:firebase-installations:18.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/3145f8a54ec00235405be45d35f94ffd/transformed/jetified-firebase-installations-18.0.0/AndroidManifest.xml:16:17-130
+728                android:value="com.google.firebase.components.ComponentRegistrar" />
+728-->[com.google.firebase:firebase-installations:18.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/3145f8a54ec00235405be45d35f94ffd/transformed/jetified-firebase-installations-18.0.0/AndroidManifest.xml:17:17-82
+729            <meta-data
+729-->[com.google.firebase:firebase-installations:18.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/3145f8a54ec00235405be45d35f94ffd/transformed/jetified-firebase-installations-18.0.0/AndroidManifest.xml:18:13-20:85
+730                android:name="com.google.firebase.components:com.google.firebase.installations.FirebaseInstallationsRegistrar"
+730-->[com.google.firebase:firebase-installations:18.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/3145f8a54ec00235405be45d35f94ffd/transformed/jetified-firebase-installations-18.0.0/AndroidManifest.xml:19:17-127
+731                android:value="com.google.firebase.components.ComponentRegistrar" />
+731-->[com.google.firebase:firebase-installations:18.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/3145f8a54ec00235405be45d35f94ffd/transformed/jetified-firebase-installations-18.0.0/AndroidManifest.xml:20:17-82
+732            <meta-data
+732-->[com.google.firebase:firebase-common-ktx:21.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/05939f3febf6ed4b69c279f8b6c50d80/transformed/jetified-firebase-common-ktx-21.0.0/AndroidManifest.xml:12:13-14:85
+733                android:name="com.google.firebase.components:com.google.firebase.ktx.FirebaseCommonLegacyRegistrar"
+733-->[com.google.firebase:firebase-common-ktx:21.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/05939f3febf6ed4b69c279f8b6c50d80/transformed/jetified-firebase-common-ktx-21.0.0/AndroidManifest.xml:13:17-116
+734                android:value="com.google.firebase.components.ComponentRegistrar" />
+734-->[com.google.firebase:firebase-common-ktx:21.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/05939f3febf6ed4b69c279f8b6c50d80/transformed/jetified-firebase-common-ktx-21.0.0/AndroidManifest.xml:14:17-82
+735            <meta-data
+735-->[com.google.firebase:firebase-common:21.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/ccc1b1afb90380ff8314247387b9e1f6/transformed/jetified-firebase-common-21.0.0/AndroidManifest.xml:35:13-37:85
+736                android:name="com.google.firebase.components:com.google.firebase.FirebaseCommonKtxRegistrar"
+736-->[com.google.firebase:firebase-common:21.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/ccc1b1afb90380ff8314247387b9e1f6/transformed/jetified-firebase-common-21.0.0/AndroidManifest.xml:36:17-109
+737                android:value="com.google.firebase.components.ComponentRegistrar" />
+737-->[com.google.firebase:firebase-common:21.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/ccc1b1afb90380ff8314247387b9e1f6/transformed/jetified-firebase-common-21.0.0/AndroidManifest.xml:37:17-82
+738            <meta-data
+738-->[com.google.firebase:firebase-abt:21.1.1] /Users/shubhamjain/.gradle/caches/8.9/transforms/08024f2f2f3486969327c40270e132e2/transformed/jetified-firebase-abt-21.1.1/AndroidManifest.xml:12:13-14:85
+739                android:name="com.google.firebase.components:com.google.firebase.abt.component.AbtRegistrar"
+739-->[com.google.firebase:firebase-abt:21.1.1] /Users/shubhamjain/.gradle/caches/8.9/transforms/08024f2f2f3486969327c40270e132e2/transformed/jetified-firebase-abt-21.1.1/AndroidManifest.xml:13:17-109
+740                android:value="com.google.firebase.components.ComponentRegistrar" />
+740-->[com.google.firebase:firebase-abt:21.1.1] /Users/shubhamjain/.gradle/caches/8.9/transforms/08024f2f2f3486969327c40270e132e2/transformed/jetified-firebase-abt-21.1.1/AndroidManifest.xml:14:17-82
+741            <meta-data
+741-->[com.google.firebase:firebase-datatransport:18.2.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/76216de1a3b3eead2bd1201690d594f5/transformed/jetified-firebase-datatransport-18.2.0/AndroidManifest.xml:25:13-27:85
+742                android:name="com.google.firebase.components:com.google.firebase.datatransport.TransportRegistrar"
+742-->[com.google.firebase:firebase-datatransport:18.2.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/76216de1a3b3eead2bd1201690d594f5/transformed/jetified-firebase-datatransport-18.2.0/AndroidManifest.xml:26:17-115
+743                android:value="com.google.firebase.components.ComponentRegistrar" />
+743-->[com.google.firebase:firebase-datatransport:18.2.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/76216de1a3b3eead2bd1201690d594f5/transformed/jetified-firebase-datatransport-18.2.0/AndroidManifest.xml:27:17-82
+744        </service>
+745        <!--
+746        Service for holding metadata. Cannot be instantiated.
+747        Metadata will be merged from other manifests.
+748        -->
+749        <service
+749-->[androidx.camera:camera-core:1.4.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/eed69ae018274fd9ddfda3751ae06d76/transformed/jetified-camera-core-1.4.0/AndroidManifest.xml:29:9-33:78
+750            android:name="androidx.camera.core.impl.MetadataHolderService"
+750-->[androidx.camera:camera-core:1.4.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/eed69ae018274fd9ddfda3751ae06d76/transformed/jetified-camera-core-1.4.0/AndroidManifest.xml:30:13-75
+751            android:enabled="false"
+751-->[androidx.camera:camera-core:1.4.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/eed69ae018274fd9ddfda3751ae06d76/transformed/jetified-camera-core-1.4.0/AndroidManifest.xml:31:13-36
+752            android:exported="false" />
+752-->[androidx.camera:camera-core:1.4.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/eed69ae018274fd9ddfda3751ae06d76/transformed/jetified-camera-core-1.4.0/AndroidManifest.xml:32:13-37
+753
+754        <activity
+754-->[com.facebook.android:facebook-common:15.2.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/c1d3f6c4e37a45007ed322b505c60c25/transformed/jetified-facebook-common-15.2.0/AndroidManifest.xml:22:9-25:66
+755            android:name="com.facebook.FacebookActivity"
+755-->[com.facebook.android:facebook-common:15.2.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/c1d3f6c4e37a45007ed322b505c60c25/transformed/jetified-facebook-common-15.2.0/AndroidManifest.xml:23:13-57
+756            android:configChanges="keyboard|keyboardHidden|screenLayout|screenSize|orientation"
+756-->[com.facebook.android:facebook-common:15.2.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/c1d3f6c4e37a45007ed322b505c60c25/transformed/jetified-facebook-common-15.2.0/AndroidManifest.xml:24:13-96
+757            android:theme="@style/com_facebook_activity_theme" />
+757-->[com.facebook.android:facebook-common:15.2.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/c1d3f6c4e37a45007ed322b505c60c25/transformed/jetified-facebook-common-15.2.0/AndroidManifest.xml:25:13-63
+758        <activity android:name="com.facebook.CustomTabMainActivity" />
+758-->[com.facebook.android:facebook-common:15.2.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/c1d3f6c4e37a45007ed322b505c60c25/transformed/jetified-facebook-common-15.2.0/AndroidManifest.xml:26:9-71
+758-->[com.facebook.android:facebook-common:15.2.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/c1d3f6c4e37a45007ed322b505c60c25/transformed/jetified-facebook-common-15.2.0/AndroidManifest.xml:26:19-68
+759        <activity
+759-->[com.facebook.android:facebook-common:15.2.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/c1d3f6c4e37a45007ed322b505c60c25/transformed/jetified-facebook-common-15.2.0/AndroidManifest.xml:27:9-41:20
+760            android:name="com.facebook.CustomTabActivity"
+760-->[com.facebook.android:facebook-common:15.2.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/c1d3f6c4e37a45007ed322b505c60c25/transformed/jetified-facebook-common-15.2.0/AndroidManifest.xml:28:13-58
+761            android:exported="true" >
+761-->[com.facebook.android:facebook-common:15.2.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/c1d3f6c4e37a45007ed322b505c60c25/transformed/jetified-facebook-common-15.2.0/AndroidManifest.xml:29:13-36
+762            <intent-filter>
+762-->[com.facebook.android:facebook-common:15.2.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/c1d3f6c4e37a45007ed322b505c60c25/transformed/jetified-facebook-common-15.2.0/AndroidManifest.xml:31:13-40:29
+763                <action android:name="android.intent.action.VIEW" />
+763-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:129:17-69
+763-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:129:25-66
+764
+765                <category android:name="android.intent.category.DEFAULT" />
+765-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:131:17-76
+765-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:131:27-73
+766                <category android:name="android.intent.category.BROWSABLE" />
+766-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:132:17-78
+766-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:132:27-75
+767
+768                <data
+768-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:125:17-127:55
+769                    android:host="cct.com.inride.client"
+770                    android:scheme="fbconnect" />
+770-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:126:21-71
+771            </intent-filter>
+772        </activity>
+773        <activity
+773-->[com.google.android.gms:play-services-auth:20.4.1] /Users/shubhamjain/.gradle/caches/8.9/transforms/a426c42696f3bf6871bcdeb7a20f6503/transformed/jetified-play-services-auth-20.4.1/AndroidManifest.xml:23:9-27:75
+774            android:name="com.google.android.gms.auth.api.signin.internal.SignInHubActivity"
+774-->[com.google.android.gms:play-services-auth:20.4.1] /Users/shubhamjain/.gradle/caches/8.9/transforms/a426c42696f3bf6871bcdeb7a20f6503/transformed/jetified-play-services-auth-20.4.1/AndroidManifest.xml:24:13-93
+775            android:excludeFromRecents="true"
+775-->[com.google.android.gms:play-services-auth:20.4.1] /Users/shubhamjain/.gradle/caches/8.9/transforms/a426c42696f3bf6871bcdeb7a20f6503/transformed/jetified-play-services-auth-20.4.1/AndroidManifest.xml:25:13-46
+776            android:exported="false"
+776-->[com.google.android.gms:play-services-auth:20.4.1] /Users/shubhamjain/.gradle/caches/8.9/transforms/a426c42696f3bf6871bcdeb7a20f6503/transformed/jetified-play-services-auth-20.4.1/AndroidManifest.xml:26:13-37
+777            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+777-->[com.google.android.gms:play-services-auth:20.4.1] /Users/shubhamjain/.gradle/caches/8.9/transforms/a426c42696f3bf6871bcdeb7a20f6503/transformed/jetified-play-services-auth-20.4.1/AndroidManifest.xml:27:13-72
+778        <!--
+779            Service handling Google Sign-In user revocation. For apps that do not integrate with
+780            Google Sign-In, this service will never be started.
+781        -->
+782        <service
+782-->[com.google.android.gms:play-services-auth:20.4.1] /Users/shubhamjain/.gradle/caches/8.9/transforms/a426c42696f3bf6871bcdeb7a20f6503/transformed/jetified-play-services-auth-20.4.1/AndroidManifest.xml:33:9-37:51
+783            android:name="com.google.android.gms.auth.api.signin.RevocationBoundService"
+783-->[com.google.android.gms:play-services-auth:20.4.1] /Users/shubhamjain/.gradle/caches/8.9/transforms/a426c42696f3bf6871bcdeb7a20f6503/transformed/jetified-play-services-auth-20.4.1/AndroidManifest.xml:34:13-89
+784            android:exported="true"
+784-->[com.google.android.gms:play-services-auth:20.4.1] /Users/shubhamjain/.gradle/caches/8.9/transforms/a426c42696f3bf6871bcdeb7a20f6503/transformed/jetified-play-services-auth-20.4.1/AndroidManifest.xml:35:13-36
+785            android:permission="com.google.android.gms.auth.api.signin.permission.REVOCATION_NOTIFICATION"
+785-->[com.google.android.gms:play-services-auth:20.4.1] /Users/shubhamjain/.gradle/caches/8.9/transforms/a426c42696f3bf6871bcdeb7a20f6503/transformed/jetified-play-services-auth-20.4.1/AndroidManifest.xml:36:13-107
+786            android:visibleToInstantApps="true" /> <!-- Needs to be explicitly declared on P+ -->
+786-->[com.google.android.gms:play-services-auth:20.4.1] /Users/shubhamjain/.gradle/caches/8.9/transforms/a426c42696f3bf6871bcdeb7a20f6503/transformed/jetified-play-services-auth-20.4.1/AndroidManifest.xml:37:13-48
+787        <uses-library
+787-->[com.google.android.gms:play-services-maps:18.0.2] /Users/shubhamjain/.gradle/caches/8.9/transforms/131071f8a5b206ed65ffc586c72cc192/transformed/jetified-play-services-maps-18.0.2/AndroidManifest.xml:39:9-41:40
+788            android:name="org.apache.http.legacy"
+788-->[com.google.android.gms:play-services-maps:18.0.2] /Users/shubhamjain/.gradle/caches/8.9/transforms/131071f8a5b206ed65ffc586c72cc192/transformed/jetified-play-services-maps-18.0.2/AndroidManifest.xml:40:13-50
+789            android:required="false" />
+789-->[com.google.android.gms:play-services-maps:18.0.2] /Users/shubhamjain/.gradle/caches/8.9/transforms/131071f8a5b206ed65ffc586c72cc192/transformed/jetified-play-services-maps-18.0.2/AndroidManifest.xml:41:13-37
+790
+791        <receiver
+791-->[com.google.firebase:firebase-messaging:24.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/2057649414b76a136b4033adab67d4f8/transformed/jetified-firebase-messaging-24.0.0/AndroidManifest.xml:29:9-40:20
+792            android:name="com.google.firebase.iid.FirebaseInstanceIdReceiver"
+792-->[com.google.firebase:firebase-messaging:24.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/2057649414b76a136b4033adab67d4f8/transformed/jetified-firebase-messaging-24.0.0/AndroidManifest.xml:30:13-78
+793            android:exported="true"
+793-->[com.google.firebase:firebase-messaging:24.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/2057649414b76a136b4033adab67d4f8/transformed/jetified-firebase-messaging-24.0.0/AndroidManifest.xml:31:13-36
+794            android:permission="com.google.android.c2dm.permission.SEND" >
+794-->[com.google.firebase:firebase-messaging:24.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/2057649414b76a136b4033adab67d4f8/transformed/jetified-firebase-messaging-24.0.0/AndroidManifest.xml:32:13-73
+795            <intent-filter>
+795-->[com.google.firebase:firebase-messaging:24.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/2057649414b76a136b4033adab67d4f8/transformed/jetified-firebase-messaging-24.0.0/AndroidManifest.xml:33:13-35:29
+796                <action android:name="com.google.android.c2dm.intent.RECEIVE" />
+796-->[com.google.firebase:firebase-messaging:24.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/2057649414b76a136b4033adab67d4f8/transformed/jetified-firebase-messaging-24.0.0/AndroidManifest.xml:34:17-81
+796-->[com.google.firebase:firebase-messaging:24.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/2057649414b76a136b4033adab67d4f8/transformed/jetified-firebase-messaging-24.0.0/AndroidManifest.xml:34:25-78
+797            </intent-filter>
+798
+799            <meta-data
+799-->[com.google.firebase:firebase-messaging:24.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/2057649414b76a136b4033adab67d4f8/transformed/jetified-firebase-messaging-24.0.0/AndroidManifest.xml:37:13-39:40
+800                android:name="com.google.android.gms.cloudmessaging.FINISHED_AFTER_HANDLED"
+800-->[com.google.firebase:firebase-messaging:24.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/2057649414b76a136b4033adab67d4f8/transformed/jetified-firebase-messaging-24.0.0/AndroidManifest.xml:38:17-92
+801                android:value="true" />
+801-->[com.google.firebase:firebase-messaging:24.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/2057649414b76a136b4033adab67d4f8/transformed/jetified-firebase-messaging-24.0.0/AndroidManifest.xml:39:17-37
+802        </receiver>
+803        <!--
+804             FirebaseMessagingService performs security checks at runtime,
+805             but set to not exported to explicitly avoid allowing another app to call it.
+806        -->
+807        <service
+807-->[com.google.firebase:firebase-messaging:24.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/2057649414b76a136b4033adab67d4f8/transformed/jetified-firebase-messaging-24.0.0/AndroidManifest.xml:46:9-53:19
+808            android:name="com.google.firebase.messaging.FirebaseMessagingService"
+808-->[com.google.firebase:firebase-messaging:24.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/2057649414b76a136b4033adab67d4f8/transformed/jetified-firebase-messaging-24.0.0/AndroidManifest.xml:47:13-82
+809            android:directBootAware="true"
+809-->[com.google.firebase:firebase-messaging:24.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/2057649414b76a136b4033adab67d4f8/transformed/jetified-firebase-messaging-24.0.0/AndroidManifest.xml:48:13-43
+810            android:exported="false" >
+810-->[com.google.firebase:firebase-messaging:24.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/2057649414b76a136b4033adab67d4f8/transformed/jetified-firebase-messaging-24.0.0/AndroidManifest.xml:49:13-37
+811            <intent-filter android:priority="-500" >
+811-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:374:13-376:29
+812                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+812-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:375:17-78
+812-->/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/AndroidManifest.xml:375:25-75
+813            </intent-filter>
+814        </service>
+815
+816        <activity
+816-->[com.google.android.gms:play-services-base:18.1.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/b50c67d2fc10ee21f8a5ffb19492af6b/transformed/jetified-play-services-base-18.1.0/AndroidManifest.xml:20:9-22:45
+817            android:name="com.google.android.gms.common.api.GoogleApiActivity"
+817-->[com.google.android.gms:play-services-base:18.1.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/b50c67d2fc10ee21f8a5ffb19492af6b/transformed/jetified-play-services-base-18.1.0/AndroidManifest.xml:20:19-85
+818            android:exported="false"
+818-->[com.google.android.gms:play-services-base:18.1.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/b50c67d2fc10ee21f8a5ffb19492af6b/transformed/jetified-play-services-base-18.1.0/AndroidManifest.xml:22:19-43
+819            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+819-->[com.google.android.gms:play-services-base:18.1.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/b50c67d2fc10ee21f8a5ffb19492af6b/transformed/jetified-play-services-base-18.1.0/AndroidManifest.xml:21:19-78
+820
+821        <service
+821-->[com.google.firebase:firebase-sessions:2.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/648a11c27b2a4f4808f54866b8285550/transformed/jetified-firebase-sessions-2.0.0/AndroidManifest.xml:22:9-25:40
+822            android:name="com.google.firebase.sessions.SessionLifecycleService"
+822-->[com.google.firebase:firebase-sessions:2.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/648a11c27b2a4f4808f54866b8285550/transformed/jetified-firebase-sessions-2.0.0/AndroidManifest.xml:23:13-80
+823            android:enabled="true"
+823-->[com.google.firebase:firebase-sessions:2.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/648a11c27b2a4f4808f54866b8285550/transformed/jetified-firebase-sessions-2.0.0/AndroidManifest.xml:24:13-35
+824            android:exported="false" />
+824-->[com.google.firebase:firebase-sessions:2.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/648a11c27b2a4f4808f54866b8285550/transformed/jetified-firebase-sessions-2.0.0/AndroidManifest.xml:25:13-37
+825
+826        <property
+826-->[com.google.android.gms:play-services-measurement-api:22.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/47796d9cd968658a10b2c7b32f4515ac/transformed/jetified-play-services-measurement-api-22.0.0/AndroidManifest.xml:30:9-32:61
+827            android:name="android.adservices.AD_SERVICES_CONFIG"
+827-->[com.google.android.gms:play-services-measurement-api:22.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/47796d9cd968658a10b2c7b32f4515ac/transformed/jetified-play-services-measurement-api-22.0.0/AndroidManifest.xml:31:13-65
+828            android:resource="@xml/ga_ad_services_config" />
+828-->[com.google.android.gms:play-services-measurement-api:22.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/47796d9cd968658a10b2c7b32f4515ac/transformed/jetified-play-services-measurement-api-22.0.0/AndroidManifest.xml:32:13-58
+829
+830        <provider
+830-->[com.google.firebase:firebase-common:21.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/ccc1b1afb90380ff8314247387b9e1f6/transformed/jetified-firebase-common-21.0.0/AndroidManifest.xml:23:9-28:39
+831            android:name="com.google.firebase.provider.FirebaseInitProvider"
+831-->[com.google.firebase:firebase-common:21.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/ccc1b1afb90380ff8314247387b9e1f6/transformed/jetified-firebase-common-21.0.0/AndroidManifest.xml:24:13-77
+832            android:authorities="com.inride.client.firebaseinitprovider"
+832-->[com.google.firebase:firebase-common:21.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/ccc1b1afb90380ff8314247387b9e1f6/transformed/jetified-firebase-common-21.0.0/AndroidManifest.xml:25:13-72
+833            android:directBootAware="true"
+833-->[com.google.firebase:firebase-common:21.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/ccc1b1afb90380ff8314247387b9e1f6/transformed/jetified-firebase-common-21.0.0/AndroidManifest.xml:26:13-43
+834            android:exported="false"
+834-->[com.google.firebase:firebase-common:21.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/ccc1b1afb90380ff8314247387b9e1f6/transformed/jetified-firebase-common-21.0.0/AndroidManifest.xml:27:13-37
+835            android:initOrder="100" />
+835-->[com.google.firebase:firebase-common:21.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/ccc1b1afb90380ff8314247387b9e1f6/transformed/jetified-firebase-common-21.0.0/AndroidManifest.xml:28:13-36
+836
+837        <receiver
+837-->[com.google.android.gms:play-services-measurement:22.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/c2cf5eacc5904e7fd9f166a1a4cd6415/transformed/jetified-play-services-measurement-22.0.0/AndroidManifest.xml:29:9-33:20
+838            android:name="com.google.android.gms.measurement.AppMeasurementReceiver"
+838-->[com.google.android.gms:play-services-measurement:22.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/c2cf5eacc5904e7fd9f166a1a4cd6415/transformed/jetified-play-services-measurement-22.0.0/AndroidManifest.xml:30:13-85
+839            android:enabled="true"
+839-->[com.google.android.gms:play-services-measurement:22.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/c2cf5eacc5904e7fd9f166a1a4cd6415/transformed/jetified-play-services-measurement-22.0.0/AndroidManifest.xml:31:13-35
+840            android:exported="false" >
+840-->[com.google.android.gms:play-services-measurement:22.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/c2cf5eacc5904e7fd9f166a1a4cd6415/transformed/jetified-play-services-measurement-22.0.0/AndroidManifest.xml:32:13-37
+841        </receiver>
+842
+843        <service
+843-->[com.google.android.gms:play-services-measurement:22.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/c2cf5eacc5904e7fd9f166a1a4cd6415/transformed/jetified-play-services-measurement-22.0.0/AndroidManifest.xml:35:9-38:40
+844            android:name="com.google.android.gms.measurement.AppMeasurementService"
+844-->[com.google.android.gms:play-services-measurement:22.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/c2cf5eacc5904e7fd9f166a1a4cd6415/transformed/jetified-play-services-measurement-22.0.0/AndroidManifest.xml:36:13-84
+845            android:enabled="true"
+845-->[com.google.android.gms:play-services-measurement:22.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/c2cf5eacc5904e7fd9f166a1a4cd6415/transformed/jetified-play-services-measurement-22.0.0/AndroidManifest.xml:37:13-35
+846            android:exported="false" />
+846-->[com.google.android.gms:play-services-measurement:22.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/c2cf5eacc5904e7fd9f166a1a4cd6415/transformed/jetified-play-services-measurement-22.0.0/AndroidManifest.xml:38:13-37
+847        <service
+847-->[com.google.android.gms:play-services-measurement:22.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/c2cf5eacc5904e7fd9f166a1a4cd6415/transformed/jetified-play-services-measurement-22.0.0/AndroidManifest.xml:39:9-43:72
+848            android:name="com.google.android.gms.measurement.AppMeasurementJobService"
+848-->[com.google.android.gms:play-services-measurement:22.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/c2cf5eacc5904e7fd9f166a1a4cd6415/transformed/jetified-play-services-measurement-22.0.0/AndroidManifest.xml:40:13-87
+849            android:enabled="true"
+849-->[com.google.android.gms:play-services-measurement:22.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/c2cf5eacc5904e7fd9f166a1a4cd6415/transformed/jetified-play-services-measurement-22.0.0/AndroidManifest.xml:41:13-35
+850            android:exported="false"
+850-->[com.google.android.gms:play-services-measurement:22.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/c2cf5eacc5904e7fd9f166a1a4cd6415/transformed/jetified-play-services-measurement-22.0.0/AndroidManifest.xml:42:13-37
+851            android:permission="android.permission.BIND_JOB_SERVICE" />
+851-->[com.google.android.gms:play-services-measurement:22.0.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/c2cf5eacc5904e7fd9f166a1a4cd6415/transformed/jetified-play-services-measurement-22.0.0/AndroidManifest.xml:43:13-69
+852
+853        <activity
+853-->[androidx.compose.ui:ui-tooling-android:1.10.6] /Users/shubhamjain/.gradle/caches/8.9/transforms/122efa5913f5ba0c77e9efa4629988b3/transformed/jetified-ui-tooling/AndroidManifest.xml:23:9-25:39
+854            android:name="androidx.compose.ui.tooling.PreviewActivity"
+854-->[androidx.compose.ui:ui-tooling-android:1.10.6] /Users/shubhamjain/.gradle/caches/8.9/transforms/122efa5913f5ba0c77e9efa4629988b3/transformed/jetified-ui-tooling/AndroidManifest.xml:24:13-71
+855            android:exported="true" />
+855-->[androidx.compose.ui:ui-tooling-android:1.10.6] /Users/shubhamjain/.gradle/caches/8.9/transforms/122efa5913f5ba0c77e9efa4629988b3/transformed/jetified-ui-tooling/AndroidManifest.xml:25:13-36
+856        <!--
+857         The initialization ContentProvider will call FacebookSdk.sdkInitialize automatically
+858         with the application context. This config is merged in with the host app's manifest,
+859         but there can only be one provider with the same authority activated at any given
+860         point; so if the end user has two or more different apps that use Facebook SDK, only the
+861         first one will be able to use the provider. To work around this problem, we use the
+862         following placeholder in the authority to identify each host application as if it was
+863         a completely different provider.
+864        -->
+865        <provider
+865-->[com.facebook.android:facebook-core:15.2.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/09d5a571174c0965d95e4251445d73b0/transformed/jetified-facebook-core-15.2.0/AndroidManifest.xml:29:9-32:40
+866            android:name="com.facebook.internal.FacebookInitProvider"
+866-->[com.facebook.android:facebook-core:15.2.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/09d5a571174c0965d95e4251445d73b0/transformed/jetified-facebook-core-15.2.0/AndroidManifest.xml:30:13-70
+867            android:authorities="com.inride.client.FacebookInitProvider"
+867-->[com.facebook.android:facebook-core:15.2.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/09d5a571174c0965d95e4251445d73b0/transformed/jetified-facebook-core-15.2.0/AndroidManifest.xml:31:13-72
+868            android:exported="false" />
+868-->[com.facebook.android:facebook-core:15.2.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/09d5a571174c0965d95e4251445d73b0/transformed/jetified-facebook-core-15.2.0/AndroidManifest.xml:32:13-37
+869
+870        <receiver
+870-->[com.facebook.android:facebook-core:15.2.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/09d5a571174c0965d95e4251445d73b0/transformed/jetified-facebook-core-15.2.0/AndroidManifest.xml:34:9-40:20
+871            android:name="com.facebook.CurrentAccessTokenExpirationBroadcastReceiver"
+871-->[com.facebook.android:facebook-core:15.2.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/09d5a571174c0965d95e4251445d73b0/transformed/jetified-facebook-core-15.2.0/AndroidManifest.xml:35:13-86
+872            android:exported="false" >
+872-->[com.facebook.android:facebook-core:15.2.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/09d5a571174c0965d95e4251445d73b0/transformed/jetified-facebook-core-15.2.0/AndroidManifest.xml:36:13-37
+873            <intent-filter>
+873-->[com.facebook.android:facebook-core:15.2.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/09d5a571174c0965d95e4251445d73b0/transformed/jetified-facebook-core-15.2.0/AndroidManifest.xml:37:13-39:29
+874                <action android:name="com.facebook.sdk.ACTION_CURRENT_ACCESS_TOKEN_CHANGED" />
+874-->[com.facebook.android:facebook-core:15.2.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/09d5a571174c0965d95e4251445d73b0/transformed/jetified-facebook-core-15.2.0/AndroidManifest.xml:38:17-95
+874-->[com.facebook.android:facebook-core:15.2.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/09d5a571174c0965d95e4251445d73b0/transformed/jetified-facebook-core-15.2.0/AndroidManifest.xml:38:25-92
+875            </intent-filter>
+876        </receiver>
+877        <receiver
+877-->[com.facebook.android:facebook-core:15.2.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/09d5a571174c0965d95e4251445d73b0/transformed/jetified-facebook-core-15.2.0/AndroidManifest.xml:41:9-47:20
+878            android:name="com.facebook.AuthenticationTokenManager$CurrentAuthenticationTokenChangedBroadcastReceiver"
+878-->[com.facebook.android:facebook-core:15.2.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/09d5a571174c0965d95e4251445d73b0/transformed/jetified-facebook-core-15.2.0/AndroidManifest.xml:42:13-118
+879            android:exported="false" >
+879-->[com.facebook.android:facebook-core:15.2.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/09d5a571174c0965d95e4251445d73b0/transformed/jetified-facebook-core-15.2.0/AndroidManifest.xml:43:13-37
+880            <intent-filter>
+880-->[com.facebook.android:facebook-core:15.2.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/09d5a571174c0965d95e4251445d73b0/transformed/jetified-facebook-core-15.2.0/AndroidManifest.xml:44:13-46:29
+881                <action android:name="com.facebook.sdk.ACTION_CURRENT_AUTHENTICATION_TOKEN_CHANGED" />
+881-->[com.facebook.android:facebook-core:15.2.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/09d5a571174c0965d95e4251445d73b0/transformed/jetified-facebook-core-15.2.0/AndroidManifest.xml:45:17-103
+881-->[com.facebook.android:facebook-core:15.2.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/09d5a571174c0965d95e4251445d73b0/transformed/jetified-facebook-core-15.2.0/AndroidManifest.xml:45:25-100
+882            </intent-filter>
+883        </receiver>
+884
+885        <provider
+885-->[androidx.emoji2:emoji2:1.4.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/0ec7096d8aa9c85e6b1ede6a09b83763/transformed/jetified-emoji2-1.4.0/AndroidManifest.xml:24:9-32:20
+886            android:name="androidx.startup.InitializationProvider"
+886-->[androidx.emoji2:emoji2:1.4.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/0ec7096d8aa9c85e6b1ede6a09b83763/transformed/jetified-emoji2-1.4.0/AndroidManifest.xml:25:13-67
+887            android:authorities="com.inride.client.androidx-startup"
+887-->[androidx.emoji2:emoji2:1.4.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/0ec7096d8aa9c85e6b1ede6a09b83763/transformed/jetified-emoji2-1.4.0/AndroidManifest.xml:26:13-68
+888            android:exported="false" >
+888-->[androidx.emoji2:emoji2:1.4.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/0ec7096d8aa9c85e6b1ede6a09b83763/transformed/jetified-emoji2-1.4.0/AndroidManifest.xml:27:13-37
+889            <meta-data
+889-->[androidx.emoji2:emoji2:1.4.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/0ec7096d8aa9c85e6b1ede6a09b83763/transformed/jetified-emoji2-1.4.0/AndroidManifest.xml:29:13-31:52
+890                android:name="androidx.emoji2.text.EmojiCompatInitializer"
+890-->[androidx.emoji2:emoji2:1.4.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/0ec7096d8aa9c85e6b1ede6a09b83763/transformed/jetified-emoji2-1.4.0/AndroidManifest.xml:30:17-75
+891                android:value="androidx.startup" />
+891-->[androidx.emoji2:emoji2:1.4.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/0ec7096d8aa9c85e6b1ede6a09b83763/transformed/jetified-emoji2-1.4.0/AndroidManifest.xml:31:17-49
+892            <meta-data
+892-->[androidx.lifecycle:lifecycle-process:2.9.4] /Users/shubhamjain/.gradle/caches/8.9/transforms/5ff2335eac113162bfce7d980b471019/transformed/jetified-lifecycle-process-2.9.4/AndroidManifest.xml:29:13-31:52
+893                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
+893-->[androidx.lifecycle:lifecycle-process:2.9.4] /Users/shubhamjain/.gradle/caches/8.9/transforms/5ff2335eac113162bfce7d980b471019/transformed/jetified-lifecycle-process-2.9.4/AndroidManifest.xml:30:17-78
+894                android:value="androidx.startup" />
+894-->[androidx.lifecycle:lifecycle-process:2.9.4] /Users/shubhamjain/.gradle/caches/8.9/transforms/5ff2335eac113162bfce7d980b471019/transformed/jetified-lifecycle-process-2.9.4/AndroidManifest.xml:31:17-49
+895            <meta-data
+895-->[androidx.profileinstaller:profileinstaller:1.4.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/b762357814ac85d26d6042a90c14ba5a/transformed/jetified-profileinstaller-1.4.0/AndroidManifest.xml:29:13-31:52
+896                android:name="androidx.profileinstaller.ProfileInstallerInitializer"
+896-->[androidx.profileinstaller:profileinstaller:1.4.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/b762357814ac85d26d6042a90c14ba5a/transformed/jetified-profileinstaller-1.4.0/AndroidManifest.xml:30:17-85
+897                android:value="androidx.startup" />
+897-->[androidx.profileinstaller:profileinstaller:1.4.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/b762357814ac85d26d6042a90c14ba5a/transformed/jetified-profileinstaller-1.4.0/AndroidManifest.xml:31:17-49
+898        </provider>
+899
+900        <uses-library
+900-->[androidx.privacysandbox.ads:ads-adservices:1.0.0-beta05] /Users/shubhamjain/.gradle/caches/8.9/transforms/173300c57dc6dcd49f5526ffe1427822/transformed/jetified-ads-adservices-1.0.0-beta05/AndroidManifest.xml:23:9-25:40
+901            android:name="android.ext.adservices"
+901-->[androidx.privacysandbox.ads:ads-adservices:1.0.0-beta05] /Users/shubhamjain/.gradle/caches/8.9/transforms/173300c57dc6dcd49f5526ffe1427822/transformed/jetified-ads-adservices-1.0.0-beta05/AndroidManifest.xml:24:13-50
+902            android:required="false" />
+902-->[androidx.privacysandbox.ads:ads-adservices:1.0.0-beta05] /Users/shubhamjain/.gradle/caches/8.9/transforms/173300c57dc6dcd49f5526ffe1427822/transformed/jetified-ads-adservices-1.0.0-beta05/AndroidManifest.xml:25:13-37
+903        <uses-library
+903-->[androidx.window:window:1.5.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/8626b658f4a4c2cbf1a118074e11d73d/transformed/jetified-window-1.5.0/AndroidManifest.xml:23:9-25:40
+904            android:name="androidx.window.extensions"
+904-->[androidx.window:window:1.5.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/8626b658f4a4c2cbf1a118074e11d73d/transformed/jetified-window-1.5.0/AndroidManifest.xml:24:13-54
+905            android:required="false" />
+905-->[androidx.window:window:1.5.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/8626b658f4a4c2cbf1a118074e11d73d/transformed/jetified-window-1.5.0/AndroidManifest.xml:25:13-37
+906        <uses-library
+906-->[androidx.window:window:1.5.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/8626b658f4a4c2cbf1a118074e11d73d/transformed/jetified-window-1.5.0/AndroidManifest.xml:26:9-28:40
+907            android:name="androidx.window.sidecar"
+907-->[androidx.window:window:1.5.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/8626b658f4a4c2cbf1a118074e11d73d/transformed/jetified-window-1.5.0/AndroidManifest.xml:27:13-51
+908            android:required="false" />
+908-->[androidx.window:window:1.5.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/8626b658f4a4c2cbf1a118074e11d73d/transformed/jetified-window-1.5.0/AndroidManifest.xml:28:13-37
+909
+910        <meta-data
+910-->[com.google.android.gms:play-services-basement:18.3.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/a551aa9b0e89ebca4ee38581fc84c472/transformed/jetified-play-services-basement-18.3.0/AndroidManifest.xml:21:9-23:69
+911            android:name="com.google.android.gms.version"
+911-->[com.google.android.gms:play-services-basement:18.3.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/a551aa9b0e89ebca4ee38581fc84c472/transformed/jetified-play-services-basement-18.3.0/AndroidManifest.xml:22:13-58
+912            android:value="@integer/google_play_services_version" />
+912-->[com.google.android.gms:play-services-basement:18.3.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/a551aa9b0e89ebca4ee38581fc84c472/transformed/jetified-play-services-basement-18.3.0/AndroidManifest.xml:23:13-66
+913
+914        <service
+914-->[com.google.android.datatransport:transport-backend-cct:3.1.9] /Users/shubhamjain/.gradle/caches/8.9/transforms/27fae9bdda64ee9962abcadbf6de872a/transformed/jetified-transport-backend-cct-3.1.9/AndroidManifest.xml:28:9-34:19
+915            android:name="com.google.android.datatransport.runtime.backends.TransportBackendDiscovery"
+915-->[com.google.android.datatransport:transport-backend-cct:3.1.9] /Users/shubhamjain/.gradle/caches/8.9/transforms/27fae9bdda64ee9962abcadbf6de872a/transformed/jetified-transport-backend-cct-3.1.9/AndroidManifest.xml:29:13-103
+916            android:exported="false" >
+916-->[com.google.android.datatransport:transport-backend-cct:3.1.9] /Users/shubhamjain/.gradle/caches/8.9/transforms/27fae9bdda64ee9962abcadbf6de872a/transformed/jetified-transport-backend-cct-3.1.9/AndroidManifest.xml:30:13-37
+917            <meta-data
+917-->[com.google.android.datatransport:transport-backend-cct:3.1.9] /Users/shubhamjain/.gradle/caches/8.9/transforms/27fae9bdda64ee9962abcadbf6de872a/transformed/jetified-transport-backend-cct-3.1.9/AndroidManifest.xml:31:13-33:39
+918                android:name="backend:com.google.android.datatransport.cct.CctBackendFactory"
+918-->[com.google.android.datatransport:transport-backend-cct:3.1.9] /Users/shubhamjain/.gradle/caches/8.9/transforms/27fae9bdda64ee9962abcadbf6de872a/transformed/jetified-transport-backend-cct-3.1.9/AndroidManifest.xml:32:17-94
+919                android:value="cct" />
+919-->[com.google.android.datatransport:transport-backend-cct:3.1.9] /Users/shubhamjain/.gradle/caches/8.9/transforms/27fae9bdda64ee9962abcadbf6de872a/transformed/jetified-transport-backend-cct-3.1.9/AndroidManifest.xml:33:17-36
+920        </service>
+921
+922        <receiver
+922-->[androidx.profileinstaller:profileinstaller:1.4.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/b762357814ac85d26d6042a90c14ba5a/transformed/jetified-profileinstaller-1.4.0/AndroidManifest.xml:34:9-52:20
+923            android:name="androidx.profileinstaller.ProfileInstallReceiver"
+923-->[androidx.profileinstaller:profileinstaller:1.4.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/b762357814ac85d26d6042a90c14ba5a/transformed/jetified-profileinstaller-1.4.0/AndroidManifest.xml:35:13-76
+924            android:directBootAware="false"
+924-->[androidx.profileinstaller:profileinstaller:1.4.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/b762357814ac85d26d6042a90c14ba5a/transformed/jetified-profileinstaller-1.4.0/AndroidManifest.xml:36:13-44
+925            android:enabled="true"
+925-->[androidx.profileinstaller:profileinstaller:1.4.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/b762357814ac85d26d6042a90c14ba5a/transformed/jetified-profileinstaller-1.4.0/AndroidManifest.xml:37:13-35
+926            android:exported="true"
+926-->[androidx.profileinstaller:profileinstaller:1.4.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/b762357814ac85d26d6042a90c14ba5a/transformed/jetified-profileinstaller-1.4.0/AndroidManifest.xml:38:13-36
+927            android:permission="android.permission.DUMP" >
+927-->[androidx.profileinstaller:profileinstaller:1.4.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/b762357814ac85d26d6042a90c14ba5a/transformed/jetified-profileinstaller-1.4.0/AndroidManifest.xml:39:13-57
+928            <intent-filter>
+928-->[androidx.profileinstaller:profileinstaller:1.4.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/b762357814ac85d26d6042a90c14ba5a/transformed/jetified-profileinstaller-1.4.0/AndroidManifest.xml:40:13-42:29
+929                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" />
+929-->[androidx.profileinstaller:profileinstaller:1.4.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/b762357814ac85d26d6042a90c14ba5a/transformed/jetified-profileinstaller-1.4.0/AndroidManifest.xml:41:17-91
+929-->[androidx.profileinstaller:profileinstaller:1.4.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/b762357814ac85d26d6042a90c14ba5a/transformed/jetified-profileinstaller-1.4.0/AndroidManifest.xml:41:25-88
+930            </intent-filter>
+931            <intent-filter>
+931-->[androidx.profileinstaller:profileinstaller:1.4.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/b762357814ac85d26d6042a90c14ba5a/transformed/jetified-profileinstaller-1.4.0/AndroidManifest.xml:43:13-45:29
+932                <action android:name="androidx.profileinstaller.action.SKIP_FILE" />
+932-->[androidx.profileinstaller:profileinstaller:1.4.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/b762357814ac85d26d6042a90c14ba5a/transformed/jetified-profileinstaller-1.4.0/AndroidManifest.xml:44:17-85
+932-->[androidx.profileinstaller:profileinstaller:1.4.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/b762357814ac85d26d6042a90c14ba5a/transformed/jetified-profileinstaller-1.4.0/AndroidManifest.xml:44:25-82
+933            </intent-filter>
+934            <intent-filter>
+934-->[androidx.profileinstaller:profileinstaller:1.4.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/b762357814ac85d26d6042a90c14ba5a/transformed/jetified-profileinstaller-1.4.0/AndroidManifest.xml:46:13-48:29
+935                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE" />
+935-->[androidx.profileinstaller:profileinstaller:1.4.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/b762357814ac85d26d6042a90c14ba5a/transformed/jetified-profileinstaller-1.4.0/AndroidManifest.xml:47:17-88
+935-->[androidx.profileinstaller:profileinstaller:1.4.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/b762357814ac85d26d6042a90c14ba5a/transformed/jetified-profileinstaller-1.4.0/AndroidManifest.xml:47:25-85
+936            </intent-filter>
+937            <intent-filter>
+937-->[androidx.profileinstaller:profileinstaller:1.4.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/b762357814ac85d26d6042a90c14ba5a/transformed/jetified-profileinstaller-1.4.0/AndroidManifest.xml:49:13-51:29
+938                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
+938-->[androidx.profileinstaller:profileinstaller:1.4.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/b762357814ac85d26d6042a90c14ba5a/transformed/jetified-profileinstaller-1.4.0/AndroidManifest.xml:50:17-95
+938-->[androidx.profileinstaller:profileinstaller:1.4.0] /Users/shubhamjain/.gradle/caches/8.9/transforms/b762357814ac85d26d6042a90c14ba5a/transformed/jetified-profileinstaller-1.4.0/AndroidManifest.xml:50:25-92
+939            </intent-filter>
+940        </receiver>
+941
+942        <service
+942-->[com.google.android.datatransport:transport-runtime:3.1.9] /Users/shubhamjain/.gradle/caches/8.9/transforms/1a193ba98d5bd2fba981eda5ba85b1c7/transformed/jetified-transport-runtime-3.1.9/AndroidManifest.xml:26:9-30:19
+943            android:name="com.google.android.datatransport.runtime.scheduling.jobscheduling.JobInfoSchedulerService"
+943-->[com.google.android.datatransport:transport-runtime:3.1.9] /Users/shubhamjain/.gradle/caches/8.9/transforms/1a193ba98d5bd2fba981eda5ba85b1c7/transformed/jetified-transport-runtime-3.1.9/AndroidManifest.xml:27:13-117
+944            android:exported="false"
+944-->[com.google.android.datatransport:transport-runtime:3.1.9] /Users/shubhamjain/.gradle/caches/8.9/transforms/1a193ba98d5bd2fba981eda5ba85b1c7/transformed/jetified-transport-runtime-3.1.9/AndroidManifest.xml:28:13-37
+945            android:permission="android.permission.BIND_JOB_SERVICE" >
+945-->[com.google.android.datatransport:transport-runtime:3.1.9] /Users/shubhamjain/.gradle/caches/8.9/transforms/1a193ba98d5bd2fba981eda5ba85b1c7/transformed/jetified-transport-runtime-3.1.9/AndroidManifest.xml:29:13-69
+946        </service>
+947
+948        <receiver
+948-->[com.google.android.datatransport:transport-runtime:3.1.9] /Users/shubhamjain/.gradle/caches/8.9/transforms/1a193ba98d5bd2fba981eda5ba85b1c7/transformed/jetified-transport-runtime-3.1.9/AndroidManifest.xml:32:9-34:40
+949            android:name="com.google.android.datatransport.runtime.scheduling.jobscheduling.AlarmManagerSchedulerBroadcastReceiver"
+949-->[com.google.android.datatransport:transport-runtime:3.1.9] /Users/shubhamjain/.gradle/caches/8.9/transforms/1a193ba98d5bd2fba981eda5ba85b1c7/transformed/jetified-transport-runtime-3.1.9/AndroidManifest.xml:33:13-132
+950            android:exported="false" />
+950-->[com.google.android.datatransport:transport-runtime:3.1.9] /Users/shubhamjain/.gradle/caches/8.9/transforms/1a193ba98d5bd2fba981eda5ba85b1c7/transformed/jetified-transport-runtime-3.1.9/AndroidManifest.xml:34:13-37
+951    </application>
+952
+953</manifest>
