@@ -1,0 +1,32 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="231dp"
+    android:height="229dp"
+    android:viewportWidth="231"
+    android:viewportHeight="229">
+  <path
+      android:pathData="M0,114.04a115.5,114.04 0,1 0,231 0a115.5,114.04 0,1 0,-231 0z"
+      android:fillColor="#6F71C3"
+      android:fillAlpha="0.1"/>
+  <path
+      android:pathData="M186,113C186,149.45 156.45,179 120,179C109.44,179 99.46,176.52 90.62,172.11C88.28,170.9 85.58,170.59 83.03,171.23L68.34,175.16C66.89,175.55 65.36,175.55 63.9,175.16C62.45,174.77 61.12,174.01 60.06,172.94C59,171.88 58.23,170.55 57.84,169.1C57.45,167.64 57.45,166.11 57.84,164.66L61.77,149.97C62.41,147.42 62.09,144.72 60.88,142.39C56.34,133.26 53.98,123.2 54,113C54,76.55 83.55,47 120,47C156.45,47 186,76.55 186,113Z"
+      android:fillColor="#6F71C3"
+      android:fillType="evenOdd"/>
+  <path
+      android:pathData="M87,95H143"
+      android:strokeWidth="8"
+      android:fillColor="#00000000"
+      android:strokeColor="#DBDCF0"
+      android:strokeLineCap="round"/>
+  <path
+      android:pathData="M95,135H151"
+      android:strokeWidth="8"
+      android:fillColor="#00000000"
+      android:strokeColor="#DBDCF0"
+      android:strokeLineCap="round"/>
+  <path
+      android:pathData="M99,115H139"
+      android:strokeWidth="8"
+      android:fillColor="#00000000"
+      android:strokeColor="#DBDCF0"
+      android:strokeLineCap="round"/>
+</vector>

@@ -358,7 +358,7 @@ private fun CustomReasonStep(
             )
             Spacer(modifier = Modifier.width(12.dp))
             PoppinsText(
-                text = "Cancellation reason",
+                text = stringResource(R.string.cancellation_reason),
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
                 color = InRideColors.Black
@@ -385,7 +385,7 @@ private fun CustomReasonStep(
             decorationBox = { innerTextField ->
                 if (customReason.isEmpty()) {
                     PoppinsText(
-                        text = "Type your reason here...",
+                        text = stringResource(R.string.type_your_reason_here),
                         fontSize = 15.sp,
                         color = Color(0xFFBDBDBD)
                     )
@@ -511,7 +511,7 @@ private fun OthersItem(onClick: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             PoppinsText(
-                text = "Others",
+                text = stringResource(R.string.others),
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Normal,
                 color = InRideColors.Black,
@@ -521,7 +521,7 @@ private fun OthersItem(onClick: () -> Unit) {
             // Arrow icon instead of radio
             Icon(
                 painter = painterResource(R.drawable.ic_right_arrow),
-                contentDescription = "Others",
+                contentDescription = stringResource(R.string.others),
                 tint = InRideColors.Black,
                 modifier = Modifier.size(22.dp)
             )

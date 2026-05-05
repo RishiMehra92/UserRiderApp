@@ -190,9 +190,9 @@ private fun ArrivingInfoCard(state: ArrivingUiState) {
                 // ETA status
                 val statusText = when {
                     state.etaLabel.isNotBlank() -> state.etaLabel
-                    state.ridePhase == RidePhase.ARRIVED -> "Arrived for pickup"
-                    state.ridePhase == RidePhase.STARTED -> "Driving to destination"
-                    else -> "Arriving"
+                    state.ridePhase == RidePhase.ARRIVED -> stringResource(R.string.arrived_for_pickup)
+                    state.ridePhase == RidePhase.STARTED -> stringResource(R.string.driving_to_destination)
+                    else -> stringResource(R.string.arriving)
                 }
                 PoppinsText(
                     text = statusText,
@@ -206,7 +206,7 @@ private fun ArrivingInfoCard(state: ArrivingUiState) {
                 if (state.driverInfo.vehicleBrand.isNotBlank() || state.driverInfo.vehicleModel.isNotBlank() || state.isLoading) {
                     PoppinsText(
                         text = buildString {
-                            append("Vehicle - ")
+                            append(stringResource(R.string.vehicle_label))
                             if (state.driverInfo.vehicleBrand.isNotBlank()) append(state.driverInfo.vehicleBrand)
                             if (state.driverInfo.vehicleModel.isNotBlank()) {
                                 if (state.driverInfo.vehicleBrand.isNotBlank()) append(" ")
@@ -222,7 +222,7 @@ private fun ArrivingInfoCard(state: ArrivingUiState) {
 
                 if (state.driverInfo.vehicleColor.isNotBlank() || state.isLoading) {
                     PoppinsText(
-                        text = "Color - ${state.driverInfo.vehicleColor.ifBlank { "Black" }}",
+                        text = "${stringResource(R.string.color_label)}${state.driverInfo.vehicleColor.ifBlank { "Black" }}",
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Medium,
                         color = InRideColors.Black
@@ -559,7 +559,7 @@ private fun DriverActionRow(
         // Driver avatar + name
         ActionIconColumn(
             onClick = {},
-            label = state.driverInfo.name.ifBlank { "Driver" }
+            label = state.driverInfo.name.ifBlank { stringResource(R.string.driver) }
         ) {
             Box(contentAlignment = Alignment.TopEnd) {
                 AsyncImage(
@@ -585,12 +585,12 @@ private fun DriverActionRow(
         // Chat button
         ActionIconColumn(
             onClick = onChat,
-            label = "Chat"
+            label = stringResource(R.string.chat)
         ) {
 
                 Icon(
                     painter = painterResource(R.drawable.ic_chat_icon),
-                    contentDescription = "Chat",
+                    contentDescription = stringResource(R.string.chat),
                     modifier = Modifier.size(42.dp),
                     tint = Color.Unspecified
                 )
@@ -609,11 +609,11 @@ private fun DriverActionRow(
         // Whatsapp button
         ActionIconColumn(
             onClick = onWhatsApp,
-            label = "Whatsapp"
+            label = stringResource(R.string.whatsapp)
         ) {
                 Icon(
                     painter = painterResource(R.drawable.whatsapp),
-                    contentDescription = "Whatsapp",
+                    contentDescription = stringResource(R.string.whatsapp),
                     modifier = Modifier.size(42.dp),
                     tint = Color.Unspecified
                 )
@@ -623,11 +623,11 @@ private fun DriverActionRow(
         // Safety button
         ActionIconColumn(
             onClick = onSafety,
-            label = "Safety"
+            label = stringResource(R.string.safety)
         ) {
                 Icon(
                     painter = painterResource(R.drawable.ic_securty),
-                    contentDescription = "Safety",
+                    contentDescription = stringResource(R.string.safety),
                     modifier = Modifier.size(42.dp),
                     tint = Color.Unspecified
                 )
@@ -681,14 +681,14 @@ private fun CompanyInfoCard(info: CompanyInfo) {
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     PoppinsText(
-                        text = "Driver provided by",
+                        text = stringResource(R.string.driver_provided_by),
                         fontSize = 14.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = Color.Black,
                         modifier = Modifier.weight(1f)
                     )
                     PoppinsText(
-                        text = "Verified",
+                        text = stringResource(R.string.verified),
                         fontSize = 10.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = InRideColors.BlueLight,
@@ -764,7 +764,7 @@ private fun RideDetailsCard(
             }
             Spacer(modifier = Modifier.width(12.dp))
             PoppinsText(
-                text = state.pickupAddress.ifBlank { "Pickup location" },
+                text = state.pickupAddress.ifBlank { stringResource(R.string.pickup_location) },
                 fontSize = 13.sp,
                 color = InRideColors.Black,
                 maxLines = 1,
@@ -802,7 +802,7 @@ private fun RideDetailsCard(
             ) {
                 if (state.ridePhase != RidePhase.STARTED) {
                     PoppinsText(
-                        text = "Update current location",
+                        text = stringResource(R.string.update_current_location),
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = InRideColors.BlueLight,
@@ -829,7 +829,7 @@ private fun RideDetailsCard(
             }
             Spacer(modifier = Modifier.width(12.dp))
             PoppinsText(
-                text = state.dropAddress.ifBlank { "Drop location" },
+                text = state.dropAddress.ifBlank { stringResource(R.string.drop_location) },
                 fontSize = 13.sp,
                 color = InRideColors.Black,
                 maxLines = 1,
@@ -854,7 +854,7 @@ private fun RideDetailsCard(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 PoppinsText(
-                    text = "Edit Destination",
+                    text = stringResource(R.string.edit_destination),
                     fontSize = 12.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = InRideColors.BlueLight
@@ -887,7 +887,7 @@ private fun PaymentCard(state: ArrivingUiState) {
             Spacer(modifier = Modifier.width(10.dp))
             Column {
                 PoppinsText(
-                    text = "Ride Fare",
+                    text = stringResource(R.string.ride_fare),
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Medium,
                     color = Color.Black
@@ -930,7 +930,7 @@ private fun ActionsCard(
         // Share ride details
         ActionRow(
             iconRes = R.drawable.share_ride_details,
-            label = "Share ride details",
+            label = stringResource(R.string.share_ride_details),
             onClick = onShareRide,
             showArrow = true
         )
@@ -938,7 +938,7 @@ private fun ActionsCard(
         // Contact driver
         ActionRow(
             iconRes = R.drawable.contact_icon_ic,
-            label = "Contact driver",
+            label = stringResource(R.string.contact_driver),
             onClick = onCallDriver,
             showArrow = true
         )
@@ -1035,7 +1035,7 @@ fun LookingForDriverCard(
             Spacer(modifier = Modifier.height(16.dp))
 
             PoppinsText(
-                text = "Looking for driver",
+                text = stringResource(R.string.looking_for_driver),
                 fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = Color.Black
@@ -1044,7 +1044,7 @@ fun LookingForDriverCard(
             Spacer(modifier = Modifier.height(4.dp))
 
             PoppinsText(
-                text = "Please wait while we find a driver for you",
+                text = stringResource(R.string.please_wait_finding_driver),
                 fontSize = 11.sp,
                 color = InRideColors.GreyLight3
             )
@@ -1085,7 +1085,7 @@ fun DriverFinishingBanner(modifier: Modifier = Modifier) {
         )
         Spacer(modifier = Modifier.width(5.dp))
         PoppinsText(
-            text = "Your driver is finishing another ride nearby",
+            text = stringResource(R.string.driver_finishing_another_ride),
             fontSize = 12.sp,
             fontWeight = FontWeight.Medium,
             color = Color.Black

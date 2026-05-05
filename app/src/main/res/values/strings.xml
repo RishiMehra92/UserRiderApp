@@ -1501,7 +1501,7 @@
     <string name="share_detail">Share rides details</string>
     <string name="contact_driver">Contact driver</string>
     <string name="edit_destin">Edit destinations</string>
-    <string name="safty">Safety</string>
+    <string name="safety">Safety</string>
     <string name="get_help">Get Help</string>
     <string name="how_can_we_help">How can we help?</string>
     <string name="update_fare">Update Fare</string>
@@ -1802,4 +1802,15 @@
     <string name="drivers">drivers</string>
     <string name="arrived_for_pickup">Arrived for pickup</string>
     <string name="download">Download</string>
+    <string name="cancellation_reason">Cancellation reason</string>
+    <string name="type_your_reason_here">Type your reason here...</string>
+    <string name="driving_to_destination">Driving to destination</string>
+    <string name="arriving">Arriving</string>
+    <string name="vehicle_label">Vehicle - </string>
+    <string name="color_label">Color - </string>
+    <string name="whatsapp">WhatsApp</string>
+    <string name="update_current_location">Update current location</string>
+    <string name="share_ride_details">Share ride details</string>
+    <string name="please_wait_finding_driver">Please wait while we find a driver for you</string>
+    <string name="driver_finishing_another_ride">Your driver is finishing another ride nearby</string>
 </resources>

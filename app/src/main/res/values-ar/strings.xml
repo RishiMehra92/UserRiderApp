@@ -14,7 +14,7 @@
     <string name="fb_ClientToken">f84cae6873e63c07be864925c15038a0</string>
     <string name="no_internet_connection_message">Couldn\'t connect with Internet. Make sure device wifi or mobile data is turned on. </string>
     <string name="send_code">Resend Code</string>
-    <string name="safty">أمان</string>
+    <string name="safety">أمان</string>
     <!-- \n\nPeople with autos can offer rides to users who find taxis a bit too expensive. -->
     <string name="looking_for_drivers">أبحث عن سائق</string>
     <string name="enter_your_email">أدخل بريدك الإلكتروني</string>
@@ -1722,5 +1722,16 @@
     <string name="notification_permission_required_for_ride">إذن الإخطار</string>
     <string name="continue_with_google">استمر</string>
     <string name="continue_with_spcial">استمر</string>
+    <string name="cancellation_reason">سبب الإلغاء</string>
+    <string name="type_your_reason_here">اكتب سببك هنا...</string>
+    <string name="driving_to_destination">القيادة إلى وجهة الرحلة</string>
+    <string name="arriving">جاري الوصول</string>
+    <string name="vehicle_label">المركبة - </string>
+    <string name="color_label">لون المركبة - </string>
+    <string name="whatsapp">واتساب</string>
+    <string name="update_current_location">تحديث الموقع الحالي</string>
+    <string name="share_ride_details">مشاركة تفاصيل الرحلة</string>
+    <string name="please_wait_finding_driver">يرجى الانتظار بينما نجد لك سائقًا</string>
+    <string name="driver_finishing_another_ride">سائقك ينهي رحلة أخرى قريبة</string>
 </resources>
 
