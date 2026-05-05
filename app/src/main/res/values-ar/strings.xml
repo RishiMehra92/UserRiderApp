@@ -1709,5 +1709,18 @@
     <string name="map_picker_not_implemented">منتقي الخرائط غير مفعل</string>
     <string name="amount_greater_than_fare">يجب أن يكون المبلغ أكبر من أجرة الرحلة</string>
     <string name="exception_occurred">حدث استثناء</string>
+    <string name="arrived_for_pickup">وصل إلى نقطة الإلتقاط</string>
+    <string name="terms_and_conditions">الشروط والأحكام</string>
+    <string name="bank_detail">تفاصيل البنك</string>
+    <string name="profile">الملف الشخصي</string>
+    <string name="email">البريد الإلكتروني</string>
+    <string name="send_again">أعد الإرسال</string>
+    <string name="continue_with_phone_number">رقم الهاتف</string>
+    <string name="select_country">رمز البلد</string>
+    <string name="enter_your_offer">عرض</string>
+    <string name="update_pickup_location">تحديث</string>
+    <string name="notification_permission_required_for_ride">إذن الإخطار</string>
+    <string name="continue_with_google">استمر</string>
+    <string name="continue_with_spcial">استمر</string>
 </resources>
 
