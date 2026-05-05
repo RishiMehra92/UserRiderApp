@@ -38,6 +38,7 @@ object Preferences {
     @JvmField var KEY_IS_WALLET_ENABLE = "KEY_IS_WALLET_ENABLE"
     @JvmField var KEY_PAY_TAB = "KEY_PAY_TAB"
     @JvmField var KEY_LANGUAGE = "KEY_LANGUAGE"
+    @JvmField var KEY_IS_LANGUAGE_INITIALIZED = "KEY_IS_LANGUAGE_INITIALIZED"
     @JvmField var KEY_MAP_SEQUANCE = "KEY_MAP_SEQUANCE"
     @JvmField var KEY_Reverse_SEQUANCE = "KEY_Reverse_SEQUANCE"
     @JvmField var KEY_SEARCH_SEQUANCE = "KEY_SEARCH_SEQUANCE"
@@ -271,7 +272,6 @@ object Preferences {
         if (accessToken.isNotEmpty()) edit.putString(ACCESS_TOKEN, accessToken)
         if (userId.isNotEmpty()) edit.putString(KEY_USER_ID, userId)
         if (isLogin.isNotEmpty()) edit.putString(com.inride.client.core.network.retrofit.Constants.Is_login, isLogin)
-        if (language.isNotEmpty()) edit.putString(KEY_LANGUAGE, language)
         
         edit.apply()
     }

@@ -24,8 +24,24 @@ object LocaleHelper {
     @JvmStatic
     fun getLanguage(context: Context?): String? {
         if (context == null) return "en"
+
+        // Check if language has been initialized (first launch or after logout)
+        val isInitialized = Preferences.getBool(context, Preferences.KEY_IS_LANGUAGE_INITIALIZED)
+
+        if (!isInitialized) {
+            val systemLang = Locale.getDefault().language
+            // Rule: If system language is Arabic, set app to Arabic. Else, default to English.
+            val languageToSet = if (systemLang == "ar") "ar" else "en"
+
+            // Persist the choice and mark as initialized
+            Preferences.save(context, Preferences.KEY_LANGUAGE, languageToSet)
+            Preferences.saveBool(context, Preferences.KEY_IS_LANGUAGE_INITIALIZED, true)
+
+            return languageToSet
+        }
+
         val lang = Preferences.get(context, Preferences.KEY_LANGUAGE)
-        return if (lang.isNotEmpty()) lang else Locale.getDefault().language
+        return if (lang.isNotEmpty()) lang else "en"
     }
 
     /**
@@ -38,6 +54,7 @@ object LocaleHelper {
 
     fun setLocale(context: Context, language: String): Context {
         Preferences.save(context, Preferences.KEY_LANGUAGE, language)
+        Preferences.saveBool(context, Preferences.KEY_IS_LANGUAGE_INITIALIZED, true)
         // Keep legacy key updated just in case any library depends on it
         persistLegacy(context, language)
 
