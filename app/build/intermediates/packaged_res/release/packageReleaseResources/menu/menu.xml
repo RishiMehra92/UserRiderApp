@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item android:id="@+id/offers"
+        android:icon="@drawable/nav_offer"
+        android:title="Offers"/>
+    <item android:id="@+id/wallet"
+        android:icon="@drawable/nav_wallet"
+        android:title="Wallet"/>
+    <item android:id="@+id/my_rides"
+        android:icon="@drawable/nav_ride"
+        android:title="My Rides"/>
+    <item android:id="@+id/call_support"
+        android:icon="@drawable/ic_nav_support"
+        android:title="Call Support"/>
+    <item android:id="@+id/ticket"
+        android:icon="@drawable/nav_ticket"
+        android:title="Ticket"/>
+
+
+</menu>

@@ -136,7 +136,7 @@ class MapHelper(val activity: HomeActivity) {
      */
     fun updateFindDriverCameraBounds(
         reason: String,
-        durationMS: Int = 1000,
+        durationMS: Int = 150,
         isImmediate: Boolean = false
     ) {
         val map = activity.mMap ?: return
@@ -174,69 +174,16 @@ class MapHelper(val activity: HomeActivity) {
             return
         }
 
-        // 2. Calculate Dynamic Padding
-        val dp = activity.resources.displayMetrics.density
-        val screenHeight = activity.screenHeight
-
-        // --- Top Padding ---
-        // Base margin + Toolbar + Outstanding Banner
-        var top = (20 * dp).toInt()
-        
-        if (binding.rrBlurToolbar.visibility == View.VISIBLE) {
-            // Use safe default (56dp) if view not yet measured
-            top += if (binding.rrBlurToolbar.height > 0) binding.rrBlurToolbar.height else (56 * dp).toInt()
-        }
-        
-        if (include.composeOutstandingTopBanner.visibility == View.VISIBLE) {
-            // Include height + extra gap
-            top += if (include.composeOutstandingTopBanner.height > 0) include.composeOutstandingTopBanner.height else (40 * dp).toInt()
-            top += (10 * dp).toInt()
-        }
-        
-        // --- Bottom Padding ---
-        // Bottom Sheet Height + Promo Banner + Busy Banner
-        
-        // Current sheet height from bottom
-        val sheetTop = include.slidingLayoutConfirm.top
-        val sheetHeight = if (sheetTop > 0 && sheetTop < screenHeight) {
-            screenHeight - sheetTop
-        } else {
-            // Fallback to peek height or 35% screen
-            if (activity.behaviorConfirm != null && activity.behaviorConfirm!!.peekHeight > 0) {
-                activity.behaviorConfirm!!.peekHeight
-            } else {
-                (screenHeight * 0.35f).toInt()
-            }
-        }
-        
-        var bottom = sheetHeight
-        
-        // Promo banner (anchored above sheet)
-        if (include.composePromoBanner.visibility == View.VISIBLE) {
-            // Safe default (70dp) for promo banner
-            bottom += if (include.composePromoBanner.height > 0) include.composePromoBanner.height else (70 * dp).toInt()
-            bottom += (8 * dp).toInt()
-        }
-        
-        // Busy/NoRegion banner (also anchored above sheet)
-        if (include.llNoRegionFound.visibility == View.VISIBLE) {
-            bottom += if (include.llNoRegionFound.height > 0) include.llNoRegionFound.height else (50 * dp).toInt()
-            bottom += (8 * dp).toInt()
-        }
-        
-        // Extra safe margin at bottom
-        bottom += (12 * dp).toInt()
-
-        val horizontal = (45 * dp).toInt()
+        // Update padding dynamically
+        updateFindDriverPadding()
 
         // 3. Apply Padding & Animate
         try {
-            map.setPadding(horizontal, top, horizontal, bottom)
-            
-            val boundsInternalPadding = (32 * dp).toInt()
+            val dp = activity.resources.displayMetrics.density
+            val boundsInternalPadding = (48 * dp).toInt()
             val bounds = builder.build()
             
-            if (isImmediate) {
+            if (reason == "markers_plot" || isImmediate) {
                 map.moveCamera(CameraUpdateFactory.newLatLngBounds(bounds, boundsInternalPadding))
             } else {
                 map.animateCamera(
@@ -253,7 +200,86 @@ class MapHelper(val activity: HomeActivity) {
         }
     }
 
-    fun updateFindDriverCameraBoundsDebounced(reason: String, durationMS: Int = 1000) {
+    private fun updateFindDriverPadding() {
+        val binding = activity.binding ?: return
+        val include = binding.includeFindDriver
+        val dp = activity.resources.displayMetrics.density
+        val screenHeight = activity.screenHeight
+
+        // --- Top Padding ---
+        val statusBarHeight = getStatusBarHeight()
+        var toolbarHeight = if (binding.rrBlurToolbar.visibility == View.VISIBLE) {
+            if (binding.rrBlurToolbar.height > 0) binding.rrBlurToolbar.height else (53 * dp).toInt()
+        } else 0
+        
+        // Final Top Padding Formula: statusBarHeight + toolbarHeight + 32dp margin
+        var top = statusBarHeight + toolbarHeight + (50 * dp).toInt()
+
+        // Account for Outstanding Balance banner if visible
+        if (include.composeOutstandingTopBanner.visibility == View.VISIBLE) {
+            top += if (include.composeOutstandingTopBanner.height > 0) include.composeOutstandingTopBanner.height else (40 * dp).toInt()
+            top += (8 * dp).toInt() // small gap
+        }
+
+        // --- Bottom Padding ---
+        // 1. Calculate Bottom Sheet Height
+        val sheetTop = include.slidingLayoutConfirm.top
+        val sheetHeight = if (sheetTop > 0 && sheetTop < screenHeight) {
+            screenHeight - sheetTop
+        } else {
+            // Safe fallback if view not yet measured or off-screen
+            if (activity.behaviorConfirm != null && activity.behaviorConfirm!!.peekHeight > 0) {
+                activity.behaviorConfirm!!.peekHeight
+            } else {
+                (screenHeight * 0.35f).toInt()
+            }
+        }
+
+        var bottom = sheetHeight
+
+        // 2. Add Promo banner height if visible
+        if (include.composePromoBanner.visibility == View.VISIBLE) {
+            bottom += if (include.composePromoBanner.height > 0) include.composePromoBanner.height else (70 * dp).toInt()
+            bottom += (8 * dp).toInt()
+        }
+
+        // 3. Add Busy/NoRegion banner height if visible
+        if (include.llNoRegionFound.visibility == View.VISIBLE) {
+            bottom += if (include.llNoRegionFound.height > 0) include.llNoRegionFound.height else (50 * dp).toInt()
+            bottom += (8 * dp).toInt()
+        }
+
+        // 4. Add Bottom Safe Inset (Navigation Bar)
+        bottom += getBottomSafeInset()
+
+        // 5. Final extra safety margin
+        bottom += (8 * dp).toInt()
+
+        // Apply Padding
+        logger.d("MapPadding: FindDriver top=$top, bottom=$bottom, statusBar=$statusBarHeight, toolbar=$toolbarHeight")
+        activity.mMap?.setPadding(0, top, 0, bottom)
+    }
+
+    private fun getStatusBarHeight(): Int {
+        val resourceId = activity.resources.getIdentifier("status_bar_height", "dimen", "android")
+        return if (resourceId > 0) activity.resources.getDimensionPixelSize(resourceId) else 0
+    }
+
+    private fun getBottomSafeInset(): Int {
+        val resourceId = activity.resources.getIdentifier("navigation_bar_height", "dimen", "android")
+        return if (resourceId > 0) activity.resources.getDimensionPixelSize(resourceId) else 0
+    }
+
+    private fun isMapEdgeToEdge(): Boolean {
+        val mapFragment = activity.supportFragmentManager.findFragmentById(R.id.googleMap)
+        val mapView = mapFragment?.view ?: return false
+        val location = IntArray(2)
+        mapView.getLocationOnScreen(location)
+        // If Y is 0, it starts at the very top of the screen (behind status bar)
+        return location[1] == 0
+    }
+
+    fun updateFindDriverCameraBoundsDebounced(reason: String, durationMS: Int = 150) {
         findDriverCameraRunnable?.let { findDriverCameraHandler.removeCallbacks(it) }
         val newRunnable = Runnable {
             updateFindDriverCameraBounds(reason, durationMS)

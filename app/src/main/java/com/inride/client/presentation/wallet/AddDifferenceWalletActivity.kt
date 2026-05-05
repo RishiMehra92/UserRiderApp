@@ -36,7 +36,8 @@ class AddDifferenceWalletActivity : BaseComposeActivity() {
     private var sourceLongitude: String = ""
     private var destinationLatitude: String = ""
     private var destinationLongitude: String = ""
-      var isCardPay = true
+    var isCardPay = true
+    private var isRequiredAmountFlow = false
     private var mFullPhone: String = ""
     
     // Ride-related extras to relay to PayActivity
@@ -146,6 +147,7 @@ class AddDifferenceWalletActivity : BaseComposeActivity() {
         mCurrency = intent.getStringExtra("mCurrency") ?: ""
         fareInterval = intent.getStringExtra("fareInterval") ?: ""
         appliedPromo = intent.getIntExtra("appliedPromo", 0)
+        isRequiredAmountFlow = intent.getBooleanExtra("isRequiredAmountFlow", false)
 
         val currency = Preferences.get(this, Preferences.CURRENCY) ?: "SAR"
         var countryCode = Preferences.get(this, Preferences.COUNTRY_CODE) ?: ""
@@ -168,6 +170,10 @@ class AddDifferenceWalletActivity : BaseComposeActivity() {
 
     private fun validateAndPay() {
         val amountStr = fixedAmount
+        if (amountStr <= 0.0) {
+            Toast.makeText(this, getString(R.string.please_enter_valid_amount), Toast.LENGTH_SHORT).show()
+            return
+        }
 
 
         if (!isCardPay) {

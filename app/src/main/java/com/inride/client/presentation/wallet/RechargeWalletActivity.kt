@@ -32,6 +32,7 @@ class RechargeWalletActivity : BaseComposeActivity() {
 
     private var isCardPay = true
     private var minRecharge = 0
+    private var isRequiredAmountFlow = false
     private var mFullPhone: String = ""
 
     // ── Country Picker Launcher ──────────────────────────────
@@ -62,6 +63,7 @@ class RechargeWalletActivity : BaseComposeActivity() {
         val currency = Preferences.get(this, Preferences.CURRENCY) ?: "SAR"
         val countryCode = Preferences.get(this, Preferences.COUNTRY_CODE) ?: ""
         minRecharge = Preferences.getInt(this, Preferences.MIN_RECHARGE)
+        isRequiredAmountFlow = intent.getBooleanExtra("isRequiredAmountFlow", false)
 
         uiState = uiState.copy(
             currency = currency,
@@ -77,7 +79,7 @@ class RechargeWalletActivity : BaseComposeActivity() {
         // Pre-fill amount from intent
         intent.getStringExtra("amountAdd")?.let { amountStr ->
             val mAmt = amountStr.toIntOrNull() ?: 0
-            val finalAmount = if (mAmt > minRecharge) amountStr else "$minRecharge"
+            val finalAmount = if (isRequiredAmountFlow || mAmt > minRecharge) amountStr else "$minRecharge"
             onAmountChanged(finalAmount)
         }
 
@@ -124,13 +126,17 @@ class RechargeWalletActivity : BaseComposeActivity() {
         val value = text.toIntOrNull() ?: 0
         val error = when {
             text.isEmpty() -> ""
-            value < minRecharge -> {
+            !isRequiredAmountFlow && value < minRecharge -> {
                 val currency = Preferences.get(this, Preferences.CURRENCY) ?: "SAR"
                 "Invalid Amount, Please enter an amount equal to or above the minimum recharge value of $minRecharge $currency."
             }
             else -> ""
         }
-        val isEnabled = text.isNotEmpty() && value >= minRecharge
+        val isEnabled = if (isRequiredAmountFlow) {
+            text.isNotEmpty() && value > 0
+        } else {
+            text.isNotEmpty() && value >= minRecharge
+        }
 
         uiState = uiState.copy(
             amountText = text,

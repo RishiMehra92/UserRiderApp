@@ -95,6 +95,7 @@ class RefrralHelper(private val activity: HomeActivity) {
                 activity.setupCurrentLocationButton()
                 // Play firework after sheet has settled to half-expanded
                 activity.showFireAnimation()
+                activity.mapHelper.updateFindDriverCameraBounds("PromoAppliedBanner")
             }, 500)
         }
     }
@@ -165,6 +166,7 @@ class RefrralHelper(private val activity: HomeActivity) {
                                 // Play firework after sheet settles
                                 Handler(android.os.Looper.getMainLooper()).postDelayed({
                                     activity.showFireAnimation()
+                                    activity.mapHelper.updateFindDriverCameraBounds("PromoAppliedManual")
                                 }, 500)
                             }
                             103 -> {

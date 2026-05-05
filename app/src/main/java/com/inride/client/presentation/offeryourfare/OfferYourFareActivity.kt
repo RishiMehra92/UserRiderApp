@@ -243,6 +243,7 @@ class OfferYourFareActivity : AppCompatActivity(), Internetchange {
             putExtra("fareInterval", "${region.fareInterval}")
             putExtra("appliedPromo", 0)
             putExtra("amountAdd", "$amountToAdd")
+            putExtra("isRequiredAmountFlow", true)
             startActivity(this)
         }
     }

@@ -101,7 +101,6 @@ fun PromoBanner(
             .then(
                 if (state.isOutstanding) {
                     Modifier
-                        .padding(horizontal = 16.dp) // Margin from screen edges
                         .shadow(elevation = 8.dp, shape = RoundedCornerShape(12.dp))
                         .background(
                             color = InRideColors.DarkBlue,

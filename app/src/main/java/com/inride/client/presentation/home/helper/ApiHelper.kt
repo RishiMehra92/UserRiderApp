@@ -3161,6 +3161,7 @@ class ApiHelper(private val activity: HomeActivity) {
                 
                 val intent = Intent(activity.mContext, AddDifferenceWalletActivity::class.java).apply {
                     putExtra("amountAdd", "$mAmt")
+                    putExtra("isRequiredAmountFlow", true)
                     putExtra("rideDistance", "${region.rideDistance}")
                     putExtra("sourceLatitude", "${activity.sourceLatitude}")
                     putExtra("sourceLongitude", "${activity.sourceLongitude}")

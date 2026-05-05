@@ -76,7 +76,7 @@ fun VehicleRegionList(
         // to the parent View system.
         Column(
             modifier = if (isSecondList && maxItems == 2) {
-                modifier.fillMaxWidth().heightIn(max = 132.dp)
+                modifier.fillMaxWidth().heightIn(max = 120.dp)
             } else {
                 modifier.fillMaxWidth()
             }

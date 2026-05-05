@@ -157,8 +157,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_gravity="top"
-                android:layout_marginStart="@dimen/_15sdp"
-                android:layout_marginEnd="@dimen/_15sdp"
+                android:layout_marginStart="@dimen/_10sdp"
+                android:layout_marginEnd="@dimen/_10sdp"
                 android:layout_marginTop="@dimen/_58sdp"
                 android:elevation="10dp"
                 android:visibility="gone" />
@@ -432,7 +432,7 @@
                 android:background="@drawable/rounded_dialog"
                 android:elevation="@dimen/_8sdp"
                 android:clipToOutline="true"
-                app:behavior_peekHeight="@dimen/_300sdp"
+                app:behavior_peekHeight="@dimen/_290sdp"
                 android:visibility="visible"
                 android:focusable="true"
                 app:behavior_hideable="false"
@@ -1069,7 +1069,7 @@
                 android:id="@+id/slidingLayoutBottomConfirm"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:behavior_peekHeight="@dimen/_120sdp"
+                app:behavior_peekHeight="@dimen/_112sdp"
                 app:behavior_hideable="false"
                 android:visibility="visible"
                 app:layout_behavior="@string/bottom_sheet_behavior">
@@ -1110,7 +1110,6 @@
                             android:layout_height="match_parent"
                             android:visibility="visible"
                             android:orientation="horizontal">
-
 
 
                             <LinearLayout

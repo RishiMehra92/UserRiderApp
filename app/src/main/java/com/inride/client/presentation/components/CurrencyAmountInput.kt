@@ -20,8 +20,10 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -29,6 +31,7 @@ import androidx.compose.ui.unit.sp
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsFamily
+import androidx.compose.runtime.*
 
 @Composable
 fun CurrencyAmountInput(
@@ -73,50 +76,70 @@ fun CurrencyAmountInput(
             }
 
             // Amount field
-            BasicTextField(
-            value = amount,
-            onValueChange = { newValue ->
-                if (newValue.length <= maxLength && newValue.all { it.isDigit() }) {
-                    onAmountChange(newValue)
-                }
-            },
-            textStyle = TextStyle(
-                fontFamily = PoppinsFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = amountFontSize,
-                color = InRideColors.Black
-            ),
-            keyboardOptions = KeyboardOptions(
-                keyboardType = KeyboardType.Number,
-                imeAction = if (onDone != null) ImeAction.Done else ImeAction.Default
-            ),
-            keyboardActions = if (onDone != null) {
-                KeyboardActions(onDone = { onDone() })
-            } else {
-                KeyboardActions.Default
-            },
-            singleLine = true,
-            cursorBrush = SolidColor(InRideColors.DarkBlue),
-            decorationBox = { innerTextField ->
-                Box {
-                    if (amount.isEmpty()) {
-                        PoppinsText(
-                            text = placeholder,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = amountFontSize,
-                            color = Color(0xFFCCCCCC)
-                        )
-                    }
-                    innerTextField()
-                }
-            },
-            modifier = Modifier
-                .widthIn(min = minFieldWidth, max = maxFieldWidth)
-                .then(
-                    if (focusRequester != null) Modifier.focusRequester(focusRequester)
-                    else Modifier
+            var textFieldValueState by remember {
+                mutableStateOf(
+                    TextFieldValue(
+                        text = amount,
+                        selection = TextRange(amount.length)
+                    )
                 )
-        )
+            }
+
+            // Sync state with prop if prop changes from outside
+            LaunchedEffect(amount) {
+                if (amount != textFieldValueState.text) {
+                    textFieldValueState = textFieldValueState.copy(
+                        text = amount,
+                        selection = TextRange(amount.length)
+                    )
+                }
+            }
+
+            BasicTextField(
+                value = textFieldValueState,
+                onValueChange = { newValue ->
+                    if (newValue.text.length <= maxLength && newValue.text.all { it.isDigit() }) {
+                        textFieldValueState = newValue
+                        onAmountChange(newValue.text)
+                    }
+                },
+                textStyle = TextStyle(
+                    fontFamily = PoppinsFamily,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = amountFontSize,
+                    color = InRideColors.Black
+                ),
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Number,
+                    imeAction = if (onDone != null) ImeAction.Done else ImeAction.Default
+                ),
+                keyboardActions = if (onDone != null) {
+                    KeyboardActions(onDone = { onDone() })
+                } else {
+                    KeyboardActions.Default
+                },
+                singleLine = true,
+                cursorBrush = SolidColor(InRideColors.DarkBlue),
+                decorationBox = { innerTextField ->
+                    Box {
+                        if (amount.isEmpty()) {
+                            PoppinsText(
+                                text = placeholder,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = amountFontSize,
+                                color = Color(0xFFCCCCCC)
+                            )
+                        }
+                        innerTextField()
+                    }
+                },
+                modifier = Modifier
+                    .widthIn(min = minFieldWidth, max = maxFieldWidth)
+                    .then(
+                        if (focusRequester != null) Modifier.focusRequester(focusRequester)
+                        else Modifier
+                    )
+            )
         }
     }
 }

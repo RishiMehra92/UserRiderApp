@@ -1741,6 +1741,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                             val numericBalance = rawBalance.replace("-", "").replace(mCurrency ?: "", "").trim()
                             val intent = Intent(mContext, RechargeWalletActivity::class.java)
                             intent.putExtra("amountAdd", numericBalance)
+                            intent.putExtra("isRequiredAmountFlow", true)
                             startActivity(intent)
                         },
                         onCancel = {
