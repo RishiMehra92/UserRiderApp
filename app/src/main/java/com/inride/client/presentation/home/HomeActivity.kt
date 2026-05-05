@@ -1646,7 +1646,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                         if (whatsappNumber.isNotBlank()) {
                             openWhatsApp(whatsappNumber)
                         } else {
-                            Toast.makeText(mContext, "WhatsApp support not available", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(mContext, getString(R.string.whatsapp_support_not_available), Toast.LENGTH_SHORT).show()
                         }
                     },
                     onShareRide = { arrivingViewModel.onShareRideClicked() },
@@ -2942,7 +2942,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 currentEditFocus = false
                 whereToState = whereToState.copy(requestDestinationFocus = false)
                 binding?.includeHomeInitial?.editTextSearchInitial?.requestFocus()
-                Toast.makeText(mContext, "Please enter start location", Toast.LENGTH_SHORT).show()
+                Toast.makeText(mContext, getString(R.string.please_enter_start_location), Toast.LENGTH_SHORT).show()
             } else {
                 // If everything is set, we can either trigger search results or vehicle lookup
                 // Requirements: On selecting current location, refresh fare lookup if both points are set.

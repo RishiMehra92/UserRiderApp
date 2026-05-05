@@ -282,6 +282,7 @@
     <string name="back_button">Back button</string>
     <string name="back_caps">BACK</string>
     <string name="back_online">Back Online</string>
+    <string name="back_to_home">Back to home</string>
     <string name="bad">Bad :(</string>
     <string name="bad_feedback">bad feedback</string>
     <string name="bad_only">Bad</string>
@@ -894,6 +895,7 @@
     <string name="new_password_empty_error">Please enter new password</string>
     <string name="new_password_length_error_format">New Password must be of atleast %s characters</string>
     <string name="new_password_same_error">New Password is same as the old one</string>
+    <string name="new_request">New Request</string>
     <string name="next">Next</string>
     <string name="next_promotion">Next Promotion</string>
     <string name="nl_add_paytm_wallet">Add Paytm Wallet</string>
@@ -1078,6 +1080,7 @@
     <string name="perm_location_rational_splash">%s would need location permission to show you nearby drivers.</string>
     <string name="perm_location_rational_splash_jugnoo">%s would need location permission to show you nearby drivers or services.</string>
     <string name="permission_denied_contacts">Permission denied to read contacts</string>
+    <string name="permission_denied_read_contacts">Permission denied to read contacts</string>
     <string name="permission_necessary">Permission necessary</string>
     <string name="permissions_mandatory">These permissions are mandatory for the application. Please allow access.</string>
     <string name="permissions_required">Permissions Required</string>
@@ -1405,6 +1408,7 @@
     <string name="submit">Submit</string>
     <string name="submit_caps">SUBMIT</string>
     <string name="submit_feedback_caps">SUBMIT FEEDBACK</string>
+    <string name="success">Success!</string>
     <string name="successful">Successful</string>
     <string name="support">SUPPORT</string>
     <string name="support_caps">SUPPORT</string>
@@ -1591,6 +1595,7 @@
     <string name="what_would_you_like_to_ndo_today">What would you like to do today?</string>
     <string name="whatsapp">WhatsApp</string>
     <string name="whatsapp_not_installed">WhatsApp not Installed</string>
+    <string name="whatsapp_support_not_available">WhatsApp support not available</string>
     <string name="whatwecanimprove">What we can improved?</string>
     <string name="where_are_you">Where are you?</string>
     <string name="who_are_we">Who are we?</string>

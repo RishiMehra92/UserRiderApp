@@ -7550,6 +7550,7 @@ string back
 string back_button
 string back_caps
 string back_online
+string back_to_home
 string bad
 string bad_feedback
 string bad_only
@@ -8581,6 +8582,7 @@ string new_password
 string new_password_empty_error
 string new_password_length_error_format
 string new_password_same_error
+string new_request
 string next
 string next_promotion
 string nl_add_paytm_wallet
@@ -8915,6 +8917,7 @@ string perm_contacts_rational
 string perm_location_rational_splash
 string perm_location_rational_splash_jugnoo
 string permission_denied_contacts
+string permission_denied_read_contacts
 string permission_necessary
 string permissions_mandatory
 string permissions_required
@@ -9280,6 +9283,7 @@ string subject
 string submit
 string submit_caps
 string submit_feedback_caps
+string success
 string successful
 string support
 string support_caps
@@ -9480,6 +9484,7 @@ string what_would_you_like_to_get_done_today
 string what_would_you_like_to_ndo_today
 string whatsapp
 string whatsapp_not_installed
+string whatsapp_support_not_available
 string whatwecanimprove
 string where_are_you
 string who_are_we

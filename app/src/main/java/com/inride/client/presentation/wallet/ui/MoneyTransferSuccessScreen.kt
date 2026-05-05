@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -72,7 +73,7 @@ fun MoneyTransferSuccessScreen(
 
             // "Success!" text
             PoppinsText(
-                text = "Success!",
+                text = stringResource(R.string.success),
                 fontWeight = FontWeight.Medium,
                 fontSize = 18.sp,
                 color = InRideColors.Green,
@@ -112,7 +113,7 @@ fun MoneyTransferSuccessScreen(
                 contentAlignment = Alignment.Center
             ) {
                 PoppinsText(
-                    text = "Back to home",
+                    text = stringResource(R.string.back_to_home),
                     fontWeight = FontWeight.Bold,
                     fontSize = 14.sp,
                     color = InRideColors.Black,
@@ -131,7 +132,7 @@ fun MoneyTransferSuccessScreen(
                 contentAlignment = Alignment.Center
             ) {
                 PoppinsText(
-                    text = "New Request",
+                    text = stringResource(R.string.new_request),
                     fontWeight = FontWeight.Bold,
                     fontSize = 14.sp,
                     color = Color.White,

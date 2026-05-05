@@ -126,7 +126,7 @@ fun AccessContactScreen(
         // ── Permission denied message ──
         if (uiState.permissionDenied) {
             PoppinsText(
-                text = "Permission denied to read contacts",
+                text = stringResource(R.string.permission_denied_read_contacts),
                 fontSize = 14.sp,
                 color = Color(0xFF888888),
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 20.dp)

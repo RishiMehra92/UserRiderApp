@@ -186,6 +186,7 @@
     <string name="back_button">زر الرجوع</string>
     <string name="back_caps">الرجوع</string>
     <string name="back_online">متصل الآن</string>
+    <string name="back_to_home">العودة إلى الرئيسية</string>
     <string name="bad">سئ :(</string>
     <string name="bad_feedback">تقييم سيء</string>
     <string name="bad_only">سئ</string>
@@ -680,6 +681,7 @@
     <string name="fare_details">تفاصيل الاجرة</string>
     <string name="fare_estimate">الأجرة المقدرة</string>
     <string name="fare_note">ملاحظة: هذه مجرد قيمة تقديريه، قد تختلف التكلفة الفعلية باختلاف الوقت والمسافة</string>
+    <string name="fare_offer_description">يمكنك تقديم أجرة أعلى ليتم اصطحابك بشكل أسرع</string>
     <string name="fare_threshold_distance_message_format">أول  %s مشمولة في السعر الأساسي</string>
     <string name="fares_updated">تم تحديث الأجرة</string>
     <string name="fatafat">بقالة</string>
@@ -1066,6 +1068,7 @@
     <string name="new_password_empty_error">الرجاء إدخال كلمة المرور الجديدة</string>
     <string name="new_password_length_error_format">كلمة المرور الجديدة يجب أن تكون على الأقل  %s من الأحرف</string>
     <string name="new_password_same_error">كلمة المرور الجديدة هي نفس كلمة المرور القديمة</string>
+    <string name="new_request">طلب جديد</string>
     <string name="next">التالي</string>
     <string name="next_promotion">Next Promotion</string>
     <string name="nl_add_paytm_wallet">إضافة محفظة Paytm</string>
@@ -1111,6 +1114,7 @@
     <string name="no_card_added">لا يوجد بطاقة مضافة </string>
     <string name="no_connection">لا يوجد اتصال</string>
     <string name="no_connection_tap_to_retry">No internet connection, tap to retry</string>
+    <string name="no_contacts_found">لم يتم العثور على جهات اتصال</string>
     <string name="no_continue_with_current_pickup">لا، إستمر بنفس موقع الركوب الحالي</string>
     <string name="no_country_found">لم يتم العثور على مدينة</string>
     <string name="no_coupons_available">ليس هناك كوبونات متاحه</string>
@@ -1152,6 +1156,7 @@
     <string name="number_of_first_rides">عدد \n الرحلات الأولي </string>
     <string name="number_should_not_start_with_zero">يجب ألا يبدأ رقم الهاتف بـ 0</string>
     <string name="offer_auto_applied_message_format">الكوبون المحدد. سيتم تطبيقه تلقائيًا على  %s.</string>
+    <string name="offer_too_low_error">يجب أن يكون العرض أعلى من %1$s %2$s</string>
     <string name="offer_your_fare">عرض الأجرة الخاصة بك</string>
     <string name="offers">العروض</string>
     <string name="offers_and_coupons">العروض والكوبونات</string>
@@ -1384,6 +1389,7 @@
     <string name="perm_location_rational_splash">سيحتاج  %sإلى إذن موقع ليظهر لك السائقين بالقرب منك</string>
     <string name="perm_location_rational_splash_jugnoo">سيحتاج  %s إلى إذن الموقع ليظهر لك السائقين الأقرب أو الخدمات القريبة.</string>
     <string name="permission_denied_contacts">تم رفض إذن قراءة جهات الاتصال</string>
+    <string name="permission_denied_read_contacts">تم رفض الإذن لقراءة جهات الاتصال</string>
     <string name="permission_necessary">التصريح ضروري</string>
     <string name="permissions_mandatory">هذه الأذونات إلزامية للتطبيق. يرجى السماح بالوصول.</string>
     <string name="permissions_required">مطلوب إذن</string>
@@ -1732,6 +1738,7 @@
     <string name="submit">إرسال</string>
     <string name="submit_caps">إرسال</string>
     <string name="submit_feedback_caps">إرسال التقييم</string>
+    <string name="success">تم بنجاح!</string>
     <string name="successful">ناجح</string>
     <string name="support">الدعم الفني</string>
     <string name="support_caps">دعم</string>
@@ -1923,6 +1930,7 @@
     <string name="what_would_you_like_to_ndo_today">ما الذي ترغب في فعله اليوم؟</string>
     <string name="whatsapp">واتساب</string>
     <string name="whatsapp_not_installed">الواتس آب غير مسجل</string>
+    <string name="whatsapp_support_not_available">دعم واتساب غير متوفر</string>
     <string name="whatwecanimprove">ما الذي يمكننا تحسينه ؟</string>
     <string name="where_are_you">أين أنت؟</string>
     <string name="who_are_we">نبذة عن الشركة</string>
@@ -1969,7 +1977,7 @@
     <string name="your_ride_has_started">بدأت رحلتك</string>
     <string name="your_schedule_ride_has_been_confirmed">تم تأكيد جدولة رحلتك</string>
     <string name="your_treat_to_beat_heat_nis_on_the_way">علاجك للتغلب على الحرارة في الطريق.</string>
-    <string name="your_trips"> الرحلات السابقة </string>
+    <string name="your_trips">رحلاتك</string>
     <string name="your_upcoming_promo">خلّك قريب ، وانتظر العروض الترويجية والمكافآت القادمة .</string>
     <string name="your_wallet_payment">رصيد محفظتك هو </string>
 </resources>

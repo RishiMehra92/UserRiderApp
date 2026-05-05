@@ -1235,7 +1235,7 @@
     <string name="tap_to_retry">إضغط لإعادة المحاولة</string>
     <string name="payford_card_failure">لم تتم إضافة البطاقة. حاول مرة اخرى</string>
     <string name="delete_account_confirm">هل أنت متأكد أنك تريد حذف حسابك نهائياً؟</string>
-    <string name = "your_trips"> الرحلات السابقة </string>
+    <string name="your_trips">رحلاتك</string>
     <string name="pay_later">نقداً</string>
     <string name="action_add_card_pay_way">إضافة بطاقة</string>
     <string name="delete_account">حذف الحساب</string>
@@ -1735,5 +1735,13 @@
     <string name="driver_finishing_another_ride">سائقك ينهي رحلة أخرى قريبة</string>
     <string name="close">إغلاق</string>
     <string name="permissions_mandatory">هذه الأذونات إلزامية للتطبيق. يرجى السماح بالوصول.</string>
+    <string name="success">تم بنجاح!</string>
+    <string name="back_to_home">العودة إلى الرئيسية</string>
+    <string name="new_request">طلب جديد</string>
+    <string name="whatsapp_support_not_available">دعم واتساب غير متوفر</string>
+    <string name="permission_denied_read_contacts">تم رفض الإذن لقراءة جهات الاتصال</string>
+    <string name="fare_offer_description">يمكنك تقديم أجرة أعلى ليتم اصطحابك بشكل أسرع</string>
+    <string name="no_contacts_found">لم يتم العثور على جهات اتصال</string>
+    <string name="offer_too_low_error">يجب أن يكون العرض أعلى من %1$s %2$s</string>
 </resources>
 

@@ -1815,4 +1815,9 @@
     <string name="driver_finishing_another_ride">Your driver is finishing another ride nearby</string>
     <string name="close">Close</string>
     <string name="permissions_mandatory">These permissions are mandatory for the application. Please allow access.</string>
+    <string name="success">Success!</string>
+    <string name="back_to_home">Back to home</string>
+    <string name="new_request">New Request</string>
+    <string name="whatsapp_support_not_available">WhatsApp support not available</string>
+    <string name="permission_denied_read_contacts">Permission denied to read contacts</string>
 </resources>
