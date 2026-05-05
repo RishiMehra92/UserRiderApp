@@ -21,6 +21,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.app.NotificationManagerCompat
+import androidx.compose.ui.res.stringResource
 import com.inride.client.R
 import com.inride.client.core.common.Preferences
 import com.inride.client.core.network.retrofit.Constants
@@ -76,7 +77,7 @@ fun SessionExpiredScreen(onSignInAgain: () -> Unit) {
                 contentAlignment = Alignment.Center
             ) {
                 PoppinsText(
-                    text = "Session expired",
+                    text = stringResource(R.string.session_expired),
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
                     color = InRideColors.Black,
@@ -116,7 +117,7 @@ fun SessionExpiredScreen(onSignInAgain: () -> Unit) {
 
             // Sign In Again button
             PoppinsButton(
-                text = "SIGN-IN AGAIN",
+                text = stringResource(R.string.sign_in_again),
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 20.dp),
                 onClick = {
                     onSignInAgain()

@@ -12,7 +12,7 @@
 
     <string name="fb_ApplicationID">943312907408737</string>
     <string name="fb_ClientToken">f84cae6873e63c07be864925c15038a0</string>
-    <string name="no_internet_connection_message">Couldn\'t connect with Internet. Make sure device wifi or mobile data is turned on. </string>
+    <string name="no_internet_connection_message">يرجى التحقق من اتصالك بالإنترنت والمحاولة مرة أخرى</string>
     <string name="send_code">Resend Code</string>
     <string name="safety">أمان</string>
     <!-- \n\nPeople with autos can offer rides to users who find taxis a bit too expensive. -->
@@ -25,7 +25,7 @@
     <string name="sign_up">تسجيل الإشتراك</string>
     <string name="or">او</string>
     <string name="withdrawl_account">السحب عن طريق حساب بنكي</string>
-    <string name="no_internet_connection">ليس هناك إتصال بالإنترنت</string>
+    <string name="no_internet_connection">لا يوجد اتصال بالإنترنت</string>
     <string name="call_to_book">اتصل للحجز</string>
     <string name="ok">حسناً</string>
     <string name="payout">السحوبات</string>
@@ -792,7 +792,7 @@
     <string name="invalid_number">رقم غير صالح</string>
     <string name="name_is_required">الأسم مطلوب</string>
     <string name="enter_contact_number">إدخل رقم إتصال </string>
-    <string name="whatsapp_not_installed">الواتس آب غير مسجل</string>
+    <string name="whatsapp_not_installed">واتساب غير مثبت</string>
     <string name="choose_email_client">إختر عميل بريد الكتروني:</string>
     <string name="you_havent_tried_app_yet">لم تجرب  %s حتى الآن.</string>
     <string name="some_error_occured_tap_to_retry">بعض الأخطاء حدثت، إضغط للمحاولة مرة أخرى</string>
@@ -956,7 +956,7 @@
     <string name="convenience_charges_rs_10">رسوم الراحة  &currency;10</string>
     <string name="show_more_camel_case">عرض المزيد</string>
     <string name="cashback_nkjhkj">cashback kjhkj</string>
-    <string name="try_again">حاول ثانية</string>
+    <string name="try_again">حاول مرة أخرى</string>
     <string name="back_caps">الرجوع</string>
     <string name="album_name">أسم الألبوم</string>
     <string name="snippet">قصاصة</string>
@@ -1744,5 +1744,6 @@
     <string name="no_contacts_found">لم يتم العثور على جهات اتصال</string>
     <string name="offer_too_low_error">يجب أن يكون العرض أعلى من %1$s %2$s</string>
     <string name="no_banks_available">لا توجد بنوك متاحة</string>
+    <string name="sign_in_again">تسجيل الدخول مرة أخرى</string>
 </resources>
 

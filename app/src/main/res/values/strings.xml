@@ -1821,4 +1821,5 @@
     <string name="whatsapp_support_not_available">WhatsApp support not available</string>
     <string name="permission_denied_read_contacts">Permission denied to read contacts</string>
     <string name="no_banks_available">No banks available</string>
+    <string name="sign_in_again">SIGN-IN AGAIN</string>
 </resources>

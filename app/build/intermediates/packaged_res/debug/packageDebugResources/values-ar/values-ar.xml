@@ -786,8 +786,8 @@
     <string name="no_driver_nearby_try_again">لسوء الحظ، لا يتوفر أي سائقين بالقرب منك \nيرجى المحاولة بعد وقت ما</string>
     <string name="no_drivers_found">لم يتم العثور على سائقين!</string>
     <string name="no_internet">لا يوجد اتصال بالإنترنت.</string>
-    <string name="no_internet_connection">ليس هناك إتصال بالإنترنت</string>
-    <string name="no_internet_connection_message">Couldn\'t connect with Internet. Make sure device wifi or mobile data is turned on. </string>
+    <string name="no_internet_connection">لا يوجد اتصال بالإنترنت</string>
+    <string name="no_internet_connection_message">يرجى التحقق من اتصالك بالإنترنت والمحاولة مرة أخرى</string>
     <string name="no_keep_ride">لا، استمر بالرحلة</string>
     <string name="no_location_found">لم يتم العثور على موقع</string>
     <string name="no_net_text">الإنترنت الخاص بنا لا يعمل. \nيرجى المحاولة مرة أخرى.</string>
@@ -1204,6 +1204,7 @@
     <string name="show_more">إظهار المزيد</string>
     <string name="show_more_camel_case">عرض المزيد</string>
     <string name="side_menu">القائمة الجانبية</string>
+    <string name="sign_in_again">تسجيل الدخول مرة أخرى</string>
     <string name="sign_up">تسجيل الإشتراك</string>
     <string name="skip">تخطي</string>
     <string name="skip_this_step"><u>تخطي هذه الخطوة</u></string>
@@ -1318,7 +1319,7 @@
     <string name="trip_total">إجمالي الرحلة</string>
     <string name="trms">إذا كنت تقوم بإنشاء حساب جديد، تأكد من قبول الشروط والأحكام و سياسة الخصوصية </string>
     <string name="trouble_description">وصف المشكلة</string>
-    <string name="try_again">حاول ثانية</string>
+    <string name="try_again">حاول مرة أخرى</string>
     <string name="turn_flashlight_off">المصباح اليدوي متوقف</string>
     <string name="turn_flashlight_on">المصباح اليدوي مشغل</string>
     <string name="turn_on_location_service">قم بتشغيل خدمات موقعك لجلب موقعك الحالي</string>
@@ -1421,7 +1422,7 @@
     <string name="what_would_you_like_to_get_done_today">ما الذي ترغب في \n إنهاؤه اليوم؟</string>
     <string name="what_would_you_like_to_ndo_today">ما الذي ترغب في فعله اليوم؟</string>
     <string name="whatsapp">واتساب</string>
-    <string name="whatsapp_not_installed">الواتس آب غير مسجل</string>
+    <string name="whatsapp_not_installed">واتساب غير مثبت</string>
     <string name="whatsapp_support_not_available">دعم واتساب غير متوفر</string>
     <string name="whatwecanimprove">ما الذي يمكننا تحسينه ؟</string>
     <string name="where_are_you">أين أنت؟</string>

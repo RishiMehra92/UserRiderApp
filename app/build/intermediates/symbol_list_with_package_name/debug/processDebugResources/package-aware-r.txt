@@ -9244,6 +9244,7 @@ string sibs_multibanco
 string side_menu
 string side_sheet_accessibility_pane_title
 string side_sheet_behavior
+string sign_in_again
 string sign_up
 string skip
 string skip_this_step

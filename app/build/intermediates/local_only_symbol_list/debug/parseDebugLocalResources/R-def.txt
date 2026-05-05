@@ -2108,6 +2108,7 @@ string show_less
 string show_more
 string show_more_camel_case
 string side_menu
+string sign_in_again
 string sign_up
 string skip
 string skip_this_step

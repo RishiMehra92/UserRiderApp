@@ -3797,7 +3797,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             i.data = Uri.parse(url)
             startActivity(i)
         } catch (e: Exception) {
-            Toast.makeText(this, "WhatsApp not installed", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.whatsapp_not_installed), Toast.LENGTH_SHORT).show()
         }
     }
 

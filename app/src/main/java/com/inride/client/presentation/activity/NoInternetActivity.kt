@@ -18,6 +18,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.inride.client.R
+import androidx.compose.ui.res.stringResource
 import com.inride.client.core.util.MyApplication
 import com.inride.client.presentation.auth.splash.SplashScreenActivity
 import com.inride.client.presentation.theme.InRideColors
@@ -58,7 +60,7 @@ fun NoInternetScreen(onTryAgain: () -> Unit) {
         ) {
             // Center message
             PoppinsText(
-                text = "You have no internet connection",
+                text = stringResource(R.string.no_internet_connection),
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Medium,
                 color = InRideColors.Black,
@@ -83,7 +85,7 @@ fun NoInternetScreen(onTryAgain: () -> Unit) {
                 contentAlignment = Alignment.Center
             ) {
                 PoppinsText(
-                    text = "Try Again",
+                    text = stringResource(R.string.try_again),
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold,
                     color = InRideColors.White,
