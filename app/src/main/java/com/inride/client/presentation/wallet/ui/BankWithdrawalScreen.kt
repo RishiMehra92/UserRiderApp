@@ -262,7 +262,7 @@ private fun BankDropdown(
                     }
                 } else if (bankList.isEmpty()) {
                     PoppinsText(
-                        text = "No banks available",
+                        text = stringResource(R.string.no_banks_available),
                         fontSize = 14.sp,
                         color = Color(0xFF888888),
                         modifier = Modifier.padding(15.dp)

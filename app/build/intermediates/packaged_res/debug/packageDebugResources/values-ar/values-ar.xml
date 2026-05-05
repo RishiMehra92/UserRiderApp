@@ -767,6 +767,7 @@
     <string name="no_address">عنوان غير صالح</string>
     <string name="no_app_found_share_pdf">لم يتم العثور على تطبيق لمشاركة ملف PDF</string>
     <string name="no_available_offers">ليس هناك عروض متاحه</string>
+    <string name="no_banks_available">لا توجد بنوك متاحة</string>
     <string name="no_campaign_currently">لا توجد حملات حاليا</string>
     <string name="no_caps">لا</string>
     <string name="no_card_added">لا يوجد بطاقة مضافة </string>

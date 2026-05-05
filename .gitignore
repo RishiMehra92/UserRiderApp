@@ -26,3 +26,6 @@ local.properties
 *.zip
 *.aar
 *.keystore
+# Testing
+driverCode/
+/driverCode/

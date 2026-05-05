@@ -1667,6 +1667,7 @@ string no
 string no_address
 string no_app_found_share_pdf
 string no_available_offers
+string no_banks_available
 string no_campaign_currently
 string no_caps
 string no_card_added

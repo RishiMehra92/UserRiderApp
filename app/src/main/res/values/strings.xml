@@ -1820,4 +1820,5 @@
     <string name="new_request">New Request</string>
     <string name="whatsapp_support_not_available">WhatsApp support not available</string>
     <string name="permission_denied_read_contacts">Permission denied to read contacts</string>
+    <string name="no_banks_available">No banks available</string>
 </resources>

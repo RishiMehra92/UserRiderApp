@@ -936,6 +936,7 @@
     <string name="no_address">Not a valid Address</string>
     <string name="no_app_found_share_pdf">No app found to share PDF</string>
     <string name="no_available_offers">No offers available yet!</string>
+    <string name="no_banks_available">No banks available</string>
     <string name="no_campaign_currently">No campaign currently</string>
     <string name="no_caps">NO</string>
     <string name="no_card_added">No cards added</string>

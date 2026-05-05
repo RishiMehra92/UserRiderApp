@@ -244,7 +244,7 @@ class SendCreditActivity : BaseComposeActivity() {
                             com.inride.client.core.util.Utils.logoutUser(this, this)
                         }
                         else -> {
-                            Toast.makeText(this, "Send failed", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(this, getString(R.string.send_failed), Toast.LENGTH_SHORT).show()
                         }
                     }
                 }
@@ -278,7 +278,7 @@ class SendCreditActivity : BaseComposeActivity() {
                             com.inride.client.core.util.Utils.logoutUser(this, this)
                         }
                         else -> {
-                            Toast.makeText(this, "Request failed", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(this, getString(R.string.request_failed), Toast.LENGTH_SHORT).show()
                         }
                     }
                 }
