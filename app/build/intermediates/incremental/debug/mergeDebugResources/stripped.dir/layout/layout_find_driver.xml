@@ -192,7 +192,7 @@
                             android:id="@+id/tvNoRegionTitle"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="@font/poppins_regular"
+                            android:fontFamily="@font/app_font_regular"
                             android:gravity="start"
                             android:paddingStart="@dimen/_10sdp"
                             android:paddingEnd="@dimen/_10sdp"
@@ -268,7 +268,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_centerHorizontal="true"
-                            android:fontFamily="@font/poppins_regular"
+                            android:fontFamily="@font/app_font_regular"
                             android:gravity="center_vertical"
                             android:text="@string/assigning_state_edit_text_hint"
                             android:textAllCaps="false"
@@ -547,7 +547,7 @@
                                         android:textColor="@color/white"
                                         android:textSize="18dp"
                                         android:layout_marginTop="5dp"
-                                        android:fontFamily="@font/poppins_bold" />
+                                        android:fontFamily="@font/app_font_bold" />
 
                                     <TextView
                                         android:layoutDirection="locale"
@@ -561,7 +561,7 @@
                                         android:textSize="14dp"
                                         android:layout_marginTop="5dp"
                                         android:layout_marginBottom="5dp"
-                                        android:fontFamily="@font/poppins_regular" />
+                                        android:fontFamily="@font/app_font_regular" />
 
 
                                 </LinearLayout>
@@ -581,7 +581,7 @@
                                         android:maxLines="1"
                                         android:textColor="@color/white"
                                         android:textSize="14dp"
-                                        android:fontFamily="@font/poppins_medium" />
+                                        android:fontFamily="@font/app_font_medium" />
 
 
                                     <ImageView
@@ -679,7 +679,7 @@
                                         android:textColor="@color/blue_new"
                                         android:layout_marginEnd="@dimen/_5sdp"
                                         android:textSize="14dp"
-                                        android:fontFamily="@font/poppins_bold"
+                                        android:fontFamily="@font/app_font_bold"
                                         android:layout_marginStart="@dimen/_5sdp"
                                         android:text="@string/back">
                                     </TextView>
@@ -710,7 +710,7 @@
                                         android:textColor="@color/blue_new"
                                         android:layout_marginEnd="@dimen/_5sdp"
                                         android:textSize="14dp"
-                                        android:fontFamily="@font/poppins_bold"
+                                        android:fontFamily="@font/app_font_bold"
                                         android:layout_marginStart="@dimen/_5sdp"
                                         android:text="@string/hourly_ride">
                                     </TextView>
@@ -731,7 +731,7 @@
                                 android:layout_marginStart="@dimen/_5sdp"
                                 android:layout_gravity="center"
                                 android:textSize="@dimen/_16sdp"
-                                android:fontFamily="@font/poppins_bold"
+                                android:fontFamily="@font/app_font_bold"
                                 android:textColor="@color/black"
                                 >
 
@@ -773,7 +773,7 @@
                                         android:textColor="@color/blue_new"
                                         android:layout_marginEnd="@dimen/_5sdp"
                                         android:textSize="14dp"
-                                        android:fontFamily="@font/poppins_bold"
+                                        android:fontFamily="@font/app_font_bold"
                                         android:layout_marginStart="@dimen/_5sdp"
                                         android:text="@string/Now">
                                     </TextView>
@@ -795,7 +795,7 @@
                                     android:textColor="@color/blue_new"
                                     android:layout_marginEnd="@dimen/_5sdp"
                                     android:textSize="14dp"
-                                    android:fontFamily="@font/poppins_bold"
+                                    android:fontFamily="@font/app_font_bold"
                                     android:layout_marginStart="@dimen/_5sdp"
                                     android:text="@string/Now">
 
@@ -901,7 +901,7 @@
                         android:gravity="center"
                         android:singleLine="true"
                         android:text="@string/recent_locations"
-                        android:fontFamily="@font/poppins_regular"
+                        android:fontFamily="@font/app_font_regular"
                         android:textColor="@color/greennew"
                         android:textSize="@dimen/_20sdp"
                         android:visibility="visible" />
@@ -924,7 +924,7 @@
                         android:singleLine="true"
                         android:text="@string/saved_places"
                         android:layout_weight="1"
-                        android:fontFamily="@font/poppins_regular"
+                        android:fontFamily="@font/app_font_regular"
                         android:textColor="@color/mylocationcolor"
                         android:textSize="@dimen/_20sdp"
                         android:visibility="visible" />
@@ -963,7 +963,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="5dp"
-                    android:fontFamily="@font/poppins_bold"
+                    android:fontFamily="@font/app_font_bold"
                     android:text="@string/current_location"
                     android:gravity="center_vertical"
                     android:layout_gravity="center_vertical"
@@ -1011,7 +1011,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="5dp"
-                    android:fontFamily="@font/poppins_bold"                android:text="@string/set_location_on_map"
+                    android:fontFamily="@font/app_font_bold"                android:text="@string/set_location_on_map"
                     android:gravity="center_vertical"
                     android:layout_gravity="center_vertical"
                     android:textColor="@color/black"
@@ -1146,7 +1146,7 @@
                                             android:id="@+id/tvBeePayment"
                                             android:layout_width="wrap_content"
                                             android:layout_height="wrap_content"
-                                            android:fontFamily="@font/poppins_medium"
+                                            android:fontFamily="@font/app_font_medium"
                                             android:text="@string/Payment"
                                             android:gravity="center_vertical"
                                             android:visibility="visible"
@@ -1188,7 +1188,7 @@
                                             android:layout_width="wrap_content"
                                             android:layout_height="wrap_content"
                                             android:layout_centerVertical="true"
-                                            android:fontFamily="@font/poppins_regular"
+                                            android:fontFamily="@font/app_font_regular"
                                             android:layout_marginStart="@dimen/_10sdp"
                                             android:layout_toEndOf="@+id/imageViewPaymentModeConfirm"
                                             android:gravity="center"
@@ -1229,7 +1229,7 @@
                                             android:layout_height="wrap_content"
                                             android:layout_centerVertical="true"
                                             android:layout_marginStart="@dimen/_5sdp"
-                                            android:fontFamily="@font/poppins_medium"
+                                            android:fontFamily="@font/app_font_medium"
                                             android:gravity="center"
                                             android:text="@string/discount"
                                             android:textColor="@color/text_color"
@@ -1274,7 +1274,7 @@
                                             android:layout_alignParentEnd="true"
                                             android:layout_centerVertical="true"
                                             android:layout_marginStart="@dimen/_5sdp"
-                                            android:fontFamily="@font/poppins_regular"
+                                            android:fontFamily="@font/app_font_regular"
                                             android:gravity="center"
                                             android:text="@string/enter_code"
                                             android:textColor="@color/enter_code"
@@ -1304,7 +1304,7 @@
                                 android:layout_marginEnd="@dimen/_20sdp"
                                 android:background="@drawable/button_capsule_gray"
                                 android:clickable="true"
-                                android:fontFamily="@font/poppins_semibold"
+                                android:fontFamily="@font/app_font_semibold"
                                 android:foreground="?attr/selectableItemBackgroundBorderless"
                                 android:gravity="center"
                                 android:paddingStart="@dimen/_20sdp"
@@ -1328,7 +1328,7 @@
                                 android:layout_marginEnd="@dimen/_20sdp"
                                 android:background="@drawable/button_capsule"
                                 android:clickable="true"
-                                android:fontFamily="@font/poppins_semibold"
+                                android:fontFamily="@font/app_font_semibold"
                                 android:foreground="?attr/selectableItemBackgroundBorderless"
                                 android:gravity="center"
                                 android:paddingStart="@dimen/_20sdp"
@@ -1352,7 +1352,7 @@
                                 android:layout_marginEnd="@dimen/_20sdp"
                                 android:background="@drawable/button_capsule"
                                 android:clickable="true"
-                                android:fontFamily="@font/poppins_semibold"
+                                android:fontFamily="@font/app_font_semibold"
                                 android:foreground="?attr/selectableItemBackgroundBorderless"
                                 android:gravity="center"
                                 android:paddingStart="@dimen/_20sdp"
@@ -1448,7 +1448,7 @@
 
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/poppins_bold"                    android:text="@string/bee_payment"
+                        android:fontFamily="@font/app_font_bold"                    android:text="@string/bee_payment"
                         android:textColor="@color/black"
                         android:textSize="@dimen/_14sdp"
                         android:textStyle="bold">
@@ -1582,7 +1582,7 @@
                         android:textSize="@dimen/_16sdp"
                         android:layout_marginTop="@dimen/_15sdp"
                         android:ellipsize="end"
-                        android:fontFamily="@font/poppins_bold"
+                        android:fontFamily="@font/app_font_bold"
                         android:maxLines="2"
                         android:text="@string/inride_does_not_operate_in_this_area"
                         android:lineSpacingExtra="@dimen/_4sdp"
@@ -1596,7 +1596,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:ellipsize="end"
-                        android:fontFamily="@font/poppins_regular"
+                        android:fontFamily="@font/app_font_regular"
                         android:layoutDirection="locale"
                         android:maxLines="1"
                         android:gravity="center"
@@ -1618,7 +1618,7 @@
                         android:layout_marginBottom="@dimen/_12sdp"
                         android:background="@drawable/button_capsule"
                         android:clickable="true"
-                        android:fontFamily="@font/poppins_semibold"
+                        android:fontFamily="@font/app_font_semibold"
                         android:foreground="?attr/selectableItemBackgroundBorderless"
                         android:gravity="center"
                         android:paddingStart="@dimen/_20sdp"

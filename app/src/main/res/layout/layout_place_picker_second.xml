@@ -113,7 +113,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
-                android:fontFamily="@font/poppins_regular"
+                android:fontFamily="@font/app_font_regular"
                 android:maxLines="2"
                 android:textColor="@color/black"
                 android:textSize="14sp" />
@@ -132,7 +132,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/poppins_regular"
+                android:fontFamily="@font/app_font_regular"
                 android:text="@string/no_location_found"
                 android:textColor="@color/grey_dark"
                 android:textSize="14sp" />
@@ -146,7 +146,7 @@
             android:layout_height="50dp"
             android:layout_marginTop="12dp"
             android:background="@drawable/button_capsule"
-            android:fontFamily="@font/poppins_bold"
+            android:fontFamily="@font/app_font_bold"
             android:gravity="center"
             android:text="@string/confirm_destination"
             android:textColor="@color/white"

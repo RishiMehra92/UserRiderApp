@@ -1662,7 +1662,7 @@
             true
         </item>
         <item name="android:fontFamily">
-            @font/poppins_bold
+            @font/app_font_bold
         </item>
     </style>
     <style name="CustomProgressBarHorizontal" parent="android:Widget.ProgressBar.Horizontal">
@@ -1690,7 +1690,7 @@
         <item name="android:paddingStart">10dp</item>
         <item name="android:paddingEnd">10dp</item>
         <item name="android:padding">8dp</item>
-        <item name="android:fontFamily">@font/poppins_regular</item>
+        <item name="android:fontFamily">@font/app_font_regular</item>
     </style>
     <style name="DialogStyle" parent="Theme.Design.Light.BottomSheetDialog">
         <item name="android:windowIsFloating">false</item>
@@ -1713,7 +1713,7 @@
     <style name="MineCustomTabText" parent="TextAppearance.Design.Tab">
         <item name="android:textSize">15sp</item>
         <item name="android:textAllCaps">true</item>
-        <item name="android:fontFamily">@font/poppins_semibold</item>
+        <item name="android:fontFamily">@font/app_font_semibold</item>
     </style>
     <style name="MyAlertDialogTheme" parent="Theme.AppCompat.Dialog.Alert">
         <item name="colorAccent">@color/dark_blue</item>
@@ -1735,7 +1735,7 @@
     </style>
     <style name="NavigationItemNoRipple">
         <item name="android:colorControlHighlight">@android:color/transparent</item>
-        <item name="android:fontFamily">@font/poppins_medium</item>
+        <item name="android:fontFamily">@font/app_font_medium</item>
         <item name="android:paddingStart">5dp</item>
 
 
@@ -1764,7 +1764,7 @@
         <item name="android:textColor">@color/text_color</item>
         <item name="android:textColorHint">@color/text_color_light</item>
         <item name="android:textSize">@dimen/_14sdp</item>
-        <item name="android:fontFamily">@font/poppins_regular</item>
+        <item name="android:fontFamily">@font/app_font_regular</item>
         <item name="colorControlHighlight">@color/grey_light_more</item>
     </style>
     <style name="Theme.Bee" parent="Theme.MaterialComponents.NoActionBar">

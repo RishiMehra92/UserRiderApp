@@ -51,16 +51,29 @@ object InRideColors {
     val Transparent = Color.Transparent
 }
 
-// ─── Font Family ────────────────────────────────────────────────
-val PoppinsFamily = FontFamily(
+// ─── Font Families ──────────────────────────────────────────────
+val TajawalFamily = FontFamily(
+    Font(R.font.tajawal_light, FontWeight.Light),
+    Font(R.font.tajawal_regular, FontWeight.Normal),
+    Font(R.font.tajawal_medium, FontWeight.Medium),
+    Font(R.font.tajawal_bold, FontWeight.Bold),
+    Font(R.font.tajawal_bold, FontWeight.SemiBold) // Mapping SemiBold to Tajawal Bold
+)
+
+val EnglishFontFamily = FontFamily(
+    Font(R.font.poppins_light, FontWeight.Light),
     Font(R.font.poppins_regular, FontWeight.Normal),
     Font(R.font.poppins_medium, FontWeight.Medium),
     Font(R.font.poppins_bold, FontWeight.Bold),
     Font(R.font.poppins_semibold, FontWeight.SemiBold)
 )
 
+val PoppinsFamily: FontFamily
+    get() = if (java.util.Locale.getDefault().language == "ar") TajawalFamily else EnglishFontFamily
+
 // ─── Typography ─────────────────────────────────────────────────
-val InRideTypography = Typography(
+val InRideTypography: Typography
+    get() = Typography(
     displayLarge = TextStyle(
         fontFamily = PoppinsFamily,
         fontWeight = FontWeight.Bold,
