@@ -245,21 +245,21 @@ class OpenStreetGeoCodeHelper(private val activity: HomeActivity) {
 
         if (isFromResume) {
             // Do not overwrite a user-selected custom pickup on resume/background refresh.
-            if (!isSourceCustom) {
+            if (!isSourceCustom && !activity.isFromDriver) {
                 AddressUtil.syncPickupAddress(activity.mContext, splitName)
             } else {
-                logger.d("handleGeocodeResult: skipped source overwrite on resume (custom source is active)")
+                logger.d("handleGeocodeResult: skipped source overwrite on resume (custom source or FindDriver active)")
             }
         } else if (isFromSetOnMap) {
             activity.placePickerState.isLoading = false
             activity.selectedPlaceSetOnMap = splitName
 
-            if (activity.currentEditFocus) {
-                // currentEditFocus == true → SOURCE
+            if (!activity.currentEditFocus) {
+                // currentEditFocus == false → SOURCE
                 activity.whereToState = activity.whereToState.copy(sourceText = splitName)
                 AddressUtil.syncPickupAddress(activity.mContext, splitName)
             } else {
-                // currentEditFocus == false → DESTINATION
+                // currentEditFocus == true → DESTINATION
                 activity.binding?.includeFindDriver?.textViewDestSearchNew?.text = splitName
                 activity.destinationSearchText = splitName
                 activity.whereToState = activity.whereToState.copy(destinationText = splitName)
@@ -274,8 +274,8 @@ class OpenStreetGeoCodeHelper(private val activity: HomeActivity) {
             )
         } else {
             // Background reverse geocode refresh (non set-on-map):
-            // never overwrite custom pickup selected by the user.
-            if (!isSourceCustom) {
+            // never overwrite custom pickup selected by the user, or if FindDriver is active.
+            if (!isSourceCustom && !activity.isFromDriver) {
                 android.util.Log.d("WhereToSmoothness", "handleGeocodeResult: Syncing resolved address='$splitName', but SKIPPING UI update to preserve 'Current Location' for smoothness.")
                 AddressUtil.syncPickupAddress(activity.mContext, splitName)
                 
@@ -288,7 +288,7 @@ class OpenStreetGeoCodeHelper(private val activity: HomeActivity) {
                     activity.binding!!.includeHomeInitial.editTextSearchDestInitial!!.requestFocus()
                 }
             } else {
-                logger.d("handleGeocodeResult: skipped source overwrite from background geocode (custom source is active)")
+                logger.d("handleGeocodeResult: skipped source overwrite from background geocode (custom source or FindDriver active)")
             }
         }
     }

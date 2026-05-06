@@ -451,7 +451,17 @@ class RideTransactionsActivity : BaseComposeActivity() {
         }
     }
 
+    private var lastBookAgainTapTime = 0L
+
     private fun handleBookAgain(ride: RecentRideItemUi) {
+        val now = System.currentTimeMillis()
+        if (now - lastBookAgainTapTime < 1000) {
+            android.util.Log.w("BOOK_AGAIN_FLOW", "Ignored duplicate tap (debounce)")
+            return
+        }
+        lastBookAgainTapTime = now
+        android.util.Log.i("BOOK_AGAIN_PERF", "click_time: $now (RideTransactionsActivity)")
+        
         val effectiveDropLat = if (ride.dropLatitude != 0.0) ride.dropLatitude else ride.opDropLatitude
         val effectiveDropLong = if (ride.dropLongitude != 0.0) ride.dropLongitude else ride.opDropLongitude
 
@@ -461,7 +471,10 @@ class RideTransactionsActivity : BaseComposeActivity() {
             putExtra("dropLongitude", effectiveDropLong)
             putExtra("pickupLatitude", ride.pickupLatitude)
             putExtra("pickupLongitude", ride.pickupLongitude)
+            putExtra("pickupAddress", ride.pickupAddress)
+            putExtra("dropAddress", ride.dropAddress)
         }
+        android.util.Log.i("BOOK_AGAIN_PERF", "intent_created: ${System.currentTimeMillis()}")
         startActivity(intent)
     }
 

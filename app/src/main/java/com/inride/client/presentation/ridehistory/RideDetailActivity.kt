@@ -388,7 +388,17 @@ class RideDetailActivity : BaseActivity(), OnMapReadyCallback {
         }
     }
 
+    private var lastBookAgainTapTime = 0L
+
     private fun handleBookAgain() {
+        val now = System.currentTimeMillis()
+        if (now - lastBookAgainTapTime < 1000) {
+            android.util.Log.w("BOOK_AGAIN_FLOW", "Ignored duplicate tap (debounce)")
+            return
+        }
+        lastBookAgainTapTime = now
+        android.util.Log.i("BOOK_AGAIN_PERF", "click_time: $now (RideDetailActivity)")
+        
         val dLat = dropLatitude ?: 0.0
         val dLong = dropLongitude ?: 0.0
         val pLat = sourceLatitude ?: 0.0
@@ -401,7 +411,10 @@ class RideDetailActivity : BaseActivity(), OnMapReadyCallback {
             putExtra("dropLongitude", dLong)
             putExtra("pickupLatitude", pLat)
             putExtra("pickupLongitude", pLong)
+            putExtra("pickupAddress", uiState.pickupAddress)
+            putExtra("dropAddress", uiState.dropAddress)
         }
+        android.util.Log.i("BOOK_AGAIN_PERF", "intent_created: ${System.currentTimeMillis()}")
         startActivity(intent)
     }
 

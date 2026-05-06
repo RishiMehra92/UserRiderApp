@@ -18,6 +18,9 @@ class PromoHelper(private val activity: HomeActivity) {
         val wasVisible = activity.isPromoVisible
         activity.promoBannerState = state
         activity.isPromoVisible = state.isVisible
+        if (state.isVisible) {
+            android.util.Log.i("BOOK_AGAIN_PERF", "promo_loaded: ${System.currentTimeMillis()}")
+        }
         activity.binding?.includeFindDriver?.composePromoBanner?.visibility =
             if (state.isVisible) View.VISIBLE else View.GONE
         activity.binding?.includeFindDriver?.composePromoBanner?.alpha = 1f

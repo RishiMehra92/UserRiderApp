@@ -90,13 +90,18 @@ class BackButtonHelper(private val activity: HomeActivity) {
                               activity.openFindDriverFrom == "KEYBOARD_DONE" ||
                               activity.openFindDriverFrom.startsWith("OPEN_PLACE_")
             val isRideCancel = !activity.isRideCancelByUser.isNullOrEmpty()
+            val isBookAgain = activity.openFindDriverFrom == "BOOK_AGAIN"
 
 
             logger.i("BackButton: handleBackPressed (FIND_DRIVER) - openFindDriverFrom='${activity.openFindDriverFrom}', isFromSearch=$isFromSearch, isRideCancel=$isRideCancel")
 
-            if (isFromSearch || isRideCancel) {
+            if (isFromSearch || isRideCancel || isBookAgain) {
                 logger.i("BackButton: Triggering search-flow restoration (Expanded WhereTo)")
                 
+                if (isBookAgain) {
+                    android.util.Log.i("BOOK_AGAIN_FLOW", "edit_clicked: returning to WhereTo")
+                }
+
                 // For Ride Cancel, we need some extra logging and state sync
                 if (isRideCancel) {
                     logger.w("RideCancelRestore: back arrow clicked. source='${activity.whereToState.sourceText}', dest='${activity.destinationSearchText}'")
@@ -111,9 +116,6 @@ class BackButtonHelper(private val activity: HomeActivity) {
                 // Clear map overlays immediately upon returning to search panel
                 activity.clearHomeMapMarkers()
                 
-                // Transition to IDLE so refresh cycle stops adding pins
-                activity.rideStateManager.setPanel(HomeRidePanel.IDLE)
-
                 // Ensure container visibility before expansion
                 activity.binding?.includeHomeInitial?.whereToLayout?.visibility = android.view.View.VISIBLE
                 activity.binding?.includeFindDriver?.relativeFindDriver?.visibility = android.view.View.GONE
@@ -121,6 +123,9 @@ class BackButtonHelper(private val activity: HomeActivity) {
                 
                 // Expansion hydrates fields from Preferences automatically
                 activity.openWhereToBotoomSheet(focusDestination = true)
+                
+                // Transition to IDLE AFTER expansion starts so state flags are correctly read
+                activity.rideStateManager.setPanel(HomeRidePanel.IDLE)
                 
                 activity.forceComposeReLayout()
                 return false

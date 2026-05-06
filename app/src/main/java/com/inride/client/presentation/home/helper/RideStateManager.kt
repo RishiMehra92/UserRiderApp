@@ -43,8 +43,11 @@ class RideStateManager(private val activity: HomeActivity) {
                 activity.mMap?.isMyLocationEnabled = true
                 activity.showCurrentLocationAndCenter()
                 activity.updateNativeRecenterVisibility(true)
-                activity.updateHamburgerVisibilityForCurrentScreen()
+                
+                // UI_FIX: Restore Home UI elements (toolbar, hamburger, etc.)
+                activity.showHomeUiAfterFindDriver()
             }
+
             HomeRidePanel.FIND_DRIVER -> {
                 activity.binding?.includeHomeInitial?.whereToLayout?.visibility = View.GONE
                 activity.binding?.includeFindDriver?.relativeFindDriver?.visibility = View.VISIBLE

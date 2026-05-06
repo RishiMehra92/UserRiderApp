@@ -116,7 +116,9 @@ class DriverHelper(private val activity: HomeActivity) {
         activity.refreshVehicleLists()
 
         activity.binding!!.includeHomeInitial.whereToLayout!!.setVisibility(View.GONE)
+        activity.hideHomeUiForFindDriver()
         activity.showComposeWhereToSheet(false)  // Explicitly hide Compose card too
+
 
         // Ensure keyboard is dismissed and focus cleared on navigation (Requirement)
         com.inride.client.core.util.Utils.hideKeyboard(activity)
@@ -140,7 +142,19 @@ class DriverHelper(private val activity: HomeActivity) {
             // Priority: Intent pickup > Current GPS
             val intentSrcLat = activity.intent.getDoubleExtra("pickupLatitude", 0.0)
             val intentSrcLng = activity.intent.getDoubleExtra("pickupLongitude", 0.0)
+            val intentPickupAddress = activity.intent.getStringExtra("pickupAddress") ?: ""
+            val intentDropAddress = activity.intent.getStringExtra("dropAddress") ?: ""
+            val intentDestLat = activity.intent.getDoubleExtra("dropLatitude", 0.0)
+            val intentDestLng = activity.intent.getDoubleExtra("dropLongitude", 0.0)
 
+            // Persist to dedicated Book Again keys for later pre-fill
+            Preferences.save(activity.mContext, Preferences.KEY_BOOK_AGAIN_PICKUP_ADDRESS, intentPickupAddress)
+            Preferences.save(activity.mContext, Preferences.KEY_BOOK_AGAIN_PICKUP_LAT, intentSrcLat.toString())
+            Preferences.save(activity.mContext, Preferences.KEY_BOOK_AGAIN_PICKUP_LNG, intentSrcLng.toString())
+            Preferences.save(activity.mContext, Preferences.KEY_BOOK_AGAIN_DROP_ADDRESS, intentDropAddress)
+            Preferences.save(activity.mContext, Preferences.KEY_BOOK_AGAIN_DROP_LAT, intentDestLat.toString())
+            Preferences.save(activity.mContext, Preferences.KEY_BOOK_AGAIN_DROP_LNG, intentDestLng.toString())
+            Preferences.save(activity.mContext, Preferences.KEY_IS_BOOK_AGAIN_ACTIVE, "true")
 
             if (intentSrcLat != 0.0) {
                 activity.sourceLatitude = intentSrcLat
@@ -150,36 +164,66 @@ class DriverHelper(private val activity: HomeActivity) {
                 activity.sourceLongitude = activity.currentLongitude
             }
 
-            // Priority: Intent drop > Saved Destination
-            activity.destinationLatitude = activity.intent.getDoubleExtra(
-                "dropLatitude",
-                Preferences.get(activity, Preferences.KEY_DESTINATION_LAT).toDoubleOrNull() ?: 0.0
+            activity.destinationLatitude = if (intentDestLat != 0.0) intentDestLat else (Preferences.get(activity, Preferences.KEY_DESTINATION_LAT).toDoubleOrNull() ?: 0.0)
+            activity.destinationLongitude = if (intentDestLng != 0.0) intentDestLng else (Preferences.get(activity, Preferences.KEY_DESTINATION_LONG).toDoubleOrNull() ?: 0.0)
+
+            // Populate HomeActivity LocationModels for Compose UI consistency
+            activity.selectedSourceLocation = com.inride.client.domain.models.LocationModel(
+                address = intentPickupAddress,
+                lat = activity.sourceLatitude,
+                lng = activity.sourceLongitude
             )
-            activity.destinationLongitude = activity.intent.getDoubleExtra(
-                "dropLongitude",
-                Preferences.get(activity, Preferences.KEY_DESTINATION_LONG).toDoubleOrNull() ?: 0.0
+            activity.selectedDestinationLocation = com.inride.client.domain.models.LocationModel(
+                address = intentDropAddress,
+                lat = activity.destinationLatitude,
+                lng = activity.destinationLongitude
             )
 
 
-            // Resolve Pickup Name
-            val resolvedPickup = AddressUtil.fetchAddressSync(activity.sourceLatitude, activity.sourceLongitude).ifBlank {
-                activity.getString(com.inride.client.R.string.current_location)
+            // Resolve Pickup Name (Non-blocking)
+            val resolvedPickup = if (intentPickupAddress.isNotBlank() && !AddressUtil.isServerPlaceholder(intentPickupAddress)) {
+                intentPickupAddress
+            } else {
+                // If missing, show fallback immediately and resolve in background
+                val fallback = activity.getString(com.inride.client.R.string.current_location)
+                AddressUtil.fetchAddress(activity.sourceLatitude, activity.sourceLongitude) { resolved ->
+                    if (resolved.isNotBlank()) {
+                        activity.binding!!.includeHomeInitial.editTextSearchInitial.setText(resolved)
+                        activity.whereToState = activity.whereToState.copy(sourceText = resolved)
+                        Preferences.save(activity, Preferences.KEY_SOURCE_NAME, resolved)
+                    }
+                }
+                fallback
             }
+
             Preferences.save(activity, Preferences.KEY_SOURCE_LAT, activity.sourceLatitude.toString())
             Preferences.save(activity, Preferences.KEY_SOURCE_LONG, activity.sourceLongitude.toString())
             Preferences.save(activity, Preferences.KEY_SOURCE_NAME, resolvedPickup)
             Preferences.save(activity, Preferences.KEY_SOURCE_IS_CUSTOM, if (intentSrcLat != 0.0) "true" else "false")
 
-            // Resolve Destination Name
+            // Resolve Destination Name (Non-blocking)
             Preferences.save(activity, Preferences.KEY_DESTINATION_LAT, activity.destinationLatitude.toString())
             Preferences.save(activity, Preferences.KEY_DESTINATION_LONG, activity.destinationLongitude.toString())
-            val resolvedDest = AddressUtil.resolveAndSyncDestinationAddress(
-                activity.mContext,
-                activity.destinationLatitude,
-                activity.destinationLongitude
-            )
+            
+            val resolvedDest = if (intentDropAddress.isNotBlank() && !AddressUtil.isServerPlaceholder(intentDropAddress)) {
+                AddressUtil.syncDestinationAddress(activity, intentDropAddress)
+                intentDropAddress
+            } else {
+                val fallback = activity.getString(com.inride.client.R.string.loading_view)
+                AddressUtil.fetchAddress(activity.destinationLatitude, activity.destinationLongitude) { resolved ->
+                    if (resolved.isNotBlank()) {
+                        AddressUtil.syncDestinationAddress(activity, resolved)
+                        activity.binding!!.includeHomeInitial.editTextSearchDestInitial.setText(resolved)
+                        activity.whereToState = activity.whereToState.copy(destinationText = resolved)
+                        activity.binding!!.includeFindDriver.textViewDestSearchNew!!.text = resolved
+                    }
+                }
+                fallback
+            }
 
             // Update UI
+            AddressUtil.syncDestinationAddress(activity, resolvedDest)
+            activity.binding!!.includeFindDriver.textViewDestSearchNew!!.text = resolvedDest
             activity.binding!!.includeHomeInitial.editTextSearchInitial.setText(resolvedPickup)
             activity.binding!!.includeHomeInitial.editTextSearchDestInitial.setText(resolvedDest)
             activity.whereToState = activity.whereToState.copy(
@@ -191,6 +235,12 @@ class DriverHelper(private val activity: HomeActivity) {
                 sourceHasTyped = false,
                 destinationHasTyped = false
             )
+
+            android.util.Log.i("BOOK_AGAIN_PERF", "find_driver_ui_visible: ${System.currentTimeMillis()}")
+            android.util.Log.i("BOOK_AGAIN_FLOW", "find_driver_opened")
+            android.util.Log.i("BOOK_AGAIN_FLOW", "Syncing addresses: Pickup='$resolvedPickup', Destination='$resolvedDest'")
+            android.util.Log.i("BOOK_AGAIN_FLOW", "Finalizing UI: Preference(KEY_DESTINATION_NAME)='${Preferences.get(activity, Preferences.KEY_DESTINATION_NAME)}', isFrom='$isFrom'")
+            android.util.Log.i("BOOK_AGAIN_FLOW", "Finalizing UI: Preference(KEY_DESTINATION_NAME)='${Preferences.get(activity, Preferences.KEY_DESTINATION_NAME)}', isFrom='$isFrom'")
 
             // Reset Book Again flag after processing
             activity.intent.putExtra("isFromBookAgain", false)
@@ -214,8 +264,11 @@ class DriverHelper(private val activity: HomeActivity) {
         }
 
         val destinationName = run {
-            Preferences.get(activity, Preferences.KEY_DESTINATION_NAME)
+            val prefValue = Preferences.get(activity, Preferences.KEY_DESTINATION_NAME)
+            android.util.Log.i("BOOK_AGAIN_FLOW", "Finalizing UI: Preference(KEY_DESTINATION_NAME)='$prefValue', isFrom='$isFrom'")
+            prefValue
         }
+        android.util.Log.i("BOOK_AGAIN_FLOW", "Finalizing Find Driver UI: isFrom='$isFrom', destinationName='$destinationName'")
         Preferences.get(activity, Preferences.KEY_SOURCE_NAME)
         logger.d("openFindADriverScreen: isFrom='$isFrom', destinationName='$destinationName', current destinationSearchText='${activity.destinationSearchText}'")
         if (isFrom.equals("HOMEADAPTER", ignoreCase = true)) {
@@ -235,13 +288,22 @@ class DriverHelper(private val activity: HomeActivity) {
             }
             logger.d("openFindADriverScreen: final destinationSearchText='${activity.destinationSearchText}'")
         }
-        if (activity.binding!!.includeFindDriver.relativeFindDriver!!.visibility == View.VISIBLE &&
-            !activity.isSingleMapRidePanelActive()
-        ) {
-            activity.callApiGetRegionFare()
-        } else if (activity.isSingleMapRidePanelActive()) {
-            logger.w("openFindADriverScreen: skipped region fare because active ride panel=${activity.rideStateManager.currentPanel}")
-        }
+        // Optimization: Defer heavy background work to ensure UI appears instantly
+        // Using a small delay (100ms) to ensure the entrance animations and layout are fully done.
+        activity.binding!!.includeFindDriver.relativeFindDriver!!.postDelayed({
+            if (activity.binding!!.includeFindDriver.relativeFindDriver!!.visibility == View.VISIBLE &&
+                !activity.isSingleMapRidePanelActive()
+            ) {
+                android.util.Log.i("BOOK_AGAIN_PERF", "background_loading_started: ${System.currentTimeMillis()}")
+                android.util.Log.i("BOOK_AGAIN_PERF", "region_fare_api_started: ${System.currentTimeMillis()}")
+                activity.callApiGetRegionFare()
+            } else if (activity.isSingleMapRidePanelActive()) {
+                logger.w("openFindADriverScreen: skipped region fare because active ride panel=${activity.rideStateManager.currentPanel}")
+            }
+
+            android.util.Log.i("BOOK_AGAIN_PERF", "polyline_api_started: ${System.currentTimeMillis()}")
+            activity.mapHelper.filterPolylineData()
+        }, 100)
 
         // Plot markers immediately for instant visual feedback
         activity.mMap?.let { map ->
@@ -253,12 +315,12 @@ class DriverHelper(private val activity: HomeActivity) {
                 val markerB = AddCustomerHelper().addCustomerPointNoneB(map, LatLng(activity.destinationLatitude, activity.destinationLongitude), activity)
                 if (markerB != null) activity.markersCustomers.add(markerB)
             }
+            android.util.Log.i("BOOK_AGAIN_PERF", "markers_plotted: ${System.currentTimeMillis()}")
+            
+            // Trigger immediate camera update to show the markers
+            activity.mapHelper.updateFindDriverCameraBounds("InitialMarkersPlot", isImmediate = true)
         }
 
-        // Trigger immediate camera update to show the markers
-        activity.mapHelper.updateFindDriverCameraBounds("InitialMarkersPlot", isImmediate = true)
-
-        activity.mapHelper.filterPolylineData()
         activity.updateHamburgerVisibilityForCurrentScreen()
 
         // filterPolylineData() is already called from the region fare API success callback

@@ -438,7 +438,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         Preferences.save(mContext, Preferences.KEY_SOURCE_IS_CUSTOM, isManual.toString())
     }
     fun isPickupProtectedFromGpsOverwrite(): Boolean {
-        return isPickupManuallySelected || (Preferences.get(mContext, Preferences.KEY_SOURCE_IS_CUSTOM) == "true")
+        return isPickupManuallySelected || (Preferences.get(mContext, Preferences.KEY_SOURCE_IS_CUSTOM) == "true") || (openFindDriverFrom == "BOOK_AGAIN") || intent.getBooleanExtra("isFromBookAgain", false)
     }
     var isScheduleON by mutableStateOf(false)
     var isFromDriver = false
@@ -708,6 +708,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         // Handle Book Again
         val isFromBookAgain = intent.getBooleanExtra("isFromBookAgain", false)
         if (isFromBookAgain) {
+            android.util.Log.i("BOOK_AGAIN_FLOW", "onNewIntent: flow_started")
             android.util.Log.i("BOOK_AGAIN_PERF", "home_activity_started (onNewIntent): ${System.currentTimeMillis()}")
             android.util.Log.i("BOOK_AGAIN_PERF", "find_driver_ui_requested (onNewIntent): ${System.currentTimeMillis()}")
             openFindADriverScreen("BOOK_AGAIN")
@@ -1077,6 +1078,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
 
         // UI_FIX: Handle Book Again EARLY to set correct ride state and suppress home animations
         if (intent.getBooleanExtra("isFromBookAgain", false)) {
+            android.util.Log.i("BOOK_AGAIN_FLOW", "onCreate: flow_started")
             logger.i("UI_FIX: Book Again detected in onCreate, triggering early")
             openFindADriverScreen("BOOK_AGAIN")
         }
@@ -2229,6 +2231,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 // Reset Book Again flag so it doesn't re-trigger on next expand/resume
                 intent.putExtra("isFromBookAgain", false)
                 openFindDriverFrom = ""
+                Preferences.save(mContext, Preferences.KEY_IS_BOOK_AGAIN_ACTIVE, "false")
                 // User explicitly closed the sheet — next open must be a fresh search, not a restore
                 isBackFromVehicleListing = false
 
@@ -3678,6 +3681,12 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         AppToast.dismissComposeToast(this)
         bottomSheetHelper.openWhereToBotoomSheet(focusDestination)
         window.decorView.post { updateHamburgerVisibilityForCurrentScreen() }
+        
+        if (openFindDriverFrom == "BOOK_AGAIN") {
+            binding?.root?.postDelayed({
+                android.util.Log.i("BOOK_AGAIN_FLOW", "destination_field_after_500ms='${whereToState.destinationText}'")
+            }, 500)
+        }
     }
 
     // Open Place Picket Layout
@@ -4690,6 +4699,7 @@ fun showHomeUiAfterFindDriver() {
     
     // Reset flags
     isBackFromVehicleListing = false
+    openFindDriverFrom = ""
     
     // Restore primary containers
     binding?.includeHomeInitial?.whereToLayout?.visibility = View.VISIBLE
@@ -4888,11 +4898,21 @@ fun showHomeUiAfterFindDriver() {
             params["client_id"] = "EEBUOvQq7RRJBxJm"
             params["access_token"] = Preferences.get(mContext, Preferences.ACCESS_TOKEN)
             params["operator_token"] = "249469694e7e17f335cf23e203dd64ba"
-            params["drop_location_address"] = AddressUtil.resolveAndSyncDestinationAddress(
-                mContext, destinationLatitude, destinationLongitude
-            )
+            val currentDestName = Preferences.get(mContext, Preferences.KEY_DESTINATION_NAME) ?: ""
+            params["drop_location_address"] = if (openFindDriverFrom == "BOOK_AGAIN" && currentDestName.isNotBlank() && !AddressUtil.isServerPlaceholder(currentDestName)) {
+                currentDestName
+            } else {
+                AddressUtil.resolveAndSyncDestinationAddress(
+                    mContext, destinationLatitude, destinationLongitude
+                )
+            }
             params["ride_distance"] = rideDistance
-            params["pickup_location_address"] = AddressUtil.getActualPickupAddress(mContext)
+            val currentSourceName = Preferences.get(mContext, Preferences.KEY_SOURCE_NAME) ?: ""
+            params["pickup_location_address"] = if (openFindDriverFrom == "BOOK_AGAIN" && currentSourceName.isNotBlank() && !AddressUtil.isServerPlaceholder(currentSourceName)) {
+                currentSourceName
+            } else {
+                AddressUtil.getActualPickupAddress(mContext)
+            }
             params["ride_time"] = rideTime
             params["requestType"] = "LOOP"
             
