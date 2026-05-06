@@ -10,7 +10,11 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.setViewTreeLifecycleOwner
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import android.widget.ProgressBar
@@ -703,65 +707,78 @@ class ApiHelper(private val activity: HomeActivity) {
                                     }
                                     activity.callPolylineAterFail(linePosition, modify)
                                 } else {
-                                    val mObj = JSONObject(response.body().toString())
-                                    if (mObj.getString("code") == "NoRoute") {
-                                        Toast.makeText(activity.mContext, mObj.getString("message"), Toast.LENGTH_SHORT).show()
-                                        activity.callPolylineAterFail(linePosition, modify)
-                                    } else {
-                                        // Try OSRM format first (routes array),
-                                        // fallback to GeoJSON/ORS format (features array)
-                                        val responseBody = response.body().toString()
-                                        val mLatLongListForPolyline: List<LatLng>
-                                        if (mObj.has("routes")) {
-                                            mObj.getJSONArray("routes").getJSONObject(0)
-                                            mLatLongListForPolyline = Utils.getLatLngListFromOSM(responseBody)
-                                            logger.d("OpenStreet parsed as OSRM format, points=${mLatLongListForPolyline.size}")
-                                        } else if (mObj.has("features")) {
-                                            mLatLongListForPolyline = Utils.extractLatLngFromSelfServer(responseBody)
-                                            logger.d("OpenStreet parsed as GeoJSON/ORS format, points=${mLatLongListForPolyline.size}")
-                                        } else {
-                                            logger.e("OpenStreet unknown response format: ${responseBody.take(200)}")
-                                            activity.callPolylineAterFail(linePosition, modify)
-                                            return
-                                        }
-                                        if (mLatLongListForPolyline.size > 0) {
-                                            activity.runOnUiThread(object : Runnable {
-                                                override fun run() {
-                                                    try {
-                                                        if (activity.pathToDropLocationPolyline != null) {
-                                                            activity.pathToDropLocationPolyline!!.remove()
-                                                        }
-                                                        activity.pathToDropLocationPolylineOptions = PolylineOptions()
-
-                                                        activity.pathToDropLocationPolylineOptions!!.color(
-                                                            androidx.core.content.ContextCompat.getColor(
-                                                                activity.mContext,
-                                                                R.color.dark_blue
-                                                            )
-                                                        ).geodesic(true).zIndex(0f)
-
-                                                        activity.pathToDropLocationPolylineOptions!!.width(10f)
-
-                                                        for (z in mLatLongListForPolyline.indices) {
-                                                            activity.pathToDropLocationPolylineOptions!!.add(mLatLongListForPolyline.get(z)!!)
-                                                        }
-
-                                                        if (activity.pathToDropLocationPolyline != null) {
-                                                            activity.pathToDropLocationPolyline!!.remove()
-                                                        }
-                                                        activity.pathToDropLocationPolyline = activity.mMap!!.addPolyline(activity.pathToDropLocationPolylineOptions!!)
-
-                                                        activity.builder = LatLngBounds.Builder()
-                                                        activity.builder!!.include(mLatLongListForPolyline.get(0)!!).include(mLatLongListForPolyline.get(mLatLongListForPolyline.size - 1)!!)
-
-                                                        activity.setupGoogleMap(800)
-                                                    } catch (e: Exception) {
-                                                        activity.callPolylineAterFail(linePosition, modify)
-                                                        logger.e("Exception occurred", e)
-                                                    }
+                                    activity.lifecycleScope.launch {
+                                        try {
+                                            android.util.Log.d("ANR_TRACE", "polyline_parse_start")
+                                            val parseStart = System.currentTimeMillis()
+                                            
+                                            val mLatLongListForPolyline = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                                                val mObj = JSONObject(response.body().toString())
+                                                if (mObj.getString("code") == "NoRoute") {
+                                                    throw Exception("NoRoute")
                                                 }
-                                            })
-                                        } else {
+                                                val responseBody = response.body().toString()
+                                                val points: List<LatLng>
+                                                if (mObj.has("routes")) {
+                                                    mObj.getJSONArray("routes").getJSONObject(0)
+                                                    points = Utils.getLatLngListFromOSM(responseBody)
+                                                    logger.d("OpenStreet parsed as OSRM format, points=${points.size}")
+                                                } else if (mObj.has("features")) {
+                                                    points = Utils.extractLatLngFromSelfServer(responseBody)
+                                                    logger.d("OpenStreet parsed as GeoJSON/ORS format, points=${points.size}")
+                                                } else {
+                                                    logger.e("OpenStreet unknown response format: ${responseBody.take(200)}")
+                                                    throw Exception("Unknown format")
+                                                }
+                                                points
+                                            }
+                                            
+                                            val parseDuration = System.currentTimeMillis() - parseStart
+                                            android.util.Log.d("ANR_TRACE", "polyline_parse_done durationMs=$parseDuration")
+
+                                            if (mLatLongListForPolyline.isNotEmpty()) {
+                                                android.util.Log.d("ANR_TRACE", "polyline_ui_draw_start")
+                                                val drawStart = System.currentTimeMillis()
+                                                
+                                                if (activity.pathToDropLocationPolyline != null) {
+                                                    activity.pathToDropLocationPolyline!!.remove()
+                                                }
+                                                activity.pathToDropLocationPolylineOptions = PolylineOptions()
+
+                                                activity.pathToDropLocationPolylineOptions!!.color(
+                                                    androidx.core.content.ContextCompat.getColor(
+                                                        activity.mContext,
+                                                        R.color.dark_blue
+                                                    )
+                                                ).geodesic(true).zIndex(0f)
+
+                                                activity.pathToDropLocationPolylineOptions!!.width(10f)
+
+                                                for (z in mLatLongListForPolyline.indices) {
+                                                    activity.pathToDropLocationPolylineOptions!!.add(mLatLongListForPolyline.get(z)!!)
+                                                }
+
+                                                if (activity.pathToDropLocationPolyline != null) {
+                                                    activity.pathToDropLocationPolyline!!.remove()
+                                                }
+                                                activity.pathToDropLocationPolyline = activity.mMap!!.addPolyline(activity.pathToDropLocationPolylineOptions!!)
+
+                                                activity.builder = LatLngBounds.Builder()
+                                                activity.builder!!.include(mLatLongListForPolyline.get(0)!!).include(mLatLongListForPolyline.get(mLatLongListForPolyline.size - 1)!!)
+
+                                                activity.setupGoogleMap(800)
+                                                
+                                                val drawDuration = System.currentTimeMillis() - drawStart
+                                                android.util.Log.d("ANR_TRACE", "polyline_ui_draw_done durationMs=$drawDuration")
+                                            } else {
+                                                activity.callPolylineAterFail(linePosition, modify)
+                                            }
+                                        } catch (e: Exception) {
+                                            logger.e("Exception occurred in async polyline parsing", e)
+                                            if (e.message == "NoRoute") {
+                                                val mObj = JSONObject(response.body().toString())
+                                                Toast.makeText(activity.mContext, mObj.getString("message"), Toast.LENGTH_SHORT).show()
+                                            }
                                             activity.callPolylineAterFail(linePosition, modify)
                                         }
                                     }
@@ -1299,6 +1316,7 @@ class ApiHelper(private val activity: HomeActivity) {
         stopRegionFareLoadingUi()
 
         activity.updateNativeRecenterVisibility(true)
+        android.util.Log.i("BOOK_AGAIN_FLOW", "categories_loaded")
         activity.binding!!.includeMapIcon.googleLogo.visibility = View.GONE
         activity.rideTime = cachedResponse.customerrideTime.toString()
         activity.rideDistance = cachedResponse.customerRideDistance.toString()
@@ -1526,6 +1544,8 @@ class ApiHelper(private val activity: HomeActivity) {
                                             logger.d("RegionFare cache STORE routeKey=$routeCacheKey")
                                         }
                                     }
+                                    android.util.Log.i("BOOK_AGAIN_PERF", "region_fare_api_completed: ${System.currentTimeMillis()}")
+                                    android.util.Log.i("BOOK_AGAIN_FLOW", "categories_loaded")
                                     activity.updateNativeRecenterVisibility(true)
                                     activity.binding!!.includeMapIcon.googleLogo.visibility = View.GONE
                                     activity.rideTime = response.body()!!.customerrideTime.toString() + ""
@@ -1551,6 +1571,7 @@ class ApiHelper(private val activity: HomeActivity) {
                                             activity.binding!!.includeFindDriver.swipeLayoutDriver.visibility = View.VISIBLE
                                             activity.binding!!.includeFindDriver.llCashBackDriver.visibility = View.VISIBLE
                                             activity.binding!!.includeFindDriver.txtCashbackTitleDriver.text = cashback.title
+                                            android.util.Log.i("BOOK_AGAIN_PERF", "promo_loaded: ${System.currentTimeMillis()}")
                                             activity.binding!!.includeFindDriver.txtDescriptionDriver.text = cashback.subDesc
 
                                             val cashbackList = cashback.cashbackeyList
@@ -1624,6 +1645,7 @@ class ApiHelper(private val activity: HomeActivity) {
                                                 }
                                             }
                                             activity.refreshVehicleLists()
+                                            android.util.Log.i("BOOK_AGAIN_PERF", "categories_rendered: ${System.currentTimeMillis()}")
                                             // Note: markers are refreshed once at the end of this
                                             // callback to avoid double source/destination markers.
                                         }

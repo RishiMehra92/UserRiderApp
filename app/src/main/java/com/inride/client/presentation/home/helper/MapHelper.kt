@@ -1266,9 +1266,9 @@ class MapHelper(val activity: HomeActivity) {
                 }
             }
         }
-
-        if (activity.intent.getBooleanExtra("isFromBookAgain", false)) {
-            activity.openFindADriverScreen("BOOK_AGAIN")
+ 
+        if (activity.binding!!.includeFindDriver.relativeFindDriver!!.visibility == View.VISIBLE) {
+            plotFindDriverMarkersImmediate()
         }
     }
 
@@ -1449,6 +1449,8 @@ class MapHelper(val activity: HomeActivity) {
                     val bodyString = response.body().toString()
                     activity.lifecycleScope.launch {
                         try {
+                            android.util.Log.d("ANR_TRACE", "polyline_parse_start")
+                            val parseStart = System.currentTimeMillis()
                             val points = withContext(Dispatchers.Default) {
                                 val mObj = JSONObject(bodyString)
                                 if (mObj.optString("code") == "NoRoute") {
@@ -1461,6 +1463,8 @@ class MapHelper(val activity: HomeActivity) {
                                     }
                                 }
                             }
+                            val parseDuration = System.currentTimeMillis() - parseStart
+                            android.util.Log.d("ANR_TRACE", "polyline_parse_done durationMs=$parseDuration")
                             if (points.isNotEmpty()) {
                                 handleResolvedPolyline(points, routeKey)
                             } else {
@@ -1508,6 +1512,8 @@ class MapHelper(val activity: HomeActivity) {
                     val bodyString = response.body().toString()
                     activity.lifecycleScope.launch {
                         try {
+                            android.util.Log.d("ANR_TRACE", "polyline_parse_start")
+                            val parseStart = System.currentTimeMillis()
                             val points = withContext(Dispatchers.Default) {
                                 val json = JSONObject(bodyString)
                                 val routes = json.optJSONArray("routes")
@@ -1521,6 +1527,8 @@ class MapHelper(val activity: HomeActivity) {
                                     if (encoded.isNotEmpty()) Utils.decodePoly(encoded) else emptyList()
                                 }
                             }
+                            val parseDuration = System.currentTimeMillis() - parseStart
+                            android.util.Log.d("ANR_TRACE", "polyline_parse_done durationMs=$parseDuration")
                             if (points.isNotEmpty()) {
                                 handleResolvedPolyline(points, routeKey)
                             } else {
@@ -1568,6 +1576,8 @@ class MapHelper(val activity: HomeActivity) {
                     val bodyString = response.body().toString()
                     activity.lifecycleScope.launch {
                         try {
+                            android.util.Log.d("ANR_TRACE", "polyline_parse_start")
+                            val parseStart = System.currentTimeMillis()
                             val points = withContext(Dispatchers.Default) {
                                 val jsonObject = JSONObject(bodyString)
                                 if (jsonObject.has("features")) {
@@ -1576,6 +1586,8 @@ class MapHelper(val activity: HomeActivity) {
                                     emptyList()
                                 }
                             }
+                            val parseDuration = System.currentTimeMillis() - parseStart
+                            android.util.Log.d("ANR_TRACE", "polyline_parse_done durationMs=$parseDuration")
                             if (points.isNotEmpty()) {
                                 handleResolvedPolyline(points, routeKey)
                             } else {
@@ -1812,6 +1824,8 @@ class MapHelper(val activity: HomeActivity) {
     }
 
     private fun handleResolvedPolyline(points: List<LatLng>, routeKey: String) {
+        android.util.Log.i("BOOK_AGAIN_PERF", "polyline_api_completed: ${System.currentTimeMillis()}")
+        android.util.Log.i("BOOK_AGAIN_FLOW", "polyline_loaded")
         if (points.isEmpty()) {
             finishPolylineRequest(routeKey, success = false)
             return
@@ -1836,6 +1850,9 @@ class MapHelper(val activity: HomeActivity) {
         }
         activity.runOnUiThread {
             try {
+                android.util.Log.d("ANR_TRACE", "polyline_ui_draw_start")
+                val drawStart = System.currentTimeMillis()
+                
                 placeholderPolyline?.remove()
                 placeholderPolyline = null
                 placeholderRouteKey = null
@@ -1848,6 +1865,10 @@ class MapHelper(val activity: HomeActivity) {
                 points.forEach { options.add(it) }
                 activity.pathToDropLocationPolylineOptions = options
                 activity.pathToDropLocationPolyline = activity.mMap!!.addPolyline(options)
+                
+                val drawDuration = System.currentTimeMillis() - drawStart
+                android.util.Log.d("ANR_TRACE", "polyline_ui_draw_done durationMs=$drawDuration")
+                
                 val provider = when {
                     LocationRoutingPolicy.isSaudiArabiaCoordinate(activity.sourceLatitude, activity.sourceLongitude) -> "REMOTE_ORS_OR_FALLBACK"
                     else -> "OSM"

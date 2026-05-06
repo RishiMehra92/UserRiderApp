@@ -35,8 +35,10 @@ import com.inride.client.core.network.retrofit.ApiClient
 import com.inride.client.core.network.retrofit.ApiInterface
 import com.inride.client.presentation.home.HomeActivity
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import retrofit2.Call
 import retrofit2.Callback
@@ -179,36 +181,44 @@ class LookingForDriverActivity : BaseActivity(), OnMapReadyCallback {
 
             call.enqueue(object : Callback<JsonObject> {
                 override fun onResponse(call: Call<JsonObject>, response: Response<JsonObject>) {
-                    try {
-                        when {
-                            response.code() == 400 -> {
-                                val errBody = response.errorBody()?.string() ?: ""
-                                val errObj = JSONObject(errBody)
-                                val code = errObj.optString("code", "")
-                                if (code == "NoRoute") {
-                                    Toast.makeText(
-                                        this@LookingForDriverActivity,
-                                        code, Toast.LENGTH_SHORT
-                                    ).show()
-                                } else {
-                                    Toast.makeText(
-                                        this@LookingForDriverActivity,
-                                        errBody, Toast.LENGTH_SHORT
-                                    ).show()
+                    lifecycleScope.launch {
+                        try {
+                            when {
+                                response.code() == 400 -> {
+                                    val errBody = response.errorBody()?.string() ?: ""
+                                    val errObj = JSONObject(errBody)
+                                    val code = errObj.optString("code", "")
+                                    if (code == "NoRoute") {
+                                        Toast.makeText(
+                                            this@LookingForDriverActivity,
+                                            code, Toast.LENGTH_SHORT
+                                        ).show()
+                                    } else {
+                                        Toast.makeText(
+                                            this@LookingForDriverActivity,
+                                            errBody, Toast.LENGTH_SHORT
+                                        ).show()
+                                    }
+                                }
+                                response.body() != null -> {
+                                    val bodyStr = response.body().toString()
+                                    android.util.Log.d("ANR_TRACE", "polyline_parse_start")
+                                    val parseStart = System.currentTimeMillis()
+                                    val latLngList = withContext(Dispatchers.Default) {
+                                        Utils.getLatLngListFromOSM(bodyStr)
+                                    }
+                                    val parseDuration = System.currentTimeMillis() - parseStart
+                                    android.util.Log.d("ANR_TRACE", "polyline_parse_done durationMs=$parseDuration")
+                                    if (latLngList.isNotEmpty()) {
+                                        drawPolyline(latLngList)
+                                    }
                                 }
                             }
-                            response.body() != null -> {
-                                val bodyStr = response.body().toString()
-                                val latLngList = Utils.getLatLngListFromOSM(bodyStr)
-                                if (latLngList.isNotEmpty()) {
-                                    drawPolyline(latLngList)
-                                }
-                            }
+                        } catch (e: Exception) {
+                            logger.e("Polyline parse error", e)
+                        } finally {
+                            viewModel.onPolylineLoaded()
                         }
-                    } catch (e: Exception) {
-                        logger.e("Polyline parse error", e)
-                    } finally {
-                        viewModel.onPolylineLoaded()
                     }
                 }
 
@@ -230,28 +240,32 @@ class LookingForDriverActivity : BaseActivity(), OnMapReadyCallback {
     }
 
     private fun drawPolyline(latLngList: List<LatLng>) {
-        runOnUiThread {
-            try {
-                val polylineOptions = PolylineOptions()
-                    .color(ContextCompat.getColor(this, R.color.google_path_polyline_color))
-                    .geodesic(true)
-                    .zIndex(0f)
-                    .width(10f)
+        try {
+            android.util.Log.d("ANR_TRACE", "polyline_ui_draw_start")
+            val drawStart = System.currentTimeMillis()
 
-                val boundsBuilder = LatLngBounds.Builder()
-                latLngList.forEach { point ->
-                    polylineOptions.add(point)
-                    boundsBuilder.include(point)
-                }
+            val polylineOptions = PolylineOptions()
+                .color(ContextCompat.getColor(this, R.color.google_path_polyline_color))
+                .geodesic(true)
+                .zIndex(0f)
+                .width(10f)
 
-                polyline?.remove()
-                polyline = mMap?.addPolyline(polylineOptions)
-
-                val bounds = boundsBuilder.build()
-                mMap?.moveCamera(CameraUpdateFactory.newLatLngBounds(bounds, 300))
-            } catch (e: Exception) {
-                logger.e("drawPolyline error", e)
+            val boundsBuilder = LatLngBounds.Builder()
+            latLngList.forEach { point ->
+                polylineOptions.add(point)
+                boundsBuilder.include(point)
             }
+
+            polyline?.remove()
+            polyline = mMap?.addPolyline(polylineOptions)
+
+            val bounds = boundsBuilder.build()
+            mMap?.moveCamera(CameraUpdateFactory.newLatLngBounds(bounds, 300))
+
+            val drawDuration = System.currentTimeMillis() - drawStart
+            android.util.Log.d("ANR_TRACE", "polyline_ui_draw_done durationMs=$drawDuration")
+        } catch (e: Exception) {
+            logger.e("drawPolyline error", e)
         }
     }
 
