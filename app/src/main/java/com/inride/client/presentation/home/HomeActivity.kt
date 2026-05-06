@@ -15,6 +15,8 @@ import android.graphics.Rect
 import android.location.Location
 import android.location.LocationManager
 import android.os.Build
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -408,8 +410,17 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         val isSuppressed = isDrawerOpenSuppressed()
 
         if (shouldShow) {
-            binding?.rrBlurToolbar?.visibility = View.VISIBLE
-            binding?.txtMainHeading?.visibility = View.VISIBLE
+            // Restore visibility of top-level Home UI if not explicitly hidden by FindDriver mode
+            if (!isFromDriver) {
+                binding?.rrBlurToolbar?.visibility = View.VISIBLE
+                binding?.txtMainHeading?.visibility = View.VISIBLE
+                binding?.menuImgView?.visibility = if (!noInternetVisible) View.VISIBLE else View.GONE
+            }
+        } else {
+            // Ensure hamburger is hidden if any overlay is active
+            binding?.menuImgView?.visibility = View.GONE
+            // Headings should be hidden if any overlay is active
+            binding?.txtMainHeading?.visibility = View.GONE
         }
 
         binding?.menuImgView?.visibility = if (shouldShow && !noInternetVisible) View.VISIBLE else View.GONE
@@ -697,10 +708,8 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         // Handle Book Again
         val isFromBookAgain = intent.getBooleanExtra("isFromBookAgain", false)
         if (isFromBookAgain) {
-            val pLat = intent.getDoubleExtra("pickupLatitude", 0.0)
-            val pLng = intent.getDoubleExtra("pickupLongitude", 0.0)
-            val dLat = intent.getDoubleExtra("dropLatitude", 0.0)
-            val dLong = intent.getDoubleExtra("dropLongitude", 0.0)
+            android.util.Log.i("BOOK_AGAIN_PERF", "home_activity_started (onNewIntent): ${System.currentTimeMillis()}")
+            android.util.Log.i("BOOK_AGAIN_PERF", "find_driver_ui_requested (onNewIntent): ${System.currentTimeMillis()}")
             openFindADriverScreen("BOOK_AGAIN")
         }
 
@@ -799,6 +808,10 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             // between super.onCreate() and setContentView() — override it to white
             // here so the transition looks clean (matches the root layout color).
             window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.WHITE))
+        }
+
+        if (intent.getBooleanExtra("isFromBookAgain", false)) {
+            android.util.Log.i("BOOK_AGAIN_PERF", "home_activity_started (onCreate): ${System.currentTimeMillis()}")
         }
         val displayMetrics = DisplayMetrics()
         windowManager.defaultDisplay.getMetrics(displayMetrics)
@@ -1057,11 +1070,17 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             BottomSheetBehavior.from<ConstraintLayout?>(binding!!.includeHomeInitial.slidingLayoutInital)
         topBehaviour = TopSheetBehavior.from<View>(topBarAnimation!!)
 
-        isRideCancelByUser = intent.getStringExtra("RideCancel")
         if (Preferences.get(mContext, Preferences.LAST_SESSION_DATA) != "" && !restoreRideOnCreate) {
             val i = Intent(mContext, StartBidActivity::class.java)
             startActivity(i)
         }
+
+        // UI_FIX: Handle Book Again EARLY to set correct ride state and suppress home animations
+        if (intent.getBooleanExtra("isFromBookAgain", false)) {
+            logger.i("UI_FIX: Book Again detected in onCreate, triggering early")
+            openFindADriverScreen("BOOK_AGAIN")
+        }
+
 
         // Bottom sheet slide-up animation (suppressed for active-ride or ride-cancel to prevent UI flickering)
         if (isRideCancelByUser.isNullOrEmpty() && rideStateManager.currentPanel == com.inride.client.presentation.home.helper.HomeRidePanel.IDLE) {
@@ -1567,11 +1586,9 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             handleRideCancelIntent(intent)
         }
 
-        // Handle Book Again on creation
+        // Handle Book Again on creation (Already handled early in onCreate for UI state sync)
         val isFromBookAgain = intent.getBooleanExtra("isFromBookAgain", false)
-        if (isFromBookAgain) {
-            openFindADriverScreen("BOOK_AGAIN")
-        }
+
         // Show whereToLayout after all view setup completes.
         // If we are already in FindDriver mode (e.g. from BOOK_AGAIN), keep it hidden.
         if (!isFromDriver && !isFromBookAgain && !intent.hasExtra("pickupLatitude")) {
@@ -1624,6 +1641,11 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         }
 
         logger.d("HomeTime: onCreate DONE took ${System.currentTimeMillis() - homeStart}ms")
+
+        if (intent.getBooleanExtra("isFromBookAgain", false)) {
+            android.util.Log.i("BOOK_AGAIN_PERF", "find_driver_ui_requested (onCreate): ${System.currentTimeMillis()}")
+            openFindADriverScreen("BOOK_AGAIN")
+        }
     }
 
 
@@ -1865,7 +1887,8 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
             id = View.generateViewId()
             // Respect ride cancel state: Hide if show-vehicles is already requested
-            visibility = if (isFromDriver && !isRideCancelByUser.isNullOrEmpty()) View.GONE else View.VISIBLE
+            // UI_FIX: Ensure it is HIDDEN if we are in Find Driver mode (e.g. BOOK_AGAIN)
+            visibility = if (isFromDriver) View.GONE else View.VISIBLE
         }
 
         // Add ComposeView inside slidingLayoutInital (the bottom sheet ConstraintLayout)
@@ -2205,6 +2228,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             onBackClick = {
                 // Reset Book Again flag so it doesn't re-trigger on next expand/resume
                 intent.putExtra("isFromBookAgain", false)
+                openFindDriverFrom = ""
                 // User explicitly closed the sheet — next open must be a fresh search, not a restore
                 isBackFromVehicleListing = false
 
@@ -2262,6 +2286,8 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 binding?.root?.postDelayed({
                     behaviorInitial?.state = BottomSheetBehavior.STATE_COLLAPSED
                     showCurrentLocationAndCenter()
+                    // UI_FIX: Ensure Home UI is restored when Where-To is closed
+                    showHomeUiAfterFindDriver()
                 }, 200)
             },
             onSourceFocused = {
@@ -3594,6 +3620,10 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             activeRideMapHelper.clearActiveRideMapData()
         }
         isFromDriver = true
+        
+        // UI_FIX: Explicitly hide home UI components to prevent overlap
+        hideHomeUiForFindDriver()
+        
         driverHelper.openFindADriverScreen(isFrom)
         
         // Heart of the application: ensure driver lookup polling is active on this screen
@@ -4629,8 +4659,58 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         }
     }
 
+/**
+ * Centralized method to hide all Home screen specific UI containers.
+ * Called when transitioning to Find Driver, Active Ride, or other overlay screens.
+ */
+fun hideHomeUiForFindDriver() {
+    logger.i("UI_FIX: hideHomeUiForFindDriver called")
+    binding?.includeHomeInitial?.whereToLayout?.visibility = View.GONE
+    binding?.includeHomeInitial?.slidingLayoutInital?.visibility = View.GONE
+    composeHomeInitial?.visibility = View.GONE
+    
+    // Hide hamburger and home toolbar ONLY when transitioning to FindDriver
+    // to prevent overlapping with the FindDriver's own address/toolbar.
+    menuImgView?.visibility = View.GONE
+    binding?.rrBlurToolbar?.visibility = View.GONE
+    
+    // Hide map icons that belong to home
+    binding?.includeMapIcon?.imgCurrentLocation?.visibility = View.GONE
+    
+    // Suppress any pending home animations
+    behaviorInitial?.state = BottomSheetBehavior.STATE_HIDDEN
+}
+
+/**
+ * Restores Home screen UI components after exiting Find Driver or other screens.
+ */
+fun showHomeUiAfterFindDriver() {
+    logger.i("UI_FIX: showHomeUiAfterFindDriver called")
+    isFromDriver = false
+    
+    // Reset flags
+    isBackFromVehicleListing = false
+    
+    // Restore primary containers
+    binding?.includeHomeInitial?.whereToLayout?.visibility = View.VISIBLE
+    binding?.includeHomeInitial?.slidingLayoutInital?.visibility = View.VISIBLE
+    
+    // Show map icons belonging to home
+    updateNativeRecenterVisibility(true)
+    
+    // Sync toolbar and hamburger visibility based on current state
+    updateHamburgerVisibilityForCurrentScreen()
+    
+    // Trigger Compose render for the WhereTo card
+    showComposeWhereToSheet(true)
+}
+
+
+
+
     public override fun onStop() {
         super.onStop()
+
         if (isHomeLocationUpdatesActive) {
             homeLocationCallback?.let { fusedLocationClient?.removeLocationUpdates(it) }
             isHomeLocationUpdatesActive = false
@@ -5390,6 +5470,12 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
      * Starts off-screen, then slides up after a short delay for a polished entrance.
      */
     private fun animateWhereToBottomSheet() {
+        // UI_FIX: Do not animate home UI if we are already in Find Driver or Active Ride mode
+        if (isFromDriver || rideStateManager.currentPanel != com.inride.client.presentation.home.helper.HomeRidePanel.IDLE) {
+            logger.i("UI_FIX: Skipping animateWhereToBottomSheet - not in IDLE state")
+            return
+        }
+
         val whereToLayout = binding?.includeHomeInitial?.whereToLayout ?: return
         // Hide immediately before first layout draw — INVISIBLE keeps layout space
         whereToLayout.visibility = android.view.View.INVISIBLE
@@ -5782,18 +5868,10 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         val cameraTarget = mMap?.cameraPosition?.target
         val lat = cameraTarget?.latitude ?: 0.0
         val lng = cameraTarget?.longitude ?: 0.0
-        var address = placePickerState.placeAddress
+        val addressFromState = placePickerState.placeAddress
+        val isSource = placePickerState.isSource
 
-        if (address.isBlank() && lat != 0.0 && lng != 0.0) {
-            address = AddressUtil.fetchAddressSync(lat, lng)
-        }
-
-        if (placePickerState.isSource) {
-            arrivingViewModel.updatePickupLocation(lat, lng, address)
-        } else {
-            arrivingViewModel.updateDestination(lat, lng, address)
-        }
-
+        // Close UI immediately so user doesn't wait
         placePickerState.isVisible = false
         placePickerState.isLoading = false
         binding?.composePlacePicker?.visibility = View.GONE
@@ -5804,6 +5882,26 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             binding?.composeRidePanel?.visibility = View.VISIBLE
             renderActiveRideMapState(arrivingViewModel.uiState.value)
             recenterActiveRideMap()
+        }
+
+        lifecycleScope.launch {
+            var address = addressFromState
+            if (address.isBlank() && lat != 0.0 && lng != 0.0) {
+                // Fetch address in background
+                address = AddressUtil.fetchAddressAsync(lat, lng)
+            }
+
+            // Fallback if network fails
+            if (address.isBlank() && lat != 0.0 && lng != 0.0) {
+                address = "($lat, $lng)"
+            }
+
+            // ArrivingViewModel handles its own dispatcher/UI updates safely
+            if (isSource) {
+                arrivingViewModel.updatePickupLocation(lat, lng, address)
+            } else {
+                arrivingViewModel.updateDestination(lat, lng, address)
+            }
         }
     }
 
@@ -5828,37 +5926,13 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         // Disable blue dot when exiting Set on map
         mMap?.isMyLocationEnabled = false
 
-        // ── ALWAYS use current camera position as the definitive lat/lng ──
-        // The user sees a pin at the map center — that IS the selected location.
-        // selectedLatSetOnMap may be stale if the user dragged the map and confirmed
-        // before onCameraIdle could fire and update the cached values.
         if (mMap != null) {
             val cameraTarget = mMap!!.cameraPosition.target
             selectedLatSetOnMap = cameraTarget.latitude
             selectedLongSetOnMap = cameraTarget.longitude
             logger.d("SetOnMap: Confirm - using camera lat=${cameraTarget.latitude}, lng=${cameraTarget.longitude}")
         }
-        // If async geocode hasn't set the address yet, do a synchronous reverse geocode
-        // from the CURRENT camera position (REVERSE_GEOCODE_URL → Nominatim fallback).
-        // We do NOT read from Preferences here because they may contain a stale address
-        // from a previous set-on-map session.
-        if (selectedPlaceSetOnMap.isEmpty() && selectedLatSetOnMap != 0.0 && selectedLongSetOnMap != 0.0) {
-            logger.d("SetOnMap: Confirm - address empty, doing sync geocode for lat=$selectedLatSetOnMap, lng=$selectedLongSetOnMap")
-            val syncAddress = AddressUtil.fetchAddressSync(selectedLatSetOnMap, selectedLongSetOnMap)
-            if (syncAddress.isNotEmpty()) {
-                selectedPlaceSetOnMap = syncAddress
-                // Also save to preferences so downstream code can read it
-                if (currentEditFocus) {
-                    Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, syncAddress)
-                    Preferences.save(mContext, Preferences.KEY_SOURCE_NAME_SHORT, syncAddress)
-                } else {
-                    Preferences.save(mContext, Preferences.KEY_DESTINATION_NAME, syncAddress)
-                    Preferences.save(mContext, Preferences.KEY_DESTINATION_NAME_SHORT, syncAddress)
-                }
-                logger.d("SetOnMap: Confirm - got address from sync geocode '$syncAddress'")
-            }
-        }
-
+        
         placePickerState.placeName = ""
         placePickerState.placeAddress = ""
 
@@ -5869,7 +5943,52 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         showComposeWhereToSheet(true)
         forceComposeReLayout()
 
-            logger.d("SetOnMap: Confirm - manageState=$manageState, lat=$selectedLatSetOnMap, lng=$selectedLongSetOnMap, place='$selectedPlaceSetOnMap'")
+        val capturedFocus = currentEditFocus
+
+        lifecycleScope.launch {
+            if (selectedPlaceSetOnMap.isEmpty() && selectedLatSetOnMap != 0.0 && selectedLongSetOnMap != 0.0) {
+                logger.d("SetOnMap: Confirm - address empty, doing async geocode for lat=$selectedLatSetOnMap, lng=$selectedLongSetOnMap")
+                val fallbackAddr = "($selectedLatSetOnMap, $selectedLongSetOnMap)"
+                withContext(Dispatchers.Main) {
+                    selectedPlaceSetOnMap = fallbackAddr
+                    proceedWithPlacePickerConfirmation()
+                }
+
+                val asyncAddress = AddressUtil.fetchAddressAsync(selectedLatSetOnMap, selectedLongSetOnMap)
+                if (asyncAddress.isNotEmpty()) {
+                    withContext(Dispatchers.Main) {
+                        selectedPlaceSetOnMap = asyncAddress
+                        if (capturedFocus) {
+                            Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, asyncAddress)
+                            Preferences.save(mContext, Preferences.KEY_SOURCE_NAME_SHORT, asyncAddress)
+                            whereToState = whereToState.copy(sourceText = asyncAddress)
+                            skipNextSearchTrigger = true
+                            binding!!.includeHomeInitial.editTextSearchInitial.setText(asyncAddress)
+                        } else {
+                            Preferences.save(mContext, Preferences.KEY_DESTINATION_NAME, asyncAddress)
+                            Preferences.save(mContext, Preferences.KEY_DESTINATION_NAME_SHORT, asyncAddress)
+                            whereToState = whereToState.copy(destinationText = asyncAddress)
+                            skipNextSearchTrigger = true
+                            binding!!.includeHomeInitial.editTextSearchDestInitial.setText(asyncAddress)
+                            destinationSearchText = asyncAddress
+                            if (binding?.includeFindDriver?.relativeFindDriver?.visibility == View.VISIBLE) {
+                                binding?.includeFindDriver?.textViewDestSearchNew?.text = asyncAddress
+                            }
+                        }
+                        logger.d("SetOnMap: Confirm - got address from async geocode '$asyncAddress'")
+                    }
+                }
+            } else {
+                withContext(Dispatchers.Main) {
+                    proceedWithPlacePickerConfirmation()
+                }
+            }
+            withContext(Dispatchers.Main) { skipNextSearchTrigger = false }
+        }
+    }
+
+    private fun proceedWithPlacePickerConfirmation() {
+        logger.d("SetOnMap: Confirm - manageState=$manageState, lat=$selectedLatSetOnMap, lng=$selectedLongSetOnMap, place='$selectedPlaceSetOnMap'")
 
         if (manageState == ApiResponseFlags.OPEN_PLACE_SOURCE) {
             binding!!.includeHomeInitial.whereToLayout.setVisibility(View.VISIBLE)
@@ -5979,8 +6098,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             openFindADriverScreen("OPEN_PLACE_DEST_MAPMARKER")
         }
 
-        // Reset search trigger flag after all synchronous callbacks complete
-        android.os.Handler(android.os.Looper.getMainLooper()).post { skipNextSearchTrigger = false }
+        // Reset search trigger flag handled in coroutine
     }
 
 

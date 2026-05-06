@@ -310,7 +310,7 @@ class ArrivingDriverViewModel @Inject constructor(
     private fun reverseGeocodeAndUpdate(location: LatLng, isPickup: Boolean) {
         viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
             try {
-                val address = com.inride.client.core.util.AddressUtil.fetchAddressSync(
+                val address = com.inride.client.core.util.AddressUtil.fetchAddressAsync(
                     location.latitude, location.longitude
                 )
                 if (address.isNotBlank()) {

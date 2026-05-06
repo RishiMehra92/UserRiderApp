@@ -8,6 +8,10 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.GlobalScope
 
 /**
  * Reusable reverse-geocode helper.
@@ -81,6 +85,7 @@ object AddressUtil {
             val timeout = if (isMainThread) 800L else 5000L
             
             if (isMainThread) {
+                android.util.Log.e("ANR_TRACE", "CRITICAL: fetchAddressSync called on MAIN THREAD.")
                 logger.w("CRITICAL: fetchAddressSync called on MAIN THREAD. Capping timeout to ${timeout}ms to avoid ANR.")
             }
 
@@ -106,6 +111,19 @@ object AddressUtil {
                 callback(address)
             }
         }.start()
+    }
+
+    /**
+     * Suspendable reverse geocode that runs on Dispatchers.IO.
+     * Use this instead of fetchAddressSync to avoid blocking the main thread.
+     */
+    suspend fun fetchAddressAsync(lat: Double, lng: Double): String = withContext(Dispatchers.IO) {
+        val startMs = System.currentTimeMillis()
+        android.util.Log.d("ANR_TRACE", "async_address_start lat=$lat, lng=$lng")
+        val result = fetchAddressSync(lat, lng)
+        val durationMs = System.currentTimeMillis() - startMs
+        android.util.Log.d("ANR_TRACE", "async_address_done durationMs=$durationMs")
+        result
     }
 
     /**
@@ -171,11 +189,24 @@ object AddressUtil {
         // Strategy: Always prefer resolving a fresh address from current GPS coordinates
         // to avoid "Chandigarh fallback" issues where a stale cached address persists.
         if (lat != 0.0 && lng != 0.0) {
-            val resolved = fetchAddressSync(lat, lng)
-            android.util.Log.d("WhereToSmoothness", "getCurrentLocationDisplayAddress: Resolved fresh address='$resolved' for lat=$lat, lng=$lng")
-            if (resolved.isNotBlank()) {
-                syncPickupAddress(context, resolved, isRealCurrentLocation = true)
-                return resolved
+            val isMainThread = android.os.Looper.myLooper() == android.os.Looper.getMainLooper()
+            if (isMainThread) {
+                // Fire and forget to avoid ANR
+                kotlinx.coroutines.GlobalScope.launch(Dispatchers.IO) {
+                    val resolved = fetchAddressSync(lat, lng)
+                    if (resolved.isNotBlank()) {
+                        withContext(Dispatchers.Main) {
+                            syncPickupAddress(context, resolved, isRealCurrentLocation = true)
+                        }
+                    }
+                }
+            } else {
+                val resolved = fetchAddressSync(lat, lng)
+                android.util.Log.d("WhereToSmoothness", "getCurrentLocationDisplayAddress: Resolved fresh address='$resolved' for lat=$lat, lng=$lng")
+                if (resolved.isNotBlank()) {
+                    syncPickupAddress(context, resolved, isRealCurrentLocation = true)
+                    return resolved
+                }
             }
         }
 
@@ -187,7 +218,40 @@ object AddressUtil {
         }
 
         // Fallback 2: Localized "Current Location" label
-        return fallbackLabel.ifBlank { context.getString(com.inride.client.R.string.current_location) }
+        val fallback = fallbackLabel.ifBlank { context.getString(com.inride.client.R.string.current_location) }
+        android.util.Log.d("ANR_TRACE", "address_fallback_used getCurrentLocationDisplayAddress using '$fallback'")
+        return fallback
+    }
+
+    /**
+     * Suspendable best-effort current-location display string for the UI.
+     */
+    suspend fun getCurrentLocationDisplayAddressAsync(
+        context: android.content.Context,
+        fallbackLabel: String = ""
+    ): String {
+        val lat = Preferences.get(context, Preferences.KEY_LATITUDE).toDoubleOrNull() ?: 0.0
+        val lng = Preferences.get(context, Preferences.KEY_LONGITUDE).toDoubleOrNull() ?: 0.0
+        
+        if (lat != 0.0 && lng != 0.0) {
+            val resolved = fetchAddressAsync(lat, lng)
+            if (resolved.isNotBlank()) {
+                // Must switch to main to access context for string res in syncPickupAddress if it calls it, but syncPickupAddress is safe here
+                withContext(Dispatchers.Main) {
+                    syncPickupAddress(context, resolved, isRealCurrentLocation = true)
+                }
+                return resolved
+            }
+        }
+
+        val cachedAddress = Preferences.get(context, Preferences.KEY_CURRENT_LOCATION) ?: ""
+        if (!isPlaceHolderLabel(cachedAddress, context) && cachedAddress.isNotBlank()) {
+            return cachedAddress
+        }
+
+        val fallback = fallbackLabel.ifBlank { context.getString(com.inride.client.R.string.current_location) }
+        android.util.Log.d("ANR_TRACE", "address_fallback_used getCurrentLocationDisplayAddressAsync using '$fallback'")
+        return fallback
     }
 
     /**
@@ -235,12 +299,24 @@ object AddressUtil {
             val lng = lngStr?.toDoubleOrNull() ?: 0.0
             
             if (lat != 0.0 && lng != 0.0) {
-                logger.d("getActualPickupAddress: Resolving coordinates synchronously ($lat, $lng)")
-                val freshAddress = fetchAddressSync(lat, lng)
-                if (freshAddress.isNotBlank()) {
-                    resolved = freshAddress
-                    // Sync back to preferences so other activities see it immediately
-                    syncPickupAddress(context, freshAddress, isRealCurrentLocation = true)
+                val isMainThread = android.os.Looper.myLooper() == android.os.Looper.getMainLooper()
+                if (isMainThread) {
+                    kotlinx.coroutines.GlobalScope.launch(Dispatchers.IO) {
+                        val freshAddress = fetchAddressSync(lat, lng)
+                        if (freshAddress.isNotBlank()) {
+                            withContext(Dispatchers.Main) {
+                                syncPickupAddress(context, freshAddress, isRealCurrentLocation = true)
+                            }
+                        }
+                    }
+                } else {
+                    logger.d("getActualPickupAddress: Resolving coordinates synchronously ($lat, $lng)")
+                    val freshAddress = fetchAddressSync(lat, lng)
+                    if (freshAddress.isNotBlank()) {
+                        resolved = freshAddress
+                        // Sync back to preferences so other activities see it immediately
+                        syncPickupAddress(context, freshAddress, isRealCurrentLocation = true)
+                    }
                 }
             }
         }
@@ -250,11 +326,58 @@ object AddressUtil {
         // Final fallback: use formatted coordinates if available (though fetchAddressSync should have worked)
         val lat = Preferences.get(context, Preferences.KEY_LATITUDE)
         val lng = Preferences.get(context, Preferences.KEY_LONGITUDE)
-        return if (!lat.isNullOrBlank() && lat != "0.0" && !lng.isNullOrBlank() && lng != "0.0") {
+        val fallback = if (!lat.isNullOrBlank() && lat != "0.0" && !lng.isNullOrBlank() && lng != "0.0") {
             "($lat, $lng)"
         } else {
             sourceName // If all else fails, return the original label
         }
+        android.util.Log.d("ANR_TRACE", "address_fallback_used getActualPickupAddress using '$fallback'")
+        return fallback
+    }
+
+    /**
+     * Suspendable version of getActualPickupAddress.
+     */
+    suspend fun getActualPickupAddressAsync(context: android.content.Context): String {
+        val sourceName = Preferences.get(context, "KEY_SOURCE_NAME") ?: ""
+        val geocodedPlace = Preferences.get(context, Preferences.KEY_CURRENT_LOCATION) ?: ""
+        
+        var resolved = if (isPlaceHolderLabel(sourceName, context)) {
+            if (isPlaceHolderLabel(geocodedPlace, context)) "" else geocodedPlace
+        } else {
+            sourceName
+        }
+        
+        if (resolved.isBlank() || isCoordinateString(resolved)) {
+            val latStr = Preferences.get(context, Preferences.KEY_LATITUDE)
+            val lngStr = Preferences.get(context, Preferences.KEY_LONGITUDE)
+            
+            val lat = latStr?.toDoubleOrNull() ?: 0.0
+            val lng = lngStr?.toDoubleOrNull() ?: 0.0
+            
+            if (lat != 0.0 && lng != 0.0) {
+                logger.d("getActualPickupAddressAsync: Resolving coordinates asynchronously ($lat, $lng)")
+                val freshAddress = fetchAddressAsync(lat, lng)
+                if (freshAddress.isNotBlank()) {
+                    resolved = freshAddress
+                    withContext(Dispatchers.Main) {
+                        syncPickupAddress(context, freshAddress, isRealCurrentLocation = true)
+                    }
+                }
+            }
+        }
+        
+        if (resolved.isNotBlank()) return resolved
+        
+        val lat = Preferences.get(context, Preferences.KEY_LATITUDE)
+        val lng = Preferences.get(context, Preferences.KEY_LONGITUDE)
+        val fallback = if (!lat.isNullOrBlank() && lat != "0.0" && !lng.isNullOrBlank() && lng != "0.0") {
+            "($lat, $lng)"
+        } else {
+            sourceName
+        }
+        android.util.Log.d("ANR_TRACE", "address_fallback_used getActualPickupAddressAsync using '$fallback'")
+        return fallback
     }
 
     /**
@@ -318,9 +441,39 @@ object AddressUtil {
     ): String {
         if (lat == 0.0 || lng == 0.0) return fallback
 
-        val resolved = fetchAddressSync(lat, lng).ifBlank { fallback }
+        val isMainThread = android.os.Looper.myLooper() == android.os.Looper.getMainLooper()
+        if (isMainThread) {
+            kotlinx.coroutines.GlobalScope.launch(Dispatchers.IO) {
+                val resolved = fetchAddressSync(lat, lng).ifBlank { fallback }
+                if (resolved.isNotBlank()) {
+                    withContext(Dispatchers.Main) {
+                        syncDestinationAddress(context, resolved)
+                    }
+                }
+            }
+            return fallback
+        } else {
+            val resolved = fetchAddressSync(lat, lng).ifBlank { fallback }
+            if (resolved.isNotBlank()) {
+                syncDestinationAddress(context, resolved)
+            }
+            return resolved
+        }
+    }
+
+    suspend fun resolveAndSyncDestinationAddressAsync(
+        context: android.content.Context,
+        lat: Double,
+        lng: Double,
+        fallback: String = ""
+    ): String {
+        if (lat == 0.0 || lng == 0.0) return fallback
+
+        val resolved = fetchAddressAsync(lat, lng).ifBlank { fallback }
         if (resolved.isNotBlank()) {
-            syncDestinationAddress(context, resolved)
+            withContext(Dispatchers.Main) {
+                syncDestinationAddress(context, resolved)
+            }
         }
         return resolved
     }
@@ -337,6 +490,20 @@ object AddressUtil {
 
         if ((resolved.isBlank() || isCoordinateString(resolved)) && lat != 0.0 && lng != 0.0) {
             resolved = resolveAndSyncDestinationAddress(context, lat, lng, resolved)
+        }
+
+        return resolved
+    }
+
+    suspend fun getActualDropAddressAsync(context: android.content.Context): String {
+        val destName = Preferences.get(context, "KEY_DESTINATION_NAME") ?: ""
+        var resolved = if (isPlaceHolderLabel(destName, context)) "" else destName
+
+        val lat = Preferences.get(context, Preferences.KEY_DESTINATION_LAT).toDoubleOrNull() ?: 0.0
+        val lng = Preferences.get(context, Preferences.KEY_DESTINATION_LONG).toDoubleOrNull() ?: 0.0
+
+        if ((resolved.isBlank() || isCoordinateString(resolved)) && lat != 0.0 && lng != 0.0) {
+            resolved = resolveAndSyncDestinationAddressAsync(context, lat, lng, resolved)
         }
 
         return resolved
