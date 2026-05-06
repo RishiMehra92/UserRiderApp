@@ -286,6 +286,6 @@ object Preferences {
         }
 
         sp = context.getSharedPreferences(APP_PREF, Context.MODE_PRIVATE)
-        sp!!.edit().clear().commit() // Use commit for synchronous clear
+        sp!!.edit().clear().apply() // Use apply for non-blocking clear
     }
 }

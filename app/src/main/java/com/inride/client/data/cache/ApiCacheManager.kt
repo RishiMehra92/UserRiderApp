@@ -50,9 +50,9 @@ object ApiCacheManager {
      * Save a JSON response to cache with current timestamp.
      */
     fun put(context: Context, cacheKey: String, timestampKey: String, jsonData: String) {
-        // Use synchronous save to avoid losing cache when app/process is killed immediately after login.
-        Preferences.saveSync(context, cacheKey, jsonData)
-        Preferences.saveSync(context, timestampKey, System.currentTimeMillis().toString())
+        // Use asynchronous save (apply) to prevent UI thread blocking during large JSON writes.
+        Preferences.save(context, cacheKey, jsonData)
+        Preferences.save(context, timestampKey, System.currentTimeMillis().toString())
         logger.d("Cached $cacheKey (${jsonData.length} chars)")
     }
 
