@@ -242,6 +242,8 @@ import com.inride.client.presentation.ticket.ui.RideItemUi
             putExtra("dropLongitude", effectiveDropLng)
             putExtra("pickupLatitude", ride.pickupLatitude)
             putExtra("pickupLongitude", ride.pickupLongitude)
+            putExtra("pickupAddress", ride.pickupAddress)
+            putExtra("dropAddress", ride.dropAddress)
         }
         startActivity(intent)
     }

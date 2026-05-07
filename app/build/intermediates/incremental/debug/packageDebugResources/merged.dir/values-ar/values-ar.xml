@@ -560,7 +560,7 @@
     <string name="how_can_we_help">كيف يمكننا المساعدة؟</string>
     <string name="how_long">كم ستستغرق للوصول؟</string>
     <string name="how_to_ride">كيف يمكن حجز دراجة</string>
-    <string name="how_was_your_experience">كيف كانت تجربتك؟</string>
+    <string name="how_was_your_experience">كيف كانت تجربتك مع %s؟</string>
     <string name="hrs"> ساعات</string>
     <string name="hyphen">-</string>
     <string name="i_am_sure">أنا متاكد</string>

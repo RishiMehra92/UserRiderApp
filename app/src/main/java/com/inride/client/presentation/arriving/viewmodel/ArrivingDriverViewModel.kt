@@ -7,6 +7,7 @@ import com.google.android.gms.maps.model.LatLng
 import com.google.gson.Gson
 import com.google.gson.JsonElement
 import com.google.gson.JsonObject
+import com.inride.client.R
 import com.inride.client.core.common.Preferences
 import com.inride.client.core.common.PushFlags
 import com.inride.client.core.util.AddressUtil
@@ -127,17 +128,10 @@ class ArrivingDriverViewModel @Inject constructor(
         val status = engagement.status ?: 0
         val phase = mapStatusToPhase(status)
 
-        // Build initial ETA label from engagement data (same as old Java code)
+        // Build initial ETA label from engagement data
         val rawEta = engagement.eta?.let { kotlin.math.ceil(it).toInt() } ?: 0
-        // Minimum 1 min — never show 0
         val initialEta = if (rawEta <= 0) 1 else rawEta
-        val initialEtaLabel = when (phase) {
-            RidePhase.ACCEPTED -> "Arriving in $initialEta min"
-            RidePhase.STARTED -> "Driving to destination"
-            RidePhase.RIDE_ON_RIDE -> "Driving to destination"
-            RidePhase.ARRIVED -> "Arrived for pickup"
-            else -> "Arriving in $initialEta min"
-        }
+        val initialEtaLabel = getLocalizedEtaLabel(phase, initialEta)
 
         _uiState.update { state ->
             // If polling/socket already set a fresh ETA and the engagement eta
@@ -677,13 +671,7 @@ class ArrivingDriverViewModel @Inject constructor(
             // Only suppress the location coordinate update when movement is below threshold.
             // This ensures bottom sheet ETA and marker ETA are always in sync and never stale.
             val updatedEtaMinutes = rideTimeMinutes.toString()
-            val updatedEtaLabel = when (_uiState.value.ridePhase) {
-                RidePhase.ACCEPTED -> "Arriving in $rideTimeMinutes min"
-                RidePhase.STARTED -> "Driving to destination"
-                RidePhase.RIDE_ON_RIDE -> "Driving to destination"
-                RidePhase.ARRIVED -> "Arrived for pickup"
-                else -> "Arriving in $rideTimeMinutes min"
-            }
+            val updatedEtaLabel = getLocalizedEtaLabel(_uiState.value.ridePhase, rideTimeMinutes)
 
             _uiState.update { state ->
                 if (!movementIsTiny) {
@@ -712,6 +700,21 @@ class ArrivingDriverViewModel @Inject constructor(
             }
         } catch (e: Exception) {
             Log.e(TAG, "Failed to parse ETA response", e)
+        }
+    }
+
+    private fun getLocalizedEtaLabel(phase: RidePhase, eta: Int): String {
+        val context = MyApplication.getInstance()
+        return try {
+            when (phase) {
+                RidePhase.ACCEPTED -> context.getString(R.string.arriving_in_time) + " " + eta + context.getString(R.string.min)
+                RidePhase.STARTED, RidePhase.RIDE_ON_RIDE -> context.getString(R.string.driving_to_destination)
+                RidePhase.ARRIVED -> context.getString(R.string.arrived_for_pickup)
+                else -> context.getString(R.string.arriving_in_time) + " " + eta + context.getString(R.string.min)
+            }
+        } catch (e: Exception) {
+            // Fallback for safety
+            "Arriving in $eta min"
         }
     }
 

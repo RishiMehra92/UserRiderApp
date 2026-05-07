@@ -10,7 +10,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -947,7 +946,7 @@ private fun ActionsCard(
         if (state.canCancel) {
             ActionRow(
                 iconRes = R.drawable.ic_ride_cancel,
-                label = "Cancel Ride",
+                label = stringResource(R.string.cancel_ride),
                 onClick = onCancelRide,
                 showArrow = true
             )
@@ -984,7 +983,7 @@ private fun ActionRow(
         )
         if (showArrow) {
             Icon(
-                imageVector = Icons.Filled.KeyboardArrowRight,
+                painter = painterResource(R.drawable.baseline_keyboard_arrow_right_24),
                 contentDescription = null,
                 modifier = Modifier.size(24.dp),
                 tint = InRideColors.BlueLight

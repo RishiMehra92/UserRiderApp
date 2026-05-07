@@ -880,14 +880,6 @@
                         app:tabIndicatorGravity="bottom"
                         app:tabSelectedTextColor="@color/black"
                         app:tabMode="scrollable"
-                        app:tabMinWidth="0dp"
-                        app:tabPaddingStart="4dp"
-                        app:tabPaddingEnd="4dp"
-                        app:tabPaddingTop="0dp"
-                        app:tabPaddingBottom="0dp"
-                        app:tabContentStart="0dp"
-
-                        
                         app:tabTextAppearance="@style/MineCustomTabText"
                         app:tabRippleColor="#e9eaee"
                         android:layoutDirection="locale"
@@ -902,8 +894,6 @@
                         android:background="@color/white"
                         android:id="@+id/viewPager"
                         />
-
-
 
 
                 </LinearLayout>

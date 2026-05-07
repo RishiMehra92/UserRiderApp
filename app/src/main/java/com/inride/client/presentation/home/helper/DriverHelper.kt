@@ -150,6 +150,8 @@ class DriverHelper(private val activity: HomeActivity) {
             val intentDestLat = activity.intent.getDoubleExtra("dropLatitude", 0.0)
             val intentDestLng = activity.intent.getDoubleExtra("dropLongitude", 0.0)
 
+            android.util.Log.i("BOOK_AGAIN_PERF", "restored_destination_received: $intentDropAddress")
+
             // Persist to dedicated Book Again keys for later pre-fill
             Preferences.save(activity.mContext, Preferences.KEY_BOOK_AGAIN_PICKUP_ADDRESS, intentPickupAddress)
             Preferences.save(activity.mContext, Preferences.KEY_BOOK_AGAIN_PICKUP_LAT, intentSrcLat.toString())
@@ -184,7 +186,7 @@ class DriverHelper(private val activity: HomeActivity) {
 
 
             // Resolve Pickup Name (Non-blocking)
-            val resolvedPickup = if (intentPickupAddress.isNotBlank() && !AddressUtil.isServerPlaceholder(intentPickupAddress)) {
+            val resolvedPickup = if (intentPickupAddress.isNotBlank() && !AddressUtil.isPlaceHolderLabel(intentPickupAddress, activity)) {
                 intentPickupAddress
             } else {
                 // If missing, show fallback immediately and resolve in background
@@ -208,17 +210,23 @@ class DriverHelper(private val activity: HomeActivity) {
             Preferences.save(activity, Preferences.KEY_DESTINATION_LAT, activity.destinationLatitude.toString())
             Preferences.save(activity, Preferences.KEY_DESTINATION_LONG, activity.destinationLongitude.toString())
             
-            val resolvedDest = if (intentDropAddress.isNotBlank() && !AddressUtil.isServerPlaceholder(intentDropAddress)) {
+            val resolvedDest = if (intentDropAddress.isNotBlank() && !AddressUtil.isPlaceHolderLabel(intentDropAddress, activity)) {
                 AddressUtil.syncDestinationAddress(activity, intentDropAddress)
                 intentDropAddress
             } else {
                 val fallback = activity.getString(com.inride.client.R.string.loading_view)
+                android.util.Log.i("BOOK_AGAIN_PERF", "toolbar_loading_state_started")
+                android.util.Log.i("BOOK_AGAIN_PERF", "reverse_geocode_started: lat=${activity.destinationLatitude}, lng=${activity.destinationLongitude}")
                 AddressUtil.fetchAddress(activity.destinationLatitude, activity.destinationLongitude) { resolved ->
+                    android.util.Log.i("BOOK_AGAIN_PERF", "reverse_geocode_completed: $resolved")
                     if (resolved.isNotBlank()) {
                         AddressUtil.syncDestinationAddress(activity, resolved)
                         activity.binding!!.includeHomeInitial.editTextSearchDestInitial.setText(resolved)
                         activity.whereToState = activity.whereToState.copy(destinationText = resolved)
                         activity.binding!!.includeFindDriver.textViewDestSearchNew!!.text = resolved
+                        activity.binding!!.includeFindDriver.textViewTitleConfirm.text = resolved
+                        android.util.Log.i("BOOK_AGAIN_PERF", "toolbar_destination_updated: $resolved")
+                        android.util.Log.i("BOOK_AGAIN_PERF", "toolbar_loading_state_finished")
                     }
                 }
                 fallback
@@ -227,8 +235,15 @@ class DriverHelper(private val activity: HomeActivity) {
             // Update UI
             AddressUtil.syncDestinationAddress(activity, resolvedDest)
             activity.binding!!.includeFindDriver.textViewDestSearchNew!!.text = resolvedDest
+            activity.binding!!.includeFindDriver.textViewTitleConfirm.text = resolvedDest
             activity.binding!!.includeHomeInitial.editTextSearchInitial.setText(resolvedPickup)
             activity.binding!!.includeHomeInitial.editTextSearchDestInitial.setText(resolvedDest)
+            
+            if (!AddressUtil.isPlaceHolderLabel(resolvedDest, activity)) {
+                android.util.Log.i("BOOK_AGAIN_PERF", "toolbar_destination_updated: $resolvedDest")
+                android.util.Log.i("BOOK_AGAIN_PERF", "restored_destination_applied: $resolvedDest")
+            }
+
             activity.whereToState = activity.whereToState.copy(
                 sourceText = resolvedPickup,
                 destinationText = resolvedDest,
@@ -240,10 +255,6 @@ class DriverHelper(private val activity: HomeActivity) {
             )
 
             android.util.Log.i("BOOK_AGAIN_PERF", "find_driver_ui_visible: ${System.currentTimeMillis()}")
-
-
-
-
 
             // Reset Book Again flag after processing
             activity.intent.putExtra("isFromBookAgain", false)

@@ -725,7 +725,7 @@
     <string name="how_can_we_help">How can we help?</string>
     <string name="how_long">How long to arriver?</string>
     <string name="how_to_ride">How to ride</string>
-    <string name="how_was_your_experience">How was your Experience with </string>
+    <string name="how_was_your_experience">How was your Experience with %s?</string>
     <string name="hrs"> hrs</string>
     <string name="hyphen">-</string>
     <string name="i_am_sure">I\'m Sure</string>

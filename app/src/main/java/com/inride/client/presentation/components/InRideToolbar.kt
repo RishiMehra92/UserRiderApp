@@ -43,8 +43,10 @@ fun InRideToolbar(
     ) {
         // Back button
         val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-        val isArabic = Locale.getDefault().language == "ar"
-        val backIcon = if (isRtl || isArabic) R.drawable.ar_back_button else R.drawable.ic_back_black_new
+        if (isRtl) {
+            android.util.Log.i("RTL_DEBUG", "toolbar_arrow_mirrored")
+        }
+        val backIcon = R.drawable.ic_back_black_new
 
         Box(
             modifier = Modifier

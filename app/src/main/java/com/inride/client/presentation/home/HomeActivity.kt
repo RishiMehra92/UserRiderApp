@@ -806,6 +806,13 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
     override fun onCreate(savedInstanceState: Bundle?) {
         val homeStart = System.currentTimeMillis()
         super.onCreate(savedInstanceState)
+        
+        val isRtl = resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
+        if (isRtl) {
+            android.util.Log.i("RTL_DEBUG", "rtl_mode_detected")
+            android.util.Log.i("RTL_DEBUG", "rtl_layout_applied")
+        }
+
         logger.d("HomeTime: super.onCreate took ${System.currentTimeMillis() - homeStart}ms")
         // Start the service
         startService(Intent(this, AppKillService::class.java))

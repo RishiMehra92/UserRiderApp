@@ -70,11 +70,12 @@ import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.InRideTheme
 import com.inride.client.presentation.components.PoppinsButton
 import com.inride.client.presentation.components.PoppinsText
+import com.inride.client.presentation.hyper.activity.BaseActivity
 import dagger.hilt.android.AndroidEntryPoint
 import kotlin.jvm.java
 
 @AndroidEntryPoint
-class RatingScreenActivity : AppCompatActivity() {
+class RatingScreenActivity : BaseActivity() {
 
     private val logger = AppLogger.create<RatingScreenActivity>()
     private val viewModel: RatingViewModel by viewModels()
@@ -172,9 +173,9 @@ class RatingScreenActivity : AppCompatActivity() {
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            // ── Title (two lines like screenshot) ────────────────
+            // ── Title (Combined localized question) ──────────────
             PoppinsText(
-                text = stringResource(R.string.how_was_your_experience),
+                text = stringResource(R.string.how_was_your_experience, driverName),
                 fontSize = 18.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = InRideColors.Black,
@@ -183,16 +184,6 @@ class RatingScreenActivity : AppCompatActivity() {
                     .fillMaxWidth()
                     .padding(horizontal = 20.dp)
             )
-            if (driverName.isNotEmpty()) {
-                PoppinsText(
-                    text = "$driverName?",
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = InRideColors.Black,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
 
             Spacer(modifier = Modifier.height(24.dp))
 
@@ -480,12 +471,12 @@ class RatingScreenActivity : AppCompatActivity() {
                 Spacer(modifier = Modifier.width(8.dp))
             }
 
-            // Chevron arrow
-            PoppinsText(
-                text = ">",
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Normal,
-                color = Color(0xFFC7C7CC)
+            // Chevron arrow (auto-mirrored icon)
+            Icon(
+                painter = painterResource(R.drawable.baseline_keyboard_arrow_right_24),
+                contentDescription = null,
+                modifier = Modifier.size(24.dp),
+                tint = Color(0xFFC7C7CC)
             )
         }
     }

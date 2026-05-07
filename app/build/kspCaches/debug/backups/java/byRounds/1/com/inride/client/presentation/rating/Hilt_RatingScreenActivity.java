@@ -2,8 +2,8 @@ package com.inride.client.presentation.rating;
 
 import android.content.Context;
 import androidx.activity.contextaware.OnContextAvailableListener;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
+import com.inride.client.presentation.hyper.activity.BaseActivity;
 import dagger.hilt.android.internal.lifecycle.DefaultViewModelFactories;
 import dagger.hilt.android.internal.managers.ActivityComponentManager;
 import dagger.hilt.internal.GeneratedComponentManagerHolder;
@@ -16,7 +16,7 @@ import javax.annotation.processing.Generated;
  * A generated base class to be extended by the @dagger.hilt.android.AndroidEntryPoint annotated class. If using the Gradle plugin, this is swapped as the base class via bytecode transformation.
  */
 @Generated("dagger.hilt.android.processor.internal.androidentrypoint.ActivityGenerator")
-public abstract class Hilt_RatingScreenActivity extends AppCompatActivity implements GeneratedComponentManagerHolder {
+public abstract class Hilt_RatingScreenActivity extends BaseActivity implements GeneratedComponentManagerHolder {
   private volatile ActivityComponentManager componentManager;
 
   private final Object componentManagerLock = new Object();
@@ -25,11 +25,6 @@ public abstract class Hilt_RatingScreenActivity extends AppCompatActivity implem
 
   Hilt_RatingScreenActivity() {
     super();
-    _initHiltInternal();
-  }
-
-  Hilt_RatingScreenActivity(int p0) {
-    super(p0);
     _initHiltInternal();
   }
 

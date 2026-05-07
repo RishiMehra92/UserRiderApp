@@ -424,6 +424,8 @@ class RideHistoryAdapterNew(
         intent.putExtra("dropLongitude", effectiveDropLng)
         intent.putExtra("pickupLatitude", item.pickupLatitude ?: 0.0)
         intent.putExtra("pickupLongitude", item.pickupLongitude ?: 0.0)
+        intent.putExtra("pickupAddress", item.pickupLocationAddress ?: "")
+        intent.putExtra("dropAddress", item.dropLocationAddress ?: "")
         context.startActivity(intent)
     }
 

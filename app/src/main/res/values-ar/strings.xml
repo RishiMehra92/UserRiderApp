@@ -728,7 +728,7 @@
     <string name="can_be_used_format">يمكن استخدامها  %s من المرات</string>
     <string name="applied_on_all_offerings">قابل للتطبيق على جميع العروض</string>
     <string name="no_coupons_available">ليس هناك كوبونات متاحه</string>
-    <string name="how_was_your_experience">كيف كانت تجربتك؟</string>
+    <string name="how_was_your_experience">كيف كانت تجربتك مع %s؟</string>
     <string name="to_use_this_coupon">لاستخدام هذه القسيمة، حددها في وقت الخروج.</string>
     <string name="are_you_sure_want_to_disable_emergency">هل أنت متأكد من أنك تريد تعطيل وضع الطوارئ؟</string>
     <string name="call">اتصال</string>

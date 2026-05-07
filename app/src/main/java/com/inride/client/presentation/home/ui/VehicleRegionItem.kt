@@ -196,6 +196,7 @@ private fun StandardRegionContent(
             }
             // ETA row
             if (!isScheduleOn) {
+                Spacer(modifier = Modifier.height(2.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Image(
                         painter = painterResource(
@@ -221,6 +222,7 @@ private fun StandardRegionContent(
 
             // Seats + Arrival time
           //  if (isSelected) {
+                Spacer(modifier = Modifier.height(2.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Image(
                         painter = painterResource(
@@ -437,6 +439,7 @@ private fun HourlyRegionContent(
 
                 // ETA
                 if (!isScheduleOn) {
+                    Spacer(modifier = Modifier.height(2.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Image(
                             painter = painterResource(
@@ -461,6 +464,7 @@ private fun HourlyRegionContent(
 
                 // Seats
                // if (isSelected) {
+                    Spacer(modifier = Modifier.height(2.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Image(
                             painter = painterResource(

@@ -150,8 +150,10 @@ object AddressUtil {
         
         // Search the string for "Current Location" (English and local)
         val currentLocationLabel = context.getString(com.inride.client.R.string.current_location)
+        val loadingLabel = context.getString(com.inride.client.R.string.loading_view)
         val input = address?.trim() ?: ""
         if (input.equals(currentLocationLabel.trim(), ignoreCase = true)) return true
+        if (input.equals(loadingLabel.trim(), ignoreCase = true)) return true
         
         // Common fallbacks to prevent leaking these into the API
         val commonLabels = listOf("Current Location", "موقعي الحالي", "الموقع الحالي", "Where To?", "من أين؟", "Choose on map", "Set on map")
