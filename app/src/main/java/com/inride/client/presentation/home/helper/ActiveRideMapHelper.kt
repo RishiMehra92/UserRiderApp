@@ -155,6 +155,8 @@ class ActiveRideMapHelper(private val activity: HomeActivity) {
             map.animateCamera(
                 CameraUpdateFactory.newLatLngBounds(bounds, (activity.screenHeight * 0.08f).toInt())
             )
+
+
         } catch (e: Exception) {
             logger.e("Error adjusting active ride bounds", e)
         }

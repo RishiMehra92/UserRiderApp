@@ -896,8 +896,6 @@
                         />
 
 
-
-
                 </LinearLayout>
                 <com.facebook.shimmer.ShimmerFrameLayout
                     android:id="@+id/shimmer_view_home"

@@ -82,6 +82,7 @@ class ArrivingDriverViewModel @Inject constructor(
      * from persisted engagement data or session data.
      */
     fun loadRideState() {
+        android.util.Log.d("ETA_FLOW", "✅ ETA_FLOW: arriving_state_opened (loadRideState)")
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
 
@@ -454,8 +455,9 @@ class ArrivingDriverViewModel @Inject constructor(
         // 2. Initialize Sockets and join engagement room
         val engagementIdInt = _uiState.value.engagementId.toIntOrNull()
         if (engagementIdInt != null) {
+            android.util.Log.d("ETA_FLOW", "🚀 ETA_FLOW: join_room_called_from_arriving_state (engagement_id=$engagementIdInt)")
             logger.d("startEtaPolling: Initializing Sockets for engagement $engagementIdInt")
-            MyApplication.REF_SMART_APPLICATION?.getSocketManager()?.prepareEngagement(engagementIdInt)
+            MyApplication.REF_SMART_APPLICATION?.getSocketManager()?.setupDriverEtaSocket(engagementIdInt)
         }
 
         // 3. Start watchdog to monitor socket activity
@@ -523,6 +525,7 @@ class ArrivingDriverViewModel @Inject constructor(
     }
 
     fun stopEtaPolling() {
+        android.util.Log.d("ETA_FLOW", "⏹️ ETA_FLOW: activity_on_destroy_listener_cleanup (stopEtaPolling)")
         android.util.Log.d("ETA_FLOW", "⏹️ API Polling Stopped (Socket Active)")
         etaPollingJob?.cancel()
         etaPollingJob = null

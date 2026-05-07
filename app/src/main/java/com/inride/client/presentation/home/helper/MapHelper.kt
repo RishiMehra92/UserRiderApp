@@ -1348,7 +1348,7 @@ class MapHelper(val activity: HomeActivity) {
                             CameraUpdateFactory.newLatLngZoom(
                                 currentLocation,
                                 16.0f
-                            ), 900, null
+                            ), 500, null
                         )
                     } else {
                         Toast.makeText(

@@ -5280,6 +5280,10 @@
         "source": "com.inride.client.app-jetified-payment-sdk-6.7.0-102:/drawable-mdpi-v4/payment_sdk_ic_card.png"
     },
     {
+        "merged": "com.inride.client.app-release-118:/drawable_no_notifi.xml.flat",
+        "source": "com.inride.client.app-main-119:/drawable/no_notifi.xml"
+    },
+    {
         "merged": "com.inride.client.app-release-118:/drawable-v24_flag_sa_new.png.flat",
         "source": "com.inride.client.app-main-119:/drawable-v24/flag_sa_new.png"
     },

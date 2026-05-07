@@ -591,6 +591,7 @@
     <string name="driver_phone_not_available">رقم هاتف السائق غير متوفر</string>
     <string name="driver_preference">تفضيل السائق</string>
     <string name="driver_provided_by">السائق مقدم من:</string>
+    <string name="drivers">سائقين</string>
     <string name="driving_to_destination">القيادة إلى وجهة الرحلة</string>
     <string name="drop_location">موقع الوصول</string>
     <string msgid="1890207353314751437" name="dropdown_menu">"قائمة منسدلة"</string>
@@ -948,6 +949,7 @@
     <string name="manage_saved_location">إدارة المواقع المحفوظة</string>
     <string name="manage_this_ride">تعديل الرحلة</string>
     <string name="map_picker_not_implemented">منتقي الخرائط غير مفعل</string>
+    <string name="matching_nearby_drivers">مطابقة السائقين القريبين...</string>
     <string name="material_clock_toggle_content_description">يُرجى اختيار صباحًا أو مساءً.</string>
     <string name="material_hour_24h_suffix">%1$s ساعة</string>
     <string name="material_hour_selection">تحديد الساعة</string>
@@ -1151,7 +1153,9 @@
     <string name="notification_channel_default">إخطارات</string>
     <string name="notification_channel_description_default">التحديثات الأخيرة</string>
     <string name="notification_channel_silent">التحديثات</string>
+    <string name="notification_permission_description">يُعتبر السماح بالإشعارات خطوة ضرورية لاستخدام خدمات إن-رايد بشكل فعّال، حتى تصلك الإشعارات المتعلقة بطلبات الرحلات، وحالة الرحلة، وعروض السائقين.</string>
     <string name="notification_permission_required_for_ride">إذن الإخطار</string>
+    <string name="notification_permission_title">السماح بالإشعارات مطلوب!</string>
     <string name="notifications">الإشعارات</string>
     <string name="number_of_downloads">عدد \n التنزيلات</string>
     <string name="number_of_first_rides">عدد \n الرحلات الأولي </string>
@@ -1895,6 +1899,7 @@
     <string name="view_more_sharing_options">عرض المزيد من خيارات المشاركة</string>
     <string name="view_pdf">View PDF</string>
     <string name="view_tranactions">الاطلاع على العمليات </string>
+    <string name="viewing_your_request">%1$d %2$s يشاهدون طلبك</string>
     <string name="visa">فيزا</string>
     <string name="voice_message_sent">تم إرسال رسالة صوتية</string>
     <string name="voice_note">رسالة صوتية</string>

@@ -459,6 +459,7 @@ drawable nl_button_theme_normal
 drawable nl_button_theme_pressed
 drawable no_driver_placeholder
 drawable no_location
+drawable no_notifi
 drawable notification_icon
 drawable notification_new
 drawable notification_small_ic
@@ -1707,7 +1708,9 @@ string notes
 string notification_channel_default
 string notification_channel_description_default
 string notification_channel_silent
+string notification_permission_description
 string notification_permission_required_for_ride
+string notification_permission_title
 string notifications
 string number_of_downloads
 string number_of_first_rides

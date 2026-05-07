@@ -24,10 +24,6 @@
         "source": "/Users/shubhamjain/.gradle/daemon/8.9/com.inride.client.app-main-121:/layout/activity_looking_driver_compose.xml"
     },
     {
-        "merged": "com.inride.client.app-mergeDebugResources-118:/layout/layout_home_activity_initial.xml",
-        "source": "com.inride.client.app-main-121:/layout/layout_home_activity_initial.xml"
-    },
-    {
         "merged": "/Users/shubhamjain/.gradle/daemon/8.9/com.inride.client.app-mergeDebugResources-118:/layout/layout_place_picker_second.xml",
         "source": "/Users/shubhamjain/.gradle/daemon/8.9/com.inride.client.app-main-121:/layout/layout_place_picker_second.xml"
     },
@@ -42,6 +38,10 @@
     {
         "merged": "/Users/shubhamjain/.gradle/daemon/8.9/com.inride.client.app-mergeDebugResources-118:/layout/pink_marker_layout.xml",
         "source": "/Users/shubhamjain/.gradle/daemon/8.9/com.inride.client.app-main-121:/layout/pink_marker_layout.xml"
+    },
+    {
+        "merged": "com.inride.client.app-mergeDebugResources-118:/layout/layout_find_driver.xml",
+        "source": "com.inride.client.app-main-121:/layout/layout_find_driver.xml"
     },
     {
         "merged": "/Users/shubhamjain/.gradle/daemon/8.9/com.inride.client.app-mergeDebugResources-118:/layout/arrived_marker_layout.xml",

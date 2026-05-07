@@ -9,6 +9,11 @@
         <item name="colorSecondary">@color/black</item>
         <item name="colorSecondaryVariant">@color/black</item>
         <item name="colorOnSecondary">@color/black</item>
+        <!-- Surface/background: pure white so MDC BottomSheetBehavior MaterialShapeDrawable uses white -->
+        <item name="colorSurface">@color/white</item>
+        <item name="colorOnSurface">@color/black</item>
+        <!-- Disable elevation overlay tint (MDC adds grey overlay on elevated surfaces) -->
+        <item name="elevationOverlayEnabled">false</item>
         <item name="android:windowTranslucentNavigation">false</item>
         <item name="android:windowBackground">@color/dark_blue</item>
         <item name="android:windowOptOutEdgeToEdgeEnforcement" tools:ignore="NewApi">true</item>
@@ -31,6 +36,7 @@
     <style name="Theme.Bee.Home" parent="Theme.Bee">
         <item name="android:windowBackground">@color/white</item>
     </style>
+
 
 
     <!-- Splash-specific theme: matches splash Compose background so no blank flash -->

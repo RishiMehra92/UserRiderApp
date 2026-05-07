@@ -10822,8 +10822,7 @@ androidx.compose.material.icons.filled.HomeKt
 androidx.compose.material.icons.filled.InfoKt
 androidx.compose.material.icons.filled.KeyboardArrowDownKt
 androidx.compose.material.icons.filled.KeyboardArrowLeftKt
-androidx.compose.material.icons.filled.KeyboardArrowRightKt:
-    public static synthetic void getKeyboardArrowRight$annotations(androidx.compose.material.icons.Icons$Filled)
+androidx.compose.material.icons.filled.KeyboardArrowRightKt
 androidx.compose.material.icons.filled.KeyboardArrowUpKt
 androidx.compose.material.icons.filled.ListKt
 androidx.compose.material.icons.filled.LocationOnKt
@@ -65623,6 +65622,7 @@ com.inride.client.R$dimen
 com.inride.client.R$drawable:
     public static int accepted_shape
     public static int add_fund
+    public static int ar_back_button
     public static int arrived_marker_ic
     public static int back_icon
     public static int background_grey_white_bordered
@@ -65740,6 +65740,7 @@ com.inride.client.R$drawable:
     public static int loader_new_8
     public static int loading_icon
     public static int map
+    public static int marker_newpink
     public static int marker_shadow
     public static int menu_icon_ic
     public static int mic
@@ -65940,7 +65941,6 @@ com.inride.client.R$string:
     public static int are_you_sure_you_want_to_cancel_ride
     public static int arrived_at_pickup
     public static int arriving_in
-    public static int arriving_in_time
     public static int aug_5_2016
     public static int austria
     public static int auto
@@ -69857,6 +69857,8 @@ com.inride.client.presentation.home.HomeActivity:
     private final boolean canMakeSmores()
     public final void cancelDriveStatusETATime()
     public final com.inride.client.presentation.home.helper.BackButtonHelper getBackButtonHelper()
+    public final int getBottomCurrentLocation()
+    public final int getBottomGoogleLogo()
     public final com.inride.client.presentation.home.helper.BottomSheetHelper getBottomSheetHelper()
     public final double getBottomSheetOffset()
     public final com.google.android.gms.maps.model.LatLngBounds$Builder getBuilder()
@@ -69907,7 +69909,7 @@ com.inride.client.presentation.home.HomeActivity:
     public final void handleRegionSelected(int,boolean)
     private final boolean hasPermission(java.lang.String)
     public final void hideHamburgerTemporarily(long)
-    private static final void hideHamburgerTemporarily$lambda$3(com.inride.client.presentation.home.HomeActivity,android.widget.ImageView,android.widget.ImageView)
+    private static final void hideHamburgerTemporarily$lambda$4(com.inride.client.presentation.home.HomeActivity,android.widget.ImageView,android.widget.ImageView)
     public final boolean isBackButtonPress()
     public final boolean isBottomSheetSlide()
     public final boolean isErrorShow()
@@ -70120,6 +70122,7 @@ com.inride.client.presentation.home.helper.MapHelper:
     private final boolean isMapEdgeToEdge()
     private final void onRouteCameraSettled(java.lang.String)
     public final void setMarkerBounce(com.google.android.gms.maps.model.Marker)
+    public final void setupCurrentLocationButton()
     public final void setupGoogleMap(int)
     private static final void setupGoogleMap$lambda$0(com.inride.client.presentation.home.helper.MapHelper,int)
 com.inride.client.presentation.home.helper.MarkeetingHelper:
@@ -70943,7 +70946,6 @@ com.inride.client.presentation.promotion.ui.PromotionUiState:
     public final boolean component2()
     public final boolean component3()
 com.inride.client.presentation.rating.Hilt_RatingScreenActivity:
-    void <init>(int)
     public synthetic bridge dagger.hilt.internal.GeneratedComponentManager componentManager()
 com.inride.client.presentation.rating.RatingScreenActivity:
     public final androidx.fragment.app.FragmentManager mFragmentManager()
@@ -71749,7 +71751,6 @@ com.inride.client.presentation.ticket.ui.RideItemUi:
     public final int component9()
     public final com.inride.client.presentation.ticket.ui.RideItemUi copy(int,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,int,double,double,double,double,double,double)
     public static synthetic com.inride.client.presentation.ticket.ui.RideItemUi copy$default(com.inride.client.presentation.ticket.ui.RideItemUi,int,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,int,double,double,double,double,double,double,int,java.lang.Object)
-    public final java.lang.String getPickupAddress()
 com.inride.client.presentation.ticket.ui.TicketDetailsUiState:
     public static final int $stable
     public final java.lang.String component1()
@@ -91882,9 +91883,6 @@ com.google.android.gms.internal.measurement.zzlm:
     private static int zza(byte[],int,int,com.google.android.gms.internal.measurement.zzni,java.lang.Class,com.google.android.gms.internal.measurement.zzih)
 com.google.android.gms.internal.measurement.zzni:
     public final int zza()
-com.google.android.gms.maps.GoogleMap$CancelableCallback:
-    public abstract void onCancel()
-    public abstract void onFinish()
 com.google.android.gms.maps.internal.zzca:
     public void <init>()
 com.google.android.gms.maps.model.Cap:
@@ -91897,8 +91895,6 @@ com.google.android.gms.maps.model.PatternItem:
     private static final java.lang.String zza
 com.google.android.gms.maps.model.StreetViewSource:
     private static final java.lang.String zza
-com.google.android.gms.maps.zzaa:
-    private final com.google.android.gms.maps.GoogleMap$CancelableCallback zza
 com.google.android.gms.measurement.internal.zzgj:
     private static final java.lang.String zza
 com.google.android.gms.measurement.internal.zzhi
@@ -92227,8 +92223,6 @@ com.inride.client.presentation.adapters.MenuListAdapter:
     public static final int $stable
 com.inride.client.presentation.adapters.SavedPlaceAdapter:
     public static final int $stable
-com.inride.client.presentation.adapters.SelfSearchAutocompleteAdapter:
-    public static final int $stable
 com.inride.client.presentation.adapters.VehiclesRegionAdapterHelper:
     public final com.inride.client.domain.models.regionfare.Region getSelectedRegion()
 com.inride.client.presentation.adapters.ViewPager2Adapter:
@@ -92241,13 +92235,9 @@ com.inride.client.presentation.addplace.AddPlaceActivity:
     public static final int $stable
 com.inride.client.presentation.addplace.AddPlaceViewModel:
     public static final int $stable
-com.inride.client.presentation.arriving.model.ArrivingUiState:
-    public static final int $stable
 com.inride.client.presentation.arriving.model.DriverUiInfo:
     public static final int $stable
 com.inride.client.presentation.arriving.repository.ArrivingDriverRepository:
-    public static final int $stable
-com.inride.client.presentation.arriving.viewmodel.ArrivingDriverViewModel:
     public static final int $stable
 com.inride.client.presentation.auth.account.AccountViewModel:
     public static final int $stable
@@ -92279,8 +92269,6 @@ com.inride.client.presentation.auth.login.ChooseLoginViewModel:
 com.inride.client.presentation.auth.login.LoginMobileViewModel:
     public static final int $stable
 com.inride.client.presentation.auth.login.ui.BannerState$Banners:
-    public static final int $stable
-com.inride.client.presentation.auth.login.ui.LoginMobileUiState:
     public static final int $stable
 com.inride.client.presentation.auth.otp.OTPConfirmViewModel:
     public static final int $stable
@@ -92351,8 +92339,6 @@ com.inride.client.presentation.home.helper.RefrralHelper:
     public static final int $stable
 com.inride.client.presentation.home.helper.RideStateManager:
     public static final int $stable
-com.inride.client.presentation.home.helper.RideStatusHelper:
-    public static final int $stable
 com.inride.client.presentation.home.helper.SearchAutocompleteHelper:
     public static final int $stable
 com.inride.client.presentation.home.helper.SearchHelper:
@@ -92366,10 +92352,6 @@ com.inride.client.presentation.home.helper.UserDataHelper:
 com.inride.client.presentation.home.helper.VehicleSelectionHelper:
     public static final int $stable
 com.inride.client.presentation.home.ui.CancelRideSheetState:
-    public static final int $stable
-com.inride.client.presentation.home.ui.InAppPopupUiState:
-    public static final int $stable
-com.inride.client.presentation.home.ui.PlacePickerState:
     public static final int $stable
 com.inride.client.presentation.home.ui.WhereToUiState:
     public static final int $stable

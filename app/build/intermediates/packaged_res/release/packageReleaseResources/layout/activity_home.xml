@@ -156,17 +156,16 @@
         </ScrollView>
 
         <include
+            android:id="@+id/includeFindDriver"
+            layout="@layout/layout_find_driver" />
+
+        <include
             android:id="@+id/includeMapIcon"
             layout="@layout/map_icon_show" />
 
         <include
             android:id="@+id/includeHomeInitial"
             layout="@layout/layout_home_activity_initial" />
-
-        <include
-
-            android:id="@+id/includeFindDriver"
-            layout="@layout/layout_find_driver" />
 
         <androidx.compose.ui.platform.ComposeView
             android:id="@+id/composePlacePicker"

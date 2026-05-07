@@ -5628,6 +5628,7 @@ int drawable nl_button_theme_normal 0x7f070382
 int drawable nl_button_theme_pressed 0x7f070383
 int drawable no_driver_placeholder 0x7f070384
 int drawable no_location 0x7f070385
+int drawable no_notifi 0x7f070428
 int drawable notification_action_background 0x7f070386
 int drawable notification_bg 0x7f070387
 int drawable notification_bg_low 0x7f070388
@@ -8664,7 +8665,9 @@ int string notes 0x7f130514
 int string notification_channel_default 0x7f130515
 int string notification_channel_description_default 0x7f130516
 int string notification_channel_silent 0x7f130517
+int string notification_permission_description 0x7f130881
 int string notification_permission_required_for_ride 0x7f130518
+int string notification_permission_title 0x7f130882
 int string notifications 0x7f130519
 int string number_of_downloads 0x7f13051a
 int string number_of_first_rides 0x7f13051b

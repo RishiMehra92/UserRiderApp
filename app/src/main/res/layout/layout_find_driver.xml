@@ -429,7 +429,7 @@
                 app:behavior_fitToContents="false"
                 app:behavior_expandedOffset="120dp"
                 android:layout_height="@dimen/_350sdp"
-                android:background="@drawable/rounded_dialog"
+                android:background="@drawable/rounded_dialog_for_confirm_request"
                 android:elevation="@dimen/_8sdp"
                 android:clipToOutline="true"
                 app:behavior_peekHeight="@dimen/_290sdp"
@@ -1063,12 +1063,14 @@
         <androidx.coordinatorlayout.widget.CoordinatorLayout
             android:layout_width="match_parent"
             android:layout_alignParentBottom="true"
-            android:layout_height="wrap_content">
+            android:layout_height="wrap_content"
+            android:background="@color/white">
 
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:id="@+id/slidingLayoutBottomConfirm"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:background="@color/white"
                 app:behavior_peekHeight="@dimen/_112sdp"
                 app:behavior_hideable="false"
                 android:visibility="visible"
@@ -1079,6 +1081,7 @@
                     android:id="@+id/composePaymentSection"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:background="@color/white"
                     android:visibility="visible" />
 
                 <RelativeLayout

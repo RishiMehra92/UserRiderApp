@@ -167,6 +167,7 @@ import com.inride.client.presentation.home.ui.PromoCodeBottomSheet
 import com.inride.client.presentation.home.ui.PromoCodeSheetState
 import com.inride.client.presentation.home.helper.CancelRideHelper
 import com.inride.client.presentation.home.helper.NoRegionDriverHelper
+import com.inride.client.presentation.home.ui.NotificationPermissionDialog
 import com.inride.client.presentation.home.ui.OutstandingBalanceDialog
 import com.inride.client.presentation.home.ui.BottomPaymentBar
 import com.inride.client.presentation.home.ui.PaymentUiState
@@ -324,6 +325,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
     var isBackButtonPress = false
     var isPickupManuallySelected: Boolean = false
     private var pendingRideCreationAction: (() -> Unit)? = null
+    private var showNotificationPermissionDialog by mutableStateOf(false)
     private var suppressDrawerOpenUntilMs: Long = 0L
 
     private val notificationPermissionLauncher = registerForActivityResult(
@@ -725,6 +727,11 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             android.util.Log.i("BOOK_AGAIN_PERF", "find_driver_ui_requested (onNewIntent): ${System.currentTimeMillis()}")
             openFindADriverScreen("BOOK_AGAIN")
         }
+        
+        if (intent.getBooleanExtra("isFromRatingScreen", false)) {
+            logger.d("RideEndSync: Returning from rating screen (onNewIntent), syncing user profile")
+            apiHelper.syncUserProfile()
+        }
 
         val restoreRideFromIntent = intent.getBooleanExtra("RestoreActiveRide", false)
         val engagementJsonFromIntent = Preferences.get(mContext, Preferences.LAST_ENGAGEMENT_DATA) ?: ""
@@ -832,6 +839,11 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
 
         if (intent.getBooleanExtra("isFromBookAgain", false)) {
             android.util.Log.i("BOOK_AGAIN_PERF", "home_activity_started (onCreate): ${System.currentTimeMillis()}")
+        }
+
+        if (intent.getBooleanExtra("isFromRatingScreen", false)) {
+            logger.d("RideEndSync: Returning from rating screen (onCreate), syncing user profile")
+            apiHelper.syncUserProfile()
         }
         val displayMetrics = DisplayMetrics()
         windowManager.defaultDisplay.getMetrics(displayMetrics)
@@ -1760,6 +1772,18 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                         },
                         onCancel = {
                             showOutstandingBalanceDialog = false
+                        }
+                    )
+                }
+
+                if (showNotificationPermissionDialog) {
+                    NotificationPermissionDialog(
+                        onSettings = {
+                            openAppNotificationSettings()
+                        },
+                        onCancel = {
+                            showNotificationPermissionDialog = false
+                            pendingRideCreationAction = null
                         }
                     )
                 }
@@ -3728,6 +3752,11 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         }
 
         showLocation(false)
+        
+        // Re-check notification permission if user returns from settings
+        if (showNotificationPermissionDialog && NotificationManagerCompat.from(this).areNotificationsEnabled()) {
+            showNotificationPermissionDialog = false
+        }
         if (!isHomeLocationUpdatesActive &&
             homeLocationRequest != null &&
             homeLocationCallback != null &&
@@ -3995,6 +4024,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
     }
 
     private fun refreshActiveRideStatus() {
+        android.util.Log.d("ETA_FLOW", "🔄 ETA_FLOW: activity_on_resume_join_check (refreshActiveRideStatus)")
         if (!MyApplication.getInstance().isOnline()) return
 
         val params = HashMap<String, String>()
@@ -4160,7 +4190,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                                 // Re-sync socket engagement room
                                 val engagementId = lastEngagementInfo.engagementId
                                 if (engagementId != null) {
-                                    MyApplication.REF_SMART_APPLICATION?.getSocketManager()?.prepareEngagement(engagementId)
+                                    MyApplication.REF_SMART_APPLICATION?.getSocketManager()?.setupDriverEtaSocket(engagementId)
                                 }
                             } else {
                                 Preferences.save(mContext, Preferences.LAST_ENGAGEMENT_DATA, "")
@@ -4669,7 +4699,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 
                 mMap!!.animateCamera(
                     CameraUpdateFactory.newLatLngBounds(routeBounds, padding),
-                    1000,
+                    150,
                     object : com.google.android.gms.maps.GoogleMap.CancelableCallback {
                         override fun onFinish() {
                             logger.d("camera_zoom_after: ${mMap?.cameraPosition?.zoom}")
@@ -5610,33 +5640,29 @@ fun showHomeUiAfterFindDriver() {
     }
 
     fun ensureNotificationPermissionBeforeRide(onGranted: () -> Unit) {
+        // Core check for notifications (covers all Android versions)
         if (!NotificationManagerCompat.from(this).areNotificationsEnabled()) {
-            Toast.makeText(
+            pendingRideCreationAction = onGranted
+            showNotificationPermissionDialog = true
+            return
+        }
+
+        // Android 13+ runtime permission check
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val granted = ContextCompat.checkSelfPermission(
                 this,
-                getString(R.string.notification_permission_required_for_ride),
-                Toast.LENGTH_SHORT
-            ).show()
-            openAppNotificationSettings()
-            return
+                Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED
+
+            if (!granted) {
+                pendingRideCreationAction = onGranted
+                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                return
+            }
         }
 
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-            onGranted()
-            return
-        }
-
-        val granted = ContextCompat.checkSelfPermission(
-            this,
-            Manifest.permission.POST_NOTIFICATIONS
-        ) == PackageManager.PERMISSION_GRANTED
-
-        if (granted) {
-            onGranted()
-            return
-        }
-
-        pendingRideCreationAction = onGranted
-        notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        // Already granted or legacy version where areNotificationsEnabled() is enough
+        onGranted()
     }
 
     private fun openAppNotificationSettings() {

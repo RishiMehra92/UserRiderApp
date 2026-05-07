@@ -976,7 +976,9 @@
     <string name="notification_channel_default">Notifications</string>
     <string name="notification_channel_description_default">Latest Updates</string>
     <string name="notification_channel_silent">Updates</string>
+    <string name="notification_permission_description">Allowing notifications is a necessary step to use InRide service effectively. Notifications will be related to ride requests, status and driver offers.</string>
     <string name="notification_permission_required_for_ride">Notification permission is required to create a ride.</string>
+    <string name="notification_permission_title">Notification Permissions Required</string>
     <string name="notifications">Notifications</string>
     <string name="number_of_downloads">Number of\nDownloads</string>
     <string name="number_of_first_rides">Number of\nFirst Rides Taken</string>
@@ -1796,6 +1798,11 @@
         <item name="colorSecondary">@color/black</item>
         <item name="colorSecondaryVariant">@color/black</item>
         <item name="colorOnSecondary">@color/black</item>
+        
+        <item name="colorSurface">@color/white</item>
+        <item name="colorOnSurface">@color/black</item>
+        
+        <item name="elevationOverlayEnabled">false</item>
         <item name="android:windowTranslucentNavigation">false</item>
         <item name="android:windowBackground">@color/dark_blue</item>
         <item name="android:windowOptOutEdgeToEdgeEnforcement" ns1:ignore="NewApi">true</item>

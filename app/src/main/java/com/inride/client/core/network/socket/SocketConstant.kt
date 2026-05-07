@@ -2,7 +2,7 @@ package com.inride.client.core.network.socket
 
 object SocketConstant {
     @JvmField
-    var SERVER_URL = "http://40.172.238.170:5009"
+    var SERVER_URL = "https://api.inride-admin.com"
 
     @JvmField
     val CHANNEL_NAME_WHILE_RIDE = "update_customer_ride_location"

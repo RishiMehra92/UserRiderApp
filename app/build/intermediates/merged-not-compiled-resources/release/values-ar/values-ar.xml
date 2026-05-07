@@ -775,7 +775,7 @@
     <string name="how_can_we_help">كيف يمكننا المساعدة؟</string>
     <string name="how_long">كم ستستغرق للوصول؟</string>
     <string name="how_to_ride">كيف يمكن حجز دراجة</string>
-    <string name="how_was_your_experience">كيف كانت تجربتك؟</string>
+    <string name="how_was_your_experience">كيف كانت تجربتك مع %s؟</string>
     <string name="hrs"> ساعات</string>
     <string name="hyphen">-</string>
     <string name="i_am_sure">أنا متاكد</string>
@@ -1151,7 +1151,9 @@
     <string name="notification_channel_default">إخطارات</string>
     <string name="notification_channel_description_default">التحديثات الأخيرة</string>
     <string name="notification_channel_silent">التحديثات</string>
+    <string name="notification_permission_description">يُعتبر السماح بالإشعارات خطوة ضرورية لاستخدام خدمات إن-رايد بشكل فعّال، حتى تصلك الإشعارات المتعلقة بطلبات الرحلات، وحالة الرحلة، وعروض السائقين.</string>
     <string name="notification_permission_required_for_ride">إذن الإخطار</string>
+    <string name="notification_permission_title">السماح بالإشعارات مطلوب!</string>
     <string name="notifications">الإشعارات</string>
     <string name="number_of_downloads">عدد \n التنزيلات</string>
     <string name="number_of_first_rides">عدد \n الرحلات الأولي </string>

@@ -362,13 +362,13 @@ fun MoreOffersBottomSheet(
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             PoppinsText(
-                                text = "Min",
+                                text = stringResource(R.string.min),
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.Medium,
                                 color = InRideColors.Black
                             )
                             PoppinsText(
-                                text = "Max",
+                                text = stringResource(R.string.max),
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.Medium,
                                 color = InRideColors.Black

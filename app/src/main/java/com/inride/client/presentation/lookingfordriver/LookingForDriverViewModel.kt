@@ -1,6 +1,7 @@
 package com.inride.client.presentation.lookingfordriver
 
 import android.content.Context
+import com.inride.client.R
 import com.inride.client.core.util.AppLogger
 import androidx.lifecycle.viewModelScope
 import com.google.gson.JsonObject
@@ -118,11 +119,11 @@ class LookingForDriverViewModel @Inject constructor(
                         }
                     }
 
-                    override fun onFailure(call: Call<FeedCommonResponse>, t: Throwable) {
-                        _uiState.update { it.copy(isCancelLoading = false) }
-                        logger.e("cancelRide failure", t)
-                        emitEvent(LookingForDriverEvent.ShowToast("Unable to process your request"))
-                    }
+                        override fun onFailure(call: Call<FeedCommonResponse>, t: Throwable) {
+                            _uiState.update { it.copy(isCancelLoading = false) }
+                            logger.e("cancelRide failure", t)
+                            emitEvent(LookingForDriverEvent.ShowToast(context.getString(R.string.we_are_unable_to_process_your_request)))
+                        }
                 })
             } catch (e: Exception) {
                 _uiState.update { it.copy(isCancelLoading = false) }

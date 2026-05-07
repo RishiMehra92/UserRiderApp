@@ -64,6 +64,10 @@ import com.inride.client.core.network.retrofit.Constants
 import com.inride.client.presentation.auth.login.ChooseLoginActivity
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.inride.client.core.util.AddressUtil
+import com.inride.client.domain.models.verifyOTP.VerifyOTPResponse
+import com.inride.client.domain.models.EngagementStatus
+import com.inride.client.data.cache.ApiCacheManager
+import com.inride.client.core.network.socket.SocketSessionController
 
 import com.inride.client.presentation.home.HomeActivity
 import com.inride.client.presentation.home.ui.PromoBannerUiState
@@ -3310,6 +3314,10 @@ class ApiHelper(private val activity: HomeActivity) {
                             if (jObj.getInt("flag") == 200) {
                                 val mJSonObj = jObj.getJSONObject("data")
                                 val sessionId = mJSonObj.getInt("session_id")
+                                val engagementId = mJSonObj.optString("engagement_id", "0")
+                                
+                                android.util.Log.d("ETA_FLOW", "✅ ETA_FLOW: ride_created_success (Standard)")
+                                android.util.Log.d("ETA_FLOW", "🆔 ETA_FLOW: engagement_id_from_ride_create_response = $engagementId")
 
                                 val i = Intent(activity.mContext, StartBidActivity::class.java)
                                 i.putExtra("isFromFindDriver", true)
@@ -3471,6 +3479,10 @@ class ApiHelper(private val activity: HomeActivity) {
                             if (jObj.getInt("flag") == 200) {
                                 val mJSonObj = jObj.getJSONObject("data")
                                 val sessionId = mJSonObj.getInt("session_id")
+                                val engagementId = mJSonObj.optString("engagement_id", "0")
+
+                                android.util.Log.d("ETA_FLOW", "✅ ETA_FLOW: ride_created_success (Hourly)")
+                                android.util.Log.d("ETA_FLOW", "🆔 ETA_FLOW: engagement_id_from_ride_create_response = $engagementId")
 
                                 val i = Intent(activity.mContext, StartBidActivity::class.java)
                                 i.putExtra("isFromFindDriver", true)
@@ -3701,6 +3713,115 @@ class ApiHelper(private val activity: HomeActivity) {
             parent.addView(composeView, index, layoutParams)
         } catch (e: Exception) {
             logger.w("replaceRecyclerWithComposeSelf skipped: ${e.message}")
+        }
+    }
+
+    /**
+     * Synchronizes the user profile (promos, wallet, etc.) by calling the login_using_access_token API.
+     * Reuses the exact logic from SplashScreenActivity to ensure consistency.
+     */
+    fun syncUserProfile() {
+        if (!MyApplication.getInstance().isOnline()) return
+
+        val accessToken = Preferences.get(activity.mContext, Preferences.ACCESS_TOKEN) ?: return
+        val lat = Preferences.get(activity.mContext, Preferences.KEY_LATITUDE) ?: ""
+        val lng = Preferences.get(activity.mContext, Preferences.KEY_LONGITUDE) ?: ""
+        val deviceToken = Preferences.get(activity.mContext, Preferences.KEY_DEVICE_TOKEN) ?: ""
+
+        val params = HashMap<String, String>()
+        params["access_token"] = accessToken
+        params["device_name"] = MyApplication.getInstance().deviceName()
+        params["os_version"] = MyApplication.getInstance().osVersion()
+        params["country"] = MyApplication.getInstance().country()
+        params["latitude"] = lat
+        params["longitude"] = lng
+        params["login_type"] = "0"
+        params["initial_login_after_restart"] = "0" // Not a restart sync
+        params["device_token"] = deviceToken
+
+        HomeUtil.addDefaultParams(params)
+        logger.d("syncUserProfile: Requesting refresh for user $accessToken")
+
+        val apiInterface = ApiClient.client.create(ApiInterface::class.java)
+        val call = apiInterface.loginUsingAccessTokenCallback(params)
+
+        call.enqueue(object : Callback<VerifyOTPResponse?> {
+            override fun onResponse(call: Call<VerifyOTPResponse?>, response: Response<VerifyOTPResponse?>) {
+                val body = response.body() ?: return
+                if (body.flag == ApiResponseFlags.SUCCESS_FLAG.getOrdinal()) {
+                    processSyncSuccess(body)
+                } else if (body.flag == 401) {
+                    activity.logoutUser()
+                }
+            }
+
+            override fun onFailure(call: Call<VerifyOTPResponse?>, t: Throwable) {
+                logger.e("syncUserProfile: API failure", t)
+            }
+        })
+    }
+
+    private fun processSyncSuccess(response: VerifyOTPResponse) {
+        activity.lifecycleScope.launch(Dispatchers.Default) {
+            val gson = Gson()
+            val encryptionUrls = Preferences.get(activity.mContext, Preferences.ENCRYPTION_URLS).orEmpty()
+            
+            // Decrypt if needed
+            if (encryptionUrls.contains("login_using_access_token") || response.data == null) {
+                try {
+                    val encrypted = response.encryptedData
+                    if (!encrypted.isNullOrEmpty()) {
+                        val decryptedData = EncryptionUtils.decrypt(encrypted)
+                        if (!decryptedData.isNullOrEmpty()) {
+                            val datum = gson.fromJson(decryptedData, com.inride.client.domain.models.verifyOTP.Datum::class.java)
+                            response.data = datum
+                        }
+                    }
+                } catch (e: Exception) {
+                    logger.e("processSyncSuccess: decryption failed", e)
+                }
+            }
+
+            val data = response.data ?: return@launch
+
+            withContext(Dispatchers.Main) {
+                val batch = HashMap<String, Any>()
+                
+                // 1. Promo Settings
+                if (data.promo_code_setting != null) {
+                    batch[Preferences.KEY_PROMO_SETTING] = gson.toJson(data.promo_code_setting)
+                }
+                
+                // 2. Wallet & Payment
+                batch[Preferences.KEY_IS_WALLET_ENABLE] = data.is_wallet_enabled ?: 0
+                batch[Preferences.WALLET_BALANCE] = data.money_in_wallet?.toString() ?: "0.0"
+                if (data.is_wallet_enabled == 0) {
+                    batch[Preferences.KEY_PAYMENT_PREFERENCE] = "1"
+                }
+                
+                // 3. User info
+                batch[Preferences.USER_IMAGE] = data.userImage ?: ""
+                batch[Preferences.USER_NAME] = data.userName ?: ""
+                batch[Preferences.USER_PHONE] = data.phoneNo ?: ""
+                val ratingString = "%.1f".format(java.util.Locale.US, data.rating ?: 0.0)
+                batch[Preferences.USER_RATING] = ratingString
+                
+                // 4. Other flags
+                batch[Preferences.IS_NEW_PROMO] = data.is_new_promo ?: 0
+                batch[Preferences.KEY_INVITE_MESSAGE] = data.invite_message ?: ""
+                
+                Preferences.saveBatch(activity.mContext, batch)
+                
+                // Update timestamps
+                Preferences.save(activity.mContext, ApiCacheManager.KEY_LOGIN_DATA_TIMESTAMP, System.currentTimeMillis().toString())
+
+                // Refresh Home UI elements
+                activity.promoHelper.refreshBanners() // Re-evaluates promos
+                activity.updatePaymentState()
+                activity.sideDrawerHelper.setProfileData() // Updates name/rating/image
+                
+                logger.d("processSyncSuccess: User profile successfully synchronized after ride")
+            }
         }
     }
 

@@ -144,14 +144,13 @@ import java.util.Timer
 import java.util.TimerTask
 
 
+import com.inride.client.core.base.BaseActivity
+
 @AndroidEntryPoint
-class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange {
+class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
 
     private val viewModel: StartBidViewModel by viewModels()
-    private val logger = AppLogger.create<StartBidActivity>()
-
-    // ── Location client ──
-    private lateinit var fusedLocationClient: FusedLocationProviderClient
+    override val logger = AppLogger.create<StartBidActivity>()
 
     // ── Google Map state (kept imperative — Compose does not own the map) ──
     private var mMap: GoogleMap? = null
@@ -239,8 +238,6 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
     // ════════════════════════════════════════════════════════════════
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
-        fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
 
         mReceiver = MyInternetReceiver(this)
         registerReceiver(mReceiver, IntentFilter(ConnectivityManager.CONNECTIVITY_ACTION))
@@ -1477,6 +1474,7 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
 
     fun callDeclinedApi(driverId: Long, fare: Double) {
         clearNotification(driverId)
+        driverList.removeAll { it.driverID == driverId }
         if (!MyApplication.getInstance().isOnline()) return
         val params = buildCommonBidParams()
         val roundedFare = kotlin.math.round(enteredAmount).toLong().toString()
@@ -2205,7 +2203,7 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
                     // Driver image
                     AsyncImage(
                         model = driver.driverImage.ifEmpty { null },
-                        contentDescription = "Driver",
+                        contentDescription = stringResource(R.string.driver),
                         placeholder = painterResource(R.drawable.ic_driver),
                         error = painterResource(R.drawable.ic_driver),
                         contentScale = ContentScale.Crop,
@@ -2217,7 +2215,10 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
                     Spacer(modifier = Modifier.width(12.dp))
 
                     // Left column: vehicle, name, rating
-                    Column(modifier = Modifier.weight(1f)) {
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        horizontalAlignment = Alignment.Start
+                    ) {
                         // Vehicle: "Brand - Model"
                         PoppinsText(
                             text = "${driver.brand} - ${driver.model}",
@@ -2265,14 +2266,14 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         PoppinsText(
-                            text = driver.pickupTime.ifEmpty { "0min" },
+                            text = driver.pickupTime.ifEmpty { "0 ${stringResource(R.string.min)}" },
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
                             color = InRideColors.Black
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         PoppinsText(
-                            text = driver.pickupDistance.ifEmpty { "0.0km" },
+                            text = driver.pickupDistance.ifEmpty { "0.0 ${stringResource(R.string.km)}" },
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
                             color = InRideColors.Black
