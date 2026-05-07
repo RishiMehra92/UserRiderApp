@@ -55,8 +55,25 @@ class MarkerHelper {
         val markerImage = markerLayout.findViewById<View?>(R.id.marker_image) as ImageView
         val markerRating = markerLayout.findViewById<View?>(R.id.marker_text) as TextView
         val markerMin = markerLayout.findViewById<TextView>(R.id.timemin)
-        markerImage.setImageResource(R.drawable.marker_newpink)
-        markerRating.text = time
+        val isValidEta = time != null && time != "NA" && time != "" && (time.toIntOrNull() ?: -1) > 0
+        
+        if (isValidEta) {
+            logger.d("eta_marker_updated: value=$time")
+            markerRating.text = time
+            markerRating.visibility = View.VISIBLE
+            markerMin.visibility = View.VISIBLE
+        } else {
+            if (time == null || time == "NA") {
+                logger.d("eta_marker_loading")
+            } else {
+                logger.d("eta_invalid_value_received: value=$time")
+            }
+            logger.d("eta_marker_empty_state")
+            markerRating.text = ""
+            markerRating.visibility = View.GONE
+            markerMin.visibility = View.GONE
+        }
+
         // Increase text sizes for better readability after MARKER_SCALE is applied
         markerRating.textSize = 24f  // was 15dp in XML
         markerMin.textSize = 16f     // was 10dp in XML
@@ -406,7 +423,7 @@ class MarkerHelper {
                 AddCustomerHelper().addCustomerPointA(
                     mMap!!,
                     currentLocationz,
-                    "NA",
+                    "",
                     layoutInflater
                 ),
                 markersCustomers
@@ -417,7 +434,7 @@ class MarkerHelper {
                     mContext,
                     mMap,
                     destLoc,
-                    "NA",
+                    "",
                     layoutInflater
                 ),
                 markersCustomers

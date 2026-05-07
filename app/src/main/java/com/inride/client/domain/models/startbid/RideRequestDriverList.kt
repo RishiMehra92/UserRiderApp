@@ -16,5 +16,6 @@ data class RideRequestDriverList(
     var driverFare: Double = 0.0,
     var rating: Double = 0.0,
     var isAcceptclick: Boolean = false,
-    var isSamePrice: Boolean = false
+    var isSamePrice: Boolean = false,
+    var receivedAt: Long = 0L
 )

@@ -90,12 +90,15 @@ class RefrralHelper(private val activity: HomeActivity) {
             logger.e("PromoBanner applied promo: ${activity.appliedPromo}")
             Handler(android.os.Looper.getMainLooper()).postDelayed({
                 activity.promoHelper.hidePromoBanner()
-                activity.binding!!.includeFindDriver.tvEnterCode!!.text =
-                    activity.mContext.getString(R.string.coupon_applied_new)
-                activity.setupCurrentLocationButton()
                 // Play firework after sheet has settled to half-expanded
-                activity.showFireAnimation()
-                activity.mapHelper.updateFindDriverCameraBounds("PromoAppliedBanner")
+                logger.d("apply_code_clicked: banner_setting")
+                logger.d("promo_layout_update_started")
+                Handler(android.os.Looper.getMainLooper()).postDelayed({
+                    logger.d("promo_layout_update_completed")
+                    activity.showFireAnimation()
+                    logger.d("recenter_after_promo_layout")
+                    activity.triggerMapRecenter("recenter_after_promo_layout")
+                }, 1000)
             }, 500)
         }
     }
@@ -164,10 +167,14 @@ class RefrralHelper(private val activity: HomeActivity) {
                                 activity.refreshVehicleLists()
 
                                 // Play firework after sheet settles
+                                logger.d("apply_code_clicked: success")
+                                logger.d("promo_layout_update_started")
                                 Handler(android.os.Looper.getMainLooper()).postDelayed({
+                                    logger.d("promo_layout_update_completed")
                                     activity.showFireAnimation()
-                                    activity.mapHelper.updateFindDriverCameraBounds("PromoAppliedManual")
-                                }, 500)
+                                    logger.d("recenter_after_promo_layout")
+                                    activity.triggerMapRecenter("recenter_after_promo_layout")
+                                }, 1000) // Safe delay for layout stability
                             }
                             103 -> {
                                 activity.promoCodeSheetState = activity.promoCodeSheetState.copy(

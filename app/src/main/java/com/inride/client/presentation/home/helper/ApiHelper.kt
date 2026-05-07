@@ -1316,7 +1316,7 @@ class ApiHelper(private val activity: HomeActivity) {
         stopRegionFareLoadingUi()
 
         activity.updateNativeRecenterVisibility(true)
-        android.util.Log.i("BOOK_AGAIN_FLOW", "categories_loaded")
+
         activity.binding!!.includeMapIcon.googleLogo.visibility = View.GONE
         activity.rideTime = cachedResponse.customerrideTime.toString()
         activity.rideDistance = cachedResponse.customerRideDistance.toString()
@@ -1545,7 +1545,7 @@ class ApiHelper(private val activity: HomeActivity) {
                                         }
                                     }
                                     android.util.Log.i("BOOK_AGAIN_PERF", "region_fare_api_completed: ${System.currentTimeMillis()}")
-                                    android.util.Log.i("BOOK_AGAIN_FLOW", "categories_loaded")
+
                                     activity.updateNativeRecenterVisibility(true)
                                     activity.binding!!.includeMapIcon.googleLogo.visibility = View.GONE
                                     activity.rideTime = response.body()!!.customerrideTime.toString() + ""

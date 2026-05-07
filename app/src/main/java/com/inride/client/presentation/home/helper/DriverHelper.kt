@@ -26,11 +26,14 @@ import com.inride.client.core.network.retrofit.ApiResponseFlags
 import com.google.android.gms.maps.model.LatLng
 
 import com.inride.client.presentation.home.HomeActivity
-
 import java.util.Timer
 import java.util.TimerTask
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
+import com.inride.client.data.remote.response.driverLook.DriverLookUpModel
 
 class DriverHelper(private val activity: HomeActivity) {
+    private val TAG = "DriverHelper"
     private val logger = AppLogger.create<DriverHelper>()
 
     var findDriverETATimer: Timer? = null
@@ -237,10 +240,10 @@ class DriverHelper(private val activity: HomeActivity) {
             )
 
             android.util.Log.i("BOOK_AGAIN_PERF", "find_driver_ui_visible: ${System.currentTimeMillis()}")
-            android.util.Log.i("BOOK_AGAIN_FLOW", "find_driver_opened")
-            android.util.Log.i("BOOK_AGAIN_FLOW", "Syncing addresses: Pickup='$resolvedPickup', Destination='$resolvedDest'")
-            android.util.Log.i("BOOK_AGAIN_FLOW", "Finalizing UI: Preference(KEY_DESTINATION_NAME)='${Preferences.get(activity, Preferences.KEY_DESTINATION_NAME)}', isFrom='$isFrom'")
-            android.util.Log.i("BOOK_AGAIN_FLOW", "Finalizing UI: Preference(KEY_DESTINATION_NAME)='${Preferences.get(activity, Preferences.KEY_DESTINATION_NAME)}', isFrom='$isFrom'")
+
+
+
+
 
             // Reset Book Again flag after processing
             activity.intent.putExtra("isFromBookAgain", false)
@@ -265,10 +268,10 @@ class DriverHelper(private val activity: HomeActivity) {
 
         val destinationName = run {
             val prefValue = Preferences.get(activity, Preferences.KEY_DESTINATION_NAME)
-            android.util.Log.i("BOOK_AGAIN_FLOW", "Finalizing UI: Preference(KEY_DESTINATION_NAME)='$prefValue', isFrom='$isFrom'")
+
             prefValue
         }
-        android.util.Log.i("BOOK_AGAIN_FLOW", "Finalizing Find Driver UI: isFrom='$isFrom', destinationName='$destinationName'")
+
         Preferences.get(activity, Preferences.KEY_SOURCE_NAME)
         logger.d("openFindADriverScreen: isFrom='$isFrom', destinationName='$destinationName', current destinationSearchText='${activity.destinationSearchText}'")
         if (isFrom.equals("HOMEADAPTER", ignoreCase = true)) {
@@ -314,21 +317,44 @@ class DriverHelper(private val activity: HomeActivity) {
             if (activity.destinationLatitude != 0.0 && activity.destinationLongitude != 0.0) {
                 val markerB = AddCustomerHelper().addCustomerPointNoneB(map, LatLng(activity.destinationLatitude, activity.destinationLongitude), activity)
                 if (markerB != null) activity.markersCustomers.add(markerB)
+                android.util.Log.i("BOOK_AGAIN_PERF", "markers_plotted: ${System.currentTimeMillis()}")
+                
+                // Immediate driver lookup via socket ACK (fallback API will run in parallel)
+                initiateImmediateDriverLookup()
+                
+                // Trigger immediate camera update to show the markers
+                activity.mapHelper.updateFindDriverCameraBounds("InitialMarkersPlot", isImmediate = true)
             }
-            android.util.Log.i("BOOK_AGAIN_PERF", "markers_plotted: ${System.currentTimeMillis()}")
-            
-            // Trigger immediate camera update to show the markers
-            activity.mapHelper.updateFindDriverCameraBounds("InitialMarkersPlot", isImmediate = true)
         }
 
         activity.updateHamburgerVisibilityForCurrentScreen()
+        HomeActivity.behaviorInitial!!.setState(BottomSheetBehavior.STATE_COLLAPSED)
+    }
 
-        // filterPolylineData() is already called from the region fare API success callback
-        // (ApiHelper → callApiGetRegionFare → onResponse → filterPolylineData).
-        // Removed the duplicate delayed call here — it was causing a race condition
-        // that drew a straight line before the route polyline loaded.
-
-         HomeActivity.behaviorInitial!!.setState(BottomSheetBehavior.STATE_COLLAPSED)
+    private fun initiateImmediateDriverLookup() {
+        val socketManager = com.inride.client.core.util.MyApplication.getInstance().getSocketRequestManager()
+        if (socketManager == null || !socketManager.isSocketConnected()) {
+            return
+        }
+        val jsonParams = org.json.JSONObject()
+        jsonParams.put(com.inride.client.core.network.retrofit.Constants.KEY_DEVICE_TYPE, "1")
+        jsonParams.put(com.inride.client.core.network.retrofit.Constants.KEY_APP_VERSION, com.inride.client.core.util.MyApplication.getInstance().appVersionName())
+        jsonParams.put(com.inride.client.core.network.retrofit.Constants.KEY_OPERATOR_TOKEN, com.inride.client.core.util.MyApplication.getInstance().getString(com.inride.client.R.string.operator_token))
+        jsonParams.put(com.inride.client.core.network.retrofit.Constants.KEY_LOCALE, Preferences.get(com.inride.client.core.util.MyApplication.getInstance(), Preferences.KEY_LANGUAGE))
+        jsonParams.put(com.inride.client.core.network.retrofit.Constants.KEY_LOGIN_TYPE, "0")
+        jsonParams.put("user_id", Preferences.get(com.inride.client.core.util.MyApplication.getInstance(), Preferences.KEY_USER_ID))
+        if (!jsonParams.has(com.inride.client.core.network.retrofit.Constants.KEY_CLIENT_ID)) {
+            jsonParams.put(com.inride.client.core.network.retrofit.Constants.KEY_CLIENT_ID, Preferences.get(com.inride.client.core.util.MyApplication.getInstance(), com.inride.client.core.network.retrofit.Constants.KEY_CLIENT_ID))
+        }
+        android.util.Log.i(TAG, "driver_lookup SOCKET immediate request: ${jsonParams}")
+        socketManager.emitWithAck(com.inride.client.core.network.socket.SocketConstant.CHANNEL_DRIVER_LOOKUP, jsonParams) { response ->
+            android.util.Log.i(TAG, "driver_lookup SOCKET immediate raw response: ${response}")
+            try {
+                activity.homeViewModel?.processSocketDriverLookupResponse(response as org.json.JSONObject)
+            } catch (e: Exception) {
+                android.util.Log.e(TAG, "Socket driver_lookup immediate parse error", e)
+            }
+        }
     }
 
     private fun restoreRideCancelRoute() {

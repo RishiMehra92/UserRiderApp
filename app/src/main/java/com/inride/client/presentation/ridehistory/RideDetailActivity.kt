@@ -393,7 +393,7 @@ class RideDetailActivity : BaseActivity(), OnMapReadyCallback {
     private fun handleBookAgain() {
         val now = System.currentTimeMillis()
         if (now - lastBookAgainTapTime < 1000) {
-            android.util.Log.w("BOOK_AGAIN_FLOW", "Ignored duplicate tap (debounce)")
+
             return
         }
         lastBookAgainTapTime = now

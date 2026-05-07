@@ -22,11 +22,12 @@ class AddCustomerHelper {
         poolMarkerOptionEnd.position(latLng)
         poolMarkerOptionEnd.zIndex(2.0f)
         // poolMarkerOptionEnd.icon(BitmapDescriptorFactory.fromBitmap(resizeBitmap("arrived_marker_ic",100,150)));
+        val displayTime = if (time == null || time == "NA" || time == "") "" else mContext.getString(R.string.arrived_by) + " " + time
         poolMarkerOptionEnd.icon(
             BitmapDescriptorFactory.fromBitmap(
                 ArriveHelper().getArriveTextBitmapSvg(
                     layoutInflater,
-                    mContext.getString(R.string.arrived_by) + "" + time,
+                    displayTime,
                     15
                 )
             )

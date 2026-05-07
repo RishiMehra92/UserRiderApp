@@ -207,6 +207,7 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
     private var showDriverListDialog by mutableStateOf(false)
     private val driverList = mutableStateListOf<RideRequestDriverList>()
     private var countdownSeconds by mutableIntStateOf(0)
+    private var countdownReceivedAt: Long = 0L
     private var showFarePanel by mutableStateOf(true)
 
     // Progressive driver reveal: controls how many drivers are visible at a time
@@ -278,12 +279,14 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
 
     override fun onResume() {
         super.onResume()
+        logger.i("DRIVER_REQUEST_TIMER: app_foreground - Resuming StartBidActivity")
         MyApplication.REF_SMART_APPLICATION?.getSocketRequestManager()?.connectSocket(this)
         callApiLoginAccessToken()
     }
 
     override fun onPause() {
         super.onPause()
+        logger.i("DRIVER_REQUEST_TIMER: app_background - Pausing StartBidActivity")
         // DO NOT disconnect the 5013 socket on pause! 
         // If the driver accepts the ride while the app is in the background, we need to receive that notification!
 
@@ -380,8 +383,11 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
 
             val timerStr = Preferences.get(this, Preferences.SESSION_TIMER) ?: "0"
             initialTimer = timerStr.toIntOrNull() ?: 0
+            initialTimer = timerStr.toIntOrNull() ?: 0
             if (initialTimer <= 0) initialTimer = 60 // Safety fallback
             countdownSeconds = initialTimer
+            countdownReceivedAt = System.currentTimeMillis()
+            logger.i("DRIVER_REQUEST_TIMER: request_received - Global countdown started: $countdownSeconds s")
 
             // Show "Looking for drivers" — NOT MoreOffersBottomSheet
             showMoreOffersDialog = false
@@ -446,6 +452,8 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
                     
                     if (sessionStarted < initialTimer) {
                         countdownSeconds = initialTimer - sessionStarted
+                        countdownReceivedAt = System.currentTimeMillis() - (sessionStarted * 1000L)
+                        logger.i("DRIVER_REQUEST_TIMER: request_received - Restored global countdown: $countdownSeconds s (elapsed: $sessionStarted s)")
                     } else {
                         countdownSeconds = 0
                     }
@@ -558,7 +566,10 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
                     if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 301) {
                         val driver = parseDriverFromJson(jObj)
                         if (driverList.none { it.driverID == driver.driverID }) {
-                            driver.driverTimer = bid.sessionStarted ?: driver.driverTimer
+                            val elapsed = bid.sessionStarted ?: 0
+                            driver.driverTimer = driver.driverActualTimer - elapsed
+                            driver.receivedAt = System.currentTimeMillis() - (elapsed * 1000L)
+                            logger.i("DRIVER_REQUEST_TIMER: request_received - Restored driver bid: ${driver.driverID}, remaining: ${driver.driverTimer} s (elapsed: $elapsed s)")
                             driverList.add(driver)
                         }
                     }
@@ -578,6 +589,8 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
         driver.pickupTime = jObj.optString("farFrom_pickup_time", "")
         driver.driverTimer = jObj.optInt("driverTimer", 0)
         driver.driverActualTimer = jObj.optInt("driverTimer", 0)
+        driver.receivedAt = System.currentTimeMillis()
+        logger.i("DRIVER_REQUEST_TIMER: request_received - New driver bid: ${driver.driverID}, timer: ${driver.driverTimer} s")
         driver.model = jObj.optString("model", "")
         driver.brand = jObj.optString("brand", "")
         driver.rating = jObj.optDouble("rating", 0.0)
@@ -618,6 +631,8 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
 
                                 timerDriver = Timer()
                                 countdownSeconds = initialTimer
+                                countdownReceivedAt = System.currentTimeMillis()
+                                logger.i("DRIVER_REQUEST_TIMER: request_received - New bid session started: $countdownSeconds s")
 
                                 // Ensure MoreOffers is hidden and driver list shows
                                 showMoreOffersDialog = false
@@ -1083,10 +1098,15 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
         driverTimerTaskETA = object : TimerTask() {
             override fun run() {
                 runOnUiThread {
+                    val currentTime = System.currentTimeMillis()
                     if (driverList.isEmpty() && !showMoreOffersDialog && !showCancelConfirmDialog) {
-                        countdownSeconds -= 1
+                        val elapsedS = ((currentTime - countdownReceivedAt) / 1000).toInt()
+                        countdownSeconds = (initialTimer - elapsedS).coerceAtLeast(0)
+                        logger.v("DRIVER_REQUEST_TIMER: recalculated_remaining - Global: $countdownSeconds s")
+                        
                         if (countdownSeconds <= 0) {
                             if (driverList.isEmpty()) {
+                                logger.i("DRIVER_REQUEST_TIMER: request_expired - Global search timeout")
                                 clearAllNotifications()
                                 // Only cancel the countdown timer — keep zoom + ripple running behind the dialog
                                 cancelDriverETATimeOnly()
@@ -1095,13 +1115,18 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
                             }
                         }
                     } else {
-                        // Decrement each driver's timer
+                        // Recalculate each driver's timer based on real elapsed time
                         val iterator = driverList.listIterator()
                         while (iterator.hasNext()) {
                             val driver = iterator.next()
-                            val newTimer = driver.driverTimer - 1
-                            driver.driverTimer = newTimer
+                            val elapsedS = ((currentTime - driver.receivedAt) / 1000).toInt()
+                            val newTimer = (driver.driverActualTimer - elapsedS).coerceAtLeast(-1)
+                            driver.driverTimer = newTimer.coerceAtLeast(0)
+                            
+                            logger.v("DRIVER_REQUEST_TIMER: recalculated_remaining - Driver ${driver.driverID}: ${driver.driverTimer} s")
+
                             if (newTimer < 0) {
+                                logger.i("DRIVER_REQUEST_TIMER: request_expired - Driver ${driver.driverID} bid expired")
                                 clearNotification(driver.driverID)
                                 iterator.remove()
                             }
@@ -1128,6 +1153,7 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
      * WITHOUT stopping the map ripple and zoom-out animations.
      */
     private fun cancelDriverETATimeOnly() {
+        logger.i("DRIVER_REQUEST_TIMER: timer_cancelled - Stopping all countdown timers")
         try {
             driverTimerTaskETA?.cancel()
             driverTimerTaskETA = null
@@ -1635,6 +1661,12 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
 
         // Flag 105 — active bidding session (drivers may still be bidding)
         if (response.flag == 105) {
+            val sStarted = response.sessionStarted ?: 0
+            if (sStarted < initialTimer && driverList.isEmpty()) {
+                countdownSeconds = initialTimer - sStarted
+                countdownReceivedAt = System.currentTimeMillis() - (sStarted * 1000L)
+                logger.i("DRIVER_REQUEST_TIMER: recalculated_remaining - Synchronized global timer: $countdownSeconds s")
+            }
             Preferences.save(this, Preferences.LAST_RIDE_DATA, "")
             if (response.lastEngagementInfo != null) {
                 val lastEngagement = response.lastEngagementInfo?.getOrNull(0) ?: run {
@@ -2269,6 +2301,7 @@ class StartBidActivity : AppCompatActivity(), OnMapReadyCallback, Internetchange
                         PoppinsButton(
                             text = stringResource(R.string.declined),
                             onClick = {
+                                logger.i("DRIVER_REQUEST_TIMER: timer_cancelled - Driver ${driver.driverID} bid declined by user")
                                 driver.driverTimer = 0
                                 callDeclinedApi(driver.driverID, driver.driverFare)
                             },

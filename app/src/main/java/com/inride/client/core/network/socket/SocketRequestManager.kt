@@ -289,9 +289,13 @@ class SocketRequestManager {
             override fun call(vararg args: Any?) {
                 if (args != null && args.isNotEmpty()) {
                     try {
-                        val response = JSONObject(args[0].toString())
-                        Handler(Looper.getMainLooper()).post {
-                            callback(response)
+                        val response = normalizeAckPayload(args[0])
+                        if (response != null) {
+                            Handler(Looper.getMainLooper()).post {
+                                callback(response)
+                            }
+                        } else {
+                            logger.e("SOCKET_REQUEST_DEBUG: emitWithAck ($event) empty/unrecognized ACK payload: ${args[0]}")
                         }
                     } catch (e: Exception) {
                         logger.e("SOCKET_REQUEST_DEBUG: emitWithAck ($event) response parse error", e)
@@ -299,6 +303,44 @@ class SocketRequestManager {
                 }
             }
         })
+    }
+
+    /**
+     * Some socket ACKs arrive as `[payload]` instead of a plain object. Normalize
+     * them here so callers consistently receive the actual JSON payload.
+     */
+    private fun normalizeAckPayload(rawPayload: Any?): JSONObject? {
+        rawPayload ?: return null
+
+        return when (rawPayload) {
+            is JSONObject -> rawPayload
+            is JSONArray -> extractAckObject(rawPayload)
+            is String -> parseAckString(rawPayload)
+            else -> parseAckString(rawPayload.toString())
+        }
+    }
+
+    private fun parseAckString(rawPayload: String): JSONObject? {
+        val trimmed = rawPayload.trim()
+        if (trimmed.isEmpty()) return null
+
+        return when {
+            trimmed.startsWith("{") -> JSONObject(trimmed)
+            trimmed.startsWith("[") -> extractAckObject(JSONArray(trimmed))
+            else -> null
+        }
+    }
+
+    private fun extractAckObject(jsonArray: JSONArray): JSONObject? {
+        if (jsonArray.length() == 0) return null
+
+        val firstItem = jsonArray.opt(0) ?: return null
+        return when (firstItem) {
+            is JSONObject -> firstItem
+            is JSONArray -> extractAckObject(firstItem)
+            is String -> parseAckString(firstItem)
+            else -> parseAckString(firstItem.toString())
+        }
     }
 
     private fun cleanupSocket(reason: String) {

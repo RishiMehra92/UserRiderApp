@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import org.json.JSONArray
 import org.json.JSONObject
 import com.inride.client.core.network.socket.SocketConstant
 import com.inride.client.core.util.MyApplication
@@ -186,6 +187,23 @@ class HomeViewModel @Inject constructor(
 
     private var driverLookupJob: kotlinx.coroutines.Job? = null
 
+    fun processSocketDriverLookupResponse(response: JSONObject) {
+        try {
+            val gson = GsonBuilder().create()
+            val normalizedResponse = normalizeDriverLookupAck(response)
+            Log.i(TAG, "driver_lookup SOCKET immediate normalized: $normalizedResponse")
+            val data = gson.fromJson(normalizedResponse.toString(), DriverLookUpModel::class.java)
+            viewModelScope.launch {
+                _driverLookupState.emit(BaseResult.Success(data))
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "Socket driver_lookup immediate parse error", e)
+            viewModelScope.launch {
+                _driverLookupState.emit(BaseResult.Error("Socket response parse error"))
+            }
+        }
+    }
+
     fun startDriverLookupPolling(params: Map<String, String>, intervalMs: Long = 10000) {
         // Stop any existing polling job before starting a new one
         stopDriverLookupPolling()
@@ -222,7 +240,9 @@ class HomeViewModel @Inject constructor(
                         Log.i(TAG, "driver_lookup SOCKET raw response: ${response}")
                         try {
                             val gson = GsonBuilder().create()
-                            val data = gson.fromJson(response.toString(), DriverLookUpModel::class.java)
+                            val normalizedResponse = normalizeDriverLookupAck(response)
+                            Log.i(TAG, "driver_lookup SOCKET normalized response: $normalizedResponse")
+                            val data = gson.fromJson(normalizedResponse.toString(), DriverLookUpModel::class.java)
                             viewModelScope.launch {
                                 _driverLookupState.emit(BaseResult.Success(data))
                             }
@@ -253,6 +273,62 @@ class HomeViewModel @Inject constructor(
     fun stopDriverLookupPolling() {
         driverLookupJob?.cancel()
         driverLookupJob = null
+    }
+
+    private fun normalizeDriverLookupAck(response: JSONObject): JSONObject {
+        val flag = when {
+            response.has("flag") -> response.optInt("flag", 200)
+            else -> 200
+        }
+        val message = response.optString("message", "")
+        val payload = when (val dataNode = response.opt("data")) {
+            is JSONObject -> dataNode
+            is JSONArray -> JSONObject().put("driver_list", dataNode)
+            else -> response
+        }
+
+        val normalizedData = JSONObject().apply {
+            put("drivers", normalizeDriverArray(payload.optJSONArray("drivers") ?: payload.optJSONArray("driver_list")))
+            put(
+                "active_regions",
+                normalizeActiveRegionArray(
+                    payload.optJSONArray("active_regions")
+                        ?: payload.optJSONArray("active_region_list")
+                        ?: payload.optJSONArray("regions")
+                )
+            )
+        }
+
+        return JSONObject().apply {
+            put("flag", flag)
+            put("message", message)
+            put("data", normalizedData)
+        }
+    }
+
+    private fun normalizeDriverArray(drivers: JSONArray?): JSONArray {
+        return drivers ?: JSONArray()
+    }
+
+    private fun normalizeActiveRegionArray(activeRegions: JSONArray?): JSONArray {
+        val normalized = JSONArray()
+        if (activeRegions == null) return normalized
+
+        for (index in 0 until activeRegions.length()) {
+            val item = activeRegions.optJSONObject(index) ?: continue
+            normalized.put(
+                JSONObject().apply {
+                    put("region_id", item.opt("region_id") ?: item.opt("regionId"))
+                    put("nearestDriverEta", item.opt("nearestDriverEta") ?: item.opt("nearest_driver_eta") ?: 0)
+                    put(
+                        "nearestDriverDistance",
+                        item.opt("nearestDriverDistance") ?: item.opt("nearest_driver_distance") ?: "0"
+                    )
+                }
+            )
+        }
+
+        return normalized
     }
 
     private val _promoCodeState = MutableSharedFlow<BaseResult<JsonObject>>()

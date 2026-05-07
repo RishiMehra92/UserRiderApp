@@ -223,23 +223,35 @@ class MapHelper(val activity: HomeActivity) {
 
         // --- Bottom Padding ---
         // 1. Calculate Bottom Sheet Height
-        val sheetTop = include.slidingLayoutConfirm.top
-        val sheetHeight = if (sheetTop > 0 && sheetTop < screenHeight) {
-            screenHeight - sheetTop
+        val location = IntArray(2)
+        include.slidingLayoutConfirm.getLocationOnScreen(location)
+        val sheetTopOnScreen = location[1]
+        
+        val rootLocation = IntArray(2)
+        activity.binding!!.root.getLocationOnScreen(rootLocation)
+        val rootBottomOnScreen = rootLocation[1] + activity.binding!!.root.height
+
+        val currentVisibleHeight = if (sheetTopOnScreen > 0 && sheetTopOnScreen < rootBottomOnScreen) {
+            rootBottomOnScreen - sheetTopOnScreen
+        } else 0
+
+        val peekHeight = if (activity.behaviorConfirm != null && activity.behaviorConfirm!!.peekHeight > 0) {
+            activity.behaviorConfirm!!.peekHeight
         } else {
-            // Safe fallback if view not yet measured or off-screen
-            if (activity.behaviorConfirm != null && activity.behaviorConfirm!!.peekHeight > 0) {
-                activity.behaviorConfirm!!.peekHeight
-            } else {
-                (screenHeight * 0.35f).toInt()
-            }
+            (screenHeight * 0.35f).toInt()
         }
 
-        var bottom = sheetHeight
+        // Use the larger of the two to ensure we don't fit under an animating sheet
+        var bottom = max(currentVisibleHeight, peekHeight)
 
         // 2. Add Promo banner height if visible
-        if (include.composePromoBanner.visibility == View.VISIBLE) {
-            bottom += if (include.composePromoBanner.height > 0) include.composePromoBanner.height else (70 * dp).toInt()
+        if (include.composePromoBanner.visibility == View.VISIBLE || activity.promoBannerState.isVisible) {
+            val promoHeight = if (include.composePromoBanner.height > 0) {
+                include.composePromoBanner.height 
+            } else {
+                (70 * dp).toInt() // Fallback height for promo bar
+            }
+            bottom += promoHeight
             bottom += (8 * dp).toInt()
         }
 
@@ -257,7 +269,8 @@ class MapHelper(val activity: HomeActivity) {
 
         // Apply Padding
         logger.d("MapPadding: FindDriver top=$top, bottom=$bottom, statusBar=$statusBarHeight, toolbar=$toolbarHeight")
-        activity.mMap?.setPadding(0, top, 0, bottom)
+        // Use consistent horizontal padding (80px) to match triggerMapRecenter
+        activity.mMap?.setPadding(80, top, 80, bottom)
     }
 
     private fun getStatusBarHeight(): Int {
@@ -293,55 +306,7 @@ class MapHelper(val activity: HomeActivity) {
     }
 
     fun setupCurrentLocationButton() {
-        if (activity.binding!!.includeHomeInitial.whereToLayout!!.visibility == View.VISIBLE) {
-            val paramsGoogleImage = activity.binding!!.includeMapIcon.googleLogo.layoutParams as RelativeLayout.LayoutParams
-            val updatedBottomMarginGoogle = activity.bottomGoogleLogo
-
-            paramsGoogleImage.setMargins(
-                paramsGoogleImage.leftMargin,
-                paramsGoogleImage.topMargin,
-                paramsGoogleImage.rightMargin,
-                updatedBottomMarginGoogle
-            )
-
-            activity.binding!!.includeMapIcon.googleLogo.layoutParams = paramsGoogleImage
-
-            val params =
-                activity.binding!!.includeMapIcon.imgCurrentLocation.layoutParams as RelativeLayout.LayoutParams
-
-            params.bottomMargin = activity.bottomCurrentLocation
-            activity.binding!!.includeMapIcon.imgCurrentLocation.layoutParams = params
-        } else {
-            // Screen with vehicle listing bottom sheet
-            val dp = activity.resources.displayMetrics.density
-            val sheetPeek = if (activity.behaviorConfirm != null && activity.behaviorConfirm!!.peekHeight > 0) {
-                activity.behaviorConfirm!!.peekHeight
-            } else {
-                (activity.screenHeight * 0.35f).toInt() // Reduced fallback from 55% to 35%
-            }
-
-            // Google Logo should be closer to the sheet top
-            val logoPadding = (4 * dp).toInt()
-            val marginLogo = sheetPeek + logoPadding
-
-            // Location button should be slightly higher than the logo
-            val buttonPadding = (12 * dp).toInt()
-            val marginButton = sheetPeek + buttonPadding
-
-            val paramsGoogleImage = activity.binding!!.includeMapIcon.googleLogo.layoutParams as RelativeLayout.LayoutParams
-            val leftMarginGoogle = paramsGoogleImage.leftMargin
-            paramsGoogleImage.setMargins(
-                leftMarginGoogle,
-                0,
-                0,
-                marginLogo
-            )
-            activity.binding!!.includeMapIcon.googleLogo.layoutParams = paramsGoogleImage
-
-            val params = activity.binding!!.includeMapIcon.imgCurrentLocation.layoutParams as RelativeLayout.LayoutParams
-            params.bottomMargin = marginButton
-            activity.binding!!.includeMapIcon.imgCurrentLocation.layoutParams = params
-        }
+        activity.updateMapOverlayPositions()
     }
 
     fun filterPolylineData() {
@@ -1376,6 +1341,8 @@ class MapHelper(val activity: HomeActivity) {
                             location.longitude.toString()
                         )
 
+                        logger.d("HOME_MAP_AUTORECENTER: home_location_ready - lat=${location.latitude}, lng=${location.longitude}")
+
                         val currentLocation = LatLng(activity.currentLatitude, activity.currentLongitude)
                         activity.mMap!!.animateCamera(
                             CameraUpdateFactory.newLatLngZoom(
@@ -1825,7 +1792,7 @@ class MapHelper(val activity: HomeActivity) {
 
     private fun handleResolvedPolyline(points: List<LatLng>, routeKey: String) {
         android.util.Log.i("BOOK_AGAIN_PERF", "polyline_api_completed: ${System.currentTimeMillis()}")
-        android.util.Log.i("BOOK_AGAIN_FLOW", "polyline_loaded")
+
         if (points.isEmpty()) {
             finishPolylineRequest(routeKey, success = false)
             return
@@ -1876,8 +1843,8 @@ class MapHelper(val activity: HomeActivity) {
                 FindDriverSessionCache.putPolyline(routeKey, points, provider)
                 finishPolylineRequest(routeKey, success = true)
 
-                // Requirement Step 3: Animate to show full route smoothly
-                updateFindDriverCameraBoundsDebounced("polyline_ready")
+                // Requirement Task 3: Automatically recenter/fit camera using the validated logic
+                activity.triggerMapRecenter()
             } catch (e: Exception) {
                 logger.e("drawFinalPolylineNow failed", e)
                 finishPolylineRequest(routeKey, success = false)

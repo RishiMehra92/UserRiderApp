@@ -249,6 +249,13 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
     val tabHelper = TabHelper(this)
     val permissionHelper = PermissionHelper(this)
     val locationDataHelper = LocationDataHelper(this)
+
+    // Map camera fitting debounce (Requirement Task 3)
+    internal val cameraDebounceHandler = Handler(Looper.getMainLooper())
+    internal val cameraDebounceRunnable = Runnable {
+        logger.d("Executing debounced triggerMapRecenter")
+        triggerMapRecenter("DebouncedUI")
+    }
     val userDataHelper = UserDataHelper(this)
     val rideStateManager = RideStateManager(this)
     val activeRideMapHelper = ActiveRideMapHelper(this)
@@ -260,6 +267,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
     private val permissions: ArrayList<String> = ArrayList<String>()
     var mContext: Context = this
     var mMap: GoogleMap? = null
+    private var hasAutoRecentered = false
     var previousZoomLevel: Int = 16
     var mapTouchFragment: TouchableMapFragment? = null
     var isFromMarkerClick: Boolean = false
@@ -554,7 +562,11 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
      * during active rides where the Compose re-center button is used instead.
      */
     fun updateNativeRecenterVisibility(visible: Boolean) {
-        val shouldShow = visible && !isSingleMapRidePanelActive()
+        val isRideActive = rideStateManager.currentPanel == HomeRidePanel.ARRIVING ||
+                          rideStateManager.currentPanel == HomeRidePanel.ARRIVED ||
+                          rideStateManager.currentPanel == HomeRidePanel.STARTED ||
+                          rideStateManager.currentPanel == HomeRidePanel.SEARCHING
+        val shouldShow = visible && !isRideActive
         binding?.includeMapIcon?.imgCurrentLocation?.visibility = if (shouldShow) View.VISIBLE else View.GONE
     }
 
@@ -708,7 +720,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         // Handle Book Again
         val isFromBookAgain = intent.getBooleanExtra("isFromBookAgain", false)
         if (isFromBookAgain) {
-            android.util.Log.i("BOOK_AGAIN_FLOW", "onNewIntent: flow_started")
+
             android.util.Log.i("BOOK_AGAIN_PERF", "home_activity_started (onNewIntent): ${System.currentTimeMillis()}")
             android.util.Log.i("BOOK_AGAIN_PERF", "find_driver_ui_requested (onNewIntent): ${System.currentTimeMillis()}")
             openFindADriverScreen("BOOK_AGAIN")
@@ -1069,6 +1081,16 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         topBarAnimation = binding!!.includeHomeInitial.topBarAnimation
         behaviorInitial =
             BottomSheetBehavior.from<ConstraintLayout?>(binding!!.includeHomeInitial.slidingLayoutInital)
+        
+        behaviorInitial?.addBottomSheetCallback(object : BottomSheetBehavior.BottomSheetCallback() {
+            override fun onStateChanged(bottomSheet: View, newState: Int) {
+                updateMapOverlayPositions()
+            }
+            override fun onSlide(bottomSheet: View, slideOffset: Float) {
+                updateMapOverlayPositions()
+            }
+        })
+
         topBehaviour = TopSheetBehavior.from<View>(topBarAnimation!!)
 
         if (Preferences.get(mContext, Preferences.LAST_SESSION_DATA) != "" && !restoreRideOnCreate) {
@@ -1078,7 +1100,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
 
         // UI_FIX: Handle Book Again EARLY to set correct ride state and suppress home animations
         if (intent.getBooleanExtra("isFromBookAgain", false)) {
-            android.util.Log.i("BOOK_AGAIN_FLOW", "onCreate: flow_started")
+
             logger.i("UI_FIX: Book Again detected in onCreate, triggering early")
             openFindADriverScreen("BOOK_AGAIN")
         }
@@ -1108,6 +1130,12 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         recyclerViewVehicle = composeVehicleList
         recyclerViewVehicleSecond = composeVehicleListSecond
         composePaymentSection = binding!!.includeFindDriver.composePaymentSection
+
+        // Ensure map overlays (recenter, google logo) and camera bounds update when promo banner height changes
+        composePromoBanner?.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+            logger.d("PromoBanner: onLayoutChange triggered, visibility=${composePromoBanner?.visibility}")
+            updateMapOverlayPositions()
+        }
 
         lifecycleScope.launch {
             delay(150)
@@ -1169,16 +1197,12 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
 
         // --- DEBOUNCED CAMERA UPDATES FOR FIND DRIVER SHEET ---
         var lastSheetTopForCamera = -1
-        val cameraDebounceHandler = Handler(Looper.getMainLooper())
-        val cameraDebounceRunnable = Runnable {
-            mapHelper.updateFindDriverCameraBounds("SheetSlideDebounce")
-        }
 
         behaviorConfirm!!.addBottomSheetCallback(object : BottomSheetBehavior.BottomSheetCallback() {
             override fun onStateChanged(bottomSheet: View, newState: Int) {
                 if (newState == BottomSheetBehavior.STATE_EXPANDED || newState == BottomSheetBehavior.STATE_COLLAPSED) {
                     cameraDebounceHandler.removeCallbacks(cameraDebounceRunnable)
-                    mapHelper.updateFindDriverCameraBounds("SheetStateChanged")
+                    cameraDebounceHandler.postDelayed(cameraDebounceRunnable, 500)
                 }
             }
 
@@ -1188,7 +1212,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 if (lastSheetTopForCamera == -1 || Math.abs(lastSheetTopForCamera - currentTop) > (15 * dp)) {
                     lastSheetTopForCamera = currentTop
                     cameraDebounceHandler.removeCallbacks(cameraDebounceRunnable)
-                    cameraDebounceHandler.postDelayed(cameraDebounceRunnable, 250)
+                    cameraDebounceHandler.postDelayed(cameraDebounceRunnable, 500)
                 }
             }
         })
@@ -1426,49 +1450,8 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         scheduleHelper.setupConfirmScheduleClickListener()
 
         binding!!.includeMapIcon.imgCurrentLocation.setOnSingleClickListener { //amn back
-            if (mMap != null) {
-                if (isSingleMapRidePanelActive()) {
-                    recenterActiveRideMap()
-                    return@setOnSingleClickListener
-                }
-                if (binding!!.includeFindDriver.relativeFindDriver.visibility == View.VISIBLE || isFromDriver) {
-                    var _bottom = 30
-                    if (promoBannerState.isVisible) {
-                        _bottom = (screenHeight / 100.0f).toInt() * 48
-                    } else {
-                        _bottom = (screenHeight / 100.0f).toInt() * 38
-                    }
-                    val top = (screenHeight / 100.0f).toInt() * 11
-                    val padding = (screenHeight / 100.0f).toInt() * 11
-                    logger.e("MapPadding step 3: source($sourceLatitude, $sourceLongitude), dest($destinationLatitude, $destinationLongitude)")
-                    mMap!!.setPadding(80, top, 80, _bottom)
-
-                    if (mMap != null) {
-                        // Priority: use current activity variables, fallback to preferences
-                        val srcLat = if (sourceLatitude != 0.0) sourceLatitude else (Preferences.get(mContext, Preferences.KEY_SOURCE_LAT).toDoubleOrNull() ?: 0.0)
-                        val srcLng = if (sourceLongitude != 0.0) sourceLongitude else (Preferences.get(mContext, Preferences.KEY_SOURCE_LONG).toDoubleOrNull() ?: 0.0)
-                        val dstLat = if (destinationLatitude != 0.0) destinationLatitude else (Preferences.get(mContext, Preferences.KEY_DESTINATION_LAT).toDoubleOrNull() ?: 0.0)
-                        val dstLng = if (destinationLongitude != 0.0) destinationLongitude else (Preferences.get(mContext, Preferences.KEY_DESTINATION_LONG).toDoubleOrNull() ?: 0.0)
-
-                        if (srcLat != 0.0 && dstLat != 0.0) {
-                            val routeBounds = LatLngBounds.Builder()
-                                .include(LatLng(srcLat, srcLng))
-                                .include(LatLng(dstLat, dstLng))
-                                .build()
-
-                            mMap!!.animateCamera(
-                                CameraUpdateFactory.newLatLngBounds(routeBounds, padding),
-                                1000,
-                                null
-                            )
-                        } else {
-                            showCurrentLocationAndCenter()
-                        }
-                    }
-                } else {
-                    showCurrentLocationAndCenter()
-                }
-            }
+            logger.d("Manual Recenter Button Clicked")
+            triggerMapRecenter("ManualButton")
         }
 
         bottomSheetHelper.setupBehaviorConfirmCallbacks()
@@ -3631,6 +3614,9 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         
         // Heart of the application: ensure driver lookup polling is active on this screen
         startDriverLookupPolling()
+        
+        // Requirement Task 3: Automatically recenter/fit camera to show route when screen opens
+        triggerMapRecenter()
     }
 
     /**
@@ -3662,7 +3648,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
 
 
     fun setupCurrentLocationButton() {
-        mapHelper.setupCurrentLocationButton()
+        updateMapOverlayPositions()
     }
 
     fun setupGoogleMap(durationMS: Int) {
@@ -3684,7 +3670,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         
         if (openFindDriverFrom == "BOOK_AGAIN") {
             binding?.root?.postDelayed({
-                android.util.Log.i("BOOK_AGAIN_FLOW", "destination_field_after_500ms='${whereToState.destinationText}'")
+
             }, 500)
         }
     }
@@ -4623,6 +4609,323 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         mapHelper.showLocation(isApiCall)
     }
 
+    /**
+     * Centralized recenter logic with state detection (Requirement Task 6).
+     * Branches between Home Idle (current location) and Find Driver (route fitting).
+     */
+    fun triggerMapRecenter(reason: String = "Manual") {
+        logger.d("recenter_state_detected: reason=$reason, mMap=${if (mMap == null) "NULL" else "Ready"}")
+        
+        if (mMap == null) {
+            logger.d("recenter_skipped_reason: Map not ready")
+            return
+        }
+
+        // 1. Detect Active Ride State
+        if (isSingleMapRidePanelActive()) {
+            logger.d("recenter_mode_active_ride")
+            recenterActiveRideMap()
+            return
+        }
+
+        // 2. Detect Find Driver / Route Preview State
+        val isFindDriverActive = binding?.includeFindDriver?.relativeFindDriver?.visibility == View.VISIBLE || isFromDriver
+        
+        if (isFindDriverActive) {
+            logger.d("recenter_mode_find_driver_route")
+            logger.d("find_driver_recenter_triggered")
+            
+            // Apply Find Driver specific padding (Top toolbar + Bottom sheet + Promo bar)
+            updateMapOverlayPositions()
+            
+            val top = (screenHeight / 100.0f).toInt() * 11
+            val padding = (screenHeight / 100.0f).toInt() * 11
+            val overlayMargin = calculateCurrentOverlayMargin()
+            val _bottom = overlayMargin + (20 * resources.displayMetrics.density).toInt()
+            
+            logger.d("triggerMapRecenter: Applying FindDriver padding - top=$top, bottom=$_bottom")
+            mMap!!.setPadding(80, top, 80, _bottom)
+
+            val srcLat = if (sourceLatitude != 0.0) sourceLatitude else (Preferences.get(mContext, Preferences.KEY_SOURCE_LAT).toDoubleOrNull() ?: 0.0)
+            val srcLng = if (sourceLongitude != 0.0) sourceLongitude else (Preferences.get(mContext, Preferences.KEY_SOURCE_LONG).toDoubleOrNull() ?: 0.0)
+            val dstLat = if (destinationLatitude != 0.0) destinationLatitude else (Preferences.get(mContext, Preferences.KEY_DESTINATION_LAT).toDoubleOrNull() ?: 0.0)
+            val dstLng = if (destinationLongitude != 0.0) destinationLongitude else (Preferences.get(mContext, Preferences.KEY_DESTINATION_LONG).toDoubleOrNull() ?: 0.0)
+
+            if (srcLat != 0.0 && dstLat != 0.0) {
+                val routeBounds = LatLngBounds.Builder()
+                    .include(LatLng(srcLat, srcLng))
+                    .include(LatLng(dstLat, dstLng))
+                    .build()
+
+                val zoomBefore = mMap!!.cameraPosition.zoom
+                logger.d("camera_zoom_before: $zoomBefore")
+                
+                mMap!!.animateCamera(
+                    CameraUpdateFactory.newLatLngBounds(routeBounds, padding),
+                    1000,
+                    object : com.google.android.gms.maps.GoogleMap.CancelableCallback {
+                        override fun onFinish() {
+                            logger.d("camera_zoom_after: ${mMap?.cameraPosition?.zoom}")
+                        }
+                        override fun onCancel() {}
+                    }
+                )
+            } else {
+                logger.d("recenter_skipped_reason: invalid route coordinates")
+                // Fallback to current location if route is invalid
+                executeHomeRecenter()
+            }
+        } else {
+            // 3. Home Idle State
+            logger.d("recenter_mode_home_idle")
+            logger.d("home_recenter_triggered")
+            executeHomeRecenter()
+        }
+    }
+
+    /**
+     * Executes recenter logic for Home idle state (Requirement Task 8).
+     * Calculates visible map area between top toolbar and bottom sheet top.
+     */
+    private fun executeHomeRecenter() {
+        val binding = binding ?: return
+        if (mMap == null) return
+
+        logger.d("home_recenter_waiting_for_stable_bottom_sheet")
+
+        // Use root.post to wait for the next layout frame
+        binding.root.post {
+            val bottomSheet = binding.includeHomeInitial.slidingLayoutInital
+            val toolbar = binding.rrBlurToolbar
+            
+            // Measure current frame
+            val initialTop = bottomSheet.top
+            logger.d("home_bottom_sheet_layout_frame: first_frame_top=$initialTop")
+
+            // Wait one more frame to ensure stability
+            bottomSheet.postDelayed({
+                val stableTop = bottomSheet.top
+                val sheetHeight = bottomSheet.height
+                
+                logger.d("home_bottom_sheet_layout_frame: stable_frame_top=$stableTop")
+                logger.d("home_bottom_sheet_top: $stableTop")
+                logger.d("home_bottom_sheet_height: $sheetHeight")
+
+                if (stableTop <= 0 || sheetHeight <= 0) {
+                    logger.d("home_recenter_skipped_reason: bottom sheet not laid out")
+                    return@postDelayed
+                }
+
+                logger.d("home_layout_stable")
+
+                // Calculate visible area
+                val safeMargin = (16 * resources.displayMetrics.density).toInt()
+                val visibleTop = toolbar.height + safeMargin
+                val visibleBottom = stableTop - safeMargin
+                val visibleCenterY = (visibleTop + visibleBottom) / 2
+                
+                logger.d("home_visible_top: $visibleTop")
+                logger.d("home_visible_bottom: $visibleBottom")
+                logger.d("home_visible_center_y: $visibleCenterY")
+
+                // Apply padding to center the map content in the visible area
+                // Left/Right: 80px, Top: toolbar.height, Bottom: ScreenHeight - stableTop
+                val topPadding = toolbar.height
+                val bottomPadding = screenHeight - stableTop
+                
+                logger.d("HOME_MAP_RECENTER: applying_home_padding - top=$topPadding, bottom=$bottomPadding")
+                mMap!!.setPadding(80, topPadding, 80, bottomPadding)
+
+                val zoomBefore = mMap!!.cameraPosition.zoom
+                logger.d("camera_zoom_before: $zoomBefore")
+                
+                showCurrentLocationAndCenter()
+                
+                logger.d("home_recenter_success")
+                
+                Handler(Looper.getMainLooper()).postDelayed({
+                    logger.d("camera_zoom_after: ${mMap?.cameraPosition?.zoom}")
+                }, 1200)
+            }, 100) // Small delay to catch any ongoing sheet animation
+        }
+    }
+
+    /**
+     * Calculates the bottom margin required for map overlays (recenter, google logo)
+     * to stay above the current blocking UI (bottom sheet + promo banner).
+     */
+    private fun calculateCurrentOverlayMargin(): Int {
+        val binding = binding ?: return 0
+        var blockingHeight = 0
+        
+        val rootLocation = IntArray(2)
+        binding.root.getLocationOnScreen(rootLocation)
+        val rootBottomOnScreen = rootLocation[1] + binding.root.height
+
+        // Find Driver mode active
+        if (binding.includeFindDriver.relativeFindDriver.visibility == View.VISIBLE) {
+            val floatingOverlays = binding.includeFindDriver.llFloatingOverlays
+            val location = IntArray(2)
+            floatingOverlays.getLocationOnScreen(location)
+            val overlaysTopOnScreen = location[1]
+            
+            // Use the top of the floating overlays (promo banner etc.) relative to root bottom
+            if (overlaysTopOnScreen > 0 && overlaysTopOnScreen < rootBottomOnScreen) {
+                blockingHeight = (rootBottomOnScreen - overlaysTopOnScreen).coerceAtLeast(0)
+            } else {
+                // Fallback to bottom sheet top
+                val bottomSheet = binding.includeFindDriver.slidingLayoutConfirm
+                bottomSheet.getLocationOnScreen(location)
+                val sheetTopOnScreen = location[1]
+                if (sheetTopOnScreen > 0 && sheetTopOnScreen < rootBottomOnScreen) {
+                    blockingHeight = (rootBottomOnScreen - sheetTopOnScreen).coerceAtLeast(0)
+                }
+            }
+        } else if (binding.includeHomeInitial.whereToLayout.visibility == View.VISIBLE) {
+            // IDLE state - handle Home Initial bottom sheet (Where To card)
+            val initialSheet = binding.includeHomeInitial.slidingLayoutInital
+            if (initialSheet.visibility == View.VISIBLE) {
+                val location = IntArray(2)
+                initialSheet.getLocationOnScreen(location)
+                val sheetTopOnScreen = location[1]
+                if (sheetTopOnScreen > 0 && sheetTopOnScreen < rootBottomOnScreen) {
+                    blockingHeight = (rootBottomOnScreen - sheetTopOnScreen).coerceAtLeast(0)
+                }
+            }
+        }
+        return blockingHeight
+    }
+
+    /**
+     * Dynamically updates the position of map overlays to ensure they are visible
+     * and correctly layered above the bottom UI components.
+     */
+    fun updateMapOverlayPositions() {
+        val binding = binding ?: return
+        
+        val blockingHeight = calculateCurrentOverlayMargin()
+        val promoHeight = if (promoBannerState.isVisible) binding.includeFindDriver.composePromoBanner.height else 0
+        
+        val dp = resources.displayMetrics.density
+        val safetyMargin = (16 * dp).toInt() // Increased safety margin to avoid overlap
+        val totalMargin = blockingHeight + safetyMargin
+        
+        logger.d("HOME_OVERLAY_LAYOUT: find_driver_overlay_layout_updated - promo_bar_height=$promoHeight, bottom_sheet_visible_height=$blockingHeight, total_margin=$totalMargin")
+        
+        // Update Recentering Icon
+        val params = binding.includeMapIcon.imgCurrentLocation.layoutParams as? RelativeLayout.LayoutParams
+        if (params != null) {
+            params.bottomMargin = totalMargin
+            binding.includeMapIcon.imgCurrentLocation.layoutParams = params
+            logger.d("HOME_OVERLAY_LAYOUT: recenter_position_updated - bottom_margin=$totalMargin")
+        }
+        
+        // Hide XML Google Logo - we rely on mMap.setPadding to move the native logo correctly
+        binding.includeMapIcon.googleLogo.visibility = View.GONE
+        
+        // Update Map Padding for native Google Logo visibility
+        if (mMap != null && (binding.includeFindDriver.relativeFindDriver.visibility == View.VISIBLE || isFromDriver)) {
+            val top = (screenHeight / 100.0f).toInt() * 11
+            // Use totalMargin (which is above promo bar) for the native logo padding
+            mMap!!.setPadding(80, top, 80, totalMargin)
+            logger.d("HOME_OVERLAY_LAYOUT: map_padding_updated - bottom_padding=$totalMargin")
+        }
+        
+        logger.d("HOME_OVERLAY_LAYOUT: google_logo_xml_hidden_to_avoid_duplication")
+    }
+
+    /**
+     * Automatically recenters the map on current location if the app is in an idle state.
+     * This is intended to run once per HomeActivity initial load.
+     */
+    private var autoRecenterAttempts = 0
+    private val MAX_RECENTER_ATTEMPTS = 3
+
+    /**
+     * Automatically recenters the map on current location if the app is in an idle state.
+     * This is intended to run once per HomeActivity initial load after layout is stable (Requirement Task 7).
+     */
+    private fun performAutoRecenter() {
+        if (hasAutoRecentered) {
+            logger.d("home_auto_recenter_skipped_reason: Already succeeded")
+            return
+        }
+
+        autoRecenterAttempts++
+        logger.d("home_auto_recenter_attempt: #$autoRecenterAttempts")
+
+        val binding = binding
+        if (binding == null) {
+            logger.d("home_auto_recenter_skipped_reason: Binding is null")
+            return
+        }
+
+        logger.d("home_auto_recenter_waiting_for_layout")
+        
+        binding.root.post {
+            // 1. Check Map Readiness
+            if (mMap == null) {
+                logger.d("home_auto_recenter_skipped_reason: Map not ready")
+                retryAutoRecenter()
+                return@post
+            }
+            logger.d("home_map_ready")
+
+            // 2. Check Location Readiness
+            val lastLoc = Preferences.get(mContext, Preferences.KEY_LATITUDE)
+            if (lastLoc.isEmpty() || lastLoc == "0.0") {
+                logger.d("home_auto_recenter_skipped_reason: Location not available yet")
+                retryAutoRecenter()
+                return@post
+            }
+            logger.d("home_location_ready")
+
+            // 3. Check UI Measurements
+            val sheetHeight = binding.includeHomeInitial.slidingLayoutInital.height
+            if (sheetHeight <= 0) {
+                logger.d("home_auto_recenter_skipped_reason: Layout not measured")
+                retryAutoRecenter()
+                return@post
+            }
+            logger.d("home_bottom_sheet_measured: height=$sheetHeight")
+            logger.d("home_top_overlay_measured: toolbar_visible=${binding.rrBlurToolbar.visibility == View.VISIBLE}")
+
+            // 4. Validate State (Must be Home Idle)
+            val isFindDriverActive = binding.includeFindDriver.relativeFindDriver.visibility == View.VISIBLE || isFromDriver
+            if (isFindDriverActive || isSingleMapRidePanelActive()) {
+                logger.d("home_auto_recenter_skipped_reason: Not in Home Idle state")
+                return@post
+            }
+
+            // 5. Calculate and Execute
+            logger.d("home_visible_map_area_calculated: full_screen_mode")
+            
+            val zoomBefore = mMap!!.cameraPosition.zoom
+            logger.d("camera_zoom_before: $zoomBefore")
+            
+            // Re-use the existing state-aware trigger
+            triggerMapRecenter("AutoInitialSuccess")
+            
+            hasAutoRecentered = true
+            logger.d("home_auto_recenter_success")
+            
+            Handler(Looper.getMainLooper()).postDelayed({
+                logger.d("camera_zoom_after: ${mMap?.cameraPosition?.zoom}")
+            }, 1200)
+        }
+    }
+
+    private fun retryAutoRecenter() {
+        if (autoRecenterAttempts < MAX_RECENTER_ATTEMPTS) {
+            logger.d("home_auto_recenter_retry: #$autoRecenterAttempts")
+            Handler(Looper.getMainLooper()).postDelayed({
+                performAutoRecenter()
+            }, 1500) // Progressive delay for retries
+        } else {
+            logger.d("home_auto_recenter_skipped_reason: Max retries exhausted")
+        }
+    }
+
     fun showCurrentLocationAndCenter() {
         mapHelper.showCurrentLocationAndCenter()
     }
@@ -4733,6 +5036,7 @@ fun showHomeUiAfterFindDriver() {
     }
 
     override fun onDestroy() {
+        cameraDebounceHandler.removeCallbacks(cameraDebounceRunnable)
         super.onDestroy()
         // Unregister EventBus here (paired with onCreate) to guarantee exactly one
         // register/unregister per activity instance and prevent memory leaks.
@@ -5363,11 +5667,18 @@ fun showHomeUiAfterFindDriver() {
     override fun onMapReady(p0: GoogleMap) {
         logger.d("HomeTime: ⏱ onMapReady called")
         mapHelper.onMapReady(p0)
+        updateMapOverlayPositions()
         if (isSingleMapRidePanelActive()) {
             logger.d("HomeTime: onMapReady active ride replay + immediate ETA refresh")
             renderActiveRideMapState(arrivingViewModel.uiState.value, recenter = true)
             arrivingViewModel.refreshEtaNow("map_ready_active_ride")
         }
+
+        logger.d("HOME_MAP_AUTORECENTER: home_map_ready")
+        // Trigger auto-recenter after a short delay to ensure everything is settled
+        Handler(Looper.getMainLooper()).postDelayed({
+            performAutoRecenter()
+        }, 1000)
 
         // Hide the placeholder as soon as the map is interactive (onMapReady).
         // Previously we waited for onMapLoadedCallback (all tiles downloaded), which
@@ -6279,6 +6590,7 @@ fun showHomeUiAfterFindDriver() {
 
     /** Check if the Compose place picker overlay is visible */
     fun isComposePlacePickerVisible(): Boolean = placePickerState.isVisible
+
 
     /** Update Compose place picker with geocode data (called from OpenStreetGeoCodeHelper). */
     fun updatePlacePickerComposeData(placeName: String, placeAddress: String) {

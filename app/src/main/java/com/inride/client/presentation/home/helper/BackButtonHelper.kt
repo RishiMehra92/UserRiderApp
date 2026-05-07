@@ -99,7 +99,7 @@ class BackButtonHelper(private val activity: HomeActivity) {
                 logger.i("BackButton: Triggering search-flow restoration (Expanded WhereTo)")
                 
                 if (isBookAgain) {
-                    android.util.Log.i("BOOK_AGAIN_FLOW", "edit_clicked: returning to WhereTo")
+
                 }
 
                 // For Ride Cancel, we need some extra logging and state sync

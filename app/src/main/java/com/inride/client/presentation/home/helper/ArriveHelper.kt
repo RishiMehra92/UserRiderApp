@@ -45,6 +45,7 @@ class ArriveHelper {
         val markerRating = markerLayout?.findViewById<View?>(R.id.marker_text) as TextView
         markerImage.setImageResource(R.drawable.ic_arrived_marker)
         markerRating.text = text
+        markerRating.visibility = if (text.isNullOrEmpty()) View.GONE else View.VISIBLE
         markerLayout?.measure(
             View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
             View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
@@ -127,6 +128,7 @@ class ArriveHelper {
         val markerRating = markerLayout.findViewById<View?>(R.id.marker_text) as TextView
         markerImage.setImageResource(R.drawable.ic_schedule_marker)
         markerRating.text = text
+        markerRating.visibility = if (text.isNullOrEmpty()) View.GONE else View.VISIBLE
         markerLayout.measure(
             View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
             View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)

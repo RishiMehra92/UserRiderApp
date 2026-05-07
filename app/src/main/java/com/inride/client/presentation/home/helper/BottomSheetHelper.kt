@@ -218,21 +218,8 @@ class BottomSheetHelper(private val activity: HomeActivity) {
                         if (slideOffset > 0.5f) paymentAlpha else 1f
                 } catch (_: Exception) {}
 
-                // Slide current location button with bottom sheet
-                try {
-                    val dp = activity.resources.displayMetrics.density
-                    val buttonPadding = (12 * dp).toInt()
-                    val sheetTopMargin = activity.screenHeight - bottomSheet.top
-                    val newMargin = sheetTopMargin + buttonPadding
-
-                    val params = activity.binding!!.includeMapIcon.imgCurrentLocation.layoutParams as android.widget.RelativeLayout.LayoutParams
-                    params.bottomMargin = newMargin
-                    activity.binding!!.includeMapIcon.imgCurrentLocation.layoutParams = params
-
-                    val paramsGoogle = activity.binding!!.includeMapIcon.googleLogo.layoutParams as android.widget.RelativeLayout.LayoutParams
-                    paramsGoogle.bottomMargin = newMargin
-                    activity.binding!!.includeMapIcon.googleLogo.layoutParams = paramsGoogle
-                } catch (_: Exception) {}
+                // Slide current location button and Google logo with bottom sheet
+                activity.updateMapOverlayPositions()
 
                 activity.isupDonw = slideOffset > 0.1f
 
@@ -611,15 +598,15 @@ class BottomSheetHelper(private val activity: HomeActivity) {
             val savedDestDisplayName = Preferences.get(activity, Preferences.KEY_DESTINATION_NAME_DISPLAY) ?: ""
             val savedDestName = when {
                 lastConfirmedDestination.isNotBlank() -> {
-                    android.util.Log.i("BOOK_AGAIN_FLOW", "destination_fallback_used=KEY_LAST_CONFIRMED_DESTINATION_NAME")
+
                     lastConfirmedDestination
                 }
                 savedDestDisplayName.isNotBlank() -> {
-                    android.util.Log.i("BOOK_AGAIN_FLOW", "destination_fallback_used=KEY_DESTINATION_NAME_DISPLAY")
+
                     savedDestDisplayName
                 }
                 else -> {
-                    android.util.Log.i("BOOK_AGAIN_FLOW", "destination_fallback_used=KEY_DESTINATION_NAME")
+
                     Preferences.get(activity, Preferences.KEY_DESTINATION_NAME) ?: ""
                 }
             }
@@ -759,9 +746,9 @@ class BottomSheetHelper(private val activity: HomeActivity) {
                 scheduleText = expandScheduleText
             )
             
-            android.util.Log.i("BOOK_AGAIN_FLOW", "applied_to_ui_pickup=${activity.whereToState.sourceText}")
-            android.util.Log.i("BOOK_AGAIN_FLOW", "applied_to_ui_destination=${activity.whereToState.destinationText}")
-            android.util.Log.i("BOOK_AGAIN_FLOW", "where_to_mode=EDIT_ROUTE")
+
+
+
 
             activity.refreshWhereToTabs()
 
