@@ -94,6 +94,7 @@ class RatingScreenActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
 
         parseLastRideData()
+        GCMIntentService.clearNotifications(this)
         fetchReasons()
 
         setContent {

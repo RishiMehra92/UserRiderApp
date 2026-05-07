@@ -82,5 +82,8 @@ data class LastEngagementInfo(
     @SerializedName("encrypted") @Expose var encrypted: String? = null,
     @SerializedName("rebooked_after_cancel") @Expose var rebooked_after_cancel: Int? = 0,
     @SerializedName("total_messages") @Expose var total_messages: Int? = 0,
-    @SerializedName("arrived_at") @Expose var arrived_at: String? = null
+    @SerializedName("arrived_at") @Expose var arrived_at: String? = null,
+    @SerializedName("plate_number_ids") @Expose var plateNumberIds: String? = null,
+    @SerializedName("plate_letter_ids") @Expose var plateLetterIds: String? = null,
+    @SerializedName("plate_structure") @Expose var plateStructure: com.inride.client.domain.models.LoginOtp.PlateStructure? = null
 )

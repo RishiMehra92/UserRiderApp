@@ -39,6 +39,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -345,7 +346,11 @@ private fun MessageInputBar(
                 contentDescription = "Send",
                 modifier = Modifier
                     .size(30.dp)
-                    .then(if (isRtl) Modifier else Modifier),
+                    .graphicsLayer {
+                        if (isRtl) {
+                            rotationY = 180f
+                        }
+                    },
                 tint = Color.Unspecified
             )
         }

@@ -1142,7 +1142,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
         @JvmStatic
         fun clearNotifications(context: Context) {
             val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            notificationManager.cancel(NOTIFICATION_ID)
+            notificationManager.cancelAll()
         }
 
         @JvmStatic

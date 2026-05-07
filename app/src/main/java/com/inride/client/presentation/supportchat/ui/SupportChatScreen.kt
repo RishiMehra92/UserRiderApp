@@ -59,6 +59,9 @@ import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsFamily
 import com.inride.client.presentation.components.PoppinsText
 import com.inride.client.presentation.theme.noRippleClickable
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 
 // ─────────────────────────────────────────────────────────────
 // UI State
@@ -498,12 +501,17 @@ private fun ChatInputBar(
 
         // Send or Record button
         if (messageText.isNotEmpty() || showRecordingPanel) {
-            // Send button
+            val layoutDirection = LocalLayoutDirection.current
             Image(
                 painter = painterResource(R.drawable.send),
                 contentDescription = "Send",
                 modifier = Modifier
                     .size(40.dp)
+                    .graphicsLayer {
+                        if (layoutDirection == LayoutDirection.Rtl) {
+                            rotationY = 180f
+                        }
+                    }
                     .clickable { onSendClick() }
             )
         } else {

@@ -2644,6 +2644,16 @@ class ApiHelper(private val activity: HomeActivity) {
                                 (response.body()!!.flag == 132 || response.body()!!.flag == 105)
                             ) {
                                 val lastEngagementInfo = engagementInfo[0]
+                                
+                                val ps = lastEngagementInfo.plateStructure
+                                if (ps != null) {
+                                    logger.i("PLATE_STRUCTURE: ride_creation_plate_structure_received")
+                                    logger.d("PLATE_STRUCTURE: plate_structure_alphabets_count - ${ps.alphabets?.size ?: 0}")
+                                    logger.d("PLATE_STRUCTURE: plate_structure_numbers_count - ${ps.numbers?.size ?: 0}")
+                                } else {
+                                    logger.w("PLATE_STRUCTURE: plate_structure_missing")
+                                }
+
                                 val mLastEngagmentData = gson.toJson(lastEngagementInfo)
 
                                 if (com.inride.client.domain.models.EngagementStatus.ACCEPTED.getOrdinal() == lastEngagementInfo.status ||

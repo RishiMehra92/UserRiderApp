@@ -36,6 +36,7 @@ import com.inride.client.domain.models.LoginOtp.PlateStructure
 import com.inride.client.presentation.arriving.model.*
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.components.PoppinsText
+import com.inride.client.presentation.arriving.util.PlateMapper
 
 @Composable
 fun ArrivingDriverCard(
@@ -233,8 +234,9 @@ private fun ArrivingInfoCard(state: ArrivingUiState) {
             val ps = state.driverInfo.plateStructure
             Box(modifier = Modifier.padding(top = 2.dp)) {
                 when {
-                    ps != null ->
-                        StructuredLicensePlate(plateStructure = ps)
+                    PlateMapper.shouldShowStructuredPlate(ps) -> {
+                        StructuredLicensePlate(plateStructure = ps!!)
+                    }
                     state.driverInfo.vehiclePlate.isNotBlank() && state.driverInfo.showSimpleVehiclePlate ->
                         SimpleVehiclePlateBadge(plate = state.driverInfo.vehiclePlate)
                     state.driverInfo.vehiclePlate.isNotBlank() || state.isLoading ->
@@ -354,7 +356,7 @@ private fun StructuredLicensePlate(plateStructure: PlateStructure) {
     // Build per-column display strings
     val arNumbers   = plateStructure.numbers?.mapNotNull { it.ar }.orEmpty().joinToString("")
     val enNumbers   = plateStructure.numbers?.mapNotNull { it.en }.orEmpty().joinToString("")
-    val arAlphabets = plateStructure.alphabets?.mapNotNull { it.ar }.orEmpty().joinToString("")
+    val arAlphabets = plateStructure.alphabets?.mapNotNull { it.ar }.orEmpty().joinToString(" ")
     val enAlphabets = plateStructure.alphabets?.mapNotNull { it.en }.orEmpty().joinToString("")
 
     Row(

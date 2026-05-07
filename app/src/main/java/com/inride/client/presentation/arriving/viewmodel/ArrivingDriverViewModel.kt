@@ -17,6 +17,7 @@ import com.inride.client.domain.models.EngagementStatus
 import com.inride.client.domain.models.LoginOtp.LastEngagementInfo
 import com.inride.client.domain.models.verifyOTP.VerifyOTPResponse
 import com.inride.client.presentation.arriving.model.*
+import com.inride.client.presentation.arriving.util.PlateMapper
 import com.inride.client.presentation.arriving.repository.ArrivingDriverRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
@@ -161,6 +162,9 @@ class ArrivingDriverViewModel @Inject constructor(
             val driverLocationChanged = rawDriverLocation != null &&
                 currentDriverLocation != null &&
                 resolvedDriverLocation != currentDriverLocation
+            
+            val currentLang = repository.getPreference(Preferences.KEY_LANGUAGE) ?: "en"
+            val isArabic = currentLang == "ar"
 
             state.copy(
                 ridePhase = phase,
@@ -183,18 +187,38 @@ class ArrivingDriverViewModel @Inject constructor(
                     imageUrl = engagement.userImage?.takeIf { it.isNotBlank() }
                         ?: engagement.driverImage ?: "",
                     rating = engagement.rating?.toString() ?: "",
-                    vehiclePlate = vehicleNo
-                        ?: engagement.driverCarNo?.takeIf { it.isNotBlank() && it != "null" }
-                        ?: "",
-                    showSimpleVehiclePlate = vehicleNo != null,
-                    // Fix: use vehicleName as fallback when vehicle_brand/model are absent.
-                    vehicleBrand = engagement.vehicle_brand?.takeIf { it.isNotBlank() && it != "null" }
-                        ?: engagement.vehicleName ?: "",
-                    vehicleModel = engagement.vehicle_model?.takeIf { it.isNotBlank() && it != "null" } ?: "",
+                    vehiclePlate = PlateMapper.getPlainPlateString(
+                        ps = engagement.plateStructure,
+                        fallback = engagement.vehicleNo ?: engagement.driverCarNo ?: "",
+                        isArabic = isArabic
+                    ),
+                    showSimpleVehiclePlate = engagement.plateNumberIds != null,
+                    vehicleBrand = engagement.vehicle_brand ?: "",
+                    vehicleModel = engagement.vehicle_model ?: "",
                     vehicleColor = engagement.vehicle_color?.takeIf { it.isNotBlank() && it != "null" } ?: "",
                     carImageUrl = engagement.driverCarImage ?: "",
                     plateStructure = engagement.plateStructure?.takeIf {
-                        it.numbers?.isNotEmpty() == true || it.alphabets?.isNotEmpty() == true
+                        val ps = it
+                        val hasData = PlateMapper.shouldShowStructuredPlate(ps)
+                        if (hasData) {
+                            logger.i("PLATE_STRUCTURE: current_status_plate_structure_received")
+                            logger.d("PLATE_STRUCTURE: plate_structure_alphabets_count - ${ps.alphabets?.size ?: 0}")
+                            logger.d("PLATE_STRUCTURE: plate_structure_numbers_count - ${ps.numbers?.size ?: 0}")
+                            logger.i("PLATE_STRUCTURE: structured_plate_selected")
+                        } else {
+                            logger.w("PLATE_STRUCTURE: plate_structure_missing")
+                            logger.i("PLATE_STRUCTURE: fallback_plain_plate_selected")
+                        }
+                        
+                        // Log rendering phase
+                        when (phase) {
+                            RidePhase.ACCEPTED -> logger.d("PLATE_STRUCTURE: arriving_plate_rendered")
+                            RidePhase.ARRIVED -> logger.d("PLATE_STRUCTURE: arrived_plate_rendered")
+                            RidePhase.STARTED, RidePhase.RIDE_ON_RIDE -> logger.d("PLATE_STRUCTURE: started_plate_rendered")
+                            else -> {}
+                        }
+
+                        hasData
                     }
                 ),
 
