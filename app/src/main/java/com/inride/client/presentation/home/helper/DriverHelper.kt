@@ -53,7 +53,7 @@ class DriverHelper(private val activity: HomeActivity) {
 
         // Check and show promo banner if available
         activity.refrralHelper.checkPromoAppliedStrip()
-        activity.isFromDriver = true
+        activity.loadRegionCache(); activity.isFromDriver = true
         if (activity.isScheduleON) {
             activity.binding!!.includeFindDriver.llNowFindDSchedule.visibility = View.GONE
             activity.binding!!.includeFindDriver.txtfindDriverScheduleTime.visibility = View.VISIBLE
@@ -98,11 +98,12 @@ class DriverHelper(private val activity: HomeActivity) {
                 activity.activeRideMapHelper.resetMarkerReferences()
             }
         }
-        activity.markersCustomers.clear()
+        // activity.markersCustomers.clear() // Removed to allow MarkerHelper to safely remove markers from map
         activity.pathToDropLocationPolyline = null
         activity.mapHelper.resetPolylineRequestState()
         // Reset marker tracking so refreshDriverMarkers() re-adds customer markers
         activity.resetLastRefreshedMarkerState()
+        activity.loadRegionCache(); activity.isFromDriver = true
         if (ActivityCompat.checkSelfPermission(
                 activity,
                 permission.ACCESS_FINE_LOCATION
@@ -132,7 +133,7 @@ class DriverHelper(private val activity: HomeActivity) {
         activity.binding!!.txtMainHeading!!.visibility = View.GONE
         activity.menuImgViewForNoInternet!!.visibility = View.GONE
         activity.binding!!.rrBlurToolbar.visibility = View.GONE
-        activity.binding!!.includeFindDriver.relativeFindDriver!!.visibility = View.VISIBLE
+        activity.setFindDriverPanelVisibility(true)
 
         // Show shimmer while waiting for region fare API response
         activity.shimmerLayout?.visibility = View.VISIBLE
@@ -302,6 +303,49 @@ class DriverHelper(private val activity: HomeActivity) {
             }
             logger.d("openFindADriverScreen: final destinationSearchText='${activity.destinationSearchText}'")
         }
+
+        // ─── Driver lookup caching safety checks ──────────────────────
+        val now = System.currentTimeMillis()
+        val isCacheFresh = (now - activity.driverLookupState.timestamp) < 15000 // 15s freshness window
+        val cacheLat = activity.driverLookupState.pickupLat
+        val cacheLng = activity.driverLookupState.pickupLng
+        val cacheLocationValid = cacheLat != 0.0 && cacheLng != 0.0
+        
+        val isSameLocation = !cacheLocationValid || (Math.abs(activity.sourceLatitude - cacheLat) < 0.0001 && 
+                             Math.abs(activity.sourceLongitude - cacheLng) < 0.0001)
+        
+        val canUseCachedMarkers = isCacheFresh && isSameLocation && activity.driverLookupState.driverListCount > 0
+
+        if (!cacheLocationValid && activity.driverLookupState.driverListCount > 0) {
+            // DRIVER_LOOKUP_STATE: invalid_cache_location_keep_available_refresh
+            android.util.Log.d("DRIVER_LOOKUP_STATE", "invalid_cache_location_keep_available_refresh: count=${activity.driverLookupState.driverListCount}")
+        }
+
+        if (!canUseCachedMarkers) {
+             // DRIVER_LOOKUP_STATE: cache_missing_or_stale
+             android.util.Log.d("DRIVER_LOOKUP_STATE", "cache_missing_or_stale: fresh=$isCacheFresh, sameLoc=$isSameLocation, count=${activity.driverLookupState.driverListCount}")
+             // Reset shared state to unknown for current location
+             activity.resetDriverLookupState("FIND_DRIVER_OPEN_STALE_CACHE")
+        } else {
+             // DRIVER_LOOKUP_STATE: cache_used_on_find_driver
+             android.util.Log.d("DRIVER_LOOKUP_STATE", "cache_used_on_find_driver: count=${activity.driverLookupState.driverListCount}")
+             
+             // Immediate UI application for cache
+             if (activity.driverLookupState.isDriverAvailable) {
+                 // Force regions to reflect cached availability to avoid "Busy" flash
+                 for (region in activity.regions.filterNotNull()) {
+                     region.busy = false
+                     // keep previous ETA if exists, else set to 1 for "available" hint
+                     if ((region.nearestDriverEta ?: 0) <= 0) region.nearestDriverEta = 1
+                 }
+                 activity.refreshVehicleLists()
+                 // DRIVER_LOOKUP_STATE: cache_applied_to_find_driver_card_immediately
+                 android.util.Log.d("DRIVER_LOOKUP_STATE", "cache_applied_to_find_driver_card_immediately: isAvailable=true")
+             }
+             // DRIVER_LOOKUP_STATE: silent_refresh_started_keep_cache_state
+             android.util.Log.d("DRIVER_LOOKUP_STATE", "silent_refresh_started_keep_cache_state")
+        }
+
         // Optimization: Defer heavy background work to ensure UI appears instantly
         // Using a small delay (100ms) to ensure the entrance animations and layout are fully done.
         activity.binding!!.includeFindDriver.relativeFindDriver!!.postDelayed({
@@ -321,18 +365,28 @@ class DriverHelper(private val activity: HomeActivity) {
 
         // Plot markers immediately for instant visual feedback
         activity.mMap?.let { map ->
-            if (activity.sourceLatitude != 0.0 && activity.sourceLongitude != 0.0) {
-                val markerA = AddCustomerHelper().addCustomerPointNoneA(map, LatLng(activity.sourceLatitude, activity.sourceLongitude), activity)
-                if (markerA != null) activity.markersCustomers.add(markerA)
-            }
             if (activity.destinationLatitude != 0.0 && activity.destinationLongitude != 0.0) {
-                val markerB = AddCustomerHelper().addCustomerPointNoneB(map, LatLng(activity.destinationLatitude, activity.destinationLongitude), activity)
-                if (markerB != null) activity.markersCustomers.add(markerB)
-                android.util.Log.i("BOOK_AGAIN_PERF", "markers_plotted: ${System.currentTimeMillis()}")
-                
                 // Immediate driver lookup via socket ACK (fallback API will run in parallel)
                 initiateImmediateDriverLookup()
                 
+                // If no cache, plot loading markers immediately
+                if (!canUseCachedMarkers) {
+                    if (activity.sourceLatitude != 0.0 && activity.sourceLongitude != 0.0) {
+                        val markerA = AddCustomerHelper().addCustomerPointA(map, LatLng(activity.sourceLatitude, activity.sourceLongitude), "0", activity.layoutInflater)
+                        if (markerA != null) activity.markersCustomers.add(markerA)
+                    }
+                    if (activity.destinationLatitude != 0.0 && activity.destinationLongitude != 0.0) {
+                        val markerB = AddCustomerHelper().addCustomerPointB(activity, map, LatLng(activity.destinationLatitude, activity.destinationLongitude), "", activity.layoutInflater)
+                        if (markerB != null) activity.markersCustomers.add(markerB)
+                        android.util.Log.i("BOOK_AGAIN_PERF", "loading_markers_plotted: ${System.currentTimeMillis()}")
+                    }
+                } else {
+                    activity.refreshDriverMarkers()
+                    android.util.Log.i("BOOK_AGAIN_PERF", "cached_markers_plotted: ${System.currentTimeMillis()}")
+                    // DRIVER_LOOKUP_STATE: cache_applied_to_find_driver_marker_immediately
+                    android.util.Log.d("DRIVER_LOOKUP_STATE", "cache_applied_to_find_driver_marker_immediately")
+                }
+
                 // Trigger immediate camera update to show the markers
                 activity.mapHelper.updateFindDriverCameraBounds("InitialMarkersPlot", isImmediate = true)
             }
@@ -343,11 +397,24 @@ class DriverHelper(private val activity: HomeActivity) {
     }
 
     private fun initiateImmediateDriverLookup() {
+        val coords = activity.getValidPickupCoordinates()
+        if (coords == null) {
+            android.util.Log.d("DRIVER_LOOKUP_STATE", "driver_lookup_blocked_invalid_pickup: lat=${activity.sourceLatitude}, lng=${activity.sourceLongitude}")
+            if (activity.driverLookupState.driverListCount > 0 || activity.driverLookupState.isDriverAvailable) {
+                android.util.Log.d("DRIVER_LOOKUP_STATE", "keep_available_until_valid_pickup")
+            } else {
+                android.util.Log.d("DRIVER_LOOKUP_STATE", "show_checking_until_valid_pickup")
+            }
+            return
+        }
+
         val socketManager = com.inride.client.core.util.MyApplication.getInstance().getSocketRequestManager()
         if (socketManager == null || !socketManager.isSocketConnected()) {
             return
         }
         val jsonParams = org.json.JSONObject()
+        jsonParams.put("latitude", coords.first.toString())
+        jsonParams.put("longitude", coords.second.toString())
         jsonParams.put(com.inride.client.core.network.retrofit.Constants.KEY_DEVICE_TYPE, "1")
         jsonParams.put(com.inride.client.core.network.retrofit.Constants.KEY_APP_VERSION, com.inride.client.core.util.MyApplication.getInstance().appVersionName())
         jsonParams.put(com.inride.client.core.network.retrofit.Constants.KEY_OPERATOR_TOKEN, com.inride.client.core.util.MyApplication.getInstance().getString(com.inride.client.R.string.operator_token))

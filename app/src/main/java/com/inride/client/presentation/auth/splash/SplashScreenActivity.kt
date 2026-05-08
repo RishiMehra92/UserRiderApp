@@ -134,7 +134,7 @@ class SplashScreenActivity : BaseComposeActivity() {
         // Theme.Bee.Splash sets windowBackground=dark_blue to avoid white flash.
         super.onCreate(savedInstanceState)
         splashStartTime = System.currentTimeMillis()
-       // Log.d(TAG, "⏱ onCreate START")
+        logger.i("UI_DIAGNOSTIC: SplashScreenActivity.onCreate started")
         setupStatusBar()
 
         // ── Compose UI ──────────────────────────────────────────
@@ -993,22 +993,23 @@ class SplashScreenActivity : BaseComposeActivity() {
                 if (lastEngagement != null) {
                     val engagementJson = gson.toJson(lastEngagement)
                     val status = lastEngagement.status ?: 0
-
                     if (status == EngagementStatus.ACCEPTED.getOrdinal() ||
                         status == EngagementStatus.STARTED.getOrdinal() ||
                         status == EngagementStatus.RIDE_ON_RIDE.getOrdinal() ||
                         status == EngagementStatus.ARRIVED.getOrdinal()
                     ) {
+                        logger.i("UI_DIAGNOSTIC: Active ride detected in Splash! Status=$status, ID=${lastEngagement.engagementId}")
                         Preferences.saveSync(this, Preferences.LAST_ENGAGEMENT_DATA, engagementJson)
 
                         // Immediately join the engagement room to start listening for ETA
                         lastEngagement.engagementId?.let { id ->
-                            MyApplication.REF_SMART_APPLICATION?.getSocketManager()?.joinEngagement(id.toInt())
+                            MyApplication.REF_SMART_APPLICATION?.getSocketRequestManager()?.setupDriverEtaSocket(id.toInt())
                         }
 
                         if (isNavigating) return
                         isNavigating = true
                         navigateWhenReady {
+                            logger.i("UI_DIAGNOSTIC: Navigating to HomeActivity with RestoreActiveRide=true")
                             val intent = Intent(this, HomeActivity::class.java).apply {
                                 putExtra("RestoreActiveRide", true)
                             }
@@ -1048,7 +1049,6 @@ class SplashScreenActivity : BaseComposeActivity() {
                     redirectToHome("1")
                 }
             }
-
 
             userStatus != null && userStatus.flag == 134 -> {
                 Preferences.save(this, Preferences.LAST_ENGAGEMENT_DATA, "")

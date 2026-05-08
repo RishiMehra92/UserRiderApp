@@ -26,10 +26,6 @@ class SocketManager {
     private var emitSuccessCallback_ChatList: EmitSuccessCallback_ChatList? = null
     private var emitSuccessCallback_ReceiveMessage: EmitSuccessCallback_ReceiveMessage? = null
     private var emitSuccessCallback_ListOfMessages: EmitSuccessCallback_ListOfMessages? = null
-    private var activeEngagementId: Int? = null
-    private var lastJoinedEngagementId: Int = 0
-    private var isJoined = false
-    private var isListenerAttached = false
 
     private val onConnected = Emitter.Listener { args ->
         isConnecting = false
@@ -42,17 +38,6 @@ class SocketManager {
         
         // Notify UI about successful connection
         EventBus.getDefault().post(SocketConnectionStatusEvent(5009, true))
-
-        isJoined = false
-        isListenerAttached = false
-
-        val persistedId = Preferences.getInt(MyApplication.getInstance(), Preferences.KEY_ACTIVE_ENGAGEMENT_ID)
-        val idToJoin = if (persistedId != 0) persistedId else activeEngagementId
-        
-        idToJoin?.let { id ->
-            android.util.Log.d("ETA_SOCKET", "🔄 ETA_SOCKET: re-joining engagement $id after connect")
-            setupDriverEtaSocket(id)
-        }
     }
     val onPing = Emitter.Listener { args ->
         logger.w("onPing")
@@ -66,10 +51,6 @@ class SocketManager {
         android.util.Log.w("SOCKET_TRACE", "❌ SOCKET_TRACE: event_disconnect_received with reason: $reason")
         val userId = Preferences.get(MyApplication.getInstance(), Preferences.KEY_USER_ID)
         logger.w("5009 socket disconnect Socket_ID: ${mSocket?.id()} User_ID: $userId URL: ${SocketConstant.SERVER_URL}")
-        
-        isJoined = false
-        isListenerAttached = false
-        lastJoinedEngagementId = 0
         
         // Notify UI about disconnection
         EventBus.getDefault().post(SocketConnectionStatusEvent(5009, false))
@@ -253,94 +234,13 @@ class SocketManager {
     }
 
 
-    /**
-     * Entry point for ArrivingDriver state to ensure socket is ready for ETA updates.
-     */
-    fun setupDriverEtaSocket(engagementId: Int) {
-        if (engagementId == 0) {
-            android.util.Log.e("ETA_SOCKET", "❌ ETA_SOCKET: join_skipped_reason = invalid_engagement_id(0)")
-            return
-        }
-        
-        android.util.Log.d("ETA_SOCKET", "🚀 ETA_SOCKET: setupDriverEtaSocket started for engagement $engagementId")
-        this.activeEngagementId = engagementId
-        Preferences.saveInt(MyApplication.getInstance(), Preferences.KEY_ACTIVE_ENGAGEMENT_ID, engagementId)
-
-        // 1. Always register listener first to ensure no events are missed
-        setupEtaListener()
-
-        // 2. Handle room join based on connection state
-        val isConnected = mSocket != null && mSocket!!.connected()
-        android.util.Log.d("SOCKET_TRACE", "📡 SOCKET_TRACE: socket_connected = $isConnected")
-        
-        if (isConnected) {
-            joinEngagement(engagementId)
-        } else {
-            android.util.Log.d("ETA_SOCKET", "⏳ ETA_SOCKET: join_queued = socket_not_connected")
-            connectSocket(MyApplication.getInstance())
-        }
-    }
-
     fun joinEngagement(engagementId: Int) {
         if (engagementId == 0) return
-        
-        // Prevent duplicate join emits for the same ID if socket is already connected
-        if (lastJoinedEngagementId == engagementId && mSocket?.connected() == true) {
-            android.util.Log.d("ETA_SOCKET", "🚫 ETA_SOCKET: join_skipped = already_joined_to_$engagementId")
-            return
-        }
-
         val json = JSONObject().apply {
-            put("engagement_id", engagementId) 
+            put("engagement_id", engagementId.toString())
         }
-        
-        android.util.Log.d("ETA_SOCKET", "📦 ETA_SOCKET: join_payload = $json")
-        android.util.Log.d("ETA_SOCKET", "📤 ETA_SOCKET: join_engagement_room_emit_called (No Ack requested)")
-
+        android.util.Log.d("CHAT_SOCKET", "📤 CHAT_SOCKET: join_engagement_room_emit ($engagementId) on 5009")
         mSocket?.emit("join_engagement_room", json)
-        lastJoinedEngagementId = engagementId
-    }
-
-    /**
-     * Clears the active engagement ID from memory and preferences.
-     * Should be called when the ride is finished or cancelled.
-     */
-    fun clearEngagement() {
-        logger.d("SOCKET_DEBUG: Clearing active engagement: $activeEngagementId")
-        this.activeEngagementId = null
-        Preferences.saveInt(MyApplication.getInstance(), Preferences.KEY_ACTIVE_ENGAGEMENT_ID, 0)
-    }
-
-    private fun setupEtaListener() {
-        android.util.Log.d("ETA_SOCKET", "👂 ETA_SOCKET: get_driver_eta_response_listener_registered")
-        
-        mSocket?.off("get_driver_eta_response")
-        mSocket?.on("get_driver_eta_response") { args ->
-            try {
-                if (args.isNotEmpty()) {
-                    val rawResponse = args[0].toString()
-                    android.util.Log.d("ETA_SOCKET", "📥 ETA_SOCKET: get_driver_eta_response_received_raw = $rawResponse")
-                    
-                    android.util.Log.d("ETA_SOCKET", "✅ ETA_SOCKET: get_driver_eta_response_parsed_success")
-                    
-                    // Wrap in CustomerArrivedSocket for HomeActivity compatibility
-                    val event = CustomerArrivedSocket().apply {
-                        message = rawResponse
-                    }
-                    EventBus.getDefault().post(event)
-                } else {
-                    android.util.Log.w("ETA_SOCKET", "⚠️ ETA_SOCKET: get_driver_eta_response_received_empty")
-                }
-            } catch (e: Exception) {
-                android.util.Log.e("ETA_SOCKET", "❌ ETA_SOCKET: get_driver_eta_response_invalid_format - Error: ${e.message}")
-            }
-        }
-    }
-
-    fun removeEtaListener() {
-        android.util.Log.d("ETA_SOCKET", "👂 ETA_SOCKET: get_driver_eta_response_listener_removed")
-        mSocket?.off("get_driver_eta_response")
-        activeEngagementId = null
     }
 
     fun isSocketConnected(): Boolean {

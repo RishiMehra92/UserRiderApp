@@ -293,6 +293,7 @@ fun WhereToCard(
                             .fillMaxWidth()
                             .alpha(expandedProgress)
                             .background(Color.White)
+                            .noRippleClickable { }
                     ) {
                         ExpandedSearchPanel(
                             state = state,
@@ -1023,7 +1024,8 @@ private fun SearchResultSection(
                     modifier = Modifier.size(20.dp)
                 )
                 Spacer(modifier = Modifier.width(12.dp))
-                Column(modifier = Modifier.weight(1f)) {
+                val isRtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
+                Column(modifier = Modifier.weight(1f).padding(top = if (isRtl) 3.dp else 0.dp)) {
                     PoppinsText(
                         text = result.primaryText,
                         fontSize = 14.sp,
@@ -1433,8 +1435,9 @@ private fun HomeTabListItem(
 
         Spacer(modifier = Modifier.width(12.dp))
 
+        val isRtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
         // Name + subtitle
-        Column(modifier = Modifier.weight(1f)) {
+        Column(modifier = Modifier.weight(1f).padding(top = if (isRtl) 3.dp else 0.dp)) {
             PoppinsText(
                 text = item.addressName ?: "",
                 fontSize = 14.sp,

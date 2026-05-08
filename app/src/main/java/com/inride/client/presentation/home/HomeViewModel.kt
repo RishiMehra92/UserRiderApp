@@ -193,8 +193,9 @@ class HomeViewModel @Inject constructor(
             val normalizedResponse = normalizeDriverLookupAck(response)
             Log.i(TAG, "driver_lookup SOCKET immediate normalized: $normalizedResponse")
             val data = gson.fromJson(normalizedResponse.toString(), DriverLookUpModel::class.java)
+            val sentTime = System.currentTimeMillis()
             viewModelScope.launch {
-                _driverLookupState.emit(BaseResult.Success(data))
+                _driverLookupState.emit(BaseResult.Success(data, sentTime))
             }
         } catch (e: Exception) {
             Log.e(TAG, "Socket driver_lookup immediate parse error", e)
@@ -243,8 +244,9 @@ class HomeViewModel @Inject constructor(
                             val normalizedResponse = normalizeDriverLookupAck(response)
                             Log.i(TAG, "driver_lookup SOCKET normalized response: $normalizedResponse")
                             val data = gson.fromJson(normalizedResponse.toString(), DriverLookUpModel::class.java)
+                            val responseTime = System.currentTimeMillis()
                             viewModelScope.launch {
-                                _driverLookupState.emit(BaseResult.Success(data))
+                                _driverLookupState.emit(BaseResult.Success(data, responseTime))
                             }
                         } catch (e: Exception) {
                             Log.e(TAG, "Socket driver_lookup parse error", e)

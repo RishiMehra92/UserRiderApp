@@ -21,8 +21,11 @@ class PromoHelper(private val activity: HomeActivity) {
         if (state.isVisible) {
             android.util.Log.i("BOOK_AGAIN_PERF", "promo_loaded: ${System.currentTimeMillis()}")
         }
-        activity.binding?.includeFindDriver?.composePromoBanner?.visibility =
-            if (state.isVisible) View.VISIBLE else View.GONE
+        activity.setCashbackVisibility(state.isVisible)
+        // PROMO_VISIBILITY: promo_strip_shown_from_login_setting
+        if (state.isVisible && !state.isOutstanding) {
+            android.util.Log.d("PROMO_VISIBILITY", "promo_strip_shown_from_login_setting: title=${state.title}")
+        }
         activity.binding?.includeFindDriver?.composePromoBanner?.alpha = 1f
         activity.updateMapOverlayPositions()
     }
@@ -41,11 +44,12 @@ class PromoHelper(private val activity: HomeActivity) {
     }
 
     fun hidePromoBanner() {
-        logger.d("hidePromoBanner: Hiding promo banners")
+        // PROMO_VISIBILITY: promo_hidden_reason
+        android.util.Log.d("PROMO_VISIBILITY", "promo_hidden_reason: hidePromoBanner called")
         val wasVisible = activity.isPromoVisible
         activity.isPromoVisible = false
         activity.promoBannerState = activity.promoBannerState.copy(isVisible = false, isOutstanding = false)
-        activity.binding?.includeFindDriver?.composePromoBanner?.visibility = View.GONE
+        activity.setCashbackVisibility(false)
         activity.updateMapOverlayPositions()
     }
 
@@ -72,12 +76,22 @@ class PromoHelper(private val activity: HomeActivity) {
                     promoJson,
                     object : TypeToken<PromoSetting?>() {}.type
                 )
+                // PROMO_VISIBILITY: find_driver_promo_loaded_from_session
+                android.util.Log.d("PROMO_VISIBILITY", "find_driver_promo_loaded_from_session: promo_id=${promoSetting?.promo_id}")
             } catch (e: Exception) {
                 logger.e("Failed to parse promo settings", e)
             }
         }
 
-        val hasPromo = (promoSetting != null && promoSetting.promo_id != 0 && activity.appliedPromo == 0) || activity.isPromoVisible
+        // VALIDATION: promo_code_setting != null, promo_id exists, promo_id > 0
+        val isValidPromo = promoSetting != null && promoSetting.promo_id != null && promoSetting.promo_id > 0
+        
+        val hasPromo = (isValidPromo && !activity.isPromoApplied) || activity.isPromoVisible
+
+        if (isValidPromo && !activity.isPromoApplied && !hasPromo) {
+             // PROMO_VISIBILITY: promo_hide_blocked_valid_login_promo_exists
+             android.util.Log.d("PROMO_VISIBILITY", "promo_hide_blocked_valid_login_promo_exists: valid promo found in session")
+        }
 
         if (hasOutstanding) {
             val rawBalance = try { Preferences.get(activity.mContext, Preferences.WALLET_BALANCE) } catch (e: Exception) { balanceFloat.toString() }

@@ -225,6 +225,7 @@ class SavedLocationActivity : BaseComposeActivity() {
                     try {
                         if (response.code() == 200) {
                             Utils.deleteSavedAddres(this@SavedLocationActivity, address.id ?: 0, "Saved")
+                            setResult(RESULT_OK)
                             // Remove the item locally instead of re-fetching the entire list
                             if (deleteIndex in rawAddresses.indices) {
                                 rawAddresses.removeAt(deleteIndex)
@@ -237,6 +238,9 @@ class SavedLocationActivity : BaseComposeActivity() {
                                 }
                                 uiState = uiState.copy(locations = updatedItems)
                             }
+                            org.greenrobot.eventbus.EventBus.getDefault().post(
+                                com.inride.client.domain.models.hometab.AddressUpdateEvent("REFRESH")
+                            )
                         } else if (response.code() == 401 || response.code() == 101) {
                             logoutUser()
                         }

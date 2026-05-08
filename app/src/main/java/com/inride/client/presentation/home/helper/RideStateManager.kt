@@ -26,7 +26,16 @@ class RideStateManager(private val activity: HomeActivity) {
         private set
 
     fun setPanel(panel: HomeRidePanel) {
-        android.util.Log.d("RideStateManager", "setPanel: Transitioning from $currentPanel to $panel")
+        if (currentPanel == panel && panel != HomeRidePanel.FIND_DRIVER) {
+            android.util.Log.d("RideStateManager", "setPanel: already in state $panel, skipping")
+            return
+        }
+
+        if (panel == HomeRidePanel.FIND_DRIVER && isRideActive()) {
+            android.util.Log.w("RideStateManager", "UI_DIAGNOSTIC: setPanel: REJECTED - cannot switch to FIND_DRIVER while ride is active (current=$currentPanel)")
+            return
+        }
+        android.util.Log.d("RideStateManager", "UI_DIAGNOSTIC: setPanel: Transitioning from $currentPanel to $panel")
         currentPanel = panel
 
         when (panel) {
@@ -74,7 +83,7 @@ class RideStateManager(private val activity: HomeActivity) {
                 }
                 activity.binding?.txtMainHeading?.visibility = View.GONE
                 activity.binding?.includeHomeInitial?.whereToLayout?.visibility = View.GONE
-                activity.binding?.includeFindDriver?.relativeFindDriver?.visibility = View.GONE
+                activity.setFindDriverPanelVisibility(false)
                 activity.binding?.composeRidePanel?.visibility = View.VISIBLE
                 activity.mMap?.isMyLocationEnabled = false
                 activity.updateNativeRecenterVisibility(false)
@@ -100,6 +109,7 @@ class RideStateManager(private val activity: HomeActivity) {
      * Replaces changeScreenAsPerRideStatus from ArrvingDriverActivity
      */
     fun restoreFromEngagement(status: Int?) {
+        android.util.Log.d("RideStateManager", "UI_DIAGNOSTIC: restoreFromEngagement called with status=$status")
         val currentStatus = status ?: return
         
         when (currentStatus) {

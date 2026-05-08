@@ -82,7 +82,13 @@ class RefrralHelper(private val activity: HomeActivity) {
                 ), object : TypeToken<PromoSetting?>() {
                 }.type
             )
+            // PROMO_PRICE: apply_code_clicked
+            android.util.Log.d("PROMO_PRICE", "apply_code_clicked: promo_id=${promoSetting.promo_id}")
             activity.appliedPromo = promoSetting.promo_id
+            activity.appliedPromoId = promoSetting.promo_id
+            activity.isPromoApplied = true
+            // PROMO_PRICE: promo_apply_success
+            android.util.Log.d("PROMO_PRICE", "promo_apply_success: banner applied")
             // Collapse sheet to 2-item view first, then play firework
             activity.behaviorConfirm?.state = BottomSheetBehavior.STATE_COLLAPSED
             // Skip shimmer — just update fares in-place after API response
@@ -139,6 +145,9 @@ class RefrralHelper(private val activity: HomeActivity) {
             params["access_token"] = Preferences.get(activity.mContext, Preferences.ACCESS_TOKEN)
             params["code"] = code
             HomeUtil().putDefaultParams(params)
+            
+            // PROMO_PRICE: apply_code_clicked
+            android.util.Log.d("PROMO_PRICE", "apply_code_clicked: manual_code=$code")
 
             val apiInterface = ApiClient.client.create(ApiInterface::class.java)
             val resultCall = apiInterface.enterPromoCode(params)
@@ -151,7 +160,12 @@ class RefrralHelper(private val activity: HomeActivity) {
                             200 -> {
                                 val message = jObj.getString("message")
                                 val jsonObject = jObj.getJSONObject("data")
-                                activity.appliedPromo = jsonObject.getInt("applied_promo_id")
+                                val promoId = jsonObject.getInt("applied_promo_id")
+                                activity.appliedPromo = promoId
+                                activity.appliedPromoId = promoId
+                                activity.isPromoApplied = true
+                                // PROMO_PRICE: promo_apply_success
+                                android.util.Log.d("PROMO_PRICE", "promo_apply_success: manual code applied promo_id=$promoId")
                                 activity.binding!!.includeFindDriver.tvEnterCode.text =
                                     activity.mContext.getString(R.string.coupon_applied_new)
                                 activity.binding!!.includeFindDriver.relPromoCodeView.visibility = View.GONE

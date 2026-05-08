@@ -481,7 +481,7 @@ class ArrivingDriverViewModel @Inject constructor(
         if (engagementIdInt != null) {
             android.util.Log.d("ETA_FLOW", "🚀 ETA_FLOW: join_room_called_from_arriving_state (engagement_id=$engagementIdInt)")
             logger.d("startEtaPolling: Initializing Sockets for engagement $engagementIdInt")
-            MyApplication.REF_SMART_APPLICATION?.getSocketManager()?.setupDriverEtaSocket(engagementIdInt)
+            MyApplication.REF_SMART_APPLICATION?.getSocketRequestManager()?.setupDriverEtaSocket(engagementIdInt)
         }
 
         // 3. Start watchdog to monitor socket activity
@@ -557,7 +557,7 @@ class ArrivingDriverViewModel @Inject constructor(
         failoverWatchdogJob?.cancel()
         failoverWatchdogJob = null
         
-        MyApplication.REF_SMART_APPLICATION?.getSocketManager()?.removeEtaListener()
+        MyApplication.REF_SMART_APPLICATION?.getSocketRequestManager()?.removeEtaListener()
     }
 
     private suspend fun fetchDriverETA() {

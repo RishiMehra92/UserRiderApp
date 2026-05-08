@@ -8,7 +8,7 @@ import com.inride.client.domain.models.fetchaddress.SavedAddress
  * allowing the Home screen to refresh its search tabs without a full API reload.
  */
 data class AddressUpdateEvent(
-    val type: String, // "SAVED" or "RECENT"
+    val type: String, // "SAVED", "RECENT", or "REFRESH"
     val savedAddress: SavedAddress? = null,
     val recent: Recent? = null
 )

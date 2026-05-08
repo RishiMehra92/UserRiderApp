@@ -222,6 +222,15 @@ import com.inride.client.presentation.home.helper.SearchHelper
 import com.inride.client.domain.models.LocationModel
 import com.inride.client.domain.models.LocationSource
 
+data class DriverLookupState(
+    val pickupLat: Double = 0.0,
+    val pickupLng: Double = 0.0,
+    val driverListCount: Int = -1, // -1 means UNKNOWN
+    val isDriverAvailable: Boolean = false,
+    val timestamp: Long = 0L,
+    val requestId: Long = 0L
+)
+
 @AndroidEntryPoint
 class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLocationListener,
     OnMarkerClickListener {
@@ -542,6 +551,11 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
     private var lastRefreshedSource: LatLng? = null
     private var lastRefreshedDest: LatLng? = null
 
+    // Driver lookup caching metadata
+    var lastDriverLookupTimestamp: Long = 0L
+    var lastLookupLatitude: Double = 0.0
+    var lastLookupLongitude: Double = 0.0
+
     /** Reset marker tracking so next refreshDriverMarkers() always re-adds customer markers */
     fun resetLastRefreshedMarkerState() {
         lastRefreshedRegionId = null
@@ -549,6 +563,71 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         lastRefreshedEta = null
         lastRefreshedSource = null
         lastRefreshedDest = null
+    }
+
+    /** Persistent caching for vehicle categories to improve screen transition speed */
+    fun saveRegionCache() {
+        try {
+            if (regions.isNotEmpty()) {
+                val json = com.google.gson.Gson().toJson(regions)
+                com.inride.client.core.common.Preferences.save(this, "KEY_REGIONS_CACHE", json)
+                com.inride.client.core.common.Preferences.save(this, "KEY_REGIONS_CACHE_LAT", sourceLatitude.toString())
+                com.inride.client.core.common.Preferences.save(this, "KEY_REGIONS_CACHE_LNG", sourceLongitude.toString())
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+    }
+
+    fun loadRegionCache() {
+        try {
+            if (regions.isEmpty()) {
+                val cachedLat = com.inride.client.core.common.Preferences.get(this, "KEY_REGIONS_CACHE_LAT").toDoubleOrNull() ?: 0.0
+                val cachedLng = com.inride.client.core.common.Preferences.get(this, "KEY_REGIONS_CACHE_LNG").toDoubleOrNull() ?: 0.0
+                
+                // Only load cache if location matches (within 1km approx)
+                // Note: distanceFrom_in_Km returns meters
+                val distance = com.inride.client.core.util.Utils.distanceFrom_in_Km(sourceLatitude, sourceLongitude, cachedLat, cachedLng)
+                if (distance > 1000.0) {
+                    return // Location changed significantly, don't use stale cache
+                }
+
+                val json = com.inride.client.core.common.Preferences.get(this, "KEY_REGIONS_CACHE")
+                if (!json.isNullOrEmpty()) {
+                    val type = object : com.google.gson.reflect.TypeToken<ArrayList<com.inride.client.domain.models.regionfare.Region?>>() {}.type
+                    val cached: ArrayList<com.inride.client.domain.models.regionfare.Region?> = com.google.gson.Gson().fromJson(json, type) ?: ArrayList()
+                    if (cached.isNotEmpty()) {
+                        regions.clear()
+                        regions.addAll(cached)
+                        Oldregions.clear()
+                        Oldregions.addAll(cached)
+                        Secondregions.clear()
+                        val slice = if (cached.size > 3) cached.subList(0, 3) else cached
+                        Secondregions.addAll(slice)
+                        refreshVehicleLists()
+                        // Pre-calculate busy snapshots for watcher
+                        for (region in regions.filterNotNull()) {
+                            busyStateSnapshot[region.regionId] = region.busy
+                            etaStateSnapshot[region.regionId] = region.nearestDriverEta
+                        }
+                    }
+                }
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+    }
+
+    fun clearRegionsForNewLocation() {
+        regions.clear()
+        Oldregions.clear()
+        Secondregions.clear()
+        Preferences.save(this, "KEY_REGIONS_CACHE", "")
+        Preferences.save(this, "KEY_REGIONS_CACHE_LAT", "0")
+        Preferences.save(this, "KEY_REGIONS_CACHE_LNG", "0")
+        refreshVehicleLists()
+        // Force a fresh reverse geocode to update top bar address
+        filterReverseGeoCodeData(false, false)
     }
 
     fun isSingleMapRidePanelActive(): Boolean {
@@ -805,15 +884,23 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
     var selectedPlaceSetOnMap: String = ""
     var manageState: ApiResponseFlags = ApiResponseFlags.HOME_INITIAL
     var appliedPromo: Int = 0
+    var isPromoApplied: Boolean = false
+    var appliedPromoId: Int? = null
     var paymentPrereference: String? = ""
     var isRideCancelByUser: String? = ""
     var isErrorShow: Boolean = true
     var firework_new: LottieAnimationView? = null
+    var driverLookupState = DriverLookupState()
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        logger.i("UI_DIAGNOSTIC: HomeActivity.onCreate started")
         val homeStart = System.currentTimeMillis()
         super.onCreate(savedInstanceState)
         
+        val intent = intent
+        val restoreRideOnCreate = intent.getBooleanExtra("RestoreActiveRide", false)
+        logger.i("UI_DIAGNOSTIC: restoreRideOnCreate=$restoreRideOnCreate")
+
         val isRtl = resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
         if (isRtl) {
             android.util.Log.i("RTL_DEBUG", "rtl_mode_detected")
@@ -826,7 +913,6 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
 
         // Early check for ride restoration/cancellation to suppress "Where To" animations/visibility
         isRideCancelByUser = intent.getStringExtra("RideCancel")
-        val restoreRideOnCreate = intent.getBooleanExtra("RestoreActiveRide", false)
         val rideCancelSource = intent.getStringExtra("RideCancelSource").orEmpty()
         
         if ((isRideCancelByUser != null && !isRideCancelByUser.equals("", ignoreCase = true)) || restoreRideOnCreate) {
@@ -874,6 +960,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                         engagementJsonOnCreate,
                         com.inride.client.domain.models.LoginOtp.LastEngagementInfo::class.java
                     )
+                    logger.i("UI_DIAGNOSTIC: Restoring ride state from engagement. Status=${lastEngagementInfo.status}")
                     rideStateManager.restoreFromEngagement(lastEngagementInfo.status)
                 } catch (e: Exception) {
                     logger.e("Failed to fast restore engagement data", e)
@@ -1011,6 +1098,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         })
 
         refrralHelper.checkReferralFromSignup()
+        loadRegionCache()
 
         // Stop Service if start
         if (Preferences.get(mContext, Preferences.KEY_LAST_SYNC_TIME) == "") {
@@ -1091,8 +1179,13 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         mapTouchFragment =
             supportFragmentManager.findFragmentById(R.id.googleMap) as TouchableMapFragment?
 
-        logger.w("Promo: checkPromoAppliedStrip3")
-        checkPromoAppliedStrip()
+        // UI_FIX: Guard early promo checks to prevent "ghost" banners on app relaunch
+        if (!rideStateManager.isRideActive()) {
+            logger.i("UI_DIAGNOSTIC: checkPromoAppliedStrip3 proceeding (no active ride)")
+            checkPromoAppliedStrip()
+        } else {
+            logger.i("UI_DIAGNOSTIC: checkPromoAppliedStrip3 SUPPRESSED (ride active)")
+        }
 
         val mLayoutManager2 = LinearLayoutManager(applicationContext)
         binding!!.includeHomeInitial.recyclerAutoCompleteSearch.setLayoutManager(mLayoutManager2)
@@ -1285,9 +1378,12 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         }
         updatePaymentState()
 
-        if (Preferences.getInt(mContext, Preferences.KEY_IS_HOURLY_RIDE) == 1) {
+        // UI_FIX: Guard hourly ride visibility to prevent UI leakage during active rides
+        if (Preferences.getInt(mContext, Preferences.KEY_IS_HOURLY_RIDE) == 1 && !rideStateManager.isRideActive()) {
+            logger.i("UI_DIAGNOSTIC: Showing llHourlyRide")
             binding!!.includeFindDriver.llHourlyRide.visibility = View.VISIBLE
         } else {
+            logger.i("UI_DIAGNOSTIC: Hiding llHourlyRide (either disabled or ride active)")
             binding!!.includeFindDriver.llHourlyRide.visibility = View.GONE
         }
 
@@ -1295,8 +1391,15 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
 
         binding!!.includeFindDriver.llHourlyBack.setSafeOnClickListener {
             if (isPromoVisible) {
-                binding!!.includeFindDriver.swipeLayoutDriver.visibility = View.VISIBLE
-                binding!!.includeFindDriver.llCashBackDriver.visibility = View.VISIBLE
+                setCashbackVisibility(true)
+                
+                // UI_FIX: Only show cashback if we are NOT in an active ride
+                if (rideStateManager.currentPanel == com.inride.client.presentation.home.helper.HomeRidePanel.IDLE || 
+                    rideStateManager.currentPanel == com.inride.client.presentation.home.helper.HomeRidePanel.FIND_DRIVER) {
+                    setCashbackVisibility(true)
+                } else {
+                    binding!!.includeFindDriver.llCashBackDriver.visibility = View.GONE
+                }
             } else {
                 logger.w("Promo: checkPromoAppliedStrip4")
                 checkPromoAppliedStrip()
@@ -1623,22 +1726,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
 
         // Restore API addresses from cache if memory state is empty (Phase 1A restoration)
         if (apiSavedAddresses.isEmpty() && apiRecentAddresses.isEmpty()) {
-            val gson = Gson()
-            val savedJson = Preferences.get(mContext, "KEY_API_SAVED_ADDRESSES")
-            val recentJson = Preferences.get(mContext, "KEY_API_RECENT_ADDRESSES")
-            
-            if (!savedJson.isNullOrEmpty()) {
-                try {
-                    val listType = object : TypeToken<kotlin.collections.List<SavedAddress>>() {}.type
-                    apiSavedAddresses = gson.fromJson(savedJson, listType)
-                } catch (e: Exception) { logger.e("Restore saved cache failed", e) }
-            }
-            if (!recentJson.isNullOrEmpty()) {
-                try {
-                    val listType = object : TypeToken<kotlin.collections.List<Recent>>() {}.type
-                    apiRecentAddresses = gson.fromJson(recentJson, listType)
-                } catch (e: Exception) { logger.e("Restore recent cache failed", e) }
-            }
+            reloadApiAddressesFromCache()
             if (apiSavedAddresses.isNotEmpty() || apiRecentAddresses.isNotEmpty()) {
                 refreshWhereToTabs()
             }
@@ -2014,6 +2102,10 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
     }
 
     private fun parseAndShowInAppPopup() {
+        if (rideStateManager.isRideActive()) {
+            logger.i("UI_DIAGNOSTIC: parseAndShowInAppPopup - Skipping popup, ride is active")
+            return
+        }
         val popupJson = Preferences.get(mContext, Preferences.KEY_INAPP_POPUP_DATA)
         if (popupJson.isNullOrEmpty()) return
 
@@ -2225,6 +2317,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
      * only if popup data is still active (not yet dismissed by user).
      */
     fun showInAppBannerIfNeeded() {
+        if (rideStateManager.isRideActive()) return
         if (inAppPopupState.isVisible && !inAppPopupState.isStoryOpen && composeInAppBanner == null) {
             showInAppBanner()
         }
@@ -2582,6 +2675,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 // Update activity fields for real-time logic
                 sourceLatitude = newSrcLat.toDoubleOrNull() ?: 0.0
                 sourceLongitude = newSrcLng.toDoubleOrNull() ?: 0.0
+                resetDriverLookupState("WHERE_TO_PICKUP_CHANGED")
                 destinationLatitude = newDstLat.toDoubleOrNull() ?: 0.0
                 destinationLongitude = newDstLng.toDoubleOrNull() ?: 0.0
                 
@@ -3006,6 +3100,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             
             sourceLatitude = lat
             sourceLongitude = lng
+            resetDriverLookupState("BOOK_AGAIN_LOCATION_SET")
             
             whereToState = whereToState.copy(sourceText = displayText)
             binding?.includeHomeInitial?.editTextSearchInitial?.setText(displayText)
@@ -3285,6 +3380,30 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             } catch (e: Exception) {
                 logger.e("WhereToCompose: reloadHomeTabListFromCache failed", e)
             }
+        }
+    }
+
+    private fun reloadApiAddressesFromCache() {
+        val gson = Gson()
+        val savedJson = Preferences.get(mContext, "KEY_API_SAVED_ADDRESSES")
+        val recentJson = Preferences.get(mContext, "KEY_API_RECENT_ADDRESSES")
+        
+        if (!savedJson.isNullOrEmpty()) {
+            try {
+                val listType = object : TypeToken<kotlin.collections.List<SavedAddress>>() {}.type
+                apiSavedAddresses = gson.fromJson(savedJson, listType) ?: emptyList()
+            } catch (e: Exception) { logger.e("Restore saved cache failed", e) }
+        } else {
+            apiSavedAddresses = emptyList()
+        }
+
+        if (!recentJson.isNullOrEmpty()) {
+            try {
+                val listType = object : TypeToken<kotlin.collections.List<Recent>>() {}.type
+                apiRecentAddresses = gson.fromJson(recentJson, listType) ?: emptyList()
+            } catch (e: Exception) { logger.e("Restore recent cache failed", e) }
+        } else {
+            apiRecentAddresses = emptyList()
         }
     }
 
@@ -3617,6 +3736,11 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
 
     // Open Find a Driver Layout
     fun openFindADriverScreen(isFrom: String) {
+        if (rideStateManager.isRideActive()) {
+            logger.w("openFindADriverScreen: ABORTED - cannot open Find Driver while ride is active (state=${rideStateManager.currentPanel})")
+            return
+        }
+
         // Save current destination to Recent search (local + backend)
         val destName = Preferences.get(mContext, Preferences.KEY_DESTINATION_NAME) ?: ""
         val destDisplay = Preferences.get(mContext, Preferences.KEY_DESTINATION_NAME_DISPLAY) ?: ""
@@ -3648,6 +3772,53 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         
         // Requirement Task 3: Automatically recenter/fit camera to show route when screen opens
         triggerMapRecenter()
+    }
+
+    /**
+     * Centralized visibility control for the Find Driver panel.
+     * strictly gates visibility based on the active ride state to prevent UI leakage.
+     */
+    fun setFindDriverPanelVisibility(visible: Boolean) {
+        if (visible && rideStateManager.isRideActive()) {
+            logger.w("setFindDriverPanelVisibility: FORCE_HIDDEN - suppression active for state=${rideStateManager.currentPanel}")
+            binding?.includeFindDriver?.relativeFindDriver?.visibility = View.GONE
+            removeInAppBanner()
+            removeInAppStory()
+            setCashbackVisibility(false)
+            return
+        }
+        
+        binding?.includeFindDriver?.relativeFindDriver?.visibility = if (visible) View.VISIBLE else View.GONE
+        
+        // If hiding the entire panel, also ensure the cashback child is hidden
+        if (!visible) {
+            setCashbackVisibility(false)
+        }
+    }
+
+    /**
+     * Centralized visibility control for the Cashback UI card.
+     * Strictly gates visibility based on the active ride state.
+     */
+    fun setCashbackVisibility(visible: Boolean) {
+        if (visible && rideStateManager.isRideActive()) {
+            logger.i("UI_DIAGNOSTIC: setCashbackVisibility FORCE_HIDDEN - suppression active for state=${rideStateManager.currentPanel}")
+            binding?.includeFindDriver?.swipeLayoutDriver?.visibility = View.GONE
+            binding?.includeFindDriver?.llCashBackDriver?.visibility = View.GONE
+            binding?.includeFindDriver?.composePromoBanner?.visibility = View.GONE
+            removeInAppBanner()
+            removeInAppStory()
+            return
+        }
+        
+        val visibility = if (visible) View.VISIBLE else View.GONE
+        binding?.includeFindDriver?.swipeLayoutDriver?.visibility = visibility
+        
+        // UI_FIX: Temporarily hide the cashback strip ("2-3 ride") as per request.
+        // This ensures the promo banner remains visible but the cashback banner is removed from layout.
+        binding?.includeFindDriver?.llCashBackDriver?.visibility = View.GONE
+        
+        binding?.includeFindDriver?.composePromoBanner?.visibility = visibility
     }
 
     /**
@@ -3772,9 +3943,10 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         filterReverseGeoCodeData(true, false)
         setProfileData()
 
-        // Force-reload homeTabListModel from Preferences cache so any changes
+        // Force-reload homeTabListModel and API addresses from Preferences cache so any changes
         // (address saved/deleted in another activity) are reflected immediately
         reloadHomeTabListFromCache()
+        reloadApiAddressesFromCache()
         refreshWhereToTabs()
 
         // Safety cleanup: Ensure no stale route overlays persist on Home screen (IDLE state)
@@ -4154,7 +4326,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 when (result) {
                     is BaseResult.Loading -> { /* no-op */ }
                     is BaseResult.Success -> {
-                        processDriverLookupResponse(result.data)
+                        processDriverLookupResponse(result.data, result.timestamp)
                     }
                     is BaseResult.Error -> {
                         logger.e("HomeVM: driverLookup error - ${result.message}")
@@ -4190,7 +4362,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                                 // Re-sync socket engagement room
                                 val engagementId = lastEngagementInfo.engagementId
                                 if (engagementId != null) {
-                                    MyApplication.REF_SMART_APPLICATION?.getSocketManager()?.setupDriverEtaSocket(engagementId)
+                                    MyApplication.REF_SMART_APPLICATION?.getSocketRequestManager()?.setupDriverEtaSocket(engagementId)
                                 }
                             } else {
                                 Preferences.save(mContext, Preferences.LAST_ENGAGEMENT_DATA, "")
@@ -4506,6 +4678,11 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         } else if (event.type == "RECENT" && event.recent != null) {
             val r = event.recent
             prependRecentAddress(r.addr ?: "", r.lat ?: 0.0, r.lng ?: 0.0, r.googlePlaceId ?: "")
+        } else if (event.type == "REFRESH") {
+            reloadHomeTabListFromCache()
+            reloadApiAddressesFromCache()
+            refreshWhereToTabs()
+            callHomeTabList()
         }
     }
 
@@ -5316,18 +5493,63 @@ fun showHomeUiAfterFindDriver() {
         homeViewModel.stopDriverLookupPolling()
     }
 
-    private fun processDriverLookupResponse(responseBody: com.inride.client.data.remote.response.driverLook.DriverLookUpModel) {
+    private fun processDriverLookupResponse(responseBody: com.inride.client.data.remote.response.driverLook.DriverLookUpModel, responseTimestamp: Long = 0L) {
         if (isSingleMapRidePanelActive()) {
             return
         }
         try {
+            // DRIVER_LOOKUP_STATE: response_received
+            android.util.Log.d("DRIVER_LOOKUP_STATE", "response_received: flag=${responseBody.flag}")
+
+            // Request Guard: Only apply if this response is newer than the current state's response timestamp
+            // (prevents late socket messages from overwriting a newer lookup)
+            if (responseTimestamp != 0L && responseTimestamp < driverLookupState.timestamp) {
+                // DRIVER_LOOKUP_STATE: api_busy_ignored_waiting_for_latest_response
+                android.util.Log.d("DRIVER_LOOKUP_STATE", "api_busy_ignored_waiting_for_latest_response: responseTime=$responseTimestamp, currentStateTime=${driverLookupState.timestamp}")
+                return
+            }
+
             if (responseBody.flag == 200) {
                 val data = responseBody.data
-                val activeRegionsList = data?.activeRegions
                 val driverList = data?.drivers.orEmpty()
-                val availableVehicleTypes = driverList.mapNotNull { it.vehicleType }.toSet()
-                val activeRegionIds = activeRegionsList.orEmpty().mapNotNull { it.regionId }
+                
+                // Location Validation: Never save 0.0, 0.0 to cache
+                val isValidPickup = sourceLatitude != 0.0 && sourceLongitude != 0.0 && 
+                                   sourceLatitude in -90.0..90.0 && sourceLongitude in -180.0..180.0
+                
+                if (!isValidPickup) {
+                    // DRIVER_LOOKUP_STATE: skip_cache_save_invalid_pickup_location
+                    android.util.Log.d("DRIVER_LOOKUP_STATE", "skip_cache_save_invalid_pickup_location: lat=$sourceLatitude, lng=$sourceLongitude")
+                }
 
+                // Update shared state
+                val isAvailable = driverList.isNotEmpty()
+                driverLookupState = DriverLookupState(
+                    pickupLat = if (isValidPickup) sourceLatitude else driverLookupState.pickupLat,
+                    pickupLng = if (isValidPickup) sourceLongitude else driverLookupState.pickupLng,
+                    driverListCount = driverList.size,
+                    isDriverAvailable = isAvailable,
+                    timestamp = if (responseTimestamp != 0L) responseTimestamp else System.currentTimeMillis(),
+                    requestId = driverLookupState.requestId // Keep track of the active request chain
+                )
+                // DRIVER_LOOKUP_STATE: cache_save_pickup_source
+                android.util.Log.d("DRIVER_LOOKUP_STATE", "cache_save_pickup_source: source=${if (isValidPickup) "active_source_location" else "preserved_previous_location"}")
+
+                if (isAvailable) {
+                    // DRIVER_LOOKUP_STATE: is_driver_available_true
+                    android.util.Log.d("DRIVER_LOOKUP_STATE", "is_driver_available_true: count=${driverList.size}")
+                } else {
+                    // DRIVER_LOOKUP_STATE: api_confirmed_no_driver_latest_only
+                    android.util.Log.d("DRIVER_LOOKUP_STATE", "api_confirmed_no_driver_latest_only")
+                }
+
+                // Update cache metadata
+                lastDriverLookupTimestamp = System.currentTimeMillis()
+                lastLookupLatitude = sourceLatitude
+                lastLookupLongitude = sourceLongitude
+
+                val activeRegionsList = data?.activeRegions
+                val availableVehicleTypes = driverList.mapNotNull { it.vehicleType }.toSet()
 
                 val updateList: (String, ArrayList<Region?>) -> Unit = { label, list ->
                     if (list.isNotEmpty()) {
@@ -5336,11 +5558,10 @@ fun showHomeUiAfterFindDriver() {
                             if (active != null) {
                                 region.nearestDriverDistance = active.nearestDriverDistance
                                 region.nearestDriverEta = active.nearestDriverEta
-                                region.busy = active.nearestDriverEta == 0
+                                // Use socket availability as source of truth
+                                region.busy = !isAvailable || active.nearestDriverEta == 0
                             } else if (region.vehicleType != null && availableVehicleTypes.contains(region.vehicleType)) {
-                                // Fallback: some environments return active region IDs that don't match fare region IDs.
-                                // In that case, infer availability from driver vehicle_type.
-                                region.busy = false
+                                region.busy = !isAvailable
                                 if ((region.nearestDriverEta ?: 0) <= 0) {
                                     region.nearestDriverEta = 1
                                 }
@@ -5349,23 +5570,26 @@ fun showHomeUiAfterFindDriver() {
                                 region.nearestDriverEta = 0
                                 region.nearestDriverDistance = "0"
                             }
-
                         }
                     }
                 }
 
-                if (isFromDriver && (!activeRegionsList.isNullOrEmpty() || availableVehicleTypes.isNotEmpty())) {
-                    // Update main, old, and second regions using region_id first, then vehicle_type fallback.
+                if (!activeRegionsList.isNullOrEmpty() || availableVehicleTypes.isNotEmpty()) {
                     updateList("regions", regions)
                     updateList("old", Oldregions)
                     updateList("second", Secondregions)
                     refreshVehicleLists()
+                    // DRIVER_LOOKUP_STATE: applied_to_find_driver_card
+                    android.util.Log.d("DRIVER_LOOKUP_STATE", "applied_to_find_driver_card: isAvailable=$isAvailable")
+                    saveRegionCache()
                 } else if (isFromDriver) {
-                    // No active regions and no drivers in 200 response — mark all as busy
                     resetRegionsToBusy()
                 }
 
-                // Update Driver Markers
+                // DRIVER_LOOKUP_STATE: applied_to_find_driver_marker
+                android.util.Log.d("DRIVER_LOOKUP_STATE", "applied_to_find_driver_marker")
+                refreshDriverMarkers()
+
                 if (data?.drivers != null) {
                     if (mDriverList != null) {
                         for (driver in mDriverList!!) {
@@ -5405,6 +5629,17 @@ fun showHomeUiAfterFindDriver() {
                         pathToDropLocationPolyline = null
                     }
                 }
+            } else if (responseBody.flag == 201) {
+                 // 201 typically means "Checking..." or "Busy"
+                 if (driverLookupState.isDriverAvailable) {
+                     // DRIVER_LOOKUP_STATE: blocked_busy_due_to_cached_driver
+                     android.util.Log.d("DRIVER_LOOKUP_STATE", "blocked_busy_due_to_cached_driver: currentCount=${driverLookupState.driverListCount}")
+                     return
+                 }
+                 if (isFromDriver) {
+                     resetRegionsToBusy()
+                     refreshDriverMarkers()
+                 }
             } else {
                 if (isFromDriver) {
                     resetRegionsToBusy()
@@ -5573,6 +5808,88 @@ fun showHomeUiAfterFindDriver() {
     /** ////// ************** Place Picker ******************////////////// */
     fun callGetCityApiOnSetOnMap(selectedLat: Double, selectLong: Double) {
         locationDataHelper.callGetCityApiOnSetOnMap(selectedLat, selectLong)
+    }
+
+    fun getValidPickupCoordinates(): Pair<Double, Double>? {
+        // Priority 1: selected pickup/source location from Find Driver request
+        if (com.inride.client.core.util.LocationGuard.isValidCoordinates(sourceLatitude, sourceLongitude)) {
+            android.util.Log.d("DRIVER_LOOKUP_STATE", "driver_lookup_pickup_source_selected: lat=$sourceLatitude, lng=$sourceLongitude")
+            return Pair(sourceLatitude, sourceLongitude)
+        }
+
+        // Priority 2: current home/request source marker location
+        val markerPos = markersCustomers.firstOrNull()?.position
+        if (markerPos != null && com.inride.client.core.util.LocationGuard.isValidCoordinates(markerPos.latitude, markerPos.longitude)) {
+            android.util.Log.d("DRIVER_LOOKUP_STATE", "driver_lookup_pickup_source_current_marker: lat=${markerPos.latitude}, lng=${markerPos.longitude}")
+            return Pair(markerPos.latitude, markerPos.longitude)
+        }
+
+        // Priority 3: last valid selected pickup location
+        val prefLat = com.inride.client.core.common.Preferences.get(this, com.inride.client.core.common.Preferences.KEY_SOURCE_LAT).toDoubleOrNull() ?: 0.0
+        val prefLng = com.inride.client.core.common.Preferences.get(this, com.inride.client.core.common.Preferences.KEY_SOURCE_LONG).toDoubleOrNull() ?: 0.0
+        if (com.inride.client.core.util.LocationGuard.isValidCoordinates(prefLat, prefLng)) {
+            android.util.Log.d("DRIVER_LOOKUP_STATE", "driver_lookup_pickup_source_last_valid: lat=$prefLat, lng=$prefLng")
+            return Pair(prefLat, prefLng)
+        }
+
+        return null
+    }
+
+    fun resetDriverLookupState(reason: String) {
+        val lastDriverCount = driverLookupState.driverListCount
+        val lastAvailable = driverLookupState.isDriverAvailable
+        val lastLat = driverLookupState.pickupLat
+        val lastLng = driverLookupState.pickupLng
+
+        // Validation: If pickup location actually changed significantly (threshold 0.0001 ~ 10m)
+        val cacheLocationValid = lastLat != 0.0 && lastLng != 0.0
+        val isSameLocation = !cacheLocationValid || (Math.abs(sourceLatitude - lastLat) < 0.0001 && 
+                             Math.abs(sourceLongitude - lastLng) < 0.0001)
+
+        if (lastDriverCount > 0 || lastAvailable) {
+            // DRIVER_LOOKUP_STATE: skip_unknown_previous_or_cached_driver_exists
+            android.util.Log.d("DRIVER_LOOKUP_STATE", "skip_unknown_previous_or_cached_driver_exists: reason=$reason, count=$lastDriverCount")
+            // Update timestamp to indicate we are still "fresh" while waiting for new response
+            driverLookupState = driverLookupState.copy(timestamp = System.currentTimeMillis())
+            return
+        }
+
+        if (reason == "FIND_DRIVER_OPEN_STALE_CACHE") {
+            if (lastDriverCount > 0 && isSameLocation) {
+                // DRIVER_LOOKUP_STATE: stale_cache_refresh_keep_available
+                android.util.Log.d("DRIVER_LOOKUP_STATE", "stale_cache_refresh_keep_available: count=$lastDriverCount")
+                // Keep existing state but mark it for refresh (by updating timestamp)
+                driverLookupState = driverLookupState.copy(timestamp = System.currentTimeMillis())
+                return
+            }
+        }
+
+        if (lastAvailable && isSameLocation && reason != "FIND_DRIVER_OPEN_STALE_CACHE") {
+            // DRIVER_LOOKUP_STATE: refresh_started_keep_previous_state
+            android.util.Log.d("DRIVER_LOOKUP_STATE", "refresh_started_keep_previous_state: reason=$reason, count=$lastDriverCount")
+            // Update timestamp to indicate we are still "fresh" while waiting for new response
+            driverLookupState = driverLookupState.copy(timestamp = System.currentTimeMillis())
+            return
+        }
+
+        driverLookupState = DriverLookupState(
+            pickupLat = sourceLatitude,
+            pickupLng = sourceLongitude,
+            driverListCount = -1,
+            isDriverAvailable = false,
+            timestamp = System.currentTimeMillis(),
+            requestId = System.currentTimeMillis() // New request track
+        )
+        // DRIVER_LOOKUP_STATE: pickup_changed_set_unknown
+        android.util.Log.d("DRIVER_LOOKUP_STATE", "pickup_changed_set_unknown: reason=$reason, lat=$sourceLatitude, lng=$sourceLongitude")
+        
+        // Update regions to reflect unknown state (clearing stale ETAs/busy status)
+        for (region in regions.filterNotNull()) {
+            region.busy = false // Show as available/loading, not busy
+            region.nearestDriverEta = 0 // "0" triggers "..." loading in marker
+        }
+        refreshVehicleLists()
+        refreshDriverMarkers()
     }
 
     fun addSetOnMapMarker(latLng: LatLng): Marker? {
@@ -5933,9 +6250,8 @@ fun showHomeUiAfterFindDriver() {
                 }
             }
         }
-        // Sync XML visibility with already-available promo state on first setup.
-        binding?.includeFindDriver?.composePromoBanner?.visibility =
-            if (promoBannerState.isVisible) View.VISIBLE else View.GONE
+        // UI_FIX: Use centralized visibility control to sync initial state
+        setCashbackVisibility(promoBannerState.isVisible)
         binding?.includeFindDriver?.composePromoBanner?.alpha = 1f
         
         if (promoBannerState.isVisible) {
@@ -6007,6 +6323,7 @@ fun showHomeUiAfterFindDriver() {
                     regions = displayRegions,
                     currency = mCurrency ?: "",
                     isScheduleOn = isScheduleON,
+                    isPromoApplied = isPromoApplied,
                     isSecondList = false,
                     isBottomSheetExpanded = isVehicleSheetExpanded,
                     callbacks = vehicleSelectionHelper.createVehicleListCallbacks(isSecondList = false),
@@ -6034,6 +6351,7 @@ fun showHomeUiAfterFindDriver() {
                     regions = secondDisplayRegions,
                     currency = mCurrency ?: "",
                     isScheduleOn = isScheduleON,
+                    isPromoApplied = isPromoApplied,
                     maxItems = 2,
                     isSecondList = true,
                     isBottomSheetExpanded = false, // collapsed list never scrolls internally
@@ -6393,7 +6711,7 @@ fun showHomeUiAfterFindDriver() {
             destinationSearchText = selectedPlaceSetOnMap
             logger.d("SetOnMap: OPEN_PLACE_DEST - destinationSearchText='$destinationSearchText', selectedPlaceSetOnMap='$selectedPlaceSetOnMap'")
             hideBusyBanner()
-            binding!!.includeFindDriver.relativeFindDriver.visibility = View.VISIBLE
+            setFindDriverPanelVisibility(true)
 
             // Ensure source has valid coordinates before opening vehicle listing
             val srcLat = Preferences.get(mContext, Preferences.KEY_SOURCE_LAT) ?: "0.0"
@@ -6412,7 +6730,7 @@ fun showHomeUiAfterFindDriver() {
             openFindADriverScreen("OPEN_PLACE_DEST")
 
         } else if (manageState == ApiResponseFlags.OPEN_PLACE_SOURCE_MAPMARKER) {
-            binding!!.includeFindDriver.relativeFindDriver.visibility = View.VISIBLE
+            setFindDriverPanelVisibility(true)
             binding!!.menuImgView.visibility = View.GONE
             binding!!.txtMainHeading.visibility = View.GONE
             binding!!.includeHomeInitial.whereToLayout.setVisibility(View.GONE)
@@ -6435,7 +6753,7 @@ fun showHomeUiAfterFindDriver() {
 
             openFindADriverScreen("OPEN_PLACE_SOURCE_MAPMARKER")
         } else if (manageState == ApiResponseFlags.OPEN_PLACE_DEST_MAPMARKER) {
-            binding!!.includeFindDriver.relativeFindDriver.visibility = View.VISIBLE
+            setFindDriverPanelVisibility(true)
             binding!!.includeFindDriver.relativeFindDriver.isEnabled = true
             binding!!.menuImgView.visibility = View.GONE
             binding!!.txtMainHeading.visibility = View.GONE
@@ -6525,7 +6843,7 @@ fun showHomeUiAfterFindDriver() {
                 CameraUpdateFactory.newLatLngZoom(currentLocation, 16.0f), 800, null
             )
         } else if (manageState == ApiResponseFlags.OPEN_PLACE_SOURCE_MAPMARKER) {
-            binding!!.includeFindDriver.relativeFindDriver.visibility = View.VISIBLE
+            setFindDriverPanelVisibility(true)
             binding!!.includeFindDriver.relativeFindDriver.isEnabled = true
             binding!!.menuImgView.visibility = View.GONE
             binding!!.txtMainHeading.visibility = View.GONE
@@ -6566,7 +6884,7 @@ fun showHomeUiAfterFindDriver() {
                 )
             }, 1000)
         } else if (manageState == ApiResponseFlags.OPEN_PLACE_DEST_MAPMARKER) {
-            binding!!.includeFindDriver.relativeFindDriver.visibility = View.VISIBLE
+            setFindDriverPanelVisibility(true)
             binding!!.includeFindDriver.relativeFindDriver.isEnabled = true
             binding!!.menuImgView.visibility = View.GONE
             binding!!.txtMainHeading.visibility = View.GONE

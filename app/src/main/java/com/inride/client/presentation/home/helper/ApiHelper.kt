@@ -1192,7 +1192,7 @@ class ApiHelper(private val activity: HomeActivity) {
                                 }
 
                                 // Refresh vehicle list UI and map markers
-                                activity.refreshVehicleLists()
+                                activity.refreshVehicleLists(); activity.saveRegionCache()
                                 activity.refreshDriverMarkers()
                             } else {
                                 // Not on find-driver screen: basic driver population (first time only)
@@ -1346,6 +1346,11 @@ class ApiHelper(private val activity: HomeActivity) {
             activity.binding!!.includeFindDriver.buttonConfirmSchedule.visibility = View.GONE
         }
 
+        // Update cache metadata for Find Driver screen optimization
+        activity.lastDriverLookupTimestamp = System.currentTimeMillis()
+        activity.lastLookupLatitude = activity.sourceLatitude
+        activity.lastLookupLongitude = activity.sourceLongitude
+
         val gson = Gson()
         val regionsList = cachedResponse.regions ?: emptyList()
         activity.regions.clear()
@@ -1388,7 +1393,7 @@ class ApiHelper(private val activity: HomeActivity) {
         }
 
         activity.setupVehicleComposeLists()
-        activity.refreshVehicleLists()
+        activity.refreshVehicleLists(); activity.saveRegionCache()
         activity.filterPolylineData()
         activity.startMarkerWatcher()
         activity.setupCurrentLocationButton()
@@ -1401,7 +1406,8 @@ class ApiHelper(private val activity: HomeActivity) {
             logger.w("RegionFareAPI skipped: active ride panel=${activity.rideStateManager.currentPanel}")
             return
         }
-        activity.isPromoVisible = false
+        // PROMO_VISIBILITY: promo_strip_kept_on_location_change
+        android.util.Log.d("PROMO_VISIBILITY", "promo_strip_kept_on_location_change: callApiGetRegionFare")
         // Save selected region index before API call to preserve selection
         val savedSelectedIndex = activity.regions.indexOfFirst { it?.isSelected == true }
         if (MyApplication.getInstance().isOnline()) {
@@ -1475,6 +1481,8 @@ class ApiHelper(private val activity: HomeActivity) {
                         params["promo_to_apply"] = activity.appliedPromo.toString() + ""
                         params["promo_applied"] = "1"
                     } else {
+                        // PROMO_PRICE: blocked_auto_apply_during_loading
+                        android.util.Log.d("PROMO_PRICE", "blocked_auto_apply_during_loading: appliedPromo is 0")
                         params["promo_to_apply"] = "-1"
                         params["promo_applied"] = "0"
                     }
@@ -1542,6 +1550,11 @@ class ApiHelper(private val activity: HomeActivity) {
 
                             try {
                                 if (response.body()!!.flag == 200) {
+                                    // Update cache metadata for Find Driver screen optimization
+                                    activity.lastDriverLookupTimestamp = System.currentTimeMillis()
+                                    activity.lastLookupLatitude = activity.sourceLatitude
+                                    activity.lastLookupLongitude = activity.sourceLongitude
+
                                     if (activity.isFromDriver) {
                                         response.body()?.let { fresh ->
                                             FindDriverSessionCache.putRegionFare(routeCacheKey, fresh)
@@ -1572,8 +1585,16 @@ class ApiHelper(private val activity: HomeActivity) {
                                     if (cashback != null) {
                                         if (cashback.title != null) {
                                             activity.isPromoVisible = true
-                                            activity.binding!!.includeFindDriver.swipeLayoutDriver.visibility = View.VISIBLE
-                                            activity.binding!!.includeFindDriver.llCashBackDriver.visibility = View.VISIBLE
+                                            activity.setCashbackVisibility(true)
+                                            
+                                            // UI_FIX: Only show cashback if we are NOT in an active ride
+                                            if (activity.rideStateManager.currentPanel == HomeRidePanel.IDLE || 
+                                                activity.rideStateManager.currentPanel == HomeRidePanel.FIND_DRIVER) {
+                                                activity.setCashbackVisibility(true)
+                                            } else {
+                                                activity.setCashbackVisibility(false)
+                                            }
+                                            
                                             activity.binding!!.includeFindDriver.txtCashbackTitleDriver.text = cashback.title
                                             android.util.Log.i("BOOK_AGAIN_PERF", "promo_loaded: ${System.currentTimeMillis()}")
                                             activity.binding!!.includeFindDriver.txtDescriptionDriver.text = cashback.subDesc
@@ -1587,15 +1608,15 @@ class ApiHelper(private val activity: HomeActivity) {
                                                 }
                                             }
                                         } else {
-                                            activity.binding!!.includeFindDriver.swipeLayoutDriver.visibility = View.GONE
-                                            activity.binding!!.includeFindDriver.llCashBackDriver.visibility = View.GONE
+                                            activity.setCashbackVisibility(false)
+                                            activity.setCashbackVisibility(false)
                                             activity.binding!!.includeFindDriver.txtCashbackTitleDriver.text = ""
                                             activity.binding!!.includeFindDriver.txtDescriptionDriver.text = ""
                                             activity.binding!!.includeFindDriver.txtRideLeftDriver.text = ""
                                         }
                                     } else {
-                                        activity.binding!!.includeFindDriver.swipeLayoutDriver.visibility = View.GONE
-                                        activity.binding!!.includeFindDriver.llCashBackDriver.visibility = View.GONE
+                                        activity.setCashbackVisibility(false)
+                                        activity.setCashbackVisibility(false)
                                         activity.binding!!.includeFindDriver.txtCashbackTitleDriver.text = ""
                                         activity.binding!!.includeFindDriver.txtDescriptionDriver.text = ""
                                         activity.binding!!.includeFindDriver.txtRideLeftDriver.text = ""
@@ -1633,22 +1654,27 @@ class ApiHelper(private val activity: HomeActivity) {
                                                         activity.regions[i]!!.maxFare = fare_max
                                                         activity.regions[i]!!.promo_applied = promo_applied
                                                         activity.regions[i]!!.after_promo_fare = promo_fare
-                                                        if (resionCar == 0) {
-                                                            activity.regions[i]!!.busy = true
-                                                            activity.regions[i]!!.nearestDriverEta = resionCar
-                                                        } else {
+                                                        // Logic: Only use ETA/Busy from API if driver_lookup (socket) is UNKNOWN.
+                                                        // If we have a fresh socket response, it is the source of truth for availability.
+                                                        if (activity.driverLookupState.driverListCount == -1) {
                                                             activity.regions[i]!!.busy = false
                                                             activity.regions[i]!!.nearestDriverEta = resionCar
+                                                        } else {
+                                                            // Socket state exists - only update price/time from API, keep socket's busy state
+                                                            activity.regions[i]!!.nearestDriverEta = if (activity.driverLookupState.isDriverAvailable) {
+                                                                if ((resionCar ?: 0) > 0) resionCar else 1 // Show at least 1 min if socket says available
+                                                            } else 0
+                                                            // region.busy remains as set by processDriverLookupResponse
                                                         }
                                                     }
                                                 }
                                                 if (!isFoundInActiveRegions) {
                                                     activity.regions[i]!!.isSelected = isOldSelected
-                                                    activity.regions[i]!!.busy = true
+                                                    activity.regions[i]!!.busy = false
                                                     activity.regions[i]!!.nearestDriverEta = 0
                                                 }
                                             }
-                                            activity.refreshVehicleLists()
+                                            activity.refreshVehicleLists(); activity.saveRegionCache()
                                             android.util.Log.i("BOOK_AGAIN_PERF", "categories_rendered: ${System.currentTimeMillis()}")
                                             // Note: markers are refreshed once at the end of this
                                             // callback to avoid double source/destination markers.
@@ -1683,7 +1709,7 @@ class ApiHelper(private val activity: HomeActivity) {
                                                         activity.Oldregions[i]!!.promo_applied = promo_applied
                                                         activity.Oldregions[i]!!.after_promo_fare = promo_fare
                                                         if (resionCar == 0) {
-                                                            activity.Oldregions[i]!!.busy = true
+                                                            activity.Oldregions[i]!!.busy = false
                                                             activity.Oldregions[i]!!.nearestDriverEta = resionCar
                                                         } else {
                                                             activity.Oldregions[i]!!.busy = false
@@ -1693,7 +1719,7 @@ class ApiHelper(private val activity: HomeActivity) {
                                                 }
                                                 if (!isFoundInActiveRegions) {
                                                     activity.Oldregions[i]!!.isSelected = isOldSelected
-                                                    activity.Oldregions[i]!!.busy = true
+                                                    activity.Oldregions[i]!!.busy = false
                                                     activity.Oldregions[i]!!.nearestDriverEta = 0
                                                 }
                                             }
@@ -1728,7 +1754,7 @@ class ApiHelper(private val activity: HomeActivity) {
                                                         activity.Secondregions[i]!!.promo_applied = promo_applied
                                                         activity.Secondregions[i]!!.after_promo_fare = promo_fare
                                                         if (resionCar == 0) {
-                                                            activity.Secondregions[i]!!.busy = true
+                                                            activity.Secondregions[i]!!.busy = false
                                                             activity.Secondregions[i]!!.nearestDriverEta = resionCar
                                                         } else {
                                                             activity.Secondregions[i]!!.busy = false
@@ -1738,11 +1764,11 @@ class ApiHelper(private val activity: HomeActivity) {
                                                 }
                                                 if (!isFoundInActiveRegions) {
                                                     activity.Secondregions[i]!!.isSelected = isOldSelected
-                                                    activity.Secondregions[i]!!.busy = true
+                                                    activity.Secondregions[i]!!.busy = false
                                                     activity.Secondregions[i]!!.nearestDriverEta = 0
                                                 }
                                             }
-                                            activity.refreshVehicleLists()
+                                            activity.refreshVehicleLists(); activity.saveRegionCache()
                                             // Note: driver/customer markers are refreshed once below
                                             // after the driver list is rebuilt — no need to do it here
                                             // to avoid double source/destination markers on the map.
@@ -1775,7 +1801,7 @@ class ApiHelper(private val activity: HomeActivity) {
 
                                             // Setup Compose vehicle lists (UI is Compose-based, not RecyclerView)
                                               activity.setupVehicleComposeLists()
-                                            activity.refreshVehicleLists()
+                                            activity.refreshVehicleLists(); activity.saveRegionCache()
                                         }
                                     }
 
@@ -1790,7 +1816,7 @@ class ApiHelper(private val activity: HomeActivity) {
                                         if (savedSelectedIndex in activity.Secondregions.indices) {
                                             activity.Secondregions[savedSelectedIndex]!!.isSelected = true
                                         }
-                                        activity.refreshVehicleLists()
+                                        activity.refreshVehicleLists(); activity.saveRegionCache()
                                     }
 
                                     // Button management
@@ -1862,7 +1888,7 @@ class ApiHelper(private val activity: HomeActivity) {
                                         }
                                         activity.mDriverList = ArrayList()
                                     }
-                                    activity.refreshVehicleLists()
+                                    activity.refreshVehicleLists(); activity.saveRegionCache()
                                     activity.refreshDriverMarkers()
 
                                     // Only show the dialog if it isn't already visible — prevents
@@ -2073,11 +2099,11 @@ class ApiHelper(private val activity: HomeActivity) {
                                                 }
                                                 if (!isFoundInActiveRegions) {
                                                     activity.regions[i]!!.isSelected = isOldSelected
-                                                    activity.regions[i]!!.busy = true
+                                                    activity.regions[i]!!.busy = false
                                                     activity.regions[i]!!.nearestDriverEta = 0
                                                 }
                                             }
-                                            activity.refreshVehicleLists()
+                                            activity.refreshVehicleLists(); activity.saveRegionCache()
                                             activity.refreshDriverMarkers()
                                         }
                                         if (activity.Oldregions.isNotEmpty()) {
@@ -2104,7 +2130,7 @@ class ApiHelper(private val activity: HomeActivity) {
                                                 }
                                                 if (!isFoundInActiveRegions) {
                                                     activity.Oldregions[i]!!.isSelected = isOldSelected
-                                                    activity.Oldregions[i]!!.busy = true
+                                                    activity.Oldregions[i]!!.busy = false
                                                     activity.Oldregions[i]!!.nearestDriverEta = 0
                                                 }
                                             }
@@ -2133,11 +2159,11 @@ class ApiHelper(private val activity: HomeActivity) {
                                                 }
                                                 if (!isFoundInActiveRegions) {
                                                     activity.Secondregions[i]!!.isSelected = isOldSelected
-                                                    activity.Secondregions[i]!!.busy = true
+                                                    activity.Secondregions[i]!!.busy = false
                                                     activity.Secondregions[i]!!.nearestDriverEta = 0
                                                 }
                                             }
-                                            activity.refreshVehicleLists()
+                                            activity.refreshVehicleLists(); activity.saveRegionCache()
                                             activity.refreshDriverMarkers()
                                         }
 
@@ -2164,7 +2190,7 @@ class ApiHelper(private val activity: HomeActivity) {
                                                 activity.changeConfirmButtonName(activity.regions[0]!!.regionName)
                                             }
                                             activity.setupVehicleComposeLists()
-                                            activity.refreshVehicleLists()
+                                            activity.refreshVehicleLists(); activity.saveRegionCache()
                                         }
                                     }
 
@@ -2209,7 +2235,7 @@ class ApiHelper(private val activity: HomeActivity) {
                                         }
                                         activity.mDriverList = ArrayList()
                                     }
-                                    activity.refreshVehicleLists()
+                                    activity.refreshVehicleLists(); activity.saveRegionCache()
                                     activity.refreshDriverMarkers()
                                 }
                             } catch (e: Exception) {
@@ -2244,6 +2270,12 @@ class ApiHelper(private val activity: HomeActivity) {
             try {
                 val apiInterface = ApiClient.client.create<ApiInterface>(ApiInterface::class.java)
 
+                val pickupCoords = activity.getValidPickupCoordinates()
+                if (pickupCoords == null) {
+                    android.util.Log.d("DRIVER_LOOKUP_STATE", "driver_lookup_blocked_invalid_pickup")
+                    return
+                }
+
                 val params = HashMap<String, String>()
                 params["client_id"] = "EEBUOvQq7RRJBxJm"
                 params["access_token"] = Preferences.get(activity.mContext, Preferences.ACCESS_TOKEN)
@@ -2253,16 +2285,10 @@ class ApiHelper(private val activity: HomeActivity) {
                 params["pickup_location_address"] = AddressUtil.getActualPickupAddress(activity.mContext)
                 params["ride_time"] = activity.rideTime
                 params["requestType"] = "LOOP"
+                params["latitude"] = pickupCoords.first.toString()
+                params["longitude"] = pickupCoords.second.toString()
+
                 if (!putCoordinatePairOrAbort(
-                        params,
-                        "latitude",
-                        "longitude",
-                        activity.sourceLatitude,
-                        activity.sourceLongitude,
-                        Preferences.KEY_SOURCE_LAT,
-                        Preferences.KEY_SOURCE_LONG,
-                        "callGetDriverLookUpLoop"
-                    ) || !putCoordinatePairOrAbort(
                         params,
                         "op_drop_latitude",
                         "op_drop_longitude",
@@ -2342,7 +2368,7 @@ class ApiHelper(private val activity: HomeActivity) {
                                                     activity.regions.get(i)!!.nearestDriverDistance = "0"
                                                 }
                                             }
-                                            activity.refreshVehicleLists()
+                                            activity.refreshVehicleLists(); activity.saveRegionCache()
                                         }
                                         if (activity.Oldregions.size > 0) {
                                             for (i in activity.Oldregions.indices) {
@@ -2407,7 +2433,7 @@ class ApiHelper(private val activity: HomeActivity) {
                                                     activity.Secondregions.get(i)!!.nearestDriverDistance = "0"
                                                 }
                                             }
-                                            activity.refreshVehicleLists()
+                                            activity.refreshVehicleLists(); activity.saveRegionCache()
                                         }
                                     } else {
                                         if (activity.regions.isNotEmpty()) {
@@ -2431,7 +2457,7 @@ class ApiHelper(private val activity: HomeActivity) {
                                                 region.busy = true
                                             }
                                         }
-                                        activity.refreshVehicleLists()
+                                        activity.refreshVehicleLists(); activity.saveRegionCache()
                                         activity.refreshDriverMarkers()
                                     }
                                     activity.binding!!.includeFindDriver.btnConfirmRequestDisabled.visibility = View.GONE
@@ -2519,7 +2545,7 @@ class ApiHelper(private val activity: HomeActivity) {
                                             activity.mDriverList!!.clear()
                                         }
                                         
-                                        activity.refreshVehicleLists()
+                                        activity.refreshVehicleLists(); activity.saveRegionCache()
                                         activity.refreshDriverMarkers()
                                     }
                             } catch (e: Exception) {
@@ -3799,7 +3825,11 @@ class ApiHelper(private val activity: HomeActivity) {
                 
                 // 1. Promo Settings
                 if (data.promo_code_setting != null) {
+                    // PROMO_VISIBILITY: login_promo_setting_received
+                    android.util.Log.d("PROMO_VISIBILITY", "login_promo_setting_received: promo_id=${data.promo_code_setting?.promo_id}")
                     batch[Preferences.KEY_PROMO_SETTING] = gson.toJson(data.promo_code_setting)
+                    // PROMO_VISIBILITY: promo_session_saved
+                    android.util.Log.d("PROMO_VISIBILITY", "promo_session_saved: setting saved to preferences")
                 }
                 
                 // 2. Wallet & Payment

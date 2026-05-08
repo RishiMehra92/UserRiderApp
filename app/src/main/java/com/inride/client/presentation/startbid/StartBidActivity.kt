@@ -1462,7 +1462,7 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
         if (!MyApplication.getInstance().isOnline()) return
         
         // Join engagement room immediately for real-time updates
-        MyApplication.getInstance().getSocketManager()?.joinEngagement(sessionId)
+        MyApplication.getInstance().getSocketRequestManager()?.setupDriverEtaSocket(sessionId)
 
         val params = buildCommonBidParams()
         val roundedFare = kotlin.math.round(fare).toLong().toString()
@@ -2323,7 +2323,7 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
                                 driver.isAcceptclick = true
                                 // Immediately join the engagement room using sessionId to be ready for ETA updates
                                 if (sessionId != 0) {
-                                    MyApplication.REF_SMART_APPLICATION?.getSocketManager()?.joinEngagement(sessionId)
+                                    MyApplication.REF_SMART_APPLICATION?.getSocketRequestManager()?.setupDriverEtaSocket(sessionId)
                                 }
                                 callAcceptRide(driver.driverID, driver.driverFare)
                                 // Force recompose

@@ -60,6 +60,7 @@ fun VehicleRegionItem(
     region: Region,
     currency: String,
     isScheduleOn: Boolean,
+    isPromoApplied: Boolean,
     isSelected: Boolean,
     isBusy: Boolean,
     displayData: VehicleRegionDisplayData = VehicleRegionDisplayData(),
@@ -117,6 +118,7 @@ fun VehicleRegionItem(
                 region = region,
                 currency = currency,
                 isScheduleOn = isScheduleOn,
+                isPromoApplied = isPromoApplied,
                 isSelected = isSelected,
                 isBusy = isBusy,
                 onInfoClick = onInfoClick,
@@ -141,6 +143,7 @@ private fun StandardRegionContent(
     region: Region,
     currency: String,
     isScheduleOn: Boolean,
+    isPromoApplied: Boolean,
     isSelected: Boolean,
     isBusy: Boolean,
     onInfoClick: () -> Unit,
@@ -256,12 +259,14 @@ private fun StandardRegionContent(
         // Fare column
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.padding(end = if (region.promo_applied!=0||isBusy) 30.dp else 0.dp)
+            modifier = Modifier.padding(end = if ((isPromoApplied && region.promo_applied!=0)||isBusy) 30.dp else 0.dp)
         ) {
             val fare = region.fare ?: 0
             val fareRounded = fare.toFloat().roundToInt()
 
-            if (region.promo_applied != 0) {
+            if (isPromoApplied && region.promo_applied != 0) {
+                // PROMO_PRICE: showing_applied_promo_fare
+                android.util.Log.d("PROMO_PRICE", "showing_applied_promo_fare: promo_id=${region.promo_applied}")
                 val promoFare = (region.after_promo_fare ?: 0.0).roundToInt()
 
                 FareText(
@@ -281,6 +286,12 @@ private fun StandardRegionContent(
                     textDecoration = TextDecoration.LineThrough
                 )
             } else {
+                // PROMO_PRICE: showing_base_fare
+                if (region.promo_applied != 0) {
+                     // PROMO_PRICE: promo_available_not_applied
+                     android.util.Log.d("PROMO_PRICE", "promo_available_not_applied: backend returned promo but user has not applied")
+                }
+                android.util.Log.d("PROMO_PRICE", "showing_base_fare: fare=$fareRounded")
 
                 FareText(
                     currency = currency,
@@ -294,7 +305,7 @@ private fun StandardRegionContent(
             // "Offer Your Fare" button — hidden when promo applied,
             // active (blue) when selected, faded/greyed when unselected
             if (!isBusy){
-                if (region.promo_applied == 0) {
+                if (!isPromoApplied || region.promo_applied == 0) {
                     Spacer(modifier = Modifier.height(4.dp))
 
                     val isActive = isSelected && !isBusy

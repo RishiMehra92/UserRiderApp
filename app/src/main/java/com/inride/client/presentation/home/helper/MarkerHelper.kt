@@ -55,13 +55,13 @@ class MarkerHelper {
         val markerImage = markerLayout.findViewById<View?>(R.id.marker_image) as ImageView
         val markerRating = markerLayout.findViewById<View?>(R.id.marker_text) as TextView
         val markerMin = markerLayout.findViewById<TextView>(R.id.timemin)
-        val isValidEta = time != null && time != "NA" && time != "" && (time.toIntOrNull() ?: -1) > 0
+        val isValidEta = time != null && time != "NA" && time != "" && (time.toIntOrNull() ?: -1) >= 0
         
         if (isValidEta) {
             logger.d("eta_marker_updated: value=$time")
-            markerRating.text = time
+            markerRating.text = if (time == "0") "..." else time
             markerRating.visibility = View.VISIBLE
-            markerMin.visibility = View.VISIBLE
+            markerMin.visibility = if (time == "0") View.GONE else View.VISIBLE
         } else {
             if (time == null || time == "NA") {
                 logger.d("eta_marker_loading")

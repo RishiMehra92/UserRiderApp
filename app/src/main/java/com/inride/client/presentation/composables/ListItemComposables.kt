@@ -700,7 +700,8 @@ fun GoogleSearchPlaceItem(
 
             )
             Spacer(modifier = Modifier.width(14.dp))
-            Column(modifier = Modifier.weight(1f)) {
+            val isRtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
+            Column(modifier = Modifier.weight(1f).padding(top = if (isRtl) 3.dp else 0.dp)) {
                 PoppinsText(
                     text = placeName,
                     fontSize = 14.sp,
@@ -770,7 +771,8 @@ fun SavedPlaceItem(
                // colorFilter = ColorFilter.tint(Color.Gray)
             )
             Spacer(modifier = Modifier.width(14.dp))
-            Column(modifier = Modifier.weight(1f)) {
+            val isRtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
+            Column(modifier = Modifier.weight(1f).padding(top = if (isRtl) 3.dp else 0.dp)) {
                 PoppinsText(
                     text = placeName,
                     fontSize = 14.sp,

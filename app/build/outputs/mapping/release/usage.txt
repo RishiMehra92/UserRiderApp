@@ -66942,8 +66942,9 @@ com.inride.client.core.base.BaseResult$Loading:
 com.inride.client.core.base.BaseResult$Success:
     public static final int $stable
     public final java.lang.Object component1()
-    public final com.inride.client.core.base.BaseResult$Success copy(java.lang.Object)
-    public static synthetic com.inride.client.core.base.BaseResult$Success copy$default(com.inride.client.core.base.BaseResult$Success,java.lang.Object,int,java.lang.Object)
+    public final long component2()
+    public final com.inride.client.core.base.BaseResult$Success copy(java.lang.Object,long)
+    public static synthetic com.inride.client.core.base.BaseResult$Success copy$default(com.inride.client.core.base.BaseResult$Success,java.lang.Object,long,int,java.lang.Object)
 com.inride.client.core.base.BaseResult:
     public static final int $stable
 com.inride.client.core.common.MapStateListener:
@@ -67310,7 +67311,6 @@ com.inride.client.core.network.retrofit.ApiInterface:
     public abstract retrofit2.Call acceptUpdatedFare(java.util.HashMap)
     public abstract java.lang.Object addCards(com.inride.client.presentation.wallet.CardItem,kotlin.coroutines.Continuation)
     public abstract retrofit2.Call addCardsCallback(com.inride.client.presentation.wallet.CardItem)
-    public abstract retrofit2.Call callHomeTabListCallback(java.util.HashMap)
     public abstract retrofit2.Call callSignUpApiCallback(java.util.HashMap)
     public abstract retrofit2.Call cancleRequestBid(java.util.HashMap)
     public abstract retrofit2.Call declinedUpdatedFare(java.util.HashMap)
@@ -67335,7 +67335,6 @@ com.inride.client.core.network.retrofit.ApiInterface:
     public abstract java.lang.Object getRegionFare(java.util.Map,kotlin.coroutines.Continuation)
     public abstract retrofit2.Call getRideSummary(com.inride.client.presentation.wallet.Transaction.Tmodel.RequestTransactionHistoryModel)
     public abstract retrofit2.Call getSettingCallback(java.util.HashMap)
-    public abstract retrofit2.Call loginUsingAccessTokenCallback(java.util.HashMap)
     public abstract retrofit2.Call loginUsingAccessTokens(java.util.HashMap)
     public abstract retrofit2.Call logoutUserCallback(java.util.HashMap)
     public abstract java.lang.Object payCards(com.inride.client.presentation.wallet.Fund.CardItemForPay,kotlin.coroutines.Continuation)
@@ -67425,8 +67424,6 @@ com.inride.client.core.network.socket.SocketManager:
     public final void emitSocketEvent_UpdateLocation(java.lang.String,org.json.JSONObject,int)
     public final io.socket.emitter.Emitter$Listener getOnChatListListener()
     public final io.socket.emitter.Emitter$Listener getOnConnecting()
-    public final io.socket.emitter.Emitter$Listener getOnDisconnect()
-    public final io.socket.emitter.Emitter$Listener getOnGetDriverETA()
     public final io.socket.emitter.Emitter$Listener getOnPing()
     public final io.socket.emitter.Emitter$Listener getOnSocketNotification()
     public final io.socket.emitter.Emitter$Listener getOnSocketWelcome()
@@ -67587,7 +67584,6 @@ com.inride.client.core.util.LocaleHelper:
 com.inride.client.core.util.LocationGuard:
     public static final int $stable
     public static synthetic com.inride.client.core.util.ValidatedCoordinates getValidCoordinates$default(android.content.Context,java.lang.String,java.lang.String,int,java.lang.Object)
-    public static final boolean isValidCoordinates(java.lang.Double,java.lang.Double)
     public static final boolean putIfValid(java.util.Map,java.lang.String,java.lang.String,java.lang.Double,java.lang.Double)
 com.inride.client.core.util.LocationRoutingPolicy$PolylineProviderSelection:
     public static final int $stable
@@ -67603,7 +67599,7 @@ com.inride.client.core.util.LocationRoutingPolicy:
     public static final int $stable
 com.inride.client.core.util.MyApplication$Companion:
     public final io.socket.client.Socket getMSocket5009()
-    public final com.inride.client.core.network.socket.SocketRequestManager getMSocketManager5012()
+    public final com.inride.client.core.network.socket.SocketManager getMSocketManager5009()
     public final io.socket.client.Socket getMSocketRequest5012()
     public final void setMSocket5009(io.socket.client.Socket)
     public final void setMSocketManager5009(com.inride.client.core.network.socket.SocketManager)
@@ -67616,7 +67612,7 @@ com.inride.client.core.util.MyApplication:
     private static io.socket.client.Socket mSocketRequest5012
     private android.widget.Toast toast
     public static final synthetic io.socket.client.Socket access$getMSocket5009$cp()
-    public static final synthetic com.inride.client.core.network.socket.SocketRequestManager access$getMSocketManager5012$cp()
+    public static final synthetic com.inride.client.core.network.socket.SocketManager access$getMSocketManager5009$cp()
     public static final synthetic io.socket.client.Socket access$getMSocketRequest5012$cp()
     public static final synthetic void access$setMSocket5009$cp(io.socket.client.Socket)
     public static final synthetic void access$setMSocketManager5009$cp(com.inride.client.core.network.socket.SocketManager)
@@ -68930,6 +68926,8 @@ com.inride.client.presentation.arriving.ui.PickupFareUpdateSheetKt$PickupFareUpd
 com.inride.client.presentation.arriving.ui.PickupFareUpdateSheetKt$PickupFareUpdateSheet$2$1$3$1$1
 com.inride.client.presentation.arriving.ui.PickupFareUpdateSheetKt$PickupFareUpdateSheet$3
 com.inride.client.presentation.arriving.ui.PickupFareUpdateSheetKt
+com.inride.client.presentation.arriving.util.PlateMapper:
+    public static final int $stable
 com.inride.client.presentation.arriving.viewmodel.ArrivingDriverViewModel$acceptFareUpdate$1
 com.inride.client.presentation.arriving.viewmodel.ArrivingDriverViewModel$confirmCancelRide$1
 com.inride.client.presentation.arriving.viewmodel.ArrivingDriverViewModel$declineFareUpdate$1
@@ -69823,6 +69821,14 @@ com.inride.client.presentation.help.RecordingUiState:
     public final java.lang.String getStatusText()
 com.inride.client.presentation.help.ReportIssueVoiceActivityKt:
     private static final int REQUEST_ID_PERMISSIONS
+com.inride.client.presentation.home.DriverLookupState:
+    public static final int $stable
+    public final double component1()
+    public final double component2()
+    public final int component3()
+    public final boolean component4()
+    public final long component5()
+    public final long component6()
 com.inride.client.presentation.home.Hilt_HomeActivity:
     public synthetic bridge dagger.hilt.internal.GeneratedComponentManager componentManager()
 com.inride.client.presentation.home.HomeActivity$Companion:
@@ -69852,10 +69858,10 @@ com.inride.client.presentation.home.HomeActivity:
     public final com.google.android.gms.maps.model.Marker addSetOnMapMarker(com.google.android.gms.maps.model.LatLng)
     public final void backFromSearchToInitial()
     public final void callApiGetRegionFare()
-    public final void callHomeTabList()
     public final void callPolylineAterFail(int,java.util.ArrayList)
     private final boolean canMakeSmores()
     public final void cancelDriveStatusETATime()
+    public final java.lang.Integer getAppliedPromoId()
     public final com.inride.client.presentation.home.helper.BackButtonHelper getBackButtonHelper()
     public final int getBottomCurrentLocation()
     public final int getBottomGoogleLogo()
@@ -69875,6 +69881,9 @@ com.inride.client.presentation.home.HomeActivity:
     public final int getGofromfindDriver()
     public final android.widget.FrameLayout getInfo_layout()
     public final boolean getIsupDonw()
+    public final long getLastDriverLookupTimestamp()
+    public final double getLastLookupLatitude()
+    public final double getLastLookupLongitude()
     public final android.widget.RelativeLayout getLlRideCancelledStatus()
     public final com.inride.client.core.network.retrofit.ApiResponseFlags getManageState()
     public final com.google.android.gms.maps.SupportMapFragment getMapFragment()
@@ -69922,6 +69931,7 @@ com.inride.client.presentation.home.HomeActivity:
     public final void openScheduleDialogFromFindDriver()
     public final void openSourcePickerFroFindDriverScreen()
     public static synthetic void openWhereToBotoomSheet$default(com.inride.client.presentation.home.HomeActivity,boolean,int,java.lang.Object)
+    static synthetic void processDriverLookupResponse$default(com.inride.client.presentation.home.HomeActivity,com.inride.client.data.remote.response.driverLook.DriverLookUpModel,long,int,java.lang.Object)
     public final void setBackButtonPress(boolean)
     public final void setBehaviorConfirm(com.google.android.material.bottomsheet.BottomSheetBehavior)
     public final void setBehaviorConfirmButton(com.google.android.material.bottomsheet.BottomSheetBehavior)
@@ -69937,6 +69947,7 @@ com.inride.client.presentation.home.HomeActivity:
     public final void setComposePromoBanner(androidx.compose.ui.platform.ComposeView)
     public final void setDialogOffer(android.app.Dialog)
     public final void setDialogSchedule(android.app.Dialog)
+    public final void setDriverLookupState(com.inride.client.presentation.home.DriverLookupState)
     public final void setErrorShow(boolean)
     public final void setFirework_new(com.airbnb.lottie.LottieAnimationView)
     public final void setInfo_layout(android.widget.FrameLayout)
@@ -70026,8 +70037,6 @@ com.inride.client.presentation.home.helper.ApiHelper$callGetDriverLookUpLoop$1
 com.inride.client.presentation.home.helper.ApiHelper$callGetSetting$1
 com.inride.client.presentation.home.helper.ApiHelper$callGoogleMapAutoCompleteApi$1
 com.inride.client.presentation.home.helper.ApiHelper$callGooglePlaceDetailForSave$1
-com.inride.client.presentation.home.helper.ApiHelper$callHomeTabList$1$onResponse$1
-com.inride.client.presentation.home.helper.ApiHelper$callHomeTabList$1
 com.inride.client.presentation.home.helper.ApiHelper$fetchWalletBalance$2
 com.inride.client.presentation.home.helper.ApiHelper$performGeocodeRequest$1
 com.inride.client.presentation.home.helper.ApiHelper$performStandardReverseGeocode$1
@@ -70048,7 +70057,6 @@ com.inride.client.presentation.home.helper.ApiHelper:
     public final void callGetSetting()
     public final void callGoogleMapAutoCompleteApi(java.lang.String,java.lang.String)
     public final void callGooglePlaceDetailForSave(java.lang.String,java.lang.String,kotlin.jvm.functions.Function2)
-    public final void callHomeTabList()
     public final void fetchWalletBalance()
     private final void performGeocodeRequest(java.lang.String,java.lang.String,java.lang.String,java.lang.String,kotlin.jvm.functions.Function1,kotlin.jvm.functions.Function0)
     private final void performStandardReverseGeocode(java.lang.String,java.lang.String,java.lang.String,kotlin.jvm.functions.Function1,kotlin.jvm.functions.Function0)
@@ -71547,7 +71555,6 @@ com.inride.client.presentation.shimmer.ShimmerLayoutsKt:
     public static final void ShimmerScheduleRideList(androidx.compose.ui.Modifier,int,androidx.compose.runtime.Composer,int,int)
     public static final void ShimmerSimpleList(androidx.compose.ui.Modifier,int,androidx.compose.runtime.Composer,int,int)
 com.inride.client.presentation.startbid.Hilt_StartBidActivity:
-    void <init>(int)
     public synthetic bridge dagger.hilt.internal.GeneratedComponentManager componentManager()
 com.inride.client.presentation.startbid.StartBidActivity$callDirectionApi$1
 com.inride.client.presentation.startbid.StartBidActivity$callOpenStreetPolyline$1
@@ -92215,11 +92222,7 @@ com.inride.client.presentation.activity.SendEmailActivity:
     public static final int $stable
 com.inride.client.presentation.activity.ui.ChatUiState:
     public static final int $stable
-com.inride.client.presentation.adapters.GoogleMapAutocompleteAdapter:
-    public static final int $stable
 com.inride.client.presentation.adapters.HomeTabAdapter:
-    public static final int $stable
-com.inride.client.presentation.adapters.MenuListAdapter:
     public static final int $stable
 com.inride.client.presentation.adapters.SavedPlaceAdapter:
     public static final int $stable
@@ -92247,13 +92250,7 @@ com.inride.client.presentation.auth.account.changelanguage.ChangeLanguageActivit
     public static final int $stable
 com.inride.client.presentation.auth.account.changelanguage.ChangeLanguageViewModel:
     public static final int $stable
-com.inride.client.presentation.auth.account.changelanguage.ui.ChangeLanguageUiState:
-    public static final int $stable
 com.inride.client.presentation.auth.account.editaccount.EditAccountViewModel:
-    public static final int $stable
-com.inride.client.presentation.auth.account.editaccount.ui.EditAccountUiState:
-    public static final int $stable
-com.inride.client.presentation.auth.account.ui.AccountUiState:
     public static final int $stable
 com.inride.client.presentation.auth.login.ChooseLoginActivity$onCreate$1$7
 com.inride.client.presentation.auth.login.ChooseLoginDialogState$TryAgain
@@ -92291,8 +92288,6 @@ com.inride.client.presentation.changelocation.EstimateFairModel:
 com.inride.client.presentation.changelocation.LocChangeModel:
     public static final int $stable
 com.inride.client.presentation.changelocation.PickupDropAddSelectActivity:
-    public static final int $stable
-com.inride.client.presentation.components.CountryState:
     public static final int $stable
 com.inride.client.presentation.components.EditLocationSearchUiState:
     public static final int $stable
@@ -92352,8 +92347,6 @@ com.inride.client.presentation.home.helper.UserDataHelper:
 com.inride.client.presentation.home.helper.VehicleSelectionHelper:
     public static final int $stable
 com.inride.client.presentation.home.ui.CancelRideSheetState:
-    public static final int $stable
-com.inride.client.presentation.home.ui.WhereToUiState:
     public static final int $stable
 com.inride.client.presentation.lookingfordriver.LookingForDriverActivity:
     public static final int $stable
@@ -92427,8 +92420,6 @@ com.inride.client.presentation.ridehistory.UpcomingRideResponse:
     public static final int $stable
 com.inride.client.presentation.ridehistory.ui.RecentRideGroupUi:
     public static final int $stable
-com.inride.client.presentation.ridehistory.ui.RideDetailUiState:
-    public static final int $stable
 com.inride.client.presentation.ridehistory.ui.RideTransactionsUiState:
     public static final int $stable
 com.inride.client.presentation.rideissuesupport.CancelSubFaqAdapter:
@@ -92440,8 +92431,6 @@ com.inride.client.presentation.rideissuesupport.RideIssueSupportViewModel:
 com.inride.client.presentation.savedlocation.SavedLocationActivity:
     public static final int $stable
 com.inride.client.presentation.savedlocation.SavedLocationViewModel:
-    public static final int $stable
-com.inride.client.presentation.savedlocation.ui.SavedLocationUiState:
     public static final int $stable
 com.inride.client.presentation.savedplace.ui.AddSavedPlaceUiState:
     public static final int $stable
@@ -92471,11 +92460,7 @@ com.inride.client.presentation.startbid.StartBidViewModel:
     public static final int $stable
 com.inride.client.presentation.support.ui.FaqItemUi:
     public static final int $stable
-com.inride.client.presentation.support.ui.SupportRideIssuesUiState:
-    public static final int $stable
 com.inride.client.presentation.supportchat.SupportChatViewModel:
-    public static final int $stable
-com.inride.client.presentation.supportchat.ui.SupportChatUiState:
     public static final int $stable
 com.inride.client.presentation.ticket.ui.RideGroupUi:
     public static final int $stable
@@ -92507,21 +92492,9 @@ com.inride.client.presentation.wallet.WebViewAddCardActivity:
     public static final int $stable
 com.inride.client.presentation.wallet.ui.AccessContactUiState:
     public static final int $stable
-com.inride.client.presentation.wallet.ui.AddDifferenceWalletUiState:
-    public static final int $stable
-com.inride.client.presentation.wallet.ui.AddFundsUiState:
-    public static final int $stable
 com.inride.client.presentation.wallet.ui.BankWithdrawalUiState:
     public static final int $stable
-com.inride.client.presentation.wallet.ui.PayoutHistoryUiState:
-    public static final int $stable
-com.inride.client.presentation.wallet.ui.RechargeWalletUiState:
-    public static final int $stable
-com.inride.client.presentation.wallet.ui.TransferHistoryUiState:
-    public static final int $stable
 com.inride.client.presentation.wallet.ui.WalletTransactionGroup:
-    public static final int $stable
-com.inride.client.presentation.wallet.ui.WalletTransactionUiState:
     public static final int $stable
 com.inride.client.presentation.wallet.viewmodel.WalletViewModel:
     public static final int $stable

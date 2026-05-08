@@ -34,6 +34,7 @@ fun VehicleRegionList(
     regions: List<Region>,
     currency: String,
     isScheduleOn: Boolean,
+    isPromoApplied: Boolean,
     maxItems: Int = Int.MAX_VALUE,
     isSecondList: Boolean = false,
     isBottomSheetExpanded: Boolean = false,
@@ -64,6 +65,7 @@ fun VehicleRegionList(
                     region = region,
                     currency = currency,
                     isScheduleOn = isScheduleOn,
+                    isPromoApplied = isPromoApplied,
                     index = index,
                     isSecondList = isSecondList,
                     callbacks = callbacks
@@ -86,6 +88,7 @@ fun VehicleRegionList(
                     region = region,
                     currency = currency,
                     isScheduleOn = isScheduleOn,
+                    isPromoApplied = isPromoApplied,
                     index = index,
                     isSecondList = isSecondList,
                     callbacks = callbacks
@@ -100,6 +103,7 @@ private fun VehicleRegionItemContent(
     region: Region,
     currency: String,
     isScheduleOn: Boolean,
+    isPromoApplied: Boolean,
     index: Int,
     isSecondList: Boolean,
     callbacks: VehicleRegionListCallbacks
@@ -108,6 +112,7 @@ private fun VehicleRegionItemContent(
         region = region,
         currency = currency,
         isScheduleOn = isScheduleOn,
+        isPromoApplied = isPromoApplied,
         isSelected = region.isSelected,
         // For scheduled rides, availability at "now" should not disable vehicle choices.
         isBusy = if (isScheduleOn) false else region.busy,

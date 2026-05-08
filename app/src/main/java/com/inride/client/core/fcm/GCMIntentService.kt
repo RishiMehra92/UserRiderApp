@@ -499,7 +499,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                             logger.i("RIDE_ENDED: " + jObj.opt("total_fare"))
                             Preferences.save(this, Preferences.LAST_ENGAGEMENT_DATA, "")
                             // Clear persisted engagement ID as ride is over
-                            MyApplication.mSocketManager5009?.clearEngagement()
+                            MyApplication.mSocketManager5012?.clearEngagement()
                             
                             notificationManager(this, title, message1, playSound, flag)
                             callApiLoginAccessToken(this)
@@ -638,7 +638,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
 
 
                                 // Clear persisted engagement ID as we are moving to rating
-                                MyApplication.mSocketManager5009?.clearEngagement()
+                                MyApplication.mSocketManager5012?.clearEngagement()
                                 
                                 val intent = Intent(mContext, RatingScreenActivity::class.java)
                                 intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)

@@ -505,6 +505,9 @@ class AccountActivity : BaseComposeActivity() {
                             }
                             
                             refreshUiState()
+                            org.greenrobot.eventbus.EventBus.getDefault().post(
+                                com.inride.client.domain.models.hometab.AddressUpdateEvent("REFRESH")
+                            )
                         } else if (response.code() == 401 || response.code() == 101) {
                             logoutUser()
                         }

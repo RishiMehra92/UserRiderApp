@@ -49,16 +49,21 @@ class LocationDataHelper(private val activity: HomeActivity) {
             }
             
             // If Find Driver / vehicle listing is open, keep pickup frozen to the
-            // selected route key to avoid post-cancel cache invalidation and
-            // repeated fare/polyline calls from live GPS drift.
-            if (activity.isFromDriver) {
+            // selected route key to avoid repeated fare/polyline calls from live GPS drift.
+            // HOWEVER, if the jump is significant (> 5km), we must update to avoid stale data.
+            val isSignificantJump = distanceFromLastKm > 5.0f
+            if (activity.isFromDriver && !isSignificantJump) {
                 logger.d("onLocationChanged: skipping source overwrite (FindDriver active)")
             }
 
             // If the user is using "Current Location" (not a custom selection),
             // keep the source coordinates in sync with the live GPS fix.
             val isCustom = activity.isPickupProtectedFromGpsOverwrite()
-            if (!isCustom && !activity.isFromDriver) {
+            if (!isCustom && (!activity.isFromDriver || isSignificantJump)) {
+                if (isSignificantJump) {
+                    logger.w("Significant location jump detected: ${distanceFromLastKm}km. Clearing regions.")
+                    activity.clearRegionsForNewLocation()
+                }
                 activity.sourceLatitude = location.latitude
                 activity.sourceLongitude = location.longitude
                 // Also update the source preferences to ensure background APIs see the fresh data

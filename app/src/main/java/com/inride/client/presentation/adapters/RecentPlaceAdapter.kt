@@ -129,7 +129,8 @@ private fun RecentPlaceItem(
 
             Spacer(modifier = Modifier.width(12.dp))
 
-            Column(modifier = Modifier.weight(1f)) {
+            val isRtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
+            Column(modifier = Modifier.weight(1f).padding(top = if (isRtl) 3.dp else 0.dp)) {
                 PoppinsText(text = placeName ?: "", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = InRideColors.Black)
                 Spacer(modifier = Modifier.height(4.dp))
                 PoppinsText(text = place.addr ?: "", fontSize = 12.sp, color = InRideColors.GreyText)

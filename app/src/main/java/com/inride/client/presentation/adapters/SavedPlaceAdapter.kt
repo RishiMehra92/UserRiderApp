@@ -101,10 +101,12 @@ class SavedPlaceAdapter(
                 .background(InRideColors.GreyLight)
                 .padding(12.dp)
         ) {
+            val isRtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(end = 48.dp)
+                    .padding(top = if (isRtl) 3.dp else 0.dp)
             ) {
                 PoppinsText(
                     text = if (!address.addr.isNullOrEmpty()) address.addr!! else (address.instr ?: ""),
