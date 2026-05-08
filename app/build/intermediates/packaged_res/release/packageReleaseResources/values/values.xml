@@ -413,8 +413,8 @@
     <string name="code_cant_be_empty">Code can\'t be empty</string>
     <string name="code_not_matched">Code not matched</string>
     <string name="color_label">Color - </string>
-    <string name="com.google.firebase.crashlytics.mapping_file_id" ns1:ignore="UnusedResources,TypographyDashes" translatable="false">f4a47f1524364fe5a248139b52357667</string>
-    <string name="com.google.firebase.crashlytics.version_control_info">"repositories {\n  system: GIT\n  local_root_path: \"$PROJECT_DIR\"\n  revision: \"635aa74a505a400f7b17e586e89e7e1d394648d2\"\n}\n"</string>
+    <string name="com.google.firebase.crashlytics.mapping_file_id" ns1:ignore="UnusedResources,TypographyDashes" translatable="false">e0abaa31d7124deeb9d34253e3425794</string>
+    <string name="com.google.firebase.crashlytics.version_control_info">"generate_error_reason: NO_VALID_GIT_FOUND\n"</string>
     <string name="comfort_affordable_amp_n_fast_rides"><![CDATA[Comfort, Affordable &\n Fast Rides]]></string>
     <string name="comments">Comments...</string>
     <string name="company">Company</string>

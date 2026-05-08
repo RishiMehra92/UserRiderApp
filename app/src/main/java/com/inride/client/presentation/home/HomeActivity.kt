@@ -872,6 +872,51 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
     var behaviorConfirmButton: BottomSheetBehavior<*>? = null
 
     var mDriverList: ArrayList<Driver?>? = ArrayList<Driver?>()
+    private val homeDriverMarkers = ArrayList<Marker>()
+
+    private fun clearHomeDriverMarkersOnly() {
+        android.util.Log.d("DRIVER_LOOKUP_MARKER", "home_driver_markers_cleared_no_driver")
+        homeDriverMarkers.forEach { it.remove() }
+        homeDriverMarkers.clear()
+    }
+
+    private fun updateHomeDriverMarkers(drivers: kotlin.collections.List<com.inride.client.data.remote.response.driverLook.Driver>) {
+        if (mMap == null) {
+            android.util.Log.d("DRIVER_LOOKUP_MARKER", "map_not_ready_skip_driver_markers")
+            return
+        }
+
+        android.util.Log.d("DRIVER_LOOKUP_MARKER", "clearing_old_home_driver_markers")
+        homeDriverMarkers.forEach { it.remove() }
+        homeDriverMarkers.clear()
+
+        drivers.forEach { driver ->
+            val lat = driver.latitude ?: 0.0
+            val lng = driver.longitude ?: 0.0
+            
+            if (lat != 0.0 && lng != 0.0 && lat in -90.0..90.0 && lng in -180.0..180.0) {
+                android.util.Log.d("DRIVER_LOOKUP_MARKER", "driver_marker_valid_location: lat=$lat, lng=$lng")
+                val pos = LatLng(lat, lng)
+                
+                // Use the standard car descriptor from MapUtils for consistency
+                val bitmapDescriptor = com.inride.client.domain.models.driveNearby.MapUtils.getCarDescriptor(this)
+                
+                val markerOptions = com.google.android.gms.maps.model.MarkerOptions()
+                    .position(pos)
+                    .flat(true)
+                    .icon(bitmapDescriptor)
+                
+                val marker = mMap?.addMarker(markerOptions)
+                if (marker != null) {
+                    homeDriverMarkers.add(marker)
+                    android.util.Log.d("DRIVER_LOOKUP_MARKER", "home_driver_marker_added")
+                }
+            } else {
+                android.util.Log.d("DRIVER_LOOKUP_MARKER", "driver_marker_skipped_invalid_location: lat=$lat, lng=$lng")
+            }
+        }
+        android.util.Log.d("DRIVER_LOOKUP_MARKER", "home_driver_markers_applied: count=${homeDriverMarkers.size}")
+    }
     var dialogOffer: Dialog? = null
     var bottomSheetDialog: BottomSheetDialog? = null
 
@@ -5500,6 +5545,8 @@ fun showHomeUiAfterFindDriver() {
         try {
             // DRIVER_LOOKUP_STATE: response_received
             android.util.Log.d("DRIVER_LOOKUP_STATE", "response_received: flag=${responseBody.flag}")
+            // DRIVER_LOOKUP_MARKER: driver_lookup_response_received
+            android.util.Log.d("DRIVER_LOOKUP_MARKER", "driver_lookup_response_received: flag=${responseBody.flag}")
 
             // Request Guard: Only apply if this response is newer than the current state's response timestamp
             // (prevents late socket messages from overwriting a newer lookup)
@@ -5512,6 +5559,9 @@ fun showHomeUiAfterFindDriver() {
             if (responseBody.flag == 200) {
                 val data = responseBody.data
                 val driverList = data?.drivers.orEmpty()
+                
+                // DRIVER_LOOKUP_MARKER: driver_list_received
+                android.util.Log.d("DRIVER_LOOKUP_MARKER", "driver_list_received: count=${driverList.size}")
                 
                 // Location Validation: Never save 0.0, 0.0 to cache
                 val isValidPickup = sourceLatitude != 0.0 && sourceLongitude != 0.0 && 
@@ -5590,6 +5640,20 @@ fun showHomeUiAfterFindDriver() {
                 android.util.Log.d("DRIVER_LOOKUP_STATE", "applied_to_find_driver_marker")
                 refreshDriverMarkers()
 
+                // Home Marker Restoration: If not on Find Driver screen, apply Home-specific markers
+                if (!isFromDriver) {
+                    if (isAvailable) {
+                        updateHomeDriverMarkers(driverList)
+                    } else {
+                        clearHomeDriverMarkersOnly()
+                    }
+                } else {
+                    // If we ARE on Find Driver screen, clear Home markers to avoid duplicates
+                    if (homeDriverMarkers.isNotEmpty()) {
+                        clearHomeDriverMarkersOnly()
+                    }
+                }
+
                 if (data?.drivers != null) {
                     if (mDriverList != null) {
                         for (driver in mDriverList!!) {
@@ -5614,6 +5678,7 @@ fun showHomeUiAfterFindDriver() {
                     }
                 } else {
                     clearDriverMarkers()
+                    clearHomeDriverMarkersOnly()
                 }
                 refreshDriverMarkers()
 
@@ -5645,6 +5710,7 @@ fun showHomeUiAfterFindDriver() {
                     resetRegionsToBusy()
                 }
                 clearDriverMarkers()
+                clearHomeDriverMarkersOnly()
                 refreshDriverMarkers()
                 if (isFromDriver) {
                     refreshVehicleLists()
