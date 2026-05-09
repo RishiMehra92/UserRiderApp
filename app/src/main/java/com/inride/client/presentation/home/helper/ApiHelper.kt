@@ -1708,18 +1708,22 @@ class ApiHelper(private val activity: HomeActivity) {
                                                         activity.Oldregions[i]!!.maxFare = fare_max
                                                         activity.Oldregions[i]!!.promo_applied = promo_applied
                                                         activity.Oldregions[i]!!.after_promo_fare = promo_fare
-                                                        if (resionCar == 0) {
+                                                        // Respect driver_lookup socket state — only use API ETA/busy if socket is UNKNOWN
+                                                        if (activity.driverLookupState.driverListCount == -1) {
                                                             activity.Oldregions[i]!!.busy = false
                                                             activity.Oldregions[i]!!.nearestDriverEta = resionCar
                                                         } else {
-                                                            activity.Oldregions[i]!!.busy = false
-                                                            activity.Oldregions[i]!!.nearestDriverEta = resionCar
+                                                            // Socket state exists — keep socket's busy state, blend ETA
+                                                            activity.Oldregions[i]!!.nearestDriverEta = if (activity.driverLookupState.isDriverAvailable) {
+                                                                if ((resionCar ?: 0) > 0) resionCar else 1
+                                                            } else 0
+                                                            // busy remains as set by processDriverLookupResponse
                                                         }
                                                     }
                                                 }
                                                 if (!isFoundInActiveRegions) {
                                                     activity.Oldregions[i]!!.isSelected = isOldSelected
-                                                    activity.Oldregions[i]!!.busy = false
+                                                    activity.Oldregions[i]!!.busy = activity.driverLookupState.driverListCount != -1 && !activity.driverLookupState.isDriverAvailable
                                                     activity.Oldregions[i]!!.nearestDriverEta = 0
                                                 }
                                             }
@@ -1753,18 +1757,22 @@ class ApiHelper(private val activity: HomeActivity) {
                                                         activity.Secondregions[i]!!.maxFare = fare_max
                                                         activity.Secondregions[i]!!.promo_applied = promo_applied
                                                         activity.Secondregions[i]!!.after_promo_fare = promo_fare
-                                                        if (resionCar == 0) {
+                                                        // Respect driver_lookup socket state — only use API ETA/busy if socket is UNKNOWN
+                                                        if (activity.driverLookupState.driverListCount == -1) {
                                                             activity.Secondregions[i]!!.busy = false
                                                             activity.Secondregions[i]!!.nearestDriverEta = resionCar
                                                         } else {
-                                                            activity.Secondregions[i]!!.busy = false
-                                                            activity.Secondregions[i]!!.nearestDriverEta = resionCar
+                                                            // Socket state exists — keep socket's busy state, blend ETA
+                                                            activity.Secondregions[i]!!.nearestDriverEta = if (activity.driverLookupState.isDriverAvailable) {
+                                                                if ((resionCar ?: 0) > 0) resionCar else 1
+                                                            } else 0
+                                                            // busy remains as set by processDriverLookupResponse
                                                         }
                                                     }
                                                 }
                                                 if (!isFoundInActiveRegions) {
                                                     activity.Secondregions[i]!!.isSelected = isOldSelected
-                                                    activity.Secondregions[i]!!.busy = false
+                                                    activity.Secondregions[i]!!.busy = activity.driverLookupState.driverListCount != -1 && !activity.driverLookupState.isDriverAvailable
                                                     activity.Secondregions[i]!!.nearestDriverEta = 0
                                                 }
                                             }
@@ -1777,9 +1785,20 @@ class ApiHelper(private val activity: HomeActivity) {
                                         // Initial population when Oldregions is empty
                                         if (activity.Oldregions.isEmpty()) {
                                             val innerRegionsList = response.body()?.regions ?: emptyList()
+                                            val hasValidSocketState = activity.driverLookupState.driverListCount != -1
                                             for (i in innerRegionsList.indices) {
                                                 val region = innerRegionsList[i]
-                                                region.busy = (region.nearestDriverEta == 0)
+                                                if (hasValidSocketState) {
+                                                    // DRIVER_LOOKUP_STATE: default_state_blocked
+                                                    // Socket has a definitive answer — do NOT override with API ETA-based busy
+                                                    android.util.Log.d("DRIVER_LOOKUP_STATE", "default_state_blocked: REGION_INIT blocked by socket state, isAvailable=${activity.driverLookupState.isDriverAvailable}, count=${activity.driverLookupState.driverListCount}")
+                                                    region.busy = !activity.driverLookupState.isDriverAvailable
+                                                    region.nearestDriverEta = if (activity.driverLookupState.isDriverAvailable) {
+                                                        if ((region.nearestDriverEta ?: 0) > 0) region.nearestDriverEta else 1
+                                                    } else 0
+                                                } else {
+                                                    region.busy = (region.nearestDriverEta == 0)
+                                                }
                                                 activity.Oldregions.add(i, region)
                                                 activity.regions.add(i, region)
                                             }
@@ -2075,6 +2094,23 @@ class ApiHelper(private val activity: HomeActivity) {
                                     // ── Region processing (same as callApiGetRegionFare) ──
                                     val regionsList = response.body()?.regions ?: emptyList()
                                     if (regionsList.isNotEmpty()) {
+                                        // For schedule rides, the API's nearestDriverEta reflects a future-booking
+                                        // time slot and may be 0 even when drivers are currently online.
+                                        // Use driver_lookup socket availability as the source of truth for busy state.
+                                        // - driverListCount > 0 → drivers confirmed → not busy
+                                        // - driverListCount == 0 → no drivers confirmed → busy
+                                        // - driverListCount == -1 (UNKNOWN) → don't block schedule, show as available
+                                        val scheduleSocketBusy: Boolean = when {
+                                            activity.driverLookupState.driverListCount > 0 -> false
+                                            activity.driverLookupState.driverListCount == 0 -> true
+                                            else -> false // UNKNOWN — don't block schedule
+                                        }
+                                        android.util.Log.d("SCHEDULE_MARKER_STATE", "schedule_mode_selected: socketCount=${activity.driverLookupState.driverListCount}, socketAvailable=${activity.driverLookupState.isDriverAvailable}, scheduleSocketBusy=$scheduleSocketBusy")
+                                        // Log when we block what would have been a busy marker because drivers ARE available
+                                        if (!scheduleSocketBusy && activity.driverLookupState.driverListCount > 0) {
+                                            android.util.Log.d("SCHEDULE_MARKER_STATE", "schedule_busy_marker_blocked_available_vehicle: scheduleApiWouldHaveSetBusy=true, socketConfirmsAvailable=true, driverCount=${activity.driverLookupState.driverListCount}")
+                                        }
+
                                         if (activity.regions.isNotEmpty()) {
                                             for (i in activity.regions.indices) {
                                                 val regId = activity.regions[i]!!.regionId
@@ -2093,13 +2129,14 @@ class ApiHelper(private val activity: HomeActivity) {
                                                         activity.regions[i]!!.promo_applied = regionsList[j].promo_applied
                                                         activity.regions[i]!!.after_promo_fare = regionsList[j].after_promo_fare ?: 0.0
                                                         val eta = regionsList[j].nearestDriverEta
-                                                        activity.regions[i]!!.busy = (eta == 0)
+                                                        // Use socket availability, not API eta, for busy state in schedule mode
+                                                        activity.regions[i]!!.busy = scheduleSocketBusy
                                                         activity.regions[i]!!.nearestDriverEta = eta
                                                     }
                                                 }
                                                 if (!isFoundInActiveRegions) {
                                                     activity.regions[i]!!.isSelected = isOldSelected
-                                                    activity.regions[i]!!.busy = false
+                                                    activity.regions[i]!!.busy = scheduleSocketBusy
                                                     activity.regions[i]!!.nearestDriverEta = 0
                                                 }
                                             }
@@ -2124,13 +2161,13 @@ class ApiHelper(private val activity: HomeActivity) {
                                                         activity.Oldregions[i]!!.promo_applied = regionsList[j].promo_applied
                                                         activity.Oldregions[i]!!.after_promo_fare = regionsList[j].after_promo_fare ?: 0.0
                                                         val eta = regionsList[j].nearestDriverEta
-                                                        activity.Oldregions[i]!!.busy = (eta == 0)
+                                                        activity.Oldregions[i]!!.busy = scheduleSocketBusy
                                                         activity.Oldregions[i]!!.nearestDriverEta = eta
                                                     }
                                                 }
                                                 if (!isFoundInActiveRegions) {
                                                     activity.Oldregions[i]!!.isSelected = isOldSelected
-                                                    activity.Oldregions[i]!!.busy = false
+                                                    activity.Oldregions[i]!!.busy = scheduleSocketBusy
                                                     activity.Oldregions[i]!!.nearestDriverEta = 0
                                                 }
                                             }
@@ -2153,13 +2190,13 @@ class ApiHelper(private val activity: HomeActivity) {
                                                         activity.Secondregions[i]!!.promo_applied = regionsList[j].promo_applied
                                                         activity.Secondregions[i]!!.after_promo_fare = regionsList[j].after_promo_fare ?: 0.0
                                                         val eta = regionsList[j].nearestDriverEta
-                                                        activity.Secondregions[i]!!.busy = (eta == 0)
+                                                        activity.Secondregions[i]!!.busy = scheduleSocketBusy
                                                         activity.Secondregions[i]!!.nearestDriverEta = eta
                                                     }
                                                 }
                                                 if (!isFoundInActiveRegions) {
                                                     activity.Secondregions[i]!!.isSelected = isOldSelected
-                                                    activity.Secondregions[i]!!.busy = false
+                                                    activity.Secondregions[i]!!.busy = scheduleSocketBusy
                                                     activity.Secondregions[i]!!.nearestDriverEta = 0
                                                 }
                                             }
@@ -2172,7 +2209,7 @@ class ApiHelper(private val activity: HomeActivity) {
                                             val innerRegionsList2 = response.body()?.regions ?: emptyList()
                                             for (i in innerRegionsList2.indices) {
                                                 val region = innerRegionsList2[i]
-                                                region.busy = (region.nearestDriverEta == 0)
+                                                region.busy = scheduleSocketBusy
                                                 activity.Oldregions.add(i, region)
                                                 activity.regions.add(i, region)
                                             }

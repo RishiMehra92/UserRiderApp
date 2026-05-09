@@ -389,31 +389,52 @@ class MarkerHelper {
                     logger.d("Added ETA markers at src=$currentLocationz, dest=$destLoc, eta=$timeToReachCustomer, arriveBy=$currentDateandTime, markersCount=${markersCustomers.size}")
                 }
             } else {
-                // new Marker aman
-                MarkerHelper().addCustomerMarker(
-                    "5",
-                    AddCustomerHelper().addCustomerSchedulePointA(
-                        mMap!!, currentLocationz, scheduleDateTime,
-                        layoutInflater = layoutInflater
-                    ), markersCustomers
-                )
-                val currentTimeNow = Calendar.getInstance()
-                println("Current time now : " + currentTimeNow.getTime())
-                currentTimeNow.add(Calendar.MINUTE, (timeToReachCustomer + timeToReachDestination))
-                val tenMinsFromNow = currentTimeNow.getTime()
-                val sdf = SimpleDateFormat("hh:mm", Locale.getDefault())
-                val currentDateandTime = sdf.format(tenMinsFromNow)
-                MarkerHelper().addCustomerMarker(
-                    "6",
-                    AddCustomerHelper().addCustomerPointB(
-                        mContext,
-                        mMap,
-                        destLoc,
-                        currentDateandTime,
-                        layoutInflater
-                    ),
-                    markersCustomers
-                )
+                // Schedule ride marker logic:
+                // Marker style follows real driver availability (from driver_lookup socket state),
+                // NOT the ride type. Schedule API eta=0 does not mean "no drivers available."
+                val isVehicleAvailable = regions[pos]?.busy != true
+                android.util.Log.d("SCHEDULE_MARKER_STATE", "selected_vehicle_available: isAvailable=$isVehicleAvailable, regionBusy=${regions[pos]?.busy}, pos=$pos")
+
+                if (isVehicleAvailable) {
+                    // Drivers are available — show schedule date/time marker (available style)
+                    android.util.Log.d("SCHEDULE_MARKER_STATE", "schedule_available_marker_applied: showing schedule marker with dateTime=$scheduleDateTime")
+                    MarkerHelper().addCustomerMarker(
+                        "5",
+                        AddCustomerHelper().addCustomerSchedulePointA(
+                            mMap!!, currentLocationz, scheduleDateTime,
+                            layoutInflater = layoutInflater
+                        ), markersCustomers
+                    )
+                    val currentTimeNow = Calendar.getInstance()
+                    currentTimeNow.add(Calendar.MINUTE, (timeToReachCustomer + timeToReachDestination))
+                    val tenMinsFromNow = currentTimeNow.getTime()
+                    val sdf = SimpleDateFormat("hh:mm", Locale.getDefault())
+                    val currentDateandTime = sdf.format(tenMinsFromNow)
+                    MarkerHelper().addCustomerMarker(
+                        "6",
+                        AddCustomerHelper().addCustomerPointB(
+                            mContext,
+                            mMap,
+                            destLoc,
+                            currentDateandTime,
+                            layoutInflater
+                        ),
+                        markersCustomers
+                    )
+                } else {
+                    // No drivers available — busy marker applies even for schedule mode
+                    android.util.Log.d("SCHEDULE_MARKER_STATE", "schedule_busy_marker_applied_no_vehicle: no drivers available, showing busy markers")
+                    MarkerHelper().addCustomerMarker(
+                        "5b",
+                        AddCustomerHelper().addCustomerPointNoneA(mMap!!, currentLocationz, mContext),
+                        markersCustomers
+                    )
+                    MarkerHelper().addCustomerMarker(
+                        "6b",
+                        AddCustomerHelper().addCustomerPointNoneB(mMap, destLoc, mContext),
+                        markersCustomers
+                    )
+                }
             }
 
             //setMarkerBounce(markersCustomers.get(0));

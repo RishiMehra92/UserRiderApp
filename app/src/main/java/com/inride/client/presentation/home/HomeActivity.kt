@@ -550,6 +550,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
     private var lastRefreshedEta: Int? = null
     private var lastRefreshedSource: LatLng? = null
     private var lastRefreshedDest: LatLng? = null
+    private var lastRefreshedIsSchedule: Boolean? = null
 
     // Driver lookup caching metadata
     var lastDriverLookupTimestamp: Long = 0L
@@ -563,6 +564,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         lastRefreshedEta = null
         lastRefreshedSource = null
         lastRefreshedDest = null
+        lastRefreshedIsSchedule = null
     }
 
     /** Persistent caching for vehicle categories to improve screen transition speed */
@@ -5556,6 +5558,22 @@ fun showHomeUiAfterFindDriver() {
                 return
             }
 
+            // Pickup location guard: skip if current pickup has moved significantly since the
+            // state was last saved — this response may be for a stale pickup location.
+            val cachedPickupLat = driverLookupState.pickupLat
+            val cachedPickupLng = driverLookupState.pickupLng
+            val hasValidCachedPickup = cachedPickupLat != 0.0 && cachedPickupLng != 0.0
+            val hasValidCurrentPickup = sourceLatitude != 0.0 && sourceLongitude != 0.0
+            if (hasValidCachedPickup && hasValidCurrentPickup) {
+                val latDiff = Math.abs(sourceLatitude - cachedPickupLat)
+                val lngDiff = Math.abs(sourceLongitude - cachedPickupLng)
+                if (latDiff > 0.001 || lngDiff > 0.001) {
+                    // DRIVER_LOOKUP_STATE: ignored_stale_pickup_response
+                    android.util.Log.d("DRIVER_LOOKUP_STATE", "ignored_stale_pickup_response: cachedLat=$cachedPickupLat, cachedLng=$cachedPickupLng, currentLat=$sourceLatitude, currentLng=$sourceLongitude, latDiff=$latDiff, lngDiff=$lngDiff")
+                    return
+                }
+            }
+
             if (responseBody.flag == 200) {
                 val data = responseBody.data
                 val driverList = data?.drivers.orEmpty()
@@ -5830,17 +5848,21 @@ fun showHomeUiAfterFindDriver() {
                         region?.busy != lastRefreshedBusy ||
                         region?.nearestDriverEta != lastRefreshedEta ||
                         currentSource != lastRefreshedSource ||
-                        currentDest != lastRefreshedDest
+                        currentDest != lastRefreshedDest ||
+                        isScheduleON != lastRefreshedIsSchedule // Entering/leaving schedule mode must refresh markers
 
                 if (stateChanged) {
                     changeTimeInMarkerRegion("1", regions, selectedIndex)
-                    
+
                     lastRefreshedRegionId = region?.regionId
                     lastRefreshedBusy = region?.busy
                     lastRefreshedEta = region?.nearestDriverEta
                     lastRefreshedSource = currentSource
                     lastRefreshedDest = currentDest
+                    lastRefreshedIsSchedule = isScheduleON
                 } else {
+                    // DRIVER_LOOKUP_STATE: marker_update_skipped_same_state
+                    android.util.Log.d("DRIVER_LOOKUP_STATE", "marker_update_skipped_same_state: regionId=${region?.regionId}, busy=${region?.busy}, eta=${region?.nearestDriverEta}")
                 }
             }
         } catch (e: Exception) {
