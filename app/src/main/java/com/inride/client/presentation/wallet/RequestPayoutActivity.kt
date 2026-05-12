@@ -178,8 +178,7 @@ class RequestPayoutActivity : AppCompatActivity() {
     }
 
     private fun showSTCPayDialog(amount: Double) {
-        val dialog = BottomSheetSTCPayDialog(this, this, amount.toInt().toString())
-        dialog.isCancelable = false
+        val dialog = BottomSheetSTCPayDialog(amount.toInt().toString())
         dialog.show(supportFragmentManager, "BottomSheetSTCPayDialog")
     }
 

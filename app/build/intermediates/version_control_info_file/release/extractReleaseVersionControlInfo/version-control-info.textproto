@@ -1,1 +1,5 @@
-generate_error_reason: NO_VALID_GIT_FOUND
+repositories {
+  system: GIT
+  local_root_path: "$PROJECT_DIR"
+  revision: "eb2f32bed6f0589bcd04915ef89d0f1dc6a4dbb8"
+}

@@ -53,6 +53,7 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.google.gson.GsonBuilder
 import com.google.gson.reflect.TypeToken
+import com.inride.client.domain.models.verifyOTP.ChasingPromotion
 import com.google.maps.android.PolyUtil
 import com.inride.client.core.util.HomeUtil
 import com.inride.client.domain.models.LoginOtp.LastRide
@@ -670,10 +671,47 @@ class RatingScreenActivity : BaseActivity() {
         Preferences.save(this, Preferences.KEY_DESTINATION_NAME_SHORT, "")
         GCMIntentService.clearNotifications(this)
 
+        // Increment ride_count in every chasing_promotion tier so the banner
+        // shows the updated counter (e.g. 5/9 → 6/9) when HomeActivity opens.
+        incrementChasingRideCount()
+
         val intent = Intent(this, HomeActivity::class.java)
         intent.putExtra("isFromRatingScreen", true)
         startActivity(intent)
         finish()
+    }
+
+    /**
+     * Increments [ChasingPromotion.rideCount] by 1 in every tier stored in
+     * [Preferences.KEY_CHASING_PROMOTION] and writes the updated list back to prefs.
+     *
+     * ride_count is the user's total completed-ride counter — it's the same value
+     * across all tiers and is the numerator shown in the ride-status counter
+     * (e.g. "5/9" → "6/9" after this ride).
+     *
+     * Called synchronously inside [submitRating] before navigating to [HomeActivity]
+     * so the banner already shows the fresh count when it recomposes.
+     */
+    private fun incrementChasingRideCount() {
+        try {
+            val json = Preferences.get(this, Preferences.KEY_CHASING_PROMOTION)
+            if (json.isNullOrBlank()) return
+
+            val gson = GsonBuilder().create()
+            val type = object : TypeToken<List<ChasingPromotion>>() {}.type
+            val tiers: List<ChasingPromotion> = gson.fromJson(json, type) ?: return
+            if (tiers.isEmpty()) return
+
+            val updated = tiers.map { it.copy(rideCount = it.rideCount + 1) }
+            Preferences.save(this, Preferences.KEY_CHASING_PROMOTION, gson.toJson(updated))
+
+            android.util.Log.d(
+                "CHASING_PROMO",
+                "incrementChasingRideCount: rideCount ${tiers.first().rideCount} → ${tiers.first().rideCount + 1}"
+            )
+        } catch (e: Exception) {
+            logger.e("incrementChasingRideCount failed", e)
+        }
     }
 
     /**

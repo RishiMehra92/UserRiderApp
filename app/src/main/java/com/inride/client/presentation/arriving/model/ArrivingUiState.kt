@@ -184,6 +184,9 @@ sealed class ArrivingUiEvent {
         val lng: Double,
         val address: String
     ) : ArrivingUiEvent()
+
+    /** Emitted after update_locationV8 succeeds — Activity shows the API response message in a popup. */
+    data class ShowLocationUpdateSuccessPopup(val message: String) : ArrivingUiEvent()
 }
 
 data class PickupUpdateData(

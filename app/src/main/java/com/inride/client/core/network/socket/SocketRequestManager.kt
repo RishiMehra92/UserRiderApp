@@ -329,11 +329,14 @@ class SocketRequestManager {
 
 
     fun emitSocketEvent_SendSupportMessage(emitEvent: String, jsonObject: JSONObject, ordinal: Int) {
+        android.util.Log.d("SUPPORT_CHAT_LOG", "emitSocketEvent_SendSupportMessage [$emitEvent]: $jsonObject")
         mSocket?.emit(emitEvent, jsonObject, object : Ack {
             override fun call(vararg args: Any) {
                 Handler(Looper.getMainLooper()).post {
                     try {
-                        logger.w("emitSocketEvent $emitEvent: ${JSONObject(args[0].toString())}")
+                        val responseJson = args[0].toString()
+                        android.util.Log.d("SUPPORT_CHAT_LOG", "emitSocketEvent_SendSupportMessage_RESPONSE [$emitEvent]: $responseJson")
+                        logger.w("emitSocketEvent $emitEvent: ${JSONObject(responseJson)}")
                         val obj = JSONObject(args[0].toString())
                         sendSupportMessageSocket?.onEmitSuccessCallback_SendSupportMessage(obj)
                     } catch (e: Exception) {

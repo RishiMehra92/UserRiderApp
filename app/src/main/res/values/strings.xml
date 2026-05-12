@@ -1471,6 +1471,7 @@
     <string name="conf_pickup_loc">Confirm Pickup Location</string>
     <string name="set_pickup_loc">Set Pick-up</string>
     <string name="confirm_pickup_loc">Confirm Your Pick-up Location</string>
+    <string name="location_updated">Location Updated</string>
     <string name="pick_uploc">Pick up location</string>
     <string name="cnf_drop">Confirm DropOff Location</string>
     <string name="set_destination">Set Destination</string>

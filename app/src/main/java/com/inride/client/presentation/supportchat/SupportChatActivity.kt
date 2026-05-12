@@ -163,6 +163,7 @@ class SupportChatActivity : BaseComposeActivity(),
         supportId = intent.getIntExtra("support_id", 0)
         ticketStatus = intent.getIntExtra("ticket_status", -1)
         engagementID = intent.getStringExtra("engagementID").orEmpty()
+        android.util.Log.d("SUPPORT_CHAT_LOG", "extractIntentData: engagementID=$engagementID, issueHeading=$issueHeading, supportId=$supportId, ticketStatus=$ticketStatus")
 
         uiState = uiState.copy(
             title = "${getString(R.string.team_inride)} #$engagementID",
@@ -173,18 +174,20 @@ class SupportChatActivity : BaseComposeActivity(),
     // ─────────────────── Send Initial Message ───────────────────
 
     private fun sendInitialMessage() {
-        val params = hashMapOf(
-            "sender_id" to Preferences.get(this, Preferences.KEY_USER_ID),
-            "receiver_id" to "1",
+        val params = hashMapOf<String, Any?>(
+            "sender_id" to (Preferences.get(this, Preferences.KEY_USER_ID)?.toIntOrNull() ?: 0),
+            "receiver_id" to 1,
             "message" to issueHeading,
-            "engagement_id" to engagementID,
-            "sender_type" to "2",
-            "receiver_type" to "1",
-            "message_type" to "1",
-            "option_id" to "$supportId",
+            "engagement_id" to (engagementID.toIntOrNull() ?: 0),
+            "sender_type" to 2,
+            "receiver_type" to 1,
+            "message_type" to 1,
+            "option_id" to supportId,
+            "ticket_created_by" to 2,
             "locale" to Preferences.get(this, Preferences.KEY_LANGUAGE)
         )
 
+        android.util.Log.d("SUPPORT_CHAT_LOG", "sendInitialMessage: params=$params")
         Log.i(TAG, "InitialMessage param=${JSONObject(params as Map<*, *>)}")
 
         MyApplication.REF_SMART_APPLICATION?.getSocketRequestManager()
@@ -218,17 +221,19 @@ class SupportChatActivity : BaseComposeActivity(),
             // Send text message
             val msg = uiState.messageText.trim()
             if (msg.isNotEmpty()) {
-                val params = hashMapOf(
+                val params = hashMapOf<String, Any?>(
                     "message" to msg,
-                    "engagement_id" to engagementID,
-                    "sender_id" to Preferences.get(this, Preferences.KEY_USER_ID),
-                    "receiver_id" to "1",
-                    "sender_type" to "2",
-                    "receiver_type" to "1",
-                    "message_type" to "1",
+                    "engagement_id" to (engagementID.toIntOrNull() ?: 0),
+                    "sender_id" to (Preferences.get(this, Preferences.KEY_USER_ID)?.toIntOrNull() ?: 0),
+                    "receiver_id" to 1,
+                    "sender_type" to 2,
+                    "receiver_type" to 1,
+                    "message_type" to 1,
+                    "ticket_created_by" to 2,
                     "locale" to Preferences.get(this, Preferences.KEY_LANGUAGE)
                 )
 
+                android.util.Log.d("SUPPORT_CHAT_LOG", "onSendClicked: params=$params")
                 Log.i(TAG, "SendMessage param=${JSONObject(params as Map<*, *>)}")
 
                 MyApplication.REF_SMART_APPLICATION?.getSocketRequestManager()
@@ -475,18 +480,20 @@ class SupportChatActivity : BaseComposeActivity(),
                     put("label", getString(R.string.voice_message_sent))
                 }
 
-                val params = hashMapOf(
-                    "sender_id" to Preferences.get(this, Preferences.KEY_USER_ID),
-                    "receiver_id" to "1",
+                val params = hashMapOf<String, Any?>(
+                    "sender_id" to (Preferences.get(this, Preferences.KEY_USER_ID)?.toIntOrNull() ?: 0),
+                    "receiver_id" to 1,
                     "message" to fileUrl,
-                    "engagement_id" to engagementID,
-                    "sender_type" to "2",
-                    "receiver_type" to "1",
-                    "message_type" to "$msgType",
+                    "engagement_id" to (engagementID.toIntOrNull() ?: 0),
+                    "sender_type" to 2,
+                    "receiver_type" to 1,
+                    "message_type" to msgType,
+                    "ticket_created_by" to 2,
                     "chat_details" to chatDetails.toString(),
                     "locale" to Preferences.get(this, Preferences.KEY_LANGUAGE)
                 )
 
+                android.util.Log.d("SUPPORT_CHAT_LOG", "handleUploadSuccess: params=$params")
                 MyApplication.REF_SMART_APPLICATION?.getSocketRequestManager()
                     ?.emitSocketEvent_SendSupportMessage(
                         SocketConstant.CHANNEL_CHAT_ON_ENGAGEMENT, JSONObject(params as Map<*, *>), 11

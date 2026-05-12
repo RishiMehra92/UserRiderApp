@@ -295,6 +295,22 @@ class SignupEmailActivity : BaseComposeActivity() {
         } else {
             Preferences.save(this, Preferences.KEY_PROMO_SETTING, "")
         }
+        // Chasing promotion tiers
+        Preferences.save(
+            this, Preferences.KEY_CHASING_PROMOTION,
+            if (!data.chasingPromotion.isNullOrEmpty()) gson.toJson(data.chasingPromotion) else ""
+        )
+
+        // Promo eligibility gate — required by PromoHelper.refreshBanners().
+        // new_user_promo_eligible == 1 → new user, show promo strip.
+        // Without this save the pref defaults to 0 and refreshBanners() hides
+        // the strip for ALL new signups via the early-return guard.
+        Preferences.saveInt(this, Preferences.KEY_NEW_USER_PROMO_ELIGIBLE, data.new_user_promo_eligible)
+
+        // Wallet balance + currency — used by refreshBanners() to check outstanding
+        // balance and by the currency display throughout the app.
+        Preferences.save(this, Preferences.WALLET_BALANCE, data.money_in_wallet?.toString() ?: "0")
+        Preferences.save(this, Preferences.CURRENCY, data.currency ?: "")
 
         // Reverse API priority
         if (data.reverseApiPriority != null) {

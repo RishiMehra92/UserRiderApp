@@ -201,27 +201,38 @@ class PromotionActivity : BaseComposeActivity() {
     // ─────────────────────────────────────────────────────────────
 
     private fun mapToUiItem(promo: Promotion, index: Int, currency: String): PromotionItemUi {
-        // Max cashback label
         val cashbackeyList = promo.cashbackeyList
-        val maxLabel = if (cashbackeyList != null && cashbackeyList.isNotEmpty()) {
-            cashbackeyList[0].key ?: ""
+
+        // ── Cashback label + value ─────────────────────────────────────────
+        // Use the first cashbackeyList entry: key = label, values = pre-formatted amount.
+        // Fall back to discountMaximum + currency symbol if list is absent.
+        val maxCashbackLabel = if (!cashbackeyList.isNullOrEmpty()) {
+            cashbackeyList[0].key ?: getString(R.string.maximum_cashback)
         } else {
             getString(R.string.maximum_cashback)
         }
-        val maxCashbackText = "$maxLabel ${promo.discountMaximum ?: 0} $currency"
-
-        // Time left calculation (mirrors old adapter logic)
-        val timeLeftText = calculateTimeLeft(promo.endOn ?: "")
-
-        // Applied badge
-        val isApplied = try {
-            promo.isSelected == 1
-        } catch (_: Exception) {
-            false
+        val maxCashbackValue = if (!cashbackeyList.isNullOrEmpty()) {
+            cashbackeyList[0].values ?: "${promo.discountMaximum ?: 0}$currency"
+        } else {
+            "${promo.discountMaximum ?: 0}$currency"
         }
 
-        // Cashback list JSON for detail screen
-        val cashBackJson = if (cashbackeyList != null && cashbackeyList.isNotEmpty()) {
+        // ── Time left ─────────────────────────────────────────────────────
+        val timeLeftText = calculateTimeLeft(promo.endOn ?: "")
+
+        // ── Expired / Applied status ───────────────────────────────────────
+        // A tier is expired when the user's total ride_count has already reached
+        // or exceeded its fromRides upper-bound threshold.
+        val rideCount = promo.rideCount ?: 0
+        val fromRides = promo.fromRides            // null = no ride-range constraint
+        val isExpired = fromRides != null && rideCount >= fromRides
+
+        // Applied = server marked this tier as the active one AND it isn't expired.
+        // Only one tier has is_selected == 1 at a time.
+        val isApplied = promo.isSelected == 1 && !isExpired
+
+        // ── Cashback list JSON for detail screen ───────────────────────────
+        val cashBackJson = if (!cashbackeyList.isNullOrEmpty()) {
             Gson().toJson(cashbackeyList)
         } else {
             ""
@@ -229,10 +240,11 @@ class PromotionActivity : BaseComposeActivity() {
 
         return PromotionItemUi(
             title = promo.title ?: "",
-            maxCashbackLabel = maxCashbackText,
+            maxCashbackLabel = maxCashbackLabel,
+            maxCashbackValue = maxCashbackValue,
             timeLeftText = timeLeftText,
+            isExpired = isExpired,
             isApplied = isApplied,
-            isFirst = index == 0,
             description = promo.subDesc ?: "",
             promoImage = promo.promoImage ?: "",
             discountMax = promo.discountMaximum ?: 0,

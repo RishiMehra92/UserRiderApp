@@ -59,6 +59,9 @@ public final class LayoutFindDriverBinding implements ViewBinding {
   public final RelativeLayout clickOFBackgroundMap;
 
   @NonNull
+  public final ComposeView composeChasingPromoBanner;
+
+  @NonNull
   public final ComposeView composeDestSearchBar;
 
   @NonNull
@@ -361,19 +364,20 @@ public final class LayoutFindDriverBinding implements ViewBinding {
       @NonNull TextView btnChangeRegion, @NonNull TextView btnConfirmRequestDisabled,
       @NonNull TextView buttonConfirmRequest, @NonNull RelativeLayout buttonConfirmRequestDisable,
       @NonNull TextView buttonConfirmSchedule, @NonNull RelativeLayout clickOFBackgroundMap,
-      @NonNull ComposeView composeDestSearchBar, @NonNull ComposeView composeOutstandingTopBanner,
-      @NonNull ComposeView composePaymentSection, @NonNull ComposeView composePromoBanner,
-      @NonNull ComposeView composeRideOptions, @NonNull ComposeView composeUnifiedFindDriver,
-      @NonNull ComposeView composeVehicleList, @NonNull ComposeView composeVehicleListSecond,
-      @NonNull ConstraintLayout confirmDropLayout, @NonNull EditText editTextSearchConfirm,
-      @NonNull EditText editTextSearchDestConfirm, @NonNull LottieAnimationView fireworkNew,
-      @NonNull ImageView imageViewBackSearchConfirm, @NonNull ImageView imageViewPaymentModeConfirm,
-      @NonNull ImageView imageViewSearchConfirm, @NonNull ImageView imgBackDriver,
-      @NonNull ImageView imgCard, @NonNull ImageView imgConfirmLine,
-      @NonNull ImageView imgConfirmLine2, @NonNull RelativeLayout imgDestinationBack,
-      @NonNull RelativeLayout imgDestinationRight, @NonNull RelativeLayout imgDestinationRightNew,
-      @NonNull ImageView imgDimmer, @NonNull ImageView imgIconSourceConfirm,
-      @NonNull ImageView imgPromoIcon, @NonNull LinearLayout imgSetOnMapDestinationConfirm,
+      @NonNull ComposeView composeChasingPromoBanner, @NonNull ComposeView composeDestSearchBar,
+      @NonNull ComposeView composeOutstandingTopBanner, @NonNull ComposeView composePaymentSection,
+      @NonNull ComposeView composePromoBanner, @NonNull ComposeView composeRideOptions,
+      @NonNull ComposeView composeUnifiedFindDriver, @NonNull ComposeView composeVehicleList,
+      @NonNull ComposeView composeVehicleListSecond, @NonNull ConstraintLayout confirmDropLayout,
+      @NonNull EditText editTextSearchConfirm, @NonNull EditText editTextSearchDestConfirm,
+      @NonNull LottieAnimationView fireworkNew, @NonNull ImageView imageViewBackSearchConfirm,
+      @NonNull ImageView imageViewPaymentModeConfirm, @NonNull ImageView imageViewSearchConfirm,
+      @NonNull ImageView imgBackDriver, @NonNull ImageView imgCard,
+      @NonNull ImageView imgConfirmLine, @NonNull ImageView imgConfirmLine2,
+      @NonNull RelativeLayout imgDestinationBack, @NonNull RelativeLayout imgDestinationRight,
+      @NonNull RelativeLayout imgDestinationRightNew, @NonNull ImageView imgDimmer,
+      @NonNull ImageView imgIconSourceConfirm, @NonNull ImageView imgPromoIcon,
+      @NonNull LinearLayout imgSetOnMapDestinationConfirm,
       @NonNull LinearLayout imgSetOnMapSourceConfirm,
       @NonNull RelativeLayout linearLayoutOfferConfirm, @NonNull RelativeLayout llCashBackDriver,
       @NonNull LinearLayout llConfirmCurrentLocation,
@@ -428,6 +432,7 @@ public final class LayoutFindDriverBinding implements ViewBinding {
     this.buttonConfirmRequestDisable = buttonConfirmRequestDisable;
     this.buttonConfirmSchedule = buttonConfirmSchedule;
     this.clickOFBackgroundMap = clickOFBackgroundMap;
+    this.composeChasingPromoBanner = composeChasingPromoBanner;
     this.composeDestSearchBar = composeDestSearchBar;
     this.composeOutstandingTopBanner = composeOutstandingTopBanner;
     this.composePaymentSection = composePaymentSection;
@@ -613,6 +618,12 @@ public final class LayoutFindDriverBinding implements ViewBinding {
       id = R.id.clickOFBackgroundMap;
       RelativeLayout clickOFBackgroundMap = ViewBindings.findChildViewById(rootView, id);
       if (clickOFBackgroundMap == null) {
+        break missingId;
+      }
+
+      id = R.id.composeChasingPromoBanner;
+      ComposeView composeChasingPromoBanner = ViewBindings.findChildViewById(rootView, id);
+      if (composeChasingPromoBanner == null) {
         break missingId;
       }
 
@@ -1209,9 +1220,10 @@ public final class LayoutFindDriverBinding implements ViewBinding {
       return new LayoutFindDriverBinding((RelativeLayout) rootView, FailDialog, RRLoader,
           bannerSpacer, btnApplyPromoCodeTop, btnChangeRegion, btnConfirmRequestDisabled,
           buttonConfirmRequest, buttonConfirmRequestDisable, buttonConfirmSchedule,
-          clickOFBackgroundMap, composeDestSearchBar, composeOutstandingTopBanner,
-          composePaymentSection, composePromoBanner, composeRideOptions, composeUnifiedFindDriver,
-          composeVehicleList, composeVehicleListSecond, confirmDropLayout, editTextSearchConfirm,
+          clickOFBackgroundMap, composeChasingPromoBanner, composeDestSearchBar,
+          composeOutstandingTopBanner, composePaymentSection, composePromoBanner,
+          composeRideOptions, composeUnifiedFindDriver, composeVehicleList,
+          composeVehicleListSecond, confirmDropLayout, editTextSearchConfirm,
           editTextSearchDestConfirm, fireworkNew, imageViewBackSearchConfirm,
           imageViewPaymentModeConfirm, imageViewSearchConfirm, imgBackDriver, imgCard,
           imgConfirmLine, imgConfirmLine2, imgDestinationBack, imgDestinationRight,

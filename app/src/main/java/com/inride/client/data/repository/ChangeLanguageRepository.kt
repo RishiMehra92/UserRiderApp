@@ -20,8 +20,7 @@ class ChangeLanguageRepository @Inject constructor(
         return execute { apiServiceNew.getLanguageList(params) }
     }
 
-    /** Changes user language via /v8/customer/update_user_profile (callSignUpApi) */
-    suspend fun changeLanguage(params: HashMap<String, String>): BaseResult<VerifyOTPResponse> {
+     suspend fun changeLanguage(params: HashMap<String, String>): BaseResult<VerifyOTPResponse> {
         return execute { apiServiceNew.callSignUpApi(params) }
     }
 }

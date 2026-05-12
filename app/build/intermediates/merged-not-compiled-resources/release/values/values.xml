@@ -4118,8 +4118,8 @@
     <string name="code_cant_be_empty">Code can\'t be empty</string>
     <string name="code_not_matched">Code not matched</string>
     <string name="color_label">Color - </string>
-    <string name="com.google.firebase.crashlytics.mapping_file_id" ns1:ignore="UnusedResources,TypographyDashes" translatable="false">e0abaa31d7124deeb9d34253e3425794</string>
-    <string name="com.google.firebase.crashlytics.version_control_info">"generate_error_reason: NO_VALID_GIT_FOUND\n"</string>
+    <string name="com.google.firebase.crashlytics.mapping_file_id" ns1:ignore="UnusedResources,TypographyDashes" translatable="false">e2484518096c46f0abc6a462d7e8da7f</string>
+    <string name="com.google.firebase.crashlytics.version_control_info">"repositories {\n  system: GIT\n  local_root_path: \"$PROJECT_DIR\"\n  revision: \"eb2f32bed6f0589bcd04915ef89d0f1dc6a4dbb8\"\n}\n"</string>
     <string name="com_facebook_device_auth_instructions">Visit &lt;b>facebook.com/device&lt;/b> and enter the code shown above.</string>
     <string name="com_facebook_image_download_unknown_error">Unexpected error while downloading an image.</string>
     <string name="com_facebook_internet_permission_error_message">WebView login requires INTERNET permission</string>
@@ -4620,6 +4620,7 @@
     <string name="location_not_enabled_enable_from_settings">Location is not enabled. Do you want to enable it from settings menu?</string>
     <string name="location_permission_not_enabled">Location Permission \nNot Enabled</string>
     <string name="location_settings">Location Settings</string>
+    <string name="location_updated">Location Updated</string>
     <string name="lock">lock</string>
     <string name="lock_ride">Lock Ride</string>
     <string name="locking_ride">Locking Ride</string>

@@ -825,6 +825,9 @@ class ArrivingDriverViewModel @Inject constructor(
      * Calls UpdateLocationAPI to change the location without a fare confirmation step.
      */
     fun updatePickupLocation(lat: Double, lng: Double, address: String) {
+        val engagementId = _uiState.value.engagementId
+        android.util.Log.d("UPDATE_LOCATION", "updatePickupLocation: called lat=$lat lng=$lng address='$address' engagementId=$engagementId")
+
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
 
@@ -835,12 +838,16 @@ class ArrivingDriverViewModel @Inject constructor(
                 put("new_location_latitude", lat.toString())
                 put("new_location_longitude", lng.toString())
                 put("update_location_name", address)
-                put("engagement_id", _uiState.value.engagementId)
+                put("engagement_id", engagementId)
             }
+
+            android.util.Log.d("UPDATE_LOCATION", "updatePickupLocation: firing API update_locationV8 with engagementId=$engagementId")
 
             repository.updateLocationAPI(params)
                 .onSuccess { json ->
                     val flag = json.get("flag")?.asInt ?: 0
+                    val msg = json.get("message")?.asString ?: ""
+                    android.util.Log.d("UPDATE_LOCATION", "updatePickupLocation: API success flag=$flag message='$msg'")
                     if (flag == 143 || flag == 200) {
                         // Persist new pickup location locally
                         repository.savePreference(Preferences.KEY_SOURCE_NAME, address)
@@ -856,15 +863,21 @@ class ArrivingDriverViewModel @Inject constructor(
 
                         // Notify Activity to update map markers with new pickup coords.
                         _uiEvents.emit(ArrivingUiEvent.PickupLocationConfirmed(lat, lng, address))
-                       // _uiEvents.emit(ArrivingUiEvent.ShowToast("Pickup location updated"))
+
+                        // Show API response message in a popup on the Arriving screen.
+                        val apiMessage = msg.takeIf { it.isNotBlank() } ?: "Pickup location updated successfully"
+                        android.util.Log.d("UPDATE_LOCATION", "updatePickupLocation: emitting ShowLocationUpdateSuccessPopup message='$apiMessage'")
+                        _uiEvents.emit(ArrivingUiEvent.ShowLocationUpdateSuccessPopup(apiMessage))
                     } else {
                         _uiState.update { it.copy(isLoading = false) }
-                        val msg = json.get("message")?.asString ?: "Update failed"
-                        _uiEvents.emit(ArrivingUiEvent.ShowError(msg))
+                        val errMsg = msg.ifBlank { "Update failed (flag=$flag)" }
+                        android.util.Log.w("UPDATE_LOCATION", "updatePickupLocation: API returned non-success flag=$flag msg=$errMsg")
+                        _uiEvents.emit(ArrivingUiEvent.ShowError(errMsg))
                     }
                 }
                 .onFailure { e ->
                     _uiState.update { it.copy(isLoading = false) }
+                    android.util.Log.e("UPDATE_LOCATION", "updatePickupLocation: network failure ${e.message}", e)
                     _uiEvents.emit(ArrivingUiEvent.ShowError("Update failed: ${e.message}"))
                 }
         }
@@ -930,7 +943,8 @@ class ArrivingDriverViewModel @Inject constructor(
             result
                 .onSuccess { json ->
                     val flag = json.get("flag")?.asInt ?: 0
-                    if (flag == 200) {
+                    // 200 = standard success; 118 = "cancelled by InRide" — both mean ride is over.
+                    if (flag == 200 || flag == 118) {
                         stopEtaPolling()
                         clearRideData()
                         _uiEvents.emit(ArrivingUiEvent.NavigateToHome())
@@ -1293,7 +1307,7 @@ class ArrivingDriverViewModel @Inject constructor(
             append("From: ${state.pickupAddress}\n")
             append("To: ${state.dropAddress}\n")
             if (state.shareEncryptedId.isNotBlank()) {
-                append("Track: https://inride.com/track/${state.shareEncryptedId}")
+                append("Track: https://inride-admin.com/sharing-ecs/${state.shareEncryptedId}")
             }
         }
     }

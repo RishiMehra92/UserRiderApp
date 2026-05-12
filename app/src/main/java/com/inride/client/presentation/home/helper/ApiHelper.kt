@@ -1608,18 +1608,24 @@ class ApiHelper(private val activity: HomeActivity) {
                                                 }
                                             }
                                         } else {
-                                            activity.setCashbackVisibility(false)
-                                            activity.setCashbackVisibility(false)
+                                            // cashback.title is null — hide only the old XML cashback strip.
+                                            // Do NOT touch composePromoBanner; let refreshBanners() manage it.
+                                            activity.binding!!.includeFindDriver.swipeLayoutDriver.visibility = android.view.View.GONE
+                                            activity.binding!!.includeFindDriver.llCashBackDriver.visibility = android.view.View.GONE
                                             activity.binding!!.includeFindDriver.txtCashbackTitleDriver.text = ""
                                             activity.binding!!.includeFindDriver.txtDescriptionDriver.text = ""
                                             activity.binding!!.includeFindDriver.txtRideLeftDriver.text = ""
+                                            activity.promoHelper.refreshBanners()
                                         }
                                     } else {
-                                        activity.setCashbackVisibility(false)
-                                        activity.setCashbackVisibility(false)
+                                        // cashback is null — hide only the old XML cashback strip.
+                                        // Do NOT touch composePromoBanner; let refreshBanners() manage it.
+                                        activity.binding!!.includeFindDriver.swipeLayoutDriver.visibility = android.view.View.GONE
+                                        activity.binding!!.includeFindDriver.llCashBackDriver.visibility = android.view.View.GONE
                                         activity.binding!!.includeFindDriver.txtCashbackTitleDriver.text = ""
                                         activity.binding!!.includeFindDriver.txtDescriptionDriver.text = ""
                                         activity.binding!!.includeFindDriver.txtRideLeftDriver.text = ""
+                                        activity.promoHelper.refreshBanners()
                                     }
 
                                     // Region updates
@@ -1836,6 +1842,20 @@ class ApiHelper(private val activity: HomeActivity) {
                                             activity.Secondregions[savedSelectedIndex]!!.isSelected = true
                                         }
                                         activity.refreshVehicleLists(); activity.saveRegionCache()
+                                    }
+
+                                    // Safety guard: if regions is still empty after processing
+                                    // (e.g. cache/update path ran but no regions matched), retry
+                                    // the API call once after a short delay so the list is never
+                                    // silently blank. This covers the side-menu-navigation edge case.
+                                    if (activity.regions.isEmpty() && !activity.isSingleMapRidePanelActive()) {
+                                        logger.w("callApiGetRegionFare: regions empty after response — scheduling one retry in 1s")
+                                        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                                            if (activity.regions.isEmpty() && !activity.isSingleMapRidePanelActive()) {
+                                                logger.w("callApiGetRegionFare: retry fired, regions still empty")
+                                                activity.callApiGetRegionFare(showShimmer = true)
+                                            }
+                                        }, 1000)
                                     }
 
                                     // Button management
@@ -3864,9 +3884,27 @@ class ApiHelper(private val activity: HomeActivity) {
                 if (data.promo_code_setting != null) {
                     // PROMO_VISIBILITY: login_promo_setting_received
                     android.util.Log.d("PROMO_VISIBILITY", "login_promo_setting_received: promo_id=${data.promo_code_setting?.promo_id}")
-                    batch[Preferences.KEY_PROMO_SETTING] = gson.toJson(data.promo_code_setting)
+
+                    // If the server omits rides_taken inside promo_code_setting, fall back to
+                    // the top-level total_ride_teken field so the progress bar reflects actual progress.
+                    val promoToSave = if (data.promo_code_setting!!.rides_taken == null && data.total_ride_teken != null) {
+                        android.util.Log.d("PROMO_VISIBILITY", "promo_rides_taken_fallback: using total_ride_teken=${data.total_ride_teken} because rides_taken absent in promo_code_setting")
+                        data.promo_code_setting!!.copy(rides_taken = data.total_ride_teken)
+                    } else {
+                        data.promo_code_setting!!
+                    }
+
+                    batch[Preferences.KEY_PROMO_SETTING] = gson.toJson(promoToSave)
                     // PROMO_VISIBILITY: promo_session_saved
-                    android.util.Log.d("PROMO_VISIBILITY", "promo_session_saved: setting saved to preferences")
+                    android.util.Log.d("PROMO_VISIBILITY", "promo_session_saved: rides_taken=${promoToSave.rides_taken}, max_per_user=${promoToSave.max_per_user}")
+                }
+                batch[Preferences.KEY_NEW_USER_PROMO_ELIGIBLE] = data.new_user_promo_eligible
+                // Chasing promotion tiers (campaign for returning users)
+                if (!data.chasingPromotion.isNullOrEmpty()) {
+                    batch[Preferences.KEY_CHASING_PROMOTION] = gson.toJson(data.chasingPromotion)
+                    android.util.Log.d("CHASING_PROMO", "chasing_promotion_saved: count=${data.chasingPromotion!!.size}")
+                } else {
+                    batch[Preferences.KEY_CHASING_PROMOTION] = ""
                 }
                 
                 // 2. Wallet & Payment

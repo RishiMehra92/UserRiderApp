@@ -46,10 +46,21 @@ data class PromotionUiState(
 
 data class PromotionItemUi(
     val title: String = "",
+    /** Label for the cashback row, e.g. "Maximum Discount" */
     val maxCashbackLabel: String = "",
+    /** Pre-formatted value, e.g. "₹30" from cashbackeyList[0].values */
+    val maxCashbackValue: String = "",
     val timeLeftText: String = "",
+    /**
+     * True when ride_count >= fromRides — the user has already passed this tier.
+     * Shows a red "Expired" badge and "→ Next Promotion" in the footer.
+     */
+    val isExpired: Boolean = false,
+    /**
+     * True when is_selected == 1 AND NOT expired — the currently active tier.
+     * Shows dark navy background and "✓ Applied" in the footer.
+     */
     val isApplied: Boolean = false,
-    val isFirst: Boolean = false,
     // Extras for detail navigation
     val description: String = "",
     val promoImage: String = "",
@@ -198,8 +209,10 @@ private fun PromotionCard(
     item: PromotionItemUi,
     onClick: () -> Unit
 ) {
-    val bgColor = if (item.isFirst) Color(0xFF1E2046) else Color(0xFFF0F0F0)
-    val textColor = if (item.isFirst) Color.White else Color(0xFF595968)
+    // Applied → dark navy; Expired → light grey
+    val bgColor = if (item.isApplied) Color(0xFF1E2046) else Color(0xFFF0F0F0)
+    val textColor = if (item.isApplied) Color.White else Color(0xFF595968)
+    val dividerColor = if (item.isApplied) Color.White.copy(alpha = 0.3f) else Color(0xFFDDDDDD)
 
     Column(
         modifier = Modifier
@@ -208,50 +221,87 @@ private fun PromotionCard(
             .clip(RoundedCornerShape(8.dp))
             .background(bgColor)
             .clickable { onClick() }
-            .padding(8.dp)
+            .padding(horizontal = 12.dp, vertical = 10.dp)
     ) {
-        // Title
-        PoppinsText(
-            text = item.title,
-            fontWeight = FontWeight.Bold,
-            fontSize = 12.sp,
-            color = textColor
-        )
+        // ── Title row + Expired badge ──────────────────────────
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            PoppinsText(
+                text = item.title,
+                fontWeight = FontWeight.Bold,
+                fontSize = 13.sp,
+                color = textColor,
+                modifier = Modifier.weight(1f)
+            )
+            if (item.isExpired) {
+                PoppinsText(
+                    text = "Expired",
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 12.sp,
+                    color = Color(0xFFE53935)   // Material Red 600
+                )
+            }
+        }
 
-        Spacer(modifier = Modifier.height(5.dp))
+        Spacer(modifier = Modifier.height(6.dp))
 
-        // Max cashback
-        PoppinsText(
-            text = item.maxCashbackLabel,
-            fontSize = 12.sp,
-            color = textColor
-        )
+        // ── Cashback row: label on left, value on right ────────
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            PoppinsText(
+                text = item.maxCashbackLabel,
+                fontSize = 12.sp,
+                color = textColor
+            )
+            PoppinsText(
+                text = item.maxCashbackValue,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = textColor
+            )
+        }
 
-        Spacer(modifier = Modifier.height(5.dp))
+        Spacer(modifier = Modifier.height(8.dp))
 
-        // White divider
+        // ── Divider ────────────────────────────────────────────
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(1.dp)
-                .background(Color.White)
+                .background(dividerColor)
         )
 
-        Spacer(modifier = Modifier.height(5.dp))
+        Spacer(modifier = Modifier.height(8.dp))
 
-        // Bottom row: Next promotion / Applied badge / Time left
+        // ── Footer row ─────────────────────────────────────────
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            // Next promotion (only for non-first items)
-            if (!item.isFirst) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
+            when {
+                item.isApplied -> {
+                    // ✓ Applied
+                    Image(
+                        painter = painterResource(id = R.drawable.check_mark),
+                        contentDescription = "Applied",
+                        modifier = Modifier.size(14.dp)
+                    )
+                    Spacer(modifier = Modifier.width(5.dp))
+                    PoppinsText(
+                        text = stringResource(R.string.applied),
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 12.sp,
+                        color = Color.White
+                    )
+                }
+                item.isExpired -> {
+                    // → Next Promotion
                     Image(
                         painter = painterResource(id = R.drawable.next),
                         contentDescription = "Next",
@@ -264,29 +314,9 @@ private fun PromotionCard(
                         color = Color(0xFF595968)
                     )
                 }
+                else -> { /* pending tier — no left badge */ }
             }
 
-            // Applied badge
-            if (item.isApplied) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Image(
-                        painter = painterResource(id = R.drawable.check_mark),
-                        contentDescription = "Applied",
-                        modifier = Modifier.size(12.dp)
-                    )
-                    Spacer(modifier = Modifier.width(5.dp))
-                    PoppinsText(
-                        text = stringResource(R.string.applied),
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 12.sp,
-                        color = if (item.isFirst) Color.White else Color(0xFF595968)
-                    )
-                }
-            }
-
-            // Time left (aligned to end)
             Spacer(modifier = Modifier.weight(1f))
             PoppinsText(
                 text = item.timeLeftText,

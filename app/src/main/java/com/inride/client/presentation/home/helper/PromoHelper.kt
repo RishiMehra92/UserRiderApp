@@ -7,6 +7,8 @@ import com.inride.client.core.common.Preferences
 import com.google.gson.GsonBuilder
 import com.google.gson.reflect.TypeToken
 import com.inride.client.domain.models.verifyOTP.PromoSetting
+import com.inride.client.domain.models.verifyOTP.ChasingPromotion
+import com.inride.client.presentation.home.ui.ChasingPromoBannerUiState
 import com.inride.client.R
 import android.view.View
 
@@ -85,13 +87,107 @@ class PromoHelper(private val activity: HomeActivity) {
 
         // VALIDATION: promo_code_setting != null, promo_id exists, promo_id > 0
         val isValidPromo = promoSetting != null && promoSetting.promo_id != null && promoSetting.promo_id > 0
-        
+
+        if (isValidPromo) {
+            android.util.Log.d("PROMO_UI", "promo_setting_loaded: promo_id=${promoSetting?.promo_id}, code=${promoSetting?.promo_code}")
+        } else {
+            android.util.Log.d("PROMO_UI", "promo_strip_hidden_invalid_promo: promoSetting=${promoSetting}, isValidPromo=false")
+        }
+
+        // Chasing promotion is for RETURNING users — always evaluate before the eligibility gate
+        refreshChasingBanner()
+
+        // --- Eligibility gate ---
+        // new_user_promo_eligible = 1 → new user, show promo strip
+        // new_user_promo_eligible = 0 → existing user (has prior rides), hide promo strip entirely
+        val newUserPromoEligible = Preferences.getInt(activity.mContext, Preferences.KEY_NEW_USER_PROMO_ELIGIBLE)
+        android.util.Log.d("PROMO_UI", "new_user_promo_eligible: value=$newUserPromoEligible")
+
+        if (newUserPromoEligible != 1) {
+            android.util.Log.d("PROMO_UI", "promo_strip_hidden_not_eligible: new_user_promo_eligible=$newUserPromoEligible, hiding strip")
+            hidePromoBanner()
+            // Still evaluate outstanding balance independently — it's unrelated to promo eligibility
+            if (hasOutstanding) {
+                val rawBalance = try { Preferences.get(activity.mContext, Preferences.WALLET_BALANCE) } catch (e: Exception) { balanceFloat.toString() }
+                val message = "${activity.getString(R.string.you_have)} ${activity.mCurrency} $rawBalance ${activity.getString(R.string.outstanding)}"
+                showOutstandingTopBanner(PromoBannerUiState(isVisible = true, title = message, isOutstanding = true, backgroundColorHex = "#002366"))
+            } else {
+                hideOutstandingTopBanner()
+            }
+            return
+        }
+
+        // --- Progress UI business logic (only reached when new_user_promo_eligible == 1) ---
+        val maxPerUser = promoSetting?.max_per_user ?: 0
+        android.util.Log.d("PROMO_UI", "max_per_user_value: maxPerUser=$maxPerUser")
+
+        val ridesTaken = promoSetting?.rides_taken ?: 0
+        android.util.Log.d("PROMO_UI", "rides_taken_value: ridesTaken=$ridesTaken, newUserPromoEligible=$newUserPromoEligible")
+
+        // --- Guard: all promo rides exhausted ---
+        // If rides_taken >= max_per_user (and a limit exists), the user has used every promo ride.
+        // Hide the strip so they don't see an "Apply Code" prompt they can't use.
+        if (maxPerUser > 0 && ridesTaken >= maxPerUser) {
+            android.util.Log.d("PROMO_UI", "promo_strip_hidden_exhausted: ridesTaken=$ridesTaken >= maxPerUser=$maxPerUser")
+            hidePromoBanner()
+            if (hasOutstanding) {
+                val rawBalance = try { Preferences.get(activity.mContext, Preferences.WALLET_BALANCE) } catch (e: Exception) { balanceFloat.toString() }
+                val message = "${activity.getString(R.string.you_have)} ${activity.mCurrency} $rawBalance ${activity.getString(R.string.outstanding)}"
+                showOutstandingTopBanner(PromoBannerUiState(isVisible = true, title = message, isOutstanding = true, backgroundColorHex = "#002366"))
+            } else {
+                hideOutstandingTopBanner()
+            }
+            return
+        }
+
+        // --- Guard: blank promo title or description ---
+        // A promo with no displayable content makes no sense to show to the user.
+        val promoTitle = promoSetting?.promo_title?.trim() ?: ""
+        val promoDesc  = promoSetting?.promo_desc?.trim()  ?: ""
+        if (!isValidPromo || promoTitle.isBlank()) {
+            android.util.Log.d("PROMO_UI", "promo_strip_hidden_blank_content: title='$promoTitle', desc='$promoDesc'")
+            hidePromoBanner()
+            if (hasOutstanding) {
+                val rawBalance = try { Preferences.get(activity.mContext, Preferences.WALLET_BALANCE) } catch (e: Exception) { balanceFloat.toString() }
+                val message = "${activity.getString(R.string.you_have)} ${activity.mCurrency} $rawBalance ${activity.getString(R.string.outstanding)}"
+                showOutstandingTopBanner(PromoBannerUiState(isVisible = true, title = message, isOutstanding = true, backgroundColorHex = "#002366"))
+            } else {
+                hideOutstandingTopBanner()
+            }
+            return
+        }
+
+        val shouldShowProgress = maxPerUser > 1
+        val safeRidesTaken = ridesTaken.coerceIn(0, maxPerUser)
+        // currentStep is 1-based: next ride to complete. Cap at maxPerUser so we never exceed total.
+        val currentStep = (safeRidesTaken + 1).coerceAtMost(maxPerUser)
+
+        if (shouldShowProgress) {
+            android.util.Log.d("PROMO_UI", "promo_progress_visible: maxPerUser=$maxPerUser, currentStep=$currentStep, safeRidesTaken=$safeRidesTaken")
+            android.util.Log.d("PROMO_UI", "promo_progress_current_step: step=$currentStep/$maxPerUser")
+        } else {
+            android.util.Log.d("PROMO_UI", "promo_progress_hidden_max_per_user_zero_or_one: maxPerUser=$maxPerUser")
+        }
+
         val hasPromo = (isValidPromo && !activity.isPromoApplied) || activity.isPromoVisible
 
         if (isValidPromo && !activity.isPromoApplied && !hasPromo) {
              // PROMO_VISIBILITY: promo_hide_blocked_valid_login_promo_exists
              android.util.Log.d("PROMO_VISIBILITY", "promo_hide_blocked_valid_login_promo_exists: valid promo found in session")
         }
+
+        // Build the promo banner state (shared for both outstanding and normal paths)
+        fun buildPromoBannerState() = PromoBannerUiState(
+            isVisible = true,
+            title = promoTitle,
+            description = promoDesc,
+            imageUrl = promoSetting?.promo_icon ?: "",
+            isApplied = false,
+            backgroundColorHex = promoSetting?.popup_colur_code ?: "",
+            showProgress = shouldShowProgress,
+            progressCurrent = if (shouldShowProgress) currentStep else 0,
+            progressTotal = if (shouldShowProgress) maxPerUser else 0
+        )
 
         if (hasOutstanding) {
             val rawBalance = try { Preferences.get(activity.mContext, Preferences.WALLET_BALANCE) } catch (e: Exception) { balanceFloat.toString() }
@@ -107,16 +203,9 @@ class PromoHelper(private val activity: HomeActivity) {
             showOutstandingTopBanner(outstandingState)
 
             if (hasPromo) {
-                showPromoBanner(
-                    PromoBannerUiState(
-                        isVisible = true,
-                        title = promoSetting?.promo_title ?: "",
-                        description = promoSetting?.promo_desc ?: "",
-                        imageUrl = promoSetting?.promo_icon ?: "",
-                        isApplied = false,
-                        backgroundColorHex = promoSetting?.popup_colur_code ?: ""
-                    )
-                )
+                val state = buildPromoBannerState()
+                android.util.Log.d("PROMO_UI", "promo_strip_rendered: title=${state.title}, showProgress=${state.showProgress}, step=${state.progressCurrent}/${state.progressTotal}")
+                showPromoBanner(state)
             } else {
                 hidePromoBanner()
             }
@@ -124,19 +213,43 @@ class PromoHelper(private val activity: HomeActivity) {
             // No outstanding balance
             hideOutstandingTopBanner()
             if (hasPromo) {
-                showPromoBanner(
-                    PromoBannerUiState(
-                        isVisible = true,
-                        title = promoSetting?.promo_title ?: "",
-                        description = promoSetting?.promo_desc ?: "",
-                        imageUrl = promoSetting?.promo_icon ?: "",
-                        isApplied = false,
-                        backgroundColorHex = promoSetting?.popup_colur_code ?: ""
-                    )
-                )
+                val state = buildPromoBannerState()
+                android.util.Log.d("PROMO_UI", "promo_strip_rendered: title=${state.title}, showProgress=${state.showProgress}, step=${state.progressCurrent}/${state.progressTotal}")
+                showPromoBanner(state)
             } else {
                 hidePromoBanner()
             }
+        }
+    }
+
+    /**
+     * Reads the persisted `chasing_promotion` JSON and updates [HomeActivity.chasingPromoBannerState].
+     * Called every time [refreshBanners] runs (login, session sync, etc.).
+     */
+    fun refreshChasingBanner() {
+        val json = Preferences.get(activity.mContext, Preferences.KEY_CHASING_PROMOTION)
+        if (json.isNullOrBlank()) {
+            activity.chasingPromoBannerState = ChasingPromoBannerUiState(isVisible = false)
+            activity.setChasingBannerVisibility(false)
+            android.util.Log.d("CHASING_PROMO", "chasing_banner_hidden: no data in preferences")
+            return
+        }
+        try {
+            val type = object : TypeToken<List<ChasingPromotion>>() {}.type
+            val tiers: List<ChasingPromotion> = GsonBuilder().create().fromJson(json, type) ?: emptyList()
+            if (tiers.isEmpty()) {
+                activity.chasingPromoBannerState = ChasingPromoBannerUiState(isVisible = false)
+                activity.setChasingBannerVisibility(false)
+                android.util.Log.d("CHASING_PROMO", "chasing_banner_hidden: empty list")
+                return
+            }
+            activity.chasingPromoBannerState = ChasingPromoBannerUiState(isVisible = true, tiers = tiers)
+            activity.setChasingBannerVisibility(true)
+            android.util.Log.d("CHASING_PROMO", "chasing_banner_shown: tiers=${tiers.size}, selected=${tiers.count { it.isSelected == 1 }}")
+        } catch (e: Exception) {
+            activity.chasingPromoBannerState = ChasingPromoBannerUiState(isVisible = false)
+            activity.setChasingBannerVisibility(false)
+            android.util.Log.e("CHASING_PROMO", "chasing_banner_parse_error: ${e.message}")
         }
     }
 }

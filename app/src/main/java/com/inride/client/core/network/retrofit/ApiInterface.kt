@@ -101,19 +101,6 @@ interface ApiInterface {
     @POST("get_current_user_status")
     fun getUserCurrentStatusCallback(@FieldMap params: java.util.HashMap<String, String>): Call<RideStatusResponse>
 
-    @FormUrlEncoded
-    @POST("v8/customer/update_user_profile")
-    fun callSignUpApiCallback(@FieldMap params: java.util.HashMap<String, String>): Call<VerifyOTPResponse>
-
-
-    @FormUrlEncoded
-    @POST("v8/customer/logout_user")
-    fun logoutUserCallback(@FieldMap params: java.util.HashMap<String, String>): Call<LogouResponse>
-
-
-    @FormUrlEncoded
-    @POST("v8/customer/delete_account")
-    fun DeleteAccount(@FieldMap params: java.util.HashMap<String, String>): Call<LogouResponse>
 
     @FormUrlEncoded
     @POST("v8/customer/rides/update_locationV8")

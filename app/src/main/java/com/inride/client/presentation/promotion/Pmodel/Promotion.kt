@@ -170,11 +170,15 @@ data class Promotion(
 
     @SerializedName("toRides")
     @Expose
-    var toRides: Any? = null,
+    var toRides: Int? = null,
 
     @SerializedName("fromRides")
     @Expose
-    var fromRides: Any? = null,
+    var fromRides: Int? = null,
+
+    @SerializedName("ride_count")
+    @Expose
+    var rideCount: Int? = null,
 
     @SerializedName("remove_coupons")
     @Expose

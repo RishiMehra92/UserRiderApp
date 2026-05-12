@@ -58,6 +58,8 @@ data class Datum(
     @SerializedName("payout_error_message") @Expose var payout_error_message: String? = null,
     @SerializedName("payout_error_message_low_wallet") @Expose var payout_error_message_low_wallet: String? = null,
     @SerializedName("promo_code_setting") @Expose var promo_code_setting: PromoSetting? = null,
+    /** 1 = new user eligible for first-ride promo; 0 = existing user (rides_taken may be absent). */
+    @SerializedName("new_user_promo_eligible") @Expose var new_user_promo_eligible: Int = 0,
     @SerializedName("callLogs") @Expose var callLogs: List<Any>? = null,
     @SerializedName("is_houry_ride_enabled") @Expose var is_houry_ride_enabled: Int = 1,
     @SerializedName("is_wallet_enabled") @Expose var is_wallet_enabled: Int = 1,
@@ -70,5 +72,7 @@ data class Datum(
     @SerializedName("force_upate_popup") @Expose var forceUpdate: ForceUpdate? = null,
     @SerializedName("popup_data") @Expose var popupData: PopupData? = null,
     @SerializedName("inApp_popup_data") @Expose var inAppPopupData: InAppPopupData? = null,
-    @SerializedName("userRatings") @Expose var userRatings: Any? = null
+    @SerializedName("userRatings") @Expose var userRatings: Any? = null,
+    /** Chasing-promotion tiers for returning users. Non-null when server sends campaign data. */
+    @SerializedName("chasing_promotion") @Expose var chasingPromotion: List<ChasingPromotion>? = null
 )

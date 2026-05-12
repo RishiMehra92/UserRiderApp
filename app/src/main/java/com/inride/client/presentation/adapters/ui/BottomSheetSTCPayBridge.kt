@@ -9,11 +9,11 @@ object BottomSheetSTCPayBridge {
     fun setupContent(
         composeView: ComposeView,
         context: Context,
-        noteText: String = "Please enter valid amount",
+        noteText: String = "",   // kept for call-site compat, no longer used in compose
         onBack: () -> Unit,
         onSubmit: (String) -> Unit
     ) {
-        val bottomSheetCompose = BottomSheetSTCPayCompose(context, noteText)
+        val bottomSheetCompose = BottomSheetSTCPayCompose(context)
         bottomSheetCompose.setCallbacks(onBack, onSubmit)
 
         composeView.apply {

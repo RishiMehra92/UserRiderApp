@@ -11,5 +11,9 @@ data class PromoSetting(
     @SerializedName("promo_icon") @Expose var promo_icon: String? = null,
     @SerializedName("popup_colur_code") @Expose var popup_colur_code: String? = null,
     @SerializedName("promo_title_ar") @Expose var promo_title_ar: String? = null,
-    @SerializedName("promo_desc_ar") @Expose var promo_desc_ar: String? = null
+    @SerializedName("promo_desc_ar") @Expose var promo_desc_ar: String? = null,
+    /** Total number of times this promo can be used per user. 0/1 = no progress UI; >1 = show progress. */
+    @SerializedName("max_per_user") @Expose var max_per_user: Int = 0,
+    /** How many promo rides this user has already taken. Nullable for old users — use 0 if absent. */
+    @SerializedName("rides_taken") @Expose var rides_taken: Int? = null
 )

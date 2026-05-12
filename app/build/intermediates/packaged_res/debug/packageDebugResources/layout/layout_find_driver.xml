@@ -210,6 +210,13 @@
                     android:layout_height="10dp"
                     android:visibility="gone" />
 
+                <!-- Chasing-promotion banner (returning-user campaign tiers) -->
+                <androidx.compose.ui.platform.ComposeView
+                    android:id="@+id/composeChasingPromoBanner"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:visibility="gone" />
+
                 <androidx.compose.ui.platform.ComposeView
                     android:id="@+id/composePromoBanner"
                     android:layout_width="match_parent"

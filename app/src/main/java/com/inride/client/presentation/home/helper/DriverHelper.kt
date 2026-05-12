@@ -51,6 +51,12 @@ class DriverHelper(private val activity: HomeActivity) {
             activity.isRideCancelByUser = "Yes"
         }
 
+        // Reset applied state so the promo strip shows fresh for every new location selection.
+        // If the user applied a promo and then edits/goes back, the strip should reappear.
+        activity.isPromoApplied = false
+        activity.appliedPromo = 0
+        activity.appliedPromoId = null
+
         // Check and show promo banner if available
         activity.refrralHelper.checkPromoAppliedStrip()
         activity.loadRegionCache(); activity.isFromDriver = true
@@ -348,14 +354,16 @@ class DriverHelper(private val activity: HomeActivity) {
 
         // Optimization: Defer heavy background work to ensure UI appears instantly
         // Using a small delay (100ms) to ensure the entrance animations and layout are fully done.
+        // NOTE: We do NOT gate on relativeFindDriver.visibility here — we just set it visible above,
+        // but layout passes or a brief navigation edge-case could cause visibility to momentarily
+        // differ. Gating caused a silent skip → blank vehicle list after side-menu navigation.
+        // Instead, guard only on the ride-active state (cannot fetch fares mid-ride).
         activity.binding!!.includeFindDriver.relativeFindDriver!!.postDelayed({
-            if (activity.binding!!.includeFindDriver.relativeFindDriver!!.visibility == View.VISIBLE &&
-                !activity.isSingleMapRidePanelActive()
-            ) {
+            if (!activity.isSingleMapRidePanelActive()) {
                 android.util.Log.i("BOOK_AGAIN_PERF", "background_loading_started: ${System.currentTimeMillis()}")
                 android.util.Log.i("BOOK_AGAIN_PERF", "region_fare_api_started: ${System.currentTimeMillis()}")
                 activity.callApiGetRegionFare()
-            } else if (activity.isSingleMapRidePanelActive()) {
+            } else {
                 logger.w("openFindADriverScreen: skipped region fare because active ride panel=${activity.rideStateManager.currentPanel}")
             }
 

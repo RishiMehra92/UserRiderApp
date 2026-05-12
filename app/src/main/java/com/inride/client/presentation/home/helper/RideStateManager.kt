@@ -25,13 +25,13 @@ class RideStateManager(private val activity: HomeActivity) {
     var currentPanel: HomeRidePanel = HomeRidePanel.IDLE
         private set
 
-    fun setPanel(panel: HomeRidePanel) {
+    fun setPanel(panel: HomeRidePanel, force: Boolean = false) {
         if (currentPanel == panel && panel != HomeRidePanel.FIND_DRIVER) {
             android.util.Log.d("RideStateManager", "setPanel: already in state $panel, skipping")
             return
         }
 
-        if (panel == HomeRidePanel.FIND_DRIVER && isRideActive()) {
+        if (panel == HomeRidePanel.FIND_DRIVER && isRideActive() && !force) {
             android.util.Log.w("RideStateManager", "UI_DIAGNOSTIC: setPanel: REJECTED - cannot switch to FIND_DRIVER while ride is active (current=$currentPanel)")
             return
         }

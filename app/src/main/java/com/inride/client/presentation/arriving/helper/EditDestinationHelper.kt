@@ -364,7 +364,8 @@ class EditDestinationHelper(
             "new_location_latitude" to dropLat,
             "new_location_longitude" to dropLong,
             "update_location_name" to description,
-            "engagement_id" to (lastEngagementInfo?.engagementId?.toString() ?: currentEngagementId)
+            "engagement_id" to (lastEngagementInfo?.engagementId?.toString() ?: currentEngagementId),
+            "update_location_type" to "DESTINATION"
         )
         if (isConfirm) {
             params["is_confirm"] = "true"

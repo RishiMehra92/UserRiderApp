@@ -66,6 +66,8 @@ import com.google.android.gms.maps.GoogleMap.OnMarkerClickListener
 import com.google.android.gms.maps.MapsInitializer
 import com.google.android.gms.maps.OnMapReadyCallback
 import com.google.android.gms.maps.SupportMapFragment
+import com.google.android.gms.maps.model.Circle
+import com.google.android.gms.maps.model.CircleOptions
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.LatLngBounds
 import com.google.android.gms.maps.model.Marker
@@ -727,8 +729,10 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
     // ─── Compose Promo Banner State ─────────────────────────
     var composePromoBanner: ComposeView? = null
     var composeOutstandingTopBanner: ComposeView? = null
+    var composeChasingPromoBanner: ComposeView? = null
     var promoBannerState by mutableStateOf(PromoBannerUiState())
     var outstandingTopBannerState by mutableStateOf(PromoBannerUiState())
+    var chasingPromoBannerState by mutableStateOf(com.inride.client.presentation.home.ui.ChasingPromoBannerUiState())
 
     // ─── Compose Payment Section State ───────────────────────
     private var composePaymentSection: ComposeView? = null
@@ -744,6 +748,14 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
 
     // ─── Cancel Ride Helper (self-contained state + overlay) ──
     val cancelRideHelper by lazy { CancelRideHelper(this) }
+
+    // ─── Edit Destination Helper (search popup + update_locationV8 DESTINATION) ──
+    val editDestinationHelper by lazy {
+        com.inride.client.presentation.arriving.helper.EditDestinationHelper(this) { loc, lat, lng ->
+            // API was already called inside the helper; just sync ViewModel state.
+            arrivingViewModel.updateDestination(lat.toDouble(), lng.toDouble(), loc)
+        }
+    }
 
     // ─── No Region Driver Helper (self-contained state + overlay) ──
     val noRegionDriverHelper by lazy {
@@ -786,6 +798,12 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
     private var composePlacePicker: ComposeView? = null
     val placePickerState = PlacePickerState()
     private var isRidePlacePickerSession = false
+
+    // ─── Geofence (Update Current Location) ─────────────────────
+    /** The circle overlay drawn on the map for the 120 m geofence. Null when picker is closed. */
+    private var geofenceCircleOverlay: com.google.android.gms.maps.model.Circle? = null
+    /** Centre of the active geofence — pickup location when "Update Current Location" was opened. */
+    var geofenceCenter: LatLng? = null
 
     // ─── Compose InApp Popup State ──────────────────────────
     private var composeInAppBanner: ComposeView? = null
@@ -1283,6 +1301,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         // Defer heavy Compose initializations to keep main thread free for entrance animation
         composeRideOptions = binding!!.includeFindDriver.composeRideOptions
         composePromoBanner = binding!!.includeFindDriver.composePromoBanner
+        composeChasingPromoBanner = binding!!.includeFindDriver.composeChasingPromoBanner
         composeOutstandingTopBanner = binding!!.includeFindDriver.composeOutstandingTopBanner
         composeVehicleList = binding!!.includeFindDriver.composeVehicleList
         composeVehicleListSecond = binding!!.includeFindDriver.composeVehicleListSecond
@@ -1300,6 +1319,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             delay(150)
             setupDestSearchBarCompose()
             setupRideOptionsCompose()
+            setupChasingPromoBannerCompose()
             setupPromoBannerCompose()
             setupOutstandingTopBannerCompose()
             setupPaymentComposeSection()
@@ -1814,25 +1834,12 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                     onSafety = { arrivingViewModel.showSafetySheet() },
                     onUpdateFare = { arrivingViewModel.showUpdateFareSheet() },
                     onEditDestination = {
-                        mMap?.setPadding(0, 0, 0, 0)
-                        currentEditFocus = true
-                        isRidePlacePickerSession = true
-                        showComposeWhereToSheet(false)
-                        binding?.includeHomeInitial?.whereToLayout?.visibility = View.GONE
-                        placePickerState.isVisible = true
-                        placePickerState.isSource = false
-                        placePickerState.buttonText = getString(R.string.confirm_destination)
-                        placePickerState.placeName = getString(R.string.set_destination)
-                        placePickerState.placeAddress = getString(R.string.confirm_your_destination)
-                        placePickerState.isLoading = true
-                        placePickerState.skipInitialShimmer = false
-                        activeRideMapHelper.removePickupMarker()
-                        activeRideMapHelper.removeActiveRidePolyline()
-                        binding?.composeRidePanel?.visibility = View.GONE
-                        binding?.composePlacePicker?.visibility = View.VISIBLE
-                        
-                        val currentDest = LatLng(arrivingState.dropLocation?.latitude ?: currentLatitude, arrivingState.dropLocation?.longitude ?: currentLongitude)
-                        mMap?.moveCamera(CameraUpdateFactory.newLatLngZoom(currentDest, 16f))
+                        // Open the Edit Destination search popup instead of the map picker.
+                        editDestinationHelper.show(
+                            pickupAddress = arrivingState.pickupAddress,
+                            dropAddress = arrivingState.dropAddress,
+                            engagementId = arrivingState.engagementId
+                        )
                     },
                     onUpdateCurrentLocation = {
                         mMap?.setPadding(0, 0, 0, 0)
@@ -1847,13 +1854,31 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                         placePickerState.placeAddress = getString(R.string.confirm_pickup_loc)
                         placePickerState.isLoading = true
                         placePickerState.skipInitialShimmer = false
+                        // Confirm is enabled at the start — marker begins at the geofence centre.
+                        placePickerState.isConfirmEnabled = true
                         activeRideMapHelper.removePickupMarker()
                         activeRideMapHelper.removeActiveRidePolyline()
                         binding?.composeRidePanel?.visibility = View.GONE
                         binding?.composePlacePicker?.visibility = View.VISIBLE
-                        
-                        val currentPickup = LatLng(arrivingState.pickupLocation?.latitude ?: currentLatitude, arrivingState.pickupLocation?.longitude ?: currentLongitude)
+
+                        val currentPickup = LatLng(
+                            arrivingState.pickupLocation?.latitude ?: currentLatitude,
+                            arrivingState.pickupLocation?.longitude ?: currentLongitude
+                        )
                         mMap?.moveCamera(CameraUpdateFactory.newLatLngZoom(currentPickup, 17f))
+
+                        // Draw 120 m geofence circle centred at the original pickup location.
+                        geofenceCircleOverlay?.remove()
+                        geofenceCenter = currentPickup
+                        geofenceCircleOverlay = mMap?.addCircle(
+                            CircleOptions()
+                                .center(currentPickup)
+                                .radius(com.inride.client.presentation.home.helper.MapHelper.GEOFENCE_RADIUS_METERS)
+                                .strokeColor(android.graphics.Color.parseColor("#FF1976D2"))   // solid blue stroke
+                                .fillColor(android.graphics.Color.parseColor("#261976D2"))      // 15% opaque blue fill
+                                .strokeWidth(3f)
+                        )
+                        android.util.Log.d("GEOFENCE", "geofence_circle_drawn: center=$currentPickup radius=${com.inride.client.presentation.home.helper.MapHelper.GEOFENCE_RADIUS_METERS}m")
                     },
                     onBackClick = {
                         if (arrivingState.ridePhase != com.inride.client.presentation.arriving.model.RidePhase.STARTED) {
@@ -3437,8 +3462,16 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         
         if (!savedJson.isNullOrEmpty()) {
             try {
-                val listType = object : TypeToken<kotlin.collections.List<SavedAddress>>() {}.type
-                apiSavedAddresses = gson.fromJson(savedJson, listType) ?: emptyList()
+                val listType = object : TypeToken<ArrayList<SavedAddress>>() {}.type
+                @Suppress("UNCHECKED_CAST")
+                val raw = (gson.fromJson<Any>(savedJson, listType) as? ArrayList<SavedAddress>) ?: ArrayList<SavedAddress>()
+                // Deduplicate by (lat, lng) in case the cache was written before this fix
+                val seen = mutableSetOf<Pair<Double, Double>>()
+                apiSavedAddresses = raw.filter { item ->
+                    val lat = item.lat ?: return@filter true
+                    val lng = item.lng ?: return@filter true
+                    seen.add(Pair(lat, lng))
+                }
             } catch (e: Exception) { logger.e("Restore saved cache failed", e) }
         } else {
             apiSavedAddresses = emptyList()
@@ -3783,8 +3816,12 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
 
     // Open Find a Driver Layout
     fun openFindADriverScreen(isFrom: String) {
-        if (rideStateManager.isRideActive()) {
-            logger.w("openFindADriverScreen: ABORTED - cannot open Find Driver while ride is active (state=${rideStateManager.currentPanel})")
+        val isCancellation = isFrom == "RIDE_CANCEL" || isFrom == "RIDE_CANCEL_SOCKET"
+        if (rideStateManager.isRideActive() && !isCancellation) {
+            val stackTrace = Thread.currentThread().stackTrace
+                .drop(2).take(8)
+                .joinToString(" ← ") { "${it.className.substringAfterLast('.')}.${it.methodName}:${it.lineNumber}" }
+            logger.w("openFindADriverScreen: ABORTED - cannot open Find Driver while ride is active (state=${rideStateManager.currentPanel}) isFrom=$isFrom\n  CALLER: $stackTrace")
             return
         }
 
@@ -3803,8 +3840,8 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
 
         openFindDriverFrom = isFrom
         wasSheetExpanded = behaviorInitial?.state == com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED
-        rideStateManager.setPanel(com.inride.client.presentation.home.helper.HomeRidePanel.FIND_DRIVER)
-        if (isFrom == "RIDE_CANCEL") {
+        rideStateManager.setPanel(com.inride.client.presentation.home.helper.HomeRidePanel.FIND_DRIVER, force = isCancellation)
+        if (isCancellation) {
             activeRideMapHelper.clearActiveRideMapData()
         }
         isFromDriver = true
@@ -3853,6 +3890,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             binding?.includeFindDriver?.swipeLayoutDriver?.visibility = View.GONE
             binding?.includeFindDriver?.llCashBackDriver?.visibility = View.GONE
             binding?.includeFindDriver?.composePromoBanner?.visibility = View.GONE
+            binding?.includeFindDriver?.composeChasingPromoBanner?.visibility = View.GONE
             removeInAppBanner()
             removeInAppStory()
             return
@@ -4087,7 +4125,11 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 arrivingViewModel.uiEvents.collect { event ->
                     when (event) {
                         is com.inride.client.presentation.arriving.model.ArrivingUiEvent.NavigateToHome -> {
-                            openFindADriverScreen("RIDE_CANCEL")
+                            // rideStateManager.currentPanel is still ARRIVING here, so calling
+                            // openFindADriverScreen directly would be aborted by its isRideActive() guard.
+                            // setPanel(CANCELLED) first resets currentPanel to CANCELLED (not isRideActive),
+                            // then internally calls openFindADriverScreen("RIDE_CANCEL_SOCKET").
+                            rideStateManager.setPanel(com.inride.client.presentation.home.helper.HomeRidePanel.CANCELLED)
                         }
                         is com.inride.client.presentation.arriving.model.ArrivingUiEvent.NavigateToRating -> {
                             val intent = Intent(mContext, com.inride.client.presentation.rating.RatingScreenActivity::class.java).apply {
@@ -4130,6 +4172,27 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                         is com.inride.client.presentation.arriving.model.ArrivingUiEvent.PickupLocationConfirmed -> {
                             // Map update delegated to helper (Phase 4)
                         }
+                        is com.inride.client.presentation.arriving.model.ArrivingUiEvent.ShowLocationUpdateSuccessPopup -> {
+                            android.util.Log.d("UPDATE_LOCATION", "ShowLocationUpdateSuccessPopup received: ${event.message}")
+                            // Show the API response message in a light-themed AlertDialog.
+                            runOnUiThread {
+                                val dialog = android.app.AlertDialog.Builder(
+                                    this@HomeActivity,
+                                    android.R.style.Theme_Material_Light_Dialog_Alert
+                                )
+                                    .setTitle(getString(R.string.location_updated))
+                                    .setMessage(event.message)
+                                    .setPositiveButton(android.R.string.ok) { d, _ -> d.dismiss() }
+                                    .create()
+                                // Force white background and black text regardless of system theme
+                                dialog.show()
+                                dialog.window?.setBackgroundDrawableResource(android.R.color.white)
+                                dialog.findViewById<android.widget.TextView>(android.R.id.message)
+                                    ?.setTextColor(android.graphics.Color.BLACK)
+                                dialog.findViewById<android.widget.TextView>(android.R.id.title)
+                                    ?.setTextColor(android.graphics.Color.BLACK)
+                            }
+                        }
                         is com.inride.client.presentation.arriving.model.ArrivingUiEvent.ShowFareUpdateDialog -> {
                             // The dialog is drawn by Compose
                         }
@@ -4137,7 +4200,23 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                             // Compose side effects might already handle this, but if we need a View toast:
                         }
                         is com.inride.client.presentation.arriving.model.ArrivingUiEvent.ShowError -> {
-                            // Show error dialog or toast
+                            android.util.Log.e("UPDATE_LOCATION", "ShowError received: ${event.message}")
+                            runOnUiThread {
+                                val errorDialog = android.app.AlertDialog.Builder(
+                                    this@HomeActivity,
+                                    android.R.style.Theme_Material_Light_Dialog_Alert
+                                )
+                                    .setTitle(getString(android.R.string.dialog_alert_title))
+                                    .setMessage(event.message)
+                                    .setPositiveButton(android.R.string.ok) { d, _ -> d.dismiss() }
+                                    .create()
+                                errorDialog.show()
+                                errorDialog.window?.setBackgroundDrawableResource(android.R.color.white)
+                                errorDialog.findViewById<android.widget.TextView>(android.R.id.message)
+                                    ?.setTextColor(android.graphics.Color.BLACK)
+                                errorDialog.findViewById<android.widget.TextView>(android.R.id.title)
+                                    ?.setTextColor(android.graphics.Color.BLACK)
+                            }
                         }
                         else -> {
                             // Exhaustive branch
@@ -4651,11 +4730,19 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         mSavedAddress: MutableList<SavedAddress?>,
         mRecentUsed: MutableList<Recent?>
     ) {
-        // Store API addresses for refreshWhereToTabs to use
-        apiSavedAddresses = mSavedAddress.filterNotNull()
+        // Store API addresses for refreshWhereToTabs to use.
+        // Deduplicate saved addresses by (lat, lng) — the API may return the same physical
+        // location multiple times (e.g. user saved "Home" repeatedly). Keep only the first
+        // occurrence so the list shows each distinct place exactly once.
+        val seenLatLng = mutableSetOf<Pair<Double, Double>>()
+        apiSavedAddresses = mSavedAddress.filterNotNull().filter { item ->
+            val lat = item.lat ?: return@filter true   // keep if no lat (can't deduplicate)
+            val lng = item.lng ?: return@filter true
+            seenLatLng.add(Pair(lat, lng))             // add() returns false when already present
+        }
         apiRecentAddresses = mRecentUsed.filterNotNull()
-        
-        Log.d("SAVED_DEBUG", "setupRecentLocationOnHome: API savedAddress count = ${apiSavedAddresses.size}")
+
+        Log.d("SAVED_DEBUG", "setupRecentLocationOnHome: API savedAddress count = ${mSavedAddress.filterNotNull().size} → deduplicated to ${apiSavedAddresses.size}")
         Log.d("SAVED_DEBUG", "setupRecentLocationOnHome: API recentUsed count = ${apiRecentAddresses.size}")
         logger.d("WhereToCompose: setupRecentLocationOnHome saved=${apiSavedAddresses.size}, recent=${apiRecentAddresses.size}")
 
@@ -4852,6 +4939,14 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             } else {
                 binding!!.includeFindDriver.textViewPaymentModeValueConfirm.text = getString(R.string.wallet_payment)
             }
+        } else if (resultCode == RESULT_OK &&
+            requestCode == com.inride.client.presentation.arriving.helper.EditDestinationHelper.PLACE_PICKER_REQUEST_CODE
+        ) {
+            // User picked a drop location via the map picker launched from Edit Destination popup.
+            val fullAddress = data?.getStringExtra("fullAddress") ?: ""
+            val dropLat = data?.getDoubleExtra("latitude", 0.0) ?: 0.0
+            val dropLng = data?.getDoubleExtra("longitude", 0.0) ?: 0.0
+            editDestinationHelper.handlePlacePickerResult(fullAddress, dropLat, dropLng)
         }
     }
 
@@ -6316,6 +6411,34 @@ fun showHomeUiAfterFindDriver() {
         }
     }
 
+    fun setupChasingPromoBannerCompose() {
+        composeChasingPromoBanner?.setViewTreeLifecycleOwner(this)
+        composeChasingPromoBanner?.setViewTreeSavedStateRegistryOwner(this)
+        composeChasingPromoBanner?.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+        composeChasingPromoBanner?.setContent {
+            com.inride.client.presentation.theme.InRideTheme {
+                val state = chasingPromoBannerState
+                com.inride.client.presentation.home.ui.ChasingPromoBanner(
+                    state = state,
+                    onClick = {
+                        startActivity(
+                            android.content.Intent(
+                                this@HomeActivity,
+                                com.inride.client.presentation.promotion.PromotionActivity::class.java
+                            )
+                        )
+                    }
+                )
+            }
+        }
+        setChasingBannerVisibility(chasingPromoBannerState.isVisible)
+    }
+
+    fun setChasingBannerVisibility(visible: Boolean) {
+        binding?.includeFindDriver?.composeChasingPromoBanner?.visibility =
+            if (visible) android.view.View.VISIBLE else android.view.View.GONE
+    }
+
     fun setupPromoBannerCompose() {
         composePromoBanner?.setViewTreeLifecycleOwner(this)
         composePromoBanner?.setViewTreeSavedStateRegistryOwner(this)
@@ -6627,11 +6750,20 @@ fun showHomeUiAfterFindDriver() {
         isRidePlacePickerSession = false
         showComposeWhereToSheet(false)
         binding?.includeHomeInitial?.whereToLayout?.visibility = View.GONE
+        clearGeofenceOverlay()
         if (isSingleMapRidePanelActive()) {
             binding?.composeRidePanel?.visibility = View.VISIBLE
             renderActiveRideMapState(arrivingViewModel.uiState.value)
             recenterActiveRideMap()
         }
+    }
+
+    /** Removes the geofence circle from the map and clears tracked state. */
+    private fun clearGeofenceOverlay() {
+        geofenceCircleOverlay?.remove()
+        geofenceCircleOverlay = null
+        geofenceCenter = null
+        placePickerState.isConfirmEnabled = true
     }
 
     private fun onRidePlacePickerConfirmClick() {
@@ -6640,6 +6772,7 @@ fun showHomeUiAfterFindDriver() {
         val lng = cameraTarget?.longitude ?: 0.0
         val addressFromState = placePickerState.placeAddress
         val isSource = placePickerState.isSource
+        android.util.Log.d("UPDATE_LOCATION", "onRidePlacePickerConfirmClick: lat=$lat lng=$lng address='$addressFromState' isSource=$isSource isRideSession=$isRidePlacePickerSession")
 
         // Close UI immediately so user doesn't wait
         placePickerState.isVisible = false
@@ -6648,6 +6781,7 @@ fun showHomeUiAfterFindDriver() {
         isRidePlacePickerSession = false
         showComposeWhereToSheet(false)
         binding?.includeHomeInitial?.whereToLayout?.visibility = View.GONE
+        clearGeofenceOverlay()
         if (isSingleMapRidePanelActive()) {
             binding?.composeRidePanel?.visibility = View.VISIBLE
             renderActiveRideMapState(arrivingViewModel.uiState.value)
@@ -7036,7 +7170,12 @@ fun showHomeUiAfterFindDriver() {
         if (isComposePlacePickerVisible()) {
             placePickerState.isLoading = false
             placePickerState.isNoRegion = false
-            placePickerState.isSource = currentEditFocus
+            // In ride-picker sessions (e.g. Update Current Location), isSource is already
+            // set correctly by the caller. Don't let the geocode callback overwrite it with
+            // currentEditFocus, which is unrelated in the arriving flow.
+            if (!isRidePlacePickerSession) {
+                placePickerState.isSource = currentEditFocus
+            }
             placePickerState.placeName = placeName
             placePickerState.placeAddress = placeAddress
         }

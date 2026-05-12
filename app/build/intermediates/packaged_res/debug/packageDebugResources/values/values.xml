@@ -816,6 +816,7 @@
     <string name="location_not_enabled_enable_from_settings">Location is not enabled. Do you want to enable it from settings menu?</string>
     <string name="location_permission_not_enabled">Location Permission \nNot Enabled</string>
     <string name="location_settings">Location Settings</string>
+    <string name="location_updated">Location Updated</string>
     <string name="lock">lock</string>
     <string name="lock_ride">Lock Ride</string>
     <string name="locking_ride">Locking Ride</string>

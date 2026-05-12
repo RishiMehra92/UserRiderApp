@@ -440,6 +440,11 @@ class OTPConfirmScreen : BaseComposeActivity() {
                     gson.toJson(data.promo_code_setting)
                 } else ""
                 editor.putString(Preferences.KEY_PROMO_SETTING, promoSettingJson)
+                // Chasing promotion tiers
+                editor.putString(
+                    Preferences.KEY_CHASING_PROMOTION,
+                    if (!data.chasingPromotion.isNullOrEmpty()) gson.toJson(data.chasingPromotion) else ""
+                )
 
                 val reverseJson = if (data.reverseApiPriority != null) {
                     gson.toJson(data.reverseApiPriority)

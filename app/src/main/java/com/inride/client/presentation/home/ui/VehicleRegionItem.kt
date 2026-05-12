@@ -259,12 +259,12 @@ private fun StandardRegionContent(
         // Fare column
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.padding(end = if ((isPromoApplied && region.promo_applied!=0)||isBusy) 30.dp else 0.dp)
+            modifier = Modifier.padding(end = if ((region.promo_applied!=0)||isBusy) 30.dp else 0.dp)
         ) {
             val fare = region.fare ?: 0
             val fareRounded = fare.toFloat().roundToInt()
 
-            if (isPromoApplied && region.promo_applied != 0) {
+            if (region.promo_applied != 0) {
                 // PROMO_PRICE: showing_applied_promo_fare
                 android.util.Log.d("PROMO_PRICE", "showing_applied_promo_fare: promo_id=${region.promo_applied}")
                 val promoFare = (region.after_promo_fare ?: 0.0).roundToInt()
@@ -305,7 +305,7 @@ private fun StandardRegionContent(
             // "Offer Your Fare" button — hidden when promo applied,
             // active (blue) when selected, faded/greyed when unselected
             if (!isBusy){
-                if (!isPromoApplied || region.promo_applied == 0) {
+                if (region.promo_applied == 0) {
                     Spacer(modifier = Modifier.height(4.dp))
 
                     val isActive = isSelected && !isBusy

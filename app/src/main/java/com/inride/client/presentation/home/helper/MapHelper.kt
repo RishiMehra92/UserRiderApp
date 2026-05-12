@@ -102,6 +102,9 @@ class MapHelper(val activity: HomeActivity) {
     private var findDriverCameraRunnable: Runnable? = null
 
     companion object {
+        /** Radius (metres) for the "Update Current Location" geofence circle. */
+        const val GEOFENCE_RADIUS_METERS = 120.0
+
         // FIX 4: Cache Typeface so ResourcesCompat.getFont() only hits disk once per app session.
         // Previously it was called for every ETA marker drawn (could be called 5–10x per second
         // during driver list refresh).
@@ -1141,6 +1144,14 @@ class MapHelper(val activity: HomeActivity) {
                 // The new address will be set by onCameraIdle geocode, or
                 // by fetchAddressSync() in onPlacePickerConfirmClick if needed.
                 activity.selectedPlaceSetOnMap = ""
+
+                // Geofence check: update confirm button enabled state in real-time while dragging.
+                val geofenceCenter = activity.geofenceCenter
+                if (geofenceCenter != null) {
+                    val markerPos = activity.mMap!!.cameraPosition.target
+                    val distanceMeters = SphericalUtil.computeDistanceBetween(geofenceCenter, markerPos)
+                    activity.placePickerState.isConfirmEnabled = distanceMeters <= GEOFENCE_RADIUS_METERS
+                }
             }
             // Zoom tracking for scroll gesture management
             activity.mMap!!.cameraPosition.zoom.toInt()
@@ -1210,6 +1221,15 @@ class MapHelper(val activity: HomeActivity) {
             // Place picker (Compose): trigger reverse geocode on camera idle (debounced)
             if (activity.placePickerState.isVisible) {
                 activity.placePickerState.isShadowVisible = false
+
+                // Geofence check: update confirm button enabled state when camera settles.
+                val geofenceCenter = activity.geofenceCenter
+                if (geofenceCenter != null) {
+                    val markerPos = activity.mMap!!.cameraPosition.target
+                    val distanceMeters = SphericalUtil.computeDistanceBetween(geofenceCenter, markerPos)
+                    activity.placePickerState.isConfirmEnabled = distanceMeters <= GEOFENCE_RADIUS_METERS
+                    android.util.Log.d("GEOFENCE", "camera_idle_geofence_check: distance=${distanceMeters.toInt()}m, enabled=${activity.placePickerState.isConfirmEnabled}")
+                }
 
                 // Skip the first camera idle when address is already shown (e.g., opening
                 // Set on Map with a saved address). Only geocode on subsequent map drags.

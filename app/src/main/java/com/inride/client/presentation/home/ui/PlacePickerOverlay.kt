@@ -62,6 +62,8 @@ class PlacePickerState {
     var isLoading by mutableStateOf(true)
     var isProgressVisible by mutableStateOf(false)
     var isShadowVisible by mutableStateOf(true)
+    /** Controls confirm button enabled state. Set to false when marker is outside geofence. */
+    var isConfirmEnabled by mutableStateOf(true)
 
     var skipInitialShimmer = false
 }
@@ -190,6 +192,7 @@ class PlacePickerState {
                         buttonText = state.buttonText,
                         isLoading = state.isLoading,
                         isProgressVisible = state.isProgressVisible,
+                        isConfirmEnabled = state.isConfirmEnabled,
                         onConfirmClick = onConfirmClick
                     )
                 }
@@ -207,6 +210,7 @@ private fun PlacePickerDataFound(
     buttonText: String,
     isLoading: Boolean,
     isProgressVisible: Boolean,
+    isConfirmEnabled: Boolean = true,
     onConfirmClick: () -> Unit
 ) {
     val showShimmer = isLoading || isProgressVisible
@@ -281,7 +285,7 @@ private fun PlacePickerDataFound(
                     text = buttonText,
                     onClick = onConfirmClick,
                     modifier = Modifier.fillMaxWidth(),
-                    isEnabled = true,
+                    isEnabled = isConfirmEnabled,
                     isLoading = false
                 )
             }

@@ -884,8 +884,25 @@ class SplashScreenActivity : BaseComposeActivity() {
                     preBatch[Preferences.KEY_MORE_OFFER] = ""
                 }
 
-                preBatch[Preferences.KEY_PROMO_SETTING] =
-                    if (data.promo_code_setting != null) gson.toJson(data.promo_code_setting) else ""
+                val promoToSave = if (data.promo_code_setting != null) {
+                    // If rides_taken is absent in promo_code_setting, fall back to total_ride_teken
+                    val promo = if (data.promo_code_setting!!.rides_taken == null && data.total_ride_teken != null) {
+                        data.promo_code_setting!!.copy(rides_taken = data.total_ride_teken)
+                    } else {
+                        data.promo_code_setting!!
+                    }
+                    gson.toJson(promo)
+                } else ""
+                preBatch[Preferences.KEY_PROMO_SETTING] = promoToSave
+                preBatch[Preferences.KEY_NEW_USER_PROMO_ELIGIBLE] = data.new_user_promo_eligible
+                // Chasing promotion tiers (campaign for returning users)
+                preBatch[Preferences.KEY_CHASING_PROMOTION] = if (!data.chasingPromotion.isNullOrEmpty()) {
+                    android.util.Log.d("CHASING_PROMO", "splash_login: chasing_promotion received, count=${data.chasingPromotion!!.size}")
+                    gson.toJson(data.chasingPromotion)
+                } else {
+                    android.util.Log.d("CHASING_PROMO", "splash_login: chasing_promotion absent or empty")
+                    ""
+                }
                 preBatch[Preferences.KEY_Reverse_SEQUANCE] =
                     if (data.reverseApiPriority != null) gson.toJson(data.reverseApiPriority) else ""
                 preBatch[Preferences.KEY_SEARCH_SEQUANCE] =

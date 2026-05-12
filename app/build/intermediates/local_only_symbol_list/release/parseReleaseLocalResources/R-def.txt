@@ -565,6 +565,7 @@ id call_support
 id centreLocationPin
 id clickOFBackgroundMap
 id composeBottomSheet
+id composeChasingPromoBanner
 id composeContent
 id composeDestSearchBar
 id composeDrawerContent
@@ -1548,6 +1549,7 @@ string location_desc
 string location_not_enabled_enable_from_settings
 string location_permission_not_enabled
 string location_settings
+string location_updated
 string lock
 string lock_ride
 string locking_ride
