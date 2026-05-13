@@ -948,9 +948,9 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
                 }
             }
 
-            // Flag 5 — ride accepted, or Flag 72 — driver arrived
-            if (flag == 5 || flag == 72) {
-                if (flag == 5) {
+            // Flag 5 — ride accepted, Flag 72 — driver arrived, Flag 3 — ride started, or Flag 4 — ride ended
+            if (flag == 5 || flag == 72 || flag == 3 || flag == 4) {
+                if (flag == 5 || flag == 3 || flag == 4) {
                     GCMIntentService.notificationForAcceptedRide(
                         this,
                         jObj.optString("title"),

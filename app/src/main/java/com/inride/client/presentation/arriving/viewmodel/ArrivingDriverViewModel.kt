@@ -15,6 +15,8 @@ import com.inride.client.core.util.MyApplication
 import com.inride.client.core.util.AppLogger
 import com.inride.client.domain.models.EngagementStatus
 import com.inride.client.domain.models.LoginOtp.LastEngagementInfo
+import com.inride.client.domain.models.LoginOtp.LastRide
+import com.inride.client.domain.models.LoginOtp.DriverInfo
 import com.inride.client.domain.models.verifyOTP.VerifyOTPResponse
 import com.inride.client.presentation.arriving.model.*
 import com.inride.client.presentation.arriving.util.PlateMapper
@@ -1094,16 +1096,32 @@ class ArrivingDriverViewModel @Inject constructor(
                     refreshSession()
                 }
                 PushFlags.RIDE_ENDED.getOrdinal() -> {
-                    Log.i(TAG, "RIDE_ENDED received via socket/push. Refreshing session to get final fare.")
-                    // Clear engagement data early to prevent looping, then refresh
-                    repository.savePreference(Preferences.LAST_ENGAGEMENT_DATA, "")
-                    refreshSession()
+                    Log.i(TAG, "RIDE_ENDED received via socket/push. Navigating to Rating Screen.")
+                    val lastRide = parseLastRideFromSocketMap(data)
+                    if (lastRide != null) {
+                        val json = gson.toJson(lastRide)
+                        repository.savePreference(Preferences.LAST_RIDE_DATA, json)
+                        repository.savePreference(Preferences.LAST_ENGAGEMENT_DATA, "")
+                        stopEtaPolling()
+                        _uiEvents.emit(ArrivingUiEvent.NavigateToRating(json))
+                    } else {
+                        // Fallback to session refresh if parsing fails
+                        Log.w(TAG, "Failed to parse LastRide from socket map. Falling back to refreshSession.")
+                        repository.savePreference(Preferences.LAST_ENGAGEMENT_DATA, "")
+                        refreshSession()
+                    }
                 }
                 PushFlags.RIDE_REJECTED_BY_DRIVER.getOrdinal() -> {
                     // Driver rejected/Cancelled ride → clear local state and go home with "Yes" extra
                     Log.i(TAG, "RIDE_REJECTED_BY_DRIVER received. Going home.")
                     clearRideData()
                     _uiEvents.emit(ArrivingUiEvent.NavigateToHome("Yes"))
+                }
+                PushFlags.RIDE_STARTED.getOrdinal(),
+                PushFlags.DRIVER_ARRIVED.getOrdinal(),
+                PushFlags.RIDE_ACCEPTED.getOrdinal() -> {
+                    Log.i(TAG, "Active ride state change (flag=$flag) received. Refreshing session.")
+                    refreshSession()
                 }
             }
         }
@@ -1369,5 +1387,48 @@ class ArrivingDriverViewModel @Inject constructor(
     override fun onCleared() {
         super.onCleared()
         stopEtaPolling()
+    }
+
+    private fun parseLastRideFromSocketMap(data: Map<*, *>?): LastRide? {
+        if (data == null) return null
+        try {
+            val driverInfoObj = data["driver_info"]
+            val dInfo = when (driverInfoObj) {
+                is org.json.JSONObject -> {
+                    DriverInfo(
+                        id = driverInfoObj.optInt("user_id", -1).takeIf { it != -1 },
+                        name = driverInfoObj.optString("user_name", ""),
+                        userImage = driverInfoObj.optString("user_image", ""),
+                        phoneNo = driverInfoObj.optString("phone_no", ""),
+                        driverCarNo = driverInfoObj.optString("vehicle_no", "")
+                    )
+                }
+                is Map<*, *> -> {
+                    DriverInfo(
+                        id = driverInfoObj["user_id"]?.toString()?.toIntOrNull(),
+                        name = driverInfoObj["user_name"]?.toString(),
+                        userImage = driverInfoObj["user_image"]?.toString(),
+                        phoneNo = driverInfoObj["phone_no"]?.toString(),
+                        driverCarNo = driverInfoObj["vehicle_no"]?.toString()
+                    )
+                }
+                else -> null
+            }
+
+            val lastRide = LastRide(
+                engagementId = data["engagement_id"]?.toString()?.toIntOrNull(),
+                fare = data["total_fare"]?.toString()?.toDoubleOrNull(),
+                toPay = data["to_pay"]?.toString()?.toIntOrNull(),
+                currency = data["currency"]?.toString(),
+                paymentPreference = data["payment_preference"]?.toString()?.toIntOrNull(),
+                paidUsingWallet = data["paid_using_wallet"]?.toString()?.toDoubleOrNull(),
+                driverInfo = dInfo
+            )
+            
+            return if (lastRide.engagementId != null) lastRide else null
+        } catch (e: Exception) {
+            Log.e(TAG, "parseLastRideFromSocketMap failed", e)
+            return null
+        }
     }
 }

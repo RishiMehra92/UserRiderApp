@@ -147,8 +147,15 @@ class PromotionActivity : BaseComposeActivity() {
                                         this@PromotionActivity,
                                         Preferences.CURRENCY
                                     )
+                                    var foundNext = false
                                     val items = promotions.mapIndexed { index, promo ->
-                                        mapToUiItem(promo, index, currency)
+                                        val uiItem = mapToUiItem(promo, index, currency)
+                                        if (uiItem.isNextPromotion && !foundNext) {
+                                            foundNext = true
+                                            uiItem
+                                        } else {
+                                            uiItem.copy(isNextPromotion = false)
+                                        }
                                     }
                                     uiState = uiState.copy(
                                         promotions = items,
@@ -227,9 +234,12 @@ class PromotionActivity : BaseComposeActivity() {
         val fromRides = promo.fromRides            // null = no ride-range constraint
         val isExpired = fromRides != null && rideCount >= fromRides
 
-        // Applied = server marked this tier as the active one AND it isn't expired.
-        // Only one tier has is_selected == 1 at a time.
-        val isApplied = promo.isSelected == 1 && !isExpired
+        // Applied = server marked this tier as the active one.
+        val isApplied = promo.isSelected == 1
+
+        // Next Promotion = user hasn't reached this range yet and it's not the applied one.
+        val toRides = promo.toRides
+        val isNextPromotion = toRides != null && rideCount < toRides && !isApplied
 
         // ── Cashback list JSON for detail screen ───────────────────────────
         val cashBackJson = if (!cashbackeyList.isNullOrEmpty()) {
@@ -245,6 +255,7 @@ class PromotionActivity : BaseComposeActivity() {
             timeLeftText = timeLeftText,
             isExpired = isExpired,
             isApplied = isApplied,
+            isNextPromotion = isNextPromotion,
             description = promo.subDesc ?: "",
             promoImage = promo.promoImage ?: "",
             discountMax = promo.discountMaximum ?: 0,

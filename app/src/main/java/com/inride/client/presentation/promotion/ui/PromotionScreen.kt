@@ -61,6 +61,11 @@ data class PromotionItemUi(
      * Shows dark navy background and "✓ Applied" in the footer.
      */
     val isApplied: Boolean = false,
+    /**
+     * True when ride_count < toRides and not applied — the user hasn't reached this tier yet.
+     * Shows "→ Next Promotion" in the footer.
+     */
+    val isNextPromotion: Boolean = false,
     // Extras for detail navigation
     val description: String = "",
     val promoImage: String = "",
@@ -300,7 +305,7 @@ private fun PromotionCard(
                         color = Color.White
                     )
                 }
-                item.isExpired -> {
+                item.isNextPromotion -> {
                     // → Next Promotion
                     Image(
                         painter = painterResource(id = R.drawable.next),
@@ -314,7 +319,7 @@ private fun PromotionCard(
                         color = Color(0xFF595968)
                     )
                 }
-                else -> { /* pending tier — no left badge */ }
+                else -> { /* pending/other — no left badge */ }
             }
 
             Spacer(modifier = Modifier.weight(1f))

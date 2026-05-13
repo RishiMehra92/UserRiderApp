@@ -68710,7 +68710,6 @@ com.inride.client.presentation.arriving.model.ArrivingUiEvent$NavigateToHome:
     public final java.lang.String getType()
 com.inride.client.presentation.arriving.model.ArrivingUiEvent$NavigateToRating:
     public static final int $stable
-    public void <init>(java.lang.String)
     public final java.lang.String component1()
     public final com.inride.client.presentation.arriving.model.ArrivingUiEvent$NavigateToRating copy(java.lang.String)
     public static synthetic com.inride.client.presentation.arriving.model.ArrivingUiEvent$NavigateToRating copy$default(com.inride.client.presentation.arriving.model.ArrivingUiEvent$NavigateToRating,java.lang.String,int,java.lang.Object)
@@ -70751,7 +70750,6 @@ com.inride.client.presentation.promotion.Pmodel.Promotion:
     public final java.lang.Integer getRemoveCoupons()
     public final java.lang.String getStartFrom()
     public final java.lang.String getStartTime()
-    public final java.lang.Integer getToRides()
     public final java.lang.Integer getTodaysTxns()
     public final java.lang.Object getValidity()
     public final java.lang.String getValidityText()
@@ -70920,24 +70918,23 @@ com.inride.client.presentation.promotion.ui.PromotionDetailUiState:
 com.inride.client.presentation.promotion.ui.PromotionItemUi:
     public static final int $stable
     public final java.lang.String component1()
-    public final java.lang.String component10()
+    public final int component10()
     public final java.lang.String component11()
-    public final int component12()
-    public final java.lang.String component13()
+    public final java.lang.String component12()
+    public final int component13()
     public final java.lang.String component14()
     public final java.lang.String component15()
     public final java.lang.String component16()
     public final java.lang.String component17()
+    public final java.lang.String component18()
     public final java.lang.String component2()
     public final java.lang.String component3()
     public final java.lang.String component4()
     public final boolean component5()
     public final boolean component6()
-    public final java.lang.String component7()
+    public final boolean component7()
     public final java.lang.String component8()
-    public final int component9()
-    public final com.inride.client.presentation.promotion.ui.PromotionItemUi copy(java.lang.String,java.lang.String,java.lang.String,java.lang.String,boolean,boolean,java.lang.String,java.lang.String,int,java.lang.String,java.lang.String,int,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String)
-    public static synthetic com.inride.client.presentation.promotion.ui.PromotionItemUi copy$default(com.inride.client.presentation.promotion.ui.PromotionItemUi,java.lang.String,java.lang.String,java.lang.String,java.lang.String,boolean,boolean,java.lang.String,java.lang.String,int,java.lang.String,java.lang.String,int,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,int,java.lang.Object)
+    public final java.lang.String component9()
 com.inride.client.presentation.promotion.ui.PromotionScreenKt$PromotionScreen$1$3$2$1$invoke$$inlined$itemsIndexed$default$1
 com.inride.client.presentation.promotion.ui.PromotionUiState:
     public final java.util.List component1()
@@ -92391,8 +92388,6 @@ com.inride.client.presentation.promotion.PromotionDescriptionActivity:
 com.inride.client.presentation.promotion.PromotionDetailActivity:
     public static final int $stable
 com.inride.client.presentation.promotion.ui.PromotionDescriptionUiState:
-    public static final int $stable
-com.inride.client.presentation.promotion.ui.PromotionUiState:
     public static final int $stable
 com.inride.client.presentation.rating.RatingScreenActivity:
     public static final int $stable

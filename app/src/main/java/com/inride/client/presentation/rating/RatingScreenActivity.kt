@@ -675,8 +675,10 @@ class RatingScreenActivity : BaseActivity() {
         // shows the updated counter (e.g. 5/9 → 6/9) when HomeActivity opens.
         incrementChasingRideCount()
 
-        val intent = Intent(this, HomeActivity::class.java)
-        intent.putExtra("isFromRatingScreen", true)
+        val intent = Intent(this, HomeActivity::class.java).apply {
+            putExtra("isFromRatingScreen", true)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+        }
         startActivity(intent)
         finish()
     }
