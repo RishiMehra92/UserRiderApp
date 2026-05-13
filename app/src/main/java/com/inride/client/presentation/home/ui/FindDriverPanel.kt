@@ -99,7 +99,7 @@ private fun PromoProgressRow(
     progressTotal: Int,
     modifier: Modifier = Modifier
 ) {
-    val activeColor = Color(0xFF4CAF50)               // green for completed / active
+    val activeColor = Color(0xFFA6E22E)               // green for completed / active
     val inactiveColor = Color.White.copy(alpha = 0.35f) // muted for remaining steps
 
     Row(
@@ -203,16 +203,17 @@ fun PromoBanner(
         Column(
             modifier = modifier
                 .fillMaxWidth()
+                .padding(vertical = 0.dp)
+                .shadow(elevation = 4.dp, shape = RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp))
+                .background(color = bgColor, shape = RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp))
                 .clickable { onClick() }
-                .clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp))
-                .background(bgColor)
         ) {
             // Progress row — only when max_per_user > 1
             if (state.showProgress && state.progressTotal > 1) {
                 PromoProgressRow(
                     progressCurrent = state.progressCurrent,
                     progressTotal = state.progressTotal,
-                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 2.dp)
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 0.dp)
                 )
             }
 
@@ -223,7 +224,7 @@ fun PromoBanner(
                     .padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                // Promo image
+                // Promo image (restored to before title and desc)
                 AsyncImage(
                     model = ImageRequest.Builder(context)
                         .data(state.imageUrl.ifEmpty { null })
@@ -243,7 +244,7 @@ fun PromoBanner(
                     PoppinsText(
                         text = state.title,
                         fontWeight = FontWeight.Medium,
-                        fontSize = 12.sp,
+                        fontSize = 14.sp,
                         color = Color.White,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -251,7 +252,7 @@ fun PromoBanner(
                     if (state.description.isNotEmpty()) {
                         PoppinsText(
                             text = state.description,
-                            fontSize = 10.sp,
+                            fontSize = 12.sp,
                             color = Color.White.copy(alpha = 0.9f),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -608,7 +609,7 @@ fun ChasingPromoBanner(
     if (!state.isVisible || state.tiers.isEmpty() || state.selectedTier == null) return
 
     val navyBg = Color(0xFF0D1B3E)
-    val activeGreen = Color(0xFF4CAF50)
+    val activeGreen = Color(0xFFA6E22E)
     val inactiveBar = Color.White.copy(alpha = 0.25f)
     val labelColor = Color.White
     // Re-capture as a non-null local val so the compiler can smart-cast it.
@@ -627,47 +628,14 @@ fun ChasingPromoBanner(
         android.util.Log.d("CHASING_PROMO", "ChasingPromoBanner composed: tiers=$total selectedPos=$selectedPosition completedCount=$completedCount title=${selectedTier?.title} subDesc=${selectedTier?.subDesc}")
     }
 
-    var showTermsDialog by androidx.compose.runtime.remember { mutableStateOf(false) }
 
-    // Terms & Conditions dialog (shows selected tier's terms_n_conds)
-    if (showTermsDialog) {
-        val terms = state.selectedTerms ?: ""
-        AlertDialog(
-            onDismissRequest = { showTermsDialog = false },
-            title = {
-                PoppinsText(
-                    text = "Terms & Conditions",
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 16.sp,
-                    color = Color.Black
-                )
-            },
-            text = {
-                androidx.compose.foundation.layout.Box(
-                    modifier = Modifier
-                        .wrapContentHeight()
-                        .verticalScroll(rememberScrollState())
-                ) {
-                    PoppinsText(
-                        text = terms.ifBlank { "No terms available." },
-                        fontSize = 14.sp,
-                        color = Color.DarkGray
-                    )
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = { showTermsDialog = false }) {
-                    PoppinsText("OK", color = Color(0xFF1565C0))
-                }
-            },
-            containerColor = Color.White
-        )
-    }
 
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .background(navyBg)
+            .padding(vertical = 0.dp)
+            .shadow(elevation = 4.dp, shape = RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp))
+            .background(color = navyBg, shape = RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp))
             .then(if (onClick != null) Modifier.clickable { onClick() } else Modifier)
             .padding(horizontal = 16.dp, vertical = 10.dp)
     ) {
@@ -765,8 +733,7 @@ fun ChasingPromoBanner(
                     Box(
                         modifier = Modifier
                             .size(18.dp)
-                            .background(Color.White.copy(alpha = 0.2f), CircleShape)
-                            .clickable { showTermsDialog = true },
+                            .background(Color.White.copy(alpha = 0.2f), CircleShape),
                         contentAlignment = Alignment.Center
                     ) {
                         PoppinsText(

@@ -1072,6 +1072,8 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         } else {
             paymentPrereference = Preferences.get(mContext, Preferences.KEY_PAYMENT_PREFERENCE)
         }
+        
+        mCurrency = Preferences.get(this, Preferences.CURRENCY)
 
         notificationHelper.requestNotificationPermission()
 
@@ -4670,7 +4672,9 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 if (sideMenus != null) {
                     sideDrawerHelper.setupMenuList(sideMenus, unReadMessageCount)
                 }
-                Preferences.save(mContext, Preferences.CURRENCY, body.data?.cityData?.currency ?: "")
+                val curr = body.data?.cityData?.currency ?: ""
+                Preferences.save(mContext, Preferences.CURRENCY, curr)
+                mCurrency = curr
                 Preferences.save(mContext, Preferences.SharingUrl, body.data?.sharingUrl ?: "")
 
                 val gson = Gson()

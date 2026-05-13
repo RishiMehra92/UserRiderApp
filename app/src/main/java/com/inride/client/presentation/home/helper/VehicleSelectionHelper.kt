@@ -36,12 +36,10 @@ class VehicleSelectionHelper(private val activity: HomeActivity) {
         if (index !in targetList.indices) return
         val region = targetList[index]
 
-        // Requirement: Open the detail popup immediately on any category tap
-        activity.regionDetailSheetRegion = region
-        activity.regionDetailSheetIsHourly = region.isHourly
-
-        // If already selected, we are done (popup is opened)
+        // If already selected, open the detail popup (second click)
         if (region.isSelected) {
+            activity.regionDetailSheetRegion = region
+            activity.regionDetailSheetIsHourly = region.isHourly
             return
         }
 

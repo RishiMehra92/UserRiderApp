@@ -77,7 +77,8 @@ data class PromotionItemUi(
     val bgColor: String = "",
     val fontColor: String = "#2F313E",
     val termsNConds: String = "",
-    val cashBackListJson: String = ""
+    val cashBackListJson: String = "",
+    val subDesc: String = ""
 )
 
 @Composable
@@ -234,13 +235,22 @@ private fun PromotionCard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            PoppinsText(
-                text = item.title,
-                fontWeight = FontWeight.Bold,
-                fontSize = 13.sp,
-                color = textColor,
-                modifier = Modifier.weight(1f)
-            )
+            Column(modifier = Modifier.weight(1f)) {
+                PoppinsText(
+                    text = item.title,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 13.sp,
+                    color = textColor
+                )
+                if (item.subDesc.isNotEmpty()) {
+                    PoppinsText(
+                        text = item.subDesc,
+                        fontSize = 11.sp,
+                        color = textColor.copy(alpha = 0.8f),
+                        modifier = Modifier.padding(top = 4.dp)
+                    )
+                }
+            }
             if (item.isExpired) {
                 PoppinsText(
                     text = "Expired",

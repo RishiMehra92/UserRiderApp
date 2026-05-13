@@ -413,8 +413,8 @@
     <string name="code_cant_be_empty">Code can\'t be empty</string>
     <string name="code_not_matched">Code not matched</string>
     <string name="color_label">Color - </string>
-    <string name="com.google.firebase.crashlytics.mapping_file_id" ns1:ignore="UnusedResources,TypographyDashes" translatable="false">220e0973d45846418c7057ebd0c039b1</string>
-    <string name="com.google.firebase.crashlytics.version_control_info">"repositories {\n  system: GIT\n  local_root_path: \"$PROJECT_DIR\"\n  revision: \"0a8da01436d35983d808e7a28d521384cc6040c7\"\n}\n"</string>
+    <string name="com.google.firebase.crashlytics.mapping_file_id" ns1:ignore="UnusedResources,TypographyDashes" translatable="false">5f3632ffd3c04b8cbd812500f921a6cf</string>
+    <string name="com.google.firebase.crashlytics.version_control_info">"repositories {\n  system: GIT\n  local_root_path: \"$PROJECT_DIR\"\n  revision: \"834a68203a981d7bf0fa7a6c6ccdd4254856c5e1\"\n}\n"</string>
     <string name="comfort_affordable_amp_n_fast_rides"><![CDATA[Comfort, Affordable &\n Fast Rides]]></string>
     <string name="comments">Comments...</string>
     <string name="company">Company</string>

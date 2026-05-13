@@ -1506,7 +1506,7 @@ private fun getMetroDrawable(bgColor: Int): Int {
 
 private fun getMetroLineColor(bgColor: Int): Color {
     return when (bgColor) {
-        1 -> Color(0xFF4CAF50)
+        1 -> Color(0xFFA6E22E)
         2 -> Color(0xFFFFC107)
         3 -> Color(0xFFFF9800)
         4 -> Color(0xFFF44336)

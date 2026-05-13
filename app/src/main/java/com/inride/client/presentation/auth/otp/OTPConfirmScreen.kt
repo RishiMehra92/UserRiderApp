@@ -408,6 +408,7 @@ class OTPConfirmScreen : BaseComposeActivity() {
 
                 editor.putString(Preferences.KEY_USER_ID, data.userId)
                 editor.putInt(Preferences.IS_NEW_PROMO, data.is_new_promo ?: 0)
+                editor.putInt(Preferences.KEY_NEW_USER_PROMO_ELIGIBLE, data.new_user_promo_eligible)
 
                 val blackListString = data.blackListAPI?.joinToString(",") ?: ""
                 editor.putString(Preferences.KEY_BLACKLIST_API, blackListString)
@@ -436,10 +437,16 @@ class OTPConfirmScreen : BaseComposeActivity() {
                     editor.putString(Preferences.KEY_MORE_OFFER, "")
                 }
 
-                val promoSettingJson = if (data.promo_code_setting != null) {
-                    gson.toJson(data.promo_code_setting)
+                val promoToSave = if (data.promo_code_setting != null) {
+                    // PROMO_VISIBILITY: rides_taken fallback logic (matches SplashScreen/ApiHelper)
+                    if (data.promo_code_setting!!.rides_taken == null && data.total_ride_teken != null) {
+                        gson.toJson(data.promo_code_setting!!.copy(rides_taken = data.total_ride_teken))
+                    } else {
+                        gson.toJson(data.promo_code_setting)
+                    }
                 } else ""
-                editor.putString(Preferences.KEY_PROMO_SETTING, promoSettingJson)
+                editor.putString(Preferences.KEY_PROMO_SETTING, promoToSave)
+
                 // Chasing promotion tiers
                 editor.putString(
                     Preferences.KEY_CHASING_PROMOTION,

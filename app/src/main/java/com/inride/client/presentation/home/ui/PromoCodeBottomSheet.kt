@@ -160,7 +160,7 @@ fun PromoCodeBottomSheet(
                 PoppinsText(
                     text = state.successMessage,
                     fontSize = 12.sp,
-                    color = Color(0xFF4CAF50),
+                    color = Color(0xFFA6E22E),
                     modifier = Modifier.padding(horizontal = 5.dp)
                 )
             }

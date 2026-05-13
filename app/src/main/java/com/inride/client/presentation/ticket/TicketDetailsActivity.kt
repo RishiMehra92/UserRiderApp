@@ -83,7 +83,7 @@ class TicketDetailsActivity : BaseComposeActivity() {
             }
             4, 5 -> {
                 statusText = getString(R.string.status_closed)
-                statusColor = Color(0xFF4CAF50) // green
+                statusColor = Color(0xFFA6E22E) // green
             }
             else -> {
                 statusText = getString(R.string.status_pending)

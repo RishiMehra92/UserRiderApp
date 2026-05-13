@@ -266,7 +266,8 @@ class PromotionActivity : BaseComposeActivity() {
             bgColor = promo.bgColor ?: "",
             fontColor = promo.fontColor ?: "#2F313E",
             termsNConds = promo.termsNConds ?: "",
-            cashBackListJson = cashBackJson
+            cashBackListJson = cashBackJson,
+            subDesc = promo.subDesc ?: ""
         )
     }
 

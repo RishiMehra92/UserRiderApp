@@ -70,6 +70,27 @@ class PromoHelper(private val activity: HomeActivity) {
         val balanceFloat = Preferences.getDouble(activity.mContext, Preferences.WALLET_BALANCE)
         val hasOutstanding = balanceFloat < 0
 
+        // --- Schedule Guard ---
+        // Promocodes and campaigns are only for normal rides.
+        // Hide them if a schedule date/time is active.
+        if (activity.isScheduleON) {
+            android.util.Log.d("PROMO_UI", "promo_strip_hidden_schedule_active: hiding because isScheduleON=true")
+            hidePromoBanner()
+            activity.chasingPromoBannerState = ChasingPromoBannerUiState(isVisible = false)
+            activity.setChasingBannerVisibility(false)
+            
+            // Still evaluate outstanding balance independently
+            if (hasOutstanding) {
+                val rawBalance = try { Preferences.get(activity.mContext, Preferences.WALLET_BALANCE) } catch (e: Exception) { balanceFloat.toString() }
+                val currency = activity.mCurrency ?: Preferences.get(activity.mContext, Preferences.CURRENCY) ?: ""
+                val message = "${activity.getString(R.string.you_have)} $currency $rawBalance ${activity.getString(R.string.outstanding)}"
+                showOutstandingTopBanner(PromoBannerUiState(isVisible = true, title = message, isOutstanding = true, backgroundColorHex = "#002366"))
+            } else {
+                hideOutstandingTopBanner()
+            }
+            return
+        }
+
         var promoSetting: PromoSetting? = null
         val promoJson = Preferences.get(activity.mContext, Preferences.KEY_PROMO_SETTING)
         if (!promoJson.isNullOrEmpty()) {
@@ -109,7 +130,8 @@ class PromoHelper(private val activity: HomeActivity) {
             // Still evaluate outstanding balance independently — it's unrelated to promo eligibility
             if (hasOutstanding) {
                 val rawBalance = try { Preferences.get(activity.mContext, Preferences.WALLET_BALANCE) } catch (e: Exception) { balanceFloat.toString() }
-                val message = "${activity.getString(R.string.you_have)} ${activity.mCurrency} $rawBalance ${activity.getString(R.string.outstanding)}"
+                val currency = activity.mCurrency ?: Preferences.get(activity.mContext, Preferences.CURRENCY) ?: ""
+                val message = "${activity.getString(R.string.you_have)} $currency $rawBalance ${activity.getString(R.string.outstanding)}"
                 showOutstandingTopBanner(PromoBannerUiState(isVisible = true, title = message, isOutstanding = true, backgroundColorHex = "#002366"))
             } else {
                 hideOutstandingTopBanner()
@@ -132,7 +154,8 @@ class PromoHelper(private val activity: HomeActivity) {
             hidePromoBanner()
             if (hasOutstanding) {
                 val rawBalance = try { Preferences.get(activity.mContext, Preferences.WALLET_BALANCE) } catch (e: Exception) { balanceFloat.toString() }
-                val message = "${activity.getString(R.string.you_have)} ${activity.mCurrency} $rawBalance ${activity.getString(R.string.outstanding)}"
+                val currency = activity.mCurrency ?: Preferences.get(activity.mContext, Preferences.CURRENCY) ?: ""
+                val message = "${activity.getString(R.string.you_have)} $currency $rawBalance ${activity.getString(R.string.outstanding)}"
                 showOutstandingTopBanner(PromoBannerUiState(isVisible = true, title = message, isOutstanding = true, backgroundColorHex = "#002366"))
             } else {
                 hideOutstandingTopBanner()
@@ -149,7 +172,8 @@ class PromoHelper(private val activity: HomeActivity) {
             hidePromoBanner()
             if (hasOutstanding) {
                 val rawBalance = try { Preferences.get(activity.mContext, Preferences.WALLET_BALANCE) } catch (e: Exception) { balanceFloat.toString() }
-                val message = "${activity.getString(R.string.you_have)} ${activity.mCurrency} $rawBalance ${activity.getString(R.string.outstanding)}"
+                val currency = activity.mCurrency ?: Preferences.get(activity.mContext, Preferences.CURRENCY) ?: ""
+                val message = "${activity.getString(R.string.you_have)} $currency $rawBalance ${activity.getString(R.string.outstanding)}"
                 showOutstandingTopBanner(PromoBannerUiState(isVisible = true, title = message, isOutstanding = true, backgroundColorHex = "#002366"))
             } else {
                 hideOutstandingTopBanner()
@@ -191,7 +215,8 @@ class PromoHelper(private val activity: HomeActivity) {
 
         if (hasOutstanding) {
             val rawBalance = try { Preferences.get(activity.mContext, Preferences.WALLET_BALANCE) } catch (e: Exception) { balanceFloat.toString() }
-            val message = "${activity.getString(R.string.you_have)} ${activity.mCurrency} $rawBalance ${activity.getString(R.string.outstanding)}"
+            val currency = activity.mCurrency ?: Preferences.get(activity.mContext, Preferences.CURRENCY) ?: ""
+            val message = "${activity.getString(R.string.you_have)} $currency $rawBalance ${activity.getString(R.string.outstanding)}"
             val outstandingState = PromoBannerUiState(
                 isVisible = true,
                 title = message,
@@ -227,6 +252,11 @@ class PromoHelper(private val activity: HomeActivity) {
      * Called every time [refreshBanners] runs (login, session sync, etc.).
      */
     fun refreshChasingBanner() {
+        if (activity.isScheduleON) {
+            activity.chasingPromoBannerState = ChasingPromoBannerUiState(isVisible = false)
+            activity.setChasingBannerVisibility(false)
+            return
+        }
         val json = Preferences.get(activity.mContext, Preferences.KEY_CHASING_PROMOTION)
         if (json.isNullOrBlank()) {
             activity.chasingPromoBannerState = ChasingPromoBannerUiState(isVisible = false)
