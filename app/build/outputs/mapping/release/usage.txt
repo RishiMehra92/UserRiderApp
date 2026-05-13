@@ -69998,6 +69998,8 @@ com.inride.client.presentation.home.HomeViewModel_HiltModules_KeyModule_ProvideF
 com.inride.client.presentation.home.helper.ActiveRideMapHelper$MapInterpolator$LinearFixed:
     public static final int $stable
 com.inride.client.presentation.home.helper.ActiveRideMapHelper:
+    private static final long GESTURE_RECENTER_COOLDOWN_MS
+    private static final double SNAP_THRESHOLD_METERS
     static synthetic void animateMarkerToICS$default(com.inride.client.presentation.home.helper.ActiveRideMapHelper,com.google.android.gms.maps.model.Marker,com.google.android.gms.maps.model.LatLng,com.inride.client.presentation.home.helper.ActiveRideMapHelper$MapInterpolator,boolean,int,java.lang.Object)
     public static synthetic void updateDriverMarker$default(com.inride.client.presentation.home.helper.ActiveRideMapHelper,double,double,float,java.lang.String,boolean,int,java.lang.Object)
 com.inride.client.presentation.home.helper.AddCustomerHelper:
@@ -70092,7 +70094,7 @@ com.inride.client.presentation.home.helper.MapHelper:
     public final com.google.android.gms.maps.model.Marker addCurrentLocationMarker(com.google.android.gms.maps.GoogleMap,com.google.android.gms.maps.model.LatLng)
     public final com.google.android.gms.maps.model.Marker addSetOnMapMarker(com.google.android.gms.maps.model.LatLng)
     private final void animateCameraForRoute(java.lang.String)
-    private static final void animateCameraForRoute$lambda$14(kotlin.jvm.functions.Function0)
+    private static final void animateCameraForRoute$lambda$15(kotlin.jvm.functions.Function0)
     private final void applyMapBoundsAndPadding(int)
     public final com.google.android.gms.maps.model.BitmapDescriptor bitmapDescriptorFromVector(android.content.Context,int)
     public static synthetic void callApiOpenStreetPolyline$default(com.inride.client.presentation.home.helper.MapHelper,int,java.util.ArrayList,java.lang.String,int,java.lang.Object)
@@ -92292,8 +92294,6 @@ com.inride.client.presentation.help.ReportIssueVoiceActivity:
 com.inride.client.presentation.home.HomeActivity:
     private com.inride.client.core.util.SocketDebugOverlay socketDebugOverlay
     private com.inride.client.presentation.adapters.VehiclesRegionAdapterHelper vehiclesRegionAdapter
-com.inride.client.presentation.home.helper.ActiveRideMapHelper:
-    public static final int $stable
 com.inride.client.presentation.home.helper.AnnimationHelper:
     public static final int $stable
 com.inride.client.presentation.home.helper.ApiHelper:
@@ -92317,8 +92317,6 @@ com.inride.client.presentation.home.helper.NotificationHelper:
 com.inride.client.presentation.home.helper.OpenStreetGeoCodeHelper:
     public static final int $stable
 com.inride.client.presentation.home.helper.PermissionHelper:
-    public static final int $stable
-com.inride.client.presentation.home.helper.PromoHelper:
     public static final int $stable
 com.inride.client.presentation.home.helper.RefrralHelper:
     public static final int $stable

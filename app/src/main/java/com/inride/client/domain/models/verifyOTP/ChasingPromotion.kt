@@ -8,6 +8,10 @@ data class ChasingPromotion(
     @SerializedName("sub_desc") @Expose val subDesc: String = "",
     @SerializedName("terms_n_conds") @Expose val termsNConds: String = "",
     @SerializedName("discount_maximum") @Expose val discountMaximum: Int = 0,
+    /** The actual discount value to display in the cashback strip. */
+    @SerializedName("discount") @Expose val discount: Int = 0,
+    /** 1 = percentage discount (show % sign); any other value = flat/other (no % sign). */
+    @SerializedName("promo_type") @Expose val promoType: Int = 0,
     @SerializedName("is_selected") @Expose val isSelected: Int = 0,
     @SerializedName("ride_count") @Expose val rideCount: Int = 0,
     /** Lower bound of the ride range for this tier (inclusive). Highlight if ride_count >= fromRides. */

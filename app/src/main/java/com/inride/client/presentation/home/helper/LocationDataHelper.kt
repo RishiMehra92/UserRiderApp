@@ -21,6 +21,11 @@ class LocationDataHelper(private val activity: HomeActivity) {
         }
         if (location != null) {
             val now = System.currentTimeMillis()
+            // Use 0f when we have no previous location (first GPS fix after app start/restart).
+            // Float.MAX_VALUE was incorrectly used here, which made every first fix appear as a
+            // "significant jump" → triggered clearRegionsForNewLocation() → wiped the region
+            // cache → blank vehicle list on Find Driver open. A missing previous location means
+            // there is no jump to measure, so distance is effectively 0.
             val distanceFromLastKm = if (lastHandledLat != 0.0 || lastHandledLng != 0.0) {
                 com.inride.client.core.util.HomeUtil.calculateDistance(
                     lastHandledLat,
@@ -29,7 +34,7 @@ class LocationDataHelper(private val activity: HomeActivity) {
                     location.longitude
                 )
             } else {
-                Float.MAX_VALUE
+                0f  // No previous anchor — first fix, not a location jump
             }
             if (distanceFromLastKm < 0.025f && now - lastHandledAtMs < 8_000L) {
                 logger.d("onLocationChanged skipped tiny/noisy update: distanceKm=$distanceFromLastKm")

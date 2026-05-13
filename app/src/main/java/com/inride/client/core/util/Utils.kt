@@ -692,40 +692,45 @@ object Utils {
                 override fun onResponse(call: retrofit2.Call<com.google.gson.JsonObject>, response: retrofit2.Response<com.google.gson.JsonObject>) {
                     try {
                         if (response.code() == 200) {
-                            // Update local home-tab cache
-                            val mList = com.inride.client.domain.models.hometab.List().apply {
-                                isFavorite = true
-                                latitude = params["latitude"]?.toDouble() ?: 0.0
-                                longitude = params["longitude"]?.toDouble() ?: 0.0
-                                addressName = params["address"]
-                                addressDes = params["instructions"]
-                                addressID = response.body()?.getAsJsonObject("data")?.get("insertedId")?.asInt ?: 0
+                            val addressType = params["type"] ?: "RECENT"
+
+                            if (addressType.equals("SAVED", ignoreCase = true)) {
+                                // Only update the saved-address cache for SAVED type.
+                                // RECENT addresses must NOT appear in "Favourite locations".
+                                val mList = com.inride.client.domain.models.hometab.List().apply {
+                                    isFavorite = true
+                                    latitude = params["latitude"]?.toDouble() ?: 0.0
+                                    longitude = params["longitude"]?.toDouble() ?: 0.0
+                                    addressName = params["address"]
+                                    addressDes = params["instructions"]
+                                    addressID = response.body()?.getAsJsonObject("data")?.get("insertedId")?.asInt ?: 0
+                                }
+                                setSavedAddressOnLocalHomeTab(context, mList, "Saved")
+
+                                val savedJson = Preferences.get(context, "KEY_API_SAVED_ADDRESSES")
+                                val gson = GsonBuilder().create()
+                                val listType = object : TypeToken<List<com.inride.client.domain.models.fetchaddress.SavedAddress>>() {}.type
+                                val apiList: MutableList<com.inride.client.domain.models.fetchaddress.SavedAddress> = if (savedJson.isNotEmpty()) {
+                                    try {
+                                        gson.fromJson(savedJson, listType) ?: mutableListOf()
+                                    } catch (_: Exception) { mutableListOf() }
+                                } else {
+                                    mutableListOf()
+                                }
+
+                                val newItem = com.inride.client.domain.models.fetchaddress.SavedAddress().apply {
+                                    id = mList.addressID
+                                    instr = mList.addressDes
+                                    addr = mList.addressName
+                                    lat = mList.latitude
+                                    lng = mList.longitude
+                                }
+                                apiList.add(0, newItem)
+                                Preferences.save(context, "KEY_API_SAVED_ADDRESSES", gson.toJson(apiList))
+
+                                (context as? HomeActivity)?.updateTabAddress()
                             }
-                            setSavedAddressOnLocalHomeTab(context, mList, "Saved")
-                            
-                            // Also update KEY_API_SAVED_ADDRESSES
-                            val savedJson = Preferences.get(context, "KEY_API_SAVED_ADDRESSES")
-                            val gson = GsonBuilder().create()
-                            val listType = object : TypeToken<List<com.inride.client.domain.models.fetchaddress.SavedAddress>>() {}.type
-                            val apiList: MutableList<com.inride.client.domain.models.fetchaddress.SavedAddress> = if (savedJson.isNotEmpty()) {
-                                try {
-                                    gson.fromJson(savedJson, listType) ?: mutableListOf()
-                                } catch (_: Exception) { mutableListOf() }
-                            } else {
-                                mutableListOf()
-                            }
-                            
-                            val newItem = com.inride.client.domain.models.fetchaddress.SavedAddress().apply {
-                                id = mList.addressID
-                                instr = mList.addressDes
-                                addr = mList.addressName
-                                lat = mList.latitude
-                                lng = mList.longitude
-                            }
-                            apiList.add(0, newItem)
-                            Preferences.save(context, "KEY_API_SAVED_ADDRESSES", gson.toJson(apiList))
-                            
-                            (context as? HomeActivity)?.updateTabAddress()
+
                             onPlaceUpdated?.invoke()
                         }
                     } catch (e: Exception) {

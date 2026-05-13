@@ -61,6 +61,9 @@ class ArrivingDriverViewModel @Inject constructor(
     private var etaPollingJob: Job? = null
     private val ETA_POLL_INTERVAL = 10_000L // 10 seconds for REST fallback
     private val LIVE_LOCATION_FRESH_WINDOW_MS = 30_000L
+    // If driver moved more than this since last known position, treat it as a background-resume jump.
+    // Snap the marker immediately instead of slowly animating across the map.
+    private val LARGE_JUMP_THRESHOLD_METERS = 150.0
     private var latestUserLocation: LatLng? = null
     private var latestUserLocationAtMs: Long = 0L
     private var latestUserLocationSource: String = "none"
@@ -670,11 +673,13 @@ class ArrivingDriverViewModel @Inject constructor(
             // Check for nested "data" object (as seen in arriving.java)
             val data = json.getAsJsonObject("data") ?: json
 
-            val driverLat = data.getNullableDouble("latitude")
-            val driverLng = data.getNullableDouble("longitude")
-            
-            android.util.Log.d("ETA_API", "Parsed DRIVER lat=$driverLat lng=$driverLng")
-            android.util.Log.d("ETA_API", "Pickup lat=${data.getNullableDouble("start_latitude")} lng=${data.getNullableDouble("start_longitude")}")
+            // "start_latitude"/"start_longitude" is the driver's real-time position.
+            // "latitude"/"longitude" is the customer's location echoed back by the API.
+            val driverLat = data.getNullableDouble("start_latitude")
+            val driverLng = data.getNullableDouble("start_longitude")
+
+            android.util.Log.d("ETA_API", "Parsed DRIVER lat=$driverLat lng=$driverLng (from start_lat/start_lng)")
+            android.util.Log.d("ETA_API", "Customer loc lat=${data.getNullableDouble("latitude")} lng=${data.getNullableDouble("longitude")}")
             val status = data.getNullableInt("status")
 
             // Parse ride_time as Double and ceil, same as old Java code
@@ -692,7 +697,17 @@ class ArrivingDriverViewModel @Inject constructor(
             val threshold = getMovementThreshold()
             val movementIsTiny = newDriverLocation != null && currentLoc != null && isTinyMovement(currentLoc, newDriverLocation, threshold)
 
-            Log.d(TAG, "parseEtaResponse: newLocation=$newDriverLocation, status=$status, rideTime=$rideTimeMinutes (tiny=$movementIsTiny)")
+            // Large-jump detection: if the driver moved > 150m since the last known location,
+            // the app was likely in the background. In this case we set previousDriverLocation
+            // = newDriverLocation so the bearing on the next update is computed correctly
+            // from the new position forward, not from the stale pre-background position.
+            val isLargeJump = newDriverLocation != null && currentLoc != null &&
+                !isTinyMovement(currentLoc, newDriverLocation, LARGE_JUMP_THRESHOLD_METERS)
+            if (isLargeJump) {
+                android.util.Log.d(TAG, "parseEtaResponse: LARGE JUMP detected — resetting previousDriverLocation to snap bearing")
+            }
+
+            Log.d(TAG, "parseEtaResponse: newLocation=$newDriverLocation, status=$status, rideTime=$rideTimeMinutes (tiny=$movementIsTiny, largeJump=$isLargeJump)")
 
             // Fix Issue 2 & 3: Always update ETA even when movement is tiny.
             // Only suppress the location coordinate update when movement is below threshold.
@@ -702,12 +717,15 @@ class ArrivingDriverViewModel @Inject constructor(
 
             _uiState.update { state ->
                 if (!movementIsTiny) {
-                    // Update both ETA and driver location
+                    // Update both ETA and driver location.
+                    // On a large jump (background resume), set previousDriverLocation = newDriverLocation
+                    // so the next bearing is from the correct new position, not the stale one.
+                    val prevLocation = if (isLargeJump) newDriverLocation else state.driverLocation
                     state.copy(
                         etaMinutes = updatedEtaMinutes,
                         etaLabel = updatedEtaLabel,
                         etaSource = if (isFromSocket) "SOCKET" else "API",
-                        previousDriverLocation = state.driverLocation,
+                        previousDriverLocation = prevLocation,
                         driverLocation = newDriverLocation ?: state.driverLocation
                     )
                 } else {

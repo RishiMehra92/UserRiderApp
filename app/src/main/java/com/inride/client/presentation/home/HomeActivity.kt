@@ -614,6 +614,17 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                             busyStateSnapshot[region.regionId] = region.busy
                             etaStateSnapshot[region.regionId] = region.nearestDriverEta
                         }
+                        // Restore selectedVehicleNameState so the Compose BottomPaymentBar
+                        // renders the confirm button as active (not grey). Without this,
+                        // selectedVehicleNameState stays "" after a cache restore and the
+                        // button appears disabled even though the vehicle list is visible.
+                        // Note: we set only the state var here (not the full changeConfirmButtonName())
+                        // because the map/promo/markers may not be ready yet at this point in
+                        // Activity startup. The full changeConfirmButtonName() call happens later
+                        // when the API responds or applyCachedRegionFare() runs.
+                        val selectedRegion = regions.firstOrNull { it?.isSelected == true }
+                            ?: regions.firstOrNull()
+                        selectedVehicleNameState = selectedRegion?.regionName ?: ""
                     }
                 }
             }
@@ -1897,6 +1908,9 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                     onDismissSafety = { arrivingViewModel.dismissSafetySheet() },
                     onDismissEmergency = { arrivingViewModel.dismissEmergencySheet() },
                     onMyLocationClick = {
+                        // Explicit user intent to recenter — reset gesture cooldown so it
+                        // always fires immediately regardless of recent map interaction.
+                        activeRideMapHelper.resetGestureCooldown()
                         recenterActiveRideMap()
                     },
                     onDismissUpdateFare = { arrivingViewModel.dismissUpdateFareSheet() },

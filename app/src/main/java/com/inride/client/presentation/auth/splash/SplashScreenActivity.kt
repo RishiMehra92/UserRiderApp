@@ -94,9 +94,8 @@ class SplashScreenActivity : BaseComposeActivity() {
     private var isDialogShow = true
     private var letsAttemptAgain = 0
     private var urlRetryIndex = 0          // current index in baseUrls being tried
-    private var urlRetryCount = 0          // how many URLs we've tried so far
-    private var maxUrlRetries =
-        3          // max retries (overwritten by urlCount from remote config)
+    // Controlled by url_iterator-value from remote config. Default 1 = fail fast with single URL.
+    private var maxUrlRetries = 1
     private val baseUrls = mutableListOf<String>()
     private var isLoginObserverAttached = false
     private var isLoginSuccess = false  // true once login SUCCESS received
@@ -427,15 +426,23 @@ class SplashScreenActivity : BaseComposeActivity() {
 
             logger.e("url_config_test - $jsonString")
             val jsonConfig = JSONObject(jsonString)
-            val urlCountFromConfig = jsonConfig.optString("url_iterator-value", "3").toIntOrNull() ?: 3
-            maxUrlRetries = if (urlCountFromConfig > 0) urlCountFromConfig else 3
+            // url_iterator-value controls how many URLs to try before showing "something went wrong".
+            // 1 = only prod_url_client, 2 = prod_url_client then prod_url_client1, etc.
+            val urlCountFromConfig = jsonConfig.optString("url_iterator-value", "1").toIntOrNull() ?: 1
+            maxUrlRetries = if (urlCountFromConfig > 0) urlCountFromConfig else 1
+            logger.d("url_iterator-value=$urlCountFromConfig → will try $maxUrlRetries URL(s) before showing error")
 
-            // Collect all available URLs from remote config
+            // Collect exactly maxUrlRetries URLs from remote config in order:
+            // index 0 → "prod_url_client", index 1 → "prod_url_client1", index 2 → "prod_url_client2", …
             baseUrls.clear()
             for (i in 0 until maxUrlRetries) {
                 val key = if (i == 0) "prod_url_client" else "prod_url_client$i"
                 if (jsonConfig.has(key)) {
                     baseUrls.add(jsonConfig.getString(key))
+                    logger.d("URL[$i] loaded: key=$key → ${jsonConfig.getString(key)}")
+                } else {
+                    logger.w("URL[$i] key=$key not found in remote config — stopping URL collection")
+                    break
                 }
             }
 
@@ -465,8 +472,7 @@ class SplashScreenActivity : BaseComposeActivity() {
 
             // Reset retry state for fresh config
             urlRetryIndex = 0
-            urlRetryCount = 0
-            logger.d("Base URL set from Remote Config: ${Constants.BASE_URL}, total URLs: ${baseUrls.size}")
+            logger.d("Base URL set from Remote Config: ${Constants.BASE_URL}, total URLs: ${baseUrls.size}, maxUrlRetries: $maxUrlRetries")
 
             // WebSocket/Socket URLs
             val wssPUD = jsonConfig.optString("prod_url_driver3", "")
@@ -1091,18 +1097,27 @@ class SplashScreenActivity : BaseComposeActivity() {
         redirectToHome("2")
     }
 
+    /**
+     * Called when the current base URL fails (API error / wrong server).
+     * Advances to the next URL in [baseUrls] — the list is strictly bounded by
+     * [maxUrlRetries] which comes from `url_iterator-value` in remote config.
+     *
+     * url_iterator-value = 1 → only prod_url_client is in baseUrls → immediate "try again" on fail
+     * url_iterator-value = 2 → prod_url_client + prod_url_client1 → retry once then "try again"
+     */
     private fun fetchCurrentUrl() {
-        urlRetryCount++
         urlRetryIndex++
-        if (urlRetryIndex < baseUrls.size && urlRetryCount < maxUrlRetries) {
+        logger.d("fetchCurrentUrl: urlRetryIndex=$urlRetryIndex / baseUrls.size=${baseUrls.size} (maxUrlRetries=$maxUrlRetries)")
+
+        if (urlRetryIndex < baseUrls.size) {
             val nextUrl = baseUrls[urlRetryIndex]
+            logger.d("fetchCurrentUrl: switching to URL[$urlRetryIndex] = $nextUrl")
             switchBaseUrl(nextUrl)
-            
-            // Add a small delay to prevent tight-looping on the main thread if API fails instantly
-            handler.postDelayed({
-                callLoginViaViewModel()
-            }, 1000)
+            // Small delay to prevent tight-looping if the API fails instantly
+            handler.postDelayed({ callLoginViaViewModel() }, 1000)
         } else {
+            // All URLs from remote config exhausted — show "something went wrong" + retry button
+            logger.w("fetchCurrentUrl: all $maxUrlRetries URL(s) exhausted → showing try-again dialog")
             resetRetryState()
             tryAgainDialog()
         }
@@ -1115,7 +1130,6 @@ class SplashScreenActivity : BaseComposeActivity() {
 
     private fun resetRetryState() {
         urlRetryIndex = 0
-        urlRetryCount = 0
     }
 
     private fun onLottieAnimationComplete() {

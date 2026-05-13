@@ -1256,6 +1256,18 @@ class ApiHelper(private val activity: HomeActivity) {
         activity.binding!!.includeFindDriver.shimmerViewContainerCarList.visibility = View.GONE
         activity.shimmer_view_dialogFindDriverConfirm?.visibility = View.GONE
         activity.isRegionFareLoading = false
+        // Also restore confirm button — this function is called on in-flight-duplicate skip,
+        // which hid buttons via the shimmer-start block but never gets an API response to
+        // re-show them.
+        activity.binding!!.includeFindDriver.btnConfirmRequestDisabled.visibility = View.GONE
+        if (activity.isScheduleON) {
+            activity.binding!!.includeFindDriver.buttonConfirmSchedule.visibility = View.VISIBLE
+            activity.binding!!.includeFindDriver.buttonConfirmRequest.visibility = View.GONE
+        } else {
+            activity.binding!!.includeFindDriver.buttonConfirmRequest.visibility = View.VISIBLE
+            activity.binding!!.includeFindDriver.buttonConfirmSchedule.visibility = View.GONE
+        }
+        android.util.Log.d("CONFIRM_BTN", "stopRegionFareLoadingUi → shimmer stopped, confirm button restored, isScheduleON=${activity.isScheduleON}")
     }
 
     private fun buildFindDriverRouteKey(
@@ -1411,22 +1423,81 @@ class ApiHelper(private val activity: HomeActivity) {
         // Save selected region index before API call to preserve selection
         val savedSelectedIndex = activity.regions.indexOfFirst { it?.isSelected == true }
         if (MyApplication.getInstance().isOnline()) {
+            // If we already have vehicle types from cache, the user can see and interact with the
+            // list immediately. Only show the full shimmer (covering both the vehicle list AND the
+            // confirm button) when there is no existing data at all. When we have cached regions,
+            // fetch prices silently in the background — do not cover the list or disable the button.
+            val hasCachedRegions = activity.regions.isNotEmpty()
+
+            // ── Confirm-button shimmer diagnostic ──────────────────────────────────────
+            val confirmShimmerVis = when (activity.shimmer_view_dialogFindDriverConfirm?.visibility) {
+                View.VISIBLE -> "VISIBLE"
+                View.GONE    -> "GONE"
+                View.INVISIBLE -> "INVISIBLE"
+                else -> "null"
+            }
+            val confirmBtnVis = when (activity.binding!!.includeFindDriver.buttonConfirmRequest.visibility) {
+                View.VISIBLE -> "VISIBLE"
+                View.GONE    -> "GONE"
+                View.INVISIBLE -> "INVISIBLE"
+                else -> "unknown"
+            }
+            android.util.Log.d(
+                "CONFIRM_BTN",
+                "callApiGetRegionFare START → showShimmer=$showShimmer, " +
+                "hasCachedRegions=$hasCachedRegions, isFromDriver=${activity.isFromDriver}, " +
+                "isScheduleON=${activity.isScheduleON}, " +
+                "shimmer_confirm_vis=$confirmShimmerVis, " +
+                "buttonConfirmRequest_vis=$confirmBtnVis, " +
+                "selectedVehicle=${activity.selectedVehicleNameState}"
+            )
+            // ───────────────────────────────────────────────────────────────────────────
+
             if (showShimmer) {
                 // Flag prevents bottom sheet callbacks from re-showing vehicle lists during shimmer
                 activity.isRegionFareLoading = true
-                activity.shimmerLayout?.visibility = View.VISIBLE
-                activity.binding!!.includeFindDriver.shimmerViewContainerCarList.visibility = View.VISIBLE
-                activity.binding!!.includeFindDriver.shimmerViewContainerCarList.startShimmer()
-                activity.shimmer_view_container_two?.startShimmer()
-                activity.shimmer_view_dialogFindDriverConfirm?.visibility = View.VISIBLE
-                // Hide confirm button + payment area during loading — show shimmer instead of "Select"
-                activity.binding!!.includeFindDriver.buttonConfirmRequest.visibility = View.GONE
-                activity.binding!!.includeFindDriver.buttonConfirmSchedule.visibility = View.GONE
+
+                if (!hasCachedRegions) {
+                    // No existing data — show full shimmer covering both list and confirm button
+                    activity.shimmerLayout?.visibility = View.VISIBLE
+                    activity.binding!!.includeFindDriver.shimmerViewContainerCarList.visibility = View.VISIBLE
+                    activity.binding!!.includeFindDriver.shimmerViewContainerCarList.startShimmer()
+                    activity.shimmer_view_container_two?.startShimmer()
+                    activity.shimmer_view_dialogFindDriverConfirm?.visibility = View.VISIBLE
+                    // Hide confirm button + payment area while loading from scratch
+                    activity.binding!!.includeFindDriver.buttonConfirmRequest.visibility = View.GONE
+                    activity.binding!!.includeFindDriver.buttonConfirmSchedule.visibility = View.GONE
+                    activity.binding!!.includeFindDriver.btnConfirmRequestDisabled.visibility = View.GONE
+                    activity.binding!!.includeFindDriver.llPaymentDialog.visibility = View.GONE
+                    activity.binding!!.includeFindDriver.llPromoCode.visibility = View.GONE
+                    activity.recyclerViewVehicle!!.visibility = View.GONE
+                    activity.recyclerViewVehicleSecond!!.visibility = View.GONE
+                    android.util.Log.d("CONFIRM_BTN", "callApiGetRegionFare → NO cache: showing full shimmer, hiding confirm button")
+                }
+            }
+
+            // ── Always ensure confirm-area shimmer is hidden when we have cached data ──
+            // This must run regardless of showShimmer, because:
+            //   1) showShimmer=false callers (ReferralHelper, ScheduleHelper) skip the
+            //      if (showShimmer) block entirely, and
+            //   2) shimmer_view_dialogFindDriverConfirm starts VISIBLE in XML so it
+            //      must be explicitly hidden whenever we don't need it.
+            if (hasCachedRegions) {
+                activity.shimmer_view_dialogFindDriverConfirm?.visibility = View.GONE
+                activity.shimmer_view_container_two?.stopShimmer()
                 activity.binding!!.includeFindDriver.btnConfirmRequestDisabled.visibility = View.GONE
-                activity.binding!!.includeFindDriver.llPaymentDialog.visibility = View.GONE
-                activity.binding!!.includeFindDriver.llPromoCode.visibility = View.GONE
-                activity.recyclerViewVehicle!!.visibility = View.GONE
-                activity.recyclerViewVehicleSecond!!.visibility = View.GONE
+                if (activity.isScheduleON) {
+                    activity.binding!!.includeFindDriver.buttonConfirmSchedule.visibility = View.VISIBLE
+                    activity.binding!!.includeFindDriver.buttonConfirmRequest.visibility = View.GONE
+                } else {
+                    activity.binding!!.includeFindDriver.buttonConfirmRequest.visibility = View.VISIBLE
+                    activity.binding!!.includeFindDriver.buttonConfirmSchedule.visibility = View.GONE
+                }
+                android.util.Log.d(
+                    "CONFIRM_BTN",
+                    "callApiGetRegionFare → HAS cache: confirm shimmer→GONE, " +
+                    "isScheduleON=${activity.isScheduleON} → showing correct confirm button"
+                )
             }
             var routeCacheKey = ""
             try {
@@ -1512,6 +1583,7 @@ class ApiHelper(private val activity: HomeActivity) {
 
                     if (!FindDriverSessionCache.markRegionFareInFlight(routeCacheKey)) {
                         logger.d("RegionFare request skipped (already in-flight) routeKey=$routeCacheKey")
+                        android.util.Log.d("CONFIRM_BTN", "RegionFare in-flight duplicate → stopRegionFareLoadingUi (will restore confirm button)")
                         stopRegionFareLoadingUi()
                         return
                     }
@@ -1530,6 +1602,14 @@ class ApiHelper(private val activity: HomeActivity) {
                         val gson = Gson()
                         val selectedRegionData = gson.toJson(response.body())
                         logger.i("FindADriver-Response: $selectedRegionData")
+                        android.util.Log.d(
+                            "CONFIRM_BTN",
+                            "onResponse → isFromDriver=${activity.isFromDriver}, " +
+                            "flag=${response.body()?.flag}, " +
+                            "regions_before=${activity.regions.size}, " +
+                            "shimmer_confirm_vis=${activity.shimmer_view_dialogFindDriverConfirm?.visibility}, " +
+                            "buttonConfirmRequest_vis=${activity.binding!!.includeFindDriver.buttonConfirmRequest.visibility}"
+                        )
                         if (activity.isFromDriver) {
                             if (routeCacheKey.isNotEmpty()) FindDriverSessionCache.clearRegionFareInFlight(routeCacheKey)
                         }
@@ -1554,6 +1634,16 @@ class ApiHelper(private val activity: HomeActivity) {
                                     activity.lastDriverLookupTimestamp = System.currentTimeMillis()
                                     activity.lastLookupLatitude = activity.sourceLatitude
                                     activity.lastLookupLongitude = activity.sourceLongitude
+
+                                    // Ensure the ComposeView always has its content set before
+                                    // any region updates. After a process kill the Activity is
+                                    // recreated but setupVehicleComposeLists() is only called
+                                    // inside applyCachedRegionFare() or the "Oldregions empty"
+                                    // block — neither of which runs on the cache-hit merge path.
+                                    // Without setContent{} the vehicle list stays blank regardless
+                                    // of what is in `regions`. Calling it here is idempotent:
+                                    // ComposeView replaces its previous composition, which is fine.
+                                    activity.setupVehicleComposeLists()
 
                                     if (activity.isFromDriver) {
                                         response.body()?.let { fresh ->
@@ -1824,8 +1914,8 @@ class ApiHelper(private val activity: HomeActivity) {
                                                 activity.changeConfirmButtonName(activity.regions[0]!!.regionName)
                                             }
 
-                                            // Setup Compose vehicle lists (UI is Compose-based, not RecyclerView)
-                                              activity.setupVehicleComposeLists()
+                                            // setupVehicleComposeLists() already called unconditionally
+                                            // at the top of the flag==200 block — no need to repeat it.
                                             activity.refreshVehicleLists(); activity.saveRegionCache()
                                         }
                                     }
@@ -1867,6 +1957,13 @@ class ApiHelper(private val activity: HomeActivity) {
                                         activity.binding!!.includeFindDriver.buttonConfirmRequest.visibility = View.VISIBLE
                                         activity.binding!!.includeFindDriver.buttonConfirmSchedule.visibility = View.GONE
                                     }
+                                    android.util.Log.d(
+                                        "CONFIRM_BTN",
+                                        "API response flag=200 → confirm buttons set, isScheduleON=${activity.isScheduleON}, " +
+                                        "shimmer_confirm=${activity.shimmer_view_dialogFindDriverConfirm?.visibility}, " +
+                                        "selectedVehicle=${activity.selectedVehicleNameState}, " +
+                                        "regions=${activity.regions.size}"
+                                    )
 
                                     // Map updates — update markers exactly ONCE to avoid
                                     // double source/destination markers on the map.

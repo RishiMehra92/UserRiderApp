@@ -1135,6 +1135,16 @@ class MapHelper(val activity: HomeActivity) {
             activity.mMap!!.isMyLocationEnabled = false
         }
 
+        // Detect user-initiated map gestures so ActiveRideMapHelper can suppress auto-recentering
+        // for 5 seconds, letting the user freely inspect the map without being snapped back.
+        activity.mMap!!.setOnCameraMoveStartedListener { reason ->
+            if (reason == com.google.android.gms.maps.GoogleMap.OnCameraMoveStartedListener.REASON_GESTURE) {
+                if (activity.isSingleMapRidePanelActive()) {
+                    activity.activeRideMapHelper.onUserGesture()
+                }
+            }
+        }
+
         activity.mMap!!.setOnCameraMoveListener {
             // Place picker (Compose): show shadow during camera move.
             if (activity.placePickerState.isVisible) {

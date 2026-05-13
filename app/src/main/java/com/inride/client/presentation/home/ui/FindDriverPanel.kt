@@ -683,9 +683,10 @@ fun ChasingPromoBanner(
                 val isReached = tier.rideCount >= tier.fromRides
                 val isActive = tier.isSelected == 1
 
-                // Percentage label: bold + green if reached, dimmed otherwise
+                // Discount label: use `discount` field; append % only for promo_type == 1.
+                val discountLabel = if (tier.promoType == 1) "${tier.discount}%" else "${tier.discount}"
                 PoppinsText(
-                    text = "${tier.discountMaximum}%",
+                    text = discountLabel,
                     fontSize = 10.sp,
                     fontWeight = if (isReached) FontWeight.Bold else FontWeight.Normal,
                     color = if (isReached) activeGreen else labelColor.copy(alpha = 0.5f)

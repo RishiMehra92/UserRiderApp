@@ -55,10 +55,28 @@ class ActiveRideMapHelper(private val activity: HomeActivity) {
     private var markerAnimator: android.animation.ValueAnimator? = null
     private var rotationAnimator: android.animation.ValueAnimator? = null
 
+    // ─── User gesture / recenter cooldown ───────────────────────────────
+    private var lastUserGestureTimeMs: Long = 0L
+
+    /** Call this whenever the user manually moves or zooms the map. */
+    fun onUserGesture() {
+        lastUserGestureTimeMs = System.currentTimeMillis()
+    }
+
+    /** Reset the cooldown so the next recenter call goes through immediately.
+     *  Use for explicit "my location" button taps. */
+    fun resetGestureCooldown() {
+        lastUserGestureTimeMs = 0L
+    }
+
+    private fun isGestureCooldownActive(): Boolean {
+        return System.currentTimeMillis() - lastUserGestureTimeMs < GESTURE_RECENTER_COOLDOWN_MS
+    }
+
     fun updateDriverMarker(lat: Double, lng: Double, rotation: Float = 0f, iconUrl: String? = null, isSocketSource: Boolean = false) {
         val latLng = LatLng(lat, lng)
         val map = activity.mMap ?: return
-        
+
         if (driverMarker == null) {
             logger.d("ActiveRide updateDriverMarker: Creating new marker at lat=$lat lng=$lng")
             val markerOptions = MarkerOptions()
@@ -71,20 +89,47 @@ class ActiveRideMapHelper(private val activity: HomeActivity) {
             driverMarker = map.addMarker(markerOptions)
             maybeLoadDriverIcon(iconUrl)
         } else {
-            // Smoothly move position
-            animateMarkerToICS(
-                marker = driverMarker,
-                finalPosition = latLng,
-                latLngInterpolator = MapInterpolator.LinearFixed(),
-                isSocketSource = isSocketSource
-            )
-            
-            // Smoothly animate rotation
-            animateMarkerRotation(driverMarker, rotation)
-            
+            val currentPos = driverMarker!!.position
+            val distanceMeters = Utils.distanceFrom_in_Km(
+                currentPos.latitude, currentPos.longitude,
+                lat, lng
+            ) * 1000.0
+
+            if (distanceMeters > SNAP_THRESHOLD_METERS) {
+                // Driver jumped far — app was likely in background. Snap immediately so the
+                // car doesn't slowly crawl across the map from a stale position.
+                // Keep the existing marker rotation: the bearing passed in was computed from
+                // stale→new (net direction of background travel) which may be wrong if the
+                // driver made turns. The ViewModel resets previousDriverLocation = newLocation
+                // so the very next update will compute a correct bearing from the new position.
+                logger.d("ActiveRide updateDriverMarker: SNAP jump=${distanceMeters.toInt()}m lat=$lat lng=$lng")
+                markerAnimator?.cancel()
+                rotationAnimator?.cancel()
+                driverMarker!!.position = latLng
+                // rotation intentionally NOT updated here — preserved from last valid bearing
+            } else {
+                // Normal update — animate smoothly
+                animateMarkerToICS(
+                    marker = driverMarker,
+                    finalPosition = latLng,
+                    latLngInterpolator = MapInterpolator.LinearFixed(),
+                    isSocketSource = isSocketSource
+                )
+                animateMarkerRotation(driverMarker, rotation)
+            }
+
             // Periodically refresh icon if URL changed
             maybeLoadDriverIcon(iconUrl)
         }
+    }
+
+    companion object {
+        /** If the marker is further than this from the new position, snap instead of animate.
+         *  Covers the case where the app was backgrounded and the driver moved far. */
+        private const val SNAP_THRESHOLD_METERS = 150.0
+
+        /** After a manual map gesture, suppress automatic recentering for this long. */
+        private const val GESTURE_RECENTER_COOLDOWN_MS = 5_000L
     }
 
     private fun animateMarkerRotation(marker: Marker?, targetRotation: Float) {
@@ -115,6 +160,10 @@ class ActiveRideMapHelper(private val activity: HomeActivity) {
         dropLocation: LatLng?,
         status: Int
     ) {
+        if (isGestureCooldownActive()) {
+            logger.d("ActiveRide fitBounds skipped: user gestured ${System.currentTimeMillis() - lastUserGestureTimeMs}ms ago (cooldown=${GESTURE_RECENTER_COOLDOWN_MS}ms)")
+            return
+        }
         val map = activity.mMap ?: return
         val builder = LatLngBounds.Builder()
         var hasPoints = false
@@ -497,7 +546,11 @@ class ActiveRideMapHelper(private val activity: HomeActivity) {
             points.forEach { options.add(it) }
             activeRidePolyline = activity.mMap?.addPolyline(options)
             logger.d("ActiveRide polyline drawn points=${points.size} created=${activeRidePolyline != null}")
-            activity.recenterActiveRideMap()
+            if (!isGestureCooldownActive()) {
+                activity.recenterActiveRideMap()
+            } else {
+                logger.d("ActiveRide polyline drawn — recenter suppressed (user gesture cooldown active)")
+            }
         }
     }
 
