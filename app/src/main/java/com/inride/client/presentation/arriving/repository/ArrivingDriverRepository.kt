@@ -205,6 +205,7 @@ class ArrivingDriverRepository @Inject constructor(
     private fun buildBaseParams(): HashMap<String, String> {
         val params = HashMap<String, String>()
         params["access_token"] = getAccessToken()
+        params["operator_token"] = "249469694e7e17f335cf23e203dd64ba"
         params["latitude"] = getLatitude()
         params["longitude"] = getLongitude()
         return params

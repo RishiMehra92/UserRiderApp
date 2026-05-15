@@ -669,7 +669,7 @@ fun OfferFareDialogContent(
                     if (price.isEmpty()) {
                         Text(
                             text = " 0.00",
-                            color = colorResource(R.color.greyview),
+                            color = colorResource(R.color.grey_black),
                             fontSize = 20.sp,
                             fontFamily = poppinsBold
                         )
@@ -747,5 +747,118 @@ fun OfferFareDialogContent(
             )
         }
         Spacer(Modifier.height(12.dp))
+    }
+}
+// ─── Location Update Success Dialog Content ─────────────────────
+
+@Composable
+fun LocationUpdateSuccessDialog(
+    message: String,
+    onOkClick: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(22.dp))
+            .background(Color.White)
+            .padding(22.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        // Title
+        PoppinsText(
+            text = stringResource(R.string.location_updated),
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 17.sp,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        Spacer(modifier = Modifier.height(15.dp))
+
+        // Message
+        PoppinsText(
+            text = message,
+            fontWeight = FontWeight.Medium,
+            fontSize = 14.sp,
+            color = colorResource(R.color.grey_black),
+            textAlign = TextAlign.Center
+        )
+
+        Spacer(modifier = Modifier.height(25.dp))
+
+        // OK Button (DarkBlue capsule)
+        PoppinsButton(
+            text = stringResource(R.string.ok),
+            onClick = onOkClick,
+            height = 38.dp,
+            fontSize = 15.sp,
+            modifier = Modifier.fillMaxWidth(0.5f)
+        )
+    }
+}
+// ─── Fare Update Premium Dialog Content ──────────────────────────
+
+@Composable
+fun FareUpdatePremiumDialog(
+    currency: String,
+    newFare: String,
+    onDeclineClick: () -> Unit,
+    onAcceptClick: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(22.dp))
+            .background(Color.White)
+            .padding(22.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        // Title
+        PoppinsText(
+            text = "Fare Update Request",
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 17.sp,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        Spacer(modifier = Modifier.height(15.dp))
+
+        // Message
+        PoppinsText(
+            text = "Driver wants to update the fare to $currency $newFare. Do you accept?",
+            fontWeight = FontWeight.Medium,
+            fontSize = 14.sp,
+            color = colorResource(R.color.grey_black),
+            textAlign = TextAlign.Center
+        )
+
+        Spacer(modifier = Modifier.height(25.dp))
+
+        // Buttons
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            // Decline Button
+            PoppinsButton(
+                text = "Decline",
+                onClick = onDeclineClick,
+                height = 38.dp,
+                fontSize = 14.sp,
+                backgroundColor = Color(0xFFF4F4F6),
+                textColor = InRideColors.Black,
+                modifier = Modifier.weight(1f)
+            )
+
+            // Accept Button
+            PoppinsButton(
+                text = "Accept",
+                onClick = onAcceptClick,
+                height = 38.dp,
+                fontSize = 14.sp,
+                modifier = Modifier.weight(1f)
+            )
+        }
     }
 }

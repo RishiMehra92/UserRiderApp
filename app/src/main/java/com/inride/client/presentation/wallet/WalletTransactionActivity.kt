@@ -140,47 +140,49 @@ class WalletTransactionActivity : BaseComposeActivity() {
         return datumList.map { datum ->
             val monthHeader = datum.key
             val transactions = datum.data1?.flatMap { datum1 ->
-                val currency = datum1.currency ?: ""
+                val currency = datum1.currency ?: "₹"
                 val date = datum1.txnDate ?: ""
                 val time = datum1.txnTime ?: ""
 
                 datum1.data2?.map { datum2 ->
-                    val reason = datum2.reason
                     val txnId = datum2.txnId ?: 0
                     val txnType = datum2.txnType ?: 0
-                    val amount = datum2.amount ?: 0
-
-                    val reasonText = if (!reason.isNullOrEmpty() && reason != "null") {
-                        "$reason #$txnId"
-                    } else {
-                        " #$txnId"
-                    }
+                    val amount = datum2.amount ?: 0.0
 
                     val amountText: String
                     val amountColor: Color
 
+                    // Format amount to 1 decimal place as seen in iOS screenshot (e.g., 35.0, 26.1)
+                    val formattedAmount = String.format(Locale.ENGLISH, "%.1f", amount)
+
                     when (txnType) {
                         2 -> {
                             amountColor = redColor
-                            amountText = "-$amount $currency"
+                            // Match iOS: negative sign, amount, then currency
+                            amountText = "-$formattedAmount $currency"
                         }
                         9 -> {
                             amountColor = redColor
                             amountText = payFailText
                         }
                         else -> {
+                            // Positive transactions
                             amountColor = greenColor
-                            amountText = "$amount $currency"
+                            amountText = "$formattedAmount $currency"
                         }
                     }
 
                     WalletTransactionItem(
                         txnId = txnId,
-                        reason = reasonText,
+                        reason = "", // Clutter-free UI matching iOS screenshot
                         amount = amountText,
                         amountColor = amountColor,
                         date = date,
-                        time = time
+                        time = time,
+                        previousBalance = String.format(Locale.ENGLISH, "%.1f %s", datum2.lastWalletBalance ?: 0.0, currency),
+                        afterBalance = String.format(Locale.ENGLISH, "%.1f %s", datum2.afterTnx ?: 0.0, currency),
+                        referenceId = datum2.referenceId?.toString() ?: "",
+                        originalReason = datum2.reason ?: ""
                     )
                 } ?: emptyList()
             } ?: emptyList()

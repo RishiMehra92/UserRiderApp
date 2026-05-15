@@ -1667,9 +1667,46 @@ class ApiHelper(private val activity: HomeActivity) {
                                     }
                                     android.util.Log.i("BOOK_AGAIN_PERF", "region_fare_api_completed: ${System.currentTimeMillis()}")
 
+                                    // ETA_FIX: Enforce dropLocationInfo.eta as the source of truth for rideTime in all regions
+                                    val finalEta = response.body()?.dropLocationInfo?.eta
+                                    if (finalEta != null && finalEta > 0) {
+                                        response.body()?.regions?.forEach { it?.rideTime = finalEta }
+                                        activity.regions.forEach { it?.rideTime = finalEta }
+                                        activity.Oldregions.forEach { it?.rideTime = finalEta }
+                                        activity.Secondregions.forEach { it?.rideTime = finalEta }
+                                    }
+
+                                    val rideTimeVal = (response.body()!!.dropLocationInfo?.eta
+                                        ?: response.body()!!.customerrideTime)
+
+                                    if (activity.regions.isNotEmpty()) {
+                                        for (i in 0 until activity.regions.size) {
+                                            if (activity.regions[i] != null) {
+                                                activity.regions[i]!!.rideTime = response.body()!!.dropLocationInfo?.eta ?: rideTimeVal
+                                            }
+                                        }
+                                    }
+
+                                    if (activity.Oldregions.isNotEmpty()) {
+                                        for (i in 0 until activity.Oldregions.size) {
+                                            if (activity.Oldregions[i] != null) {
+                                                activity.Oldregions[i]!!.rideTime = response.body()!!.dropLocationInfo?.eta ?: rideTimeVal
+                                            }
+                                        }
+                                    }
+
+                                    if (activity.Secondregions.isNotEmpty()) {
+                                        for (i in 0 until activity.Secondregions.size) {
+                                            if (activity.Secondregions[i] != null) {
+                                                activity.Secondregions[i]!!.rideTime = response.body()!!.dropLocationInfo?.eta ?: rideTimeVal
+                                            }
+                                        }
+                                    }
+
                                     activity.updateNativeRecenterVisibility(true)
                                     activity.binding!!.includeMapIcon.googleLogo.visibility = View.GONE
-                                    activity.rideTime = response.body()!!.customerrideTime.toString() + ""
+
+                                    activity.rideTime = (response.body()!!.dropLocationInfo?.eta ?: response.body()!!.customerrideTime).toString() + ""
                                     activity.rideDistance = response.body()!!.customerRideDistance.toString() + ""
                                     activity.mCurrency = response.body()!!.currency
                                     // Show correct vehicle list based on current sheet state
@@ -1757,7 +1794,7 @@ class ApiHelper(private val activity: HomeActivity) {
                                                     if (regId == id) {
                                                         isFoundInActiveRegions = true
                                                         activity.regions[i]!!.isSelected = isOldSelected
-                                                        activity.regions[i]!!.rideTime = rideTimeVal
+                                                        activity.regions[i]!!.rideTime = response.body()?.dropLocationInfo?.eta ?: rideTimeVal
                                                         activity.regions[i]!!.maxPeople = maxppl
                                                         activity.regions[i]!!.fare = fare
                                                         activity.regions[i]!!.minFare = fare_min
@@ -1811,7 +1848,7 @@ class ApiHelper(private val activity: HomeActivity) {
                                                     if (regId == id) {
                                                         isFoundInActiveRegions = true
                                                         activity.Oldregions[i]!!.isSelected = isOldSelected
-                                                        activity.Oldregions[i]!!.rideTime = rideTimeVal
+                                                        activity.Oldregions[i]!!.rideTime = response.body()?.dropLocationInfo?.eta ?: rideTimeVal
                                                         activity.Oldregions[i]!!.maxPeople = maxppl
                                                         activity.Oldregions[i]!!.fare = fare
                                                         activity.Oldregions[i]!!.minFare = fare_min
@@ -1860,7 +1897,7 @@ class ApiHelper(private val activity: HomeActivity) {
                                                     if (regId == id) {
                                                         isFoundInActiveRegions = true
                                                         activity.Secondregions[i]!!.isSelected = isOldSelected
-                                                        activity.Secondregions[i]!!.rideTime = rideTimeVal
+                                                        activity.Secondregions[i]!!.rideTime = response.body()?.dropLocationInfo?.eta ?: rideTimeVal
                                                         activity.Secondregions[i]!!.maxPeople = maxppl
                                                         activity.Secondregions[i]!!.fare = fare
                                                         activity.Secondregions[i]!!.minFare = fare_min
@@ -1898,6 +1935,9 @@ class ApiHelper(private val activity: HomeActivity) {
                                             val hasValidSocketState = activity.driverLookupState.driverListCount != -1
                                             for (i in innerRegionsList.indices) {
                                                 val region = innerRegionsList[i]
+                                                // ETA_FIX: Enforce dropLocationInfo.eta
+                                                region.rideTime = response.body()!!.dropLocationInfo?.eta ?: region.rideTime
+
                                                 if (hasValidSocketState) {
                                                     // DRIVER_LOOKUP_STATE: default_state_blocked
                                                     // Socket has a definitive answer — do NOT override with API ETA-based busy
@@ -2206,7 +2246,7 @@ class ApiHelper(private val activity: HomeActivity) {
                                 if (response.body()!!.flag == 200) {
                                     activity.updateNativeRecenterVisibility(true)
                                     activity.binding!!.includeMapIcon.googleLogo.visibility = View.GONE
-                                    activity.rideTime = response.body()!!.customerrideTime.toString() + ""
+                                    activity.rideTime = (response.body()!!.dropLocationInfo?.eta ?: response.body()!!.customerrideTime).toString() + ""
                                     activity.rideDistance = response.body()!!.customerRideDistance.toString() + ""
                                     activity.mCurrency = response.body()!!.currency
 
@@ -2252,7 +2292,7 @@ class ApiHelper(private val activity: HomeActivity) {
                                                     if (regId == id) {
                                                         isFoundInActiveRegions = true
                                                         activity.regions[i]!!.isSelected = isOldSelected
-                                                        activity.regions[i]!!.rideTime = regionsList[j].rideTime
+                                                        activity.regions[i]!!.rideTime = response.body()?.dropLocationInfo?.eta ?: regionsList[j].rideTime
                                                         activity.regions[i]!!.maxPeople = regionsList[j].maxPeople
                                                         activity.regions[i]!!.fare = regionsList[j].fare
                                                         activity.regions[i]!!.minFare = regionsList[j].minFare
@@ -2284,7 +2324,7 @@ class ApiHelper(private val activity: HomeActivity) {
                                                     if (regId == id) {
                                                         isFoundInActiveRegions = true
                                                         activity.Oldregions[i]!!.isSelected = isOldSelected
-                                                        activity.Oldregions[i]!!.rideTime = regionsList[j].rideTime
+                                                        activity.Oldregions[i]!!.rideTime = response.body()?.dropLocationInfo?.eta ?: regionsList[j].rideTime
                                                         activity.Oldregions[i]!!.maxPeople = regionsList[j].maxPeople
                                                         activity.Oldregions[i]!!.fare = regionsList[j].fare
                                                         activity.Oldregions[i]!!.minFare = regionsList[j].minFare
@@ -2313,7 +2353,7 @@ class ApiHelper(private val activity: HomeActivity) {
                                                     if (regId == id) {
                                                         isFoundInActiveRegions = true
                                                         activity.Secondregions[i]!!.isSelected = isOldSelected
-                                                        activity.Secondregions[i]!!.rideTime = regionsList[j].rideTime
+                                                        activity.Secondregions[i]!!.rideTime = response.body()?.dropLocationInfo?.eta ?: regionsList[j].rideTime
                                                         activity.Secondregions[i]!!.maxPeople = regionsList[j].maxPeople
                                                         activity.Secondregions[i]!!.fare = regionsList[j].fare
                                                         activity.Secondregions[i]!!.minFare = regionsList[j].minFare
@@ -2340,6 +2380,7 @@ class ApiHelper(private val activity: HomeActivity) {
                                             val innerRegionsList2 = response.body()?.regions ?: emptyList()
                                             for (i in innerRegionsList2.indices) {
                                                 val region = innerRegionsList2[i]
+                                                region.rideTime = response.body()?.dropLocationInfo?.eta ?: region.rideTime
                                                 region.busy = scheduleSocketBusy
                                                 activity.Oldregions.add(i, region)
                                                 activity.regions.add(i, region)

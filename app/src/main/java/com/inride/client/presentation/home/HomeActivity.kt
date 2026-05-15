@@ -922,6 +922,9 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 logger.e("Failed to restore engagement data onNewIntent", e)
             }
         }
+
+        // DRIVER_REQUEST_TIMER: Handle notification-based deep links (e.g. Fare Update flag 304)
+        handleNotificationIntent(intent)
     }
 
     private fun handleRideCancelIntent(intent: Intent) {
@@ -1870,6 +1873,43 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         if (intent.getBooleanExtra("isFromBookAgain", false)) {
             android.util.Log.i("BOOK_AGAIN_PERF", "find_driver_ui_requested (onCreate): ${System.currentTimeMillis()}")
             openFindADriverScreen("BOOK_AGAIN")
+        }
+
+        // DRIVER_REQUEST_TIMER: Handle notification-based deep links on fresh start (e.g. Fare Update flag 304)
+        handleNotificationIntent(intent)
+    }
+
+    private fun handleNotificationIntent(intent: Intent?) {
+        if (intent == null) return
+        val messageJson = intent.getStringExtra("messageJson")
+        if (!messageJson.isNullOrEmpty()) {
+            logger.d("handleNotificationIntent: processing messageJson - $messageJson")
+            try {
+                val jObj = org.json.JSONObject(messageJson)
+                val flag = jObj.optInt("flag", 0)
+                if (flag == 304) {
+                    val fare = jObj.optString("fare", "")
+                    // Try to get currency from field, or extract from message string
+                    var currency = jObj.optString("currency", "")
+                    if (currency.isEmpty()) {
+                        val message = jObj.optString("message", "")
+                        currency = when {
+                            message.contains("₹") -> "₹"
+                            message.contains("SAR") -> "SAR"
+                            message.contains("$") -> "$"
+                            else -> Preferences.get(this, Preferences.CURRENCY) ?: "SAR"
+                        }
+                    }
+                    
+                    if (fare.isNotEmpty()) {
+                        runOnUiThread {
+                            showFareUpdatePremiumDialog(currency, fare)
+                        }
+                    }
+                }
+            } catch (e: Exception) {
+                logger.e("handleNotificationIntent: error parsing JSON", e)
+            }
         }
     }
 
@@ -3142,6 +3182,56 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         dialog.show()
     }
 
+    private fun showLocationUpdateSuccessDialog(message: String) {
+        val dialog = android.app.Dialog(this).apply {
+            requestWindowFeature(android.view.Window.FEATURE_NO_TITLE)
+            setCancelable(false)
+            window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
+        }
+        val composeView = androidx.compose.ui.platform.ComposeView(this).apply {
+            setViewTreeLifecycleOwner(this@HomeActivity)
+            setViewTreeSavedStateRegistryOwner(this@HomeActivity)
+            setViewCompositionStrategy(androidx.compose.ui.platform.ViewCompositionStrategy.DisposeOnDetachedFromWindow)
+            setContent {
+                com.inride.client.presentation.composables.LocationUpdateSuccessDialog(
+                    message = message,
+                    onOkClick = { dialog.dismiss() }
+                )
+            }
+        }
+        dialog.setContentView(composeView)
+        dialog.show()
+    }
+
+    private fun showFareUpdatePremiumDialog(currency: String, newFare: String) {
+        val dialog = android.app.Dialog(this).apply {
+            requestWindowFeature(android.view.Window.FEATURE_NO_TITLE)
+            setCancelable(false)
+            window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
+        }
+        val composeView = androidx.compose.ui.platform.ComposeView(this).apply {
+            setViewTreeLifecycleOwner(this@HomeActivity)
+            setViewTreeSavedStateRegistryOwner(this@HomeActivity)
+            setViewCompositionStrategy(androidx.compose.ui.platform.ViewCompositionStrategy.DisposeOnDetachedFromWindow)
+            setContent {
+                com.inride.client.presentation.composables.FareUpdatePremiumDialog(
+                    currency = currency,
+                    newFare = newFare,
+                    onDeclineClick = {
+                        arrivingViewModel.declineFareUpdate(newFare)
+                        dialog.dismiss()
+                    },
+                    onAcceptClick = {
+                        arrivingViewModel.acceptFareUpdate(newFare)
+                        dialog.dismiss()
+                    }
+                )
+            }
+        }
+        dialog.setContentView(composeView)
+        dialog.show()
+    }
+
     private fun callDeleteSavedAddress(item: List) {
         try {
             val apiInterface = com.inride.client.core.network.retrofit.ApiClient.client
@@ -4345,45 +4435,13 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                         }
                         is com.inride.client.presentation.arriving.model.ArrivingUiEvent.ShowLocationUpdateSuccessPopup -> {
                             android.util.Log.d("UPDATE_LOCATION", "ShowLocationUpdateSuccessPopup received: ${event.message}")
-                            // Show the API response message in a light-themed AlertDialog.
                             runOnUiThread {
-                                val dialog = android.app.AlertDialog.Builder(
-                                    this@HomeActivity,
-                                    android.R.style.Theme_Material_Light_Dialog_Alert
-                                )
-                                    .setTitle(getString(R.string.location_updated))
-                                    .setMessage(event.message)
-                                    .setPositiveButton(android.R.string.ok) { d, _ -> d.dismiss() }
-                                    .create()
-                                // Force white background and black text regardless of system theme
-                                dialog.show()
-                                dialog.window?.setBackgroundDrawableResource(android.R.color.white)
-                                dialog.findViewById<android.widget.TextView>(android.R.id.message)
-                                    ?.setTextColor(android.graphics.Color.BLACK)
-                                dialog.findViewById<android.widget.TextView>(android.R.id.title)
-                                    ?.setTextColor(android.graphics.Color.BLACK)
+                                showLocationUpdateSuccessDialog(event.message)
                             }
                         }
                         is com.inride.client.presentation.arriving.model.ArrivingUiEvent.ShowFareUpdateDialog -> {
                             runOnUiThread {
-                                val dialog = android.app.AlertDialog.Builder(this@HomeActivity, android.R.style.Theme_Material_Light_Dialog_Alert)
-                                    .setTitle("Fare Update Request")
-                                    .setMessage("Driver wants to update the fare to ${event.currency} ${event.newFare}. Do you accept?")
-                                    .setPositiveButton("Accept") { d, _ ->
-                                        arrivingViewModel.acceptFareUpdate(event.newFare)
-                                        d.dismiss()
-                                    }
-                                    .setNegativeButton("Decline") { d, _ ->
-                                        arrivingViewModel.declineFareUpdate(event.newFare)
-                                        d.dismiss()
-                                    }
-                                    .setCancelable(false)
-                                    .create()
-                                dialog.show()
-                                // Force white background and black text regardless of system theme
-                                dialog.window?.setBackgroundDrawableResource(android.R.color.white)
-                                dialog.findViewById<android.widget.TextView>(android.R.id.message)?.setTextColor(android.graphics.Color.BLACK)
-                                dialog.findViewById<android.widget.TextView>(android.R.id.title)?.setTextColor(android.graphics.Color.BLACK)
+                                showFareUpdatePremiumDialog(event.currency, event.newFare)
                             }
                         }
                         is com.inride.client.presentation.arriving.model.ArrivingUiEvent.ShowToast -> {
@@ -5667,6 +5725,14 @@ fun showHomeUiAfterFindDriver() {
                             } catch (e: Exception) {}
 
                             notificationHelper.displayNotification(this, title, msg, flag, jObj)
+
+                            // FARE_POPUP: Trigger fare update dialog for flag 304
+                            if (flag == 304) {
+                                val fare = jObj.optString("fare", "")
+                                if (fare.isNotEmpty()) {
+                                    arrivingViewModel.triggerFareUpdateDialog(fare)
+                                }
+                            }
                         }
 
                         if (flag == PushFlags.RIDE_REJECTED_BY_DRIVER.getOrdinal()) {

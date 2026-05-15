@@ -16,13 +16,21 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.inride.client.R
@@ -37,7 +45,11 @@ data class WalletTransactionItem(
     val amount: String,
     val amountColor: Color,
     val date: String,
-    val time: String
+    val time: String,
+    val previousBalance: String = "",
+    val afterBalance: String = "",
+    val referenceId: String = "",
+    val originalReason: String = ""
 )
 
 data class WalletTransactionGroup(
@@ -52,12 +64,16 @@ data class WalletTransactionUiState(
     val hasMore: Boolean = false
 )
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WalletTransactionScreen(
     uiState: WalletTransactionUiState,
     onBackClick: () -> Unit,
     onShowMoreClick: () -> Unit
 ) {
+    var selectedTxn by remember { mutableStateOf<WalletTransactionItem?>(null) }
+    var showSheet by remember { mutableStateOf(false) }
+    val sheetState = rememberModalBottomSheetState()
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -124,7 +140,13 @@ fun WalletTransactionScreen(
 
                             // ── Transaction rows ──
                             items(group.transactions, key = { it.txnId }) { txn ->
-                                TransactionRow(item = txn)
+                                TransactionRow(
+                                    item = txn,
+                                    onClick = {
+                                        selectedTxn = txn
+                                        showSheet = true
+                                    }
+                                )
                                 // Divider between rows
                                 Box(
                                     modifier = Modifier
@@ -168,6 +190,28 @@ fun WalletTransactionScreen(
                 }
             }
         }
+
+        // ── Transaction Detail Bottom Sheet ──
+        if (showSheet && selectedTxn != null) {
+            ModalBottomSheet(
+                onDismissRequest = { showSheet = false },
+                sheetState = sheetState,
+                containerColor = Color.White,
+                dragHandle = {
+                    Box(
+                        modifier = Modifier
+                            .padding(top = 12.dp)
+                            .size(width = 40.dp, height = 4.dp)
+                            .background(Color(0xFFE0E0E0), shape = androidx.compose.foundation.shape.RoundedCornerShape(2.dp))
+                    )
+                }
+            ) {
+                TransactionDetailBottomSheet(
+                    item = selectedTxn!!,
+                    onDismiss = { showSheet = false }
+                )
+            }
+        }
     }
 }
 
@@ -176,11 +220,14 @@ fun WalletTransactionScreen(
 // ─────────────────────────────────────────────────────────────
 
 @Composable
-private fun TransactionRow(item: WalletTransactionItem) {
+private fun TransactionRow(
+    item: WalletTransactionItem,
+    onClick: () -> Unit
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { }
+            .clickable { onClick() }
             .padding(horizontal = 20.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -215,5 +262,77 @@ private fun TransactionRow(item: WalletTransactionItem) {
                 modifier = Modifier.size(24.dp)
             )
         }
+    }
+}
+
+@Composable
+private fun TransactionDetailBottomSheet(
+    item: WalletTransactionItem,
+    onDismiss: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(24.dp)
+            .padding(bottom = 32.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        PoppinsText(
+            text = "Previous balance: ${item.previousBalance}",
+            fontWeight = FontWeight.Bold,
+            fontSize = 17.sp,
+            color = InRideColors.DarkBlue,
+            textAlign = TextAlign.Center
+        )
+        
+        Spacer(modifier = Modifier.height(12.dp))
+        
+        PoppinsText(
+            text = "After Transaction balance: ${item.afterBalance}",
+            fontWeight = FontWeight.Bold,
+            fontSize = 17.sp,
+            color = InRideColors.DarkBlue,
+            textAlign = TextAlign.Center
+        )
+
+        Spacer(modifier = Modifier.height(30.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.Top
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                PoppinsText(
+                    text = item.originalReason.ifEmpty { "Transaction" },
+                    fontWeight = FontWeight.Medium,
+                    fontSize = 16.sp,
+                    color = Color.Black
+                )
+                
+                Spacer(modifier = Modifier.height(4.dp))
+                
+                PoppinsText(
+                    text = if (item.referenceId.isNotEmpty()) "#${item.referenceId} Ride ID" else "Reference ID N/A",
+                    fontSize = 14.sp,
+                    color = Color(0xFF999999)
+                )
+            }
+
+            PoppinsText(
+                text = item.amount,
+                fontWeight = FontWeight.Bold,
+                fontSize = 17.sp,
+                color = item.amountColor
+            )
+        }
+        
+        Spacer(modifier = Modifier.height(20.dp))
+        
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(1.dp)
+                .background(Color(0xFFE0E0E0))
+        )
     }
 }

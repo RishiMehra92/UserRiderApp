@@ -8,6 +8,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -25,6 +26,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -330,36 +332,56 @@ private fun RideRow(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 12.dp),
+                .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            // Vehicle icon — larger to match screenshot
             AsyncImage(
                 model = ride.historyIconUrl,
                 contentDescription = "Vehicle",
                 modifier = Modifier.size(50.dp),
                 contentScale = ContentScale.Fit,
-                placeholder = painterResource(R.drawable.ic_driver),
+                placeholder = painterResource(id = R.drawable.ic_driver),
                 error = painterResource(
-                    if (ride.historyIconUrl.isNotEmpty()) R.drawable.ic_driver
+                    id = if (ride.historyIconUrl.isNotEmpty()) R.drawable.ic_driver
                     else R.drawable.ic_car_white
                 )
             )
 
             Spacer(modifier = Modifier.width(12.dp))
 
+            // Middle: date, address, status
             Column(modifier = Modifier.weight(1f)) {
+                // Date
                 PoppinsText(
                     text = ride.dateText,
                     fontSize = 12.sp,
                     color = Color(0xFF999999)
                 )
+
+                // Address resolution logic (Primary: Drop, Fallback: Pickup)
+                val displayAddress = remember(ride.dropAddress, ride.pickupAddress) {
+                    val drop = ride.dropAddress.trim()
+                    val pickup = ride.pickupAddress.trim()
+                    
+                    val isInvalidDrop = drop.isBlank() || drop.uppercase().startsWith("NO_") || drop.uppercase().contains("NOT_AVAILABLE")
+                    val isInvalidPickup = pickup.isBlank() || pickup.uppercase().startsWith("NO_") || pickup.uppercase().contains("NOT_AVAILABLE")
+                    
+                    when {
+                        !isInvalidDrop -> drop
+                        !isInvalidPickup -> pickup
+                        else -> "Ride"
+                    }
+                }
                 PoppinsText(
-                    text = ride.dropAddress,
+                    text = displayAddress,
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 14.sp,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
+
+                // Status
                 PoppinsText(
                     text = ride.statusText,
                     fontSize = 12.sp,
@@ -369,17 +391,25 @@ private fun RideRow(
 
             Spacer(modifier = Modifier.width(8.dp))
 
-            Column(horizontalAlignment = Alignment.End) {
+            // Right: amount + Book Again
+            Column(
+                horizontalAlignment = Alignment.End,
+                verticalArrangement = Arrangement.Center
+            ) {
+                // Amount
                 PoppinsText(
                     text = "${ride.amount} ${ride.currency}",
                     fontWeight = FontWeight.Bold,
                     fontSize = 15.sp
                 )
+
                 Spacer(modifier = Modifier.height(4.dp))
+
+                // Book Again button — styling matched to Ride History
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(20.dp))
-                        .background(InRideColors.DarkBlue)
+                        .background(InRideColors.GreyLight)
                         .clickable { onBookAgain() }
                         .padding(horizontal = 12.dp, vertical = 4.dp),
                     contentAlignment = Alignment.Center
@@ -388,16 +418,17 @@ private fun RideRow(
                         text = stringResource(R.string.book_again),
                         fontWeight = FontWeight.Medium,
                         fontSize = 12.sp,
-                        color = Color.White
+                        color = InRideColors.DarkBlue
                     )
                 }
             }
         }
 
+        // Divider
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp)
+                .padding(horizontal = 16.dp)
                 .height(0.5.dp)
                 .background(Color(0xFFE0E0E0))
         )

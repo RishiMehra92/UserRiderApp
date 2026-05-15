@@ -796,6 +796,15 @@ class ArrivingDriverViewModel @Inject constructor(
         }.getOrNull()
     }
 
+    fun triggerFareUpdateDialog(newFare: String) {
+        viewModelScope.launch {
+            _uiEvents.emit(ArrivingUiEvent.ShowFareUpdateDialog(
+                newFare = newFare,
+                currency = _uiState.value.currency.ifBlank { "₹" }
+            ))
+        }
+    }
+
     // ─── Fare Management ────────────────────────────────────────────────
 
     fun acceptFareUpdate(fare: String) {

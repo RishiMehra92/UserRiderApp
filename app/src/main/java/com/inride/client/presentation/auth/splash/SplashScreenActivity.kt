@@ -1158,7 +1158,9 @@ class SplashScreenActivity : BaseComposeActivity() {
         navigateWhenReady {
             if (from == "1") {
                 com.inride.client.data.cache.HomePrefetchManager.prefetch(this, homeRepository)
-                startActivity(Intent(this, HomeActivity::class.java))
+                val intent = Intent(this, HomeActivity::class.java)
+                intent.putExtras(this@SplashScreenActivity.intent) // Pass all extras (including messageJson)
+                startActivity(intent)
                 finishAffinity()
                 overridePendingTransition(0, 0)
             } else {

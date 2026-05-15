@@ -14,7 +14,7 @@ public class Datum__2 {
     private Integer txnType;
     @SerializedName("amount")
     @Expose
-    private Integer amount;
+    private Double amount;
     @SerializedName("client_id")
     @Expose
     private String clientId;
@@ -59,10 +59,10 @@ public class Datum__2 {
     private Integer cityId;
     @SerializedName("last_wallet_balance")
     @Expose
-    private Integer lastWalletBalance;
+    private Double lastWalletBalance;
     @SerializedName("after_tnx")
     @Expose
-    private Integer afterTnx;
+    private Double afterTnx;
     @SerializedName("month")
     @Expose
     private String month;
@@ -89,11 +89,11 @@ public class Datum__2 {
         this.txnType = txnType;
     }
 
-    public Integer getAmount() {
+    public Double getAmount() {
         return amount;
     }
 
-    public void setAmount(Integer amount) {
+    public void setAmount(Double amount) {
         this.amount = amount;
     }
 
@@ -209,19 +209,19 @@ public class Datum__2 {
         this.cityId = cityId;
     }
 
-    public Integer getLastWalletBalance() {
+    public Double getLastWalletBalance() {
         return lastWalletBalance;
     }
 
-    public void setLastWalletBalance(Integer lastWalletBalance) {
+    public void setLastWalletBalance(Double lastWalletBalance) {
         this.lastWalletBalance = lastWalletBalance;
     }
 
-    public Integer getAfterTnx() {
+    public Double getAfterTnx() {
         return afterTnx;
     }
 
-    public void setAfterTnx(Integer afterTnx) {
+    public void setAfterTnx(Double afterTnx) {
         this.afterTnx = afterTnx;
     }
 

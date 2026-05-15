@@ -95,11 +95,27 @@ class NotificationHelper(private val activity: HomeActivity) {
             }
             notificationIntent.flags =
                 Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            // DRIVER_REQUEST_TIMER: Check app state early to determine notification behavior
+            val isBackground = MyApplication.appMinimized || Foreground.get(activity.mContext).isBackground
+            val activeActivity = MyApplication.appActivity ?: ""
+            val isChatScreen = activeActivity.contains("ChatActivity", ignoreCase = true)
+
             val intent = if ((flag == 600 || flag == 21) && json != null) {
-                // For chat notifications, create a back stack so back press goes to HomeActivity
-                androidx.core.app.TaskStackBuilder.create(activity.mContext).run {
-                    addNextIntentWithParentStack(notificationIntent)
-                    getPendingIntent(0, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+                if (isBackground) {
+                    // For chat notifications in background, create a back stack so back press goes to HomeActivity
+                    androidx.core.app.TaskStackBuilder.create(activity.mContext).run {
+                        addNextIntentWithParentStack(notificationIntent)
+                        getPendingIntent(0, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+                    }
+                } else {
+                    // For foreground chat notifications, just open ChatActivity on top of current task.
+                    // This prevents TaskStackBuilder from restarting/resetting HomeActivity, preserving the Arriving state.
+                    PendingIntent.getActivity(
+                        activity.mContext,
+                        0,
+                        notificationIntent,
+                        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+                    )
                 }
             } else {
                 PendingIntent.getActivity(
@@ -126,14 +142,7 @@ class NotificationHelper(private val activity: HomeActivity) {
             }
             logger.i("displayNotification: Building notification")
             val notification = builder.build()
-
-            //hideSmallIcon(notification);
-            // Suppress system notification UI if app is in foreground, except for chat when not in Chat screen.
-            val isBackground = MyApplication.appMinimized || Foreground.get(activity.mContext).isBackground
-            
-            val activeActivity = MyApplication.appActivity ?: ""
-            val isChatScreen = activeActivity.contains("ChatActivity", ignoreCase = true)
-            
+ 
             // Allow if app is in background OR it's a chat message (600) or notification (21/322) and user is not on the chat screen
             val shouldNotify = isBackground || ((flag == 21 || flag == 322 || flag == 600) && !isChatScreen)
 

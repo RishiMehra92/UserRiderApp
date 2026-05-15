@@ -289,6 +289,11 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
         logger.i("DRIVER_REQUEST_TIMER: app_foreground - Resuming StartBidActivity")
         MyApplication.REF_SMART_APPLICATION?.getSocketRequestManager()?.connectSocket(this)
         callApiLoginAccessToken()
+        
+        // DRIVER_REQUEST_TIMER: Restart dummy viewing animation to show fresh avatars and jitter
+        if (driverList.isEmpty()) {
+            initDummyViewingAvatars()
+        }
     }
 
     override fun onPause() {
@@ -587,6 +592,10 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
                     logger.e("Parse activeBid error", e)
                 }
             }
+        }
+        
+        if (driverList.isNotEmpty()) {
+            stopMainRequestTimer()
         }
     }
 
@@ -937,6 +946,9 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
             if (flag == 301) {
                 GCMIntentService.startRing(this, 1)
                 
+                // DRIVER_REQUEST_TIMER: Pause main search timer immediately
+                stopMainRequestTimer()
+                
                 // Hide Cancel Dialog if a new driver offer comes in
                 showCancelConfirmDialog = false
 
@@ -1037,9 +1049,9 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
     private var viewingRevealTimer: Timer? = null
 
     private fun initDummyViewingAvatars() {
-        // Pre-load 10 avatars (max we'll show)
+        // Pre-load 10 avatars (max we'll show) and SHUFFLE them for variety
         viewingAvatars.clear()
-        viewingAvatars.addAll(DUMMY_DRIVER_AVATARS.take(10))
+        viewingAvatars.addAll(DUMMY_DRIVER_AVATARS.shuffled().take(10))
         viewingDriverCount = 0
         isMatchingNearby = true // Show "Matching nearby drivers..." first
 
@@ -1069,10 +1081,31 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
                     stepIndex++
                     if (stepIndex < finalSteps.size) {
                         scheduleNextStep(finalSteps, stepIndex)
+                    } else {
+                        // Once we reach the target, start jittering +/- 1
+                        startJitteringViewingCount(viewingDriverCount)
                     }
                 }
             }
         }, 3000)
+    }
+
+    private fun startJitteringViewingCount(baseCount: Int) {
+        // Random delay between 5s and 10s for the jitter
+        val delay = (5000L..10000L).random()
+        viewingRevealTimer = Timer()
+        viewingRevealTimer?.schedule(object : TimerTask() {
+            override fun run() {
+                runOnUiThread {
+                    // Jitter by -1, 0, or +1
+                    val jitter = (-1..1).random()
+                    val newCount = (baseCount + jitter).coerceIn(6, 10)
+                    viewingDriverCount = newCount
+                    // Schedule next jitter
+                    startJitteringViewingCount(newCount)
+                }
+            }
+        }, delay)
     }
 
     private fun scheduleNextStep(steps: List<Int>, index: Int) {
@@ -1086,6 +1119,9 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
                     viewingDriverCount = steps[index]
                     if (index + 1 < steps.size) {
                         scheduleNextStep(steps, index + 1)
+                    } else {
+                        // Once we reach the target, start jittering +/- 1
+                        startJitteringViewingCount(viewingDriverCount)
                     }
                 }
             }
@@ -1719,7 +1755,10 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
             logger.d("StartBid: flag=402 (Timeout) received. sessionStarted=${response.sessionStarted}, initialTimer=$initialTimer. Staying on TryAgain screen.")
             
             // Show Try Again dialog and STAY on screen (Requirement)
-            showMoreOffersDialogWithType("3")
+            // But ONLY if there are no pending driver offers to view AND the local timer is up.
+            if (driverList.isEmpty() && countdownSeconds <= 0) {
+                showMoreOffersDialogWithType("3")
+            }
             return
         }
 
@@ -1728,8 +1767,13 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
         // Flag 105 — active bidding session (drivers may still be bidding)
         if (response.flag == 105) {
             val sStarted = response.sessionStarted ?: 0
-            if (sStarted < initialTimer && driverList.isEmpty()) {
-                countdownSeconds = initialTimer - sStarted
+            val serverRemaining = (initialTimer - sStarted).coerceAtLeast(0)
+            
+            // TIMER_SYNC: Only update local countdown if the server offers more time than we have,
+            // OR if our local timer is empty but the server says we still have time.
+            // This preserves the "paused" time when bids expire.
+            if (serverRemaining > countdownSeconds && driverList.isEmpty()) {
+                countdownSeconds = serverRemaining
                 countdownReceivedAt = System.currentTimeMillis() - (sStarted * 1000L)
                 logger.i("DRIVER_REQUEST_TIMER: recalculated_remaining - Synchronized global timer: $countdownSeconds s")
             }
@@ -1872,6 +1916,7 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
         // resetMapToInitialZoom()
 
         showMoreOffersDialog = true
+        showDriverListDialog = false
         showCancelConfirmDialog = false
     }
 

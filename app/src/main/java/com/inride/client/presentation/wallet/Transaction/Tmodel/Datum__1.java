@@ -21,7 +21,7 @@ public class Datum__1 {
     private String currency;
     @SerializedName("totalAmount")
     @Expose
-    private Integer totalAmount;
+    private Double totalAmount;
     @SerializedName("data")
     @Expose
     private List<Datum__2> data;
@@ -61,11 +61,11 @@ public class Datum__1 {
         this.currency = currency;
     }
 
-    public Integer getTotalAmount() {
+    public Double getTotalAmount() {
         return totalAmount;
     }
 
-    public void setTotalAmount(Integer totalAmount) {
+    public void setTotalAmount(Double totalAmount) {
         this.totalAmount = totalAmount;
     }
 

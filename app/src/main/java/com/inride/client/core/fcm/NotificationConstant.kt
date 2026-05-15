@@ -28,5 +28,6 @@ interface NotificationConstant {
         const val KEY_POST_NOTIFICATION_ID = "post_notification_id"
         const val KEY_DELIVERY_ID = "delivery_id"
         const val RATING_NOTIFICATION_ID = 1001
+        const val CHAT_NOTIFICATION_CLICK = "chat_notification_clicked"
     }
 }

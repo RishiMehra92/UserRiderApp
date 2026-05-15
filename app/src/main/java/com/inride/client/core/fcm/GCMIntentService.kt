@@ -990,14 +990,27 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             try {
                 val whenTime = System.currentTimeMillis()
                 val notificationManager = getNotificationManager(context, NOTIF_CHANNEL_DEFAULT)
-
                 val jObj = JSONObject(message)
                 val rawTitle = jObj.optString(KEY_TITLE, "")
                 val title = if (rawTitle.equals("InRide", ignoreCase = true)) "" else rawTitle
                 val titleMessage = jObj.optString(KEY_MESSAGE, "")
+                val flag = jObj.optInt(KEY_FLAG, 0)
 
-                val notificationIntent = Intent(context, com.inride.client.presentation.auth.splash.SplashScreenActivity::class.java)
-                notificationIntent.putExtra("messageJson", message)
+                val notificationIntent: Intent
+                if (flag == 600 || flag == 21) {
+                    // Chat Notification: Open ChatActivity directly
+                    notificationIntent = Intent(context, com.inride.client.presentation.activity.ChatActivity::class.java)
+                    notificationIntent.putExtra("engagementId", jObj.optString("rideId", jObj.optString("engagement_id", "")))
+                    notificationIntent.putExtra("DriverID", jObj.optString("senderId", ""))
+                    notificationIntent.putExtra("customerID", jObj.optString("receiverId", ""))
+                    notificationIntent.putExtra("customerName", jObj.optString("sender_user_name", ""))
+                    notificationIntent.putExtra("fromNotification", true)
+                } else {
+                    notificationIntent = Intent(context, com.inride.client.presentation.auth.splash.SplashScreenActivity::class.java)
+                    notificationIntent.putExtra("messageJson", message)
+                }
+                
+                notificationIntent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
                 val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                     PendingIntent.getActivity(context, 0, notificationIntent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
                 } else {
