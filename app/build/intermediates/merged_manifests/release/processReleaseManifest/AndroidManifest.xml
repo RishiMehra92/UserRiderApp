@@ -114,6 +114,7 @@
         <activity
             android:name="com.inride.client.presentation.activity.ChatActivity"
             android:exported="true"
+            android:parentActivityName="com.inride.client.presentation.home.HomeActivity"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="adjustResize" >
         </activity>

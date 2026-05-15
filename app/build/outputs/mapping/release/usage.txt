@@ -25904,15 +25904,12 @@ androidx.core.app.SharedElementCallback:
     private static final int MAX_IMAGE_SIZE
 androidx.core.app.TaskStackBuilder:
     private static final java.lang.String TAG
-    public androidx.core.app.TaskStackBuilder addNextIntentWithParentStack(android.content.Intent)
     public androidx.core.app.TaskStackBuilder addParentStack(java.lang.Class)
     public android.content.Intent editIntentAt(int)
     public static androidx.core.app.TaskStackBuilder from(android.content.Context)
     public android.content.Intent getIntent(int)
     public int getIntentCount()
     public android.content.Intent[] getIntents()
-    public android.app.PendingIntent getPendingIntent(int,int)
-    public android.app.PendingIntent getPendingIntent(int,int,android.os.Bundle)
 androidx.core.app.unusedapprestrictions.IUnusedAppRestrictionsBackportCallback$Default
 androidx.core.app.unusedapprestrictions.IUnusedAppRestrictionsBackportCallback$Stub$Proxy:
     public java.lang.String getInterfaceDescriptor()
@@ -46248,16 +46245,19 @@ com.google.android.gms.internal.maps.zzt
 com.google.android.gms.internal.maps.zzu
 com.google.android.gms.internal.maps.zzv:
     public final void zzA(float)
+    public final void zzB()
     public final boolean zzD()
     public final boolean zzE()
     public final boolean zzF()
     public final boolean zzG()
+    public final float zzd()
     public final float zzf()
     public final com.google.android.gms.dynamic.IObjectWrapper zzh()
     public final java.lang.String zzj()
     public final java.lang.String zzk()
     public final java.lang.String zzl()
     public final void zzm()
+    public final void zzp(float,float)
     public final void zzq(boolean)
     public final void zzr(boolean)
     public final void zzt(float,float)
@@ -46266,16 +46266,19 @@ com.google.android.gms.internal.maps.zzv:
     public final void zzy(java.lang.String)
 com.google.android.gms.internal.maps.zzx:
     public abstract void zzA(float)
+    public abstract void zzB()
     public abstract boolean zzD()
     public abstract boolean zzE()
     public abstract boolean zzF()
     public abstract boolean zzG()
+    public abstract float zzd()
     public abstract float zzf()
     public abstract com.google.android.gms.dynamic.IObjectWrapper zzh()
     public abstract java.lang.String zzj()
     public abstract java.lang.String zzk()
     public abstract java.lang.String zzl()
     public abstract void zzm()
+    public abstract void zzp(float,float)
     public abstract void zzq(boolean)
     public abstract void zzr(boolean)
     public abstract void zzt(float,float)
@@ -47142,6 +47145,7 @@ com.google.android.gms.maps.model.LatLngBounds:
     public com.google.android.gms.maps.model.LatLngBounds including(com.google.android.gms.maps.model.LatLng)
     private final boolean zza(double)
 com.google.android.gms.maps.model.Marker:
+    public float getAlpha()
     public java.lang.String getId()
     public java.lang.String getSnippet()
     public java.lang.Object getTag()
@@ -47152,6 +47156,7 @@ com.google.android.gms.maps.model.Marker:
     public boolean isFlat()
     public boolean isInfoWindowShown()
     public boolean isVisible()
+    public void setAnchor(float,float)
     public void setDraggable(boolean)
     public void setFlat(boolean)
     public void setInfoWindowAnchor(float,float)
@@ -47159,6 +47164,7 @@ com.google.android.gms.maps.model.Marker:
     public void setTag(java.lang.Object)
     public void setTitle(java.lang.String)
     public void setZIndex(float)
+    public void showInfoWindow()
 com.google.android.gms.maps.model.MarkerOptions:
     public com.google.android.gms.maps.model.MarkerOptions alpha(float)
     public com.google.android.gms.maps.model.MarkerOptions draggable(boolean)
@@ -67170,6 +67176,10 @@ com.inride.client.core.di.RepositoryModule_ProvideWalletRepositoryFactory:
     public static com.inride.client.core.di.RepositoryModule_ProvideWalletRepositoryFactory create(javax.inject.Provider)
     public com.inride.client.data.repository.WalletRepository get()
     public synthetic bridge java.lang.Object get()
+com.inride.client.core.fcm.FCMEvent:
+    public final java.util.Map component1()
+    public final com.inride.client.core.fcm.FCMEvent copy(java.util.Map)
+    public static synthetic com.inride.client.core.fcm.FCMEvent copy$default(com.inride.client.core.fcm.FCMEvent,java.util.Map,int,java.lang.Object)
 com.inride.client.core.fcm.GCMIntentService$Companion:
     public final void clearNotification(android.content.Context,int)
 com.inride.client.core.fcm.GCMIntentService$refreshDeviceToken$1
@@ -67287,15 +67297,12 @@ com.inride.client.core.network.retrofit.ApiClient:
     public static final retrofit2.Retrofit getClient()
 com.inride.client.core.network.retrofit.ApiInterface:
     public abstract retrofit2.Call GeoCodeApi(java.lang.String,java.lang.String)
-    public abstract retrofit2.Call acceptUpdatedFare(java.util.HashMap)
     public abstract java.lang.Object addCards(com.inride.client.presentation.wallet.CardItem,kotlin.coroutines.Continuation)
     public abstract retrofit2.Call addCardsCallback(com.inride.client.presentation.wallet.CardItem)
     public abstract retrofit2.Call cancleRequestBid(java.util.HashMap)
-    public abstract retrofit2.Call declinedUpdatedFare(java.util.HashMap)
     public abstract java.lang.Object deleteCardHyperpay(com.inride.client.presentation.wallet.CardItemDelete,kotlin.coroutines.Continuation)
     public abstract retrofit2.Call deleteCardHyperpayNew(com.inride.client.presentation.wallet.CardItemDelete)
     public abstract retrofit2.Call deleteScheduleRideCallback(java.util.HashMap)
-    public abstract retrofit2.Call emergencyAlert(java.util.HashMap)
     public abstract retrofit2.Call emergencyAlertDisable(java.util.HashMap)
     public abstract java.lang.Object enterPromoCodeHome(java.util.Map,kotlin.coroutines.Continuation)
     public abstract retrofit2.Call fetchUserAddressCallback(java.util.HashMap)
@@ -68729,8 +68736,6 @@ com.inride.client.presentation.arriving.model.ArrivingUiEvent$ShowFareUpdateDial
     public final java.lang.String component2()
     public final com.inride.client.presentation.arriving.model.ArrivingUiEvent$ShowFareUpdateDialog copy(java.lang.String,java.lang.String)
     public static synthetic com.inride.client.presentation.arriving.model.ArrivingUiEvent$ShowFareUpdateDialog copy$default(com.inride.client.presentation.arriving.model.ArrivingUiEvent$ShowFareUpdateDialog,java.lang.String,java.lang.String,int,java.lang.Object)
-    public final java.lang.String getCurrency()
-    public final java.lang.String getNewFare()
 com.inride.client.presentation.arriving.model.ArrivingUiEvent$ShowLocationUpdateSuccessPopup:
     public static final int $stable
     public final java.lang.String component1()
@@ -68847,34 +68852,22 @@ com.inride.client.presentation.arriving.model.WaitingTimeInfo:
     public final java.lang.String component4()
     public final com.inride.client.presentation.arriving.model.WaitingTimeInfo copy(boolean,java.lang.String,boolean,java.lang.String)
     public static synthetic com.inride.client.presentation.arriving.model.WaitingTimeInfo copy$default(com.inride.client.presentation.arriving.model.WaitingTimeInfo,boolean,java.lang.String,boolean,java.lang.String,int,java.lang.Object)
-com.inride.client.presentation.arriving.repository.ArrivingDriverRepository$acceptUpdatedFare$1
-com.inride.client.presentation.arriving.repository.ArrivingDriverRepository$acceptUpdatedFare$2
 com.inride.client.presentation.arriving.repository.ArrivingDriverRepository$cancelRide$1
 com.inride.client.presentation.arriving.repository.ArrivingDriverRepository$cancelRide$2
 com.inride.client.presentation.arriving.repository.ArrivingDriverRepository$cancelRideBid$1
 com.inride.client.presentation.arriving.repository.ArrivingDriverRepository$cancelRideBid$2
-com.inride.client.presentation.arriving.repository.ArrivingDriverRepository$declineUpdatedFare$1
-com.inride.client.presentation.arriving.repository.ArrivingDriverRepository$declineUpdatedFare$2
 com.inride.client.presentation.arriving.repository.ArrivingDriverRepository$disableEmergencyAlert$1
 com.inride.client.presentation.arriving.repository.ArrivingDriverRepository$disableEmergencyAlert$2
 com.inride.client.presentation.arriving.repository.ArrivingDriverRepository$getPolylineFromGoogle$1
 com.inride.client.presentation.arriving.repository.ArrivingDriverRepository$getPolylineFromGoogle$2
 com.inride.client.presentation.arriving.repository.ArrivingDriverRepository$getPolylineFromOpenStreet$1
 com.inride.client.presentation.arriving.repository.ArrivingDriverRepository$getPolylineFromOpenStreet$2
-com.inride.client.presentation.arriving.repository.ArrivingDriverRepository$sendEmergencyAlert$1
-com.inride.client.presentation.arriving.repository.ArrivingDriverRepository$sendEmergencyAlert$2
 com.inride.client.presentation.arriving.repository.ArrivingDriverRepository:
-    public final java.lang.Object acceptUpdatedFare-0E7RQCE(java.lang.String,java.lang.String,kotlin.coroutines.Continuation)
-    public static final synthetic java.lang.String access$getAccessToken(com.inride.client.presentation.arriving.repository.ArrivingDriverRepository)
-    public static final synthetic java.lang.String access$getLatitude(com.inride.client.presentation.arriving.repository.ArrivingDriverRepository)
-    public static final synthetic java.lang.String access$getLongitude(com.inride.client.presentation.arriving.repository.ArrivingDriverRepository)
     public final java.lang.Object cancelRide-0E7RQCE(java.lang.String,java.lang.String,kotlin.coroutines.Continuation)
     public final java.lang.Object cancelRideBid-0E7RQCE(java.lang.String,java.lang.String,kotlin.coroutines.Continuation)
-    public final java.lang.Object declineUpdatedFare-0E7RQCE(java.lang.String,java.lang.String,kotlin.coroutines.Continuation)
     public final java.lang.Object disableEmergencyAlert-gIAlu-s(java.lang.String,kotlin.coroutines.Continuation)
     public final java.lang.Object getPolylineFromGoogle-gIAlu-s(java.lang.String,kotlin.coroutines.Continuation)
     public final java.lang.Object getPolylineFromOpenStreet-yxL6bBk(double,double,double,double,kotlin.coroutines.Continuation)
-    public final java.lang.Object sendEmergencyAlert-gIAlu-s(java.lang.String,kotlin.coroutines.Continuation)
 com.inride.client.presentation.arriving.repository.ArrivingDriverRepository_Factory
 com.inride.client.presentation.arriving.ui.PickupFareUpdateSheetKt$PickupFareUpdateSheet$1
 com.inride.client.presentation.arriving.ui.PickupFareUpdateSheetKt$PickupFareUpdateSheet$2$1$2
@@ -68883,25 +68876,19 @@ com.inride.client.presentation.arriving.ui.PickupFareUpdateSheetKt$PickupFareUpd
 com.inride.client.presentation.arriving.ui.PickupFareUpdateSheetKt
 com.inride.client.presentation.arriving.util.PlateMapper:
     public static final int $stable
-com.inride.client.presentation.arriving.viewmodel.ArrivingDriverViewModel$acceptFareUpdate$1
 com.inride.client.presentation.arriving.viewmodel.ArrivingDriverViewModel$confirmCancelRide$1
-com.inride.client.presentation.arriving.viewmodel.ArrivingDriverViewModel$declineFareUpdate$1
 com.inride.client.presentation.arriving.viewmodel.ArrivingDriverViewModel$disableEmergencyAlert$1
 com.inride.client.presentation.arriving.viewmodel.ArrivingDriverViewModel$handleLoginResponse$1
-com.inride.client.presentation.arriving.viewmodel.ArrivingDriverViewModel$sendEmergencyAlert$1
 com.inride.client.presentation.arriving.viewmodel.ArrivingDriverViewModel$submitCustomFare$1
 com.inride.client.presentation.arriving.viewmodel.ArrivingDriverViewModel:
-    public final void acceptFareUpdate(java.lang.String)
     public final void clearChatNotification()
     public final void confirmCancelRide(java.lang.String)
-    public final void declineFareUpdate(java.lang.String)
     public final void disableEmergencyAlert()
     public final void handleDriverLocationUpdate(double,double,java.lang.String)
     public final void handleLoginResponse(com.inride.client.domain.models.verifyOTP.VerifyOTPResponse)
     static synthetic boolean isTinyMovement$default(com.inride.client.presentation.arriving.viewmodel.ArrivingDriverViewModel,com.google.android.gms.maps.model.LatLng,com.google.android.gms.maps.model.LatLng,double,int,java.lang.Object)
     public final void onCurrentLocationUpdate(double,double,java.lang.String)
     public final void resetRetryCounters()
-    public final void sendEmergencyAlert()
     public final void showEmergencySheet()
     public final void submitCustomFare(java.lang.String)
     public final void updateDropAddress(java.lang.String)
@@ -69777,13 +69764,13 @@ com.inride.client.presentation.help.RecordingUiState:
 com.inride.client.presentation.help.ReportIssueVoiceActivityKt:
     private static final int REQUEST_ID_PERMISSIONS
 com.inride.client.presentation.home.DriverLookupState:
-    public static final int $stable
     public final double component1()
     public final double component2()
     public final int component3()
     public final boolean component4()
     public final long component5()
     public final long component6()
+    public final java.util.List component7()
 com.inride.client.presentation.home.Hilt_HomeActivity:
     public synthetic bridge dagger.hilt.internal.GeneratedComponentManager componentManager()
 com.inride.client.presentation.home.HomeActivity$Companion:
@@ -69791,6 +69778,7 @@ com.inride.client.presentation.home.HomeActivity$Companion:
     public final void setBehaviorInitial(com.google.android.material.bottomsheet.BottomSheetBehavior)
     public final void setWhereToKeyboardMode(com.inride.client.core.common.WhereToKeyboardMode)
 com.inride.client.presentation.home.HomeActivity:
+    private static final int ALL_PERMISSIONS_RESULT
     private double bottomSheetOffset
     private com.google.android.gms.maps.model.LatLngBounds$Builder builder
     private android.widget.TextView buttonScheduleTime
@@ -69857,7 +69845,6 @@ com.inride.client.presentation.home.HomeActivity:
     public final android.widget.RelativeLayout getRr_becomeDriverView()
     public final com.inride.client.presentation.home.helper.ScheduleHelper getScheduleHelper()
     public final com.inride.client.presentation.home.helper.SearchAutocompleteHelper getSearchAutocompleteHelper()
-    public final com.inride.client.domain.models.LocationModel getSelectedSourceLocation()
     public final java.lang.String getSelected_date()
     public final int getSessionId()
     public final androidx.constraintlayout.widget.ConstraintLayout getShimmer_view_dialog()
@@ -69888,6 +69875,7 @@ com.inride.client.presentation.home.HomeActivity:
     public final void openSourcePickerFroFindDriverScreen()
     public static synthetic void openWhereToBotoomSheet$default(com.inride.client.presentation.home.HomeActivity,boolean,int,java.lang.Object)
     static synthetic void processDriverLookupResponse$default(com.inride.client.presentation.home.HomeActivity,com.inride.client.data.remote.response.driverLook.DriverLookUpModel,long,int,java.lang.Object)
+    public static synthetic void resetPickupToCurrentLocation$default(com.inride.client.presentation.home.HomeActivity,java.lang.String,int,java.lang.Object)
     public final void setBackButtonPress(boolean)
     public final void setBehaviorConfirm(com.google.android.material.bottomsheet.BottomSheetBehavior)
     public final void setBehaviorConfirmButton(com.google.android.material.bottomsheet.BottomSheetBehavior)
@@ -69983,6 +69971,7 @@ com.inride.client.presentation.home.helper.ActiveRideMapHelper:
     static synthetic void animateMarkerSmoothly$default(com.inride.client.presentation.home.helper.ActiveRideMapHelper,com.google.android.gms.maps.model.Marker,com.google.android.gms.maps.model.LatLng,float,com.inride.client.presentation.home.helper.ActiveRideMapHelper$MapInterpolator,boolean,int,java.lang.Object)
 com.inride.client.presentation.home.helper.AddCustomerHelper:
     public static final int $stable
+com.inride.client.presentation.home.helper.AnnimationHelper
 com.inride.client.presentation.home.helper.ApiHelper$callApiEnterPromoCode$1
 com.inride.client.presentation.home.helper.ApiHelper$callApiOpenStreetPolyline$1$onResponse$1$mLatLongListForPolyline$1
 com.inride.client.presentation.home.helper.ApiHelper$callApiOpenStreetPolyline$1$onResponse$1
@@ -70095,6 +70084,8 @@ com.inride.client.presentation.home.helper.MapHelper:
 com.inride.client.presentation.home.helper.MarkeetingHelper:
     public final long getDayDiffForMarketing(java.lang.String)
     public final long getTimeDiffForMarketing(java.lang.String)
+com.inride.client.presentation.home.helper.MarkerHelper$updateDriverMarkerForRegion$1
+com.inride.client.presentation.home.helper.MarkerHelper$updateDriverMarkerForRegion$2
 com.inride.client.presentation.home.helper.MarkerHelper:
     public static final float MARKER_SCALE
     public static final float MARKER_SCALE_ARRIVED
@@ -70105,7 +70096,10 @@ com.inride.client.presentation.home.helper.MarkerHelper:
     public final void changeMarkerRegion(java.util.List,int)
     private final void showMarker(android.view.View,int)
     public final void updateDriverMarker(com.google.android.gms.maps.GoogleMap,com.inride.client.presentation.adapters.VehiclesRegionAdapterHelper,java.util.ArrayList,android.content.Context,com.google.android.gms.maps.model.LatLng,com.google.android.gms.maps.model.LatLng,android.widget.TextView)
+    public final void updateDriverMarkerForRegion(com.google.android.gms.maps.GoogleMap,com.inride.client.domain.models.regionfare.Region,java.util.ArrayList,android.content.Context,com.google.android.gms.maps.model.LatLng,com.google.android.gms.maps.model.LatLng,android.widget.TextView,java.lang.String)
     public static synthetic void updateDriverMarkerForRegion$default(com.inride.client.presentation.home.helper.MarkerHelper,com.google.android.gms.maps.GoogleMap,com.inride.client.domain.models.regionfare.Region,java.util.ArrayList,android.content.Context,com.google.android.gms.maps.model.LatLng,com.google.android.gms.maps.model.LatLng,android.widget.TextView,java.lang.String,int,java.lang.Object)
+com.inride.client.presentation.home.helper.NotificationHelper:
+    public static synthetic void displayNotification$default(com.inride.client.presentation.home.helper.NotificationHelper,android.content.Context,java.lang.String,java.lang.String,int,org.json.JSONObject,int,java.lang.Object)
 com.inride.client.presentation.home.helper.ScheduleHelper$LiveAvailability:
     public final boolean component1()
     public final java.lang.Integer component2()
@@ -92113,6 +92107,12 @@ com.inride.client.core.common.TouchableMapFragment:
     public static final int $stable
 com.inride.client.core.common.TouchableWrapper:
     public static final int $stable
+com.inride.client.core.common.ZoomIcon$loadIconWithSizeCategory$1
+com.inride.client.core.common.ZoomIcon:
+    private final void loadIconWithSizeCategory(android.content.Context,com.inride.client.domain.models.regionfare.Driver,com.google.android.gms.maps.model.LatLng,com.google.android.gms.maps.model.LatLng,int,int)
+    public final void setIconAsPerZoomLevelCategory(java.lang.String,android.content.Context,int,com.inride.client.domain.models.regionfare.Driver,com.google.android.gms.maps.model.LatLng,com.google.android.gms.maps.model.LatLng)
+com.inride.client.core.fcm.FCMEvent:
+    public static final int $stable
 com.inride.client.core.location.SingleShotLocationProvider$GPSCoordinates:
     public static final int $stable
 com.inride.client.core.locationservice.LocationHelper:
@@ -92192,7 +92192,7 @@ com.inride.client.presentation.activity.SelectCountryActivity:
     public static final int $stable
 com.inride.client.presentation.activity.SendEmailActivity:
     public static final int $stable
-com.inride.client.presentation.activity.ui.ChatUiState:
+com.inride.client.presentation.adapters.GoogleMapAutocompleteAdapter:
     public static final int $stable
 com.inride.client.presentation.adapters.HomeTabAdapter:
     public static final int $stable
@@ -92215,6 +92215,8 @@ com.inride.client.presentation.arriving.helper.EditDestinationSheetState:
 com.inride.client.presentation.arriving.model.DriverUiInfo:
     public static final int $stable
 com.inride.client.presentation.arriving.repository.ArrivingDriverRepository:
+    public static final int $stable
+com.inride.client.presentation.arriving.viewmodel.ArrivingDriverViewModel:
     public static final int $stable
 com.inride.client.presentation.auth.account.AccountViewModel:
     public static final int $stable
@@ -92275,10 +92277,12 @@ com.inride.client.presentation.help.GetHelpActivity:
     public static final int $stable
 com.inride.client.presentation.help.ReportIssueVoiceActivity:
     public static final int $stable
+com.inride.client.presentation.home.DriverLookupState:
+    public static final int $stable
 com.inride.client.presentation.home.HomeActivity:
     private com.inride.client.core.util.SocketDebugOverlay socketDebugOverlay
     private com.inride.client.presentation.adapters.VehiclesRegionAdapterHelper vehiclesRegionAdapter
-com.inride.client.presentation.home.helper.AnnimationHelper:
+com.inride.client.presentation.home.helper.ApiHelper:
     public static final int $stable
 com.inride.client.presentation.home.helper.BackButtonHelper:
     public static final int $stable
@@ -92290,6 +92294,8 @@ com.inride.client.presentation.home.helper.DriverHelper:
     public static final int $stable
 com.inride.client.presentation.home.helper.LocationDataHelper:
     public static final int $stable
+com.inride.client.presentation.home.helper.MarkerHelper:
+    public final com.google.android.gms.maps.model.Marker addCarMarkerAndGet(com.google.android.gms.maps.model.LatLng,com.google.android.gms.maps.GoogleMap,android.content.Context)
 com.inride.client.presentation.home.helper.NoRegionDriverHelper:
     public static final int $stable
 com.inride.client.presentation.home.helper.NotificationHelper:
@@ -92319,8 +92325,6 @@ com.inride.client.presentation.home.helper.UserDataHelper:
 com.inride.client.presentation.home.helper.VehicleSelectionHelper:
     public static final int $stable
 com.inride.client.presentation.home.ui.CancelRideSheetState:
-    public static final int $stable
-com.inride.client.presentation.home.ui.WhereToUiState:
     public static final int $stable
 com.inride.client.presentation.lookingfordriver.LookingForDriverActivity:
     public static final int $stable

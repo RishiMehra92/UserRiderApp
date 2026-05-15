@@ -175,7 +175,14 @@ class GoogleMapAutocompleteAdapter(
         }
     }
 
+    @androidx.annotation.RequiresPermission(allOf = [Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION])
     private fun navigateToAddPlace(prediction: Prediction, description: String) {
+        if (prediction.lat == null || prediction.lat == 0.0 || prediction.lng == null || prediction.lng == 0.0) {
+            // Coordinates missing (common in autocomplete results), fetch details first
+            callGoogleMapAutoCompleteApi(prediction.placeId ?: "", prediction, isForSaving = true)
+            return
+        }
+
         val params = HashMap<String, String>().apply {
             put("google_place_id", prediction.placeId ?: "google_place_id")
             put("address", if (description.contains(",")) description.split(",")[0] else description)
@@ -191,7 +198,7 @@ class GoogleMapAutocompleteAdapter(
 
 
     @RequiresPermission(allOf = [Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION])
-    private fun callGoogleMapAutoCompleteApi(placeApi: String, prediction: Prediction) {
+    private fun callGoogleMapAutoCompleteApi(placeApi: String, prediction: Prediction, isForSaving: Boolean = false) {
         if (!MyApplication.getInstance().isOnline()) return
 
         try {
@@ -212,6 +219,11 @@ class GoogleMapAutocompleteAdapter(
                             prediction.lat = location.lat
                             prediction.lng = location.lng
                             Utils.setRecentList(context, prediction)
+
+                            if (isForSaving) {
+                                navigateToAddPlace(prediction, prediction.description ?: "")
+                                return
+                            }
 
                             when (sourceType) {
                                 "savedLocation" -> {
