@@ -1293,6 +1293,7 @@
     <string name="saved_places">Saved Places</string>
     <string name="scan_not_complete">Scan Not Complete</string>
     <string name="schedule_a_ride">Schedule a ride</string>
+    <string name="schedule_past_time_error">Please select a future date and time</string>
     <string name="schedule_ride">Schedule Ride</string>
     <string name="schedule_ride_alert">*We cannot always guarantee that a driver will be available</string>
     <string name="schedule_rides">Schedule Rides</string>

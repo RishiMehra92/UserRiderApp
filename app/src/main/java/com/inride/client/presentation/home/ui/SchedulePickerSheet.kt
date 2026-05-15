@@ -22,6 +22,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -136,6 +137,28 @@ fun SchedulePickerSheet(
         }
     }
 
+    // Refresh "now" every time a wheel changes so the validation is always current.
+    // We track currentTimeMs as a mutableLongState so recomposition triggers correctly.
+    var currentTimeMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(selectedDayIdx, selectedHourIdx, selectedMinuteIdx, selectedAmPmIdx) {
+        currentTimeMs = System.currentTimeMillis()
+    }
+
+    // The selected datetime is valid only when it is strictly in the future.
+    // We do NOT enforce the 2-hour buffer here — the user can adjust the wheels to any
+    // future time. The 2-hour buffer only sets the initial default position of the day column.
+    val isValidSelection by remember {
+        derivedStateOf {
+            try {
+                val sdf = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ENGLISH)
+                val selectedDate = sdf.parse(result.formattedDateTime)
+                selectedDate != null && selectedDate.time > currentTimeMs
+            } catch (e: Exception) {
+                false
+            }
+        }
+    }
+
     val highlightColor = Color(0xFFF2F2F2)
 
     Column(
@@ -232,13 +255,27 @@ fun SchedulePickerSheet(
 
         Spacer(modifier = Modifier.height(16.dp))
 
+        // ── Past-time error message ───────────────────────────
+        if (!isValidSelection) {
+            PoppinsText(
+                text = stringResource(R.string.schedule_past_time_error),
+                color = Color(0xFFD32F2F),
+                fontSize = 13.sp,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp, vertical = 4.dp)
+            )
+        }
+
         // ── "Select this date & time" button ─────────────────
         PoppinsButton(
             text = stringResource(R.string.set_this_date),
-            onClick = { onConfirm(result) },
+            onClick = { if (isValidSelection) onConfirm(result) },
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 20.dp)
+                .alpha(if (isValidSelection) 1f else 0.4f)
         )
 
         Spacer(modifier = Modifier.height(10.dp))

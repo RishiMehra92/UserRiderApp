@@ -1446,6 +1446,7 @@
     <string name="set_your_pickup_time">Set your pickup time</string>
     <string name="set_current_date">Set to current date and time</string>
     <string name="set_this_date">Select this date &amp; time</string>
+    <string name="schedule_past_time_error">Please select a future date and time</string>
 
     <string name="search_results">Search Results</string>
     <string name="delete_address">Delete Address</string>

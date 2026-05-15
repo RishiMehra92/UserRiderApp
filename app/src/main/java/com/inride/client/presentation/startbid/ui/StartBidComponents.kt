@@ -33,6 +33,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.Image
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -150,20 +151,45 @@ fun LookingForDriversTopBar(
 
 data class ViewingDriverAvatar(
     val imageUrl: String = "",
-    val name: String = ""
+    val name: String = "",
+    /** Optional local drawable resource. When set, used instead of [imageUrl]. */
+    val drawableRes: Int? = null
 )
 
 val DUMMY_DRIVER_AVATARS = listOf(
-    ViewingDriverAvatar("https://randomuser.me/api/portraits/men/32.jpg", "Driver 1"),
-    ViewingDriverAvatar("https://randomuser.me/api/portraits/men/45.jpg", "Driver 2"),
-    ViewingDriverAvatar("https://randomuser.me/api/portraits/men/67.jpg", "Driver 3"),
-    ViewingDriverAvatar("https://randomuser.me/api/portraits/men/22.jpg", "Driver 4"),
-    ViewingDriverAvatar("https://randomuser.me/api/portraits/men/85.jpg", "Driver 5"),
-    ViewingDriverAvatar("https://randomuser.me/api/portraits/men/11.jpg", "Driver 6"),
-    ViewingDriverAvatar("https://randomuser.me/api/portraits/men/56.jpg", "Driver 7"),
-    ViewingDriverAvatar("https://randomuser.me/api/portraits/men/41.jpg", "Driver 8"),
-    ViewingDriverAvatar("https://randomuser.me/api/portraits/men/73.jpg", "Driver 9"),
-    ViewingDriverAvatar("https://randomuser.me/api/portraits/men/19.jpg", "Driver 10")
+    ViewingDriverAvatar(name = "Driver 1",  drawableRes = R.drawable.driver1),
+    ViewingDriverAvatar(name = "Driver 2",  drawableRes = R.drawable.driver2),
+    ViewingDriverAvatar(name = "Driver 3",  drawableRes = R.drawable.driver3),
+    ViewingDriverAvatar(name = "Driver 4",  drawableRes = R.drawable.driver4),
+    ViewingDriverAvatar(name = "Driver 5",  drawableRes = R.drawable.driver5),
+    ViewingDriverAvatar(name = "Driver 6",  drawableRes = R.drawable.driver6),
+    ViewingDriverAvatar(name = "Driver 7",  drawableRes = R.drawable.driver7),
+    ViewingDriverAvatar(name = "Driver 8",  drawableRes = R.drawable.driver8),
+    ViewingDriverAvatar(name = "Driver 9",  drawableRes = R.drawable.driver9),
+    ViewingDriverAvatar(name = "Driver 10", drawableRes = R.drawable.driver10),
+    ViewingDriverAvatar(name = "Driver 11", drawableRes = R.drawable.driver11),
+    ViewingDriverAvatar(name = "Driver 12", drawableRes = R.drawable.driver12),
+    ViewingDriverAvatar(name = "Driver 13", drawableRes = R.drawable.driver13),
+    ViewingDriverAvatar(name = "Driver 14", drawableRes = R.drawable.driver14),
+    ViewingDriverAvatar(name = "Driver 15", drawableRes = R.drawable.driver15),
+    ViewingDriverAvatar(name = "Driver 16", drawableRes = R.drawable.driver16),
+    ViewingDriverAvatar(name = "Driver 17", drawableRes = R.drawable.driver17),
+    ViewingDriverAvatar(name = "Driver 18", drawableRes = R.drawable.driver18),
+    ViewingDriverAvatar(name = "Driver 19", drawableRes = R.drawable.driver19),
+    ViewingDriverAvatar(name = "Driver 20", drawableRes = R.drawable.driver20),
+    ViewingDriverAvatar(name = "Driver 21", drawableRes = R.drawable.driver21),
+    ViewingDriverAvatar(name = "Driver 22", drawableRes = R.drawable.driver22),
+    ViewingDriverAvatar(name = "Driver 23", drawableRes = R.drawable.driver23),
+    ViewingDriverAvatar(name = "Driver 24", drawableRes = R.drawable.driver24),
+    ViewingDriverAvatar(name = "Driver 25", drawableRes = R.drawable.driver25),
+    ViewingDriverAvatar(name = "Driver 26", drawableRes = R.drawable.driver26),
+    ViewingDriverAvatar(name = "Driver 27", drawableRes = R.drawable.driver27),
+    ViewingDriverAvatar(name = "Driver 28", drawableRes = R.drawable.driver28),
+    ViewingDriverAvatar(name = "Driver 29", drawableRes = R.drawable.driver29),
+    ViewingDriverAvatar(name = "Driver 30", drawableRes = R.drawable.driver30),
+    ViewingDriverAvatar(name = "Driver 31", drawableRes = R.drawable.driver31),
+    ViewingDriverAvatar(name = "Driver 32", drawableRes = R.drawable.driver32),
+    ViewingDriverAvatar(name = "Driver 33", drawableRes = R.drawable.driver33)
 )
 
 @Composable
@@ -229,19 +255,32 @@ fun DriverViewingStrip(
                     // Stack: first image at bottom, each next one overlaps on top,
                     // +N badge sits on the very top (highest zIndex)
                     visibleAvatars.forEachIndexed { index, avatar ->
-                        AsyncImage(
-                            model = avatar.imageUrl.ifEmpty { null },
-                            contentDescription = avatar.name,
-                            placeholder = painterResource(R.drawable.ic_driver),
-                            error = painterResource(R.drawable.ic_driver),
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier
-                                .size(avatarSize)
-                                .offset(x = overlapPx * 2 * index)
-                                .zIndex(index.toFloat())
-                                .clip(CircleShape)
-                                .border(2.dp, Color.White, CircleShape)
-                        )
+                        val sharedModifier = Modifier
+                            .size(avatarSize)
+                            .offset(x = overlapPx * 2 * index)
+                            .zIndex(index.toFloat())
+                            .clip(CircleShape)
+                            .border(2.dp, Color.White, CircleShape)
+
+                        if (avatar.drawableRes != null) {
+                            // Local drawable — no network call needed
+                            Image(
+                                painter = painterResource(avatar.drawableRes),
+                                contentDescription = avatar.name,
+                                contentScale = ContentScale.Crop,
+                                modifier = sharedModifier
+                            )
+                        } else {
+                            // Remote URL (real driver profile photo)
+                            AsyncImage(
+                                model = avatar.imageUrl.ifEmpty { null },
+                                contentDescription = avatar.name,
+                                placeholder = painterResource(R.drawable.ic_driver),
+                                error = painterResource(R.drawable.ic_driver),
+                                contentScale = ContentScale.Crop,
+                                modifier = sharedModifier
+                            )
+                        }
                     }
 
                     // "+N" badge at the end — shows total viewingCount, on top of all avatars

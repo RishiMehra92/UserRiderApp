@@ -2026,6 +2026,7 @@ string saved_locations
 string saved_places
 string scan_not_complete
 string schedule_a_ride
+string schedule_past_time_error
 string schedule_ride
 string schedule_ride_alert
 string schedule_rides

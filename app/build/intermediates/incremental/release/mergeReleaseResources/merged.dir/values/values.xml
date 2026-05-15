@@ -4118,8 +4118,8 @@
     <string name="code_cant_be_empty">Code can\'t be empty</string>
     <string name="code_not_matched">Code not matched</string>
     <string name="color_label">Color - </string>
-    <string name="com.google.firebase.crashlytics.mapping_file_id" ns1:ignore="UnusedResources,TypographyDashes" translatable="false">5f3632ffd3c04b8cbd812500f921a6cf</string>
-    <string name="com.google.firebase.crashlytics.version_control_info">"repositories {\n  system: GIT\n  local_root_path: \"$PROJECT_DIR\"\n  revision: \"834a68203a981d7bf0fa7a6c6ccdd4254856c5e1\"\n}\n"</string>
+    <string name="com.google.firebase.crashlytics.mapping_file_id" ns1:ignore="UnusedResources,TypographyDashes" translatable="false">8d9677143a6545e58d92a43432185a7b</string>
+    <string name="com.google.firebase.crashlytics.version_control_info">"repositories {\n  system: GIT\n  local_root_path: \"$PROJECT_DIR\"\n  revision: \"d1b7f7ac328f97d1327e15051c9492dee95fe835\"\n}\n"</string>
     <string name="com_facebook_device_auth_instructions">Visit &lt;b>facebook.com/device&lt;/b> and enter the code shown above.</string>
     <string name="com_facebook_image_download_unknown_error">Unexpected error while downloading an image.</string>
     <string name="com_facebook_internet_permission_error_message">WebView login requires INTERNET permission</string>
@@ -5473,6 +5473,7 @@
     <string name="saved_places">Saved Places</string>
     <string name="scan_not_complete">Scan Not Complete</string>
     <string name="schedule_a_ride">Schedule a ride</string>
+    <string name="schedule_past_time_error">Please select a future date and time</string>
     <string name="schedule_ride">Schedule Ride</string>
     <string name="schedule_ride_alert">*We cannot always guarantee that a driver will be available</string>
     <string name="schedule_rides">Schedule Rides</string>

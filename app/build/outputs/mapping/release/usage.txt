@@ -67649,6 +67649,7 @@ com.inride.client.core.util.Utils:
     private final boolean checkRootMethod2()
     private final boolean checkRootMethod3()
     public static final int dpToPx(android.content.Context,int)
+    public static final double getBearing(double,double,double,double)
     public static final com.inride.client.presentation.picker.Country getCountry(android.content.Context)
     public static final com.inride.client.presentation.picker.Country getCountryLocale(android.content.Context)
     public static final java.lang.String getCurrentTime()
@@ -69999,8 +70000,7 @@ com.inride.client.presentation.home.helper.ActiveRideMapHelper$MapInterpolator$L
 com.inride.client.presentation.home.helper.ActiveRideMapHelper:
     private static final long GESTURE_RECENTER_COOLDOWN_MS
     private static final double SNAP_THRESHOLD_METERS
-    static synthetic void animateMarkerToICS$default(com.inride.client.presentation.home.helper.ActiveRideMapHelper,com.google.android.gms.maps.model.Marker,com.google.android.gms.maps.model.LatLng,com.inride.client.presentation.home.helper.ActiveRideMapHelper$MapInterpolator,boolean,int,java.lang.Object)
-    public static synthetic void updateDriverMarker$default(com.inride.client.presentation.home.helper.ActiveRideMapHelper,double,double,float,java.lang.String,boolean,int,java.lang.Object)
+    static synthetic void animateMarkerSmoothly$default(com.inride.client.presentation.home.helper.ActiveRideMapHelper,com.google.android.gms.maps.model.Marker,com.google.android.gms.maps.model.LatLng,float,com.inride.client.presentation.home.helper.ActiveRideMapHelper$MapInterpolator,boolean,int,java.lang.Object)
 com.inride.client.presentation.home.helper.AddCustomerHelper:
     public static final int $stable
 com.inride.client.presentation.home.helper.ApiHelper$callApiEnterPromoCode$1
@@ -71564,7 +71564,7 @@ com.inride.client.presentation.startbid.StartBidActivity:
     private final void callOpenStreetPolyline(int,java.util.ArrayList)
     private final void callPolylineAfterFail(int,java.util.ArrayList)
     private final void drawPolyline(java.util.List)
-    private static final void drawPolyline$lambda$34(com.inride.client.presentation.startbid.StartBidActivity,java.util.List)
+    private static final void drawPolyline$lambda$36(com.inride.client.presentation.startbid.StartBidActivity,java.util.List)
     private final void extractSlotInfo(com.inride.client.domain.models.verifyOTP.UserCurrentStatus)
 com.inride.client.presentation.startbid.StartBidViewModel$createPolyLine$1
 com.inride.client.presentation.startbid.StartBidViewModel$getDirection$1
@@ -92211,6 +92211,8 @@ com.inride.client.presentation.activity.SendEmailActivity:
     public static final int $stable
 com.inride.client.presentation.activity.ui.ChatUiState:
     public static final int $stable
+com.inride.client.presentation.adapters.GoogleMapAutocompleteAdapter:
+    public static final int $stable
 com.inride.client.presentation.adapters.HomeTabAdapter:
     public static final int $stable
 com.inride.client.presentation.adapters.SavedPlaceAdapter:
@@ -92229,8 +92231,6 @@ com.inride.client.presentation.addplace.AddPlaceViewModel:
     public static final int $stable
 com.inride.client.presentation.arriving.helper.EditDestinationSheetState:
     public static final int $stable
-com.inride.client.presentation.arriving.model.ArrivingUiState:
-    public static final int $stable
 com.inride.client.presentation.arriving.model.DriverUiInfo:
     public static final int $stable
 com.inride.client.presentation.arriving.repository.ArrivingDriverRepository:
@@ -92243,11 +92243,7 @@ com.inride.client.presentation.auth.account.changelanguage.ChangeLanguageActivit
     public static final int $stable
 com.inride.client.presentation.auth.account.changelanguage.ChangeLanguageViewModel:
     public static final int $stable
-com.inride.client.presentation.auth.account.changelanguage.ui.ChangeLanguageUiState:
-    public static final int $stable
 com.inride.client.presentation.auth.account.editaccount.EditAccountViewModel:
-    public static final int $stable
-com.inride.client.presentation.auth.account.editaccount.ui.EditAccountUiState:
     public static final int $stable
 com.inride.client.presentation.auth.account.ui.AccountUiState:
     public static final int $stable
@@ -92266,8 +92262,6 @@ com.inride.client.presentation.auth.login.LoginMobileViewModel:
     public static final int $stable
 com.inride.client.presentation.auth.login.ui.BannerState$Banners:
     public static final int $stable
-com.inride.client.presentation.auth.login.ui.LoginMobileUiState:
-    public static final int $stable
 com.inride.client.presentation.auth.otp.OTPConfirmViewModel:
     public static final int $stable
 com.inride.client.presentation.auth.signup.SignupEmailViewModel:
@@ -92279,8 +92273,6 @@ com.inride.client.presentation.auth.splash.SplashViewModel:
 com.inride.client.presentation.auth.verifyemail.VerifyEmailViewModel:
     public static final int $stable
 com.inride.client.presentation.changelocation.ChangeDropLocationActivity:
-    public static final int $stable
-com.inride.client.presentation.changelocation.ChangeLocationSearchAdapter:
     public static final int $stable
 com.inride.client.presentation.changelocation.ChangeLocationViewModel:
     public static final int $stable
@@ -92360,8 +92352,6 @@ com.inride.client.presentation.lookingfordriver.LookingForDriverActivity:
 com.inride.client.presentation.lookingfordriver.LookingForDriverViewModel:
     public static final int $stable
 com.inride.client.presentation.notification.NotificationCenterActivity:
-    public static final int $stable
-com.inride.client.presentation.notification.ui.NotificationCenterUiState:
     public static final int $stable
 com.inride.client.presentation.notification.ui.NotificationSection:
     public static final int $stable
@@ -92443,8 +92433,6 @@ com.inride.client.presentation.savedlocation.SavedLocationViewModel:
     public static final int $stable
 com.inride.client.presentation.savedlocation.ui.SavedLocationUiState:
     public static final int $stable
-com.inride.client.presentation.savedplace.ui.AddSavedPlaceUiState:
-    public static final int $stable
 com.inride.client.presentation.schedule.Data:
     public static final int $stable
 com.inride.client.presentation.schedule.GoogleMapScheduleAutocompleteAdapterNew:
@@ -92475,6 +92463,8 @@ com.inride.client.presentation.support.ui.SupportRideIssuesUiState:
     public static final int $stable
 com.inride.client.presentation.supportchat.SupportChatViewModel:
     public static final int $stable
+com.inride.client.presentation.supportchat.ui.SupportChatUiState:
+    public static final int $stable
 com.inride.client.presentation.ticket.ui.RideGroupUi:
     public static final int $stable
 com.inride.client.presentation.ticket.ui.TicketListUiState:
@@ -92503,15 +92493,11 @@ com.inride.client.presentation.wallet.WebViewAddCardActivity:
     public static final int $stable
 com.inride.client.presentation.wallet.ui.AccessContactUiState:
     public static final int $stable
-com.inride.client.presentation.wallet.ui.AddDifferenceWalletUiState:
-    public static final int $stable
 com.inride.client.presentation.wallet.ui.AddFundsUiState:
     public static final int $stable
 com.inride.client.presentation.wallet.ui.BankWithdrawalUiState:
     public static final int $stable
 com.inride.client.presentation.wallet.ui.PayoutHistoryUiState:
-    public static final int $stable
-com.inride.client.presentation.wallet.ui.RechargeWalletUiState:
     public static final int $stable
 com.inride.client.presentation.wallet.ui.TransferHistoryUiState:
     public static final int $stable

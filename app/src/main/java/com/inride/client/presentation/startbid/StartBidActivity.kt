@@ -179,6 +179,10 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
     private var rideTime: String? = null
     private var driverEta: String? = null
     private var mainFare = ""
+    /** The original customer_base_fare received from OfferYourFareActivity.
+     *  Set once from the Intent and never mutated, so retries always send
+     *  the same value as the first bid request. */
+    private var originalBaseFare = ""
     private var biddingStructure = ""
     private var slotMatched = -1
     private var slotHour: String? = null
@@ -362,6 +366,8 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
             rideTime = intent.getStringExtra("ride_time")
             driverEta = intent.getStringExtra("driver_eta_time")
             mainFare = intent.getStringExtra("mainFare") ?: ""
+            // Capture once; never overwritten so retries send the same customer_base_fare.
+            if (originalBaseFare.isEmpty()) originalBaseFare = mainFare
             promoToApply = intent.getStringExtra("promo_to_apply") ?: "-1"
             slotMatched = intent.getIntExtra("slot_matched", -1)
             slotHour = intent.getStringExtra("slot_hour")
@@ -501,6 +507,7 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
                 rideTime = intent.getStringExtra("ride_time")
                 driverEta = intent.getStringExtra("driver_eta_time")
                 mainFare = intent.getStringExtra("mainFare") ?: ""
+                if (originalBaseFare.isEmpty()) originalBaseFare = mainFare
                 promoToApply = intent.getStringExtra("promo_to_apply") ?: "-1"
                 slotMatched = intent.getIntExtra("slot_matched", -1)
                 slotHour = intent.getStringExtra("slot_hour")
@@ -1438,7 +1445,9 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
         }
         val roundedFare = kotlin.math.round(enteredAmount).toLong().toString()
         params["fare"] = roundedFare
-        params["customer_base_fare"] = mainFare
+        // Always use the original base fare from the first request so retries
+        // send the same customer_base_fare value as the initial bid.
+        params["customer_base_fare"] = originalBaseFare.ifEmpty { mainFare }
         params["current_latitude"] = Preferences.get(this, Preferences.KEY_LATITUDE) ?: ""
         params["current_longitude"] = Preferences.get(this, Preferences.KEY_LONGITUDE) ?: ""
         params["payment_preference"] =
@@ -1479,7 +1488,7 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
         val params = buildCommonBidParams()
         val roundedFare = kotlin.math.round(enteredAmount).toLong().toString()
         params["fare"] = roundedFare
-        params["customer_base_fare"] = mainFare
+        params["customer_base_fare"] = originalBaseFare.ifEmpty { mainFare }
         params["last_fare"] = "$fare"
         params["driver_id"] = "$driverId"
         HomeUtil().putDefaultParams(params)

@@ -4301,25 +4301,24 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         }
 
         if (hasDriverLocation) {
-            val previousLat = state.previousDriverLocation?.latitude ?: driverLat
-            val previousLng = state.previousDriverLocation?.longitude ?: driverLng
-            val driverRot = if (state.previousDriverLocation != null) {
-                Utils.getBearing(previousLat, previousLng, driverLat, driverLng).toFloat()
-            } else {
-                0f
-            }
-
+            // rotation is now computed inside ActiveRideMapHelper from the marker's current
+            // animated position → new target, so we no longer pre-compute it here.
+            // The param is kept for API compatibility but the helper ignores it for smooth updates.
             activeRideMapHelper.updateDriverMarker(
                 lat = driverLat,
                 lng = driverLng,
-                rotation = driverRot,
                 iconUrl = state.driverInfo.carImageUrl,
                 isSocketSource = state.etaSource == "SOCKET"
             )
 
             if (targetLocation != null) {
+                // Use the marker's current animated position as the polyline source so the
+                // route line always originates from where the car icon is visually shown on
+                // screen, not from the raw GPS coordinate in state which can lag behind animation.
+                val polylineSrc = activeRideMapHelper.getDriverMarkerPosition()
+                    ?: com.google.android.gms.maps.model.LatLng(driverLat, driverLng)
                 activeRideMapHelper.updateRidePolyline(
-                    src = com.google.android.gms.maps.model.LatLng(driverLat, driverLng),
+                    src = polylineSrc,
                     dst = targetLocation
                 )
             }
@@ -5493,6 +5492,7 @@ fun showHomeUiAfterFindDriver() {
     @Subscribe(threadMode = ThreadMode.MAIN)
     fun onEvent(data: com.inride.client.core.network.socket.CustomerArrivedSocket) {
         logger.d("onEvent CustomerArrivedSocket: ${data.message}")
+        android.util.Log.d("SOCKET_TRACE", "SOCKET_TRACE: get_driver_eta_response received thread=${Thread.currentThread().name} msg=${data.message.take(200)}")
         try {
             val jObj = org.json.JSONObject(data.message)
             val flag = jObj.optInt(com.inride.client.core.fcm.NotificationConstant.KEY_FLAG, 0)
@@ -5506,6 +5506,9 @@ fun showHomeUiAfterFindDriver() {
 
             // 1. Centralized parsing via ViewModel
             val jsonObject = com.google.gson.JsonParser.parseString(data.message).asJsonObject
+            val driverLat = try { jsonObject.getAsJsonObject("data")?.get("start_latitude")?.asDouble ?: jsonObject.get("start_latitude")?.asDouble } catch (e: Exception) { null }
+            val driverLng = try { jsonObject.getAsJsonObject("data")?.get("start_longitude")?.asDouble ?: jsonObject.get("start_longitude")?.asDouble } catch (e: Exception) { null }
+            android.util.Log.d("SOCKET_TRACE", "SOCKET_TRACE: parsed driver location lat=$driverLat lng=$driverLng flag=$flag")
             arrivingViewModel.parseEtaResponse(jsonObject, isFromSocket = true)
 
             // 2. Delegate to ViewModel for state/navigation updates

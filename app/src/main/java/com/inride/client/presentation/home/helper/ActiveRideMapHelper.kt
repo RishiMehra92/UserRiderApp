@@ -74,10 +74,15 @@ class ActiveRideMapHelper(private val activity: HomeActivity) {
     }
 
     fun updateDriverMarker(lat: Double, lng: Double, rotation: Float = 0f, iconUrl: String? = null, isSocketSource: Boolean = false) {
+        if (lat == 0.0 && lng == 0.0) {
+            android.util.Log.w("ETA_ANIMATION", "ETA_ANIMATION: skipped due to invalid location lat=$lat lng=$lng")
+            return
+        }
         val latLng = LatLng(lat, lng)
         val map = activity.mMap ?: return
 
         if (driverMarker == null) {
+            android.util.Log.d("ETA_ANIMATION", "ETA_ANIMATION: marker created (first placement) lat=$lat lng=$lng isSocket=$isSocketSource")
             logger.d("ActiveRide updateDriverMarker: Creating new marker at lat=$lat lng=$lng")
             val markerOptions = MarkerOptions()
                 .position(latLng)
@@ -87,35 +92,47 @@ class ActiveRideMapHelper(private val activity: HomeActivity) {
                 .zIndex(100f)
                 .icon(BitmapDescriptorFactory.fromResource(R.drawable.ic_car_marker))
             driverMarker = map.addMarker(markerOptions)
+            android.util.Log.d("ETA_ANIMATION", "ETA_ANIMATION: marker reused=false (new marker added)")
             maybeLoadDriverIcon(iconUrl)
         } else {
+            android.util.Log.d("ETA_ANIMATION", "ETA_ANIMATION: marker reused=true (existing marker)")
             val currentPos = driverMarker!!.position
+
+            // Utils.distanceFrom_in_Km uses earthRadius=6371000m so it returns METERS.
+            // Do NOT multiply by 1000 — doing so gives millimetres, which means every
+            // real movement exceeds the threshold and the marker always snaps instead of animating.
             val distanceMeters = Utils.distanceFrom_in_Km(
                 currentPos.latitude, currentPos.longitude,
                 lat, lng
-            ) * 1000.0
+            ).toDouble()
+
+            val duration = if (isSocketSource) 2000L else 9000L
+            android.util.Log.d("ETA_ANIMATION",
+                "ETA_ANIMATION: prev=(${currentPos.latitude},${currentPos.longitude}) " +
+                "new=($lat,$lng) distanceMeters=${distanceMeters.toInt()} " +
+                "snapThreshold=$SNAP_THRESHOLD_METERS isSocket=$isSocketSource animDuration=${duration}ms"
+            )
 
             if (distanceMeters > SNAP_THRESHOLD_METERS) {
-                // Driver jumped far — app was likely in background. Snap immediately so the
-                // car doesn't slowly crawl across the map from a stale position.
-                // Keep the existing marker rotation: the bearing passed in was computed from
-                // stale→new (net direction of background travel) which may be wrong if the
-                // driver made turns. The ViewModel resets previousDriverLocation = newLocation
-                // so the very next update will compute a correct bearing from the new position.
+                // Driver jumped far — app was likely backgrounded. Snap immediately.
+                android.util.Log.w("ETA_ANIMATION", "ETA_ANIMATION: SNAP triggered jump=${distanceMeters.toInt()}m")
                 logger.d("ActiveRide updateDriverMarker: SNAP jump=${distanceMeters.toInt()}m lat=$lat lng=$lng")
                 markerAnimator?.cancel()
                 rotationAnimator?.cancel()
                 driverMarker!!.position = latLng
-                // rotation intentionally NOT updated here — preserved from last valid bearing
             } else {
-                // Normal update — animate smoothly
-                animateMarkerToICS(
+                // Normal update — animate position and rotation together so they stay in sync.
+                // Bearing is computed from the marker's current animated position to the new
+                // target, so the car faces exactly the direction it is moving on screen.
+                val computedBearing = computeBearingBetween(currentPos, latLng)
+                android.util.Log.d("ETA_ANIMATION", "ETA_ANIMATION: animation started bearing=${computedBearing.toInt()}° duration=${duration}ms")
+                animateMarkerSmoothly(
                     marker = driverMarker,
-                    finalPosition = latLng,
+                    targetPosition = latLng,
+                    targetBearing = computedBearing,
                     latLngInterpolator = MapInterpolator.LinearFixed(),
                     isSocketSource = isSocketSource
                 )
-                animateMarkerRotation(driverMarker, rotation)
             }
 
             // Periodically refresh icon if URL changed
@@ -123,34 +140,33 @@ class ActiveRideMapHelper(private val activity: HomeActivity) {
         }
     }
 
+    /** Returns the driver marker's current position (mid-animation), or null if not yet placed. */
+    fun getDriverMarkerPosition(): LatLng? = driverMarker?.position
+
     companion object {
-        /** If the marker is further than this from the new position, snap instead of animate.
-         *  Covers the case where the app was backgrounded and the driver moved far. */
-        private const val SNAP_THRESHOLD_METERS = 150.0
+        /**
+         * If the new position is further than this from the current marker position, snap
+         * immediately instead of animating. 500m covers highway speeds (120 km/h = 333m in 10s)
+         * without triggering false snaps on every API poll update. The old 150m threshold caused
+         * jumps at normal driving speeds because 60 km/h = 167m per 10s REST poll interval.
+         */
+        private const val SNAP_THRESHOLD_METERS = 500.0
 
         /** After a manual map gesture, suppress automatic recentering for this long. */
         private const val GESTURE_RECENTER_COOLDOWN_MS = 5_000L
     }
 
-    private fun animateMarkerRotation(marker: Marker?, targetRotation: Float) {
-        if (marker == null) return
-        val startRotation = marker.rotation
-        var delta = targetRotation - startRotation
-        
-        // Normalize delta to take the shortest path
-        if (delta > 180) delta -= 360
-        if (delta < -180) delta += 360
-        
-        val finalRotation = startRotation + delta
-        
-        rotationAnimator?.cancel()
-        rotationAnimator = android.animation.ValueAnimator.ofFloat(startRotation, finalRotation).apply {
-            duration = 2000 // 2 seconds for rotation
-            addUpdateListener { animation ->
-                marker.rotation = animation.animatedValue as Float
-            }
-            start()
-        }
+    /**
+     * Compute the forward bearing (0–360°) from [from] to [to].
+     * Used to orient the car marker toward its next target position.
+     */
+    private fun computeBearingBetween(from: LatLng, to: LatLng): Float {
+        val phi1 = Math.toRadians(from.latitude)
+        val phi2 = Math.toRadians(to.latitude)
+        val deltaLambda = Math.toRadians(to.longitude - from.longitude)
+        val y = Math.sin(deltaLambda) * Math.cos(phi2)
+        val x = Math.cos(phi1) * Math.sin(phi2) - Math.sin(phi1) * Math.cos(phi2) * Math.cos(deltaLambda)
+        return ((Math.toDegrees(Math.atan2(y, x)) + 360) % 360).toFloat()
     }
 
 
@@ -585,24 +601,53 @@ class ActiveRideMapHelper(private val activity: HomeActivity) {
         return "${src.latitude},${src.longitude}->${dst.latitude},${dst.longitude}"
     }
 
-    private fun animateMarkerToICS(
+    /**
+     * Animate the marker position AND rotation together in a single ValueAnimator so they
+     * are always in sync. Keeping them in separate animators (old approach) caused the car
+     * to face one direction while visually moving in another because the two animations ran
+     * at different speeds (9s position vs 2s rotation).
+     *
+     * Duration matches the expected update interval:
+     *   Socket ~2-5s   → 3s animation (quick enough to track real-time position)
+     *   REST API 10s   → 9s animation (fills the gap between slow polls)
+     */
+    private fun animateMarkerSmoothly(
         marker: Marker?,
-        finalPosition: LatLng,
+        targetPosition: LatLng,
+        targetBearing: Float,
         latLngInterpolator: MapInterpolator,
         isSocketSource: Boolean = false
     ) {
         if (marker == null) return
         val startPosition = marker.position
-        
+        val startBearing = marker.rotation
+
+        // Shortest-path rotation delta so the car doesn't spin the long way round
+        var bearingDelta = targetBearing - startBearing
+        if (bearingDelta > 180f) bearingDelta -= 360f
+        if (bearingDelta < -180f) bearingDelta += 360f
+
+        // Duration: socket updates come every ~2-5s, so 2s animation keeps the car
+        // tracking the driver tightly. API polling is every 10s, so 9s fills the gap.
+        val animDuration = if (isSocketSource) 2000L else 9000L
+
         markerAnimator?.cancel()
+        rotationAnimator?.cancel()
         markerAnimator = android.animation.ValueAnimator.ofFloat(0f, 1f).apply {
-            // API polling is 10s -> 9s animation. Socket is ~2-5s -> 5s animation.
-            duration = if (isSocketSource) 5000L else 9000L 
+            duration = animDuration
             addUpdateListener { animation ->
                 val fraction = animation.animatedFraction
-                val currentPosition = latLngInterpolator.interpolate(fraction, startPosition, finalPosition)
-                marker.position = currentPosition
+                marker.position = latLngInterpolator.interpolate(fraction, startPosition, targetPosition)
+                marker.rotation = startBearing + bearingDelta * fraction
             }
+            addListener(object : android.animation.AnimatorListenerAdapter() {
+                override fun onAnimationEnd(animation: android.animation.Animator) {
+                    android.util.Log.d("ETA_ANIMATION", "ETA_ANIMATION: animation completed → final=(${targetPosition.latitude},${targetPosition.longitude})")
+                }
+                override fun onAnimationCancel(animation: android.animation.Animator) {
+                    android.util.Log.d("ETA_ANIMATION", "ETA_ANIMATION: animation cancelled (new update arrived)")
+                }
+            })
             start()
         }
     }
