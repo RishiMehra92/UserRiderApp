@@ -161,10 +161,24 @@ class ApiHelper(private val activity: HomeActivity) {
      * Never returns literal placeholders like "NO_PICKUP_ADDRESS" to the API.
      */
     fun safePickupAddress(): String {
+        // Priority 1: In-memory selected location (set by SearchResultClick/Map/History)
+        val mem = activity.selectedSourceLocation?.address ?: ""
+        if (mem.isNotEmpty() && !AddressUtil.isPlaceHolderLabel(mem, activity.mContext)) {
+            return mem
+        }
+        
+        // Priority 2: Preference-based resolution
         return AddressUtil.getActualPickupAddress(activity.mContext)
     }
 
     fun safeDropAddress(): String {
+        // Priority 1: In-memory selected location
+        val mem = activity.selectedDestinationLocation?.address ?: ""
+        if (mem.isNotEmpty() && !AddressUtil.isPlaceHolderLabel(mem, activity.mContext)) {
+            return mem
+        }
+        
+        // Priority 2: Preference-based resolution
         return AddressUtil.getActualDropAddress(activity.mContext)
     }
 
@@ -3129,6 +3143,13 @@ class ApiHelper(private val activity: HomeActivity) {
                                     Preferences.save(activity.mContext, Preferences.KEY_DESTINATION_LONG, lng.toString())
                                     activity.destinationLatitude = lat
                                     activity.destinationLongitude = lng
+                                    activity.selectedDestinationLocation = com.inride.client.domain.models.LocationModel(
+                                        address = activity.whereToState.destinationText,
+                                        lat = lat,
+                                        lng = lng,
+                                        placeId = placeId,
+                                        source = com.inride.client.domain.models.LocationSource.SEARCH
+                                    )
 
                                     // Validate source before proceeding
                                     val srcLat = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_LAT) ?: "0.0"

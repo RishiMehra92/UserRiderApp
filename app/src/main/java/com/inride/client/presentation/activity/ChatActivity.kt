@@ -441,8 +441,8 @@ class ChatActivity : BaseActivity() {
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)
-    fun onEvent(data: MutableMap<*, *>?) {
-        if (data == null) return
+    fun onEvent(event: com.inride.client.core.fcm.FCMEvent) {
+        val data = event.data
         try {
             val message = data["message"]?.toString() ?: return
             Log.d("ChatActivity", "EventBus message received: $message")

@@ -62,9 +62,10 @@ class ArrivingDriverRepository @Inject constructor(
         fare: String
     ): Result<JsonObject> = safeApiCall {
         val params = buildBaseParams()
-        params["engagement_id"] = engagementId
+        params["engagement_id"] = engagementId.ifBlank { getPreference(Preferences.KEY_ACTIVE_ENGAGEMENT_ID) }
         val roundedFare = fare.toDoubleOrNull()?.let { kotlin.math.round(it).toLong().toString() } ?: fare
         params["fare"] = roundedFare
+        params["access_token"] = getAccessToken() // Explicitly ensure token is present
         getApiService().acceptUpdatedFare(params)
     }
 
@@ -73,9 +74,10 @@ class ArrivingDriverRepository @Inject constructor(
         fare: String
     ): Result<JsonObject> = safeApiCall {
         val params = buildBaseParams()
-        params["engagement_id"] = engagementId
+        params["engagement_id"] = engagementId.ifBlank { getPreference(Preferences.KEY_ACTIVE_ENGAGEMENT_ID) }
         val roundedFare = fare.toDoubleOrNull()?.let { kotlin.math.round(it).toLong().toString() } ?: fare
         params["fare"] = roundedFare
+        params["access_token"] = getAccessToken() // Explicitly ensure token is present
         getApiService().declinedUpdatedFare(params)
     }
 
@@ -84,9 +86,10 @@ class ArrivingDriverRepository @Inject constructor(
         fare: String
     ): Result<JsonObject> = safeApiCall {
         val params = buildBaseParams()
-        params["engagement_id"] = engagementId
+        params["engagement_id"] = engagementId.ifBlank { getPreference(Preferences.KEY_ACTIVE_ENGAGEMENT_ID) }
         val roundedFare = fare.toDoubleOrNull()?.let { kotlin.math.round(it).toLong().toString() } ?: fare
         params["fare"] = roundedFare
+        params["access_token"] = getAccessToken() // Explicitly ensure token is present
         getApiService().updatedMyFare(params)
     }
 

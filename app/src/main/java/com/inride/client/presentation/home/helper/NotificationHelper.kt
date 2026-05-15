@@ -43,7 +43,7 @@ class NotificationHelper(private val activity: HomeActivity) {
         activity.registerReceiver(activity.mReciever, IntentFilter(ConnectivityManager.CONNECTIVITY_ACTION))
     }
 
-    fun displayNotification(context: Context, title: String?, message: String?, flag: Int = 0) {
+    fun displayNotification(context: Context, title: String?, message: String?, flag: Int = 0, json: org.json.JSONObject? = null) {
         logger.v("displayNotification: MyApplication.appMinimized=${MyApplication.appMinimized}, flag=$flag")
 
         try {
@@ -54,20 +54,61 @@ class NotificationHelper(private val activity: HomeActivity) {
                 NotificationConstant.NOTIF_CHANNEL_DEFAULT
             )
 
-            val notificationIntent: Intent?
-            if (Preferences.get(activity.mContext, Preferences.ACCESS_TOKEN) != "") {
-                notificationIntent = Intent()
+            val notificationIntent: Intent = if ((flag == 600 || flag == 21) && json != null) {
+                Intent(activity.mContext, com.inride.client.presentation.activity.ChatActivity::class.java).apply {
+                    var engagementId = json.optString("rideId", json.optString("engagement_id"))
+                    var customerId = json.optString("receiverId", json.optString("receiver_id"))
+                    var senderId = json.optString("senderId", json.optString("sender_id"))
+                    var senderName = json.optString("sender_user_name")
+
+                    // UI_FIX: For nested payloads (common in flag 21 socket events), parse the message string to extract metadata
+                    if (engagementId.isBlank() && json.has("message")) {
+                        try {
+                            val rawMsg = json.optString("message")
+                            if (rawMsg.trim().startsWith("{")) {
+                                val inner = JSONObject(rawMsg)
+                                val msgNode = if (inner.has("msg")) inner.optJSONObject("msg") else inner
+                                if (msgNode != null) {
+                                    engagementId = msgNode.optString("thread", msgNode.optString("engagement_id"))
+                                    customerId = msgNode.optString("receiver_id", msgNode.optString("receiverId"))
+                                    senderId = msgNode.optString("sender_id", msgNode.optString("senderId"))
+                                    senderName = msgNode.optString("sender_user_name", senderName)
+                                }
+                            }
+                        } catch (e: Exception) {}
+                    }
+
+                    putExtra("engagementId", engagementId)
+                    putExtra("customerID", customerId)
+                    putExtra("customerName", senderName)
+                    putExtra("DriverID", senderId)
+                    // Placeholders to satisfy ChatActivity intent validation
+                    putExtra("userImage", "") 
+                    putExtra("vehicle_detail", "")
+                    
+                    android.util.Log.d("CHAT_DEEP_LINK", "Intent created for ChatActivity: engagementId=$engagementId, senderName=$senderName")
+                }
+            } else if (Preferences.get(activity.mContext, Preferences.ACCESS_TOKEN) != "") {
+                Intent(activity.mContext, com.inride.client.presentation.home.HomeActivity::class.java)
             } else {
-                notificationIntent = Intent(activity.mContext, ChooseLoginActivity::class.java)
+                Intent(activity.mContext, com.inride.client.presentation.auth.login.ChooseLoginActivity::class.java)
             }
             notificationIntent.flags =
                 Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
-            val intent = PendingIntent.getActivity(
-                activity.mContext,
-                0,
-                notificationIntent,
-                PendingIntent.FLAG_IMMUTABLE
-            )
+            val intent = if ((flag == 600 || flag == 21) && json != null) {
+                // For chat notifications, create a back stack so back press goes to HomeActivity
+                androidx.core.app.TaskStackBuilder.create(activity.mContext).run {
+                    addNextIntentWithParentStack(notificationIntent)
+                    getPendingIntent(0, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+                }
+            } else {
+                PendingIntent.getActivity(
+                    activity.mContext,
+                    0,
+                    notificationIntent,
+                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+                )
+            }
             val builder =
                 NotificationCompat.Builder(activity.mContext, NotificationConstant.NOTIF_CHANNEL_DEFAULT)
             builder.setAutoCancel(true)
@@ -93,8 +134,8 @@ class NotificationHelper(private val activity: HomeActivity) {
             val activeActivity = MyApplication.appActivity ?: ""
             val isChatScreen = activeActivity.contains("ChatActivity", ignoreCase = true)
             
-            // Allow if app is in background OR it's a chat message and user is not on the chat screen
-            val shouldNotify = isBackground || (flag == 21 && !isChatScreen)
+            // Allow if app is in background OR it's a chat message (600) or notification (21/322) and user is not on the chat screen
+            val shouldNotify = isBackground || ((flag == 21 || flag == 322 || flag == 600) && !isChatScreen)
 
             if (shouldNotify) {
                 if (notificationManager != null) {
@@ -114,10 +155,24 @@ class NotificationHelper(private val activity: HomeActivity) {
         try {
             val jObj = JSONObject(data.message)
             val flag = jObj.optInt(NotificationConstant.KEY_FLAG, 0)
-            if (flag == 21) {
+            if (flag == 21 || flag == 322 || flag == 600 || flag == 304) {
                 val title = jObj.optString("title", activity.getResources().getString(R.string.app_name))
-                val message1 = jObj.optString("message", "")
-                displayNotification(activity.mContext, title, message1, flag)
+                var message1 = jObj.optString("message", "")
+
+                // UI_FIX: Deep-parse nested chat payloads to avoid showing raw JSON to the user
+                try {
+                    if (message1.trim().startsWith("{")) {
+                        val innerObj = JSONObject(message1)
+                        val msgObj = if (innerObj.has("msg")) innerObj.optJSONObject("msg") else innerObj
+                        if (msgObj != null && msgObj.has("message")) {
+                            message1 = msgObj.optString("message")
+                        }
+                    }
+                } catch (e: Exception) {
+                    // Fallback to original message if parsing fails
+                }
+
+                displayNotification(activity.mContext, title, message1, flag, jObj)
             }
         } catch (e: Exception) {
             e.printStackTrace()

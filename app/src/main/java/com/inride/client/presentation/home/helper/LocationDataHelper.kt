@@ -53,18 +53,13 @@ class LocationDataHelper(private val activity: HomeActivity) {
                 activity.currentLongitude = location.longitude
             }
             
-            // If Find Driver / vehicle listing is open, keep pickup frozen to the
-            // selected route key to avoid repeated fare/polyline calls from live GPS drift.
-            // HOWEVER, if the jump is significant (> 5km), we must update to avoid stale data.
-            val isSignificantJump = distanceFromLastKm > 5.0f
-            if (activity.isFromDriver && !isSignificantJump) {
-                logger.d("onLocationChanged: skipping source overwrite (FindDriver active)")
-            }
-
             // If the user is using "Current Location" (not a custom selection),
             // keep the source coordinates in sync with the live GPS fix.
-            val isCustom = activity.isPickupProtectedFromGpsOverwrite()
-            if (!isCustom && (!activity.isFromDriver || isSignificantJump)) {
+            // isPickupProtectedFromGpsOverwrite() checks the manual flag, BOOK_AGAIN state, etc.
+            val isProtected = activity.isPickupProtectedFromGpsOverwrite()
+            val isSignificantJump = distanceFromLastKm > 5.0f
+            
+            if (!isProtected && (!activity.isFromDriver || isSignificantJump)) {
                 if (isSignificantJump) {
                     logger.w("Significant location jump detected: ${distanceFromLastKm}km. Clearing regions.")
                     activity.clearRegionsForNewLocation()
@@ -74,6 +69,8 @@ class LocationDataHelper(private val activity: HomeActivity) {
                 // Also update the source preferences to ensure background APIs see the fresh data
                 Preferences.save(activity, Preferences.KEY_SOURCE_LAT, location.latitude.toString())
                 Preferences.save(activity, Preferences.KEY_SOURCE_LONG, location.longitude.toString())
+            } else {
+                logger.d("onLocationChanged: source overwrite suppressed (isProtected=$isProtected, isFromDriver=${activity.isFromDriver})")
             }
             // Stale Address Invalidation: If the user has moved significantly since the last
             // reverse geocode, clear the cached address. This forces AddressUtil to fetch 

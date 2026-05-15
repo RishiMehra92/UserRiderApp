@@ -442,7 +442,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                 }
             }
 
-            EventBus.getDefault().post(data)
+            EventBus.getDefault().post(FCMEvent(data))
 
             if (!messageStr.isNullOrEmpty() && jObj != null) {
                 try {
@@ -552,6 +552,10 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                         PushFlags.START_OUTGOING.getOrdinal() -> {
                             // SIP removed — outgoing call push no longer handled
                             logger.d("START_OUTGOING push received but SIP is disabled")
+                        }
+                        PushFlags.WALLET_BALANCE_UPDATE.getOrdinal() -> {
+                            val msg = jObj.getString("message")
+                            displayNotification(this, title, msg, playSound, flag)
                         }
                     }
                 } catch (e: Exception) {

@@ -51,7 +51,8 @@ enum class PushFlags(val value: Int) {
     INCOMING_CALL(1323),
     START_OUTGOING(1324),
     SUPPORT_CHAT_MESSAGE(327),
-    RECEIVED_MOENY(323);
+    RECEIVED_MOENY(323),
+    WALLET_BALANCE_UPDATE(322);
 
     fun getOrdinal(): Int = value
     fun getKOrdinal(): Int = value

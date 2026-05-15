@@ -272,7 +272,8 @@ class ArrivingDriverViewModel @Inject constructor(
                 isSlotMatched = (engagement.slot_matched ?: 0) != 0,
                 canEditDestination = status == 1 || status == 14 || status == 2,
                 showDriverFinishingBanner = status == 20,
-                emergencyNumber = repository.getPreference(Preferences.KEY_EMERGENCY)
+                emergencyState = if (repository.getPreference(Preferences.KEY_EMERGENCY) == "1") EmergencyState.ACTIVE else EmergencyState.IDLE,
+                emergencyNumber = repository.getPreference(Preferences.CusetomerSupportNumber)
             )
         }
 
@@ -907,7 +908,10 @@ class ArrivingDriverViewModel @Inject constructor(
 
     fun sendEmergencyAlert() {
         viewModelScope.launch {
-            _uiState.update { it.copy(emergencyState = EmergencyState.CALLING) }
+            _uiState.update { it.copy(
+                emergencyState = EmergencyState.CALLING,
+                showSafetySheet = false
+            ) }
 
             repository.sendEmergencyAlert(_uiState.value.engagementId)
                 .onSuccess { json ->
@@ -1077,9 +1081,9 @@ class ArrivingDriverViewModel @Inject constructor(
         viewModelScope.launch {
             when (flag) {
                 304 -> {
-                    // Fare update request
-                    val newFare = data?.get("new_fare")?.toString() ?: ""
-                    val currency = data?.get("currency")?.toString() ?: ""
+                    // Fare update request - use 'fare' key from server payload
+                    val newFare = data?.get("fare")?.toString() ?: ""
+                    val currency = data?.get("currency")?.toString() ?: "SAR"
                     _uiEvents.emit(ArrivingUiEvent.ShowFareUpdateDialog(newFare, currency))
                 }
                 21, 600 -> {

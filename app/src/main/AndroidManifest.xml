@@ -90,10 +90,9 @@
         <activity
             android:name=".presentation.activity.ChatActivity"
             android:exported="true"
+            android:parentActivityName=".presentation.home.HomeActivity"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="adjustResize">
-
-
         </activity>
 
 

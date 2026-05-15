@@ -42,7 +42,8 @@ class DriverHelper(private val activity: HomeActivity) {
     var checkDriveStatusTimerTaskETA: TimerTask? = null
 
     // Open Find a Driver Layout
-    fun openFindADriverScreen(isFrom: String) {
+    fun openFindADriverScreen(isFrom: String?) {
+        
         logger.i("openFindADriverScreen: isFrom='$isFrom'")
         val lastConfirmedDestinationKey = "KEY_LAST_CONFIRMED_DESTINATION_NAME"
 
@@ -102,6 +103,9 @@ class DriverHelper(private val activity: HomeActivity) {
             if (!activity.isSingleMapRidePanelActive()) {
                 activity.mMap?.clear()
                 activity.activeRideMapHelper.resetMarkerReferences()
+                
+                // Re-add driver markers from cache as map.clear() removes them
+                activity.updateHomeDriverMarkers(activity.driverLookupState.drivers)
             }
         }
         // activity.markersCustomers.clear() // Removed to allow MarkerHelper to safely remove markers from map

@@ -10,6 +10,7 @@ import android.net.ConnectivityManager
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.CountDownTimer
 import android.util.Log
 import com.inride.client.core.util.AppLogger
 import com.inride.client.core.util.SocketDebugOverlay
@@ -235,6 +236,11 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
 
     private var socketDebugOverlay: SocketDebugOverlay? = null
     private var isNavigatingToHome = false
+    
+    // Timer state management
+    private var requestTimer: CountDownTimer? = null
+    private var isRequestTimerRunning = false
+    private var hasActiveDriverRequests = false
 
 
     // ════════════════════════════════════════════════════════════════
@@ -1006,6 +1012,8 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
                 if (!alreadyExists) {
                     val driver = parseDriverFromJson(jObj)
                     driverList.add(driver)
+                    hasActiveDriverRequests = true
+                    stopMainRequestTimer()
 
                     // Update viewing avatars from real driver data
                     val driverImg = jObj.optString("driver_image", "")
@@ -1093,52 +1101,107 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
         }
     }
 
+    private fun startMainRequestTimer(seconds: Int) {
+        if (isRequestTimerRunning) return
+        if (seconds <= 0) {
+            if (driverList.isEmpty()) {
+                showDriverListDialog = false
+                showMoreOffersDialogWithType("3")
+            }
+            return
+        }
+
+        logger.i("DRIVER_REQUEST_TIMER: main_timer_started - Starting at $seconds s")
+        isRequestTimerRunning = true
+        requestTimer?.cancel()
+        requestTimer = object : CountDownTimer(seconds * 1000L, 1000L) {
+            override fun onTick(millisUntilFinished: Long) {
+                countdownSeconds = (millisUntilFinished / 1000).toInt()
+                logger.v("DRIVER_REQUEST_TIMER: main_timer_tick - Remaining: $countdownSeconds s")
+            }
+
+            override fun onFinish() {
+                isRequestTimerRunning = false
+                countdownSeconds = 0
+                if (driverList.isEmpty()) {
+                    logger.i("DRIVER_REQUEST_TIMER: main_timer_expired - Global search timeout")
+                    clearAllNotifications()
+                    cancelDriverETATimeOnly()
+                    showDriverListDialog = false
+                    showMoreOffersDialogWithType("3")
+                }
+            }
+        }.start()
+    }
+
+    private fun stopMainRequestTimer() {
+        if (!isRequestTimerRunning) return
+        logger.i("DRIVER_REQUEST_TIMER: main_timer_stopped - Paused at $countdownSeconds s")
+        requestTimer?.cancel()
+        requestTimer = null
+        isRequestTimerRunning = false
+    }
+
+    private fun cancelDriverRevealTimer() {
+        try {
+            driverRevealTimer?.cancel()
+            driverRevealTimer?.purge()
+            driverRevealTimer = null
+        } catch (_: Exception) {
+        }
+    }
+
     private fun startDriverCountdownTimer() {
         cancelDriverETATimeOnly()
-         initDummyViewingAvatars()
-         visibleDriverCount = 0
+        initDummyViewingAvatars()
+        visibleDriverCount = 0
         startProgressiveDriverReveal()
+        
+        if (driverList.isEmpty()) {
+            startMainRequestTimer(countdownSeconds)
+        }
+
         timerDriver = Timer()
         driverTimerTaskETA = object : TimerTask() {
             override fun run() {
                 runOnUiThread {
                     val currentTime = System.currentTimeMillis()
-                    if (driverList.isEmpty() && !showMoreOffersDialog && !showCancelConfirmDialog) {
-                        val elapsedS = ((currentTime - countdownReceivedAt) / 1000).toInt()
-                        countdownSeconds = (initialTimer - elapsedS).coerceAtLeast(0)
-                        logger.v("DRIVER_REQUEST_TIMER: recalculated_remaining - Global: $countdownSeconds s")
-                        
-                        if (countdownSeconds <= 0) {
-                            if (driverList.isEmpty()) {
-                                logger.i("DRIVER_REQUEST_TIMER: request_expired - Global search timeout")
-                                clearAllNotifications()
-                                // Only cancel the countdown timer — keep zoom + ripple running behind the dialog
-                                cancelDriverETATimeOnly()
-                                showDriverListDialog = false
-                                showMoreOffersDialogWithType("3")
-                            }
+                    
+                    if (driverList.isNotEmpty()) {
+                        if (isRequestTimerRunning) {
+                            stopMainRequestTimer()
                         }
-                    } else {
-                        // Recalculate each driver's timer based on real elapsed time
+                        hasActiveDriverRequests = true
+                        
                         val iterator = driverList.listIterator()
+                        var changed = false
                         while (iterator.hasNext()) {
                             val driver = iterator.next()
                             val elapsedS = ((currentTime - driver.receivedAt) / 1000).toInt()
                             val newTimer = (driver.driverActualTimer - elapsedS).coerceAtLeast(-1)
-                            driver.driverTimer = newTimer.coerceAtLeast(0)
-                            
-                            logger.v("DRIVER_REQUEST_TIMER: recalculated_remaining - Driver ${driver.driverID}: ${driver.driverTimer} s")
+                            if (driver.driverTimer != newTimer.coerceAtLeast(0)) {
+                                driver.driverTimer = newTimer.coerceAtLeast(0)
+                                changed = true
+                            }
 
                             if (newTimer < 0) {
                                 logger.i("DRIVER_REQUEST_TIMER: request_expired - Driver ${driver.driverID} bid expired")
                                 clearNotification(driver.driverID)
                                 iterator.remove()
+                                changed = true
                             }
                         }
-                        // Force recomposition by reassigning list
-                        val snapshot = ArrayList(driverList)
-                        driverList.clear()
-                        driverList.addAll(snapshot)
+                        
+                        if (changed) {
+                            val snapshot = ArrayList(driverList)
+                            driverList.clear()
+                            driverList.addAll(snapshot)
+                        }
+                    } else {
+                        hasActiveDriverRequests = false
+                        if (!isRequestTimerRunning && !showMoreOffersDialog && !showCancelConfirmDialog) {
+                            startMainRequestTimer(countdownSeconds)
+                        }
                     }
                 }
             }
@@ -1158,6 +1221,7 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
      */
     private fun cancelDriverETATimeOnly() {
         logger.i("DRIVER_REQUEST_TIMER: timer_cancelled - Stopping all countdown timers")
+        stopMainRequestTimer()
         try {
             driverTimerTaskETA?.cancel()
             driverTimerTaskETA = null
@@ -1367,16 +1431,7 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
                     }
                 }
             }
-        }, 2000, 2000) // Start after 2s, then every 2s reveal another driver
-    }
-
-    private fun cancelDriverRevealTimer() {
-        try {
-            driverRevealTimer?.cancel()
-            driverRevealTimer?.purge()
-            driverRevealTimer = null
-        } catch (_: Exception) {
-        }
+        }, 2000, 2000)
     }
 
     // ════════════════════════════════════════════════════════════════
@@ -1484,6 +1539,10 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
     fun callDeclinedApi(driverId: Long, fare: Double) {
         clearNotification(driverId)
         driverList.removeAll { it.driverID == driverId }
+        if (driverList.isEmpty()) {
+            hasActiveDriverRequests = false
+            startMainRequestTimer(countdownSeconds)
+        }
         if (!MyApplication.getInstance().isOnline()) return
         val params = buildCommonBidParams()
         val roundedFare = kotlin.math.round(enteredAmount).toLong().toString()

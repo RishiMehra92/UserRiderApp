@@ -230,7 +230,8 @@ data class DriverLookupState(
     val driverListCount: Int = -1, // -1 means UNKNOWN
     val isDriverAvailable: Boolean = false,
     val timestamp: Long = 0L,
-    val requestId: Long = 0L
+    val requestId: Long = 0L,
+    val drivers: kotlin.collections.List<com.inride.client.data.remote.response.driverLook.Driver> = emptyList()
 )
 
 @AndroidEntryPoint
@@ -459,7 +460,72 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         Preferences.save(mContext, Preferences.KEY_SOURCE_IS_CUSTOM, isManual.toString())
     }
     fun isPickupProtectedFromGpsOverwrite(): Boolean {
-        return isPickupManuallySelected || (Preferences.get(mContext, Preferences.KEY_SOURCE_IS_CUSTOM) == "true") || (openFindDriverFrom == "BOOK_AGAIN") || intent.getBooleanExtra("isFromBookAgain", false)
+        // Manual selection flag (memory + disk)
+        val manualFlag = isPickupManuallySelected || (Preferences.get(mContext, Preferences.KEY_SOURCE_IS_CUSTOM) == "true")
+        // Special flows that must not be interrupted by GPS drift
+        val flowFlag = (openFindDriverFrom == "BOOK_AGAIN") || intent.getBooleanExtra("isFromBookAgain", false)
+        
+        return manualFlag || flowFlag
+    }
+
+    /**
+     * Centralized logic to restore pickup/destination state from Preferences.
+     * Prevents stale in-memory variables after app kill/reopen.
+     */
+    fun syncStateFromPreferences() {
+        val context = this
+        
+        // 1. Restore manual selection flag (Memory priority)
+        val savedManual = Preferences.get(context, Preferences.KEY_SOURCE_IS_CUSTOM) == "true"
+        if (savedManual) isPickupManuallySelected = true
+        
+        // 2. Restore pickup coordinates (Only if memory is empty)
+        if (sourceLatitude == 0.0) {
+            val prefSrcLat = Preferences.get(context, Preferences.KEY_SOURCE_LAT).toDoubleOrNull() ?: 0.0
+            val prefSrcLng = Preferences.get(context, Preferences.KEY_SOURCE_LONG).toDoubleOrNull() ?: 0.0
+            if (prefSrcLat != 0.0) {
+                sourceLatitude = prefSrcLat
+                sourceLongitude = prefSrcLng
+            }
+        }
+        
+        // 3. Restore destination coordinates (Only if memory is empty)
+        if (destinationLatitude == 0.0) {
+            destinationLatitude = Preferences.get(context, Preferences.KEY_DESTINATION_LAT).toDoubleOrNull() ?: 0.0
+            destinationLongitude = Preferences.get(context, Preferences.KEY_DESTINATION_LONG).toDoubleOrNull() ?: 0.0
+        }
+        
+        // 4. Restore selectedSourceLocation object for API Helper (Only if memory is empty)
+        val memSrcName = selectedSourceLocation?.address ?: ""
+        if (memSrcName.isEmpty() || AddressUtil.isPlaceHolderLabel(memSrcName, context)) {
+            val srcName = Preferences.get(context, Preferences.KEY_SOURCE_NAME) ?: ""
+            if (srcName.isNotEmpty() && !AddressUtil.isPlaceHolderLabel(srcName, context) && sourceLatitude != 0.0) {
+                selectedSourceLocation = com.inride.client.domain.models.LocationModel(
+                    address = srcName,
+                    lat = sourceLatitude,
+                    lng = sourceLongitude,
+                    source = com.inride.client.domain.models.LocationSource.SEARCH
+                )
+                whereToState = whereToState.copy(sourceText = srcName)
+            }
+        }
+        
+        // 5. Restore selectedDestinationLocation object for API Helper (Only if memory is empty)
+        val memDestName = selectedDestinationLocation?.address ?: ""
+        if (memDestName.isEmpty() || AddressUtil.isPlaceHolderLabel(memDestName, context)) {
+            val destName = Preferences.get(context, Preferences.KEY_DESTINATION_NAME) ?: ""
+            if (destName.isNotEmpty() && !AddressUtil.isPlaceHolderLabel(destName, context) && destinationLatitude != 0.0) {
+                selectedDestinationLocation = com.inride.client.domain.models.LocationModel(
+                    address = destName,
+                    lat = destinationLatitude,
+                    lng = destinationLongitude,
+                    source = com.inride.client.domain.models.LocationSource.SEARCH
+                )
+                whereToState = whereToState.copy(destinationText = destName)
+            }
+        }
+        
+        logger.d("LocationSync: state restoration checked. isManual=$isPickupManuallySelected, src=($sourceLatitude, $sourceLongitude), dest=($destinationLatitude, $destinationLongitude)")
     }
     var isScheduleON by mutableStateOf(false)
     var isFromDriver = false
@@ -911,7 +977,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         homeDriverMarkers.clear()
     }
 
-    private fun updateHomeDriverMarkers(drivers: kotlin.collections.List<com.inride.client.data.remote.response.driverLook.Driver>) {
+    internal fun updateHomeDriverMarkers(drivers: kotlin.collections.List<com.inride.client.data.remote.response.driverLook.Driver>) {
         if (mMap == null) {
             android.util.Log.d("DRIVER_LOOKUP_MARKER", "map_not_ready_skip_driver_markers")
             return
@@ -935,6 +1001,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 val markerOptions = com.google.android.gms.maps.model.MarkerOptions()
                     .position(pos)
                     .flat(true)
+                    .rotation(driver.bearing?.toFloat() ?: 0f)
                     .icon(bitmapDescriptor)
                 
                 val marker = mMap?.addMarker(markerOptions)
@@ -1449,6 +1516,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         tvCouponCode = binding!!.getRoot().findViewById<TextView?>(R.id.tvCouponCode)
 
         logger.d("HomeTime: before fetcurrentLocation took ${System.currentTimeMillis() - homeStart}ms")
+        syncStateFromPreferences()
         fetcurrentLocation()
 
         if (paymentPrereference == "1") {
@@ -1691,22 +1759,9 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             if (fromDriver) {
                 openFindADriverScreen("fromDriver")
             } else {
-                // Set current location as source — only if current GPS is valid
-                val currentLocLabel = getString(R.string.current_location)
-                val currentLocationAddress = AddressUtil.getCurrentLocationDisplayAddress(mContext, currentLocLabel)
-                
-                if (currentLatitude != 0.0 && currentLongitude != 0.0) {
-                    Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, currentLatitude.toString())
-                    Preferences.save(mContext, Preferences.KEY_SOURCE_LONG, currentLongitude.toString())
-                    sourceLatitude = currentLatitude
-                    sourceLongitude = currentLongitude
-                    android.util.Log.d("RideCancelRestore", "Cross click: Reset source to current GPS ($currentLatitude, $currentLongitude)")
-                } else {
-                    android.util.Log.w("RideCancelRestore", "Cross click: current GPS invalid (0,0), keeping last known source ($sourceLatitude, $sourceLongitude)")
-                }
-                
-                Preferences.save(mContext, Preferences.SELECTED_PLACE, "SEARCHING")
-                Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, currentLocationAddress)
+            // Cross (X) button — returning from vehicle listing or searching to Home initial state.
+            if (openFindDriverFrom == "NORMAL" || openFindDriverFrom == "BOOK_AGAIN") {
+                resetPickupToCurrentLocation("CROSS_CLICK_HOME_RETURN")
                 updatePickupManualSelection(false)
 
                 // Cancel schedule if active — reset to initial schedule icon
@@ -1725,15 +1780,12 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                     pathToDropLocationPolyline!!.remove()
                     pathToDropLocationPolyline = null
                 }
-
-                // Update WhereTo source field with "Current Location" label for UI smoothness
+                
                 whereToState = whereToState.copy(
-                    sourceText = currentLocLabel,
                     destinationText = "",
                     showCurrentLocation = false,
                     scheduleText = ""
                 )
-                binding?.includeHomeInitial?.editTextSearchInitial?.setText(currentLocLabel)
 
                 // Clear destination data
                 Preferences.save(mContext, Preferences.KEY_DESTINATION_LAT, "")
@@ -1749,6 +1801,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             }
             fromDriver = false
         }
+    }
 
         bottomSheetHelper.setupBehaviorInitialCallbacks()
 
@@ -1903,7 +1956,10 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                         Utils.openCallIntent(this@HomeActivity, "911")
                     },
                     onShareTripDetails = { arrivingViewModel.onShareRideClicked() },
-                    onInRideSupport = { arrivingViewModel.requestCallback() },
+                    onInRideSupport = {
+                        arrivingViewModel.sendEmergencyAlert()
+                        arrivingViewModel.requestCallback()
+                    },
                     onEmergencyCall = {
                         Utils.openCallIntent(this@HomeActivity, "911")
                     },
@@ -2118,13 +2174,24 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         // Set initial source text to the live current-location address so it's never empty when user
         // clicks a tab item right after app loads (prevents "Please enter start location" toast)
         val savedSrcName = Preferences.get(mContext, Preferences.KEY_SOURCE_NAME) ?: ""
+        val isProtected = isPickupProtectedFromGpsOverwrite()
+        
         val initialCurrentAddress = AddressUtil.getCurrentLocationDisplayAddress(
             mContext,
             getString(R.string.current_location)
         )
+        
         whereToState = whereToState.copy(
             sourceText = if (savedSrcName.isNotEmpty()) savedSrcName else initialCurrentAddress
         )
+
+        // Only update memory coordinates if not protected
+        if (!isProtected && currentLatitude != 0.0 && currentLongitude != 0.0) {
+            sourceLatitude = currentLatitude
+            sourceLongitude = currentLongitude
+            Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, sourceLatitude.toString())
+            Preferences.save(mContext, Preferences.KEY_SOURCE_LONG, sourceLongitude.toString())
+        }
 
         // Hide old XML content immediately so it doesn't flash before Compose UI loads
         binding?.includeHomeInitial?.ggg?.visibility = View.GONE
@@ -2417,6 +2484,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 // Expand the Where To sheet — focus on destination (user tapped "Where To?")
                 hideInAppBanner()
                 searchHelper.resetState()
+                resetPickupToCurrentLocation("WHERE_TO_CLICK_FRESH_SEARCH")
                 openWhereToBotoomSheet(focusDestination = true)
             },
             onScheduleClick = {
@@ -2432,22 +2500,12 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
 
                 // Close the Where-To experience — clear search state and collapse
                 searchHelper.resetState()
-                val currentLocLabel = getString(R.string.current_location)
-                val currentLocationAddress = AddressUtil.getCurrentLocationDisplayAddress(mContext, currentLocLabel)
-
+                resetPickupToCurrentLocation("BACK_CLICK_CLOSE_SHEET")
+                
                 // Returning to Home default state: remove all route visuals and reset map.
                 clearHomeMapMarkers()
-
-                // Home default pickup should be current location.
-                sourceLatitude = currentLatitude
-                sourceLongitude = currentLongitude
-                Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, currentLatitude.toString())
-                Preferences.save(mContext, Preferences.KEY_SOURCE_LONG, currentLongitude.toString())
-                Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, currentLocationAddress)
-                updatePickupManualSelection(false)
-
+                
                 whereToState = whereToState.copy(
-                    sourceText = currentLocationAddress,
                     destinationText = "",
                     isSearching = false,
                     isLoading = false,
@@ -2960,18 +3018,20 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                     // "Current Location" or empty — use GPS coords as source
                     val resolvedSrc = Preferences.get(mContext, Preferences.KEY_CURRENT_LOCATION) ?: ""
                     val srcDisplayText = if (resolvedSrc.isNotEmpty()) resolvedSrc else getString(R.string.current_location)
-                    Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, currentLatitude.toString())
-                    Preferences.save(mContext, Preferences.KEY_SOURCE_LONG, currentLongitude.toString())
+                    if (!isPickupProtectedFromGpsOverwrite()) {
+                        Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, currentLatitude.toString())
+                        Preferences.save(mContext, Preferences.KEY_SOURCE_LONG, currentLongitude.toString())
+                        sourceLatitude = currentLatitude
+                        sourceLongitude = currentLongitude
+                    }
                     AddressUtil.syncPickupAddress(mContext, resolvedSrc.ifEmpty { getString(R.string.current_location) })
-                    sourceLatitude = currentLatitude
-                    sourceLongitude = currentLongitude
                     whereToState = whereToState.copy(sourceText = srcDisplayText)
                     android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
                         openFindADriverScreen("COMPOSE_WHERE_TO")
                     }, 300)
                 } else if (srcName.isNotEmpty()) {
                     // Source has a name but lat/lng = 0 — try GPS fallback before proceeding
-                    if (currentLatitude != 0.0) {
+                    if (currentLatitude != 0.0 && !isPickupProtectedFromGpsOverwrite()) {
                         Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, currentLatitude.toString())
                         Preferences.save(mContext, Preferences.KEY_SOURCE_LONG, currentLongitude.toString())
                         sourceLatitude = currentLatitude
@@ -3300,7 +3360,8 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
 
             if (isSourceSelection) {
                 selectedSourceLocation = location
-                Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, addressForApi)
+                // Sync across all pickup keys (CURRENT_LOCATION, SHORT, etc.) to prevent stale API values
+                AddressUtil.syncPickupAddress(mContext, addressForApi)
                 updatePickupManualSelection(true)
                 Preferences.save(mContext, Preferences.SELECTED_PLACE, "PLACE_CLICK")
                 Preferences.saveInt(mContext, Preferences.SELECTED_PLACE_LENGTH, displayText.length)
@@ -3311,8 +3372,8 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 binding?.includeHomeInitial?.editTextSearchInitial?.setText(displayText)
             } else {
                 selectedDestinationLocation = location
-                Preferences.save(mContext, Preferences.KEY_DESTINATION_NAME, addressForApi)
-                Preferences.save(mContext, Preferences.KEY_DESTINATION_NAME_DISPLAY, displayText)
+                // Sync across all destination keys (DISPLAY, SHORT, etc.) to prevent stale API values
+                AddressUtil.syncDestinationAddress(mContext, addressForApi)
                 Preferences.save(mContext, "KEY_LAST_CONFIRMED_DESTINATION_NAME", displayText)
                 Preferences.save(mContext, Preferences.SELECTED_PLACE, "PLACE_CLICK")
                 Preferences.saveInt(mContext, Preferences.SELECTED_PLACE_LENGTH, displayText.length)
@@ -4015,6 +4076,51 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         mapHelper.callPolylineAterFail(linePosition, modify)
     }
 
+    /**
+     * Resets the source (pickup) state completely to "Current Location" mode.
+     * Clears all manual protection flags, memory models, and preferences to prevent
+     * stale custom addresses (like 'Malwa Mill') from being reused in fresh search flows.
+     */
+    fun resetPickupToCurrentLocation(reason: String = "FRESH_START") {
+        val currentLocLabel = getString(R.string.current_location)
+        val currentLocationAddress = AddressUtil.getCurrentLocationDisplayAddress(mContext, currentLocLabel)
+        
+        // 1. Reset memory coordinates (Priority: Live GPS > Cached Preference)
+        val latStr = Preferences.get(mContext, Preferences.KEY_LATITUDE)
+        val lngStr = Preferences.get(mContext, Preferences.KEY_LONGITUDE)
+        val lat = if (currentLatitude != 0.0) currentLatitude else (latStr.toDoubleOrNull() ?: 0.0)
+        val lng = if (currentLongitude != 0.0) currentLongitude else (lngStr.toDoubleOrNull() ?: 0.0)
+
+        sourceLatitude = lat
+        sourceLongitude = lng
+        
+        // 2. Clear manual selection / protection flags
+        updatePickupManualSelection(false)
+        isPickupManuallySelected = false
+        
+        // 3. Clear memory location model to force fresh resolution in API Helper
+        selectedSourceLocation = null
+        
+        // 4. Reset Preferences to Current Location state
+        Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, currentLocationAddress)
+        if (lat != 0.0) {
+            Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, lat.toString())
+            Preferences.save(mContext, Preferences.KEY_SOURCE_LONG, lng.toString())
+        }
+        
+        // 5. Update UI state (Compose)
+        whereToState = whereToState.copy(
+            sourceText = currentLocationAddress,
+            isPickupUsingCurrentLocation = true,
+            showCurrentLocation = false,
+            sourceSearchResults = emptyList(),
+            sourceHasTyped = false
+        )
+        binding?.includeHomeInitial?.editTextSearchInitial?.setText(currentLocLabel)
+        
+        logger.d("PICKUP_SYNC: reset_pickup_to_current_location reason=$reason address=$currentLocationAddress lat=$lat lng=$lng")
+    }
+
     fun openWhereToBotoomSheet(focusDestination: Boolean = false) {
         AppToast.dismissComposeToast(this)
         bottomSheetHelper.openWhereToBotoomSheet(focusDestination)
@@ -4259,7 +4365,26 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                             }
                         }
                         is com.inride.client.presentation.arriving.model.ArrivingUiEvent.ShowFareUpdateDialog -> {
-                            // The dialog is drawn by Compose
+                            runOnUiThread {
+                                val dialog = android.app.AlertDialog.Builder(this@HomeActivity, android.R.style.Theme_Material_Light_Dialog_Alert)
+                                    .setTitle("Fare Update Request")
+                                    .setMessage("Driver wants to update the fare to ${event.currency} ${event.newFare}. Do you accept?")
+                                    .setPositiveButton("Accept") { d, _ ->
+                                        arrivingViewModel.acceptFareUpdate(event.newFare)
+                                        d.dismiss()
+                                    }
+                                    .setNegativeButton("Decline") { d, _ ->
+                                        arrivingViewModel.declineFareUpdate(event.newFare)
+                                        d.dismiss()
+                                    }
+                                    .setCancelable(false)
+                                    .create()
+                                dialog.show()
+                                // Force white background and black text regardless of system theme
+                                dialog.window?.setBackgroundDrawableResource(android.R.color.white)
+                                dialog.findViewById<android.widget.TextView>(android.R.id.message)?.setTextColor(android.graphics.Color.BLACK)
+                                dialog.findViewById<android.widget.TextView>(android.R.id.title)?.setTextColor(android.graphics.Color.BLACK)
+                            }
                         }
                         is com.inride.client.presentation.arriving.model.ArrivingUiEvent.ShowToast -> {
                             // Compose side effects might already handle this, but if we need a View toast:
@@ -5482,8 +5607,9 @@ fun showHomeUiAfterFindDriver() {
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)
-    fun onEvent(data: MutableMap<*, *>?) {
-        logger.d("onEvent push data: $data")
+    fun onEvent(event: com.inride.client.core.fcm.FCMEvent) {
+        val data = event.data
+        android.util.Log.d("PUSH_EVENT_TRACE", "onEvent FCMEvent data: $data")
         if (data != null) {
             val message = data[com.inride.client.core.fcm.NotificationConstant.KEY_MESSAGE].toString()
             try {
@@ -5507,8 +5633,12 @@ fun showHomeUiAfterFindDriver() {
                     PushFlags.DRIVER_ARRIVED.getOrdinal(),
                     PushFlags.RIDE_STARTED.getOrdinal(),
                     PushFlags.RIDE_ENDED.getOrdinal(),
-                    PushFlags.ACCEPTED_RIDE_OF_RIDE.getOrdinal(),
-                    PushFlags.UPDATE_FARE_REQUEST.getOrdinal() -> {
+                    PushFlags.UPDATE_FARE_REQUEST.getOrdinal(),
+                    PushFlags.WALLET_BALANCE_UPDATE.getOrdinal(),
+                    PushFlags.CHAT_MSG.getOrdinal(),
+                    PushFlags.CHAT_MESSAGE.getOrdinal(),
+                    PushFlags.Nitifi.getOrdinal(),
+                    304 -> {
                         if (flag == PushFlags.DRIVER_ARRIVED.getOrdinal()) {
                             // Mark arrival time locally if not already set
                             if (Preferences.get(this@HomeActivity, Preferences.RIDE_ARRIVED_TIME).isEmpty()) {
@@ -5519,6 +5649,26 @@ fun showHomeUiAfterFindDriver() {
                             }
                         }
                         com.inride.client.core.fcm.GCMIntentService.startRing(this@HomeActivity, 1)
+                        
+                        // Ensure foreground notification is displayed for chat, wallet and fare updates
+                        if (flag == PushFlags.CHAT_MSG.getOrdinal() || flag == PushFlags.WALLET_BALANCE_UPDATE.getOrdinal() || flag == PushFlags.Nitifi.getOrdinal() || flag == 304) {
+                            val title = jObj.optString(com.inride.client.core.fcm.NotificationConstant.KEY_TITLE, resources.getString(R.string.app_name))
+                            var msg = jObj.optString(com.inride.client.core.fcm.NotificationConstant.KEY_MESSAGE, "")
+                            
+                            // UI_FIX: Extract text from JSON if the message is stringified (common for chat flag 21)
+                            try {
+                                if (msg.trim().startsWith("{")) {
+                                    val inner = org.json.JSONObject(msg)
+                                    val msgNode = if (inner.has("msg")) inner.optJSONObject("msg") else inner
+                                    if (msgNode != null && msgNode.has("message")) {
+                                        msg = msgNode.optString("message")
+                                    }
+                                }
+                            } catch (e: Exception) {}
+
+                            notificationHelper.displayNotification(this, title, msg, flag, jObj)
+                        }
+
                         if (flag == PushFlags.RIDE_REJECTED_BY_DRIVER.getOrdinal()) {
                             val title = jObj.optString(
                                 com.inride.client.core.fcm.NotificationConstant.KEY_TITLE,
@@ -5527,7 +5677,9 @@ fun showHomeUiAfterFindDriver() {
                             notificationHelper.displayNotification(
                                 this,
                                 title,
-                                jObj.optString(com.inride.client.core.fcm.NotificationConstant.KEY_MESSAGE)
+                                jObj.optString(com.inride.client.core.fcm.NotificationConstant.KEY_MESSAGE),
+                                flag,
+                                jObj
                             )
                         }
                     }
@@ -5617,9 +5769,9 @@ fun showHomeUiAfterFindDriver() {
      */
     fun startDriverLookupPolling() {
         val isActive = isSingleMapRidePanelActive()
-        android.util.Log.d("RideCancelRestore", "startDriverLookupPolling: called. isSingleMapRidePanelActive=$isActive, currentPanel=${rideStateManager.currentPanel}")
+        android.util.Log.d("DRIVER_LOOKUP_POLL", "startDriverLookupPolling: called. isActiveRide=$isActive, currentPanel=${rideStateManager.currentPanel}")
         if (isActive) {
-            android.util.Log.d("RideCancelRestore", "startDriverLookupPolling: Skipping because an active ride is being displayed.")
+            android.util.Log.d("DRIVER_LOOKUP_POLL", "startDriverLookupPolling: Skipping because an active ride is being displayed.")
             return
         }
 
@@ -5763,7 +5915,8 @@ fun showHomeUiAfterFindDriver() {
                     driverListCount = driverList.size,
                     isDriverAvailable = isAvailable,
                     timestamp = if (responseTimestamp != 0L) responseTimestamp else System.currentTimeMillis(),
-                    requestId = driverLookupState.requestId // Keep track of the active request chain
+                    requestId = driverLookupState.requestId, // Keep track of the active request chain
+                    drivers = driverList
                 )
                 // DRIVER_LOOKUP_STATE: cache_save_pickup_source
                 android.util.Log.d("DRIVER_LOOKUP_STATE", "cache_save_pickup_source: source=${if (isValidPickup) "active_source_location" else "preserved_previous_location"}")
@@ -5819,23 +5972,8 @@ fun showHomeUiAfterFindDriver() {
                     resetRegionsToBusy()
                 }
 
-                // DRIVER_LOOKUP_STATE: applied_to_find_driver_marker
-                android.util.Log.d("DRIVER_LOOKUP_STATE", "applied_to_find_driver_marker")
+                // Update driver markers (System A) and region availability
                 refreshDriverMarkers()
-
-                // Home Marker Restoration: If not on Find Driver screen, apply Home-specific markers
-                if (!isFromDriver) {
-                    if (isAvailable) {
-                        updateHomeDriverMarkers(driverList)
-                    } else {
-                        clearHomeDriverMarkersOnly()
-                    }
-                } else {
-                    // If we ARE on Find Driver screen, clear Home markers to avoid duplicates
-                    if (homeDriverMarkers.isNotEmpty()) {
-                        clearHomeDriverMarkersOnly()
-                    }
-                }
 
                 if (data?.drivers != null) {
                     if (mDriverList != null) {
@@ -5863,7 +6001,6 @@ fun showHomeUiAfterFindDriver() {
                     clearDriverMarkers()
                     clearHomeDriverMarkersOnly()
                 }
-                refreshDriverMarkers()
 
                 if (isFromDriver) {
                     // Draw route only in select-vehicle/driver flow.
@@ -5984,11 +6121,8 @@ fun showHomeUiAfterFindDriver() {
                 return
             }
 
-            // Update driver car markers
-            MarkerHelper().updateDriverMarkerForRegion(
-                mMap, selectedRegion, mDriverList, mContext, pastLatLngRide,
-                newLatLngRide, binding?.tvLogs, rideStateManager.currentPanel.name
-            )
+            // Update driver car markers (Using System A for consistency across all screens)
+            updateHomeDriverMarkers(driverLookupState.drivers)
 
             // Requirement: On Home screen (IDLE state), do NOT add customer source/destination markers.
             // These markers (ic_source_no_driver, etc.) should only appear during search or ride flows.
@@ -7333,8 +7467,9 @@ fun showHomeUiAfterFindDriver() {
         }
     }
 
+
     companion object {
-        private val ALL_PERMISSIONS_RESULT = 101
+        private const val ALL_PERMISSIONS_RESULT = 101
         var behaviorInitial: BottomSheetBehavior<*>? = null
         var whereToKeyboardMode: WhereToKeyboardMode? = null
     }

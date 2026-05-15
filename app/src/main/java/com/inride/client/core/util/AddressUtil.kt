@@ -198,7 +198,13 @@ object AddressUtil {
                     val resolved = fetchAddressSync(lat, lng)
                     if (resolved.isNotBlank()) {
                         withContext(Dispatchers.Main) {
-                            syncPickupAddress(context, resolved, isRealCurrentLocation = true)
+                            // Only update if the user hasn't explicitly selected a different custom location
+                            val isManual = Preferences.get(context, Preferences.KEY_SOURCE_IS_CUSTOM) == "true"
+                            if (!isManual) {
+                                syncPickupAddress(context, resolved, isRealCurrentLocation = true)
+                            } else {
+                                android.util.Log.d("AddressUtil", "getCurrentLocationDisplayAddress: suppressed background sync (manual pickup active)")
+                            }
                         }
                     }
                 }
@@ -240,7 +246,10 @@ object AddressUtil {
             if (resolved.isNotBlank()) {
                 // Must switch to main to access context for string res in syncPickupAddress if it calls it, but syncPickupAddress is safe here
                 withContext(Dispatchers.Main) {
-                    syncPickupAddress(context, resolved, isRealCurrentLocation = true)
+                    val isManual = Preferences.get(context, Preferences.KEY_SOURCE_IS_CUSTOM) == "true"
+                    if (!isManual) {
+                        syncPickupAddress(context, resolved, isRealCurrentLocation = true)
+                    }
                 }
                 return resolved
             }
@@ -307,7 +316,10 @@ object AddressUtil {
                         val freshAddress = fetchAddressSync(lat, lng)
                         if (freshAddress.isNotBlank()) {
                             withContext(Dispatchers.Main) {
-                                syncPickupAddress(context, freshAddress, isRealCurrentLocation = true)
+                                val isManual = Preferences.get(context, Preferences.KEY_SOURCE_IS_CUSTOM) == "true"
+                                if (!isManual) {
+                                    syncPickupAddress(context, freshAddress, isRealCurrentLocation = true)
+                                }
                             }
                         }
                     }
@@ -317,7 +329,10 @@ object AddressUtil {
                     if (freshAddress.isNotBlank()) {
                         resolved = freshAddress
                         // Sync back to preferences so other activities see it immediately
-                        syncPickupAddress(context, freshAddress, isRealCurrentLocation = true)
+                        val isManual = Preferences.get(context, Preferences.KEY_SOURCE_IS_CUSTOM) == "true"
+                        if (!isManual) {
+                            syncPickupAddress(context, freshAddress, isRealCurrentLocation = true)
+                        }
                     }
                 }
             }
@@ -363,7 +378,10 @@ object AddressUtil {
                 if (freshAddress.isNotBlank()) {
                     resolved = freshAddress
                     withContext(Dispatchers.Main) {
-                        syncPickupAddress(context, freshAddress, isRealCurrentLocation = true)
+                        val isManual = Preferences.get(context, Preferences.KEY_SOURCE_IS_CUSTOM) == "true"
+                        if (!isManual) {
+                            syncPickupAddress(context, freshAddress, isRealCurrentLocation = true)
+                        }
                     }
                 }
             }
@@ -398,6 +416,13 @@ object AddressUtil {
     fun syncPickupAddress(context: android.content.Context, address: String, isRealCurrentLocation: Boolean = false) {
         if (address.isBlank() || isPlaceHolderLabel(address, context)) return
         
+        // If we are trying to sync a background geocoded address, but the user has 
+        // already manually selected a custom location, we must block this overwrite.
+        if (isRealCurrentLocation && Preferences.get(context, Preferences.KEY_SOURCE_IS_CUSTOM) == "true") {
+            android.util.Log.d("AddressUtil", "syncPickupAddress: suppressed overwrite of custom pickup '$address'")
+            return
+        }
+
         Preferences.save(context, "KEY_SOURCE_NAME", address)
         if (isRealCurrentLocation) {
             Preferences.save(context, Preferences.KEY_CURRENT_LOCATION, address)
