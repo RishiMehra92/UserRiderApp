@@ -69,9 +69,20 @@ fun SchedulePickerSheet(
     onConfirm: (SchedulePickerResult) -> Unit,
     onCancel: () -> Unit
 ) {
-    // Generate items starting 2 hours from now
+    // Generate items starting 2 hours from now, rounded UP to the next 15-minute boundary.
+    // Rounding up ensures the default wheel position is always a valid selection —
+    // without this, a minute remainder (e.g. 4:06 → 6:06) causes the minute wheel to
+    // default to "00" which is 6 minutes short of the 2-hour threshold and shows the
+    // error message immediately on open.
+    //   4:06 PM → +2h = 6:06 → round up → 6:15 PM  ✓
+    //   4:00 PM → +2h = 6:00 → already on boundary → 6:00 PM  ✓
+    //   4:46 PM → +2h = 6:46 → round up → 7:00 PM  ✓
     val minCalendar = remember {
-        Calendar.getInstance().apply { add(Calendar.HOUR, 2) }
+        Calendar.getInstance().apply {
+            add(Calendar.HOUR, 2)
+            val remainder = get(Calendar.MINUTE) % 15
+            if (remainder > 0) add(Calendar.MINUTE, 15 - remainder)
+        }
     }
 
     // ── Day items (31 days) ──
@@ -144,15 +155,18 @@ fun SchedulePickerSheet(
         currentTimeMs = System.currentTimeMillis()
     }
 
-    // The selected datetime is valid only when it is strictly in the future.
-    // We do NOT enforce the 2-hour buffer here — the user can adjust the wheels to any
-    // future time. The 2-hour buffer only sets the initial default position of the day column.
+    // Minimum allowed time = now + 2 hours (in milliseconds).
+    // The day column starts at this offset already, but the hour/minute/AM-PM wheels
+    // are free-scrolling, so we enforce the same rule here to prevent the user from
+    // dialling back to a time that is too close (< 2 hours away).
+    val twoHoursMs = 2L * 60L * 60L * 1000L
+
     val isValidSelection by remember {
         derivedStateOf {
             try {
                 val sdf = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ENGLISH)
                 val selectedDate = sdf.parse(result.formattedDateTime)
-                selectedDate != null && selectedDate.time > currentTimeMs
+                selectedDate != null && selectedDate.time >= (currentTimeMs + twoHoursMs)
             } catch (e: Exception) {
                 false
             }

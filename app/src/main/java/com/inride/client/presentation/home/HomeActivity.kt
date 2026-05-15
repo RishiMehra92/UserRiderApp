@@ -2510,13 +2510,23 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                     destinationLongitude = 0.0
                 }
 
-                // Keep source text — select-all on tap lets user type to replace.
-                // Always show Current Location option when source field is focused.
-                val currentSourceText = whereToState.sourceText
+                // If pickup is currently the default "Current Location" label, clear the field
+                // so the user can type immediately without manually deleting it first.
+                // Otherwise keep the existing text and select-all so the user can replace it.
+                val isUsingCurrentLocation = whereToState.isPickupUsingCurrentLocation
+                val currentSourceText = if (isUsingCurrentLocation) "" else whereToState.sourceText
+                if (isUsingCurrentLocation) {
+                    logger.d("WhereToCompose: onSourceFocused — clearing Current Location label for typing")
+                    skipNextSearchTrigger = true
+                    binding?.includeHomeInitial?.editTextSearchInitial?.setText("")
+                    android.os.Handler(android.os.Looper.getMainLooper()).post { skipNextSearchTrigger = false }
+                }
+
                 val shouldShowSearch = currentSourceText.trim().length >= 3
                 val hasCachedSourceResults = whereToState.sourceSearchResults.isNotEmpty()
 
                 whereToState = whereToState.copy(
+                    sourceText = currentSourceText,
                     destinationText = destText,
                     isSearching = shouldShowSearch,
                     isLoading = shouldShowSearch,
@@ -2526,8 +2536,9 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                     showCurrentLocation = true,
                     isSourceFocused = true,
                     isDestinationFocused = false,
-                    selectAllSource = true,
-                    sourceHasTyped = whereToState.sourceHasTyped,
+                    // Select-all only when keeping existing custom text, not when we just cleared it
+                    selectAllSource = !isUsingCurrentLocation,
+                    sourceHasTyped = if (isUsingCurrentLocation) false else whereToState.sourceHasTyped,
                     destinationHasTyped = whereToState.destinationHasTyped,
                     isStartSearchActive = true,
                     isStartSearchInProgress = shouldShowSearch &&
@@ -2553,20 +2564,20 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 // If the user left the source empty, default it to Current Location
                 if (whereToState.sourceText.trim().isEmpty()) {
                     val currentLocLabel = getString(R.string.current_location)
-                    val currentLocationAddress = AddressUtil.getCurrentLocationDisplayAddress(mContext, currentLocLabel)
                     whereToState = whereToState.copy(
                         showCurrentLocation = false,
-                        sourceText = currentLocationAddress,
+                        sourceText = currentLocLabel,
                         isSourceFocused = false,
                         isDestinationFocused = true,
                         isSearching = false,
                         sourceSearchResults = emptyList(),
-                destinationSearchResults = emptyList(),
-                sourceHasTyped = false,
-                destinationHasTyped = false
+                        destinationSearchResults = emptyList(),
+                        sourceHasTyped = false,
+                        destinationHasTyped = false,
+                        isPickupUsingCurrentLocation = true
                     )
-                    binding?.includeHomeInitial?.editTextSearchInitial?.setText(currentLocationAddress)
-                    Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, currentLocationAddress)
+                    binding?.includeHomeInitial?.editTextSearchInitial?.setText(currentLocLabel)
+                    Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, currentLocLabel)
                     updatePickupManualSelection(false)
 
                     if (Preferences.get(mContext, Preferences.KEY_LATITUDE) != "") {
@@ -2641,9 +2652,10 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                     destinationSearchResults = emptyList(),
                     sourceHasTyped = false,
                     destinationHasTyped = false,
-                    showCurrentLocation = false, 
+                    showCurrentLocation = false,
                     isSourceFocused = true,
-                    isDestinationFocused = false
+                    isDestinationFocused = false,
+                    isPickupUsingCurrentLocation = true
                 )
                 currentEditFocus = false
                 binding?.includeHomeInitial?.editTextSearchInitial?.setText(currentLocationAddress)
@@ -2652,6 +2664,25 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 // Force recomposition so tab list updates
                 whereToVersion++
                 android.os.Handler(android.os.Looper.getMainLooper()).post { skipNextSearchTrigger = false }
+            },
+            onSourceFocusLost = {
+                // Restore "Current Location" label if user tapped pickup, cleared it,
+                // then moved focus away without typing anything.
+                if (whereToState.sourceText.isBlank() && whereToState.isPickupUsingCurrentLocation) {
+                    val currentLocLabel = getString(R.string.current_location)
+                    logger.d("WhereToCompose: onSourceFocusLost — source is blank, restoring Current Location label")
+                    skipNextSearchTrigger = true
+                    whereToState = whereToState.copy(
+                        sourceText = currentLocLabel,
+                        showCurrentLocation = false,
+                        isPickupUsingCurrentLocation = true,
+                        sourceHasTyped = false,
+                        isSearching = false,
+                        sourceSearchResults = emptyList()
+                    )
+                    binding?.includeHomeInitial?.editTextSearchInitial?.setText(currentLocLabel)
+                    android.os.Handler(android.os.Looper.getMainLooper()).post { skipNextSearchTrigger = false }
+                }
             },
             onDestinationClearClick = {
                 whereToState = whereToState.copy(
@@ -2729,6 +2760,12 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
 
                 logger.d("WhereToCompose: onSwapClick - New values: src='$newSrcName', dst='$newDstName'")
 
+                // Compute isPickupUsingCurrentLocation BEFORE the state copy so it can be included.
+                // After a swap the new source may be a real address (dest moved to src) or blank —
+                // either way it is NOT "Current Location" unless newSrcName matches that label.
+                val currentLocLabel = getString(R.string.current_location)
+                val isCustomAfterSwap = newSrcName.isNotEmpty() && newSrcName != currentLocLabel && newSrcName != AddressUtil.getCurrentLocationDisplayAddress(mContext, currentLocLabel)
+
                 // Update Compose state
                 whereToState = whereToState.copy(
                     sourceText = newSrcName,
@@ -2738,7 +2775,11 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                     destinationSearchResults = emptyList(),
                     sourceHasTyped = false,
                     destinationHasTyped = false,
-                    requestDestinationFocus = true // Ensure search view remains visible for new destination
+                    requestDestinationFocus = true, // Ensure search view remains visible for new destination
+                    // Keep the flag in sync: if the new source is a custom address, mark it as such
+                    // so onSourceFocused does NOT auto-clear it. Without this, the prior flag
+                    // (true from "Current Location") would cause the field to wipe on next tap.
+                    isPickupUsingCurrentLocation = !isCustomAfterSwap
                 )
 
                 // Update XML EditTexts (legacy sync)
@@ -2749,9 +2790,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, newSrcLat)
                 Preferences.save(mContext, Preferences.KEY_SOURCE_LONG, newSrcLng)
                 Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, newSrcName)
-                
-                val currentLocLabel = getString(R.string.current_location)
-                val isCustomAfterSwap = newSrcName.isNotEmpty() && newSrcName != currentLocLabel && newSrcName != AddressUtil.getCurrentLocationDisplayAddress(mContext, currentLocLabel)
+
                 updatePickupManualSelection(isCustomAfterSwap)
                 
                 Preferences.save(mContext, Preferences.KEY_DESTINATION_LAT, newDstLat)
@@ -2971,14 +3010,15 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             sourceLatitude = latitude ?: 0.0
             sourceLongitude = longitude ?: 0.0
             whereToState = whereToState.copy(
-                sourceText = actualAddress, 
+                sourceText = actualAddress,
                 showCurrentLocation = false,
                 isStartSearchActive = false,
                 isDestinationSearchActive = false,
                 isStartSearchInProgress = false,
                 isDestinationSearchInProgress = false,
                 sourceSearchResults = emptyList(),
-                destinationSearchResults = emptyList()
+                destinationSearchResults = emptyList(),
+                isPickupUsingCurrentLocation = false
             )
             binding?.includeHomeInitial?.editTextSearchInitial?.setText(actualAddress)
             if (!tryProceedAfterSourceSelection("COMPOSE_WHERE_TO_SOURCE_TAB")) {
@@ -3190,7 +3230,10 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             sourceLongitude = lng
             resetDriverLookupState("BOOK_AGAIN_LOCATION_SET")
             
-            whereToState = whereToState.copy(sourceText = displayText)
+            whereToState = whereToState.copy(
+                sourceText = displayText,
+                isPickupUsingCurrentLocation = true
+            )
             binding?.includeHomeInitial?.editTextSearchInitial?.setText(displayText)
 
             // Move focus to destination
@@ -3261,7 +3304,10 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 updatePickupManualSelection(true)
                 Preferences.save(mContext, Preferences.SELECTED_PLACE, "PLACE_CLICK")
                 Preferences.saveInt(mContext, Preferences.SELECTED_PLACE_LENGTH, displayText.length)
-                whereToState = whereToState.copy(sourceText = displayText)
+                whereToState = whereToState.copy(
+                    sourceText = displayText,
+                    isPickupUsingCurrentLocation = false
+                )
                 binding?.includeHomeInitial?.editTextSearchInitial?.setText(displayText)
             } else {
                 selectedDestinationLocation = location
@@ -3318,7 +3364,10 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 updatePickupManualSelection(true)
                 Preferences.save(mContext, Preferences.SELECTED_PLACE, "PLACE_CLICK")
                 Preferences.saveInt(mContext, Preferences.SELECTED_PLACE_LENGTH, addressName.length)
-                whereToState = whereToState.copy(sourceText = addressName)
+                whereToState = whereToState.copy(
+                    sourceText = addressName,
+                    isPickupUsingCurrentLocation = false
+                )
                 binding?.includeHomeInitial?.editTextSearchInitial?.setText(addressName)
                 if (!tryProceedAfterSourceSelection("COMPOSE_SEARCH_RESULT_SOURCE")) {
                     // Destination not ready yet — move focus there
@@ -6883,13 +6932,17 @@ fun showHomeUiAfterFindDriver() {
                 if (asyncAddress.isNotEmpty()) {
                     withContext(Dispatchers.Main) {
                         selectedPlaceSetOnMap = asyncAddress
-                        if (capturedFocus) {
+                        // capturedFocus == false → source/pickup was focused (currentEditFocus=false)
+                        // capturedFocus == true  → destination was focused (currentEditFocus=true)
+                        if (!capturedFocus) {
+                            // Source/pickup was being edited — update source only
                             Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, asyncAddress)
                             Preferences.save(mContext, Preferences.KEY_SOURCE_NAME_SHORT, asyncAddress)
                             whereToState = whereToState.copy(sourceText = asyncAddress)
                             skipNextSearchTrigger = true
                             binding!!.includeHomeInitial.editTextSearchInitial.setText(asyncAddress)
                         } else {
+                            // Destination was being edited — update destination only
                             Preferences.save(mContext, Preferences.KEY_DESTINATION_NAME, asyncAddress)
                             Preferences.save(mContext, Preferences.KEY_DESTINATION_NAME_SHORT, asyncAddress)
                             whereToState = whereToState.copy(destinationText = asyncAddress)
@@ -6900,7 +6953,7 @@ fun showHomeUiAfterFindDriver() {
                                 binding?.includeFindDriver?.textViewDestSearchNew?.text = asyncAddress
                             }
                         }
-                        logger.d("SetOnMap: Confirm - got address from async geocode '$asyncAddress'")
+                        logger.d("SetOnMap: Confirm - got address from async geocode '$asyncAddress' (capturedFocus=$capturedFocus)")
                     }
                 }
             } else {
@@ -6926,17 +6979,29 @@ fun showHomeUiAfterFindDriver() {
             sourceLongitude = selectedLongSetOnMap
             logger.d("SetOnMap: OPEN_PLACE_SOURCE - srcLat=$sourceLatitude, srcLng=$sourceLongitude, name='$selectedPlaceSetOnMap'")
 
+            // Clear destination — user only picked a pickup, destination must be chosen separately
+            destinationLatitude = 0.0
+            destinationLongitude = 0.0
+            Preferences.save(mContext, Preferences.KEY_DESTINATION_LAT, "0.0")
+            Preferences.save(mContext, Preferences.KEY_DESTINATION_LONG, "0.0")
+            Preferences.save(mContext, Preferences.KEY_DESTINATION_NAME, "")
+            AddressUtil.syncDestinationAddress(mContext, "")
+            binding!!.includeHomeInitial.editTextSearchDestInitial.setText("")
+
             Preferences.save(mContext, Preferences.SELECTED_PLACE, "PLACE_CLICK")
             Preferences.saveInt(mContext, Preferences.SELECTED_PLACE_LENGTH, selectedPlaceSetOnMap.length)
             binding!!.includeHomeInitial.editTextSearchInitial.setText(selectedPlaceSetOnMap)
+            currentEditFocus = true  // Move active context to destination
             whereToState = whereToState.copy(
                 sourceText = selectedPlaceSetOnMap,
+                destinationText = "",
                 showCurrentLocation = false,
                 isSearching = false,
                 sourceSearchResults = emptyList(),
                 destinationSearchResults = emptyList(),
                 sourceHasTyped = false,
                 destinationHasTyped = false,
+                isPickupUsingCurrentLocation = false,
                 requestDestinationFocus = true
             )
         } else if (manageState == ApiResponseFlags.OPEN_PLACE_DEST) {

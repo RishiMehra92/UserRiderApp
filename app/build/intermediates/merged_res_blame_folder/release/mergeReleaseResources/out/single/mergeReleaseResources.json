@@ -96,6 +96,10 @@
         "source": "com.inride.client.app-jetified-country-picker-android-1.1.9-12:/drawable/flag_ne.png"
     },
     {
+        "merged": "com.inride.client.app-release-118:/drawable_driver17.png.flat",
+        "source": "com.inride.client.app-main-119:/drawable/driver17.png"
+    },
+    {
         "merged": "com.inride.client.app-release-118:/anim_fab_scale_up.xml.flat",
         "source": "com.inride.client.app-main-119:/anim/fab_scale_up.xml"
     },
@@ -158,6 +162,10 @@
     {
         "merged": "com.inride.client.app-release-118:/drawable_bouncer_flash_on_dark.xml.flat",
         "source": "com.inride.client.app-jetified-payment-sdk-6.7.0-102:/drawable/bouncer_flash_on_dark.xml"
+    },
+    {
+        "merged": "com.inride.client.app-release-118:/drawable_driver7.png.flat",
+        "source": "com.inride.client.app-main-119:/drawable/driver7.png"
     },
     {
         "merged": "com.inride.client.app-release-118:/anim_btn_checkbox_to_checked_icon_null_animation.xml.flat",
@@ -380,10 +388,6 @@
         "source": "com.inride.client.app-jetified-payment-sdk-6.7.0-102:/drawable-mdpi-v4/payment_sdk_ic_visa.png"
     },
     {
-        "merged": "com.inride.client.app-release-118:/drawable-v24_loader_new_14.png.flat",
-        "source": "com.inride.client.app-main-119:/drawable-v24/loader_new_14.png"
-    },
-    {
         "merged": "com.inride.client.app-release-118:/drawable-ldpi-v4_ic_rotate_left_24.png.flat",
         "source": "com.inride.client.app-jetified-android-image-cropper-4.3.3-51:/drawable-ldpi-v4/ic_rotate_left_24.png"
     },
@@ -478,6 +482,10 @@
     {
         "merged": "com.inride.client.app-release-118:/color_material_slider_active_tick_marks_color.xml.flat",
         "source": "com.inride.client.app-material-1.12.0-71:/color/material_slider_active_tick_marks_color.xml"
+    },
+    {
+        "merged": "com.inride.client.app-release-118:/drawable_driver26.png.flat",
+        "source": "com.inride.client.app-main-119:/drawable/driver26.png"
     },
     {
         "merged": "com.inride.client.app-release-118:/layout_material_time_input.xml.flat",
@@ -856,10 +864,6 @@
         "source": "com.inride.client.app-material-1.12.0-71:/color-v31/m3_ref_palette_dynamic_neutral94.xml"
     },
     {
-        "merged": "com.inride.client.app-release-118:/drawable-v24_loader_new_13.png.flat",
-        "source": "com.inride.client.app-main-119:/drawable-v24/loader_new_13.png"
-    },
-    {
         "merged": "com.inride.client.app-release-118:/drawable_menu_icon_ic.xml.flat",
         "source": "com.inride.client.app-main-119:/drawable/menu_icon_ic.xml"
     },
@@ -874,10 +878,6 @@
     {
         "merged": "com.inride.client.app-release-118:/drawable_flag_gl.png.flat",
         "source": "com.inride.client.app-jetified-country-picker-android-1.1.9-12:/drawable/flag_gl.png"
-    },
-    {
-        "merged": "com.inride.client.app-release-118:/drawable-v24_loader_new_1.png.flat",
-        "source": "com.inride.client.app-main-119:/drawable-v24/loader_new_1.png"
     },
     {
         "merged": "com.inride.client.app-release-118:/drawable_dialog_cancel_ic.xml.flat",
@@ -920,12 +920,12 @@
         "source": "com.inride.client.app-jetified-country-picker-android-1.1.9-12:/drawable/flag_eh.png"
     },
     {
-        "merged": "com.inride.client.app-release-118:/drawable-hdpi-v4_abc_scrubber_control_to_pressed_mtrl_000.png.flat",
-        "source": "com.inride.client.app-appcompat-1.6.1-39:/drawable-hdpi-v4/abc_scrubber_control_to_pressed_mtrl_000.png"
-    },
-    {
         "merged": "com.inride.client.app-release-118:/drawable_flag_rw.png.flat",
         "source": "com.inride.client.app-jetified-country-picker-android-1.1.9-12:/drawable/flag_rw.png"
+    },
+    {
+        "merged": "com.inride.client.app-release-118:/drawable-hdpi-v4_abc_scrubber_control_to_pressed_mtrl_000.png.flat",
+        "source": "com.inride.client.app-appcompat-1.6.1-39:/drawable-hdpi-v4/abc_scrubber_control_to_pressed_mtrl_000.png"
     },
     {
         "merged": "com.inride.client.app-release-118:/raw_outgoing_call.mp3.flat",
@@ -1212,6 +1212,10 @@
         "source": "com.inride.client.app-jetified-oppwa.mobile-3.6.0-release-18:/drawable-xhdpi-v4/opp_btn_content_gpay_short.png"
     },
     {
+        "merged": "com.inride.client.app-release-118:/drawable_driver6.png.flat",
+        "source": "com.inride.client.app-main-119:/drawable/driver6.png"
+    },
+    {
         "merged": "com.inride.client.app-release-118:/color-v31_m3_ref_palette_dynamic_neutral_variant94.xml.flat",
         "source": "com.inride.client.app-material-1.12.0-71:/color-v31/m3_ref_palette_dynamic_neutral_variant94.xml"
     },
@@ -1472,6 +1476,10 @@
         "source": "com.inride.client.app-main-119:/font/app_font_bold.xml"
     },
     {
+        "merged": "com.inride.client.app-release-118:/drawable_driver8.png.flat",
+        "source": "com.inride.client.app-main-119:/drawable/driver8.png"
+    },
+    {
         "merged": "com.inride.client.app-release-118:/drawable_flag_ws.png.flat",
         "source": "com.inride.client.app-jetified-country-picker-android-1.1.9-12:/drawable/flag_ws.png"
     },
@@ -1634,6 +1642,10 @@
     {
         "merged": "com.inride.client.app-release-118:/layout-land_mtrl_picker_header_dialog.xml.flat",
         "source": "com.inride.client.app-material-1.12.0-71:/layout-land/mtrl_picker_header_dialog.xml"
+    },
+    {
+        "merged": "com.inride.client.app-release-118:/drawable_driver10.png.flat",
+        "source": "com.inride.client.app-main-119:/drawable/driver10.png"
     },
     {
         "merged": "com.inride.client.app-release-118:/layout_mtrl_alert_dialog.xml.flat",
@@ -1952,6 +1964,10 @@
         "source": "com.inride.client.app-jetified-country-picker-android-1.1.9-12:/drawable/flag_hk.png"
     },
     {
+        "merged": "com.inride.client.app-release-118:/drawable_driver11.png.flat",
+        "source": "com.inride.client.app-main-119:/drawable/driver11.png"
+    },
+    {
         "merged": "com.inride.client.app-release-118:/drawable_abc_btn_check_material_anim.xml.flat",
         "source": "com.inride.client.app-appcompat-1.6.1-39:/drawable/abc_btn_check_material_anim.xml"
     },
@@ -2098,6 +2114,10 @@
     {
         "merged": "com.inride.client.app-release-118:/color_material_personalized_hint_foreground.xml.flat",
         "source": "com.inride.client.app-material-1.12.0-71:/color/material_personalized_hint_foreground.xml"
+    },
+    {
+        "merged": "com.inride.client.app-release-118:/drawable_driver24.png.flat",
+        "source": "com.inride.client.app-main-119:/drawable/driver24.png"
     },
     {
         "merged": "com.inride.client.app-release-118:/anim_bottom_down.xml.flat",
@@ -2424,10 +2444,6 @@
         "source": "com.inride.client.app-main-119:/drawable/destination_right_bg.xml"
     },
     {
-        "merged": "com.inride.client.app-release-118:/drawable-v24_loader_new_21.png.flat",
-        "source": "com.inride.client.app-main-119:/drawable-v24/loader_new_21.png"
-    },
-    {
         "merged": "com.inride.client.app-release-118:/drawable-mdpi-v4_payment_sdk_ic_postal_code.png.flat",
         "source": "com.inride.client.app-jetified-payment-sdk-6.7.0-102:/drawable-mdpi-v4/payment_sdk_ic_postal_code.png"
     },
@@ -2502,6 +2518,10 @@
     {
         "merged": "com.inride.client.app-release-118:/drawable-xxhdpi-v4_abc_btn_radio_to_on_mtrl_000.png.flat",
         "source": "com.inride.client.app-appcompat-1.6.1-39:/drawable-xxhdpi-v4/abc_btn_radio_to_on_mtrl_000.png"
+    },
+    {
+        "merged": "com.inride.client.app-release-118:/drawable_driver20.png.flat",
+        "source": "com.inride.client.app-main-119:/drawable/driver20.png"
     },
     {
         "merged": "com.inride.client.app-release-118:/color-night-v8_material_timepicker_button_stroke.xml.flat",
@@ -2908,6 +2928,10 @@
         "source": "com.inride.client.app-main-119:/drawable-v24/flag_eg_new.png"
     },
     {
+        "merged": "com.inride.client.app-release-118:/drawable_driver1.png.flat",
+        "source": "com.inride.client.app-main-119:/drawable/driver1.png"
+    },
+    {
         "merged": "com.inride.client.app-release-118:/drawable_support_new.xml.flat",
         "source": "com.inride.client.app-main-119:/drawable/support_new.xml"
     },
@@ -2966,6 +2990,10 @@
     {
         "merged": "com.inride.client.app-release-118:/drawable_mtrl_switch_thumb_unchecked_checked.xml.flat",
         "source": "com.inride.client.app-material-1.12.0-71:/drawable/mtrl_switch_thumb_unchecked_checked.xml"
+    },
+    {
+        "merged": "com.inride.client.app-release-118:/drawable_driver28.png.flat",
+        "source": "com.inride.client.app-main-119:/drawable/driver28.png"
     },
     {
         "merged": "com.inride.client.app-release-118:/layout_design_navigation_item.xml.flat",
@@ -3054,10 +3082,6 @@
     {
         "merged": "com.inride.client.app-release-118:/drawable_button_capsule_red.xml.flat",
         "source": "com.inride.client.app-main-119:/drawable/button_capsule_red.xml"
-    },
-    {
-        "merged": "com.inride.client.app-release-118:/drawable-v24_loader_new_2.png.flat",
-        "source": "com.inride.client.app-main-119:/drawable-v24/loader_new_2.png"
     },
     {
         "merged": "com.inride.client.app-release-118:/layout_design_navigation_item_header.xml.flat",
@@ -3154,6 +3178,10 @@
     {
         "merged": "com.inride.client.app-release-118:/color_m3_text_button_foreground_color_selector.xml.flat",
         "source": "com.inride.client.app-material-1.12.0-71:/color/m3_text_button_foreground_color_selector.xml"
+    },
+    {
+        "merged": "com.inride.client.app-release-118:/drawable_driver16.png.flat",
+        "source": "com.inride.client.app-main-119:/drawable/driver16.png"
     },
     {
         "merged": "com.inride.client.app-release-118:/color_abc_secondary_text_material_dark.xml.flat",
@@ -3308,6 +3336,10 @@
         "source": "com.inride.client.app-material-1.12.0-71:/color/material_divider_color.xml"
     },
     {
+        "merged": "com.inride.client.app-release-118:/drawable_driver30.png.flat",
+        "source": "com.inride.client.app-main-119:/drawable/driver30.png"
+    },
+    {
         "merged": "com.inride.client.app-release-118:/interpolator-v21_m3_sys_motion_easing_emphasized.xml.flat",
         "source": "com.inride.client.app-material-1.12.0-71:/interpolator-v21/m3_sys_motion_easing_emphasized.xml"
     },
@@ -3350,6 +3382,10 @@
     {
         "merged": "com.inride.client.app-release-118:/layout_mtrl_picker_text_input_date_range.xml.flat",
         "source": "com.inride.client.app-material-1.12.0-71:/layout/mtrl_picker_text_input_date_range.xml"
+    },
+    {
+        "merged": "com.inride.client.app-release-118:/drawable_driver18.png.flat",
+        "source": "com.inride.client.app-main-119:/drawable/driver18.png"
     },
     {
         "merged": "com.inride.client.app-release-118:/drawable-watch-v20_common_google_signin_btn_text_dark_normal.xml.flat",
@@ -3628,10 +3664,6 @@
         "source": "com.inride.client.app-appcompat-1.6.1-39:/drawable-xhdpi-v4/abc_text_select_handle_right_mtrl.png"
     },
     {
-        "merged": "com.inride.client.app-release-118:/drawable-v24_loader_new_15.png.flat",
-        "source": "com.inride.client.app-main-119:/drawable-v24/loader_new_15.png"
-    },
-    {
         "merged": "com.inride.client.app-release-118:/drawable_bouncer_flash_off_light.xml.flat",
         "source": "com.inride.client.app-jetified-payment-sdk-6.7.0-102:/drawable/bouncer_flash_off_light.xml"
     },
@@ -3698,10 +3730,6 @@
     {
         "merged": "com.inride.client.app-release-118:/anim_mtrl_card_lowers_interpolator.xml.flat",
         "source": "com.inride.client.app-material-1.12.0-71:/anim/mtrl_card_lowers_interpolator.xml"
-    },
-    {
-        "merged": "com.inride.client.app-release-118:/drawable-v24_loader_new_4.png.flat",
-        "source": "com.inride.client.app-main-119:/drawable-v24/loader_new_4.png"
     },
     {
         "merged": "com.inride.client.app-release-118:/drawable-v24_nl_button_theme_disabled.xml.flat",
@@ -3832,10 +3860,6 @@
         "source": "com.inride.client.app-appcompat-1.6.1-39:/drawable/abc_ic_menu_overflow_material.xml"
     },
     {
-        "merged": "com.inride.client.app-release-118:/drawable-v24_loader_new_17.png.flat",
-        "source": "com.inride.client.app-main-119:/drawable-v24/loader_new_17.png"
-    },
-    {
         "merged": "com.inride.client.app-release-118:/layout_notification_template_part_chronometer.xml.flat",
         "source": "com.inride.client.app-core-1.15.0-49:/layout/notification_template_part_chronometer.xml"
     },
@@ -3846,10 +3870,6 @@
     {
         "merged": "com.inride.client.app-release-118:/drawable_ic_change_loc.xml.flat",
         "source": "com.inride.client.app-main-119:/drawable/ic_change_loc.xml"
-    },
-    {
-        "merged": "com.inride.client.app-release-118:/drawable-v24_loader_new_6.png.flat",
-        "source": "com.inride.client.app-main-119:/drawable-v24/loader_new_6.png"
     },
     {
         "merged": "com.inride.client.app-release-118:/layout_places_autocomplete_impl_powered_by_google.xml.flat",
@@ -3942,10 +3962,6 @@
     {
         "merged": "com.inride.client.app-release-118:/anim_abc_grow_fade_in_from_bottom.xml.flat",
         "source": "com.inride.client.app-appcompat-1.6.1-39:/anim/abc_grow_fade_in_from_bottom.xml"
-    },
-    {
-        "merged": "com.inride.client.app-release-118:/drawable-v24_loader_new_19.png.flat",
-        "source": "com.inride.client.app-main-119:/drawable-v24/loader_new_19.png"
     },
     {
         "merged": "com.inride.client.app-release-118:/drawable-xxxhdpi-v4_gpay_button_background_image_pressed.9.png.flat",
@@ -4102,10 +4118,6 @@
     {
         "merged": "com.inride.client.app-release-118:/anim_scale_out.xml.flat",
         "source": "com.inride.client.app-main-119:/anim/scale_out.xml"
-    },
-    {
-        "merged": "com.inride.client.app-release-118:/drawable-v24_loader_new_8.png.flat",
-        "source": "com.inride.client.app-main-119:/drawable-v24/loader_new_8.png"
     },
     {
         "merged": "com.inride.client.app-release-118:/drawable-xxhdpi-v4_payment_sdk_ic_hiper.png.flat",
@@ -4360,10 +4372,6 @@
         "source": "com.inride.client.app-jetified-payment-sdk-6.7.0-102:/drawable/ic_payment_sdk_icon_arrow_expanded.xml"
     },
     {
-        "merged": "com.inride.client.app-release-118:/drawable-v24_loader_new_10.png.flat",
-        "source": "com.inride.client.app-main-119:/drawable-v24/loader_new_10.png"
-    },
-    {
         "merged": "com.inride.client.app-release-118:/drawable-xxhdpi-v4_quantum_ic_arrow_back_grey600_24.png.flat",
         "source": "com.inride.client.app-jetified-places-3.0.0-67:/drawable-xxhdpi-v4/quantum_ic_arrow_back_grey600_24.png"
     },
@@ -4580,6 +4588,10 @@
         "source": "com.inride.client.app-main-119:/drawable-v24/bg_theme_round_layer_shadowplaceholder.xml"
     },
     {
+        "merged": "com.inride.client.app-release-118:/drawable_driver22.png.flat",
+        "source": "com.inride.client.app-main-119:/drawable/driver22.png"
+    },
+    {
         "merged": "com.inride.client.app-release-118:/anim_rotate_shake.xml.flat",
         "source": "com.inride.client.app-main-119:/anim/rotate_shake.xml"
     },
@@ -4656,6 +4668,10 @@
         "source": "com.inride.client.app-jetified-payment-sdk-6.7.0-102:/drawable-xhdpi-v4/payment_sdk_ic_cardholder_name.png"
     },
     {
+        "merged": "com.inride.client.app-release-118:/drawable_driver13.png.flat",
+        "source": "com.inride.client.app-main-119:/drawable/driver13.png"
+    },
+    {
         "merged": "com.inride.client.app-release-118:/drawable_flag_ua.png.flat",
         "source": "com.inride.client.app-jetified-country-picker-android-1.1.9-12:/drawable/flag_ua.png"
     },
@@ -4698,6 +4714,10 @@
     {
         "merged": "com.inride.client.app-release-118:/drawable-v23_m3_tabs_transparent_background.xml.flat",
         "source": "com.inride.client.app-material-1.12.0-71:/drawable-v23/m3_tabs_transparent_background.xml"
+    },
+    {
+        "merged": "com.inride.client.app-release-118:/drawable_driver3.png.flat",
+        "source": "com.inride.client.app-main-119:/drawable/driver3.png"
     },
     {
         "merged": "com.inride.client.app-release-118:/drawable_giropay.png.flat",
@@ -5360,6 +5380,10 @@
         "source": "com.inride.client.app-main-119:/font/poppins_medium.ttf"
     },
     {
+        "merged": "com.inride.client.app-release-118:/drawable_driver31.png.flat",
+        "source": "com.inride.client.app-main-119:/drawable/driver31.png"
+    },
+    {
         "merged": "com.inride.client.app-release-118:/mipmap-hdpi_ic_launcher_round.png.flat",
         "source": "com.inride.client.app-main-119:/mipmap-hdpi/ic_launcher_round.png"
     },
@@ -5382,6 +5406,10 @@
     {
         "merged": "com.inride.client.app-release-118:/drawable-mdpi-v4_gpay_button_no_shadow_background_image_focused.9.png.flat",
         "source": "com.inride.client.app-jetified-oppwa.mobile-3.6.0-release-18:/drawable-mdpi-v4/gpay_button_no_shadow_background_image_focused.9.png"
+    },
+    {
+        "merged": "com.inride.client.app-release-118:/drawable_driver29.png.flat",
+        "source": "com.inride.client.app-main-119:/drawable/driver29.png"
     },
     {
         "merged": "com.inride.client.app-release-118:/drawable_ic_tick_coupon.xml.flat",
@@ -5418,6 +5446,10 @@
     {
         "merged": "com.inride.client.app-release-118:/layout_mtrl_auto_complete_simple_item.xml.flat",
         "source": "com.inride.client.app-material-1.12.0-71:/layout/mtrl_auto_complete_simple_item.xml"
+    },
+    {
+        "merged": "com.inride.client.app-release-118:/drawable_driver32.png.flat",
+        "source": "com.inride.client.app-main-119:/drawable/driver32.png"
     },
     {
         "merged": "com.inride.client.app-release-118:/drawable_ic_setmap_source.xml.flat",
@@ -5516,8 +5548,8 @@
         "source": "com.inride.client.app-main-119:/anim/slide_up.xml"
     },
     {
-        "merged": "com.inride.client.app-release-118:/drawable-v24_loader_new_11.png.flat",
-        "source": "com.inride.client.app-main-119:/drawable-v24/loader_new_11.png"
+        "merged": "com.inride.client.app-release-118:/drawable_driver4.png.flat",
+        "source": "com.inride.client.app-main-119:/drawable/driver4.png"
     },
     {
         "merged": "com.inride.client.app-release-118:/drawable-hdpi-v4_places_powered_by_google_light.png.flat",
@@ -5660,6 +5692,10 @@
         "source": "com.inride.client.app-core-1.15.0-49:/drawable/notification_bg_low.xml"
     },
     {
+        "merged": "com.inride.client.app-release-118:/drawable_driver2.png.flat",
+        "source": "com.inride.client.app-main-119:/drawable/driver2.png"
+    },
+    {
         "merged": "com.inride.client.app-release-118:/drawable_flag_sl.png.flat",
         "source": "com.inride.client.app-jetified-country-picker-android-1.1.9-12:/drawable/flag_sl.png"
     },
@@ -5702,6 +5738,10 @@
     {
         "merged": "com.inride.client.app-release-118:/color_wallet_secondary_text_holo_dark.xml.flat",
         "source": "com.inride.client.app-jetified-play-services-wallet-19.1.0-95:/color/wallet_secondary_text_holo_dark.xml"
+    },
+    {
+        "merged": "com.inride.client.app-release-118:/drawable_driver14.png.flat",
+        "source": "com.inride.client.app-main-119:/drawable/driver14.png"
     },
     {
         "merged": "com.inride.client.app-release-118:/raw_detecting_location.json.flat",
@@ -6052,6 +6092,10 @@
         "source": "com.inride.client.app-main-119:/mipmap-mdpi/new_notification_ic.png"
     },
     {
+        "merged": "com.inride.client.app-release-118:/drawable_driver12.png.flat",
+        "source": "com.inride.client.app-main-119:/drawable/driver12.png"
+    },
+    {
         "merged": "com.inride.client.app-release-118:/layout_abc_list_menu_item_icon.xml.flat",
         "source": "com.inride.client.app-appcompat-1.6.1-39:/layout/abc_list_menu_item_icon.xml"
     },
@@ -6328,6 +6372,10 @@
         "source": "com.inride.client.app-main-119:/drawable/my_rides_new.xml"
     },
     {
+        "merged": "com.inride.client.app-release-118:/drawable_driver5.png.flat",
+        "source": "com.inride.client.app-main-119:/drawable/driver5.png"
+    },
+    {
         "merged": "com.inride.client.app-release-118:/drawable-hdpi-v4_gpay_button_background_image.9.png.flat",
         "source": "com.inride.client.app-jetified-oppwa.mobile-3.6.0-release-18:/drawable-hdpi-v4/gpay_button_background_image.9.png"
     },
@@ -6460,6 +6508,10 @@
         "source": "com.inride.client.app-material-1.12.0-71:/color/m3_tabs_text_color_secondary.xml"
     },
     {
+        "merged": "com.inride.client.app-release-118:/drawable_driver33.png.flat",
+        "source": "com.inride.client.app-main-119:/drawable/driver33.png"
+    },
+    {
         "merged": "com.inride.client.app-release-118:/mipmap-xxxhdpi_ic_launcher.png.flat",
         "source": "com.inride.client.app-main-119:/mipmap-xxxhdpi/ic_launcher.png"
     },
@@ -6542,6 +6594,10 @@
     {
         "merged": "com.inride.client.app-release-118:/drawable_ic_launcher_background.xml.flat",
         "source": "com.inride.client.app-jetified-sip-64:/drawable/ic_launcher_background.xml"
+    },
+    {
+        "merged": "com.inride.client.app-release-118:/drawable_driver15.png.flat",
+        "source": "com.inride.client.app-main-119:/drawable/driver15.png"
     },
     {
         "merged": "com.inride.client.app-release-118:/drawable_flag_yu.png.flat",
@@ -6672,6 +6728,10 @@
         "source": "com.inride.client.app-jetified-country-picker-android-1.1.9-12:/drawable/flag_sm.png"
     },
     {
+        "merged": "com.inride.client.app-release-118:/drawable_driver9.png.flat",
+        "source": "com.inride.client.app-main-119:/drawable/driver9.png"
+    },
+    {
         "merged": "com.inride.client.app-release-118:/color_double_date_picker_button_text_selector_ios.xml.flat",
         "source": "com.inride.client.app-jetified-singledateandtimepicker-2.2.7-13:/color/double_date_picker_button_text_selector_ios.xml"
     },
@@ -6774,6 +6834,10 @@
     {
         "merged": "com.inride.client.app-release-118:/color_m3_navigation_item_text_color.xml.flat",
         "source": "com.inride.client.app-material-1.12.0-71:/color/m3_navigation_item_text_color.xml"
+    },
+    {
+        "merged": "com.inride.client.app-release-118:/drawable_driver19.png.flat",
+        "source": "com.inride.client.app-main-119:/drawable/driver19.png"
     },
     {
         "merged": "com.inride.client.app-release-118:/color_m3_default_color_secondary_text.xml.flat",
@@ -6990,10 +7054,6 @@
     {
         "merged": "com.inride.client.app-release-118:/drawable_abc_btn_radio_material_anim.xml.flat",
         "source": "com.inride.client.app-appcompat-1.6.1-39:/drawable/abc_btn_radio_material_anim.xml"
-    },
-    {
-        "merged": "com.inride.client.app-release-118:/drawable-v24_loader_new_3.png.flat",
-        "source": "com.inride.client.app-main-119:/drawable-v24/loader_new_3.png"
     },
     {
         "merged": "com.inride.client.app-release-118:/layout_mtrl_calendar_month_navigation.xml.flat",
@@ -7228,16 +7288,16 @@
         "source": "com.inride.client.app-material-1.12.0-71:/color/mtrl_text_btn_text_color_selector.xml"
     },
     {
-        "merged": "com.inride.client.app-release-118:/drawable_plan_rounded_dialog.xml.flat",
-        "source": "com.inride.client.app-main-119:/drawable/plan_rounded_dialog.xml"
+        "merged": "com.inride.client.app-release-118:/drawable_flag_dz.png.flat",
+        "source": "com.inride.client.app-jetified-country-picker-android-1.1.9-12:/drawable/flag_dz.png"
     },
     {
         "merged": "com.inride.client.app-release-118:/drawable_abc_list_selector_holo_light.xml.flat",
         "source": "com.inride.client.app-appcompat-1.6.1-39:/drawable/abc_list_selector_holo_light.xml"
     },
     {
-        "merged": "com.inride.client.app-release-118:/drawable_flag_dz.png.flat",
-        "source": "com.inride.client.app-jetified-country-picker-android-1.1.9-12:/drawable/flag_dz.png"
+        "merged": "com.inride.client.app-release-118:/drawable_plan_rounded_dialog.xml.flat",
+        "source": "com.inride.client.app-main-119:/drawable/plan_rounded_dialog.xml"
     },
     {
         "merged": "com.inride.client.app-release-118:/drawable_ic_mtrl_chip_close_circle.xml.flat",
@@ -7290,10 +7350,6 @@
     {
         "merged": "com.inride.client.app-release-118:/drawable_ic_arrow_down_vector_otp.xml.flat",
         "source": "com.inride.client.app-main-119:/drawable/ic_arrow_down_vector_otp.xml"
-    },
-    {
-        "merged": "com.inride.client.app-release-118:/drawable-v24_loader_new_12.png.flat",
-        "source": "com.inride.client.app-main-119:/drawable-v24/loader_new_12.png"
     },
     {
         "merged": "com.inride.client.app-release-118:/drawable_flag_af.png.flat",
@@ -7492,6 +7548,10 @@
         "source": "com.inride.client.app-main-119:/drawable/ic_destination_front.xml"
     },
     {
+        "merged": "com.inride.client.app-release-118:/drawable_driver23.png.flat",
+        "source": "com.inride.client.app-main-119:/drawable/driver23.png"
+    },
+    {
         "merged": "com.inride.client.app-release-118:/drawable_flag_va.png.flat",
         "source": "com.inride.client.app-jetified-country-picker-android-1.1.9-12:/drawable/flag_va.png"
     },
@@ -7668,6 +7728,10 @@
         "source": "com.inride.client.app-material-1.12.0-71:/color-v31/m3_ref_palette_dynamic_neutral22.xml"
     },
     {
+        "merged": "com.inride.client.app-release-118:/drawable_driver25.png.flat",
+        "source": "com.inride.client.app-main-119:/drawable/driver25.png"
+    },
+    {
         "merged": "com.inride.client.app-release-118:/font_tajawal_medium.ttf.flat",
         "source": "com.inride.client.app-main-119:/font/tajawal_medium.ttf"
     },
@@ -7738,6 +7802,10 @@
     {
         "merged": "com.inride.client.app-release-118:/drawable_driver_sheet_active_time.xml.flat",
         "source": "com.inride.client.app-main-119:/drawable/driver_sheet_active_time.xml"
+    },
+    {
+        "merged": "com.inride.client.app-release-118:/drawable_driver21.png.flat",
+        "source": "com.inride.client.app-main-119:/drawable/driver21.png"
     },
     {
         "merged": "com.inride.client.app-release-118:/layout_places_autocomplete_impl_error.xml.flat",
@@ -7818,6 +7886,10 @@
     {
         "merged": "com.inride.client.app-release-118:/drawable_flag_gd.png.flat",
         "source": "com.inride.client.app-jetified-country-picker-android-1.1.9-12:/drawable/flag_gd.png"
+    },
+    {
+        "merged": "com.inride.client.app-release-118:/drawable_driver27.png.flat",
+        "source": "com.inride.client.app-main-119:/drawable/driver27.png"
     },
     {
         "merged": "com.inride.client.app-release-118:/drawable_quantum_ic_cloud_off_vd_theme_24.xml.flat",
@@ -7956,12 +8028,12 @@
         "source": "com.inride.client.app-appcompat-1.6.1-39:/drawable-xhdpi-v4/abc_list_longpressed_holo.9.png"
     },
     {
-        "merged": "com.inride.client.app-release-118:/drawable-xxhdpi-v4_payment_sdk_ic_jcb.png.flat",
-        "source": "com.inride.client.app-jetified-payment-sdk-6.7.0-102:/drawable-xxhdpi-v4/payment_sdk_ic_jcb.png"
-    },
-    {
         "merged": "com.inride.client.app-release-118:/drawable-mdpi-v4_opp_btn_content_gpay.png.flat",
         "source": "com.inride.client.app-jetified-oppwa.mobile-3.6.0-release-18:/drawable-mdpi-v4/opp_btn_content_gpay.png"
+    },
+    {
+        "merged": "com.inride.client.app-release-118:/drawable-xxhdpi-v4_payment_sdk_ic_jcb.png.flat",
+        "source": "com.inride.client.app-jetified-payment-sdk-6.7.0-102:/drawable-xxhdpi-v4/payment_sdk_ic_jcb.png"
     },
     {
         "merged": "com.inride.client.app-release-118:/anim_opp_fragment_in.xml.flat",
@@ -8006,10 +8078,6 @@
     {
         "merged": "com.inride.client.app-release-118:/layout_browser_actions_context_menu_row.xml.flat",
         "source": "com.inride.client.app-browser-1.0.0-68:/layout/browser_actions_context_menu_row.xml"
-    },
-    {
-        "merged": "com.inride.client.app-release-118:/drawable-v24_loader_new_5.png.flat",
-        "source": "com.inride.client.app-main-119:/drawable-v24/loader_new_5.png"
     },
     {
         "merged": "com.inride.client.app-release-118:/layout_abc_dialog_title_material.xml.flat",
@@ -8086,10 +8154,6 @@
     {
         "merged": "com.inride.client.app-release-118:/color_m3_card_foreground_color.xml.flat",
         "source": "com.inride.client.app-material-1.12.0-71:/color/m3_card_foreground_color.xml"
-    },
-    {
-        "merged": "com.inride.client.app-release-118:/drawable-v24_loader_new_18.png.flat",
-        "source": "com.inride.client.app-main-119:/drawable-v24/loader_new_18.png"
     },
     {
         "merged": "com.inride.client.app-release-118:/drawable_saudi_riyal_symbol.xml.flat",
@@ -8276,10 +8340,6 @@
         "source": "com.inride.client.app-appcompat-1.6.1-39:/drawable-xhdpi-v4/abc_list_pressed_holo_light.9.png"
     },
     {
-        "merged": "com.inride.client.app-release-118:/drawable-v24_loader_new_16.png.flat",
-        "source": "com.inride.client.app-main-119:/drawable-v24/loader_new_16.png"
-    },
-    {
         "merged": "com.inride.client.app-release-118:/drawable_cash_new.xml.flat",
         "source": "com.inride.client.app-main-119:/drawable/cash_new.xml"
     },
@@ -8326,10 +8386,6 @@
     {
         "merged": "com.inride.client.app-release-118:/drawable_mtrl_switch_thumb_pressed_unchecked.xml.flat",
         "source": "com.inride.client.app-material-1.12.0-71:/drawable/mtrl_switch_thumb_pressed_unchecked.xml"
-    },
-    {
-        "merged": "com.inride.client.app-release-118:/drawable-v24_loader_new_20.png.flat",
-        "source": "com.inride.client.app-main-119:/drawable-v24/loader_new_20.png"
     },
     {
         "merged": "com.inride.client.app-release-118:/drawable_flag_im.png.flat",
@@ -8470,10 +8526,6 @@
     {
         "merged": "com.inride.client.app-release-118:/drawable-xxhdpi-v4_abc_btn_switch_to_on_mtrl_00012.9.png.flat",
         "source": "com.inride.client.app-appcompat-1.6.1-39:/drawable-xxhdpi-v4/abc_btn_switch_to_on_mtrl_00012.9.png"
-    },
-    {
-        "merged": "com.inride.client.app-release-118:/drawable-v24_loader_new_7.png.flat",
-        "source": "com.inride.client.app-main-119:/drawable-v24/loader_new_7.png"
     },
     {
         "merged": "com.inride.client.app-release-118:/drawable-xxhdpi-v4_payment_sdk_ic_hipercard.png.flat",

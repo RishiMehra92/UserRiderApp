@@ -120,7 +120,15 @@ data class WhereToUiState(
     /** True when search results for start field are being actively generated/typed. */
     val isStartSearchInProgress: Boolean = false,
     /** True when search results for destination field are being actively generated/typed. */
-    val isDestinationSearchInProgress: Boolean = false
+    val isDestinationSearchInProgress: Boolean = false,
+    /**
+     * True when the pickup field is displaying the default "Current Location" label
+     * (either the string resource or the reverse-geocoded address for the current GPS fix).
+     * Set to false as soon as the user selects a real pickup from search results / tabs / map.
+     * Reset to true when the user taps "Current Location" in the list or clears the field.
+     * Used to auto-clear the pickup field on focus so the user can type immediately.
+     */
+    val isPickupUsingCurrentLocation: Boolean = true
 )
 
 /**
@@ -145,6 +153,8 @@ data class HomeInitialCallbacks(
     val onSourceTextChanged: (String) -> Unit = {},
     val onDestinationTextChanged: (String) -> Unit = {},
     val onSourceFocused: () -> Unit = {},
+    /** Called when the source/pickup field loses focus. Used to restore "Current Location" label if field is blank. */
+    val onSourceFocusLost: () -> Unit = {},
     val onDestinationFocused: () -> Unit = {},
     val onSourceClearClick: () -> Unit = {},
     val onDestinationClearClick: () -> Unit = {},
@@ -497,6 +507,7 @@ private fun ExpandedSearchPanel(
             onSourceTextChanged = callbacks.onSourceTextChanged,
             onDestinationTextChanged = callbacks.onDestinationTextChanged,
             onSourceFocused = callbacks.onSourceFocused,
+            onSourceFocusLost = callbacks.onSourceFocusLost,
             onDestinationFocused = callbacks.onDestinationFocused,
             onSourceClearClick = callbacks.onSourceClearClick,
             onDestinationClearClick = callbacks.onDestinationClearClick,
@@ -522,6 +533,7 @@ private fun SearchInputCard(
     onSourceTextChanged: (String) -> Unit,
     onDestinationTextChanged: (String) -> Unit,
     onSourceFocused: () -> Unit,
+    onSourceFocusLost: () -> Unit = {},
     onDestinationFocused: () -> Unit,
     onSourceClearClick: () -> Unit,
     onDestinationClearClick: () -> Unit,
@@ -558,6 +570,7 @@ private fun SearchInputCard(
                 isHintMode = sourceText.isEmpty(),
                 onTextChanged = onSourceTextChanged,
                 onFocused = onSourceFocused,
+                onFocusLost = onSourceFocusLost,
                 onClearClick = onSourceClearClick,
                 onKeyboardDone = onKeyboardDone,
                 focusRequester = sourceFocusRequester,
@@ -644,6 +657,7 @@ private fun SearchInputRow(
     isHintMode: Boolean,
     onTextChanged: (String) -> Unit,
     onFocused: () -> Unit,
+    onFocusLost: () -> Unit = {},
     onClearClick: () -> Unit,
     onKeyboardDone: () -> Unit = {},
     focusRequester: FocusRequester? = null,
@@ -801,6 +815,7 @@ private fun SearchInputRow(
                                 onFocused()
                             } else {
                                 userHasTyped = false
+                                onFocusLost()
                             }
                         },
                     decorationBox = { innerTextField ->

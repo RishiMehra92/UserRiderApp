@@ -65718,26 +65718,6 @@ com.inride.client.R$drawable:
     public static int ic_tick_coupon
     public static int ic_vehicle_loader
     public static int ic_white_circle
-    public static int loader_new_1
-    public static int loader_new_10
-    public static int loader_new_11
-    public static int loader_new_12
-    public static int loader_new_13
-    public static int loader_new_14
-    public static int loader_new_15
-    public static int loader_new_16
-    public static int loader_new_17
-    public static int loader_new_18
-    public static int loader_new_19
-    public static int loader_new_2
-    public static int loader_new_20
-    public static int loader_new_21
-    public static int loader_new_3
-    public static int loader_new_4
-    public static int loader_new_5
-    public static int loader_new_6
-    public static int loader_new_7
-    public static int loader_new_8
     public static int loading_icon
     public static int map
     public static int marker_newpink
@@ -70167,18 +70147,19 @@ com.inride.client.presentation.home.ui.HomeInitialCallbacks:
     public final kotlin.jvm.functions.Function0 component1()
     public final kotlin.jvm.functions.Function0 component10()
     public final kotlin.jvm.functions.Function0 component11()
-    public final kotlin.jvm.functions.Function1 component12()
-    public final kotlin.jvm.functions.Function3 component13()
-    public final kotlin.jvm.functions.Function1 component14()
-    public final kotlin.jvm.functions.Function0 component15()
+    public final kotlin.jvm.functions.Function0 component12()
+    public final kotlin.jvm.functions.Function1 component13()
+    public final kotlin.jvm.functions.Function3 component14()
+    public final kotlin.jvm.functions.Function1 component15()
     public final kotlin.jvm.functions.Function0 component16()
-    public final kotlin.jvm.functions.Function1 component17()
+    public final kotlin.jvm.functions.Function0 component17()
     public final kotlin.jvm.functions.Function1 component18()
-    public final kotlin.jvm.functions.Function0 component19()
+    public final kotlin.jvm.functions.Function1 component19()
     public final kotlin.jvm.functions.Function0 component2()
     public final kotlin.jvm.functions.Function0 component20()
     public final kotlin.jvm.functions.Function0 component21()
     public final kotlin.jvm.functions.Function0 component22()
+    public final kotlin.jvm.functions.Function0 component23()
     public final kotlin.jvm.functions.Function0 component3()
     public final kotlin.jvm.functions.Function1 component4()
     public final kotlin.jvm.functions.Function1 component5()
@@ -70186,8 +70167,8 @@ com.inride.client.presentation.home.ui.HomeInitialCallbacks:
     public final kotlin.jvm.functions.Function0 component7()
     public final kotlin.jvm.functions.Function0 component8()
     public final kotlin.jvm.functions.Function0 component9()
-    public final com.inride.client.presentation.home.ui.HomeInitialCallbacks copy(kotlin.jvm.functions.Function0,kotlin.jvm.functions.Function0,kotlin.jvm.functions.Function0,kotlin.jvm.functions.Function1,kotlin.jvm.functions.Function1,kotlin.jvm.functions.Function0,kotlin.jvm.functions.Function0,kotlin.jvm.functions.Function0,kotlin.jvm.functions.Function0,kotlin.jvm.functions.Function0,kotlin.jvm.functions.Function0,kotlin.jvm.functions.Function1,kotlin.jvm.functions.Function3,kotlin.jvm.functions.Function1,kotlin.jvm.functions.Function0,kotlin.jvm.functions.Function0,kotlin.jvm.functions.Function1,kotlin.jvm.functions.Function1,kotlin.jvm.functions.Function0,kotlin.jvm.functions.Function0,kotlin.jvm.functions.Function0,kotlin.jvm.functions.Function0)
-    public static synthetic com.inride.client.presentation.home.ui.HomeInitialCallbacks copy$default(com.inride.client.presentation.home.ui.HomeInitialCallbacks,kotlin.jvm.functions.Function0,kotlin.jvm.functions.Function0,kotlin.jvm.functions.Function0,kotlin.jvm.functions.Function1,kotlin.jvm.functions.Function1,kotlin.jvm.functions.Function0,kotlin.jvm.functions.Function0,kotlin.jvm.functions.Function0,kotlin.jvm.functions.Function0,kotlin.jvm.functions.Function0,kotlin.jvm.functions.Function0,kotlin.jvm.functions.Function1,kotlin.jvm.functions.Function3,kotlin.jvm.functions.Function1,kotlin.jvm.functions.Function0,kotlin.jvm.functions.Function0,kotlin.jvm.functions.Function1,kotlin.jvm.functions.Function1,kotlin.jvm.functions.Function0,kotlin.jvm.functions.Function0,kotlin.jvm.functions.Function0,kotlin.jvm.functions.Function0,int,java.lang.Object)
+    public final com.inride.client.presentation.home.ui.HomeInitialCallbacks copy(kotlin.jvm.functions.Function0,kotlin.jvm.functions.Function0,kotlin.jvm.functions.Function0,kotlin.jvm.functions.Function1,kotlin.jvm.functions.Function1,kotlin.jvm.functions.Function0,kotlin.jvm.functions.Function0,kotlin.jvm.functions.Function0,kotlin.jvm.functions.Function0,kotlin.jvm.functions.Function0,kotlin.jvm.functions.Function0,kotlin.jvm.functions.Function0,kotlin.jvm.functions.Function1,kotlin.jvm.functions.Function3,kotlin.jvm.functions.Function1,kotlin.jvm.functions.Function0,kotlin.jvm.functions.Function0,kotlin.jvm.functions.Function1,kotlin.jvm.functions.Function1,kotlin.jvm.functions.Function0,kotlin.jvm.functions.Function0,kotlin.jvm.functions.Function0,kotlin.jvm.functions.Function0)
+    public static synthetic com.inride.client.presentation.home.ui.HomeInitialCallbacks copy$default(com.inride.client.presentation.home.ui.HomeInitialCallbacks,kotlin.jvm.functions.Function0,kotlin.jvm.functions.Function0,kotlin.jvm.functions.Function0,kotlin.jvm.functions.Function1,kotlin.jvm.functions.Function1,kotlin.jvm.functions.Function0,kotlin.jvm.functions.Function0,kotlin.jvm.functions.Function0,kotlin.jvm.functions.Function0,kotlin.jvm.functions.Function0,kotlin.jvm.functions.Function0,kotlin.jvm.functions.Function0,kotlin.jvm.functions.Function1,kotlin.jvm.functions.Function3,kotlin.jvm.functions.Function1,kotlin.jvm.functions.Function0,kotlin.jvm.functions.Function0,kotlin.jvm.functions.Function1,kotlin.jvm.functions.Function1,kotlin.jvm.functions.Function0,kotlin.jvm.functions.Function0,kotlin.jvm.functions.Function0,kotlin.jvm.functions.Function0,int,java.lang.Object)
     public final kotlin.jvm.functions.Function3 getOnItemClick()
     public final kotlin.jvm.functions.Function1 getOnItemFavoriteClick()
 com.inride.client.presentation.home.ui.HomeInitialContentKt$HomeTabListContent$2$invoke$$inlined$itemsIndexed$default$1
@@ -70331,6 +70312,7 @@ com.inride.client.presentation.home.ui.WhereToUiState:
     public final boolean component25()
     public final boolean component26()
     public final boolean component27()
+    public final boolean component28()
     public final java.lang.String component3()
     public final java.lang.String component4()
     public final java.lang.String component5()
@@ -71625,8 +71607,9 @@ com.inride.client.presentation.startbid.ui.ViewingDriverAvatar:
     public static final int $stable
     public final java.lang.String component1()
     public final java.lang.String component2()
-    public final com.inride.client.presentation.startbid.ui.ViewingDriverAvatar copy(java.lang.String,java.lang.String)
-    public static synthetic com.inride.client.presentation.startbid.ui.ViewingDriverAvatar copy$default(com.inride.client.presentation.startbid.ui.ViewingDriverAvatar,java.lang.String,java.lang.String,int,java.lang.Object)
+    public final java.lang.Integer component3()
+    public final com.inride.client.presentation.startbid.ui.ViewingDriverAvatar copy(java.lang.String,java.lang.String,java.lang.Integer)
+    public static synthetic com.inride.client.presentation.startbid.ui.ViewingDriverAvatar copy$default(com.inride.client.presentation.startbid.ui.ViewingDriverAvatar,java.lang.String,java.lang.String,java.lang.Integer,int,java.lang.Object)
 com.inride.client.presentation.support.Hilt_SupportRideIssuesActivity:
     public synthetic bridge dagger.hilt.internal.GeneratedComponentManager componentManager()
 com.inride.client.presentation.support.SupportRideIssuesActivity:
@@ -92211,8 +92194,6 @@ com.inride.client.presentation.activity.SendEmailActivity:
     public static final int $stable
 com.inride.client.presentation.activity.ui.ChatUiState:
     public static final int $stable
-com.inride.client.presentation.adapters.GoogleMapAutocompleteAdapter:
-    public static final int $stable
 com.inride.client.presentation.adapters.HomeTabAdapter:
     public static final int $stable
 com.inride.client.presentation.adapters.SavedPlaceAdapter:
@@ -92299,8 +92280,6 @@ com.inride.client.presentation.home.HomeActivity:
     private com.inride.client.presentation.adapters.VehiclesRegionAdapterHelper vehiclesRegionAdapter
 com.inride.client.presentation.home.helper.AnnimationHelper:
     public static final int $stable
-com.inride.client.presentation.home.helper.ApiHelper:
-    public static final int $stable
 com.inride.client.presentation.home.helper.BackButtonHelper:
     public static final int $stable
 com.inride.client.presentation.home.helper.BottomSheetHelper:
@@ -92310,8 +92289,6 @@ com.inride.client.presentation.home.helper.CancelRideHelper:
 com.inride.client.presentation.home.helper.DriverHelper:
     public static final int $stable
 com.inride.client.presentation.home.helper.LocationDataHelper:
-    public static final int $stable
-com.inride.client.presentation.home.helper.MarkeetingHelper:
     public static final int $stable
 com.inride.client.presentation.home.helper.NoRegionDriverHelper:
     public static final int $stable
@@ -92342,8 +92319,6 @@ com.inride.client.presentation.home.helper.UserDataHelper:
 com.inride.client.presentation.home.helper.VehicleSelectionHelper:
     public static final int $stable
 com.inride.client.presentation.home.ui.CancelRideSheetState:
-    public static final int $stable
-com.inride.client.presentation.home.ui.ChasingPromoBannerUiState:
     public static final int $stable
 com.inride.client.presentation.home.ui.WhereToUiState:
     public static final int $stable
@@ -92493,11 +92468,15 @@ com.inride.client.presentation.wallet.WebViewAddCardActivity:
     public static final int $stable
 com.inride.client.presentation.wallet.ui.AccessContactUiState:
     public static final int $stable
+com.inride.client.presentation.wallet.ui.AddDifferenceWalletUiState:
+    public static final int $stable
 com.inride.client.presentation.wallet.ui.AddFundsUiState:
     public static final int $stable
 com.inride.client.presentation.wallet.ui.BankWithdrawalUiState:
     public static final int $stable
 com.inride.client.presentation.wallet.ui.PayoutHistoryUiState:
+    public static final int $stable
+com.inride.client.presentation.wallet.ui.RechargeWalletUiState:
     public static final int $stable
 com.inride.client.presentation.wallet.ui.TransferHistoryUiState:
     public static final int $stable

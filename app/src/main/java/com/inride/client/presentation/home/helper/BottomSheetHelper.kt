@@ -724,6 +724,11 @@ class BottomSheetHelper(private val activity: HomeActivity) {
 
             // Sync Compose state
             val expandScheduleText = if (activity.isScheduleON) activity.scheduleDateTime else ""
+            // Determine whether the source field is showing the "Current Location" default label
+            // or a real custom address. This keeps isPickupUsingCurrentLocation in sync so
+            // onSourceFocused knows whether to auto-clear the field when the user taps it.
+            val cachedLocLabel = getCachedCurrentLocationLabel()
+            val isPickupCurrentLoc = sourceTextToSet.isEmpty() || sourceTextToSet == cachedLocLabel
             activity.whereToState = activity.whereToState.copy(
                 sourceText = sourceTextToSet,
                 destinationText = destTextToSet,
@@ -743,7 +748,8 @@ class BottomSheetHelper(private val activity: HomeActivity) {
                 isDestinationSearchInProgress = false,
                 slideOffset = 1.0f,
                 isLoading = false,
-                scheduleText = expandScheduleText
+                scheduleText = expandScheduleText,
+                isPickupUsingCurrentLocation = isPickupCurrentLoc
             )
             
 
