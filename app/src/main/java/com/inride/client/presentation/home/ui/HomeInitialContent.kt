@@ -122,6 +122,11 @@ data class WhereToUiState(
     /** True when search results for destination field are being actively generated/typed. */
     val isDestinationSearchInProgress: Boolean = false,
     /**
+     * True during a programmatic swap operation to prevent triggering search or clearing models.
+     * Reset to false after the UI has consumed the update.
+     */
+    val isProgrammaticSwapUpdate: Boolean = false,
+    /**
      * True when the pickup field is displaying the default "Current Location" label
      * (either the string resource or the reverse-geocoded address for the current GPS fix).
      * Set to false as soon as the user selects a real pickup from search results / tabs / map.
@@ -518,7 +523,8 @@ private fun ExpandedSearchPanel(
             selectAllDestination = state.selectAllDestination,
             onSelectAllConsumed = callbacks.onSelectAllDestinationConsumed,
             selectAllSource = state.selectAllSource,
-            onSelectAllSourceConsumed = callbacks.onSelectAllSourceConsumed
+            onSelectAllSourceConsumed = callbacks.onSelectAllSourceConsumed,
+            isProgrammaticSwapUpdate = state.isProgrammaticSwapUpdate
         )
     }
 }
@@ -545,6 +551,7 @@ private fun SearchInputCard(
     onSelectAllConsumed: () -> Unit = {},
     selectAllSource: Boolean = false,
     onSelectAllSourceConsumed: () -> Unit = {},
+    isProgrammaticSwapUpdate: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     Box(
@@ -575,7 +582,8 @@ private fun SearchInputCard(
                 onKeyboardDone = onKeyboardDone,
                 focusRequester = sourceFocusRequester,
                 selectAll = selectAllSource,
-                onSelectAllConsumed = onSelectAllSourceConsumed
+                onSelectAllConsumed = onSelectAllSourceConsumed,
+                isProgrammaticUpdate = isProgrammaticSwapUpdate
             )
 
             // Divider between source and destination
@@ -597,7 +605,8 @@ private fun SearchInputCard(
                 onKeyboardDone = onKeyboardDone,
                 focusRequester = destinationFocusRequester,
                 selectAll = selectAllDestination,
-                onSelectAllConsumed = onSelectAllConsumed
+                onSelectAllConsumed = onSelectAllConsumed,
+                isProgrammaticUpdate = isProgrammaticSwapUpdate
             )
         }
 
@@ -663,6 +672,7 @@ private fun SearchInputRow(
     focusRequester: FocusRequester? = null,
     selectAll: Boolean = false,
     onSelectAllConsumed: () -> Unit = {},
+    isProgrammaticUpdate: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val localFocusRequester = focusRequester ?: remember { FocusRequester() }
@@ -776,6 +786,15 @@ private fun SearchInputRow(
                     onValueChange = { newValue ->
                         val textActuallyChanged = newValue.text != textFieldValue.text
                         shouldSelectAllOnNextFocus = false
+                        
+                        // PROGRAMMATIC SWAP PROTECTION:
+                        // If we are in the middle of a programmatic swap, ignore these updates
+                        // to avoid race conditions with model clearing or search triggering.
+                        if (isProgrammaticUpdate) {
+                            textFieldValue = newValue
+                            return@BasicTextField
+                        }
+
                         if (textActuallyChanged) {
                             userHasTyped = true    // Show cross only when keyboard key pressed
                         }

@@ -2806,65 +2806,84 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 destinationLongitude = 0.0
             },
             onSwapClick = {
-                // Read current values from Compose state and Preferences
-                val currentSrcName = whereToState.sourceText
-                val currentDstName = whereToState.destinationText
-                val srcLatPref = Preferences.get(mContext, Preferences.KEY_SOURCE_LAT) ?: "0.0"
-                val srcLngPref = Preferences.get(mContext, Preferences.KEY_SOURCE_LONG) ?: "0.0"
-                val dstLatPref = Preferences.get(mContext, Preferences.KEY_DESTINATION_LAT) ?: "0.0"
-                val dstLngPref = Preferences.get(mContext, Preferences.KEY_DESTINATION_LONG) ?: "0.0"
+                // 1. Capture current values in temp variables (Before Swap)
+                val tempSrcName = whereToState.sourceText
+                val tempDstName = whereToState.destinationText
+                
+                val tempSrcLat = Preferences.get(mContext, Preferences.KEY_SOURCE_LAT) ?: "0.0"
+                val tempSrcLng = Preferences.get(mContext, Preferences.KEY_SOURCE_LONG) ?: "0.0"
+                val tempDstLat = Preferences.get(mContext, Preferences.KEY_DESTINATION_LAT) ?: "0.0"
+                val tempDstLng = Preferences.get(mContext, Preferences.KEY_DESTINATION_LONG) ?: "0.0"
+                
+                val tempSrcModel = selectedSourceLocation
+                val tempDstModel = selectedDestinationLocation
 
-                // Determine "searched and selected" status (valid lat/lng)
-                val hasSelectedSource = srcLatPref != "0.0" && srcLatPref.isNotEmpty()
-                val hasSelectedDest = dstLatPref != "0.0" && dstLatPref.isNotEmpty()
+                logger.d("WhereToCompose: onSwapClick [BEFORE] - SRC: text='$tempSrcName', latLng=($tempSrcLat,$tempSrcLng), hasModel=${tempSrcModel != null}")
+                logger.d("WhereToCompose: onSwapClick [BEFORE] - DST: text='$tempDstName', latLng=($tempDstLat,$tempDstLng), hasModel=${tempDstModel != null}")
 
-                val newSrcName: String
-                val newDstName: String
-                val newSrcLat: String
-                val newSrcLng: String
-                val newDstLat: String
-                val newDstLng: String
+                // 2. Perform direct assignment (The Swap)
+                val newSrcName = tempDstName
+                val newSrcLat = tempDstLat
+                val newSrcLng = tempDstLng
+                
+                val newDstName = tempSrcName
+                val newDstLat = tempSrcLat
+                val newDstLng = tempSrcLng
+                
+                // Labels for identifying "Current Location"
+                val currentLocLabel = getString(R.string.current_location)
+                val currentLocGeocoded = AddressUtil.getCurrentLocationDisplayAddress(mContext, currentLocLabel)
+                
+                val isNewSrcCurrentLoc = newSrcName.isEmpty() || newSrcName == currentLocLabel || newSrcName == currentLocGeocoded
+                val isNewDstCurrentLoc = newDstName.isEmpty() || newDstName == currentLocLabel || newDstName == currentLocGeocoded
 
-                when {
-                    hasSelectedDest -> {
-                        // Case 1: Destination has selected data -> Perform a true swap
-                        newSrcName = currentDstName
-                        newSrcLat = dstLatPref
-                        newSrcLng = dstLngPref
-                        newDstName = currentSrcName
-                        newDstLat = srcLatPref
-                        newDstLng = srcLngPref
-                    }
-                    hasSelectedSource || currentSrcName.isNotEmpty() -> {
-                        // Case 2: Only Start has data (or typed text) -> Move Start to Destination, clear Start
-                        newSrcName = ""
-                        newSrcLat = "0.0"
-                        newSrcLng = "0.0"
-                        
-                        newDstName = currentSrcName
-                        newDstLat = if (hasSelectedSource) srcLatPref else "0.0"
-                        newDstLng = if (hasSelectedSource) srcLngPref else "0.0"
-                    }
-                    else -> {
-                        // Fallback: Both might be empty or other edge case -> Just swap whatever they have
-                        newSrcName = currentDstName
-                        newSrcLat = dstLatPref
-                        newSrcLng = dstLngPref
-                        newDstName = currentSrcName
-                        newDstLat = srcLatPref
-                        newDstLng = srcLngPref
-                    }
+                // 3. Ensure complete Model Swap (with fallbacks for Current Location)
+                val newSrcModel = if (tempDstModel == null && isNewSrcCurrentLoc) {
+                    LocationModel(
+                        address = if (newSrcName.isBlank()) currentLocLabel else newSrcName,
+                        lat = newSrcLat.toDoubleOrNull() ?: 0.0,
+                        lng = newSrcLng.toDoubleOrNull() ?: 0.0,
+                        source = LocationSource.CURRENT
+                    )
+                } else {
+                    tempDstModel
                 }
 
-                logger.d("WhereToCompose: onSwapClick - New values: src='$newSrcName', dst='$newDstName'")
+                val newDstModel = if (tempSrcModel == null && isNewDstCurrentLoc) {
+                    LocationModel(
+                        address = if (newDstName.isBlank()) currentLocLabel else newDstName,
+                        lat = newDstLat.toDoubleOrNull() ?: 0.0,
+                        lng = newDstLng.toDoubleOrNull() ?: 0.0,
+                        source = LocationSource.CURRENT
+                    )
+                } else {
+                    tempSrcModel
+                }
 
-                // Compute isPickupUsingCurrentLocation BEFORE the state copy so it can be included.
-                // After a swap the new source may be a real address (dest moved to src) or blank —
-                // either way it is NOT "Current Location" unless newSrcName matches that label.
-                val currentLocLabel = getString(R.string.current_location)
-                val isCustomAfterSwap = newSrcName.isNotEmpty() && newSrcName != currentLocLabel && newSrcName != AddressUtil.getCurrentLocationDisplayAddress(mContext, currentLocLabel)
+                val isCustomAfterSwap = !isNewSrcCurrentLoc && newSrcName.isNotEmpty()
 
-                // Update Compose state
+                // REQUIREMENT: Highlight the "real" address, NOT Current Location
+                // Focus follows the highlighted field.
+                val highlightSource = !isNewSrcCurrentLoc && newSrcName.isNotEmpty()
+                val highlightDest = !isNewDstCurrentLoc && newDstName.isNotEmpty()
+                
+                // If both are custom, prioritize destination highlight as it's the usual target for edits.
+                // Otherwise, highlight whichever one is custom.
+                val finalSelectSource = highlightSource && !highlightDest
+                val finalSelectDest = highlightDest
+
+                logger.d("WhereToCompose: onSwapClick [AFTER] - SRC: text='$newSrcName', highlight=$finalSelectSource; DST: text='$newDstName', highlight=$finalSelectDest")
+
+                // 5. Update Activity member variables (Real-time tracking)
+                sourceLatitude = newSrcLat.toDoubleOrNull() ?: 0.0
+                sourceLongitude = newSrcLng.toDoubleOrNull() ?: 0.0
+                destinationLatitude = newDstLat.toDoubleOrNull() ?: 0.0
+                destinationLongitude = newDstLng.toDoubleOrNull() ?: 0.0
+                
+                // GUARD: Prevent programmatic text change from triggering search or clearing models
+                skipNextSearchTrigger = true
+
+                // 4. Update Compose State & Activity Models
                 whereToState = whereToState.copy(
                     sourceText = newSrcName,
                     destinationText = newDstName,
@@ -2873,40 +2892,46 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                     destinationSearchResults = emptyList(),
                     sourceHasTyped = false,
                     destinationHasTyped = false,
-                    requestDestinationFocus = true, // Ensure search view remains visible for new destination
-                    // Keep the flag in sync: if the new source is a custom address, mark it as such
-                    // so onSourceFocused does NOT auto-clear it. Without this, the prior flag
-                    // (true from "Current Location") would cause the field to wipe on next tap.
-                    isPickupUsingCurrentLocation = !isCustomAfterSwap
+                    requestSourceFocus = finalSelectSource,
+                    requestDestinationFocus = finalSelectDest,
+                    isSourceFocused = finalSelectSource,
+                    isDestinationFocused = finalSelectDest,
+                    isStartSearchActive = false,
+                    isDestinationSearchActive = false,
+                    isPickupUsingCurrentLocation = !isCustomAfterSwap,
+                    selectAllSource = finalSelectSource,
+                    selectAllDestination = finalSelectDest,
+                    isProgrammaticSwapUpdate = true
                 )
-
-                // Update XML EditTexts (legacy sync)
+                selectedSourceLocation = newSrcModel
+                selectedDestinationLocation = newDstModel
+                
+                // 6. Update XML EditTexts (Legacy sync)
                 binding?.includeHomeInitial?.editTextSearchInitial?.setText(newSrcName)
                 binding?.includeHomeInitial?.editTextSearchDestInitial?.setText(newDstName)
 
-                // Update Preferences
+                // 7. Persist to Preferences
                 Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, newSrcLat)
                 Preferences.save(mContext, Preferences.KEY_SOURCE_LONG, newSrcLng)
                 Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, newSrcName)
-
                 updatePickupManualSelection(isCustomAfterSwap)
-                
+
                 Preferences.save(mContext, Preferences.KEY_DESTINATION_LAT, newDstLat)
                 Preferences.save(mContext, Preferences.KEY_DESTINATION_LONG, newDstLng)
                 Preferences.save(mContext, Preferences.KEY_DESTINATION_NAME, newDstName)
                 Preferences.save(mContext, Preferences.KEY_DESTINATION_NAME_DISPLAY, newDstName)
                 Preferences.save(mContext, "KEY_LAST_CONFIRMED_DESTINATION_NAME", newDstName)
 
-                // Update activity fields for real-time logic
-                sourceLatitude = newSrcLat.toDoubleOrNull() ?: 0.0
-                sourceLongitude = newSrcLng.toDoubleOrNull() ?: 0.0
-                resetDriverLookupState("WHERE_TO_PICKUP_CHANGED")
-                destinationLatitude = newDstLat.toDoubleOrNull() ?: 0.0
-                destinationLongitude = newDstLng.toDoubleOrNull() ?: 0.0
-                
-                // Switch focus flag and mark for potential navigation logic if needed
-                currentEditFocus = true // Destination focused after swap
+                // 8. Trigger UI/Map side effects
+                resetDriverLookupState("WHERE_TO_SWAP_CLICKED")
+                currentEditFocus = finalSelectDest // Sync legacy focus flag
                 swapClicked = true
+
+                // Reset guards after UI has a chance to stabilize (100ms)
+                android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                    whereToState = whereToState.copy(isProgrammaticSwapUpdate = false)
+                    skipNextSearchTrigger = false
+                }, 100L)
             },
             onKeyboardDone = {
                 // Keyboard tick/done button pressed
