@@ -575,6 +575,8 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
     var destinationLatitude: Double = 0.0
     var sourceLongitude: Double = 0.0
     var destinationLongitude: Double = 0.0
+    var isEditRouteFlow: Boolean = false
+    var cameFromFindDriver: Boolean = false
     var rideTime: String = ""
     var rideDistance: String = ""
     
@@ -1677,6 +1679,10 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         }
 
         binding!!.includeFindDriver.imgDestinationRight.setSafeOnClickListener {
+            logger.d("EDIT_ROUTE_STATE_ON_EDIT_CLICK: isEditRouteFlow=$isEditRouteFlow, cameFromFindDriver=$cameFromFindDriver, currentScreen=${rideStateManager.currentPanel}, sourceName='${selectedSourceLocation?.address}', destinationName='${selectedDestinationLocation?.address}'")
+            logger.d("EDIT_ROUTE_CLICKED: transitioning from Find Driver to Set Destination")
+            isEditRouteFlow = true
+            cameFromFindDriver = true
             onBackPressed()
         }
 
@@ -2935,7 +2941,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 // Sync legacy focus flag
                 currentEditFocus = finalSelectDest 
 
-                logger.d("ADDRESS_SWAP_AFTER: source='${newSrcName}', destination='${newDstName}', activeField='${if (currentEditFocus) "DESTINATION" else "SOURCE"}'")
+                logger.d("ADDRESS_SWAP_AFTER: isEditRouteFlow=$isEditRouteFlow, cameFromFindDriver=$cameFromFindDriver, source='${newSrcName}', destination='${newDstName}', activeField='${if (currentEditFocus) "DESTINATION" else "SOURCE"}'")
 
                 // 8. Trigger UI/Map side effects
                 resetDriverLookupState("WHERE_TO_SWAP_CLICKED")
@@ -2950,38 +2956,63 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
 
             onKeyboardDone = {
                 // Keyboard tick/done button pressed
-                logger.d("KeyboardDone: srcLat=$sourceLatitude, dstLat=$destinationLatitude")
+                val isEdit = isEditRouteFlow
+                val srcModel = selectedSourceLocation
+                val dstModel = selectedDestinationLocation
+                
+                logger.d("EDIT_ROUTE_DONE_CLICKED: isEditRouteFlow=$isEdit, " +
+                         "sourceText='${whereToState.sourceText}', sourceModel='${srcModel?.address}', sourceLatLng=(${srcModel?.lat},${srcModel?.lng}), " +
+                         "destinationText='${whereToState.destinationText}', destinationModel='${dstModel?.address}', destinationLatLng=(${dstModel?.lat},${dstModel?.lng})")
+
                 Utils.hideKeyboard(this@HomeActivity)
 
                 // Requirement: Auto-book if both locations are valid (non-zero lat)
-                // The user should not need to tap the “Book Ride” button separately.
-                val srcLat = if (sourceLatitude != 0.0) sourceLatitude
+                // Use latest in-memory models first, then fall back to session variables, then Preferences.
+                val srcLat = srcModel?.lat ?: if (sourceLatitude != 0.0) sourceLatitude
                     else Preferences.get(mContext, Preferences.KEY_SOURCE_LAT)?.toDoubleOrNull() ?: 0.0
-                val dstLat = if (destinationLatitude != 0.0) destinationLatitude
+                val srcLng = srcModel?.lng ?: if (sourceLongitude != 0.0) sourceLongitude
+                    else Preferences.get(mContext, Preferences.KEY_SOURCE_LONG)?.toDoubleOrNull() ?: 0.0
+                
+                val dstLat = dstModel?.lat ?: if (destinationLatitude != 0.0) destinationLatitude
                     else Preferences.get(mContext, Preferences.KEY_DESTINATION_LAT)?.toDoubleOrNull() ?: 0.0
+                val dstLng = dstModel?.lng ?: if (destinationLongitude != 0.0) destinationLongitude
+                    else Preferences.get(mContext, Preferences.KEY_DESTINATION_LONG)?.toDoubleOrNull() ?: 0.0
 
-                if (srcLat != 0.0 && dstLat != 0.0) {
-                    logger.d("KeyboardDone: Valid locations found, auto-booking...")
+                 val canNavigate = srcLat != 0.0 && dstLat != 0.0
+                 logger.d("KEYBOARD_DONE_CLICKED: isEditRouteFlow=$isEdit, cameFromFindDriver=$cameFromFindDriver, currentScreen=${rideStateManager.currentPanel}, " +
+                          "sourceText='${whereToState.sourceText}', destinationText='${whereToState.destinationText}', canNavigateToFindDriver=$canNavigate")
+
+                if (canNavigate) {
+                    logger.d("KEYBOARD_DONE_NAVIGATE_FIND_DRIVER: sourceName='${whereToState.sourceText}', destinationName='${whereToState.destinationText}'")
                     swapClicked = false
                     
-                    // Sync coordinates to current session if they were only in Preferences
-                    if (sourceLatitude == 0.0) {
-                         sourceLatitude = srcLat
-                         sourceLongitude = Preferences.get(mContext, Preferences.KEY_SOURCE_LONG)?.toDoubleOrNull() ?: 0.0
-                    }
-                    if (destinationLatitude == 0.0) {
-                         destinationLatitude = dstLat
-                         destinationLongitude = Preferences.get(mContext, Preferences.KEY_DESTINATION_LONG)?.toDoubleOrNull() ?: 0.0
-                    }
+                    // Sync coordinates to current session if they were only in Preferences or Model
+                    sourceLatitude = srcLat
+                    sourceLongitude = srcLng
+                    destinationLatitude = dstLat
+                    destinationLongitude = dstLng
 
                     if (binding?.includeFindDriver?.relativeFindDriver?.visibility == View.VISIBLE) {
                         callApiGetRegionFare()
                     } else {
-                        openFindADriverScreen("KEYBOARD_DONE")
+                        val trigger = if (isEdit || cameFromFindDriver) "EDIT_DONE" else "KEYBOARD_DONE"
+                        openFindADriverScreen(trigger)
                     }
+                    
+                    // Reset flags after navigation
+                    isEditRouteFlow = false
+                    cameFromFindDriver = false
                 } else {
-                    logger.d("KeyboardDone: Incomplete address mapping, hiding keyboard only")
+                    logger.d("KeyboardDone: Incomplete address mapping (src=$srcLat, dst=$dstLat), hiding keyboard only")
                     swapClicked = false
+                    
+                    if (srcLat == 0.0) {
+                        whereToState = whereToState.copy(requestSourceFocus = true, requestDestinationFocus = false)
+                        logger.d("KeyboardDone: Requesting focus on SOURCE due to missing coordinates")
+                    } else if (dstLat == 0.0) {
+                        whereToState = whereToState.copy(requestDestinationFocus = true, requestSourceFocus = false)
+                        logger.d("KeyboardDone: Requesting focus on DESTINATION due to missing coordinates")
+                    }
                 }
             },
             onTabSelected = { index ->
@@ -4033,6 +4064,10 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
 
     // Open Find a Driver Layout
     fun openFindADriverScreen(isFrom: String) {
+        if (isFrom == "EDIT_DONE") {
+            logger.i("FIND_DRIVER_OPEN_FROM_EDIT_DONE: pickupName='${selectedSourceLocation?.address}', pickupLatLng=(${selectedSourceLocation?.lat},${selectedSourceLocation?.lng}), destinationName='${selectedDestinationLocation?.address}', destinationLatLng=(${selectedDestinationLocation?.lat},${selectedDestinationLocation?.lng})")
+        }
+
         val isCancellation = isFrom == "RIDE_CANCEL" || isFrom == "RIDE_CANCEL_SOCKET"
         if (rideStateManager.isRideActive() && !isCancellation) {
             val stackTrace = Thread.currentThread().stackTrace
@@ -4077,7 +4112,11 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         startDriverLookupPolling()
         
         // Requirement Task 3: Automatically recenter/fit camera to show route when screen opens
-        triggerMapRecenter()
+        triggerMapRecenter(isFrom)
+        
+        // Reset edit flow flag after navigation state is attached
+        isEditRouteFlow = false
+        cameFromFindDriver = false
     }
 
     /**
@@ -5243,49 +5282,16 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         val isFindDriverActive = binding?.includeFindDriver?.relativeFindDriver?.visibility == View.VISIBLE || isFromDriver
         
         if (isFindDriverActive) {
-            logger.d("recenter_mode_find_driver_route")
-            logger.d("find_driver_recenter_triggered")
+            logger.d("recenter_mode_find_driver_route: reason=$reason")
             
-            // Apply Find Driver specific padding (Top toolbar + Bottom sheet + Promo bar)
-            updateMapOverlayPositions()
-            
-            val top = (screenHeight / 100.0f).toInt() * 11
-            val padding = (screenHeight / 100.0f).toInt() * 11
-            val overlayMargin = calculateCurrentOverlayMargin()
-            val _bottom = overlayMargin + (20 * resources.displayMetrics.density).toInt()
-            
-            logger.d("triggerMapRecenter: Applying FindDriver padding - top=$top, bottom=$_bottom")
-            mMap!!.setPadding(80, top, 80, _bottom)
-
-            val srcLat = if (sourceLatitude != 0.0) sourceLatitude else (Preferences.get(mContext, Preferences.KEY_SOURCE_LAT).toDoubleOrNull() ?: 0.0)
-            val srcLng = if (sourceLongitude != 0.0) sourceLongitude else (Preferences.get(mContext, Preferences.KEY_SOURCE_LONG).toDoubleOrNull() ?: 0.0)
-            val dstLat = if (destinationLatitude != 0.0) destinationLatitude else (Preferences.get(mContext, Preferences.KEY_DESTINATION_LAT).toDoubleOrNull() ?: 0.0)
-            val dstLng = if (destinationLongitude != 0.0) destinationLongitude else (Preferences.get(mContext, Preferences.KEY_DESTINATION_LONG).toDoubleOrNull() ?: 0.0)
-
-            if (srcLat != 0.0 && dstLat != 0.0) {
-                val routeBounds = LatLngBounds.Builder()
-                    .include(LatLng(srcLat, srcLng))
-                    .include(LatLng(dstLat, dstLng))
-                    .build()
-
-                val zoomBefore = mMap!!.cameraPosition.zoom
-                logger.d("camera_zoom_before: $zoomBefore")
-                
-                mMap!!.animateCamera(
-                    CameraUpdateFactory.newLatLngBounds(routeBounds, padding),
-                    150,
-                    object : com.google.android.gms.maps.GoogleMap.CancelableCallback {
-                        override fun onFinish() {
-                            logger.d("camera_zoom_after: ${mMap?.cameraPosition?.zoom}")
-                        }
-                        override fun onCancel() {}
-                    }
-                )
-            } else {
-                logger.d("recenter_skipped_reason: invalid route coordinates")
-                // Fallback to current location if route is invalid
-                executeHomeRecenter()
+            if (openFindDriverFrom == "EDIT_DONE") {
+                val polyCount = pathToDropLocationPolyline?.points?.size ?: 0
+                logger.i("FIND_DRIVER_MAP_RECENTER_FROM_EDIT_DONE: pickupName='${selectedSourceLocation?.address}', pickupLatLng=(${selectedSourceLocation?.lat},${selectedSourceLocation?.lng}), destinationName='${selectedDestinationLocation?.address}', destinationLatLng=(${selectedDestinationLocation?.lat},${selectedDestinationLocation?.lng}), polylinePointsCount=$polyCount")
             }
+            
+            // Delegate to MapHelper which includes polyline points and handles dynamic padding
+            mapHelper.updateFindDriverCameraBounds(reason)
+            return
         } else {
             // 3. Home Idle State
             logger.d("recenter_mode_home_idle")

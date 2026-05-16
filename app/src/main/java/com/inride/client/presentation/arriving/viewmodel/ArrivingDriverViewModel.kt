@@ -754,11 +754,13 @@ class ArrivingDriverViewModel @Inject constructor(
     private fun getLocalizedEtaLabel(phase: RidePhase, eta: Int): String {
         val context = MyApplication.getInstance()
         return try {
+            val arrivingIn = context.getString(R.string.arriving_in_time).trim()
+            val minLabel = context.getString(R.string.min).trim()
             when (phase) {
-                RidePhase.ACCEPTED -> context.getString(R.string.arriving_in_time) + " " + eta + context.getString(R.string.min)
+                RidePhase.ACCEPTED -> "$arrivingIn $eta $minLabel"
                 RidePhase.STARTED, RidePhase.RIDE_ON_RIDE -> context.getString(R.string.driving_to_destination)
                 RidePhase.ARRIVED -> context.getString(R.string.arrived_for_pickup)
-                else -> context.getString(R.string.arriving_in_time) + " " + eta + context.getString(R.string.min)
+                else -> "$arrivingIn $eta $minLabel"
             }
         } catch (e: Exception) {
             // Fallback for safety

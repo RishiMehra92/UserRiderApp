@@ -88,6 +88,7 @@ class BackButtonHelper(private val activity: HomeActivity) {
             // Check if we should return to the EXPANDED search panel (Search flows or Ride Cancel)
             val isFromSearch = activity.openFindDriverFrom.startsWith("COMPOSE_") || 
                               activity.openFindDriverFrom == "KEYBOARD_DONE" ||
+                              activity.openFindDriverFrom == "EDIT_DONE" ||
                               activity.openFindDriverFrom.startsWith("OPEN_PLACE_")
             val isRideCancel = !activity.isRideCancelByUser.isNullOrEmpty()
             val isBookAgain = activity.openFindDriverFrom == "BOOK_AGAIN"
@@ -244,6 +245,9 @@ class BackButtonHelper(private val activity: HomeActivity) {
                 activity.showCurrentLocationAndCenter()
                 activity.binding!!.rrBlurToolbar?.visibility = View.VISIBLE
                 activity.updateHamburgerVisibilityForCurrentScreen()
+                
+                // Reset edit flow flag when returning to Home
+                activity.isEditRouteFlow = false
             }, 100)
         } catch (e: Exception) {
             logger.e("Error during backFromSearchToInitial", e)
