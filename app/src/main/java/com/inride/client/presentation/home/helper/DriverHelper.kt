@@ -43,8 +43,7 @@ class DriverHelper(private val activity: HomeActivity) {
 
     // Open Find a Driver Layout
     fun openFindADriverScreen(isFrom: String?) {
-        
-        logger.i("openFindADriverScreen: isFrom='$isFrom'")
+        logger.i("JOURNEY_LOG: DriverHelper.openFindADriverScreen(isFrom='$isFrom') started")
         val lastConfirmedDestinationKey = "KEY_LAST_CONFIRMED_DESTINATION_NAME"
 
         activity.binding!!.includeFindDriver.relPromoCodeView.visibility = View.GONE

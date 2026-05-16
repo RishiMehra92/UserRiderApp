@@ -809,6 +809,7 @@ private fun SearchInputRow(
                     ),
                     keyboardActions = KeyboardActions(
                         onDone = {
+                            android.util.Log.d("WhereToCard", "Keyboard DONE action triggered for '$label' (text='$text')")
                             onKeyboardDone()
                         }
                     ),

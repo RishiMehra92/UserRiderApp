@@ -1428,8 +1428,9 @@ class ApiHelper(private val activity: HomeActivity) {
 
     @JvmOverloads
     fun callApiGetRegionFare(showShimmer: Boolean = true) {
+        logger.i("JOURNEY_LOG: ApiHelper.callApiGetRegionFare(showShimmer=$showShimmer) started")
         if (activity.isSingleMapRidePanelActive()) {
-            logger.w("RegionFareAPI skipped: active ride panel=${activity.rideStateManager.currentPanel}")
+            logger.w("JOURNEY_LOG: RegionFareAPI aborted - active ride panel=${activity.rideStateManager.currentPanel}")
             return
         }
         // PROMO_VISIBILITY: promo_strip_kept_on_location_change

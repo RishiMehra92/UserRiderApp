@@ -899,7 +899,7 @@ class MapHelper(val activity: HomeActivity) {
 
     fun openSourcePickerFroFindDriverScreen() {
         activity.isFromMarkerClick = true
-        activity.currentEditFocus = true
+        activity.currentEditFocus = false
         activity.manageState =
             ApiResponseFlags.OPEN_PLACE_SOURCE_MAPMARKER
 
@@ -929,10 +929,13 @@ class MapHelper(val activity: HomeActivity) {
         activity.placePickerState.skipInitialShimmer = true
         activity.placePickerState.placeName = activity.getString(R.string.conf_pickup_loc)
         activity.placePickerState.placeAddress = activity.getString(R.string.pick_uploc)
-        // Reset stale name so confirm won't send the previous session's address
         activity.selectedPlaceSetOnMap = ""
         activity.selectedLatSetOnMap = activity.sourceLatitude
         activity.selectedLongSetOnMap = activity.sourceLongitude
+        
+        android.util.Log.d("SET_ON_MAP_OPENED_FROM_MARKER", "📍 target=SOURCE, currentSource='${activity.selectedSourceLocation?.address}', currentDestination='${activity.selectedDestinationLocation?.address}', markerLatLng=(${activity.sourceLatitude},${activity.sourceLongitude})")
+        activity.editMapTarget = HomeActivity.EditMapTarget.SOURCE
+
         // Make the ComposeView visible (state alone isn't enough — the View must be VISIBLE)
         activity.binding!!.composePlacePicker.visibility = View.VISIBLE
 
@@ -952,7 +955,7 @@ class MapHelper(val activity: HomeActivity) {
 
     fun openDestinationPickerFroFindDriverScreen() {
         activity.isFromMarkerClick = true
-        activity.currentEditFocus = false
+        activity.currentEditFocus = true
         activity.manageState = ApiResponseFlags.OPEN_PLACE_DEST_MAPMARKER
 
         if (activity.markersCustomers != null && activity.markersCustomers.isNotEmpty()) {
@@ -983,10 +986,13 @@ class MapHelper(val activity: HomeActivity) {
         activity.placePickerState.skipInitialShimmer = true
         activity.placePickerState.placeName = activity.getString(R.string.cnf_drop)
         activity.placePickerState.placeAddress = activity.getString(R.string.destination)
-        // Reset stale name so confirm won't send the previous session's address
         activity.selectedPlaceSetOnMap = ""
         activity.selectedLatSetOnMap = activity.destinationLatitude
         activity.selectedLongSetOnMap = activity.destinationLongitude
+        
+        android.util.Log.d("SET_ON_MAP_OPENED_FROM_MARKER", "📍 target=DESTINATION, currentSource='${activity.selectedSourceLocation?.address}', currentDestination='${activity.selectedDestinationLocation?.address}', markerLatLng=(${activity.destinationLatitude},${activity.destinationLongitude})")
+        activity.editMapTarget = HomeActivity.EditMapTarget.DESTINATION
+
         // Make the ComposeView visible
         activity.binding!!.composePlacePicker.visibility = View.VISIBLE
 

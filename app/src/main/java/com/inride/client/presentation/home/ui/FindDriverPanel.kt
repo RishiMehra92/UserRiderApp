@@ -684,14 +684,28 @@ fun ChasingPromoBanner(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Discount badge icon
-            Box(
-                modifier = Modifier
-                    .size(36.dp)
-                    .background(Color.White.copy(alpha = 0.15f), CircleShape),
-                contentAlignment = Alignment.Center
-            ) {
-                PoppinsText(text = "%", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = activeGreen)
+            // Promo Image from API or fallback to percentage badge
+            if (selectedTier.promoImage.isNotEmpty()) {
+                AsyncImage(
+                    model = ImageRequest.Builder(LocalContext.current)
+                        .data(selectedTier.promoImage)
+                        .crossfade(true)
+                        .build(),
+                    contentDescription = "Promo Icon",
+                    modifier = Modifier
+                        .size(36.dp)
+                        .clip(CircleShape),
+                    contentScale = ContentScale.Crop
+                )
+            } else {
+                Box(
+                    modifier = Modifier
+                        .size(36.dp)
+                        .background(Color.White.copy(alpha = 0.15f), CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    PoppinsText(text = "%", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = activeGreen)
+                }
             }
 
             Spacer(modifier = Modifier.width(10.dp))

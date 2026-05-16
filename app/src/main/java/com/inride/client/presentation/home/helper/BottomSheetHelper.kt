@@ -758,6 +758,8 @@ class BottomSheetHelper(private val activity: HomeActivity) {
                 isPickupUsingCurrentLocation = isPickupCurrentLoc
             )
             
+            android.util.Log.d("EDIT_ROUTE_PREFILL", "✍️ sourceName='${activity.whereToState.sourceText}', sourceLatLng=(${activity.sourceLatitude},${activity.sourceLongitude}), destinationName='${activity.whereToState.destinationText}', destinationLatLng=(${activity.destinationLatitude},${activity.destinationLongitude})")
+            
 
 
 

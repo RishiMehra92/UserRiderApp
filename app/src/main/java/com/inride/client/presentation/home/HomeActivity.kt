@@ -579,6 +579,10 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
     var cameFromFindDriver: Boolean = false
     var rideTime: String = ""
     var rideDistance: String = ""
+
+    // --- Set On Map Tracking ---
+    enum class EditMapTarget { SOURCE, DESTINATION, NONE }
+    var editMapTarget = EditMapTarget.NONE
     
     /**
      * Single source of truth for the selected locations. 
@@ -2955,19 +2959,18 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 }, 100L)
             },
 
-            onKeyboardDone = {
+            onKeyboardDone = onKeyboardDone@{
                 // Keyboard tick/done button pressed
                 val isEdit = isEditRouteFlow
                 val srcModel = selectedSourceLocation
                 val dstModel = selectedDestinationLocation
                 
-                logger.d("EDIT_ROUTE_DONE_CLICKED: isEditRouteFlow=$isEdit, " +
+                logger.d("KEYBOARD_DONE_CALLBACK: isEditRouteFlow=$isEdit, cameFromFindDriver=$cameFromFindDriver, " +
                          "sourceText='${whereToState.sourceText}', sourceModel='${srcModel?.address}', sourceLatLng=(${srcModel?.lat},${srcModel?.lng}), " +
                          "destinationText='${whereToState.destinationText}', destinationModel='${dstModel?.address}', destinationLatLng=(${dstModel?.lat},${dstModel?.lng})")
 
                 Utils.hideKeyboard(this@HomeActivity)
 
-                // Requirement: Auto-book if both locations are valid (non-zero lat)
                 // Use latest in-memory models first, then fall back to session variables, then Preferences.
                 val srcLat = srcModel?.lat ?: if (sourceLatitude != 0.0) sourceLatitude
                     else Preferences.get(mContext, Preferences.KEY_SOURCE_LAT)?.toDoubleOrNull() ?: 0.0
@@ -2980,39 +2983,51 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                     else Preferences.get(mContext, Preferences.KEY_DESTINATION_LONG)?.toDoubleOrNull() ?: 0.0
 
                  val canNavigate = srcLat != 0.0 && dstLat != 0.0
-                 logger.d("KEYBOARD_DONE_CLICKED: isEditRouteFlow=$isEdit, cameFromFindDriver=$cameFromFindDriver, currentScreen=${rideStateManager.currentPanel}, " +
-                          "sourceText='${whereToState.sourceText}', destinationText='${whereToState.destinationText}', canNavigateToFindDriver=$canNavigate")
+                 logger.d("KEYBOARD_DONE_EVALUATION: canNavigateToFindDriver=$canNavigate (src=$srcLat, dst=$dstLat)")
 
                 if (canNavigate) {
-                    logger.d("KEYBOARD_DONE_NAVIGATE_FIND_DRIVER: sourceName='${whereToState.sourceText}', destinationName='${whereToState.destinationText}'")
+                    logger.d("KEYBOARD_DONE_PROCEEDING: Navigating to Find Driver screen")
                     swapClicked = false
                     
-                    // Sync coordinates to current session if they were only in Preferences or Model
                     sourceLatitude = srcLat
                     sourceLongitude = srcLng
                     destinationLatitude = dstLat
                     destinationLongitude = dstLng
 
                     if (binding?.includeFindDriver?.relativeFindDriver?.visibility == View.VISIBLE) {
+                        logger.d("KEYBOARD_DONE_NAVIGATE: Find Driver already visible, refreshing fare")
                         callApiGetRegionFare()
                     } else {
                         val trigger = if (isEdit || cameFromFindDriver) "EDIT_DONE" else "KEYBOARD_DONE"
+                        logger.d("KEYBOARD_DONE_NAVIGATE: Opening Find Driver screen (trigger=$trigger)")
                         openFindADriverScreen(trigger)
                     }
                     
-                    // Reset flags after navigation
                     isEditRouteFlow = false
                     cameFromFindDriver = false
                 } else {
-                    logger.d("KeyboardDone: Incomplete address mapping (src=$srcLat, dst=$dstLat), hiding keyboard only")
+                    // AUTO-PICK LOGIC: If we have text but no coordinates, try to pick the first search result automatically.
+                    if (dstLat == 0.0 && whereToState.destinationText.isNotEmpty() && whereToState.destinationSearchResults.isNotEmpty()) {
+                        logger.d("KEYBOARD_DONE_AUTOPICK: Auto-picking first destination result for '${whereToState.destinationText}'")
+                        val firstResult = whereToState.destinationSearchResults.first()
+                        handleSearchResultClick(firstResult)
+                        return@onKeyboardDone
+                    }
+                    
+                    if (srcLat == 0.0 && whereToState.sourceText.isNotEmpty() && whereToState.sourceSearchResults.isNotEmpty()) {
+                        logger.d("KEYBOARD_DONE_AUTOPICK: Auto-picking first source result for '${whereToState.sourceText}'")
+                        val firstResult = whereToState.sourceSearchResults.first()
+                        handleSearchResultClick(firstResult)
+                        return@onKeyboardDone
+                    }
+
+                    logger.d("KEYBOARD_DONE_BLOCKED: Incomplete address mapping (and no results to autopick), requesting focus")
                     swapClicked = false
                     
                     if (srcLat == 0.0) {
-                        whereToState = whereToState.copy(requestSourceFocus = true, requestDestinationFocus = false)
-                        logger.d("KeyboardDone: Requesting focus on SOURCE due to missing coordinates")
+                        whereToState = whereToState.copy(requestSourceFocus = true, requestDestinationFocus = false, selectAllSource = true)
                     } else if (dstLat == 0.0) {
-                        whereToState = whereToState.copy(requestDestinationFocus = true, requestSourceFocus = false)
-                        logger.d("KeyboardDone: Requesting focus on DESTINATION due to missing coordinates")
+                        whereToState = whereToState.copy(requestDestinationFocus = true, requestSourceFocus = false, selectAllDestination = true)
                     }
                 }
             },
@@ -4065,6 +4080,8 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
 
     // Open Find a Driver Layout
     fun openFindADriverScreen(isFrom: String) {
+        logger.d("JOURNEY_LOG: openFindADriverScreen(isFrom='$isFrom') started")
+        
         if (isFrom == "EDIT_DONE") {
             logger.i("FIND_DRIVER_OPEN_FROM_EDIT_DONE: pickupName='${selectedSourceLocation?.address}', pickupLatLng=(${selectedSourceLocation?.lat},${selectedSourceLocation?.lng}), destinationName='${selectedDestinationLocation?.address}', destinationLatLng=(${selectedDestinationLocation?.lat},${selectedDestinationLocation?.lng})")
         }
@@ -4074,9 +4091,11 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             val stackTrace = Thread.currentThread().stackTrace
                 .drop(2).take(8)
                 .joinToString(" ← ") { "${it.className.substringAfterLast('.')}.${it.methodName}:${it.lineNumber}" }
-            logger.w("openFindADriverScreen: ABORTED - cannot open Find Driver while ride is active (state=${rideStateManager.currentPanel}) isFrom=$isFrom\n  CALLER: $stackTrace")
+            logger.w("JOURNEY_LOG: openFindADriverScreen ABORTED - cannot open Find Driver while ride is active (state=${rideStateManager.currentPanel}) isFrom=$isFrom\n  CALLER: $stackTrace")
             return
         }
+        
+        logger.d("JOURNEY_LOG: openFindADriverScreen continuing (isRideActive=false or isCancellation)")
 
         // Save current destination to Recent search (local + backend)
         val destName = Preferences.get(mContext, Preferences.KEY_DESTINATION_NAME) ?: ""
@@ -4125,8 +4144,9 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
      * strictly gates visibility based on the active ride state to prevent UI leakage.
      */
     fun setFindDriverPanelVisibility(visible: Boolean) {
+        logger.d("JOURNEY_LOG: setFindDriverPanelVisibility(visible=$visible) current state=${rideStateManager.currentPanel}")
         if (visible && rideStateManager.isRideActive()) {
-            logger.w("setFindDriverPanelVisibility: FORCE_HIDDEN - suppression active for state=${rideStateManager.currentPanel}")
+            logger.w("JOURNEY_LOG: setFindDriverPanelVisibility FORCE_HIDDEN - suppression active for state=${rideStateManager.currentPanel}")
             binding?.includeFindDriver?.relativeFindDriver?.visibility = View.GONE
             removeInAppBanner()
             removeInAppStory()
@@ -7137,6 +7157,7 @@ fun showHomeUiAfterFindDriver() {
         forceComposeReLayout()
 
         val capturedFocus = currentEditFocus
+        val capturedTarget = editMapTarget
 
         lifecycleScope.launch {
             if (selectedPlaceSetOnMap.isEmpty() && selectedLatSetOnMap != 0.0 && selectedLongSetOnMap != 0.0) {
@@ -7151,9 +7172,10 @@ fun showHomeUiAfterFindDriver() {
                 if (asyncAddress.isNotEmpty()) {
                     withContext(Dispatchers.Main) {
                         selectedPlaceSetOnMap = asyncAddress
-                        // capturedFocus == false → source/pickup was focused (currentEditFocus=false)
-                        // capturedFocus == true  → destination was focused (currentEditFocus=true)
-                        if (!capturedFocus) {
+                        // Use explicit target if available (from marker click), otherwise fallback to focus (from typing flow)
+                        val isSourceUpdate = capturedTarget == EditMapTarget.SOURCE || (capturedTarget == EditMapTarget.NONE && !capturedFocus)
+                        
+                        if (isSourceUpdate) {
                             // Source/pickup was being edited — update source only
                             Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, asyncAddress)
                             Preferences.save(mContext, Preferences.KEY_SOURCE_NAME_SHORT, asyncAddress)
@@ -7185,6 +7207,7 @@ fun showHomeUiAfterFindDriver() {
     }
 
     private fun proceedWithPlacePickerConfirmation() {
+        android.util.Log.d("SET_ON_MAP_APPLY_BEFORE", "🗺️ sourceName='${whereToState.sourceText}', sourceLatLng=($sourceLatitude,$sourceLongitude), destinationName='${whereToState.destinationText}', destinationLatLng=($destinationLatitude,$destinationLongitude)")
         logger.d("SetOnMap: Confirm - manageState=$manageState, lat=$selectedLatSetOnMap, lng=$selectedLongSetOnMap, place='$selectedPlaceSetOnMap'")
 
         if (manageState == ApiResponseFlags.OPEN_PLACE_SOURCE) {
@@ -7223,6 +7246,8 @@ fun showHomeUiAfterFindDriver() {
                 isPickupUsingCurrentLocation = false,
                 requestDestinationFocus = true
             )
+            
+            android.util.Log.d("SET_ON_MAP_CONFIRMED", "✅ target=SOURCE, confirmedAddress='$selectedPlaceSetOnMap', confirmedLatLng=($selectedLatSetOnMap,$selectedLongSetOnMap)")
         } else if (manageState == ApiResponseFlags.OPEN_PLACE_DEST) {
             Preferences.save(mContext, Preferences.KEY_DESTINATION_LAT, selectedLatSetOnMap.toString())
             Preferences.save(mContext, Preferences.KEY_DESTINATION_LONG, selectedLongSetOnMap.toString())
@@ -7255,6 +7280,8 @@ fun showHomeUiAfterFindDriver() {
 
             // Transition directly to Find Driver screen instead of showing WhereTo briefly (Requirement)
             openFindADriverScreen("OPEN_PLACE_DEST")
+            
+            android.util.Log.d("SET_ON_MAP_CONFIRMED", "✅ target=DESTINATION, confirmedAddress='$selectedPlaceSetOnMap', confirmedLatLng=($selectedLatSetOnMap,$selectedLongSetOnMap)")
 
         } else if (manageState == ApiResponseFlags.OPEN_PLACE_SOURCE_MAPMARKER) {
             setFindDriverPanelVisibility(true)
@@ -7279,6 +7306,17 @@ fun showHomeUiAfterFindDriver() {
             sourceLongitude = selectedLongSetOnMap
 
             openFindADriverScreen("OPEN_PLACE_SOURCE_MAPMARKER")
+            
+            android.util.Log.d("SET_ON_MAP_CONFIRMED", "✅ target=SOURCE, confirmedAddress='$selectedPlaceSetOnMap', confirmedLatLng=($selectedLatSetOnMap,$selectedLongSetOnMap)")
+            
+            selectedSourceLocation = com.inride.client.domain.models.LocationModel(
+                address = selectedPlaceSetOnMap,
+                lat = selectedLatSetOnMap,
+                lng = selectedLongSetOnMap
+            )
+            
+            android.util.Log.d("ROUTE_UPDATED_AFTER_SET_ON_MAP", "🗺️ sourceName='${selectedSourceLocation?.address}', sourceLatLng=(${selectedSourceLocation?.lat},${selectedSourceLocation?.lng}), destinationName='${selectedDestinationLocation?.address}', destinationLatLng=(${selectedDestinationLocation?.lat},${selectedDestinationLocation?.lng})")
+            
         } else if (manageState == ApiResponseFlags.OPEN_PLACE_DEST_MAPMARKER) {
             setFindDriverPanelVisibility(true)
             binding!!.includeFindDriver.relativeFindDriver.isEnabled = true
@@ -7305,7 +7343,20 @@ fun showHomeUiAfterFindDriver() {
             logger.d("SetOnMap: OPEN_PLACE_DEST_MAPMARKER - destinationSearchText='$destinationSearchText'")
 
             openFindADriverScreen("OPEN_PLACE_DEST_MAPMARKER")
+            
+            android.util.Log.d("SET_ON_MAP_CONFIRMED", "✅ target=DESTINATION, confirmedAddress='$selectedPlaceSetOnMap', confirmedLatLng=($selectedLatSetOnMap,$selectedLongSetOnMap)")
+
+            selectedDestinationLocation = com.inride.client.domain.models.LocationModel(
+                address = selectedPlaceSetOnMap,
+                lat = selectedLatSetOnMap,
+                lng = selectedLongSetOnMap
+            )
+
+            android.util.Log.d("ROUTE_UPDATED_AFTER_SET_ON_MAP", "🗺️ sourceName='${selectedSourceLocation?.address}', sourceLatLng=(${selectedSourceLocation?.lat},${selectedSourceLocation?.lng}), destinationName='${selectedDestinationLocation?.address}', destinationLatLng=(${selectedDestinationLocation?.lat},${selectedDestinationLocation?.lng})")
         }
+        
+        editMapTarget = EditMapTarget.NONE
+        android.util.Log.d("SET_ON_MAP_APPLY_AFTER", "🗺️ sourceName='${whereToState.sourceText}', sourceLatLng=($sourceLatitude,$sourceLongitude), destinationName='${whereToState.destinationText}', destinationLatLng=($destinationLatitude,$destinationLongitude)")
 
         // Reset search trigger flag handled in coroutine
     }

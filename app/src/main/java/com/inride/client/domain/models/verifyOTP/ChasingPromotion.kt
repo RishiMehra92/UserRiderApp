@@ -18,6 +18,7 @@ data class ChasingPromotion(
     @SerializedName("fromRides") @Expose val fromRides: Int = 0,
     /** Upper bound of the ride range for this tier (inclusive). */
     @SerializedName("toRides") @Expose val toRides: Int = 0,
+    @SerializedName("promo_image") @Expose val promoImage: String = "",
     @SerializedName("cashbackeyList") @Expose val cashbackeyList: List<ChasingCashbackey> = emptyList()
 )
 

@@ -68808,6 +68808,8 @@ com.inride.client.presentation.home.HomeActivity$Companion:
     public final com.inride.client.core.common.WhereToKeyboardMode getWhereToKeyboardMode()
     public final void setBehaviorInitial(com.google.android.material.bottomsheet.BottomSheetBehavior)
     public final void setWhereToKeyboardMode(com.inride.client.core.common.WhereToKeyboardMode)
+com.inride.client.presentation.home.HomeActivity$EditMapTarget:
+    public static kotlin.enums.EnumEntries getEntries()
 com.inride.client.presentation.home.HomeActivity:
     private static final int ALL_PERMISSIONS_RESULT
     private double bottomSheetOffset
@@ -68852,6 +68854,7 @@ com.inride.client.presentation.home.HomeActivity:
     public final android.app.Dialog getDialogOffer()
     public final android.app.Dialog getDialogSchedule()
     public final com.inride.client.presentation.home.helper.DriverHelper getDriverHelper()
+    public final com.inride.client.presentation.home.HomeActivity$EditMapTarget getEditMapTarget()
     public final com.airbnb.lottie.LottieAnimationView getFirework_new()
     public final int getGofromfindDriver()
     public final android.widget.FrameLayout getInfo_layout()
@@ -91230,8 +91233,6 @@ com.inride.client.presentation.activity.SendEmailActivity:
     public static final int $stable
 com.inride.client.presentation.activity.ui.ChatUiState:
     public static final int $stable
-com.inride.client.presentation.adapters.GoogleMapAutocompleteAdapter:
-    public static final int $stable
 com.inride.client.presentation.adapters.HomeTabAdapter:
     public static final int $stable
 com.inride.client.presentation.adapters.SavedPlaceAdapter:
@@ -91251,8 +91252,6 @@ com.inride.client.presentation.arriving.helper.EditDestinationSheetState:
 com.inride.client.presentation.arriving.model.DriverUiInfo:
     public static final int $stable
 com.inride.client.presentation.arriving.repository.ArrivingDriverRepository:
-    public static final int $stable
-com.inride.client.presentation.arriving.viewmodel.ArrivingDriverViewModel:
     public static final int $stable
 com.inride.client.presentation.auth.account.AccountViewModel:
     public static final int $stable
@@ -91367,6 +91366,8 @@ com.inride.client.presentation.home.helper.UserDataHelper:
 com.inride.client.presentation.home.helper.VehicleSelectionHelper:
     public static final int $stable
 com.inride.client.presentation.home.ui.CancelRideSheetState:
+    public static final int $stable
+com.inride.client.presentation.home.ui.WhereToUiState:
     public static final int $stable
 com.inride.client.presentation.lookingfordriver.LookingForDriverActivity:
     public static final int $stable
