@@ -72,6 +72,7 @@ class VehicleSelectionHelper(private val activity: HomeActivity) {
             activity.layoutInflater
         )
         activity.refreshVehicleLists()
+        activity.refreshDriverMarkers()
     }
 
     fun handleHourlyIncrement(index: Int, isSecondList: Boolean) {

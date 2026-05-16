@@ -980,22 +980,40 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         homeDriverMarkers.clear()
     }
 
-    internal fun updateHomeDriverMarkers(drivers: kotlin.collections.List<com.inride.client.data.remote.response.driverLook.Driver>) {
+    internal fun updateHomeDriverMarkers(
+        drivers: kotlin.collections.List<com.inride.client.data.remote.response.driverLook.Driver>,
+        filterVehicleType: Int? = null
+    ) {
         if (mMap == null) {
             android.util.Log.d("DRIVER_LOOKUP_MARKER", "map_not_ready_skip_driver_markers")
             return
         }
 
+        // 1. Clear old markers immediately to prevent staled state
         android.util.Log.d("DRIVER_LOOKUP_MARKER", "clearing_old_home_driver_markers")
         homeDriverMarkers.forEach { it.remove() }
         homeDriverMarkers.clear()
 
-        drivers.forEach { driver ->
+        // 2. Filter drivers if a specific category is selected (Find Driver screen)
+        val filteredDrivers = if (filterVehicleType != null) {
+            drivers.filter { it.vehicleType == filterVehicleType }
+        } else {
+            drivers
+        }
+
+        val isDriverAvailable = filteredDrivers.isNotEmpty()
+        val selectedRegion = getSelectedRegion()
+        val categoryId = selectedRegion?.regionId ?: 0
+        
+        // FIND_DRIVER_MARKER_STATE log as per requirement
+        android.util.Log.d("FIND_DRIVER_MARKER_STATE", "selectedCategoryId=$categoryId, isDriverAvailable=$isDriverAvailable, driversCount=${filteredDrivers.size}, action=${if (isDriverAvailable) "SHOW_MARKER" else "REMOVE_MARKER"}")
+
+        // 3. Plot filtered markers
+        filteredDrivers.forEach { driver ->
             val lat = driver.latitude ?: 0.0
             val lng = driver.longitude ?: 0.0
             
             if (lat != 0.0 && lng != 0.0 && lat in -90.0..90.0 && lng in -180.0..180.0) {
-                android.util.Log.d("DRIVER_LOOKUP_MARKER", "driver_marker_valid_location: lat=$lat, lng=$lng")
                 val pos = LatLng(lat, lng)
                 
                 // Use the standard car descriptor from MapUtils for consistency
@@ -1010,13 +1028,10 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 val marker = mMap?.addMarker(markerOptions)
                 if (marker != null) {
                     homeDriverMarkers.add(marker)
-                    android.util.Log.d("DRIVER_LOOKUP_MARKER", "home_driver_marker_added")
                 }
-            } else {
-                android.util.Log.d("DRIVER_LOOKUP_MARKER", "driver_marker_skipped_invalid_location: lat=$lat, lng=$lng")
             }
         }
-        android.util.Log.d("DRIVER_LOOKUP_MARKER", "home_driver_markers_applied: count=${homeDriverMarkers.size}")
+        android.util.Log.d("DRIVER_LOOKUP_MARKER", "home_driver_markers_applied: count=${homeDriverMarkers.size}, filter=$filterVehicleType")
     }
     var dialogOffer: Dialog? = null
     var bottomSheetDialog: BottomSheetDialog? = null
@@ -6179,7 +6194,9 @@ fun showHomeUiAfterFindDriver() {
             }
 
             // Update driver car markers (Using System A for consistency across all screens)
-            updateHomeDriverMarkers(driverLookupState.drivers)
+            // If in Find Driver mode, filter by the selected category's vehicle type.
+            val filterVehicleType = if (isFromDriver) getSelectedRegion()?.vehicleType else null
+            updateHomeDriverMarkers(driverLookupState.drivers, filterVehicleType = filterVehicleType)
 
             // Requirement: On Home screen (IDLE state), do NOT add customer source/destination markers.
             // These markers (ic_source_no_driver, etc.) should only appear during search or ride flows.
