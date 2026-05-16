@@ -65544,7 +65544,6 @@ com.inride.client.R$color:
     public static int greyText
     public static int grey_alpha_50
     public static int grey_alpha_66
-    public static int grey_black
     public static int grey_black_light
     public static int grey_dark_less
     public static int grey_dark_more
@@ -70307,6 +70306,7 @@ com.inride.client.presentation.home.ui.WhereToUiState:
     public final boolean component26()
     public final boolean component27()
     public final boolean component28()
+    public final boolean component29()
     public final java.lang.String component3()
     public final java.lang.String component4()
     public final java.lang.String component5()
@@ -71865,42 +71865,39 @@ com.inride.client.presentation.wallet.Transaction.Tmodel.Datum:
 com.inride.client.presentation.wallet.Transaction.Tmodel.Datum__1:
     public java.lang.Integer getKey()
     public java.lang.String getTnxType()
-    public java.lang.Integer getTotalAmount()
+    public java.lang.Double getTotalAmount()
     public void setCurrency(java.lang.String)
     public void setData(java.util.List)
     public void setKey(java.lang.Integer)
     public void setTnxType(java.lang.String)
-    public void setTotalAmount(java.lang.Integer)
+    public void setTotalAmount(java.lang.Double)
     public void setTxnDate(java.lang.String)
     public void setTxnTime(java.lang.String)
 com.inride.client.presentation.wallet.Transaction.Tmodel.Datum__2:
-    public java.lang.Integer getAfterTnx()
     public java.lang.Integer getCityId()
     public java.lang.String getClientId()
     public java.lang.String getCurrency()
     public java.lang.Integer getEvent()
     public java.lang.Integer getFreecharge()
     public java.lang.String getInvoiceNumber()
-    public java.lang.Integer getLastWalletBalance()
     public java.lang.String getLoggedOn()
     public java.lang.Integer getMobikwik()
     public java.lang.String getMonth()
     public java.lang.String getOtherReason()
     public java.lang.Integer getPaytm()
-    public java.lang.Integer getReferenceId()
     public java.lang.String getTxnDate()
     public java.lang.String getTxnTime()
     public java.lang.String getUtcOffset()
     public java.lang.Integer getWalletTxn()
-    public void setAfterTnx(java.lang.Integer)
-    public void setAmount(java.lang.Integer)
+    public void setAfterTnx(java.lang.Double)
+    public void setAmount(java.lang.Double)
     public void setCityId(java.lang.Integer)
     public void setClientId(java.lang.String)
     public void setCurrency(java.lang.String)
     public void setEvent(java.lang.Integer)
     public void setFreecharge(java.lang.Integer)
     public void setInvoiceNumber(java.lang.String)
-    public void setLastWalletBalance(java.lang.Integer)
+    public void setLastWalletBalance(java.lang.Double)
     public void setLoggedOn(java.lang.String)
     public void setMobikwik(java.lang.Integer)
     public void setMonth(java.lang.String)
@@ -72186,14 +72183,19 @@ com.inride.client.presentation.wallet.ui.WalletTransactionGroup:
     public static synthetic com.inride.client.presentation.wallet.ui.WalletTransactionGroup copy$default(com.inride.client.presentation.wallet.ui.WalletTransactionGroup,java.lang.String,java.util.List,int,java.lang.Object)
 com.inride.client.presentation.wallet.ui.WalletTransactionItem:
     public static final int $stable
+    public synthetic void <init>(int,java.lang.String,java.lang.String,long,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,int,kotlin.jvm.internal.DefaultConstructorMarker)
     public final int component1()
+    public final java.lang.String component10()
     public final java.lang.String component2()
     public final java.lang.String component3()
     public final long component4-0d7_KjU()
     public final java.lang.String component5()
     public final java.lang.String component6()
-    public final com.inride.client.presentation.wallet.ui.WalletTransactionItem copy-Bx497Mc(int,java.lang.String,java.lang.String,long,java.lang.String,java.lang.String)
-    public static synthetic com.inride.client.presentation.wallet.ui.WalletTransactionItem copy-Bx497Mc$default(com.inride.client.presentation.wallet.ui.WalletTransactionItem,int,java.lang.String,java.lang.String,long,java.lang.String,java.lang.String,int,java.lang.Object)
+    public final java.lang.String component7()
+    public final java.lang.String component8()
+    public final java.lang.String component9()
+    public final com.inride.client.presentation.wallet.ui.WalletTransactionItem copy-hYmLsZ8(int,java.lang.String,java.lang.String,long,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String)
+    public static synthetic com.inride.client.presentation.wallet.ui.WalletTransactionItem copy-hYmLsZ8$default(com.inride.client.presentation.wallet.ui.WalletTransactionItem,int,java.lang.String,java.lang.String,long,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,int,java.lang.Object)
     public final java.lang.String getReason()
 com.inride.client.presentation.wallet.ui.WalletTransactionUiState:
     public final java.util.List component1()
@@ -81078,7 +81080,6 @@ kotlin.collections.ArraysKt___ArraysKt:
     public static final java.util.List take(float[],int)
     public static final java.util.List take(int[],int)
     public static final java.util.List take(long[],int)
-    public static final java.util.List take(java.lang.Object[],int)
     public static final java.util.List take(short[],int)
     public static final java.util.List take(boolean[],int)
     public static final java.util.List takeLast(byte[],int)
@@ -81249,7 +81250,6 @@ kotlin.collections.CollectionsKt__CollectionsJVMKt:
     private static final int checkIndexOverflow(int)
     private static final java.lang.Object[] collectionToArray(java.util.Collection)
     private static final java.lang.Object[] collectionToArray(java.util.Collection,java.lang.Object[])
-    public static final java.util.List shuffled(java.lang.Iterable)
     public static final java.util.List shuffled(java.lang.Iterable,java.util.Random)
     private static final java.util.List toList(java.util.Enumeration)
 kotlin.collections.CollectionsKt__CollectionsKt$binarySearchBy$1
@@ -92192,8 +92192,6 @@ com.inride.client.presentation.activity.SelectCountryActivity:
     public static final int $stable
 com.inride.client.presentation.activity.SendEmailActivity:
     public static final int $stable
-com.inride.client.presentation.adapters.GoogleMapAutocompleteAdapter:
-    public static final int $stable
 com.inride.client.presentation.adapters.HomeTabAdapter:
     public static final int $stable
 com.inride.client.presentation.adapters.SavedPlaceAdapter:
@@ -92325,6 +92323,8 @@ com.inride.client.presentation.home.helper.UserDataHelper:
 com.inride.client.presentation.home.helper.VehicleSelectionHelper:
     public static final int $stable
 com.inride.client.presentation.home.ui.CancelRideSheetState:
+    public static final int $stable
+com.inride.client.presentation.home.ui.WhereToUiState:
     public static final int $stable
 com.inride.client.presentation.lookingfordriver.LookingForDriverActivity:
     public static final int $stable

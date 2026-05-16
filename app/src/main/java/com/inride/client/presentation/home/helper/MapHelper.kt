@@ -319,40 +319,44 @@ class MapHelper(val activity: HomeActivity) {
         // Requirement Step 2: Plot markers immediately before starting polyline fetch
         plotFindDriverMarkersImmediate()
 
-        // Fallback to Preferences if activity coordinates are not yet set (0.0)
-        if (activity.sourceLatitude == 0.0 || activity.sourceLongitude == 0.0) {
-            val savedLat = Preferences.get(activity.mContext, Preferences.KEY_LATITUDE).toDoubleOrNull() ?: 0.0
-            val savedLong = Preferences.get(activity.mContext, Preferences.KEY_LONGITUDE).toDoubleOrNull() ?: 0.0
-            if (savedLat != 0.0) {
-                activity.sourceLatitude = savedLat
-                activity.sourceLongitude = savedLong
-            }
-        }
-        if (activity.destinationLatitude == 0.0 || activity.destinationLongitude == 0.0) {
-            val savedLat = Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_LAT).toDoubleOrNull() ?: 0.0
-            val savedLong = Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_LONG).toDoubleOrNull() ?: 0.0
-            if (savedLat != 0.0) {
-                activity.destinationLatitude = savedLat
-                activity.destinationLongitude = savedLong
-            }
+        // 1. Resolve Pickup Coordinates (Priority: Memory Model -> Memory Variable -> Disk Preference)
+        var finalSrcLat = activity.selectedSourceLocation?.lat ?: activity.sourceLatitude
+        var finalSrcLng = activity.selectedSourceLocation?.lng ?: activity.sourceLongitude
+        
+        if (finalSrcLat == 0.0) {
+            // Fallback to manual source preferences, NEVER GPS fallback (KEY_LATITUDE) here 
+            // because this is specifically for the route polyline.
+            finalSrcLat = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_LAT).toDoubleOrNull() ?: 0.0
+            finalSrcLng = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_LONG).toDoubleOrNull() ?: 0.0
         }
 
-        // Validate coordinates before making polyline API calls
-        if (activity.sourceLatitude == 0.0 && activity.sourceLongitude == 0.0) {
-            logger.e("filterPolylineData: source coordinates are 0,0 — skipping polyline")
+        // 2. Resolve Destination Coordinates
+        var finalDstLat = activity.selectedDestinationLocation?.lat ?: activity.destinationLatitude
+        var finalDstLng = activity.selectedDestinationLocation?.lng ?: activity.destinationLongitude
+        
+        if (finalDstLat == 0.0) {
+            finalDstLat = Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_LAT).toDoubleOrNull() ?: 0.0
+            finalDstLng = Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_LONG).toDoubleOrNull() ?: 0.0
+        }
+
+        // Sync back to activity variables to ensure map markers and camera use the same values
+        activity.sourceLatitude = finalSrcLat
+        activity.sourceLongitude = finalSrcLng
+        activity.destinationLatitude = finalDstLat
+        activity.destinationLongitude = finalDstLng
+
+        // 3. Validation
+        if (finalSrcLat == 0.0 || finalDstLat == 0.0) {
+            logger.e("filterPolylineData: ABORTED - missing coordinates src=$finalSrcLat, dst=$finalDstLat")
             return
         }
-        if (activity.destinationLatitude == 0.0 && activity.destinationLongitude == 0.0) {
-            logger.e("filterPolylineData: destination coordinates are 0,0 — skipping polyline")
-            return
-        }
-        logger.d("filterPolylineData: src=(${activity.sourceLatitude},${activity.sourceLongitude}), dst=(${activity.destinationLatitude},${activity.destinationLongitude})")
-        val routeKey = buildRouteKey(
-            activity.sourceLatitude,
-            activity.sourceLongitude,
-            activity.destinationLatitude,
-            activity.destinationLongitude
-        )
+
+        val srcName = activity.selectedSourceLocation?.address ?: Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME)
+        val dstName = activity.selectedDestinationLocation?.address ?: Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_NAME)
+
+        logger.d("ROUTE_POLYLINE_REQUEST: caller='filterPolylineData', pickup='$srcName' ($finalSrcLat,$finalSrcLng), destination='$dstName' ($finalDstLat,$finalDstLng)")
+
+        val routeKey = buildRouteKey(finalSrcLat, finalSrcLng, finalDstLat, finalDstLng)
 
         // Country-based polyline routing is centralized in LocationRoutingPolicy.
         val providerSelection = LocationRoutingPolicy.selectPolylineProvider(
@@ -454,9 +458,10 @@ class MapHelper(val activity: HomeActivity) {
                     activity.destinationLatitude,
                     activity.destinationLongitude
                 )
+                logger.d("ROUTE_POLYLINE_REQUEST: caller='callPolylineAfterFail', provider='GOOGLE', url=$urlTopass")
                 callGoogleDirection(urlTopass, updatePosition, modify, routeKey)
-                logger.i("GoogleAPIURL: $urlTopass")
             } else if (mapName.equals("OPENSTREET", ignoreCase = true)) {
+                logger.d("ROUTE_POLYLINE_REQUEST: caller='callPolylineAfterFail', provider='OPENSTREET'")
                 callApiOpenStreetPolyline(updatePosition, modify, routeKey)
             } else if (mapName.equals("SELFSERVER", ignoreCase = true)) {
                 val selfServerUrl = modify[updatePosition]?.info?.url ?: ""
@@ -467,8 +472,8 @@ class MapHelper(val activity: HomeActivity) {
                     activity.destinationLatitude,
                     activity.destinationLongitude
                 )
+                logger.d("ROUTE_POLYLINE_REQUEST: caller='callPolylineAfterFail', provider='SELFSERVER', url=$urlTopass")
                 callSelfDirection(urlTopass, updatePosition, modify, routeKey)
-                logger.i("SelfAPIURL: $urlTopass")
             }
         }
     }

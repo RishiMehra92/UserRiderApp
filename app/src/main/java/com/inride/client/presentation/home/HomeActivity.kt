@@ -2818,8 +2818,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 val tempSrcModel = selectedSourceLocation
                 val tempDstModel = selectedDestinationLocation
 
-                logger.d("WhereToCompose: onSwapClick [BEFORE] - SRC: text='$tempSrcName', latLng=($tempSrcLat,$tempSrcLng), hasModel=${tempSrcModel != null}")
-                logger.d("WhereToCompose: onSwapClick [BEFORE] - DST: text='$tempDstName', latLng=($tempDstLat,$tempDstLng), hasModel=${tempDstModel != null}")
+                logger.d("ADDRESS_SWAP_BEFORE: src='$tempSrcName' ($tempSrcLat,$tempSrcLng), dst='$tempDstName' ($tempDstLat,$tempDstLng)")
 
                 // 2. Perform direct assignment (The Swap)
                 val newSrcName = tempDstName
@@ -2839,22 +2838,22 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
 
                 // 3. Ensure complete Model Swap (with fallbacks for Current Location)
                 val newSrcModel = if (tempDstModel == null && isNewSrcCurrentLoc) {
-                    LocationModel(
+                    com.inride.client.domain.models.LocationModel(
                         address = if (newSrcName.isBlank()) currentLocLabel else newSrcName,
                         lat = newSrcLat.toDoubleOrNull() ?: 0.0,
                         lng = newSrcLng.toDoubleOrNull() ?: 0.0,
-                        source = LocationSource.CURRENT
+                        source = com.inride.client.domain.models.LocationSource.CURRENT
                     )
                 } else {
                     tempDstModel
                 }
 
                 val newDstModel = if (tempSrcModel == null && isNewDstCurrentLoc) {
-                    LocationModel(
+                    com.inride.client.domain.models.LocationModel(
                         address = if (newDstName.isBlank()) currentLocLabel else newDstName,
                         lat = newDstLat.toDoubleOrNull() ?: 0.0,
                         lng = newDstLng.toDoubleOrNull() ?: 0.0,
-                        source = LocationSource.CURRENT
+                        source = com.inride.client.domain.models.LocationSource.CURRENT
                     )
                 } else {
                     tempSrcModel
@@ -2862,17 +2861,13 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
 
                 val isCustomAfterSwap = !isNewSrcCurrentLoc && newSrcName.isNotEmpty()
 
-                // REQUIREMENT: Highlight the "real" address, NOT Current Location
-                // Focus follows the highlighted field.
+                // REQUIREMENT: Focus follows the highlighted field.
                 val highlightSource = !isNewSrcCurrentLoc && newSrcName.isNotEmpty()
                 val highlightDest = !isNewDstCurrentLoc && newDstName.isNotEmpty()
                 
                 // If both are custom, prioritize destination highlight as it's the usual target for edits.
-                // Otherwise, highlight whichever one is custom.
                 val finalSelectSource = highlightSource && !highlightDest
                 val finalSelectDest = highlightDest
-
-                logger.d("WhereToCompose: onSwapClick [AFTER] - SRC: text='$newSrcName', highlight=$finalSelectSource; DST: text='$newDstName', highlight=$finalSelectDest")
 
                 // 5. Update Activity member variables (Real-time tracking)
                 sourceLatitude = newSrcLat.toDoubleOrNull() ?: 0.0
@@ -2922,17 +2917,22 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 Preferences.save(mContext, Preferences.KEY_DESTINATION_NAME_DISPLAY, newDstName)
                 Preferences.save(mContext, "KEY_LAST_CONFIRMED_DESTINATION_NAME", newDstName)
 
+                // Sync legacy focus flag
+                currentEditFocus = finalSelectDest 
+
+                logger.d("ADDRESS_SWAP_AFTER: source='${newSrcName}', destination='${newDstName}', activeField='${if (currentEditFocus) "DESTINATION" else "SOURCE"}'")
+
                 // 8. Trigger UI/Map side effects
                 resetDriverLookupState("WHERE_TO_SWAP_CLICKED")
-                currentEditFocus = finalSelectDest // Sync legacy focus flag
                 swapClicked = true
 
-                // Reset guards after UI has a chance to stabilize (100ms)
+                // Reset guards after UI has a chance to stabilize
                 android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
                     whereToState = whereToState.copy(isProgrammaticSwapUpdate = false)
                     skipNextSearchTrigger = false
                 }, 100L)
             },
+
             onKeyboardDone = {
                 // Keyboard tick/done button pressed
                 logger.d("KeyboardDone: srcLat=$sourceLatitude, dstLat=$destinationLatitude")
@@ -3017,145 +3017,106 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
     private var lastWhereToItemClickTime = 0L
 
     private fun handleWhereToItemClick(item: com.inride.client.domain.models.hometab.List, tabName: String, index: Int) {
-        // Log current addresses and index before processing the click
-        logger.d("WhereToItemClick: index=$index, tab='$tabName', item='${item.addressName}'")
-        
-        // Requirement: Explicitly handle index 0 as "Current Location" if it matches name or has zero coords.
-        // This ensures that even if a tab item is logically "Current Location" it triggers fresh GPS.
         val itemName = item.addressName ?: ""
         if (index == 0 && (AddressUtil.isPlaceHolderLabel(itemName, mContext) || item.latitude == 0.0)) {
-            logger.i("WhereToItemClick: Index 0 detected as Current Location, redirecting to handleCurrentLocationClick")
             handleCurrentLocationClick()
             return
         }
 
-        // Debounce: prevent rapid double-taps from triggering multiple openFindADriverScreen calls
         val now = System.currentTimeMillis()
         if (now - lastWhereToItemClickTime < 800) return
         lastWhereToItemClickTime = now
 
-        // Skip search trigger — this is a programmatic text change from item selection
         skipNextSearchTrigger = true
-
-        // Hide keyboard first before processing the item click
         Utils.hideKeyboard(this@HomeActivity)
 
-        val latitude = item.latitude
-        val longitude = item.longitude
-        // Prioritize addressName (the specific POI/label) over addressDes (generic description)
+        val latitude = item.latitude ?: 0.0
+        val longitude = item.longitude ?: 0.0
         val actualAddress = if (!item.addressName.isNullOrBlank()) item.addressName!! else (item.addressDes ?: "")
-        logger.v("WhereToCompose: Item clicked! tabName=$tabName, addressName=${item.addressName}, currentEditFocus=$currentEditFocus")
+        
+        logger.d("RECENT_LOCATION_SELECTED_BEFORE: clicked='$actualAddress', activeField='${if (currentEditFocus) "DESTINATION" else "SOURCE"}', source='${whereToState.sourceText}', destination='${whereToState.destinationText}'")
 
         if (currentEditFocus) {
-            // Destination focus
+            // Destination update
             val location = com.inride.client.domain.models.LocationModel(
                 address = actualAddress,
-                lat = latitude ?: 0.0,
-                lng = longitude ?: 0.0,
+                lat = latitude,
+                lng = longitude,
                 source = if (tabName == "Saved") com.inride.client.domain.models.LocationSource.SAVED else com.inride.client.domain.models.LocationSource.HISTORY
             )
+            
+            // PROTECT SOURCE: If we are updating destination, DO NOT touch selectedSourceLocation
+            val previousSource = selectedSourceLocation
+            
             selectedDestinationLocation = location
+            destinationLatitude = latitude
+            destinationLongitude = longitude
             
             Preferences.save(mContext, Preferences.KEY_DESTINATION_LAT, latitude.toString())
             Preferences.save(mContext, Preferences.KEY_DESTINATION_LONG, longitude.toString())
-            // Sync across all destination keys (DISPLAY, SHORT, etc.) to prevent stale API values
             AddressUtil.syncDestinationAddress(mContext, actualAddress)
             Preferences.save(mContext, "KEY_LAST_CONFIRMED_DESTINATION_NAME", actualAddress)
             
-            destinationLatitude = latitude ?: 0.0
-            destinationLongitude = longitude ?: 0.0
             whereToState = whereToState.copy(
                 destinationText = actualAddress,
                 isStartSearchActive = false,
                 isDestinationSearchActive = false,
-                isStartSearchInProgress = false,
-                isDestinationSearchInProgress = false,
                 sourceSearchResults = emptyList(),
                 destinationSearchResults = emptyList()
             )
             binding?.includeHomeInitial?.editTextSearchDestInitial?.setText(actualAddress)
 
-            // Validate: if source is not set, try to default to Current Location with GPS
-            val srcLat = Preferences.get(mContext, Preferences.KEY_SOURCE_LAT) ?: "0.0"
-            val srcName = whereToState.sourceText
-            if (srcLat == "0.0" || srcLat.isEmpty() || srcName.isEmpty()) {
-                if ((srcName == getString(R.string.current_location) || srcName.isEmpty()) && currentLatitude != 0.0) {
-                    // "Current Location" or empty — use GPS coords as source
-                    val resolvedSrc = Preferences.get(mContext, Preferences.KEY_CURRENT_LOCATION) ?: ""
-                    val srcDisplayText = if (resolvedSrc.isNotEmpty()) resolvedSrc else getString(R.string.current_location)
-                    if (!isPickupProtectedFromGpsOverwrite()) {
-                        Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, currentLatitude.toString())
-                        Preferences.save(mContext, Preferences.KEY_SOURCE_LONG, currentLongitude.toString())
-                        sourceLatitude = currentLatitude
-                        sourceLongitude = currentLongitude
-                    }
-                    AddressUtil.syncPickupAddress(mContext, resolvedSrc.ifEmpty { getString(R.string.current_location) })
-                    whereToState = whereToState.copy(sourceText = srcDisplayText)
-                    android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
-                        openFindADriverScreen("COMPOSE_WHERE_TO")
-                    }, 300)
-                } else if (srcName.isNotEmpty()) {
-                    // Source has a name but lat/lng = 0 — try GPS fallback before proceeding
-                    if (currentLatitude != 0.0 && !isPickupProtectedFromGpsOverwrite()) {
-                        Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, currentLatitude.toString())
-                        Preferences.save(mContext, Preferences.KEY_SOURCE_LONG, currentLongitude.toString())
-                        sourceLatitude = currentLatitude
-                        sourceLongitude = currentLongitude
-                    }
-                    android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
-                        openFindADriverScreen("COMPOSE_WHERE_TO")
-                    }, 300)
-                } else {
-                    // Source truly empty AND no GPS — ask user
-                    currentEditFocus = false
-                    Toast.makeText(mContext, getString(R.string.please_enter_start_location), Toast.LENGTH_SHORT).show()
-                }
-            } else {
-                // Source has valid lat/lng — proceed directly, do NOT overwrite with GPS
-                android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
-                    openFindADriverScreen("COMPOSE_WHERE_TO")
-                }, 300)
+            // Verify if source was corrupted
+            if (previousSource != null && selectedSourceLocation != previousSource) {
+                val stack = Thread.currentThread().stackTrace.take(10).joinToString("\n")
+                logger.e("SOURCE_RESET_BUG: Pickup was reset from '${previousSource.address}' to '${selectedSourceLocation?.address}' during destination update!\nStack: $stack")
+                // Force restoration
+                selectedSourceLocation = previousSource
             }
+
+            logger.d("RECENT_LOCATION_SELECTED_AFTER: source='${whereToState.sourceText}', destination='${whereToState.destinationText}'")
+
+            android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                openFindADriverScreen("COMPOSE_WHERE_TO")
+                skipNextSearchTrigger = false
+            }, 300)
+
         } else {
             // Source focus
             val location = com.inride.client.domain.models.LocationModel(
                 address = actualAddress,
-                lat = latitude ?: 0.0,
-                lng = longitude ?: 0.0,
+                lat = latitude,
+                lng = longitude,
                 source = if (tabName == "Saved") com.inride.client.domain.models.LocationSource.SAVED else com.inride.client.domain.models.LocationSource.HISTORY
             )
             selectedSourceLocation = location
+            sourceLatitude = latitude
+            sourceLongitude = longitude
 
             Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, latitude.toString())
             Preferences.save(mContext, Preferences.KEY_SOURCE_LONG, longitude.toString())
-            // Sync across all pickup keys (CURRENT_LOCATION, SHORT, etc.) to prevent stale API values
             AddressUtil.syncPickupAddress(mContext, actualAddress)
             updatePickupManualSelection(true)
-            
-            sourceLatitude = latitude ?: 0.0
-            sourceLongitude = longitude ?: 0.0
+
             whereToState = whereToState.copy(
                 sourceText = actualAddress,
-                showCurrentLocation = false,
                 isStartSearchActive = false,
                 isDestinationSearchActive = false,
-                isStartSearchInProgress = false,
-                isDestinationSearchInProgress = false,
                 sourceSearchResults = emptyList(),
-                destinationSearchResults = emptyList(),
-                isPickupUsingCurrentLocation = false
+                destinationSearchResults = emptyList()
             )
             binding?.includeHomeInitial?.editTextSearchInitial?.setText(actualAddress)
-            if (!tryProceedAfterSourceSelection("COMPOSE_WHERE_TO_SOURCE_TAB")) {
-                // Destination not ready yet — move focus there
-                currentEditFocus = true
-                whereToState = whereToState.copy(requestDestinationFocus = true)
-                binding?.includeHomeInitial?.editTextSearchDestInitial?.requestFocus()
-            }
+
+            // After picking source, move focus to destination
+            currentEditFocus = true
+            whereToState = whereToState.copy(requestDestinationFocus = true)
+            binding?.includeHomeInitial?.editTextSearchDestInitial?.requestFocus()
+            skipNextSearchTrigger = false
         }
         // Reset flag after all synchronous callbacks have run
         android.os.Handler(android.os.Looper.getMainLooper()).post { skipNextSearchTrigger = false }
     }
+
 
     private fun handleWhereToFavoriteClick(item: List) {
         if (item.isFavorite) {
@@ -4087,6 +4048,11 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         }
         isFromDriver = true
         
+        // Log the final route state before proceeding
+        val finalSrc = selectedSourceLocation?.address ?: Preferences.get(mContext, Preferences.KEY_SOURCE_NAME)
+        val finalDst = selectedDestinationLocation?.address ?: Preferences.get(mContext, Preferences.KEY_DESTINATION_NAME)
+        logger.d("CREATE_RIDE_REQUEST: pickup='$finalSrc' (${selectedSourceLocation?.lat},${selectedSourceLocation?.lng}), destination='$finalDst' (${selectedDestinationLocation?.lat},${selectedDestinationLocation?.lng})")
+
         // UI_FIX: Explicitly hide home UI components to prevent overlap
         hideHomeUiForFindDriver()
         

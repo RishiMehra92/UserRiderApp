@@ -306,10 +306,8 @@ class ActiveRideMapHelper(private val activity: HomeActivity) {
         )
         val fallbackProviders = buildPolylineFallback(providerSelection)
 
-        logger.d(
-            "ActiveRide polyline request routeKey=$routeKey provider=${providerSelection.selectedProvider} " +
-                "src=${src.latitude},${src.longitude} dst=${dst.latitude},${dst.longitude}"
-        )
+        logger.d("ROUTE_POLYLINE_REQUEST: caller='updateRidePolyline', provider='${providerSelection.selectedProvider}', " +
+                "pickup='${src.latitude},${src.longitude}', destination='${dst.latitude},${dst.longitude}'")
 
         if (providerSelection.isSaudiPickup && providerSelection.hasRemotePolylineUrl) {
             val url = Utils.makeURLForSelf(

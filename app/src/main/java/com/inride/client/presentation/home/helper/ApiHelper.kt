@@ -1521,18 +1521,23 @@ class ApiHelper(private val activity: HomeActivity) {
                 params["operator_token"] = "249469694e7e17f335cf23e203dd64ba"
                 params["ride_distance"] = "0"
                 params["access_token"] = Preferences.get(activity.mContext, Preferences.ACCESS_TOKEN)
-                params["drop_location_address"] = safeDropAddress()
-                params["pickup_location_address"] = AddressUtil.getActualPickupAddress(activity.mContext)
+                params["pickup_location_address"] = if (activity.selectedSourceLocation != null && !activity.selectedSourceLocation?.address.isNullOrBlank()) activity.selectedSourceLocation?.address!! else AddressUtil.getActualPickupAddress(activity.mContext)
+                params["drop_location_address"] = if (activity.selectedDestinationLocation != null && !activity.selectedDestinationLocation?.address.isNullOrBlank()) activity.selectedDestinationLocation?.address!! else safeDropAddress()
                 logger.d("RegionFareAPI params: op_drop_lat=${params["op_drop_latitude"]}, op_drop_lng=${params["op_drop_longitude"]}")
                 params["ride_time"] = "0"
                 params["requestType"] = "SEARCH"
+
+                val finalPickupLat = if (activity.selectedSourceLocation != null && activity.selectedSourceLocation?.lat != 0.0) activity.selectedSourceLocation?.lat!! else activity.sourceLatitude
+                val finalPickupLng = if (activity.selectedSourceLocation != null && activity.selectedSourceLocation?.lng != 0.0) activity.selectedSourceLocation?.lng!! else activity.sourceLongitude
+                val finalDropLat = if (activity.selectedDestinationLocation != null && activity.selectedDestinationLocation?.lat != 0.0) activity.selectedDestinationLocation?.lat!! else activity.destinationLatitude
+                val finalDropLng = if (activity.selectedDestinationLocation != null && activity.selectedDestinationLocation?.lng != 0.0) activity.selectedDestinationLocation?.lng!! else activity.destinationLongitude
 
                 if (!putCoordinatePairOrAbort(
                         params,
                         "latitude",
                         "longitude",
-                        activity.sourceLatitude,
-                        activity.sourceLongitude,
+                        finalPickupLat,
+                        finalPickupLng,
                         Preferences.KEY_SOURCE_LAT,
                         Preferences.KEY_SOURCE_LONG,
                         "callApiGetRegionFare"
@@ -1540,22 +1545,18 @@ class ApiHelper(private val activity: HomeActivity) {
                         params,
                         "op_drop_latitude",
                         "op_drop_longitude",
-                        activity.destinationLatitude,
-                        activity.destinationLongitude,
+                        finalDropLat,
+                        finalDropLng,
                         Preferences.KEY_DESTINATION_LAT,
                         Preferences.KEY_DESTINATION_LONG,
                         "callApiGetRegionFare"
                     )
                 ) {
                     activity.isRegionFareLoading = false
-                    activity.shimmerLayout?.stopShimmer()
-                    activity.binding!!.includeFindDriver.shimmerViewContainerCarList.stopShimmer()
-                    activity.shimmer_view_container_two?.stopShimmer()
-                    activity.shimmerLayout?.visibility = View.GONE
-                    activity.binding!!.includeFindDriver.shimmerViewContainerCarList.visibility = View.GONE
-                    activity.shimmer_view_dialogFindDriverConfirm?.visibility = View.GONE
                     return
                 }
+
+                logger.d("CREATE_RIDE_REQUEST: SRC='${params["pickup_location_address"]}' ($finalPickupLat,$finalPickupLng), DST='${params["drop_location_address"]}' ($finalDropLat,$finalDropLng)")
 
                 if (activity.isScheduleON) {
                     params["start_date"] = activity.scheduleDateTimeFormate
