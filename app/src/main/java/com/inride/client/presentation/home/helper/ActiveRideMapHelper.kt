@@ -92,7 +92,7 @@ class ActiveRideMapHelper(private val activity: HomeActivity) {
                 .zIndex(100f)
                 .icon(BitmapDescriptorFactory.fromResource(R.drawable.ic_car_marker))
             driverMarker = map.addMarker(markerOptions)
-            android.util.Log.d("ETA_ANIMATION", "ETA_ANIMATION: marker reused=false (new marker added)")
+            android.util.Log.d("DRIVER_MARKER_ANIMATION", "✨ DRIVER_MARKER_ANIMATION: marker_created lat=$lat lng=$lng")
             maybeLoadDriverIcon(iconUrl)
         } else {
             android.util.Log.d("ETA_ANIMATION", "ETA_ANIMATION: marker reused=true (existing marker)")
@@ -107,16 +107,13 @@ class ActiveRideMapHelper(private val activity: HomeActivity) {
             ).toDouble()
 
             val duration = if (isSocketSource) 2000L else 9000L
-            android.util.Log.d("ETA_ANIMATION",
-                "ETA_ANIMATION: prev=(${currentPos.latitude},${currentPos.longitude}) " +
-                "new=($lat,$lng) distanceMeters=${distanceMeters.toInt()} " +
-                "snapThreshold=$SNAP_THRESHOLD_METERS isSocket=$isSocketSource animDuration=${duration}ms"
+            android.util.Log.d("DRIVER_MARKER_ANIMATION",
+                "📐 DRIVER_MARKER_ANIMATION: distance=${distanceMeters.toInt()}m threshold=$SNAP_THRESHOLD_METERS isSocket=$isSocketSource"
             )
 
             if (distanceMeters > SNAP_THRESHOLD_METERS) {
                 // Driver jumped far — app was likely backgrounded. Snap immediately.
-                android.util.Log.w("ETA_ANIMATION", "ETA_ANIMATION: SNAP triggered jump=${distanceMeters.toInt()}m")
-                logger.d("ActiveRide updateDriverMarker: SNAP jump=${distanceMeters.toInt()}m lat=$lat lng=$lng")
+                android.util.Log.w("DRIVER_MARKER_ANIMATION", "⚡ DRIVER_MARKER_ANIMATION: SNAP_JUMP jump=${distanceMeters.toInt()}m")
                 markerAnimator?.cancel()
                 rotationAnimator?.cancel()
                 driverMarker!!.position = latLng
@@ -125,7 +122,7 @@ class ActiveRideMapHelper(private val activity: HomeActivity) {
                 // Bearing is computed from the marker's current animated position to the new
                 // target, so the car faces exactly the direction it is moving on screen.
                 val computedBearing = computeBearingBetween(currentPos, latLng)
-                android.util.Log.d("ETA_ANIMATION", "ETA_ANIMATION: animation started bearing=${computedBearing.toInt()}° duration=${duration}ms")
+                android.util.Log.d("DRIVER_MARKER_ANIMATION", "🎞️ DRIVER_MARKER_ANIMATION: animation_started bearing=${computedBearing.toInt()}° duration=${duration}ms")
                 animateMarkerSmoothly(
                     marker = driverMarker,
                     targetPosition = latLng,
@@ -640,10 +637,10 @@ class ActiveRideMapHelper(private val activity: HomeActivity) {
             }
             addListener(object : android.animation.AnimatorListenerAdapter() {
                 override fun onAnimationEnd(animation: android.animation.Animator) {
-                    android.util.Log.d("ETA_ANIMATION", "ETA_ANIMATION: animation completed → final=(${targetPosition.latitude},${targetPosition.longitude})")
+                    android.util.Log.d("DRIVER_MARKER_ANIMATION", "🏁 DRIVER_MARKER_ANIMATION: animation_completed")
                 }
                 override fun onAnimationCancel(animation: android.animation.Animator) {
-                    android.util.Log.d("ETA_ANIMATION", "ETA_ANIMATION: animation cancelled (new update arrived)")
+                    android.util.Log.d("DRIVER_MARKER_ANIMATION", "🛑 DRIVER_MARKER_ANIMATION: animation_interrupted")
                 }
             })
             start()

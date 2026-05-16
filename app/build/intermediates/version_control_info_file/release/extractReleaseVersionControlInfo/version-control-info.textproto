@@ -1,5 +1,1 @@
-repositories {
-  system: GIT
-  local_root_path: "$PROJECT_DIR"
-  revision: "333a117d1dc37ae88e22c5127f4f2eb60d87a146"
-}
+generate_error_reason: NO_VALID_GIT_FOUND

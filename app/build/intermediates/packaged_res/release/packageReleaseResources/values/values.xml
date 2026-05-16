@@ -221,8 +221,8 @@
     <string name="closed">Close</string>
     <string name="cnf_drop">Confirm DropOff Location</string>
     <string name="color_label">Color - </string>
-    <string name="com.google.firebase.crashlytics.mapping_file_id" ns1:ignore="UnusedResources,TypographyDashes" translatable="false">0926317c40cc417ba35dd8c5af3d7de1</string>
-    <string name="com.google.firebase.crashlytics.version_control_info">"repositories {\n  system: GIT\n  local_root_path: \"$PROJECT_DIR\"\n  revision: \"333a117d1dc37ae88e22c5127f4f2eb60d87a146\"\n}\n"</string>
+    <string name="com.google.firebase.crashlytics.mapping_file_id" ns1:ignore="UnusedResources,TypographyDashes" translatable="false">a3dfdf8263a14c2aa3f440a0acb9afa9</string>
+    <string name="com.google.firebase.crashlytics.version_control_info">"generate_error_reason: NO_VALID_GIT_FOUND\n"</string>
     <string name="conf_pickup_loc">Confirm Pickup Location</string>
     <string name="confirm">Confirm</string>
     <string name="confirm_destination">Confirm Destination</string>

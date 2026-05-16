@@ -80,6 +80,7 @@ class ArrivingDriverViewModel @Inject constructor(
     private val SOCKET_WATCHDOG_TIMEOUT = 15_000L // 15 seconds
 
     private var callbackTimerJob: Job? = null
+    private var currentTrackingId: String? = null
 
     // ─── Initialization ─────────────────────────────────────────────────
 
@@ -88,7 +89,7 @@ class ArrivingDriverViewModel @Inject constructor(
      * from persisted engagement data or session data.
      */
     fun loadRideState() {
-        android.util.Log.d("ETA_FLOW", "✅ ETA_FLOW: arriving_state_opened (loadRideState)")
+        android.util.Log.d("ETA_FLOW_CREATE_RIDE_SUCCESS", "✅ ETA_FLOW: arriving_state_opened (loadRideState)")
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
 
@@ -294,7 +295,12 @@ class ArrivingDriverViewModel @Inject constructor(
 
         // Start ETA polling when driver is en route or at pickup
         if (phase == RidePhase.ACCEPTED || phase == RidePhase.STARTED || phase == RidePhase.RIDE_ON_RIDE || phase == RidePhase.ARRIVED) {
-            startEtaPolling()
+            startDriverTrackingForRide(
+                engagementId = engagement.engagementId?.toString() ?: "",
+                driverId = engagement.driverId?.toString() ?: "",
+                rideStatus = status,
+                source = "apply_engagement_data"
+            )
         }
 
         // Start waiting timer when driver has arrived at pickup
@@ -473,6 +479,54 @@ class ArrivingDriverViewModel @Inject constructor(
         waitingTimerJob = null
     }
 
+    /**
+     * Unified entry point for starting driver tracking (Socket + REST fallback).
+     * Idempotent: If tracking is already running for the same engagementId, it does nothing.
+     */
+    fun startDriverTrackingForRide(engagementId: String, driverId: String, rideStatus: Int, source: String) {
+        val normalizedId = engagementId.trim()
+        if (normalizedId.isEmpty()) {
+            android.util.Log.e("ETA_FLOW_START_TRACKING", "❌ Aborting tracking: engagementId is blank (source=$source)")
+            return
+        }
+
+        // 1. Idempotency Check
+        if (normalizedId == currentTrackingId && etaPollingJob?.isActive == true) {
+            android.util.Log.d("ETA_FLOW_START_TRACKING", "🚫 tracking_already_active for $normalizedId (source=$source)")
+            return
+        }
+
+        // 2. Cleanup if ID changed
+        if (normalizedId != currentTrackingId && currentTrackingId != null) {
+            android.util.Log.d("ETA_FLOW_START_TRACKING", "🔄 engagementId changed ($currentTrackingId -> $normalizedId). Cleaning up old tracking.")
+            stopEtaPolling()
+        }
+
+        currentTrackingId = normalizedId
+        android.util.Log.d("ETA_FLOW_START_TRACKING", "🚀 ETA_FLOW_START_TRACKING: id=$normalizedId, driver=$driverId, status=$rideStatus, source=$source")
+
+        // 3. Update State
+        _uiState.update { it.copy(
+            engagementId = normalizedId,
+            driverInfo = it.driverInfo.copy(driverId = driverId),
+            currentStatus = rideStatus
+        ) }
+
+        // 4. Initialize Sockets (Attaches listeners then joins room)
+        val engagementIdInt = normalizedId.toIntOrNull()
+        if (engagementIdInt != null) {
+            android.util.Log.d("SOCKET_TRACE", "📡 SOCKET_TRACE: initializing_socket for $engagementIdInt")
+            MyApplication.REF_SMART_APPLICATION?.getSocketRequestManager()?.setupDriverEtaSocket(engagementIdInt)
+        }
+
+        // 5. Start REST Polling immediately as primary/fallback
+        android.util.Log.d("ETA_API", "🌐 ETA_API: polling_started_immediately for $normalizedId source=$source")
+        startRestPolling()
+
+        // 6. Start Watchdog
+        startSocketWatchdog()
+    }
+
     // ─── ETA Polling ───────────────────────────────────────────────────
 
     fun startEtaPolling() {
@@ -567,10 +621,9 @@ class ArrivingDriverViewModel @Inject constructor(
     }
 
     private suspend fun fetchDriverETA() {
-        val state = _uiState.value
-
-
-        if (state.engagementId.isBlank()) {
+        val engagementId = _uiState.value.engagementId
+        android.util.Log.d("ETA_API", "📡 ETA_API: fetching_driver_eta for engagement $engagementId")
+        if (engagementId.isBlank()) {
             logger.w("fetchDriverETA: engagementId is blank, skipping API call.")
             return
         }
@@ -583,10 +636,10 @@ class ArrivingDriverViewModel @Inject constructor(
 
         android.util.Log.d("ETA_API", "📡 Calling get-driver-eta API")
         logger.i(
-            "ETA_API_REQUEST: engagement_id=${state.engagementId}, latestLocationLat=$lat, latestLocationLng=$lng, source=$locationSource"
+            "ETA_API_REQUEST: engagement_id=$engagementId, latestLocationLat=$lat, latestLocationLng=$lng, source=$locationSource"
         )
 
-        repository.getDriverETA(state.engagementId, lat, lng, locale)
+        repository.getDriverETA(engagementId, lat, lng, locale)
             .onSuccess { json ->
                 android.util.Log.d("ETA_API", "✅ API Response: $json")
                 try {
@@ -662,6 +715,7 @@ class ArrivingDriverViewModel @Inject constructor(
 
     fun parseEtaResponse(json: JsonObject, isFromSocket: Boolean = false) {
         if (isFromSocket) {
+            android.util.Log.d("SOCKET_TRACE", "📥 SOCKET_TRACE: parsing_socket_payload")
             lastSocketUpdateTime = System.currentTimeMillis()
             if (!_uiState.value.isSocketEtaActive) {
                 android.util.Log.d("ETA_FLOW", "🔄 Switching to SOCKET updates")

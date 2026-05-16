@@ -4558,6 +4558,9 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 "drop=${state.dropLocation?.latitude},${state.dropLocation?.longitude} " +
                 "eta=${state.etaMinutes} recenter=$recenter"
         )
+        if (hasDriverLocation) {
+            android.util.Log.d("DRIVER_MARKER_ANIMATION", "📍 DRIVER_MARKER_ANIMATION: state_received lat=$driverLat lng=$driverLng phase=${state.ridePhase} source=${state.etaSource}")
+        }
 
         val targetLocation = if (state.ridePhase == com.inride.client.presentation.arriving.model.RidePhase.STARTED) {
             state.dropLocation
@@ -4582,6 +4585,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             // rotation is now computed inside ActiveRideMapHelper from the marker's current
             // animated position → new target, so we no longer pre-compute it here.
             // The param is kept for API compatibility but the helper ignores it for smooth updates.
+            android.util.Log.d("DRIVER_MARKER_ANIMATION", "🏎️ DRIVER_MARKER_ANIMATION: updating_marker lat=$driverLat lng=$driverLng")
             activeRideMapHelper.updateDriverMarker(
                 lat = driverLat,
                 lng = driverLng,
@@ -5771,8 +5775,8 @@ fun showHomeUiAfterFindDriver() {
 
     @Subscribe(threadMode = ThreadMode.MAIN)
     fun onEvent(data: com.inride.client.core.network.socket.CustomerArrivedSocket) {
+        android.util.Log.d("SOCKET_TRACE", "📥 SOCKET_TRACE: get_driver_eta_response received on 5013 msg=${data.message.take(200)}")
         logger.d("onEvent CustomerArrivedSocket: ${data.message}")
-        android.util.Log.d("SOCKET_TRACE", "SOCKET_TRACE: get_driver_eta_response received thread=${Thread.currentThread().name} msg=${data.message.take(200)}")
         try {
             val jObj = org.json.JSONObject(data.message)
             val flag = jObj.optInt(com.inride.client.core.fcm.NotificationConstant.KEY_FLAG, 0)

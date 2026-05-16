@@ -67867,8 +67867,6 @@ com.inride.client.presentation.arriving.model.DriverUiInfo:
     public final boolean component7()
     public final java.lang.String component8()
     public final java.lang.String component9()
-    public final com.inride.client.presentation.arriving.model.DriverUiInfo copy(java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,boolean,java.lang.String,java.lang.String,java.lang.String,java.lang.String,com.inride.client.domain.models.LoginOtp.PlateStructure)
-    public static synthetic com.inride.client.presentation.arriving.model.DriverUiInfo copy$default(com.inride.client.presentation.arriving.model.DriverUiInfo,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,boolean,java.lang.String,java.lang.String,java.lang.String,java.lang.String,com.inride.client.domain.models.LoginOtp.PlateStructure,int,java.lang.Object)
     public final java.lang.String getDriverId()
     public final java.lang.String getRating()
 com.inride.client.presentation.arriving.model.EmergencyState:
@@ -67922,6 +67920,7 @@ com.inride.client.presentation.arriving.viewmodel.ArrivingDriverViewModel:
     public final void onCurrentLocationUpdate(double,double,java.lang.String)
     public final void resetRetryCounters()
     public final void showEmergencySheet()
+    public final void startEtaPolling()
     public final void submitCustomFare(java.lang.String)
     public final void updateDropAddress(java.lang.String)
     public final void updatePickupAddress(java.lang.String)
@@ -91368,10 +91367,6 @@ com.inride.client.presentation.home.helper.UserDataHelper:
 com.inride.client.presentation.home.helper.VehicleSelectionHelper:
     public static final int $stable
 com.inride.client.presentation.home.ui.CancelRideSheetState:
-    public static final int $stable
-com.inride.client.presentation.home.ui.ChasingPromoBannerUiState:
-    public static final int $stable
-com.inride.client.presentation.home.ui.WhereToUiState:
     public static final int $stable
 com.inride.client.presentation.lookingfordriver.LookingForDriverActivity:
     public static final int $stable
