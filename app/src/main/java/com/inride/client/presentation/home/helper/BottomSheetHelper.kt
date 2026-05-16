@@ -135,15 +135,11 @@ class BottomSheetHelper(private val activity: HomeActivity) {
                 // (shimmer is active — don't let sheet callbacks re-show the old data)
                 if (activity.isRegionFareLoading) {
                     when (newState) {
-                        BottomSheetBehavior.STATE_COLLAPSED -> {
+                        BottomSheetBehavior.STATE_COLLAPSED, BottomSheetBehavior.STATE_EXPANDED -> {
+                            // Payment card always visible regardless of loading state or sheet position
                             activity.behaviorConfirmButton!!.isHideable = false
                             activity.behaviorConfirmButton!!.setState(BottomSheetBehavior.STATE_EXPANDED)
                             activity.binding!!.includeFindDriver.slidingLayoutBottomConfirm.alpha = 1f
-                        }
-                        BottomSheetBehavior.STATE_EXPANDED -> {
-                            // Expanded at 75% — hide payment bar
-                            activity.behaviorConfirmButton!!.isHideable = true
-                            activity.behaviorConfirmButton!!.setState(BottomSheetBehavior.STATE_HIDDEN)
                         }
                     }
                     return
@@ -175,12 +171,19 @@ class BottomSheetHelper(private val activity: HomeActivity) {
 
                         // Requirement Step 5: Recenter map for collapsed sheet
                         activity.mapHelper.updateFindDriverCameraBoundsDebounced("bottom_sheet_collapsed")
+
+                        android.util.Log.d("FIND_DRIVER_BOTTOM_SHEET_RENDER",
+                            "sheetState=COLLAPSED " +
+                            "vehicleListVisible=${activity.recyclerViewVehicleSecond?.visibility == View.VISIBLE} " +
+                            "showPaymentCard=true")
                     }
                     BottomSheetBehavior.STATE_EXPANDED -> {
-                        // Expanded (75% max): full vehicle list, payment hidden
+                        // Expanded (75% max): full vehicle list, payment card STILL VISIBLE
                         activity.isVehicleSheetExpanded = true
-                        activity.behaviorConfirmButton!!.isHideable = true
-                        activity.behaviorConfirmButton!!.setState(BottomSheetBehavior.STATE_HIDDEN)
+                        // Keep payment bar visible and non-hideable in expanded state
+                        activity.behaviorConfirmButton!!.isHideable = false
+                        activity.behaviorConfirmButton!!.setState(BottomSheetBehavior.STATE_EXPANDED)
+                        activity.binding!!.includeFindDriver.slidingLayoutBottomConfirm.alpha = 1f
                         activity.refreshVehicleLists()
 
                         activity.recyclerViewVehicleSecond!!.visibility = View.GONE
@@ -193,6 +196,11 @@ class BottomSheetHelper(private val activity: HomeActivity) {
 
                         // Requirement Step 5: Recenter map for expanded sheet
                         activity.mapHelper.updateFindDriverCameraBoundsDebounced("bottom_sheet_expanded")
+
+                        android.util.Log.d("FIND_DRIVER_BOTTOM_SHEET_RENDER",
+                            "sheetState=EXPANDED " +
+                            "vehicleListVisible=${activity.recyclerViewVehicle?.visibility == View.VISIBLE} " +
+                            "showPaymentCard=true")
                     }
                 }
                 if (activity.promoBannerState.isVisible) {
@@ -211,11 +219,9 @@ class BottomSheetHelper(private val activity: HomeActivity) {
                 activity.recyclerViewVehicleSecond!!.alpha = 1f - listSwapProgress
                 activity.recyclerViewVehicle!!.alpha = listSwapProgress
 
-                // Payment section: fade out as sheet expands (0.5→1.0)
+                // Payment card always visible at full opacity in all sheet positions
                 try {
-                    val paymentAlpha = ((1f - slideOffset) / 0.5f).coerceIn(0f, 1f)
-                    activity.binding!!.includeFindDriver.slidingLayoutBottomConfirm.alpha =
-                        if (slideOffset > 0.5f) paymentAlpha else 1f
+                    activity.binding!!.includeFindDriver.slidingLayoutBottomConfirm.alpha = 1f
                 } catch (_: Exception) {}
 
                 // Slide current location button and Google logo with bottom sheet

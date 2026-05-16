@@ -32,6 +32,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.font.FontWeight
@@ -158,7 +159,7 @@ fun ArrivingDriverScreenContent(
                 contentAlignment = Alignment.Center
             ) {
                 PoppinsText(
-                    text = "Request Callback: $timeStr",
+                    text = stringResource(R.string.request_callback, timeStr),
                     color = Color.White,
                     fontWeight = FontWeight.Bold,
                     fontSize = 16.sp
@@ -265,7 +266,7 @@ fun ArrivingDriverScreenContent(
         ) {
             Icon(
                 painter = painterResource(R.drawable.ic_current_location_black),
-                contentDescription = "My Location",
+                contentDescription = stringResource(R.string.my_location),
                 tint = Color.Unspecified,
                 modifier = Modifier.size(44.dp)
             )

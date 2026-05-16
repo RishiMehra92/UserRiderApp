@@ -745,7 +745,7 @@ fun ChasingPromoBanner(
                     }
                 }
                 PoppinsText(
-                    text = "Ride Status",
+                    text = stringResource(R.string.ride_status),
                     fontSize = 9.sp,
                     color = Color.White.copy(alpha = 0.6f)
                 )

@@ -71,12 +71,12 @@ class BottomSheetSTCPayDialog(
                     startActivity(Intent(ctx, PayoutHistoryActivity::class.java))
                     activity?.finish()
                 } catch (e: Exception) {
-                    Toast.makeText(ctx, "Something went wrong", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(ctx, ctx.getString(com.inride.client.R.string.something_went_wrong), Toast.LENGTH_SHORT).show()
                 }
             }
 
             override fun onFailure(call: Call<JsonObject>, t: Throwable) {
-                Toast.makeText(ctx, "Request failed. Please try again.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(ctx, ctx.getString(com.inride.client.R.string.request_failed_try_again), Toast.LENGTH_SHORT).show()
             }
         })
     }

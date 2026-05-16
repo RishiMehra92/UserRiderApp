@@ -1500,7 +1500,7 @@ private fun HomeTabListItem(
         // Distance (for metro stations)
         if ((typeId == 13 || typeId == 20 || typeId == 22) && !item.distanceBetween.isNullOrEmpty()) {
             PoppinsText(
-                text = "${item.distanceBetween} km",
+                text = "${item.distanceBetween}${stringResource(R.string.distance_km_suffix)}",
                 fontSize = 12.sp,
                 color = InRideColors.GreyText,
                 modifier = Modifier.padding(end = 8.dp)

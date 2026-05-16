@@ -215,7 +215,9 @@ private fun StandardRegionContent(
                         text = if (isBusy) {
                             stringResource(R.string.busy)
                         } else {
-                            "${region.nearestDriverEta ?: 0} ${stringResource(R.string.min)} ${stringResource(R.string.away)}"
+                            val min = stringResource(R.string.min).trim()
+                            val away = stringResource(R.string.away).trim()
+                            "${region.nearestDriverEta ?: 0} $min $away"
                         },
                         fontSize = 11.sp,
                         color = textColor
@@ -240,12 +242,12 @@ private fun StandardRegionContent(
                     val seatsText = if (isBusy) {
                         "${region.maxPeople ?: 0}"
                     } else {
-
                         val arrivalTime = calculateArrivalTime(
                             region.nearestDriverEta ?: 0,
                             region.rideTime ?: 0
                         )
-                        "${region.maxPeople ?: 0} • ${stringResource(R.string.arrived_by)}$arrivalTime"
+                        val arrivedBy = stringResource(R.string.arrived_by).trim()
+                        "${region.maxPeople ?: 0} • $arrivedBy $arrivalTime"
                     }
                     PoppinsText(
                         text = seatsText,
@@ -465,7 +467,9 @@ private fun HourlyRegionContent(
                             text = if (isBusy) {
                                 stringResource(R.string.busy)
                             } else {
-                                "${region.nearestDriverEta ?: 0} ${stringResource(R.string.min)} ${stringResource(R.string.away)}"
+                                val min = stringResource(R.string.min).trim()
+                                val away = stringResource(R.string.away).trim()
+                                "${region.nearestDriverEta ?: 0} $min $away"
                             },
                             fontSize = 11.sp,
                             color = textColor

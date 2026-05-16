@@ -7,7 +7,6 @@ import android.net.ConnectivityManager
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.compose.setContent
-import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -60,6 +59,7 @@ import com.inride.client.R
 import com.inride.client.core.util.MyApplication
 import com.inride.client.core.common.Preferences
 import com.inride.client.core.interfaces.Internetchange
+import com.inride.client.core.base.BaseComposeActivity
 import com.inride.client.presentation.startbid.StartBidActivity
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.InRideTheme
@@ -85,7 +85,7 @@ import com.inride.client.presentation.offeryourfare.ui.FareSlider
 import kotlin.math.ceil
 
 @AndroidEntryPoint
-class OfferYourFareActivity : AppCompatActivity(), Internetchange {
+class OfferYourFareActivity : BaseComposeActivity(), Internetchange {
 
     private var sourceLatitude = 0.0
     private var sourceLongitude = 0.0
@@ -119,10 +119,8 @@ class OfferYourFareActivity : AppCompatActivity(), Internetchange {
         mReceiver = MyInternetReceiver(this)
         registerReceiver(mReceiver, IntentFilter(ConnectivityManager.CONNECTIVITY_ACTION))
         parseIntent()
-        setContent {
-            InRideTheme {
-                OfferYourFareScreen()
-            }
+        setThemedContent {
+            OfferYourFareScreen()
         }
     }
 
@@ -186,7 +184,7 @@ class OfferYourFareActivity : AppCompatActivity(), Internetchange {
         if (enteredFare < minFare || enteredFare > maxFare) {
             Toast.makeText(
                 this,
-                "Fare must be between $currency$minFare and $currency$maxFare",
+                getString(R.string.fare_range_error, currency, minFare, maxFare),
                 Toast.LENGTH_SHORT
             ).show()
             return
@@ -334,7 +332,7 @@ class OfferYourFareActivity : AppCompatActivity(), Internetchange {
                                 isLoading = false
                                 Toast.makeText(
                                     this@OfferYourFareActivity,
-                                    "Something went wrong",
+                                    getString(R.string.something_went_wrong),
                                     Toast.LENGTH_SHORT
                                 ).show()
                             }
@@ -612,7 +610,7 @@ class OfferYourFareActivity : AppCompatActivity(), Internetchange {
                 Spacer(modifier = Modifier.height(10.dp))
 
                 PoppinsText(
-                    text = "Enter Your Fare",
+                    text = stringResource(R.string.enter_your_fare),
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color(0xFF7B81C4)

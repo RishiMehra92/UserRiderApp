@@ -976,7 +976,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
     var mDriverList: ArrayList<Driver?>? = ArrayList<Driver?>()
     private val homeDriverMarkers = ArrayList<Marker>()
 
-    private fun clearHomeDriverMarkersOnly() {
+    internal fun clearHomeDriverMarkersOnly() {
         android.util.Log.d("DRIVER_LOOKUP_MARKER", "home_driver_markers_cleared_no_driver")
         homeDriverMarkers.forEach { it.remove() }
         homeDriverMarkers.clear()
@@ -2100,6 +2100,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         MarkerHelper().clearCurrentLocationMarker(markersCurrentLocation)
         
         // 3. Explicitly remove and clear nearby drivers
+        clearHomeDriverMarkersOnly()
         if (mDriverList != null) {
             for (driver in mDriverList!!) {
                 if (driver?.marker != null) {

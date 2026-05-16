@@ -117,13 +117,13 @@ fun FareSlider(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 PoppinsText(
-                    text = "Min",
+                    text = stringResource(R.string.min_label),
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Medium,
                     color = InRideColors.DarkBlue
                 )
                 PoppinsText(
-                    text = "Max",
+                    text = stringResource(R.string.max_label),
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Medium,
                     color = InRideColors.DarkBlue

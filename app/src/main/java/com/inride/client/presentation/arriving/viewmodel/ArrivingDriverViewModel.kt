@@ -757,14 +757,14 @@ class ArrivingDriverViewModel @Inject constructor(
             val arrivingIn = context.getString(R.string.arriving_in_time).trim()
             val minLabel = context.getString(R.string.min).trim()
             when (phase) {
-                RidePhase.ACCEPTED -> "$arrivingIn $eta $minLabel"
+                RidePhase.ACCEPTED -> arrivingIn + " " + eta + " " + minLabel
                 RidePhase.STARTED, RidePhase.RIDE_ON_RIDE -> context.getString(R.string.driving_to_destination)
                 RidePhase.ARRIVED -> context.getString(R.string.arrived_for_pickup)
-                else -> "$arrivingIn $eta $minLabel"
+                else -> arrivingIn + " " + eta + " " + minLabel
             }
         } catch (e: Exception) {
             // Fallback for safety
-            "Arriving in $eta min"
+            context.getString(R.string.arriving_in_fallback, eta)
         }
     }
 
@@ -816,7 +816,7 @@ class ArrivingDriverViewModel @Inject constructor(
                     val flag = json.get("flag")?.asInt ?: 0
                     if (flag == 200) {
                         _uiState.update { it.copy(fareAmount = fare) }
-                        _uiEvents.emit(ArrivingUiEvent.ShowToast("Fare updated"))
+                        _uiEvents.emit(ArrivingUiEvent.ShowToast(MyApplication.getInstance().getString(R.string.fare_updated)))
                     }
                 }
                 .onFailure { e ->
@@ -841,7 +841,7 @@ class ArrivingDriverViewModel @Inject constructor(
                 .onSuccess { json ->
                     val flag = json.get("flag")?.asInt ?: 0
                     if (flag == 200) {
-                        _uiEvents.emit(ArrivingUiEvent.ShowToast("Fare offer submitted"))
+                        _uiEvents.emit(ArrivingUiEvent.ShowToast(MyApplication.getInstance().getString(R.string.fare_offer_submitted)))
                     }
                 }
                 .onFailure { e ->
@@ -897,7 +897,7 @@ class ArrivingDriverViewModel @Inject constructor(
                         _uiEvents.emit(ArrivingUiEvent.PickupLocationConfirmed(lat, lng, address))
 
                         // Show API response message in a popup on the Arriving screen.
-                        val apiMessage = msg.takeIf { it.isNotBlank() } ?: "Pickup location updated successfully"
+                        val apiMessage = msg.takeIf { it.isNotBlank() } ?: MyApplication.getInstance().getString(R.string.pickup_location_updated_successfully)
                         android.util.Log.d("UPDATE_LOCATION", "updatePickupLocation: emitting ShowLocationUpdateSuccessPopup message='$apiMessage'")
                         _uiEvents.emit(ArrivingUiEvent.ShowLocationUpdateSuccessPopup(apiMessage))
                     } else {
@@ -934,7 +934,7 @@ class ArrivingDriverViewModel @Inject constructor(
                 }
                 .onFailure {
                     _uiState.update { it.copy(emergencyState = EmergencyState.IDLE) }
-                    _uiEvents.emit(ArrivingUiEvent.ShowError("Emergency alert failed"))
+                    _uiEvents.emit(ArrivingUiEvent.ShowError(MyApplication.getInstance().getString(R.string.emergency_alert_failed)))
                 }
         }
     }
@@ -985,12 +985,12 @@ class ArrivingDriverViewModel @Inject constructor(
                         _uiEvents.emit(ArrivingUiEvent.NavigateToHome())
                     } else {
                         _uiState.update { it.copy(isLoading = false) }
-                        _uiEvents.emit(ArrivingUiEvent.ShowError("Cancellation failed"))
+                        _uiEvents.emit(ArrivingUiEvent.ShowError(MyApplication.getInstance().getString(R.string.cancellation_failed)))
                     }
                 }
                 .onFailure { e ->
                     _uiState.update { it.copy(isLoading = false) }
-                    _uiEvents.emit(ArrivingUiEvent.ShowError("Cancellation failed: ${e.message}"))
+                    _uiEvents.emit(ArrivingUiEvent.ShowError(MyApplication.getInstance().getString(R.string.cancellation_failed) + ": ${e.message}"))
                 }
         }
     }
@@ -1161,21 +1161,16 @@ class ArrivingDriverViewModel @Inject constructor(
 
         Log.d(TAG, "handleDriverLocationUpdate (Socket): lat=$lat, lng=$lng, eta=$etaTime")
         _uiState.update { state ->
-            val newEta = etaTime ?: state.etaMinutes
-            val updatedLabel = if (etaTime != null) {
-                when (state.ridePhase) {
-                    RidePhase.ACCEPTED -> "Arriving in $newEta min"
-                    RidePhase.STARTED -> "Driving to destination"
-                    RidePhase.RIDE_ON_RIDE -> "Driving to destination"
-                    RidePhase.ARRIVED -> "Arrived for pickup"
-                    else -> state.etaLabel
-                }
+            val etaTimeInt = etaTime?.toIntOrNull()
+            val newEtaInt = etaTimeInt ?: state.etaMinutes.toIntOrNull() ?: 0
+            val updatedLabel = if (etaTimeInt != null) {
+                getLocalizedEtaLabel(state.ridePhase, newEtaInt)
             } else state.etaLabel
 
             state.copy(
                 previousDriverLocation = state.driverLocation,
                 driverLocation = newLoc,
-                etaMinutes = newEta,
+                etaMinutes = newEtaInt.toString(),
                 etaLabel = updatedLabel
             )
         }
@@ -1266,7 +1261,7 @@ class ArrivingDriverViewModel @Inject constructor(
                 .onSuccess { json ->
                     val flag = json.get("flag")?.asInt ?: 0
                     if (flag == 200) {
-                        _uiEvents.emit(ArrivingUiEvent.ShowToast("Fare updated successfully"))
+                        _uiEvents.emit(ArrivingUiEvent.ShowToast(MyApplication.getInstance().getString(R.string.fare_updated_successfully)))
                         // After successful update, we might want to refresh the full engagement data
                         // to get the new settled fare from the server.
                         refreshSession()
@@ -1351,14 +1346,15 @@ class ArrivingDriverViewModel @Inject constructor(
     }
 
     private fun buildShareText(state: ArrivingUiState): String {
+        val context = MyApplication.getInstance()
         return buildString {
-            append("I'm on a ride with InRide\n")
-            append("Driver: ${state.driverInfo.name}\n")
-            append("Vehicle: ${state.driverInfo.vehiclePlate}\n")
-            append("From: ${state.pickupAddress}\n")
-            append("To: ${state.dropAddress}\n")
+            append(context.getString(R.string.share_ride_on_inride) + "\n")
+            append(context.getString(R.string.share_driver_label) + state.driverInfo.name + "\n")
+            append(context.getString(R.string.share_vehicle_label) + state.driverInfo.vehiclePlate + "\n")
+            append(context.getString(R.string.share_from_label) + state.pickupAddress + "\n")
+            append(context.getString(R.string.share_to_label) + state.dropAddress + "\n")
             if (state.shareEncryptedId.isNotBlank()) {
-                append("Track: https://inride-admin.com/sharing-ecs/${state.shareEncryptedId}")
+                append(context.getString(R.string.share_track_label) + "https://inride-admin.com/sharing-ecs/" + state.shareEncryptedId)
             }
         }
     }

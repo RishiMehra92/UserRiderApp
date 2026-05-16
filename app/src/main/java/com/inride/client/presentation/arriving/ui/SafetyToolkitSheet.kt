@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -62,7 +63,7 @@ fun SafetyToolkitSheet(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 PoppinsText(
-                    text = "Safety toolkit",
+                    text = stringResource(R.string.safety_toolkit),
                     fontSize = 22.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = Color.Black
@@ -70,7 +71,7 @@ fun SafetyToolkitSheet(
                 IconButton(onClick = onDismiss) {
                     Icon(
                         painter = painterResource(R.drawable.ic_cross_internal_blue),
-                        contentDescription = "Close",
+                        contentDescription = stringResource(R.string.close),
                         modifier = Modifier.size(22.dp),
                         tint = Color.Unspecified
                     )
@@ -79,7 +80,7 @@ fun SafetyToolkitSheet(
 
             // Subtitle
             PoppinsText(
-                text = "Features to help you feel safe and secure while you ride",
+                text = stringResource(R.string.safety_toolkit_subtitle),
                 fontWeight = FontWeight.Medium,
                 color = InRideColors.GreyLight3
             )
@@ -89,8 +90,8 @@ fun SafetyToolkitSheet(
             // ── Emergency Assist ──
             SafetyActionItem(
                 iconRes = R.drawable.help_icon_ic_new,
-                title = "Emergency assist",
-                subtitle = "Call to local authority",
+                title = stringResource(R.string.emergency_assist),
+                subtitle = stringResource(R.string.emergency_assist_subtitle),
                 titleColor = RedNew,
                 onClick = onEmergencyAssist
             )
@@ -100,8 +101,8 @@ fun SafetyToolkitSheet(
             // ── Share Trip Details ──
             SafetyActionItem(
                 iconRes = R.drawable.share_new_ic_icon,
-                title = "Share ride details",
-                subtitle = "Let your friends track your trip",
+                title = stringResource(R.string.share_ride_details),
+                subtitle = stringResource(R.string.share_ride_details_subtitle),
                 titleColor = Color.Black,
                 onClick = onShareTrip
             )
@@ -125,7 +126,7 @@ fun SafetyToolkitSheet(
                 Spacer(modifier = Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     PoppinsText(
-                        text = "InRide Support",
+                        text = stringResource(R.string.inride_support),
                         fontWeight = FontWeight.Medium,
                         color = Color.Black
                     )
@@ -147,7 +148,7 @@ fun SafetyToolkitSheet(
                     }
                     EmergencyState.ACTIVE -> {
                         PoppinsText(
-                            text = "Disabled",
+                            text = stringResource(R.string.disabled),
                             fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = Color.White,
@@ -158,7 +159,7 @@ fun SafetyToolkitSheet(
                     }
                     else -> {
                         PoppinsText(
-                            text = "Call me",
+                            text = stringResource(R.string.call_me),
                             fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = Color.White,

@@ -199,7 +199,7 @@ class RefrralHelper(private val activity: HomeActivity) {
                             }
                             101, 401 -> {
                                 dismissPromoCode()
-                                Toast.makeText(activity.mContext, "Session expired", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(activity.mContext, activity.getString(com.inride.client.R.string.session_expired), Toast.LENGTH_SHORT).show()
                                 val intent = Intent(activity.mContext, ChooseLoginActivity::class.java)
                                 intent.putExtra("no_anim", "yes")
                                 intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)

@@ -125,7 +125,7 @@ class TicketDetailsActivity : BaseComposeActivity() {
 
     private fun handlePlayStop() {
         if (descriptionData.isEmpty() || !descriptionData.contains("https://")) {
-            Toast.makeText(this, "Unable to play!", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.unable_to_play), Toast.LENGTH_SHORT).show()
             return
         }
 
@@ -172,7 +172,7 @@ class TicketDetailsActivity : BaseComposeActivity() {
                         isPlaying = false,
                         playButtonText = getString(R.string.play)
                     )
-                    Toast.makeText(this@TicketDetailsActivity, "Unable to play!", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this@TicketDetailsActivity, getString(R.string.unable_to_play), Toast.LENGTH_SHORT).show()
                     true
                 }
             }

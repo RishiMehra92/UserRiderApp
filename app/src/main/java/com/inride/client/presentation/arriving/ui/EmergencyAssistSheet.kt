@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -56,7 +57,7 @@ fun EmergencyAssistSheet(
             verticalAlignment = Alignment.CenterVertically
         ) {
             PoppinsText(
-                text = "Emergency assist",
+                text = stringResource(R.string.emergency_assist),
                 fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = Color.Black
@@ -76,7 +77,7 @@ fun EmergencyAssistSheet(
                 IconButton(onClick = onDismiss) {
                     Icon(
                         painter = painterResource(R.drawable.dialog_cancel_ic),
-                        contentDescription = "Close",
+                        contentDescription = stringResource(R.string.close),
                         modifier = Modifier.size(40.dp),
                         tint = Color.Unspecified
                     )
@@ -88,7 +89,7 @@ fun EmergencyAssistSheet(
 
         // Description
         PoppinsText(
-            text = "Give operator all information. We don't share it automatically.",
+            text = stringResource(R.string.emergency_assist_desc),
             color = GreyLight3
         )
 
@@ -97,7 +98,7 @@ fun EmergencyAssistSheet(
         // ── Ride address ──
         EmergencyInfoRow(
             iconRes = R.drawable.nav_ride,
-            text = state.pickupAddress.ifBlank { "Current ride location" }
+            text = state.pickupAddress.ifBlank { stringResource(R.string.current_ride_location) }
         )
 
         Divider(color = GreyLight2, modifier = Modifier.padding(vertical = 8.dp))
@@ -138,8 +139,8 @@ fun EmergencyAssistSheet(
             } else {
                 PoppinsText(
                     text = if (state.emergencyNumber.isNotBlank())
-                        "Call ${state.emergencyNumber}"
-                    else "Call",
+                        stringResource(R.string.call_with_number, state.emergencyNumber)
+                    else stringResource(R.string.call),
                     fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = Color.White

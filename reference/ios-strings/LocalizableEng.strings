@@ -1,0 +1,585 @@
+/*
+  Localizable.strings
+  InRide
+
+  Created byInRide Technology ™ on 25/07/23.
+  
+*/
+
+// Phone Number
+
+"enterYourNumber" = "Enter your number";
+"coutinue" = "Continue";
+"enterCode" = "Enter code";
+"aCodeWasSentTo" = "A code was sent to";
+"editPhoneNumber" = "Edit phone number";
+"otpIsIncorrect" = "otp is incorrect";
+"selectCountryCode" = "Select country code";
+"search" = "Search";
+"didntReceiveTheCode" = "Didn't receive the code?";
+"resendTo" = "Resend to";
+"resendCodeBySMS" = "Resend code by SMS";
+"requestCallBack" = "Request call back";
+"selectTypeOfSupport" = "Select type of support";
+"callUs" = "Call Us";
+"chatUs" = "Chat Us";
+"noDataAvailable" = "No Data Available";
+"weWillSendAnSMSCodeToVerifyYourNumber" = "We will send an SMS code to verify your number";
+"phoneNumberShouldBeIn" = "Phone number should be in international format and include \"+\" country code.";
+"resendCodeIn" = "Resend code in";
+"didNotReceiveCode" = "Did not receive code?";
+// Register
+
+"enterYourInfo" = "Enter your Info";
+"fullName" = "Full Name";
+"selectGender" = "Select Gender";
+"enterYourEmail" = "Enter your email";
+"weWillSendYouYourRideReceipts" = "We'll send you your ride receipts";
+"enterReferral" = "Enter referral";
+"referralCodeOptional" = "Referral code (optional)";
+"pleaseEnterEmailAddress" = "Please enter email address";
+"pleaseEnterValidEmailAddress" = "Please enter valid email address";
+"male" = "Male";
+"female" = "Female";
+"preferNotToSay" = "Prefer not to say";
+
+// Side Menu
+
+"editProfile" = "Edit Profile";
+"becomeADriver" = "Apply To Drive with InRide";
+"earnMoneyOnYourSchedule" = "Your Price,Your Earnings";
+"newMenu" = "NEW";
+
+// Home
+
+"inRideConfort" = "InRide Confort";
+"getAComfortableRideWith" = "Get a comfortable ride with one of the best cars around!";
+"fare" = "Fare";
+"cancellation" = "Cancellation";
+"bookingFee" = "Booking fee";
+"seats" = "Seats";
+"thePriceEstimationCanChange" = "The price estimation can change if actual tolls/surcharges differ from estimation (city based). If the jouney changes, the price will be based on rates provided.";
+"offerYourFare" = "Offer Your Fare";
+"ex10SAR" = "00 SAR";
+"recommendedFareAdjustable" = "Recommended Fare, adjustable";
+"offerAReasonableAmountToAttractDriver" = "Offer a reasonable amount to attract driver";
+"requestNow" = "Request Now";
+"okay" = "Okay";
+"averageCurrentFareOnOtherAppsIs" = "Average current fare on
+other apps is";
+"recommendedFare" = "Recommended Fare";
+"raiseUpTo" = "Raise up to";
+"decrease" = "Decrease";
+"currentFare" = "Current fare";
+"increase" = "Increase";
+"raiseFare" = "Raise fare";
+"cancelRequest" = "Cancel request";
+"lookingForDrivers" = "Looking for drivers";
+"didntFindOfferThatSuitYou" = "Didn't  find offer that suit you?";
+"weRecommendYouIncreaseFareOrTryAgain" = "We recommend you increase fare or try again";
+"getMoreOffers" = "Get more offers";
+"changeFare" = "Change Fare";
+"cancelRide" = "Cancel Ride";
+"areYouSureYouWantToCancelRide" = "Are you sure! You want to cancel ride ?";
+"rideDetails" = "Ride details";
+"selectYourPickupTime" = "Select your pickup time";
+"selectThisDateTime" = "Select this date & time";
+"cancel" = "Cancel";
+"distanceTooLong" = "Distance too long";
+"ourServerIsNotAvilableInThisRegion" = "Our server is not avilable in this region";
+"setDestination" = "Set Destination";
+"enterPickup" = "Enter Pickup Location";
+"enterDrop" = "Enter Drop-off Location";
+"whereTo" = "Where To?";
+"now" = "Now";
+"showMore" = "Show More";
+"currentLocation" = "Current Location";
+"decline" = "Decline";
+"accept" = "Accept";
+"beePayment" = "Payment Method";
+"discounts" = "Discounts";
+"cash" = "Cash";
+"enterCode" = "Enter Code";
+"selectInRideConfort" = "Select InRide Confort";
+"setToCurrentDateAndTime" = "Set to current date and time";
+"goodTime" = "GooD Time";
+"isBusyNow" = "is busy now";
+"setPickup" = "Set Pickup";
+"select" = "Select";
+"averageCurrentFareOnOtherAppsIs" = "Average current fare on other apps is";
+"weRecommendRaisingYourFareTo" = "We Recommend raising your fare to";
+"mins" = "Mins";
+"busy" = "Busy";
+"seates" = "seates";
+"changeDestination" = "Change destination";
+"arriveBy" = "Arrived by";
+"min" = "Min";
+"Mins" = "Mins";
+"tapTpEdit" = "Tap To Edit";
+"pickupIn" = "Pickup in";
+"notificationPermission" = "Notification Permissions Required";
+"dontMissAnyRide" = "Allowing notifications is a necessary step to use InRide service effectively.Notifications will be related to ride requests, status and driver offers.";
+"settings" = "Settings";
+"confirmPickupLocation" = "Confirm Pickup Location";
+"confirmDropOffLocation" =  "Confirm Drop-Off Location";
+"raiseTo" =  "Raise to";
+"notNow" =  "Not Now";
+"km"     = "km";
+
+// Profile
+
+"yes" = "Yes";
+"no" = "No";
+"back" = "Back";
+"confirm" = "Confirm";
+"myProfile" = "My Profile";
+"verify" = "Verify";
+"favouriteLocation" = "Favourite location";
+"logout" = "Logout";
+"deleteAccount" = "Delete Account";
+"done" = "Done";
+"gender" = "Gender";
+"phoneNumber" = "Phone number";
+"yourPhoneNumberCantBeChanged" = "Your phone number can't be changed. if you want to link your account to another phone number, please contact customer support.";
+"yourEmail" = "Your Email";
+"example@gmail.com" = "example@gmail.com";
+"verifyEmail" = "Verify email";
+"areYouSureYouWantToLogout" = "Are you sure you want to logout?";
+"deletingYourInRideAccountPermanently" = "Deleting your InRide account permanently?";
+"youWillLoseYourDataAndRideHistory" = "You’ll lose your data and ride history from the app.";
+"deleteAccount" = "Delete account";
+"saveLocation" = "Save Location";
+"addLocation" = "Add Location";
+"addFavouriteLocation" = "Add favourite location";
+"delete" = "Delete";
+"doYouReallyWantToDeleteTheAddress" = "Do you really want to delete the address?";
+"manageSavedLocation" = "Manage saved location";
+"pleaseEnterUserName" = "Please enter user name";
+"thereWasSomeErrorSelectingTheMediaPleaseTryAgain" = "There was some error selecting the media. Please try again.";
+"weWillSendAnEmailToVerifyYourAddress" = "We'll send an email to verify your address.";
+"weSentAnEmailToVerifyThisAddressPleaseCheckInbox" = "We have sent you an email.please check your inbox and verify.";
+"sendAgain"  = "Didn’t receive email?\nSend again";
+"aNewEmailSent" = "A new email sent";
+"emailVerified" = "Email verified";
+
+// Language
+
+"language" = "Language";
+"changeLanguage" = "Change Language";
+"areYouSureYouWantToChangeLanguage" = "Are you sure you want to change language?";
+"english" = "English";
+"arabic" = "العربية (المملكة العربية السعودية)";
+
+// Promotions
+
+"promotions" = "Promotions";
+"getAFreeRide" = "Get a free ride";
+"youKnowYouLoveUs" = "You know you love us, your friends will too";
+"shareWithYourFriends" = "Share with your friends and get 10SR";
+"tapToCopyCode" = "Tap to copy code";
+"inviteFriends" = "Invite Friends";
+"enterPromocode" = "Enter Promocode";
+"thePromoWillBeApplied" = "The promo will be applied to your next trip";
+"apply" = "Apply";
+"promo" = "Promo";
+"maximumPromo" = "Maximum Promo";
+"expiryDate" = "Expiry Date";
+"ridesLeft" = "Rides Left";
+"rideAreas" = "Ride Areas";
+"yourPromotions" = "Your promotions";
+"applied" = "Applied";
+"getFreeRides" = "Get free rides";
+"copied"      = "Copied to clipboard";
+"daysLeft"    = "days left";
+"left"        = "left";
+"referralRewards" = "Referral Rewards";
+"ok"              = "OK";
+"heyThereDownloadInRideUsingMyCode" = "Hey there! Download InRide using my code";
+"andGetInYourWallet" = "and get 50 SAR in your wallet. Download the app";
+"letsRideAndEarnTogether" = "Let's ride and earn together! 🚗💳 #InRide #SavingsOnWheels";
+"nextPromotion" = "Next Promotion";
+
+// Ride History
+
+"rideHistory" = "Ride History";
+"recentRides" = "Recent Rides";
+"scheduleRides" = "Schedule Rides";
+"driverDetailsWillAppearHereOnceACaptainIsAssigned" = "Driver details will appear here once a InRide driver is assigned.";
+"areYouSureYouWantToCancel" = "Are you sure you want to cancel?";
+"weAreFindingYourNearestCaptain" = "We're finding your nearest driver.";
+"noKeepRide" = "No, keep ride";
+"yesCancel" = "Yes, cancel";
+"additionalRideDetailsCanBe" = "Additional ride details can be found in your email receipt";
+"needHelp" = "Need Help?";
+"chatWithUs" = "Chat With Us";
+"payment" = "Payment";
+"rideCancelled" = "Ride Cancelled";
+"total" = "Total";
+"youCanCancelBefore"      = "You can cancel before 60 minutes without any charges.";
+"getInvoice" = "Get Invoice";
+"maximumDiscount" = "Maximum Discount";
+
+// Help
+
+"getHelp" = "Get Help";
+"sendMessage" = "Send Message";
+"callDriver" = "Call Driver";
+"howCanWeHelp" = "How can we help?";
+"supportCases" = "Support cases";
+"supportInbox" = "Support Inbox";
+"readMessage" = "Read message";
+"getHelpWithARecentRide" = "Get help with a recent ride";
+"selectAnOlderRide" = "Select an older ride";
+"youHaventTookAnyRideLetsOrderNow" = "You haven’t took any ride , let’s order now";
+"pleaseEnterDescription" = "Please enter description";
+"describeYourIssue" = "Describe your issue";
+"journeyIssues" = "Ride Issues";
+"browseCommonTripRelatedIssues" = "Select common ride-related problems and our expert support team will assist you shortly.";
+"contactUs" = "Contact us";
+"chatWithUsViaWhatsApp" = "Chat with us (via WhatsApp)";
+"emailSupport" = "E-mail support";
+"ID" = "ID";
+"pleaseInstallWhatsapp" = "Please install whatsapp";
+"pleaseEnterDescription" = "Please enter description";
+"mailCancelled" = "Mail Cancelled";
+"mailFailed" = "Mail Failed";
+"mailSaved" = "Mail Saved";
+"thankyouForContacting" = "Thank you for contacting us InRide team will respond soon";
+"cantSendEmail" = "Can't send email";
+"helloThisIs" = "Hello this is";
+"sendUsAnEmail" = "Send us an email";
+
+
+// Set Map
+
+"setPickupLocation" = "Confirm pickup Location";
+"setDropLocation" = "Confirm drop Location";
+
+
+// Save Location
+
+"enterTitle" = "Enter Title";
+"pleaseEnterTitle" = "Please enter title";
+"save" = "Saved";
+
+
+// Driver Request
+
+"whatWentWrong" = "What went wrong?";
+"cancellationReason" = "Cancellation reason";
+"updateFare" = "Update Fare";
+"declined" = "Declined";
+"lookingForDriver" = "Looking for driver";
+"theDriverWillBeOnTheirWay" = "The driver will be on their way sa soon as they confirm.";
+"editDestination" = "Edit Destination";
+"safety" = "Safety";
+"chat" = "Chat";
+"shareRideDetails" = "Share ride details";
+"contactDriver" = "Contact driver";
+"doYouReallyWantToCancelTheRide" = "Do you really want to cancel the ride?";
+"youMightHaveToWaitLongerIfYouCancel" = "You might have to wait longer if you cancel.";
+"iAmInRideAddressShare" = "I am InRide. Address share";
+"pleaseDescribeTheProblem" = "Please describe the problem";
+"pleaseEnterReason" = "Please enter Reason";
+"updateFareRequest" = "Update fare request";
+"arrivingIn" = "Arriving in";
+"drivingToDestination" = "Driving to destination";
+"arrivedForPickup" = "Arrived for pickup";
+"cancellationChargeOf" = "Cancellation charge of";
+"willBeAppliedIf" = "will be applied, if you cancel after";
+"minutes"          = "minutes.";
+"confirmLocation"   = "Confirm Location";
+"safetyToolkit"   =  "Safety toolkit";
+"featuresToHelpYouFeelSafe" = "Features to help you feel safe and secure while you ride";
+"emergencyAssist"  = "Emergency assist";
+"callToLocalAuthority" = "Call to local authority";
+"letYourFriendsTrackYourRide" = "Let your friends track your ride";
+"shareYourLocationInformationAndCarDetails" = "Share your location information and car details with the operator";
+"call"     = "Call 911";
+"youCantChangeThePickupLocation" = "You can't change the pickup location";
+ "notePleaseConfirmNewFare" = "Note: Please confirm new fare with driver before sending request";
+"sendRequest" = "Send request";
+
+
+// Chat
+
+"startYourConversationWithDriver" = "Start your conversation with";
+"typeYourMessage" = "Type your message";
+"pleaseEnterMessage" = "Please enter message";
+"hello" = "Hello";
+"ImHere" = "I'm here";
+"ImOnMyWay" = "I'm on my way";
+"heyWhereAreYou" = "Hey, where are you?";
+"whereAreYou" = "Where are you?";
+"imOutSide" = "I'm outside";
+"howLongToArriver" = "How long to arriver?";
+"imWaiting" = "I'm waiting";
+
+// Unauthorize
+
+"sessionExpired" = "Session expired";
+"loggedInAnotherDevice" = "You have been logged out and logged-in on another device";
+"signInAgain" = "SIGN-IN AGAIN";
+
+
+// Review
+
+"howWasYourExperienceWith" = "How was your experience with";
+"totalRideFare" = "Total ride fare";
+"whatCanBeImproved" = "What can be improved?";
+"selectOneOrMoreIssues" = "Select one or more issues";
+
+// Payments
+
+"payments" = "Payments";
+"walletBalance" = "Wallet balance";
+"seeTransactions" = "See transactions";
+"paymentMethods" = "Payment methods";
+"addFund" = "Add Fund";
+"addDebitCreditCard" = "Add debit/credit card";
+"myCard" = "My Card";
+"walletTransaction" = "Wallet Transaction";
+"addFundsFrom" = "Add funds from";
+"next" = "Next";
+"expirationDate" = "Expiration date";
+"youCanFindThisDateOnFrontOfYourCard" = "You can find this date on the front of your card.Usually its under your card number.";
+"gotIt" = "Got it";
+"expirationDate" = "Expiration date";
+"addNewCard" = "Add new card";
+"yourPaymentInfoIsStoredSecurely" = "Your payment info is stored securely";
+"cardNumber" = "Card number";
+"expiryDate" = "Expiry date";
+"cvv" = "CVV";
+"inOrderToVerifyYourAccount"  = "In order to verify your account we may charge your account with small amount that will be refunded.";
+"addCard" = "Add Card";
+"securityCode" = "Security code";
+"youCanFindThisThreeDigitCodeOnTheBackOfYourCard" = "You can find this three digit code on the back of your card.";
+"enterCardNumber" = "Enter card number";
+"enterDate" = "Enter date";
+"enterCode" = "Enter code";
+"cardNumberIsInvalid" = "Card number is invalid";
+"enterCorrectDate" = "Enter correct date";
+"cvvIsInvalid" = "CVV is invalid";
+"enterCorrectDate" = "Enter correct date";
+"applePay" = "Apple Pay";
+"stcPay" = "STC Bank";
+"savedCards" = "Saved Cards";
+"payWithCard" = "Pay with Card";
+"payWithSTCPay" = "Pay with STC Bank";
+"payWithApplePay" = "Pay with ApplePay";
+"transactionSuccessful" = "Transaction successful , Amount added in your wallet";
+"lastWalletBalance" = "Previous balance";
+"afterWalletBalance" = "After Transaction balance";
+"rideID" = "Ride ID";
+
+// IssueBox
+
+"issueBox" = "Support Box";
+"open" = "Open";
+"pending" = "Pending";
+"resolved" = "Resolved";
+"closed" = "Closed";
+"subject" = "Subject:";
+"driverDispute" = "Driver dispute:";
+"agentReply" = "Agent Reply:";
+"status" = "Status";
+
+// Title/SubTitle
+
+"noTransactionsFound" = "No transactions found.";
+"noTransactionsFoundSubTitle" = "Your transaction history will appear with details of your past rides and payments.";
+"noTicketsFound" = "No tickets found.";
+"noTicketsFoundSubTitle" = "Your ticket history will appear here with details of your past support requests and inquiries.";
+"noRideFound" = "It looks like you haven't taken any rides yet.";
+"noRideFoundSubTitle" = "Your recent ride history \nwill appear here.";
+"noScheduledRideFound" = "You haven't scheduled any rides yet.";
+"noScheduledRideFoundSubTitle" = "This is where your upcoming \nscheduled rides will appear.";
+"noPromotionsFound" = "You don't have any promotions at the moment.";
+"noPromotionsFoundSubTitle" = "Stay tuned for upcoming \npromotions and offers.";
+"Recent" = "Recent";
+"Minimum Fare limit" = "Minimum Fare limit";
+"Provided By:" = "Provided By: ";
+"paymentFailed" = "Payment Failed";
+"fareAdjustable" = "Offer Your Fare";
+"minimum recharge" = "Please enter an amount equal to or above the minimum recharge value of";
+"schedule"       = "Schedule";
+"yourScheduledRideHasBeenConfirmed" = "Your scheduled ride has been confirmed";
+"okayGotIt" = "Okay got it";
+"manageThisRide" = "Manage this ride";
+"closeApp"        = "Close App";
+"yourDriverIsFinishingAnotherRideNearby" = "Your driver is finishing another ride nearby.";
+"switchedFromCashToApplePay" = "Switched from Cash or Wallet Payment to Apple Pay";
+"switchedFromApplePayToCash" = "Switched from Apple Pay to Cash or Wallet Payment";
+"updateCurrentLocation"      = "Update current location";
+"permissionRequired"      = "Permission Required";
+"allowYourLocation"      = "Allow your location and let us know where you are, so we can pick you up at the right spot and find nearby vehicles around you.";
+"cashOrWalletPayment" = "Cash or Wallet Payment";
+"ifYourWalletHaveSufficientBalance" = "If your wallet have sufficient balance, it will be charged first.";
+"amountToBePaid" = "Amount to be paid";
+"walletPayment" = "Wallet payment";
+"rideFare"     = "Ride Fare";
+"oops"         = "Oops!";
+"noDriversAvailable"         = "No drivers available near by right now. Please try again shortly.";
+"inRideTeamCallMe" = "InRide Team (Call me)";
+"inRideOperationsTeamHasBeenNotified" = "InRide Operations team has been notified and you will receive a call shortly.";
+"callMe" = "Call me";
+"everythingIsOk"  = "Everything is ok, I don’t need help anymore";
+"disable" = "Disable";
+"inRideSupport" = "InRide Support";
+"newDestinationFare" = "New Destination Fare";
+"previousFare" = "Previous Fare";
+"newFare" = "New Fare";
+"pleaseConfirmUpdatedFare" = "Please confirm updated fare";
+"lookingForAnotherDriver"   = "Looking for another driver";
+"thePreviousDriver"   = "The previous driver couldn't confirm your order";
+"requestPayout"  = "Withdrawal Request";
+"withdrawHistory"  = "Withdrawal History";
+"enterAmount"     = "Enter Amount";
+"sendRequest"    = "Send Request";
+"payoutHistory" = "Withdrawal History";
+"payoutRequested" = "Withdraw requested";
+"denied" = "Denied";
+"confirmStcPayNumber"  = "Confirm your Stc Bank number";
+"confirmStcPayNote"   = "Note: Make sure the number you entered is correct Once the transfer is completed, we cannot be held responsible for any errors.";
+"approve" = "Approve";
+"clientPayout" = "Client payout";
+"withdrawByAccount" = "Withdraw by Bank";
+"withdrawBySTCPAY" = "Withdraw by STC Bank";
+"confirmYourAccount"  = "Select Your Bank";
+"accountName" = "Account name";
+"iBan" = "IBAN";
+"withdrawalRequest" = "Withdrawal Request";
+"payoutRequest"  = "Withdrawal Request";
+"sendCredits" = "Send Credits";
+"requestCredits"  = "Request Credits";
+"transferHistory"  = "Transfer history";
+"transferSomeone"  = "Transfer Someone";
+"addNote" = "Add Note";
+"sendCredit"  = "Send Credit";
+"raiseTicketByTextMessage" = "Raise ticket by text message";
+"raiseTicketByVoiceMessage" = "Raise ticket by voice message";
+"startRecording"      = "Start Recording";
+"reRecordAgain"      = "Record Again";
+"listenMessage"      = "Listen Message";
+"stopRecording"      = "Stop Recording";
+"pleaseEnsureYourMessageIsLoud" = "Please ensure your message is loud and clear, and it should not exceed more than 2 minutes.";
+"enteredAmountNote"      = "Note: please enter total cash amount you received from customer.";
+"pleaseEnterAValidAmount" = "Please enter a valid amount.";
+"cashCollected" = "Cash Collected";
+"play"  = "Play";
+"pause"  = "Stop";
+"voiceTicket" = "Voice Ticket";
+"recording" = "Recording";
+"submit" = "Submit";
+"noteOfRecipient" = "Note of recipient";
+"sendInvite"  = "Send Invite";
+"creditsSentSuccessfully" = "Credits sent successfully";
+"requestSentSuccessfully" = "Request sent successfully";
+"sendCreditTo" = "Send Credit To:";
+"requestCreditTo" = "Request Credit To:";
+"youHaveSuccessfullyRequestedCreditFrom" = "You've successfully requested credit from";
+"yourCreditSuccessfullyTransferredTo" = "Your credit successfully transferred to";
+"backToHome" = "Back to home";
+"newRequest" = "New request";
+"success" = "Success";
+"sendPaymentToNewPhoneNumber" = "Send payment to new phone number";
+"contactList" = "Contact List";
+"followUs" = "Follow Us";
+"reject"   = "Reject";
+"transferHistoryTitle" = "Transfer History";
+"sentCredits" = "Sent Credit's";
+"timeout" = "Timeout";
+"unsavedContact" = "Unsaved Contact";
+"note" = "Note:";
+"sentTo" = "Sent To";
+"requestFrom" = "Request From";
+"transactionID" = "Transaction ID:";
+"requestTo" = "Request To";
+"enterPromo" = "Enter Promo Code";
+"oopsInvalidPromoCode" = "Oops! Invalid promo code.";
+"applyCode" = "Apply Code";
+"enterPromoCodeDiscount" = "Enter Promo Code";
+"enterPromoCodeDiscountEmpty" = "Please enter promo code";
+"freeWaiting" = "Free waiting";
+"paidWaiting" = "Paid waiting";
+"invalidAmount" = "Please enter a fare above the previously agreed amount.";
+"tnc" = "T&C :";
+"addAPlace" = "Add places";
+"cashPayment" = "Cash Payment";
+"inrideWallet" = "Wallet";
+"yourWalletBalanceIs" = "Your wallet balance is";
+"switchedToCash" = "Switched to Cash Payment";
+"switchedToWalletPayment" = "Switched to Wallet Payment";
+"switchedToApplePay" = "Switched to Apple Pay";
+"unableToConnectToTheServer" = "Unable to connect to the server.Please check your internet connection and try again or relaunch the app.";
+"retry" = "Retry";
+"tryAgain" = "Try again";
+"Something went wrong" = "Something went wrong";
+"verified" = "Verified";
+"driverProvidedBy" = "Driver provided by:";
+"taxiCompanyName" = "Taxi company name:";
+"licenseNo" = "License no:";
+"companyRating" = "Company Rating:";
+"notifications" = "Notifications";
+"noNotificationsFound" = "You don’t have any notifications yet.";
+"noNotificationFoundSubTitle" = "Stay tuned for leatest updates!";
+"MIN" = "Min";
+"HRS" = "Hrs";
+"Kms" = "Kms";
+"hourlyRides" = "Hourly Rides";
+"away" = "Away";
+"extraTime" = "Extra Time";
+"reservedTime" = "Reserved Time";
+"bookAgain" = "Book Again";
+"teamInride" = "Team InRide";
+"lastActive" = "Last Active";
+"minAgo" = "min ago";
+"driverCardNumber" = "Driver Card Number:";
+"viewPdf" = "View PDF";
+"rides"   = "Rides";
+"download" = "Download";
+"orderNow" = "Order Now";
+"setYourFare" = "Set Your Fare";
+"adjustYourFare" = "Adjust Your Fare";
+"slideToCancel" = "Slide To Cancel";
+"pleaseEnableMicrophoneAccess" = "Please enable microphone access in Settings to record audio.";
+"openSettings" = "Open Settings";
+"voiceMessage" = "Voice message";
+"countinueWithPhone" = "Continue with Phone";
+"countinueWithPhoneNumber" = "Continue with Phone number";
+"continueWithApple" = "Continue with Apple";
+"or" = "OR";
+"continueWithGoogle" = "Continue with Google";
+"balance" = "Balance";
+"withdrawal" = "Withdrawal";
+"selectBank" = "Select Bank";
+"enterIban" = "Enter IBAN Number";
+"setMap" = "Set on Map";
+"start" = "Start";
+"destination" = "Destination";
+"driverViewingReq" = "driver viewing your request";
+"driversViewingReq" = "drivers viewing your request";
+"notFindOffer" = "Did't find offer that suit you?";
+"increaseFareText" = "We recommend you increase your fare or try again";
+"minimum" = "Min";
+"max" = "Max";
+"addFunds" = "Add Funds";
+"Edit" = "Edit";
+"Whatsapp" = "Whatsapp";
+"Color" = "Color";
+"Vehicle" = "Vehicle";
+"withdraw" = "Withdraw";
+"paymentFailedDesc" = "Your payment could not be completed.Please try again or use another payment method.";
+"paymentCancelled" = "Payment Cancelled";
+"noDriversViewing" = "Matching Nearby drivers";
+"DriverOffering" = "Drivers Offering";
+
+"requestCall" = "Request call";
+"inRideTeamCall" = "InRide Team has been notified,You will receive a call shortly.";
+"wallet_balance_low" = "Your wallet balance is low. Please recharge %1$@ %2$@ to continue booking a ride.";
+"amount_due" = "Amount due";
+"pay_now" = "Pay";
+"outstanding_balance_title" = "You have an unpaid balance";
+"outstanding_balance_desc" = "A pending amount from your last ride must be cleared before booking a new one.";
+"ride_status" = "Ride Status";
+"expired" = "Expired";"

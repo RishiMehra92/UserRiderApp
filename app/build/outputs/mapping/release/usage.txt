@@ -65833,391 +65833,31 @@ com.inride.client.R$raw:
     public static int slide_up_image
     private void <init>()
 com.inride.client.R$string:
-    public static int Cash_to_be_paid
-    public static int _0
-    public static int _00_00_am
-    public static int _1
-    public static int _1234
-    public static int _15_aug_2016_05_30pm_8_5_km
-    public static int _1_0x
-    public static int _1_25x
-    public static int _1_free
     public static int _200
-    public static int _20_kms
-    public static int _20_min
-    public static int _2_5_x
-    public static int _2x
-    public static int _3
-    public static int _432
-    public static int _5000
-    public static int _999
-    public static int _9999999999
-    public static int a_z
-    public static int about
-    public static int about_caps
-    public static int accept_terms_prefix
-    public static int account
-    public static int action
-    public static int action_add_card_accept_card
-    public static int action_add_card_pay_stack
-    public static int action_add_card_pay_way
-    public static int action_add_card_stripe
-    public static int action_add_tip
-    public static int action_edit
-    public static int action_remove
-    public static int activate_code
-    public static int activity
-    public static int add_card_cyber_source
-    public static int add_card_hyperpay_sdk
-    public static int add_card_mada
-    public static int add_card_payments
-    public static int add_card_title
-    public static int add_cash
-    public static int add_contacts
-    public static int add_debit_card
-    public static int add_debit_credit_card
-    public static int add_description_colon
-    public static int add_emergency_contacts
-    public static int add_freecharge_cash
-    public static int add_freecharge_wallet
-    public static int add_home
-    public static int add_image_colon
-    public static int add_mobikwik_cash
-    public static int add_mobikwik_wallet
-    public static int add_money_to_wallet
-    public static int add_more_option
-    public static int add_more_tip_for_better_acceptance
-    public static int add_new_address
-    public static int add_note
-    public static int add_other_value
-    public static int add_paytm_cash
-    public static int add_paytm_money_help_text
-    public static int add_promocode
-    public static int add_referral_code
-    public static int add_wallet
-    public static int add_work
-    public static int add_your_card
-    public static int adding_balance
-    public static int additional_per_km_fare
-    public static int additional_per_min
-    public static int address_book
-    public static int address_colon
-    public static int address_label_matched_message_format
-    public static int advance_booking
-    public static int affordable_auto_rides_online
-    public static int affordable_high_quality_fruits_veggies
-    public static int agent_name
-    public static int agent_response_time
-    public static int ah
-    public static int album_name
-    public static int alert_provide_some_notes
-    public static int alert_to_local_authority
-    public static int all
-    public static int always_available
-    public static int amount_greater_than_fare
-    public static int amount_range
-    public static int and_with_spaces
-    public static int android_data
-    public static int answer
-    public static int applied_on_all_offerings
-    public static int are_you_sure_delete_card
-    public static int are_you_sure_delete_schedule_ride
-    public static int are_you_sure_want_to_disable_emergency
-    public static int are_you_sure_you_want_to_cancel_ride
     public static int arrived_at_pickup
-    public static int arriving_in
-    public static int aug_5_2016
     public static int austria
-    public static int auto
-    public static int autodetecting_otp_sent_to
-    public static int autos
-    public static int avenir
-    public static int avenir_book
-    public static int average_fare
-    public static int back_button
-    public static int back_caps
-    public static int bad
-    public static int bad_feedback
-    public static int bad_only
-    public static int balance_running_low
-    public static int base_fare
-    public static int base_fare_format
-    public static int bee_balance
-    public static int bee_pay_wallet
     public static int bee_payment
     public static int belgium
-    public static int bid_fare
-    public static int bid_greater_amount_err
-    public static int bid_lower_value_err
-    public static int bike_info_colon
-    public static int bike_lock_alert_message
-    public static int book
-    public static int booking_fee
-    public static int booking_scheduled_successfully
-    public static int both
-    public static int bracket_in_format
-    public static int bullet
-    public static int button_pay_now
-    public static int button_proceed_to_checkout
-    public static int call
-    public static int call_driver_phone
-    public static int call_emergency_contact
-    public static int call_jugnoo
-    public static int call_me_in_0_15
-    public static int call_number
-    public static int call_police
-    public static int call_support
-    public static int call_to_book
-    public static int call_us
-    public static int call_your_contacts
-    public static int came_across_auto_driver
-    public static int camera_is_not_accessible
-    public static int camera_permission_required
-    public static int can_be_used_format
-    public static int cancel_ride_caps
-    public static int cancellation
-    public static int cancellation_charges_may_apply
-    public static int cancellation_of_a_ride_more_than_5_minutes_nafter_the_driver_is_allocated_will_lead_to_ncancellation_charges_of_rs_20
-    public static int cancelled
-    public static int cancelled_too_many_rides
-    public static int cannot_apply_offer_during_ride
-    public static int car_number
-    public static int card
-    public static int card_cvv_hint
-    public static int card_expiry_month_hint
-    public static int card_expiry_year_hint
-    public static int card_holder_hint
-    public static int card_name_not_valid
-    public static int card_number
-    public static int card_number_hint
-    public static int cards
-    public static int carrier_charges_may_apply
-    public static int cart_items
-    public static int cash
-    public static int cash_added
-    public static int cash_earned
-    public static int cash_or_wallet
-    public static int cashback
-    public static int cashback_nabc
-    public static int cashback_nkjhkj
-    public static int categories
-    public static int cd_schedule_ride
-    public static int change_destination
-    public static int change_drop_location
-    public static int change_in_fare_on_drop_change
-    public static int change_language_caps
-    public static int change_password
-    public static int change_pickup_linearlayout
-    public static int changed_phone_number_same
-    public static int changes_not_updated_exit
-    public static int chat_with_driver
-    public static int check_balance
-    public static int checkout
-    public static int checkout_immediately_with
-    public static int checkout_our_different_services_from_here
-    public static int checkout_ui_title
-    public static int choose_email_client
-    public static int choose_image
-    public static int choose_other_mode_to_pay
-    public static int choose_pickup
-    public static int choose_your_exact_pickup
-    public static int claim_coupon
-    public static int claim_gift
-    public static int click_here
-    public static int click_to_add_vehicle_number
-    public static int close_to_point_of_interest
-    public static int close_to_saved_location
-    public static int code
-    public static int code_cant_be_empty
-    public static int code_not_matched
+    public static int cancellation_failed
     public static int com_google_firebase_crashlytics_mapping_file_id
     public static int com_google_firebase_crashlytics_version_control_info
-    public static int comfort_affordable_amp_n_fast_rides
-    public static int comments
-    public static int company
-    public static int company_info
-    public static int company_rating
-    public static int complete_profile
-    public static int complete_your_profile_and_earn_cashback
-    public static int complete_your_profile_and_get_free_coupons
-    public static int completed
-    public static int configure_your_emergency_contacts
-    public static int confirm_bank_account
-    public static int confirm_debug_password
-    public static int confirm_payment_via_card_ending_format
     public static int confirm_request
-    public static int confirm_ride
-    public static int confirm_ride_request
-    public static int confirm_stc_pay
-    public static int conn_lost_text
-    public static int conn_lost_title
-    public static int connect_wallets
-    public static int connect_your_wallet_to_grab
-    public static int connection_lost_title
-    public static int contact_number
-    public static int contact_user_format
-    public static int contacts
-    public static int continue_with_cancellation
-    public static int continue_with_phone
-    public static int continueeee
-    public static int convenience_charge
-    public static int convenience_charge_colon
-    public static int convenience_charge_format
-    public static int convenience_charges_rs_10
-    public static int corporate
-    public static int could_not_open_directions
-    public static int couldnt_find_drivers_nearby
-    public static int country_name
     public static int country_picker_header
-    public static int coupon_applied
-    public static int coupon_applied_format
-    public static int created_at_colon
-    public static int current_balance
-    public static int custom_ui_title
-    public static int cvc
-    public static int daily_leaderboard
-    public static int damage_report_item
-    public static int dash
-    public static int data_effective_format
-    public static int date_colon_format
-    public static int date_of_birth
-    public static int debug
     public static int default_web_client_id
-    public static int delete_account_confirm
-    public static int delete_emergency_contact_message
-    public static int delivery
-    public static int delivery_date
-    public static int destination_required
-    public static int details
-    public static int details_colon
-    public static int digits_characters_caps_numbers
-    public static int digits_characters_numbers
-    public static int disable_emergency_mode
-    public static int disable_mock_location
-    public static int disabled
-    public static int discount_with_hiphen
-    public static int dismiss
     public static int distance
-    public static int distance_km_away_format
-    public static int do_you_have_a_referral_code
-    public static int done_schedule
-    public static int dont_have_enough_paytm_balance
     public static int dont_touch_me
-    public static int downloads
-    public static int drag_handle
-    public static int driver_card_number
-    public static int driver_enroute
-    public static int driver_mode
-    public static int driver_phone_not_available
-    public static int driver_preference
-    public static int earned_today
-    public static int earnings
-    public static int earnings_today
-    public static int easy_and_affordable_commute
-    public static int edit_caps
-    public static int edit_destin
-    public static int edit_format
-    public static int edit_place
     public static int egypt
-    public static int email_address
-    public static int email_empty_error
-    public static int email_with_colon
-    public static int emergency_assist
-    public static int emergency_contacts
-    public static int emergency_mode_enabled
-    public static int emergency_mode_enabled_message
-    public static int emergency_mode_enabled_title
-    public static int empty_engagement_id
-    public static int enable_emergency_mode
-    public static int end
-    public static int end_ride
-    public static int end_ride_with_image_text
-    public static int ending_ride
-    public static int engagement_id
-    public static int engagement_info_not_loaded
-    public static int enter_contact_number
-    public static int enter_destination
-    public static int enter_destination_location
-    public static int enter_email_id
-    public static int enter_home_location
-    public static int enter_location
-    public static int enter_location_format
-    public static int enter_number
-    public static int enter_qr_number
-    public static int enter_topup_card_code
-    public static int enter_valid_amount
-    public static int enter_work_location
-    public static int enter_your_email_id_or_phone_number
-    public static int enter_your_name
-    public static int error_bid_value
-    public static int error_empty_fields
     public static int error_listener_not_set
     public static int error_no_countries_found
-    public static int eta
-    public static int everything_is_alright_caps
     public static int everything_is_ok_i_don_t_need_help
-    public static int expected_toll_charge
-    public static int expiry_date
-    public static int explore_more_from_jugnoo
-    public static int external_storage_permission_is_necessary
     public static int extra_time
-    public static int failed
-    public static int failed_get_transaction_id
-    public static int faqs
     public static int fare
-    public static int fare_adjustable
-    public static int fare_details
-    public static int fare_note
-    public static int fare_threshold_distance_message_format
-    public static int fares_updated
-    public static int fatafat
-    public static int fatafat_offering_name
-    public static int fault_condition_colon
-    public static int favourite
+    public static int fare_offer_submitted
     public static int fb_ApplicationID
     public static int fb_ClientToken
-    public static int feature_coming_soon
-    public static int feedback_menu_what_amazing
-    public static int feedback_menu_what_wrong
-    public static int filters
-    public static int final_fare
-    public static int find_a_bike_near_you_and_tap_to_unlock
-    public static int finding_a_driver
-    public static int finish
-    public static int first_amount
-    public static int first_name
-    public static int flat_rs_30_off
-    public static int forgot_password
-    public static int format_x
-    public static int free_call
-    public static int free_coupons
-    public static int free_gift_from_friend
-    public static int free_ride_desc
-    public static int free_rides_caps
-    public static int free_rides_for_life
-    public static int freecharge
-    public static int freecharge_colon
-    public static int freecharge_coupon_selected_but_freecharge_not_added
-    public static int freecharge_coupon_selected_but_freecharge_option_not_selected
-    public static int freecharge_error_case_select_cash
-    public static int freecharge_low_cash
-    public static int freecharge_no_cash
-    public static int freecharge_wallet
-    public static int fresh
-    public static int from_colon
-    public static int game_caps
-    public static int garry_gurcharan
     public static int gcm_defaultSenderId
-    public static int gender
     public static int germany
-    public static int get_a_fast_ride
-    public static int get_anything_delivered_from_anywhere
     public static int get_fare_estimate
-    public static int get_free_discount_coupons
-    public static int get_free_ride
-    public static int get_more_offer
-    public static int get_ride
-    public static int good
     public static int google_api_key
     public static int google_app_id
     public static int google_crash_reporting_api_key
@@ -66225,651 +65865,44 @@ com.inride.client.R$string:
     public static int google_play_services_error
     public static int google_play_services_outdated_please_update
     public static int google_storage_bucket
-    public static int gpay
-    public static int gpay_text
     public static int gps_not_enabled_enable_from_settings
-    public static int grant
-    public static int grant_contact_permission
-    public static int great
-    public static int great_feedback
-    public static int grocery
-    public static int hello
-    public static int hello_blank_fragment
-    public static int hello_user_format
-    public static int help
-    public static int help_caps
-    public static int hint_card_holder_name
-    public static int hint_card_number
-    public static int hint_cvv
-    public static int hint_date
-    public static int hint_tip_amount
-    public static int hired_vehicle_at_hourly_rate
-    public static int history
-    public static int history_caps
-    public static int home
-    public static int hourly_package
-    public static int how_can_help
-    public static int how_to_ride
     public static int hyphen
-    public static int i_am_sure
-    public static int i_want_to_cancel_my_ride_because
-    public static int id_colon
-    public static int if_they_are_interested
-    public static int if_you_are_creating_a_
-    public static int if_your_wallet_have_sufficient_balance_it_will_be_charged_first
-    public static int inbox_caps
-    public static int including_vat
-    public static int incorrect_qr_code
-    public static int incorrect_schedule_time
     public static int india
-    public static int info_message_qr
-    public static int inform_your_friends
-    public static int init
-    public static int inride_audio
     public static int inride_does_not_operate_in_this_area
-    public static int inride_support
-    public static int insert_sd_card
-    public static int invalid_email_error
-    public static int invalid_engagement_id
-    public static int invalid_number
-    public static int invite_via_whatsapp
-    public static int invoice_amount_excluding_any_toll_taxes
-    public static int ios_data
-    public static int issue_journey
-    public static int issue_with_the_recent_order
-    public static int issue_with_the_recent_ride
-    public static int italy
-    public static int item_cancelled
     public static int jordan
-    public static int jugnoo_cash
-    public static int jugnoo_cash_added
-    public static int jugnoo_cash_tnc
-    public static int jugnoo_fab
-    public static int jugnoo_jeanie
-    public static int jugnoo_offerings
-    public static int jugnoo_pokemon
-    public static int jugnoo_star_caps
-    public static int kindly_recommend_us_to_them
-    public static int label_apply
-    public static int label_cancel_payment
-    public static int label_checkout_request
-    public static int label_confirm_ride_request
-    public static int label_remove
-    public static int label_request_expired
-    public static int label_request_expires_in
-    public static int label_sample
-    public static int label_tip_added
-    public static int label_waiting_connection
-    public static int last_amount
-    public static int last_name
-    public static int lb_name
-    public static int lb_no_downloads
-    public static int lb_rank
-    public static int leaderboard
-    public static int legal
-    public static int let_your_friends_track_your_trip
-    public static int lets_ride
     public static int lets_schedule_ride
-    public static int license_no
-    public static int like_us_on_facebook
-    public static int link_mobile_wallet_message
-    public static int link_social_account
-    public static int listen_message
     public static int loading
-    public static int location_accuracy_is_low
     public static int location_not_enabled_enable_from_settings
     public static int location_settings
-    public static int lock
-    public static int lock_ride
-    public static int locking_ride
-    public static int login_cancelled
     public static int logs
-    public static int looking_for_drivers
-    public static int low_wallet
-    public static int luggage_charge
-    public static int mail_us
-    public static int maven
-    public static int maven_l
-    public static int maven_r
-    public static int meals
-    public static int men
-    public static int menus
-    public static int message
-    public static int message_successful_payment
-    public static int middle_amount
     public static int min_caps
-    public static int minus_200
-    public static int mobikwik
-    public static int mobikwik_colon
-    public static int mobikwik_coupon_selected_but_mobikwik_not_added
-    public static int mobikwik_coupon_selected_but_mobikwik_option_not_selected
-    public static int mobikwik_error_select_cash
-    public static int mobikwik_low_cash
-    public static int mobikwik_no_cash
-    public static int mobikwik_wallet
-    public static int mobile
-    public static int money_earned
-    public static int montserrat_m
-    public static int moredirver_trip
-    public static int move_to_your_location
-    public static int mpesa
-    public static int mpesa_wallet
-    public static int msg_adding_tip_can_increase_the_chances_of_booking
-    public static int multiple_stops
-    public static int my_message
-    public static int my_message1
-    public static int my_message2
-    public static int myride
-    public static int na
-    public static int name_is_required
-    public static int name_of_driver
-    public static int name_with_colon
-    public static int need_permission_camera_format
-    public static int need_permission_format
-    public static int need_permission_location_format
-    public static int need_permission_phone_state_format
-    public static int need_permission_sms_format
-    public static int need_permission_storage_format
-    public static int net_tax
-    public static int netherlands
-    public static int never_ask_again
-    public static int new_password
-    public static int new_password_empty_error
-    public static int new_password_length_error_format
-    public static int new_password_same_error
-    public static int nl_add_paytm_wallet
-    public static int nl_change_locality
-    public static int nl_change_phone_number
-    public static int nl_change_phone_number_enter_new_number
-    public static int nl_change_phone_number_please_enter
-    public static int nl_forgot_password
-    public static int nl_forgot_password_help
-    public static int nl_forgot_reset_password
-    public static int nl_log_in
-    public static int nl_login
-    public static int nl_login_facebook
-    public static int nl_login_google
-    public static int nl_login_phone_empty_error
-    public static int nl_min_fare
-    public static int nl_offers
-    public static int nl_otp_enter_otp
-    public static int nl_otp_verification
-    public static int nl_per_km
-    public static int nl_per_min
-    public static int nl_signup
-    public static int nl_signup_email
-    public static int nl_signup_multiple_accounts_already_created_format
-    public static int nl_signup_multiple_if_you_still_like_to_create_new
-    public static int nl_signup_multiple_please_contact_customer_care
-    public static int nl_signup_multiple_please_login_through
-    public static int nl_signup_name
-    public static int nl_signup_promocode
-    public static int nl_signup_request_registration
-    public static int nl_signup_request_registration_info
-    public static int nl_signup_request_registration_revert_you
-    public static int nl_signup_request_registration_you_have_already_format
-    public static int nl_splash_optional
-    public static int nl_splash_required
-    public static int nl_splash_terms
-    public static int no_available_offers
-    public static int no_campaign_currently
-    public static int no_caps
-    public static int no_card_added
-    public static int no_connection_tap_to_retry
-    public static int no_continue_with_current_pickup
-    public static int no_country_found
-    public static int no_coupons_available
-    public static int no_current_offer_popup_text
-    public static int no_current_offers
-    public static int no_current_transactions
     public static int no_driver_nearby_try_again
-    public static int no_drivers_found
-    public static int no_internet_connection_message
-    public static int no_net_text
-    public static int no_net_title
-    public static int no_promo_code_applied
-    public static int no_scheduled_rides
-    public static int no_scratch_coupon
-    public static int none
-    public static int note
-    public static int notes
-    public static int notification_channel_silent
-    public static int number_of_downloads
-    public static int number_of_first_rides
-    public static int number_should_not_start_with_zero
-    public static int offer_auto_applied_message_format
-    public static int offers
-    public static int offers_and_coupons
-    public static int okay
-    public static int old_password
-    public static int old_password_empty_error
-    public static int one_way
-    public static int online_food_delivering
     public static int oops
     public static int operation_team_call
-    public static int operator_role_accepting
-    public static int operator_role_accepting_nts
-    public static int or_call_directly
-    public static int or_enter
-    public static int or_login_with
-    public static int or_send_directly
-    public static int or_signup_with
-    public static int orange
-    public static int order_date_colon
-    public static int order_fruits_amp_veggies_nwhile_you_ride
-    public static int order_id_colon
-    public static int order_online_from_nearby_stores
-    public static int order_status_colon
-    public static int order_total
-    public static int other
-    public static int other_modes_to_pay
-    public static int otp_cant_be_empty
-    public static int otp_sent_successfully
-    public static int out_station
-    public static int package_rate_format
-    public static int package_starting_at
     public static int pakistan
-    public static int partner_with_format
-    public static int password
-    public static int password_must_be_atleast_six
-    public static int pay_colon
-    public static int pay_for_tip_using
-    public static int pay_for_your_rides_using
-    public static int pay_later
-    public static int pay_online
-    public static int pay_transactions
-    public static int pay_unsuccessful_message
-    public static int pay_via_format
-    public static int pay_with_stc
-    public static int payford_card_failure
-    public static int payment_button_title
-    public static int payment_cancel
-    public static int payment_from
-    public static int payment_to
-    public static int payment_transactions
-    public static int payout
-    public static int payout_by_stc
-    public static int payout_by_stc_bank
-    public static int payout_history
-    public static int paystack_add_card_failure
-    public static int paystack_add_card_success
-    public static int paytm
-    public static int paytm_colon
-    public static int paytm_coupon_selected_but_paytm_not_added
-    public static int paytm_coupon_selected_but_paytm_option_not_selected
-    public static int paytm_error_case_select_cash
-    public static int paytm_low_cash
-    public static int paytm_no_cash
-    public static int paytm_recharge_via_driver_info
-    public static int paytm_wallet
-    public static int paytm_wallet_caps
-    public static int pb65ac0123
-    public static int per_format
-    public static int perm_contacts
-    public static int perm_contacts_rational
-    public static int perm_location_rational_splash
-    public static int perm_location_rational_splash_jugnoo
-    public static int permission_denied_contacts
-    public static int permission_necessary
-    public static int permissions_required
-    public static int phone
-    public static int phone_empty_error
-    public static int phone_number
-    public static int phone_number_cant_be_empty
     public static int pickup_details
-    public static int pickup_loc_cant_change
-    public static int please_add_card_to_proceed
-    public static int please_confirm_you_have_selected_pickup_address
-    public static int please_ensure_your_message
-    public static int please_enter_date_of_birth
-    public static int please_enter_email
-    public static int please_enter_email_or_phone
-    public static int please_enter_name
-    public static int please_enter_one_alphabet
-    public static int please_enter_otp
-    public static int please_enter_password
-    public static int please_enter_password_to_continue
-    public static int please_enter_phone_number
-    public static int please_enter_qr_number_to_continue
-    public static int please_enter_valid_phone
-    public static int please_provide_pickup_and_dest
-    public static int please_select_a_card
-    public static int please_select_appropriate_pickup_and_drop_location_to_continue
-    public static int please_select_date
-    public static int please_select_gender
-    public static int please_select_some_amount
-    public static int please_select_some_contacts_first
-    public static int please_select_time
-    public static int please_select_vehicle
-    public static int please_select_your_dob
-    public static int please_select_your_gender
-    public static int please_specify_the_reason
-    public static int please_wait
-    public static int please_wait_while
-    public static int plus
-    public static int plus_add_new_address
-    public static int poland
-    public static int pool_rides_offer_guaranteed_fares
-    public static int poppins
-    public static int poppins_bold
-    public static int poppins_light
-    public static int poppins_medium
-    public static int poppins_regular
-    public static int pos
-    public static int press_back_again_to_quit
-    public static int priority_tip
-    public static int priority_tip_1x
-    public static int priority_tip_message
-    public static int privacy_policy
-    public static int pro_tip
-    public static int profile_updated
     public static int project_id
-    public static int promo_code
-    public static int promocode_invalid_message_on_signup
-    public static int promotional_banner
-    public static int promotions_caps
-    public static int pros
-    public static int qr_code_too_small
-    public static int raise_to_format
-    public static int rate_app_dialog_message
-    public static int rate_app_dialog_title
-    public static int rate_card
-    public static int rate_now
-    public static int rate_us_on_play_store
-    public static int reaching_in
     public static int reaching_in_time
-    public static int read_less
-    public static int receipt
-    public static int received
     public static int recent_locations
-    public static int recharge
-    public static int recharge_jc_topup_info
-    public static int recharge_now
-    public static int recharge_payout
-    public static int recomeneded_fare
-    public static int refer
-    public static int refer_a_driver
-    public static int refer_a_driver_caps
-    public static int referral_code_applied
-    public static int referrals
-    public static int referrals_tab
-    public static int register
-    public static int registered_as_driver_phone_number_will_be_edited
-    public static int remove
-    public static int remove_popup_message
-    public static int remove_wallet
-    public static int rentals
-    public static int report
-    public static int request_accepted_message
-    public static int request_bee
     public static int request_now
-    public static int request_otp
-    public static int request_otp_message_freecharge
-    public static int request_otp_message_mobikwik
-    public static int request_otp_message_paytm
-    public static int requested_by
-    public static int requested_from
-    public static int required
-    public static int required_field
-    public static int resend_code
-    public static int resend_code_in_0_15
-    public static int resend_otp
     public static int reserverd_time
-    public static int reset
-    public static int resolving_location
-    public static int restarting_your_app
-    public static int resume_after_24_hours
-    public static int retry
-    public static int retry_with_jugnoo_pay
-    public static int retype_password
-    public static int retype_password_different_error
-    public static int retype_password_empty_error
-    public static int review_must_be_in
-    public static int ride_cancelled_by_driver
-    public static int ride_compeleted
-    public static int ride_in_progress
-    public static int ride_summary
-    public static int ride_summary_bad_text
-    public static int ride_time
-    public static int round_trip
-    public static int rs_0100
-    public static int rs_20
-    public static int rupee
-    public static int rupee_0
-    public static int rupees_value_format
-    public static int safety_toolkit
-    public static int sample_address
     public static int saudi_arabia
-    public static int save_notes
-    public static int save_your_drop_location
-    public static int save_your_pickup_location
-    public static int scan_not_complete
     public static int schedule_a_ride
-    public static int schedule_ride_alert
     public static int scheduled_rides
-    public static int sdk_version_number
-    public static int search_3dot
-    public static int search_for_country
-    public static int seats
-    public static int sector_28_chandigarh_nindia
-    public static int sector_37_chandigarh_nindia
-    public static int see_transaction
-    public static int seems_like_an_error
-    public static int select_a_pickup_date_and_time
-    public static int select_an_offer
-    public static int select_drop_location_estimate_fare
-    public static int select_forur_a_country
-    public static int select_offerings
-    public static int select_package
-    public static int select_payment_option
-    public static int select_pickup_amp_drop_address
-    public static int select_route
     public static int select_this_date_time
-    public static int select_time
-    public static int select_vehicle_type
-    public static int selecting_a_pickup_spot
-    public static int send_code
-    public static int send_e_mail
-    public static int send_invoice
-    public static int send_ride_status
-    public static int send_ride_status_more_contacts_message_format
-    public static int send_ride_status_no_contacts_message
-    public static int send_to
-    public static int send_us_an_email
-    public static int send_us_email
-    public static int send_via
-    public static int sending_otp_to
-    public static int server_error_text
-    public static int server_error_title
-    public static int service_charges
-    public static int service_date
-    public static int service_not_available
-    public static int set_preferences_caps
-    public static int set_up_your_profile
-    public static int set_your_destination_location
-    public static int set_your_pickup_location
-    public static int share_detail
     public static int share_the_ride_nsplit_the_fare
-    public static int share_trip_details
-    public static int sharing_your_ride_with
-    public static int show_less
     public static int show_more_camel_case
     public static int side_menu
-    public static int sign_up
-    public static int skip
-    public static int skip_this_step
-    public static int snippet
-    public static int some_error_occured_tap_to_retry
-    public static int some_error_occured_try_again
-    public static int sorry_all_drivers_busy
-    public static int sorry_no_drivers_available_nearby
     public static int spain
-    public static int star_required
-    public static int status
     public static int status_back_online
-    public static int status_colon
-    public static int str_new
-    public static int stripe_add_card_error
-    public static int stripe_delete_card
-    public static int submit_caps
-    public static int submit_feedback_caps
-    public static int successful
-    public static int support_caps
-    public static int support_mail_subject
-    public static int support_ride_issues_title
-    public static int swipe_to_confirm_arrows
-    public static int switch_to_our_other_services
     public static int switzerland
-    public static int t20_world_cup_2016
-    public static int tap_a_bid
-    public static int tap_to_retry
-    public static int tap_to_scratch
-    public static int taxi_company
-    public static int terms_and_conditions
-    public static int terms_conditions
-    public static int terms_of_schedule
-    public static int terms_of_use
-    public static int terrible
-    public static int test_nabc
-    public static int text_call_nearby_drivers
-    public static int text_congestion_time
-    public static int text_help_me_to_book_a_ride
-    public static int text_here_is_what_you_can_do
-    public static int text_no_internet_connection
-    public static int text_rewards
-    public static int text_want_to_prioritize_your_request
-    public static int text_you_can_add_a_tip_to
-    public static int thank_you_for_valuable_feedback
-    public static int thanks_for_ordering_with_us
-    public static int thanks_for_riding_with_us
-    public static int thanks_for_your_valuable_feedback
-    public static int the_normal_fare
-    public static int the_pickup_location_you_have_set_is_different
-    public static int the_promocode_applied
-    public static int this_features_help
-    public static int this_service_not_available
-    public static int this_will_enable_one_touch_login
     public static int time
-    public static int tip
-    public static int tip_the_driver
-    public static int title
-    public static int title_add_tip_for_driver
-    public static int tnc
-    public static int tnc_applied
-    public static int tnc_apply
-    public static int to_be_paid_camel_case
-    public static int to_colon
-    public static int to_use_this_coupon
-    public static int toll_charge
     public static int top_sheet_behavior
-    public static int topup_code_empty
-    public static int total_earnings
-    public static int total_fare
     public static int total_fare_colon
-    public static int tracking_log
-    public static int tranactions
-    public static int transaction_cancelled
-    public static int trip_total
-    public static int trms
-    public static int trouble_description
-    public static int turn_flashlight_off
-    public static int turn_flashlight_on
-    public static int turn_on_location_service
-    public static int txt_contacts_syncing
-    public static int txt_jugnoo_connections
-    public static int txt_no_jugnoo_connections
-    public static int type
-    public static int type_a_name_or_mobile_number
-    public static int type_amount_to_confirm_the_transaction
-    public static int type_bottom
-    public static int type_the_amount_to_confirm_the_transaction
-    public static int unable_to_book_a_ride
-    public static int unable_to_open_whatsapp
-    public static int unfortunately_bee_is_currently_unavailable
-    public static int united_kingdom
-    public static int unknown_response_type
-    public static int unlimited_free_deliveries
-    public static int unlock_ride
-    public static int unlocking_ride
-    public static int update_fare
     public static int update_pickup_location
-    public static int updated_fare
-    public static int updating
-    public static int upload_contact_message
-    public static int upload_contact_no_thanks
-    public static int upload_contact_title
-    public static int upload_contact_yes
-    public static int use_mobile_wallet_powered_by_format
-    public static int use_this_coupon
-    public static int user1
-    public static int user_debt_pay_via_wallet
-    public static int user_debt_settle_balance_message
-    public static int username_empty_error
-    public static int uva_reasigning_driver
-    public static int valid_until_format
-    public static int variety_of_quality_readymade_meals
-    public static int vehicle
-    public static int vehicle_fare_estimate_alert
-    public static int vehicle_fare_estimate_alert_nts
-    public static int vehicle_plate
-    public static int view_card_wallet
-    public static int view_cards
-    public static int view_cards_hyperpaysdk
-    public static int view_more_sharing_options
-    public static int view_pdf
-    public static int view_tranactions
-    public static int visa
     public static int voice_note
-    public static int wait
-    public static int wait_for_address_to_load
-    public static int waiting_for_location
-    public static int waiting_for_response
-    public static int wallet
-    public static int wallet_abort_transaction_alert
-    public static int wallet_caps
-    public static int wallet_promotions
-    public static int wallet_remove_alert
-    public static int wallet_transactions_caps
-    public static int want_to_pay_online
-    public static int want_to_refer_a_driver
-    public static int we_could_not_detect_your_location
-    public static int we_could_not_verify
-    public static int weekly_leaderboard
-    public static int welcome_to_jugnoo
-    public static int what_could_we_improve
-    public static int what_is_bee_wallet
-    public static int what_name
-    public static int what_would_you_like_to_get_done_today
-    public static int what_would_you_like_to_ndo_today
-    public static int who_are_we
-    public static int withdrawl_account
-    public static int women
-    public static int work
-    public static int write_notes_here
-    public static int wrong_address_selected
-    public static int x_2
-    public static int yes_small
-    public static int yes_update_pickup_location
-    public static int you_can_accept_or_decline_bids_from_drivers
-    public static int you_can_add_only_three_contacts
-    public static int you_cant_select_more_images_format
-    public static int you_have_already_created_multiple_accounts_format
-    public static int you_have_disabled_jugnoo_emergency
-    public static int you_have_disabled_permission_format
     public static int you_have_no_scheduleride
-    public static int you_havent_tried_app_yet
-    public static int you_will_not_change_dest
-    public static int your_current_drop_location_will_be_change
-    public static int your_driver_is_on_his_way
-    public static int your_friend_just_gifted_you_a_cashback_coupon_for_your_first_transaction
     public static int your_login_session_expired
-    public static int your_promo_will_appear_here
-    public static int your_referral_code
-    public static int your_ride_has_ended
-    public static int your_ride_has_started
-    public static int your_treat_to_beat_heat_nis_on_the_way
-    public static int your_trips
-    public static int your_wallet_payment
     private void <init>()
 com.inride.client.R$style:
     public static int AlertDialog
@@ -70400,7 +69433,6 @@ com.inride.client.presentation.notification.ui.NotificationSection:
     public final com.inride.client.presentation.notification.ui.NotificationSection copy(java.lang.String,java.util.List)
     public static synthetic com.inride.client.presentation.notification.ui.NotificationSection copy$default(com.inride.client.presentation.notification.ui.NotificationSection,java.lang.String,java.util.List,int,java.lang.Object)
 com.inride.client.presentation.offeryourfare.Hilt_OfferYourFareActivity:
-    void <init>(int)
     public synthetic bridge dagger.hilt.internal.GeneratedComponentManager componentManager()
 com.inride.client.presentation.offeryourfare.OfferYourFareActivity:
     private final java.lang.String getToastMessage()
@@ -89950,7 +88982,7 @@ androidx.compose.foundation.internal.EncodeHelper:
     public static final int $stable
 androidx.compose.foundation.internal.PlatformOptimizedCancellationException:
     public static final int $stable
-androidx.compose.foundation.layout.AlignmentLineKt$$InternalSyntheticLambda$3$008a3dea5eafed74813ca3790da31d02be930012ae202070eed9d3e5fceee641$0
+androidx.compose.foundation.layout.AlignmentLineKt$$InternalSyntheticLambda$2$008a3dea5eafed74813ca3790da31d02be930012ae202070eed9d3e5fceee641$0
 androidx.compose.foundation.layout.AlignmentLineKt$paddingFrom-4j6BHR0$$inlined$debugInspectorInfo$1
 androidx.compose.foundation.layout.AlignmentLineKt
 androidx.compose.foundation.layout.AlignmentLineOffsetDpElement
@@ -91856,6 +90888,9 @@ com.google.android.gms.internal.measurement.zzlm:
     private static int zza(byte[],int,int,com.google.android.gms.internal.measurement.zzni,java.lang.Class,com.google.android.gms.internal.measurement.zzih)
 com.google.android.gms.internal.measurement.zzni:
     public final int zza()
+com.google.android.gms.maps.GoogleMap$CancelableCallback:
+    public abstract void onCancel()
+    public abstract void onFinish()
 com.google.android.gms.maps.internal.zzca:
     public void <init>()
 com.google.android.gms.maps.model.Cap:
@@ -91868,6 +90903,8 @@ com.google.android.gms.maps.model.PatternItem:
     private static final java.lang.String zza
 com.google.android.gms.maps.model.StreetViewSource:
     private static final java.lang.String zza
+com.google.android.gms.maps.zzaa:
+    private final com.google.android.gms.maps.GoogleMap$CancelableCallback zza
 com.google.android.gms.measurement.internal.zzgj:
     private static final java.lang.String zza
 com.google.android.gms.measurement.internal.zzhi
@@ -92192,6 +91229,10 @@ com.inride.client.presentation.activity.SelectCountryActivity:
     public static final int $stable
 com.inride.client.presentation.activity.SendEmailActivity:
     public static final int $stable
+com.inride.client.presentation.activity.ui.ChatUiState:
+    public static final int $stable
+com.inride.client.presentation.adapters.GoogleMapAutocompleteAdapter:
+    public static final int $stable
 com.inride.client.presentation.adapters.HomeTabAdapter:
     public static final int $stable
 com.inride.client.presentation.adapters.SavedPlaceAdapter:
@@ -92201,8 +91242,6 @@ com.inride.client.presentation.adapters.VehiclesRegionAdapterHelper:
 com.inride.client.presentation.adapters.ViewPager2Adapter:
     public static final int $stable
 com.inride.client.presentation.adapters.ui.BottomSheetNoRegionCompose:
-    public static final int $stable
-com.inride.client.presentation.adapters.ui.BottomSheetSTCPayCompose:
     public static final int $stable
 com.inride.client.presentation.addplace.AddPlaceActivity:
     public static final int $stable
@@ -92224,7 +91263,11 @@ com.inride.client.presentation.auth.account.changelanguage.ChangeLanguageActivit
     public static final int $stable
 com.inride.client.presentation.auth.account.changelanguage.ChangeLanguageViewModel:
     public static final int $stable
+com.inride.client.presentation.auth.account.changelanguage.ui.ChangeLanguageUiState:
+    public static final int $stable
 com.inride.client.presentation.auth.account.editaccount.EditAccountViewModel:
+    public static final int $stable
+com.inride.client.presentation.auth.account.editaccount.ui.EditAccountUiState:
     public static final int $stable
 com.inride.client.presentation.auth.account.ui.AccountUiState:
     public static final int $stable
@@ -92242,6 +91285,8 @@ com.inride.client.presentation.auth.login.ChooseLoginViewModel:
 com.inride.client.presentation.auth.login.LoginMobileViewModel:
     public static final int $stable
 com.inride.client.presentation.auth.login.ui.BannerState$Banners:
+    public static final int $stable
+com.inride.client.presentation.auth.login.ui.LoginMobileUiState:
     public static final int $stable
 com.inride.client.presentation.auth.otp.OTPConfirmViewModel:
     public static final int $stable
@@ -92324,6 +91369,8 @@ com.inride.client.presentation.home.helper.VehicleSelectionHelper:
     public static final int $stable
 com.inride.client.presentation.home.ui.CancelRideSheetState:
     public static final int $stable
+com.inride.client.presentation.home.ui.ChasingPromoBannerUiState:
+    public static final int $stable
 com.inride.client.presentation.home.ui.WhereToUiState:
     public static final int $stable
 com.inride.client.presentation.lookingfordriver.LookingForDriverActivity:
@@ -92331,6 +91378,8 @@ com.inride.client.presentation.lookingfordriver.LookingForDriverActivity:
 com.inride.client.presentation.lookingfordriver.LookingForDriverViewModel:
     public static final int $stable
 com.inride.client.presentation.notification.NotificationCenterActivity:
+    public static final int $stable
+com.inride.client.presentation.notification.ui.NotificationCenterUiState:
     public static final int $stable
 com.inride.client.presentation.notification.ui.NotificationSection:
     public static final int $stable
@@ -92411,6 +91460,8 @@ com.inride.client.presentation.savedlocation.SavedLocationActivity:
 com.inride.client.presentation.savedlocation.SavedLocationViewModel:
     public static final int $stable
 com.inride.client.presentation.savedlocation.ui.SavedLocationUiState:
+    public static final int $stable
+com.inride.client.presentation.savedplace.ui.AddSavedPlaceUiState:
     public static final int $stable
 com.inride.client.presentation.schedule.Data:
     public static final int $stable

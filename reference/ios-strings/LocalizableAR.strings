@@ -1,0 +1,588 @@
+/*
+  Localizable.strings
+  InRide
+
+  Created byInRide Technology ™ on 25/07/23.
+  
+*/
+
+
+// Phone Number
+
+"enterYourNumber" = "اضف رقم الجوال";
+"coutinue" = "استمرار";
+"enterCode" = "ادخل الرمز";
+"aCodeWasSentTo" = "تم إرسال الرمز إلى";
+"editPhoneNumber" = "تعديل رقم الجوال";
+"otpIsIncorrect" = "الكود غير صحيح";
+"selectCountryCode" = "رمز البلد";
+"search" = "بحث";
+"didntReceiveTheCode" = "لم يصلك الرمز؟";
+"resendTo" = "أرسل مرة أخرى";
+"resendCodeBySMS" = "أرسل مرة أخرى إلى";
+"requestCallBack" = "طلب معاودة الاتصال";
+"selectTypeOfSupport" = "اختر نوع الدعم";
+"callUs" = "اتصل بنا";
+"chatUs" = "دعم الدردشة";
+"noDataAvailable" = "لا تتوافر بيانات";
+"weWillSendAnSMSCodeToVerifyYourNumber" = "سنرسل لك رمز لتحقق";
+"phoneNumberShouldBeIn" = "يجب أن يكون رقم الجوال بصيغة دولية وأن يتضمن رمز البلد \"+\".";
+"resendCodeIn" = "إعادة إرسال الرمز";
+"didNotReceiveCode" = "لم تتلق رمز؟";
+// Register
+
+"enterYourInfo" = "المعلومات الخاصة بك";
+"fullName" = "الاسم كامل";
+"selectGender" = "الجنس";
+"enterYourEmail" = " بريدك الإلكتروني";
+"weWillSendYouYourRideReceipts" = "سيتم إرسال فواتير الرحلات عبر الايميل المضاف";
+"enterReferral" = " كود الإحالة";
+"referralCodeOptional" = "كود الإحالة (إختياري)";
+"pleaseEnterEmailAddress" = "الرجاء إدخال عنوان البريد الإلكتروني";
+"pleaseEnterValidEmailAddress" = "الرجاء إدخال عنوان بريد إلكتروني صالح";
+"male" = "ذكر";
+"female" = "أنثى";
+"preferNotToSay" = "افضل عدم القول";
+
+// Side Menu
+
+"editProfile" = "تعديل الملف الشخصي";
+"becomeADriver" = "انضم ككابتن";
+"earnMoneyOnYourSchedule" = "انضم إلينا وضاعف دخلك ";
+"newMenu" = "جديد";
+
+// Home
+
+"inRideConfort" = "InRide Confort";
+"getAComfortableRideWith" = "Get a comfortable ride with one of the best cars around!";
+"fare" = "أجرة";
+"cancellation" = "إلغاء";
+"bookingFee" = "رسوم الحجز";
+"seats" = "المقاعد";
+"thePriceEstimationCanChange" = "The price estimation can change if actual tolls/surcharges differ from estimation (city based). If the jouney changes, the price will be based on rates provided.";
+"offerYourFare" = "اعرض الأجرة الخاصة بك";
+"ex10SAR" = " 00 ريال";
+"recommendedFareAdjustable" = "الأجرة الموصى بها، قابلة للتعديل";
+"offerAReasonableAmountToAttractDriver" = "عرض مبلغ معقول للحصول على سائق";
+"requestNow" = "اطلب الآن";
+"okay" = "تم";
+"averageCurrentFareOnOtherAppsIs" = "متوسط الأجرة الحالية على التطبيقات الأخرى هو";
+"recommendedFare" = "الأجرة الموصى بها";
+"raiseUpTo" = "رفع ما يصل إلى";
+"decrease" = "ينقص";
+"currentFare" = "الأجرة الحالية";
+"increase" = "يزيد";
+"raiseFare" = "رفع الأجرة";
+"cancelRequest" = "إلغاء الطلب";
+"lookingForDrivers" = "أبحث عن السائقين";
+"didntFindOfferThatSuitYou" = "لم تجد العرض الذي يناسبك؟";
+"weRecommendYouIncreaseFareOrTryAgain" = "نوصيك بزيادة الأجرة والمحاولة مرة أخرى";
+"getMoreOffers" = "احصل على المزيد من العروض";
+"changeFare" = "تغيير السعر";
+"cancelRide" = "إلغاء الرحلة";
+"areYouSureYouWantToCancelRide" = "هل أنت متأكد أنك تريد إلغاء رحلتك ؟";
+"rideDetails" = "تفاصيل الرحلة";
+"selectYourPickupTime" = "حدد وقت الإنطلاق";
+"selectThisDateTime" = "حدد التاريخ والوقت";
+"cancel" = "إلغاء";
+"distanceTooLong" = "المسافة طويلة جدًا";
+"ourServerIsNotAvilableInThisRegion" = "Our server is not avilable in this region";
+"setDestination" = "أدخل الوجهة";
+"enterPickup" = "أدخل موقع الالتقاط";
+"enterDrop" = "الوجهة";
+"whereTo" = "إلى أين ؟ ";
+"now" = "الآن";
+"showMore" = "أظهر المزيد";
+"currentLocation" = "الموقع الحالي";
+"decline" = "رفض";
+"accept" = "قبول";
+"beePayment" = "طريقة الدفع";
+"discounts" = "الخصومات";
+"cash" = "نقداً";
+"enterCode" = "اضف الرمز";
+"selectInRideConfort" = "حدد راحة InRide";
+"setToCurrentDateAndTime" = "اضبط التاريخ والوقت الحاليين";
+"goodTime" = "GooD Time";
+"isBusyNow" = "مشغول الآن";
+"setPickup" = "أدخل موقع الالتقاط";
+"select" = "اختيار";
+"averageCurrentFareOnOtherAppsIs" = "Average current fare on other apps is";
+"weRecommendRaisingYourFareTo" = "We Recommend raising your fare to";
+"mins" = "د";
+"busy" = "مشغول";
+"seates" = "توصية";
+"changeDestination" = "غير الوجهة";
+"select" = "اختيار";
+"arriveBy" = "الوصول قبل";
+"min" = "د";
+"Mins" = "د";
+"tapTpEdit" = "اضغط للتعديل";
+"pickupIn" = "نقطة الالتقاء في";
+"notificationPermission" = "!السماح بالإشعارات مطلوب";
+"dontMissAnyRide" = ".يُعتبر السماح بالإشعارات خطوة ضرورية لاستخدام خدمات ان - رايد بشكل فعّال. حتى تصلك الإشعارات ذات الصلة بطلبات الرحلات، وحالة الرحلة، وعروض السائقين";
+"settings" = "الإعدادات";
+"confirmPickupLocation" = "تأكيد موقع الالتقاط";
+"confirmDropOffLocation" =  "تأكيد موقع التسليم";
+"raiseTo" =  "ارفع الى";
+"notNow" =  "Not Now";
+"km"     = "كم";
+
+// Profile
+
+"yes" = "نعم";
+"no" = "لا";
+"back" = "إلغاء";
+"confirm" = "تأكيد";
+"myProfile" = "ملفي";
+"verify" = "تحقق";
+"favouriteLocation" = " المفضلة";
+"logout" = "تسجيل خروج";
+"deleteAccount" = "حذف بحسابك";
+"done" = "تم";
+"gender" = "جنس";
+"phoneNumber" = "رقم الجوال";
+"yourPhoneNumberCantBeChanged" = "لا يمكن تغيير رقم الجوال. إذا كنت تريد ربط حسابك برقم هاتف آخر، فيرجى الاتصال بدعم العملاء.";
+"yourEmail" = "بريدك الالكتروني";
+"example@gmail.com" = "example@gmail.com";
+"verifyEmail" = "سيتم ارسال رابط لتحقق من حسابك";
+"areYouSureYouWantToLogout" = "هل أنت متأكد أنك تريد تسجيل الخروج؟";
+"deletingYourInRideAccountPermanently" = "هل تريد حذف حساب InRide الخاص بك";
+"youWillLoseYourDataAndRideHistory" = "ستفقد بياناتك وسجل الرحلات من التطبيق.";
+"deleteAccount" = "حذف الحساب";
+"saveLocation" = "حفظ الموقع";
+"addLocation" = "أضف الموقع";
+"addFavouriteLocation" = "سجّل مواقعك اللي تحبها";
+"delete" = "الحذف";
+"doYouReallyWantToDeleteTheAddress" = "هل تريد حقًا حذف العنوان؟";
+"manageSavedLocation" = "تعديل المواقع المحفوظة";
+
+"pleaseEnterUserName" = "الرجاء إدخال اسم المستخدم";
+"thereWasSomeErrorSelectingTheMediaPleaseTryAgain" = "There was some error selecting the media. Please try again.";
+"weWillSendAnEmailToVerifyYourAddress" = "سيتم إرسال رابط لتحقق من حسابك";
+
+"weSentAnEmailToVerifyThisAddressPleaseCheckInbox" = "تم إرسال رابط التحقق، يرجى تفقد بريدك الإلكتروني";
+"sendAgain"  = "لم يصلك الرابط؟\nأرسله مرة أخرى";
+"aNewEmailSent" = "تم إرسال رابط جديد";
+"emailVerified" = "تم التحقق من البريد الإلكتروني";
+
+
+// Language
+
+"language" = "اللغة";
+"changeLanguage" = "تغيير اللغة";
+"areYouSureYouWantToChangeLanguage" = "هل أنت متأكد أنك تريد تغيير اللغة؟";
+"english" = "الإنجليزية";
+"arabic" = "العربية (المملكة العربية السعودية)";
+
+// Promotions
+
+"promotions" = "الترقيات";
+"getAFreeRide" = "مكافآت الإحالة";
+"youKnowYouLoveUs" = "أنت تعلم أنك تحبنا، وأصدقاؤك سيفعلون ذلك أيضًا";
+"shareWithYourFriends" = "شارك مع أصدقائك واحصل على 10 ريال";
+"tapToCopyCode" = "نسخ الرمز";
+"inviteFriends" = "ادعو أصدقائك";
+"enterPromocode" = "إدخال الرمز الترويجي";
+"thePromoWillBeApplied" = "سيتم تطبيق العرض الترويجي على رحلتك القادمة";
+"apply" = "يتقدم";
+"promo" = "ترقية";
+"maximumPromo" = "الحد الأقصى للترقية";
+"expiryDate" = "تاريخ الانتهاء";
+"ridesLeft" = "الرحلات المتبقية";
+"rideAreas" = "منطقة الرحلات";
+"yourPromotions" = "استكشف العروض الجديدة";
+"applied" = "تم تطبيق الكود";
+"getFreeRides" = "Get free rides";
+"copied"      = "نسخ إلى الحافظة";
+"daysLeft"    = "ايام متبقية";
+"left"        = "متبقية";
+"referralRewards" = "مكافآت الإحالة";
+"ok"              = "تم";
+"heyThereDownloadInRideUsingMyCode" = "مرحبًا يا من هناك! قم بتنزيل InRide باستخدام الكود الخاص بي";
+"andGetInYourWallet" = "واحصل على 50 ريالاً في محفظتك. قم بتنزيل التطبيق";
+"letsRideAndEarnTogether" = "دعونا نركب ونكسب معًا! 🚗💳 #InRide #SavingOnWheels";
+"maximumDiscount" = "الحد الأقصى للخصم";
+"nextPromotion" = "Next Promotion";
+
+
+// Ride History
+
+"rideHistory" = "الرحلة السابقة";
+"recentRides" = "الرحلات الأخيرة";
+"scheduleRides" = "جدولة الرحلات";
+"driverDetailsWillAppearHereOnceACaptainIsAssigned" = "ستظهر تفاصيل السائق هنا بمجرد تعيين الكابتن.";
+"areYouSureYouWantToCancel" = "هل أنت متأكد أنك تريد إلغاء؟?";
+"weAreFindingYourNearestCaptain" = "نحن نبحث عن أقرب سائق لك.";
+"noKeepRide" = "لا، استمر بالرحلة";
+"yesCancel" = "نعم، قم بالإلغاء";
+"additionalRideDetailsCanBe" = "يمكن العثور على تفاصيل الرحلة الإضافية في فاتورة البريد الإلكتروني الخاصة بك";
+"needHelp" = "تحتاج مساعدة؟";
+"chatWithUs" = "الدردشة معنا";
+"payment" = "المدفوعات";
+"rideCancelled" = "تم إلغاء الرحلة";
+"total" = "المجموع";
+"youCanCancelBefore"      = "يمكنك الإلغاء قبل 60 دقيقة دون أي رسوم.";
+"getInvoice" = "احصل على الفاتورة";
+
+// Help
+
+"getHelp" = "احصل على مساعدة";
+"sendMessage" = "أرسل رسالة";
+"callDriver" = "اتصل بالسائق";
+"howCanWeHelp" = "كيف يمكن أن نساعد؟";
+"supportCases" = "حالات الدعم";
+"supportInbox" = "البريد الوارد للدعم";
+"readMessage" = "قراءة الرسائل";
+"getHelpWithARecentRide" = "احصل على مساعدة بشأن الرحلة الأخيرة";
+"selectAnOlderRide" = "اختر رحلة أقدم";
+"youHaventTookAnyRideLetsOrderNow" = "لم تقم بأي رحلة، دعنا نطلبها الآن";
+"pleaseEnterDescription" = "الرجاء إدخال الوصف التفصيلي";
+"describeYourIssue" = "وصف مشكلتك";
+"journeyIssues" = "مشاكل الرحلة";
+"browseCommonTripRelatedIssues" = "حدد المشكلات الشائعة المتعلقة بالركوب وسيقوم فريق الدعم الخبراء لدينا بمساعدتك قريبًا.";
+"contactUs" = "اتصل بنا";
+"chatWithUsViaWhatsApp" = "تحدث معنا (عبر WhatsApp)";
+"emailSupport" = "دعم البريد الإلكتروني";
+"ID" = "بطاقة تعريف";
+"pleaseInstallWhatsapp" = "الرجاء تثبيت whatsapp";
+"pleaseEnterDescription" = "الرجاء إدخال الوصف";
+"mailCancelled" = "تم إلغاء البريد";
+"mailFailed" = "فشل البريد";
+"mailSaved" = "تم حفظ البريد";
+"thankyouForContacting" = "شكرًا لك على الاتصال بنا ، وسوف يرد فريق إن رايد قريبًا";
+"cantSendEmail" = "لا يمكن إرسال البريد الإلكتروني";
+"helloThisIs" = "مرحبا أنا";
+"sendUsAnEmail" = "مراسلتنا على البريد الاليكتروني";
+
+// Set Map
+
+"setPickupLocation" = "تأكيد موقع الالتقاط";
+"setDropLocation" = "تأكيد موقع الإسقاط";
+
+
+// Save Location
+
+"enterTitle" = "أدخل العنوان";
+"pleaseEnterTitle" = "الرجاء إدخال العنوان";
+"save" = "يحفظ";
+
+
+// Driver Request
+
+"whatWentWrong" = "يؤسفنا ما حدث معك! برجاء توضيح سبب الإلغاء";
+"cancellationReason" = "سبب الإلغاء";
+"updateFare" = "تحديث الأجرة";
+"declined" = "رفض";
+"lookingForDriver" = "البحث عن السائقين";
+"theDriverWillBeOnTheirWay" = "سيكون السائق في طريقه بمجرد تأكيده.";
+"editDestination" = "تعديل الوجهة";
+"safety" = "سلامة";
+"chat" = "محادثة";
+"shareRideDetails" = "مشاركة تفاصيل الرحلة";
+"contactDriver" = "اتصل بالسائق";
+"doYouReallyWantToCancelTheRide" = "هل تريد حقًا إلغاء الرحلة؟";
+"youMightHaveToWaitLongerIfYouCancel" = "قد تضطر إلى الانتظار لفترة أطول إذا قمت بالإلغاء.";
+"iAmInRideAddressShare" = "I am InRide. Address share";
+"pleaseDescribeTheProblem" = "يرجى وصف المشكلة";
+"pleaseEnterReason" = "الرجاء إدخال السبب";
+"updateFareRequest" = "طلب تحديث الأجرة";
+"arrivingIn" = "تصلك السيارة خلال";
+"drivingToDestination" = "أنت في طريقك إلى الوجهة المحددة";
+"arrivedForPickup" = "وصل السائق إلى نقطة الإلتقاط";
+"cancellationChargeOf" = "رسوم الإلغاء";
+"willBeAppliedIf" = " سيتم تطبيقها إذا قمت بالإلغاء بعد طلب الرحلة بـ";
+"minutes"          = "دقائق.";
+"confirmLocation"   = "تأكيد الموقع";
+"safetyToolkit"   =  "مجموعة أدوات السلامة";
+"featuresToHelpYouFeelSafe" = "ميزات تساعدك على الشعور بالأمان أثناء الركوب";
+"emergencyAssist"  = "مساعدة الطوارئ";
+"callToLocalAuthority" = "نداء للسلطة المحلية";
+"letYourFriendsTrackYourRide" = "اسمح لأصدقائك بتتبع رحلتك";
+"shareYourLocationInformationAndCarDetails" = "شارك معلومات موقعك وتفاصيل سيارتك مع المشغل";
+"call"     = "اتصل ب 911";
+"youCantChangeThePickupLocation" = "لا يمكنك تغيير موقع الالتقاط";
+"notePleaseConfirmNewFare" = "ملاحظة: يرجى تأكيد السعر الجديد مع سائق قبل إرسال الطلب";
+"sendRequest" = "إرسال العرض";
+
+// Chat
+
+"startYourConversationWithDriver" = "ابدأ محادثتك مع";
+"typeYourMessage" = "اكتب رسالتك";
+"pleaseEnterMessage" = "الرجاء إدخال الرسالة";
+"hello" = "مرحبًا";
+"ImHere" = "كم الوقت التقديري للوصول ؟";
+"ImOnMyWay" = "أنا في إنتظارك";
+"heyWhereAreYou" = "أين أنت؟";
+"whereAreYou" = "أين أنت؟";
+"imOutSide" = "أنا بالخارج";
+"howLongToArriver" = "كم ستستغرق للوصول؟";
+"imWaiting" = "انا بالإنتظار";
+
+// Unauthorize
+
+"sessionExpired" = "انتهت الجلسة";
+"loggedInAnotherDevice" = "لقد تم تسجيل خروجك من هذا الجهاز وتسجيل دخولك على جهاز آخر";
+"signInAgain" = "تسجيل الدخول مرة أخرى";
+
+
+// Review
+
+"howWasYourExperienceWith" = "كيف كانت تجربتك مع";
+"totalRideFare" = "إجمالي أجرة الرحلة";
+"whatCanBeImproved" = "ما الذي يمكن تحسينه؟";
+"selectOneOrMoreIssues" = "حدد مشكلة واحدة أو أكثر";
+
+// Payments
+
+"payments" = "المدفوعات";
+"walletBalance" = "رصيد المحفظة";
+"seeTransactions" = "انظر المعاملات";
+"paymentMethods" = "طرق الدفع";
+"addFund" = "أضف رصيدًا";
+"addDebitCreditCard" = "إضافة بطاقة الخصم / الائتمان";
+"myCard" = "بطاقاتي";
+"walletTransaction" = "معاملات المحفظة";
+"addFundsFrom" = "إضافة رصيد من";
+"next" = "التالي";
+"expirationDate" = "تاريخ انتهاء الصلاحية";
+"youCanFindThisDateOnFrontOfYourCard" = "يمكنك العثور على هذا التاريخ في مقدمة بطاقتك ، وعادة ما يكون أسفل رقم بطاقتك.";
+"gotIt" = "Got it";
+"expirationDate" = "تاريخ انتهاء الصلاحية";
+"addNewCard" = "أضف بطاقة جديدة";
+"yourPaymentInfoIsStoredSecurely" = "يتم تخزين معلومات الدفع الخاصة بك بشكل آمن";
+"cardNumber" = "رقم البطاقة";
+"expiryDate" = "تاريخ الانتهاء";
+"cvv" = "CVV";
+"inOrderToVerifyYourAccount"  = "من أجل التحقق من حسابك ، قد نخصم من حسابك مبلغًا صغيرًا سيتم رده.";
+"addCard" = "إضافة بطاقة";
+"securityCode" = "رمز الحماية";
+"youCanFindThisThreeDigitCodeOnTheBackOfYourCard" = "يمكنك العثور على هذا الرمز المكون من ثلاثة أرقام على ظهر بطاقتك.";
+"enterCardNumber" = "أدخل رقم البطاقة";
+"enterDate" = "أدخل التاريخ";
+"enterCode" = "اضف الرمز";
+"cardNumberIsInvalid" = "رقم البطاقة غير صالح";
+"enterCorrectDate" = "أدخل التاريخ الصحيح";
+"cvvIsInvalid" = "CVV غير صالح";
+"enterCorrectDate" = "أدخل التاريخ الصحيح";
+"applePay" = "Apple Pay";
+"cash" = "نقداً";
+"stcPay" = "STCPay";
+"savedCards" = "البطاقات المحفوظة";
+"payWithCard" = "ادفع عن طريق البطاقة";
+"payWithSTCPay" = "STCPay ادفع عن طريق";
+"payWithApplePay" = "ApplePay ادفع عن طريق";
+"transactionSuccessful" = "تمت المعاملة بنجاح، وتم إضافة المبلغ إلى محفظتك";
+"lastWalletBalance" = "الرصيد السابق";
+"afterWalletBalance" = "الرصيد الحالي";
+"rideID" = "رقم الرحلة";
+
+// IssueBox
+
+"issueBox" = "صندوق الشكاوى";
+"open" = "جاري المعالجة";
+"pending" = "جاري المعالجة";
+"resolved" = "تم الحل";
+"closed" = "تم الإنتهاء";
+"subject" = ":الموضوع";
+"driverDispute" = ":وصف المشكلة";
+"agentReply" = ":الرد";
+"status" = "الحالة";
+
+// Title/SubTitle
+
+"noTransactionsFound" = " !لا توجد أي معاملات حالياً";
+"noTransactionsFoundSubTitle" = ".سيظهر لك هنا سجل معاملاتك مع تفاصيل رحلاتك السابقة والمدفوعات";
+"noTicketsFound" = "!لا توجد أي تذاكر حالياً";
+"noTicketsFoundSubTitle" = "سيظهر هنا سجل التذاكر الخاص بك مع تفاصيل طلبات الدعم والإستفسارات السابقة";
+"noRideFound" = "لم تقم بأي رحلات";
+"noRideFoundSubTitle" = "لا تتركها فارغة !واحجز رحلتك الحين";
+"noScheduledRideFound" = "لا توجد أي رحلات مُجدوّلة هنا";
+"noScheduledRideFoundSubTitle" = "لا تتركها فارغة! جدوّل رحلتك الحين";
+"noPromotionsFound" = "للأسف ليس لديك أي عروض ترويجية الحين";
+"noPromotionsFoundSubTitle" = "خلّك قريب ، وانتظر العروض الترويجية والمكافآت القادمة";
+"Recent" = "أحدث الأماكن";
+"Minimum Fare limit" = "الحد الأدنى للأجرة";
+"Provided By:" = "مُقدم من :";
+"paymentFailed" = "فشل الدفع";
+"fareAdjustable" = "اقترح أجرتك";
+"minimum recharge" = "الرجاء إدخال مبلغ يساوي أو يزيد عن الحد الأدنى لقيمة إعادة الشحن";
+"schedule"       = "جدول";
+"yourScheduledRideHasBeenConfirmed" = "تم تأكيد جدولة رحلتك";
+"okayGotIt" = "تم";
+"manageThisRide" = "تعديل الرحلة";
+"closeApp"        = "إغلاق التطبيق";
+"yourDriverIsFinishingAnotherRideNearby" = "سائقك على وشك الانتهاء من رحلة أخرى في مكان قريب.";
+"switchedFromCashToApplePay" = "تم التحويل من الدفع النقدي أو المحفظة إلى Apple Pay";
+"switchedFromApplePayToCash" = "تم التحويل من Apple Pay إلى الدفع نقدًا أو عبر المحفظة";
+"updateCurrentLocation"      = "‏تحديث موقع الحالي";
+"permissionRequired"      = "الإذن مطلوب";
+"allowYourLocation"      = "الرجاء السماح بموقعك و اخبارنا بمكانك، حتى نتمكن من اصطحابك من الموقع الصحيح و ايجاد مركبات قريبة منك";
+"cashOrWalletPayment" = "الدفع نقدا أو محفظة";
+"ifYourWalletHaveSufficientBalance" = "إذا كان في محفظتك رصيد كافٍ ، سيتم تحصيلها أولاً";
+"amountToBePaid" = "المبلغ المستحق للدفع";
+"walletPayment" = "الدفع بالمحفظة";
+"rideFare"     = "سعر الرحله";
+"oops"         = "أُووبس!";
+"noDriversAvailable"         = "لا يوجد سائقين متاحين بالقرب منك الآن. يرجى المحاولة مرة أخرى قريبا.";
+"inRideTeamCallMe" = "فريق إن رايد (اتصل بي)";
+"inRideOperationsTeamHasBeenNotified" = " تم اخطار فريق العمل ، ستتلقى اتصالاً قريباً ";
+"callMe" = "اتصل بي";
+"everythingIsOk"  = " كل شيء بخير ، لا احتاج مساعدة";
+"disable" = "إبطال";
+"inRideSupport" = " فريق دعم إن رايد";
+"newDestinationFare" = "أجرة الوجهة الجديدة";
+"previousFare" = "الأجرة السابقة";
+"newFare" = "الأجرة الجديدة";
+"pleaseConfirmUpdatedFare" = "الرجاء تأكيد الأجرة الجديدة";
+"lookingForAnotherDriver"   = "البحث عن سائق آخر";
+"thePreviousDriver"   = "السائق السابق لم يقم بتأكيد رحلتك";
+"requestPayout"  = "طلب السحب";
+"withdrawHistory"  = "سجل السحوبات";
+"enterAmount"     = "أدخل المبلغ ";
+"sendRequest"    = " ارسال الطلب";
+"payoutHistory" = " سجل السحوبات";
+"payoutRequested" = "طلب السحب";
+"denied" = "مرفوض";
+"confirmStcPayNumber"  = " تأكيد رقم حساب Stc Bank ";
+"confirmStcPayNote"   = "ملاحظة : الرجاء التأكد من إدخال الرقم الصحيح، بمجرد إكتمال التحويل لسنا مسؤولين عن أي اخطاء. ";
+"approve" = "مقبول";
+"clientPayout" = "Client payout";
+"withdrawByAccount" = " السحب عن طريق حساب بنكي";
+"withdrawBySTCPAY" = "السحب عن طريق Stc Bank";
+"confirmYourAccount"  = " تأكيد بيانات بحسابك ";
+"accountName" = " اسم الحساب";
+"iBan" = "آيبان";
+"withdrawalRequest" = "طلب السحب";
+"payoutRequest"  = "‏طلب المسحوبات";
+"sendCredits" = "إرسال رصيد";
+"requestCredits"  = "طلب رصيد";
+"transferHistory"  = "سجل التحويلات";
+"transferSomeone"  = "إرسال لشخص";
+"addNote" = "إضافة ملاحظة";
+"sendCredit"  = "إرسال رصيد";
+"raiseTicketByTextMessage" = "إفتح تذكرة من خلال رسالة نصية";
+"raiseTicketByVoiceMessage" = "إفتح تذكرة من خلال رسالة صوتية";
+"startRecording"      = "إبدأ التسجيل";
+"reRecordAgain"      = "إعادة التسجيل";
+"listenMessage"      = "الإستماع للرسالة";
+"stopRecording"      = "إيقاف التسجيل";
+"pleaseEnsureYourMessageIsLoud"  = "الرجاء التأكد من ان رسالتك واضحة تماماً، يجب ألا تتعدى ٢ دقيقه.";
+"enteredAmountNote"      = "Hello Hello Hello Hello";
+"pleaseEnterAValidAmount" = "الرجاء ادخال مبلغ صحيح";
+"cashCollected" = "Cash Collected";
+"play"  = "تشغيل";
+"pause"  = "توقف";
+"voiceTicket" = "تذكرة صوتية";
+"recording" = "جاري التسجيل";
+"submit" = "قدم الطلب";
+"noteOfRecipient" = "ملاحظة المتلقي";
+"sendInvite"  = "إرسال دعوة";
+"creditsSentSuccessfully" = "تم إرسال الرصيد بنجاح";
+"requestSentSuccessfully" = "تم إرسال الطلب بنجاح";
+"sendCreditTo" = "إرسال رصيد إلى:";
+"requestCreditTo" = "طلب رصيد من:";
+"youHaveSuccessfullyRequestedCreditFrom" = "تم طلب رصيد من";
+"yourCreditSuccessfullyTransferredTo" = "تم تحويل الرصيد إلى";
+"backToHome" = "الصفحة الرئيسية";
+"newRequest" = "طلب جديد";
+"success" = "نجاح";
+"sendPaymentToNewPhoneNumber" = "إرسال رصيد لرقم غير مسجل";
+"contactList" = "قائمة جهات الاتصال";
+"followUs" = "تابعونا";
+"reject"   = "مرفوض";
+"transferHistoryTitle" = "سجل التحويلات";
+"sentCredits" = "الرصيد المرسل";
+"timeout" = "Timeout";
+"unsavedContact" = "جهة اتصال غير محفوظة";
+"note" = "ملاحظة:";
+"sentTo" = "تم الإرسال إلى";
+"requestFrom" = "طلب من";
+"transactionID" = " رقم عملية:";
+"requestTo" = "طلب إلى";
+"enterPromo" = "‏ادخل برومو كود";
+"oopsInvalidPromoCode" = "Oops! Invalid promo code.";
+"applyCode" = "طبّق الكود";
+"enterPromoCodeDiscount" = "ادخل برومو كود";
+"enterPromoCodeDiscountEmpty" = "الرجاء إدخال الرمز الترويجي";
+"freeWaiting" = "إنتظار مجاني";
+"paidWaiting" = "إنتظار مدفوع الأجر";
+"invalidAmount" = "برجاء تأكيد الأجرة الجديدة مع سائق قبل ارسال العرض.";
+"tnc" = "الشروط والأحكام :";
+"addAPlace" = "اضافة المزيد";
+"cashPayment" = "الدفع النقدي";
+"inrideWallet" = "محفظتك";
+"yourWalletBalanceIs" = "الرصيد";
+"switchedToCash" = " تم التبديل إلى الدفع النقدي";
+"switchedToWalletPayment" = "تم التبديل إلى الدفع المحفظة";
+"switchedToApplePay" = "تم التبديل إلى الدفع أبل باي";
+"unableToConnectToTheServer" = "غير قادر على الاتصال بالخادم. يرجى التحقق من اتصالك بالإنترنت والمحاولة مرة أخرى أو إعادة تشغيل التطبيق.";
+"retry" = "حاول ثانية";
+"tryAgain" = "حاول ثانية";
+"Something went wrong" = "حدث خطأ ما";
+"verified" = "تم التحقق";
+"driverProvidedBy" = "السائق مقدم من:";
+"taxiCompanyName" = "اسم شركة الأجرة:";
+"licenseNo" = "رقم الترخيص:";
+"companyRating" = "تقييم شركة الأجرة:";
+"notifications" = "اشعارات";
+"noNotificationsFound" = "لا توجد اشعارات حالياً.";
+"noNotificationFoundSubTitle" = "ترقّب التحديثات القادمة";
+"MIN" = "دقائق";
+"HRS" = "ساعات";
+"Kms" = "كم";
+"hourlyRides" = "رحلات بالساعة";
+"away" = "بعيد";
+"extraTime" = "وقت إضافي";
+"reservedTime" = "الوقت المحجوز";
+"bookAgain" = "اعد الحجز";
+"teamInride" = "فريق إن رايد";
+"lastActive" = "آخر نشاط";
+"minAgo" = "منذ دقيقة";
+"driverCardNumber" = "رقم بطاقة السائق:";
+"viewPdf" = "عرض ملف PDF";
+"rides"   = "رحلات";
+"download" = "تحميل";
+"orderNow" = "اطلب الآن";
+"setYourFare" = "حدد أجرتك";
+"adjustYourFare" = "حدد أجرتك اللي تناسبك";
+"slideToCancel" = "اسحب للإلغاء";
+"pleaseEnableMicrophoneAccess" = "يرجى تفعيل إذن الميكروفون في الإعدادات لتسجيل الصوت.";
+"openSettings" = "فتح الإعدادات";
+"voiceMessage" = "رسالة صوتية";
+"countinueWithPhone" = "المتابعة باستخدام برقم الجوال";
+"or" = "أو";
+"countinueWithPhoneNumber" = "المتابعة باستخدام برقم الجوال";
+"continueWithApple" = "Apple المتابعة باستخدام";
+"continueWithGoogle" = "Google المتابعة باستخدام";
+"balance" = "رصيدك";
+"withdrawal" = "طلب سحب";
+"selectBank" = "اختر البنك";
+"enterIban" = " رقم الآيبان";
+"setMap" = "حدد الموقع على الخريطة";
+"start" = "نقطة البداية";
+"destination" = " الوجهة";
+"driverViewingReq" = "في سائق يطّلع على طلبك";
+"driversViewingReq" = "في سائقين يطّلعون على طلبك";
+"notFindOffer" = "ما لقيت عرض يناسبك؟";
+"increaseFareText" = "نوصيك ترفع السعر شوي أو تحاول مرة أخرى";
+"minimum" = "الحد الأدنى";
+"max" = "الحد الأعلى";
+"addFunds" = "إضافة رصيد";
+"Edit" = "تعديل";
+"Whatsapp" = "واتساب";
+"Color" = "اللون";
+"Vehicle" = "المركبة";
+"withdraw" = "سحب";
+"paymentFailedDesc" = "تعذر إتمام عملية الدفع. حاول مرة أخرى أو استخدم طريقة دفع أخرى.";
+"paymentCancelled" = "تم إلغاء الدفع";
+"noDriversViewing" = "جاري مطابقة السائقين القريبين";
+"DriverOffering" = "عروض السائقين";
+"requestCall" = "طلب اتصال";
+"inRideTeamCall" = "تم إشعار فريق إن رايد، وراح نتواصل معك قريبًا.";
+"wallet_balance_low" = "رصيد محفظتك منخفض. يرجى شحن %1$@ %2$@ للمتابعة في حجز الرحلة.";
+"amount_due" = "المبلغ المستحق";
+"pay_now" = "ادفع الآن";
+"outstanding_balance_title" = "عليك مبلغ غير مدفوع";
+"outstanding_balance_desc" = "يوجد مبلغ مستحق من رحلتك السابقة. يرجى السداد قبل حجز رحلة جديدة.";
+"ride_status" = "حالة الرحلة";
+"expired" = "انتهى العرض الترويجي";"

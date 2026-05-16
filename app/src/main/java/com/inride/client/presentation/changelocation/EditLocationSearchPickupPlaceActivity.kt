@@ -427,7 +427,7 @@ class EditLocationSearchPickupPlaceActivity : BaseComposeActivity() {
 
     private fun callFareEstimate(dropLat: String, dropLng: String, dropAddress: String) {
         if (lastEngagementInfo == null) {
-            Toast.makeText(this, "Engagement info not loaded", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.engagement_info_not_loaded), Toast.LENGTH_SHORT).show()
             return
         }
 

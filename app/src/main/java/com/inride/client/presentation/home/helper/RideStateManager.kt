@@ -65,11 +65,13 @@ class RideStateManager(private val activity: HomeActivity) {
                 activity.updateNativeRecenterVisibility(true)
                 activity.updateHamburgerVisibilityForCurrentScreen()
             }
+            HomeRidePanel.SEARCHING,
             HomeRidePanel.ARRIVING, 
             HomeRidePanel.ARRIVED, 
             HomeRidePanel.STARTED,
             HomeRidePanel.ENDED -> {
                 activity.stopDriverLookupPolling()
+                activity.clearHomeDriverMarkersOnly()
                 MarkerHelper().clearCustomerMarkers(activity.markersCustomers)
                 if (activity.pathToDropLocationPolyline != null) {
                     activity.pathToDropLocationPolyline?.remove()
