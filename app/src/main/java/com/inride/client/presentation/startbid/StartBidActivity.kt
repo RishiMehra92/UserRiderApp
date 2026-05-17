@@ -208,7 +208,15 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
     private var toastMessage by mutableStateOf<String?>(null)
 
     // Driver list dialog state
-    private var showDriverListDialog by mutableStateOf(false)
+    // ─── Unified Popup State Manager ───
+    private var showDriverRequest by mutableStateOf(false)
+    private var showTryAgain by mutableStateOf(false)
+    private var activeDriverRequestId by mutableStateOf<String?>(null)
+    private var requestCountdownRunning by mutableStateOf(false)
+
+    private fun logPopupState() {
+        logger.i("POPUP_STATE_CHANGED: showTryAgain=$showTryAgain, showDriverRequest=$showDriverRequest, activeDriverRequestId=$activeDriverRequestId")
+    }
     private val driverList = mutableStateListOf<RideRequestDriverList>()
     private var countdownSeconds by mutableIntStateOf(0)
     private var countdownReceivedAt: Long = 0L
@@ -224,7 +232,6 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
     private var isMatchingNearby by mutableStateOf(true)
 
     // More offers dialog state
-    private var showMoreOffersDialog by mutableStateOf(false)
     private var moreOfferTexts by mutableStateOf<MORE_OFFER?>(null)
 
     // Cancel confirmation dialog state
@@ -321,8 +328,8 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
         mMap?.clear()
         mMap = null
         markersCustomers.clear()
-        showDriverListDialog = false
-        showMoreOffersDialog = false
+        showDriverRequest = false
+        showTryAgain = false
         try {
             unregisterReceiver(mReceiver)
         } catch (_: Exception) {
@@ -331,7 +338,7 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
 
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
-        if (showMoreOffersDialog || showDriverListDialog) {
+        if (showTryAgain || showDriverRequest) {
             // Restrict back button on Timeout or Driver List screens (Requirement)
             return
         }
@@ -404,8 +411,8 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
             logger.i("DRIVER_REQUEST_TIMER: request_received - Global countdown started: $countdownSeconds s")
 
             // Show "Looking for drivers" — NOT MoreOffersBottomSheet
-            showMoreOffersDialog = false
-            showDriverListDialog = true
+            showTryAgain = false
+            showDriverRequest = true
             showFarePanel = false
             driverList.clear()
             startDriverCountdownTimer()
@@ -475,7 +482,7 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
                     // Priority 1: Active Bids (Offers)
                     if (activeBid.isNotEmpty() || fromStartBid) {
                         parseActiveBidsFromIntent()
-                        showDriverListDialog = true
+                        showDriverRequest = true
                         showFarePanel = false
                         startDriverCountdownTimer()
                         
@@ -487,9 +494,9 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
                     // Priority 2: Logic-based Dialogs (More Offers/Try Again)
                     else if (ucs.flag == 402 || sessionStarted > initialTimer) {
                         logger.d("StartBid: flag=402 or timeout in parseIntentOrSession. Staying on TryAgain screen. sessionStarted=$sessionStarted, initialTimer=$initialTimer")
-                        showMoreOffersDialogWithType("3")
+                        showTryAgainWithType("3")
                     } else if (ucs.flag == 105) {
-                        showDriverListDialog = true
+                        showDriverRequest = true
                         showFarePanel = false
                         startDriverCountdownTimer()
                     }
@@ -535,7 +542,7 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
 
                 if (fromStartBid) {
                     parseActiveBidsFromIntent()
-                    showDriverListDialog = true
+                    showDriverRequest = true
                     showFarePanel = false
                     startDriverCountdownTimer()
                     
@@ -654,8 +661,8 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
                                 logger.i("DRIVER_REQUEST_TIMER: request_received - New bid session started: $countdownSeconds s")
 
                                 // Ensure MoreOffers is hidden and driver list shows
-                                showMoreOffersDialog = false
-                                showDriverListDialog = true
+                                showTryAgain = false
+                                showDriverRequest = true
                                 showFarePanel = false
                                 driverList.clear()
                                 startDriverCountdownTimer()
@@ -711,8 +718,8 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
                     Preferences.save(this, Preferences.KEY_ORIGINAL_MIN_FARE, "0")
                     Preferences.save(this, Preferences.KEY_ORIGINAL_MAX_FARE, "0")
                     Preferences.save(this, Preferences.KEY_ORIGINAL_ENTERED_AMOUNT, "0")
-                    showDriverListDialog = false
-                    showMoreOffersDialog = false
+                    showDriverRequest = false
+                    showTryAgain = false
                     showCancelConfirmDialog = false
                     try {
                         val jObj = JSONObject(result.data.toString())
@@ -896,7 +903,7 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
     private fun onPickupLocationReady(pickupLocation: LatLng) {
         addCustomerMarker(addCustomerPointA(pickupLocation, ""))
 
-        if (showDriverListDialog) {
+        if (showDriverRequest) {
             // startLoopingZoomOut creates the initial ripple itself
             startLoopingZoomOut()
         }
@@ -953,6 +960,14 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
                 showCancelConfirmDialog = false
 
                 val driverId = jObj.optInt("driver_id", -1)
+                
+                logger.i("DRIVER_REQUEST_RECEIVED: driverRequestId=$driverId, wasTryAgainVisible=$showTryAgain, action=DISMISS_TRY_AGAIN_SHOW_DRIVER_REQUEST")
+                
+                showTryAgain = false
+                showDriverRequest = true
+                activeDriverRequestId = driverId.toString()
+                requestCountdownRunning = true
+                logPopupState()
                 val alreadyExists = driverList.any { it.driverID == driverId.toLong() }
                 if (!alreadyExists) {
                     val driver = parseDriverFromJson(jObj)
@@ -1141,8 +1156,8 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
         if (isRequestTimerRunning) return
         if (seconds <= 0) {
             if (driverList.isEmpty()) {
-                showDriverListDialog = false
-                showMoreOffersDialogWithType("3")
+                showDriverRequest = false
+                showTryAgainWithType("3")
             }
             return
         }
@@ -1163,8 +1178,8 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
                     logger.i("DRIVER_REQUEST_TIMER: main_timer_expired - Global search timeout")
                     clearAllNotifications()
                     cancelDriverETATimeOnly()
-                    showDriverListDialog = false
-                    showMoreOffersDialogWithType("3")
+                    showDriverRequest = false
+                    showTryAgainWithType("3")
                 }
             }
         }.start()
@@ -1235,7 +1250,7 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
                         }
                     } else {
                         hasActiveDriverRequests = false
-                        if (!isRequestTimerRunning && !showMoreOffersDialog && !showCancelConfirmDialog) {
+                        if (!isRequestTimerRunning && !showTryAgain && !showCancelConfirmDialog) {
                             startMainRequestTimer(countdownSeconds)
                         }
                     }
@@ -1558,7 +1573,7 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
 
     fun callAcceptRide(driverId: Long, fare: Double) {
         clearAllNotifications()
-        showMoreOffersDialog = false
+        showTryAgain = false
         if (!MyApplication.getInstance().isOnline()) return
         
         // Join engagement room immediately for real-time updates
@@ -1575,9 +1590,21 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
     fun callDeclinedApi(driverId: Long, fare: Double) {
         clearNotification(driverId)
         driverList.removeAll { it.driverID == driverId }
+        
+        activeDriverRequestId = null
+        logger.i("DRIVER_REQUEST_EXPIRED_OR_REJECTED: driverRequestId=$driverId, action=SHOW_TRY_AGAIN_IF_NO_ACTIVE_REQUEST")
+        
         if (driverList.isEmpty()) {
             hasActiveDriverRequests = false
-            startMainRequestTimer(countdownSeconds)
+            showDriverRequest = false
+            requestCountdownRunning = false
+            
+            if (countdownSeconds <= 0) {
+                showTryAgainWithType("3")
+            } else {
+                startMainRequestTimer(countdownSeconds)
+            }
+            logPopupState()
         }
         if (!MyApplication.getInstance().isOnline()) return
         val params = buildCommonBidParams()
@@ -1732,7 +1759,7 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
 
                 // If we have active bids, ensure the correct UI state is set
                 if (activeBid.isNotEmpty()) {
-                    showDriverListDialog = true
+                    showDriverRequest = true
                     showFarePanel = false
                     startDriverCountdownTimer()
                 }
@@ -1757,7 +1784,7 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
             // Show Try Again dialog and STAY on screen (Requirement)
             // But ONLY if there are no pending driver offers to view AND the local timer is up.
             if (driverList.isEmpty() && countdownSeconds <= 0) {
-                showMoreOffersDialogWithType("3")
+                showTryAgainWithType("3")
             }
             return
         }
@@ -1898,7 +1925,7 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
     // ════════════════════════════════════════════════════════════════
     // More offers dialog
     // ════════════════════════════════════════════════════════════════
-    private fun showMoreOffersDialogWithType(type: String) {
+    private fun showTryAgainWithType(type: String) {
         // Stop all animations (timer, zoom, and ripple) when the dialog appears
         cancelDriverETATime()
         
@@ -1915,8 +1942,8 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
         // Keep current map zoom instead of resetting it
         // resetMapToInitialZoom()
 
-        showMoreOffersDialog = true
-        showDriverListDialog = false
+        showTryAgain = true
+        showDriverRequest = false
         showCancelConfirmDialog = false
     }
 
@@ -2131,7 +2158,7 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
 
             // ── Grey Shadow Scrim ──
             // Appears only when a dialog/offer panel is actually being shown to the user.
-            val shouldShowShadow = showFarePanel || showMoreOffersDialog || showDriverListDialog
+            val shouldShowShadow = showFarePanel || showTryAgain || showDriverRequest
             
             if (shouldShowShadow) {
                 Box(
@@ -2143,7 +2170,7 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
             }
 
             // ── "Looking for drivers" overlay (top bar + driver viewing strip + driver list) ──
-            if (showDriverListDialog) {
+            if (showDriverRequest) {
                 Column(
                     modifier = Modifier
                         .align(Alignment.TopCenter)
@@ -2238,7 +2265,7 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
             }
 
             // ── More Offers Bottom Sheet (new slider design) ──
-            if (showMoreOffersDialog) {
+            if (showTryAgain) {
                 MoreOffersBottomSheet(
                     state = MoreOffersUiState(
                         title = moreOfferTexts?.DINNOT ?: getString(R.string.didnt_find),
@@ -2263,7 +2290,7 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
                         onGetMoreOffers = {
                             if (MyApplication.getInstance().isOnline()) {
                                 cancelDriverETATimeOnly()
-                                showMoreOffersDialog = false
+                                showTryAgain = false
                                 // Immediately restart zoom from 24→12 so user sees
                                 // the animation reset when they tap "Try again"
                                 startLoopingZoomOut()
@@ -2273,7 +2300,7 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
                         onChangeFare = {
                             if (MyApplication.getInstance().isOnline()) {
                                 cancelDriverETATimeOnly()
-                                showMoreOffersDialog = false
+                                showTryAgain = false
                                 showFarePanel = true
                             }
                         },

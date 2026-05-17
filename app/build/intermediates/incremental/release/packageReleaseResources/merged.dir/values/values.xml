@@ -221,8 +221,8 @@
     <string name="closed">Close</string>
     <string name="cnf_drop">Confirm DropOff Location</string>
     <string name="color_label">Color - </string>
-    <string name="com.google.firebase.crashlytics.mapping_file_id" ns1:ignore="UnusedResources,TypographyDashes" translatable="false">df53e2ad53e44f55857dd63d5a35c8c4</string>
-    <string name="com.google.firebase.crashlytics.version_control_info">"repositories {\n  system: GIT\n  local_root_path: \"$PROJECT_DIR\"\n  revision: \"5fc1b16a3c8d8dc5558b34c2b6d39196c9430909\"\n}\n"</string>
+    <string name="com.google.firebase.crashlytics.mapping_file_id" ns1:ignore="UnusedResources,TypographyDashes" translatable="false">af9f92af98784e4dbc2a6bfb80b3408e</string>
+    <string name="com.google.firebase.crashlytics.version_control_info">"repositories {\n  system: GIT\n  local_root_path: \"$PROJECT_DIR\"\n  revision: \"7ab22c7205ec71c05bc4dd99fabf289529a8115f\"\n}\n"</string>
     <string name="conf_pickup_loc">Confirm Pickup Location</string>
     <string name="confirm">Confirm</string>
     <string name="confirm_destination">Confirm Destination</string>

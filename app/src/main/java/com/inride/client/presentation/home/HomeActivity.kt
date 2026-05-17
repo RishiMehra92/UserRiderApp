@@ -834,9 +834,16 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
 
     // ─── Edit Destination Helper (search popup + update_locationV8 DESTINATION) ──
     val editDestinationHelper by lazy {
-        com.inride.client.presentation.arriving.helper.EditDestinationHelper(this) { loc, lat, lng ->
-            // API was already called inside the helper; just sync ViewModel state.
-            arrivingViewModel.updateDestination(lat.toDouble(), lng.toDouble(), loc)
+        com.inride.client.presentation.arriving.helper.EditDestinationHelper(this) { loc, lat, lng, newFare ->
+            val oldDest = arrivingViewModel.uiState.value.dropAddress
+            val oldFare = arrivingViewModel.uiState.value.fareAmount
+            android.util.Log.d("UPDATE_DESTINATION_CONFIRM_CLICKED", "oldDestination='$oldDest', newDestination='$loc', previousFare='$oldFare', newFare='$newFare'")
+            
+            // API was already called inside the helper; just sync ViewModel state with immediate UI reflection.
+            arrivingViewModel.updateDestination(lat.toDouble(), lng.toDouble(), loc, newFare)
+            
+            // Trigger background refresh to get updated polyline/server state (without overwriting the new fare)
+            refreshActiveRideStatus()
         }
     }
 
@@ -2593,26 +2600,11 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 }, 200)
             },
             onSourceFocused = {
-                logger.v("WhereToCompose: onSourceFocused - currentEditFocus=false, slideOffset=${whereToState.slideOffset}")
+                val beforeSourceText = whereToState.sourceText
+                val beforeDestinationText = whereToState.destinationText
+                logger.v("FIELD_FOCUS_CHANGED: focusedField=SOURCE, beforeSourceText='$beforeSourceText', beforeDestinationText='$beforeDestinationText', slideOffset=${whereToState.slideOffset}")
+                
                 currentEditFocus = false  // Source focused
-
-                // If user typed in destination but never picked an address (no valid lat/lng),
-                // clear the destination — it's just unresolved typed text
-                val destLat = Preferences.get(mContext, Preferences.KEY_DESTINATION_LAT) ?: "0.0"
-                val destLng = Preferences.get(mContext, Preferences.KEY_DESTINATION_LONG) ?: "0.0"
-                val destNotPicked = (destLat == "0.0" || destLat.isEmpty()) &&
-                        (destLng == "0.0" || destLng.isEmpty())
-                val destText = if (destNotPicked) "" else whereToState.destinationText
-
-                if (destNotPicked && whereToState.destinationText.isNotEmpty()) {
-                    // Clear destination since user never selected from list
-                    binding?.includeHomeInitial?.editTextSearchDestInitial?.setText("")
-                    Preferences.save(mContext, Preferences.KEY_DESTINATION_NAME, "")
-                    Preferences.save(mContext, Preferences.KEY_DESTINATION_NAME_DISPLAY, "")
-                    Preferences.save(mContext, "KEY_LAST_CONFIRMED_DESTINATION_NAME", "")
-                    destinationLatitude = 0.0
-                    destinationLongitude = 0.0
-                }
 
                 // If pickup is currently the default "Current Location" label, clear the field
                 // so the user can type immediately without manually deleting it first.
@@ -2631,11 +2623,9 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
 
                 whereToState = whereToState.copy(
                     sourceText = currentSourceText,
-                    destinationText = destText,
+                    // DO NOT clear destinationText here. Even if it's unresolved, keep what user typed.
                     isSearching = shouldShowSearch,
                     isLoading = shouldShowSearch,
-                    sourceSearchResults = whereToState.sourceSearchResults,
-                    destinationSearchResults = whereToState.destinationSearchResults,
                     requestDestinationFocus = false,
                     showCurrentLocation = true,
                     isSourceFocused = true,
@@ -2643,11 +2633,12 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                     // Select-all only when keeping existing custom text, not when we just cleared it
                     selectAllSource = !isUsingCurrentLocation,
                     sourceHasTyped = if (isUsingCurrentLocation) false else whereToState.sourceHasTyped,
-                    destinationHasTyped = whereToState.destinationHasTyped,
                     isStartSearchActive = true,
                     isStartSearchInProgress = shouldShowSearch &&
                         (whereToState.sourceHasTyped || hasCachedSourceResults)
                 )
+
+                logger.v("FIELD_CLEAR_APPLIED: targetField=SOURCE, afterSourceText='${whereToState.sourceText}', afterDestinationText='${whereToState.destinationText}'")
 
                 if (shouldShowSearch) {
                     if (hasCachedSourceResults) {
@@ -2662,68 +2653,71 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 // Only process focus when sheet is reasonably expanded — prevents
                 // accidental state changes during slide gestures
                 if (whereToState.slideOffset > 0.5f) {
-                logger.v("WhereToCompose: onDestinationFocused - currentEditFocus=true")
-                currentEditFocus = true  // Destination focused
+                    val beforeSourceText = whereToState.sourceText
+                    val beforeDestinationText = whereToState.destinationText
+                    logger.v("FIELD_FOCUS_CHANGED: focusedField=DESTINATION, beforeSourceText='$beforeSourceText', beforeDestinationText='$beforeDestinationText'")
+                    
+                    currentEditFocus = true  // Destination focused
 
-                // If the user left the source empty, default it to Current Location
-                if (whereToState.sourceText.trim().isEmpty()) {
-                    val currentLocLabel = getString(R.string.current_location)
-                    whereToState = whereToState.copy(
-                        showCurrentLocation = false,
-                        sourceText = currentLocLabel,
-                        isSourceFocused = false,
-                        isDestinationFocused = true,
-                        isSearching = false,
-                        sourceSearchResults = emptyList(),
-                        destinationSearchResults = emptyList(),
-                        sourceHasTyped = false,
-                        destinationHasTyped = false,
-                        isPickupUsingCurrentLocation = true
-                    )
-                    binding?.includeHomeInitial?.editTextSearchInitial?.setText(currentLocLabel)
-                    Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, currentLocLabel)
-                    updatePickupManualSelection(false)
+                    // If the user left the source completely empty, default it to Current Location.
+                    // DO NOT clear partially typed source text.
+                    if (whereToState.sourceText.trim().isEmpty()) {
+                        val currentLocLabel = getString(R.string.current_location)
+                        whereToState = whereToState.copy(
+                            showCurrentLocation = false,
+                            sourceText = currentLocLabel,
+                            isSourceFocused = false,
+                            isDestinationFocused = true,
+                            isSearching = false,
+                            sourceSearchResults = emptyList(),
+                            destinationSearchResults = emptyList(),
+                            sourceHasTyped = false,
+                            isPickupUsingCurrentLocation = true
+                        )
+                        binding?.includeHomeInitial?.editTextSearchInitial?.setText(currentLocLabel)
+                        Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, currentLocLabel)
+                        updatePickupManualSelection(false)
 
-                    if (Preferences.get(mContext, Preferences.KEY_LATITUDE) != "") {
-                        currentLatitude = Preferences.get(mContext, Preferences.KEY_LATITUDE).toDouble()
-                        currentLongitude = Preferences.get(mContext, Preferences.KEY_LONGITUDE).toDouble()
-                    }
-                    Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, currentLatitude.toString())
-                    Preferences.save(mContext, Preferences.KEY_SOURCE_LONG, currentLongitude.toString())
-                    sourceLatitude = currentLatitude
-                    sourceLongitude = currentLongitude
-                } else {
-                    // If there's already a search query (3+ chars), ensure searching state is active
-                    // and trigger a fresh search to show results immediately on focus.
-                    val currentDestText = whereToState.destinationText
-                    val shouldShowSearch = currentDestText.trim().length >= 3
-                    val hasCachedDestinationResults = whereToState.destinationSearchResults.isNotEmpty()
+                        if (Preferences.get(mContext, Preferences.KEY_LATITUDE) != "") {
+                            currentLatitude = Preferences.get(mContext, Preferences.KEY_LATITUDE).toDouble()
+                            currentLongitude = Preferences.get(mContext, Preferences.KEY_LONGITUDE).toDouble()
+                        }
+                        Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, currentLatitude.toString())
+                        Preferences.save(mContext, Preferences.KEY_SOURCE_LONG, currentLongitude.toString())
+                        sourceLatitude = currentLatitude
+                        sourceLongitude = currentLongitude
+                        
+                        logger.v("FIELD_CLEAR_APPLIED: targetField=DESTINATION_DEFAULTED_SOURCE, afterSourceText='${whereToState.sourceText}', afterDestinationText='${whereToState.destinationText}'")
+                    } else {
+                        // If there's already a search query (3+ chars), ensure searching state is active
+                        // and trigger a fresh search to show results immediately on focus.
+                        val currentDestText = whereToState.destinationText
+                        val shouldShowSearch = currentDestText.trim().length >= 3
+                        val hasCachedDestinationResults = whereToState.destinationSearchResults.isNotEmpty()
 
-                    whereToState = whereToState.copy(
-                        showCurrentLocation = false,
-                        isSourceFocused = false,
-                        isDestinationFocused = true,
-                        isSearching = shouldShowSearch,
-                        isLoading = shouldShowSearch,
-                        sourceSearchResults = whereToState.sourceSearchResults,
-                        destinationSearchResults = whereToState.destinationSearchResults,
-                        sourceHasTyped = whereToState.sourceHasTyped,
-                        destinationHasTyped = whereToState.destinationHasTyped,
-                        isDestinationSearchActive = true,
-                        isDestinationSearchInProgress = shouldShowSearch &&
-                            (whereToState.destinationHasTyped || hasCachedDestinationResults),
-                        selectAllDestination = true
-                    )
+                        whereToState = whereToState.copy(
+                            showCurrentLocation = false,
+                            isSourceFocused = false,
+                            isDestinationFocused = true,
+                            isSearching = shouldShowSearch,
+                            isLoading = shouldShowSearch,
+                            isDestinationSearchActive = true,
+                            isDestinationSearchInProgress = shouldShowSearch &&
+                                (whereToState.destinationHasTyped || hasCachedDestinationResults),
+                            selectAllDestination = true
+                        )
+                        
+                        logger.v("FIELD_CLEAR_APPLIED: targetField=DESTINATION, afterSourceText='${whereToState.sourceText}', afterDestinationText='${whereToState.destinationText}'")
 
-                    if (shouldShowSearch) {
-                        if (hasCachedDestinationResults) {
-                            logger.v("WhereToCompose: Using cached destination results for '$currentDestText'")
-                        } else {
-                            logger.v("WhereToCompose: Re-triggering search for destination: '$currentDestText'")
-                            filterSearchAutocompleteApi(currentDestText, "destination")
+                        if (shouldShowSearch) {
+                            if (hasCachedDestinationResults) {
+                                logger.v("WhereToCompose: Using cached destination results for '$currentDestText'")
+                            } else {
+                                logger.v("WhereToCompose: Re-triggering search for destination: '$currentDestText'")
+                                filterSearchAutocompleteApi(currentDestText, "destination")
+                            }
                         }
                     }
-                }
                 } // end slideOffset guard
             },
             onSourceTextChanged = { text ->

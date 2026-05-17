@@ -82,6 +82,10 @@ class ArrivingDriverViewModel @Inject constructor(
     private var callbackTimerJob: Job? = null
     private var currentTrackingId: String? = null
 
+    // ─── Destination Update Fare State ───
+    private var lastConfirmedFare: String? = null
+    private var lastConfirmedDestinationTimeMs: Long = 0L
+
     // ─── Initialization ─────────────────────────────────────────────────
 
     /**
@@ -239,8 +243,19 @@ class ArrivingDriverViewModel @Inject constructor(
                 
                 previousDriverLocation = if (driverLocationChanged) currentDriverLocation else state.previousDriverLocation,
                 driverLocation = resolvedDriverLocation,
-
-                fareAmount = engagement.final_settled_fare?.takeIf { it.isNotBlank() && it != "null" } ?: state.fareAmount,
+                
+                // HYDRATION_LOG: Prevent overwriting locally confirmed new fare with stale API responses
+                // right after a destination update. Ignore API fare if it differs within 30s of confirmation.
+                fareAmount = run {
+                    val engagementFare = engagement.final_settled_fare?.takeIf { it.isNotBlank() && it != "null" }
+                    val timeSinceConfirm = System.currentTimeMillis() - lastConfirmedDestinationTimeMs
+                    if (lastConfirmedFare != null && timeSinceConfirm < 30_000 && engagementFare != lastConfirmedFare) {
+                        logger.w("ACTIVE_RIDE_FARE_STALE: Keeping confirmed fare $lastConfirmedFare over stale API fare $engagementFare")
+                        lastConfirmedFare ?: state.fareAmount
+                    } else {
+                        engagementFare ?: state.fareAmount
+                    }
+                },
                 currency = engagement.currency?.takeIf { it.isNotBlank() && it != "null" } ?: state.currency,
                 paymentDescription = engagement.payment_description?.takeIf { it.isNotBlank() && it != "null" } ?: state.paymentDescription,
                 pickupAddress = resolvedPickup.ifBlank { state.pickupAddress },
@@ -1420,13 +1435,23 @@ class ArrivingDriverViewModel @Inject constructor(
 
     /**
      * Updates the destination coordinates and address in the UI state.
-     * Also triggers an immediate ETA refresh to reflect the new trip termination.
+     * Optionally accepts a new fare which takes priority.
      */
-    fun updateDestination(lat: Double, lng: Double, address: String) {
+    fun updateDestination(lat: Double, lng: Double, address: String, newFare: String = "") {
+        val fareToApply = newFare.takeIf { it.isNotBlank() && it != "null" }
+        if (fareToApply != null) {
+            lastConfirmedFare = fareToApply
+            lastConfirmedDestinationTimeMs = System.currentTimeMillis()
+        }
+        
         _uiState.update { it.copy(
             dropAddress = address,
-            dropLocation = LatLng(lat, lng)
+            dropLocation = LatLng(lat, lng),
+            fareAmount = fareToApply ?: it.fareAmount
         ) }
+        
+        val currentState = _uiState.value
+        Log.d("ACTIVE_RIDE_FARE_STATE_AFTER_UPDATE", "uiFare=${currentState.fareAmount}, destinationName=${currentState.dropAddress}")
         
         // Immediate ETA fetch for the new destination via Socket (API Polling deprecated)
         /*

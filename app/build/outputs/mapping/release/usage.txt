@@ -70573,6 +70573,7 @@ com.inride.client.presentation.startbid.StartBidActivity:
     private final void drawPolyline(java.util.List)
     private static final void drawPolyline$lambda$36(com.inride.client.presentation.startbid.StartBidActivity,java.util.List)
     private final void extractSlotInfo(com.inride.client.domain.models.verifyOTP.UserCurrentStatus)
+    private final boolean getRequestCountdownRunning()
 com.inride.client.presentation.startbid.StartBidViewModel$createPolyLine$1
 com.inride.client.presentation.startbid.StartBidViewModel$getDirection$1
 com.inride.client.presentation.startbid.StartBidViewModel:
@@ -91361,8 +91362,6 @@ com.inride.client.presentation.home.helper.UserDataHelper:
 com.inride.client.presentation.home.helper.VehicleSelectionHelper:
     public static final int $stable
 com.inride.client.presentation.home.ui.CancelRideSheetState:
-    public static final int $stable
-com.inride.client.presentation.home.ui.ChasingPromoBannerUiState:
     public static final int $stable
 com.inride.client.presentation.lookingfordriver.LookingForDriverActivity:
     public static final int $stable

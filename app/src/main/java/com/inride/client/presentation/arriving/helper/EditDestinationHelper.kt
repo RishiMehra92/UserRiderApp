@@ -46,7 +46,7 @@ import java.lang.reflect.Type
 
 class EditDestinationHelper(
     private val activity: Activity,
-    private val onDestinationUpdated: (loc: String, lat: String, lng: String) -> Unit
+    private val onDestinationUpdated: (loc: String, lat: String, lng: String, newFare: String) -> Unit
 ) {
     // ─── Compose state ───────────────────────────────────────────
     var sheetState by mutableStateOf(EditDestinationSheetState())
@@ -410,8 +410,17 @@ class EditDestinationHelper(
                         val loc = lastUpdateParams?.get("update_location_name") ?: ""
                         val lat = lastUpdateParams?.get("new_location_latitude") ?: ""
                         val lng = lastUpdateParams?.get("new_location_longitude") ?: ""
+                        
+                        val newFareFromApi = try {
+                            jObj.optJSONObject("data")?.optString("newFare")?.takeIf { it.isNotBlank() && it != "null" }
+                        } catch (e: Exception) { null }
+                        val newFareParam = lastUpdateParams?.get("new_fare")?.takeIf { it.isNotBlank() && it != "null" }
+                        val newFareToApply = newFareFromApi ?: newFareParam ?: ""
+                        
+                        android.util.Log.d("UPDATE_DESTINATION_API_SUCCESS", "responseFare=$newFareToApply, responseDestination=$loc")
+                        
                         dismiss()
-                        onDestinationUpdated(loc, lat, lng)
+                        onDestinationUpdated(loc, lat, lng, newFareToApply)
                     } else {
                         val data = jObj.getJSONObject("data")
                         val resolvedNewFare = data.getString("newFare")
