@@ -67839,9 +67839,7 @@ com.inride.client.presentation.arriving.model.ArrivingUiState:
     public final java.lang.String getFreeCancellationTimeLeft()
     public final boolean getSafetyCallEnabled()
     public final boolean getShowTryAgainDialog()
-    public final int getTotalMessages()
     public final boolean isRefreshing()
-    public final boolean isSlotMatched()
 com.inride.client.presentation.arriving.model.CompanyInfo:
     public static final int $stable
     public final java.lang.String component1()
@@ -67867,8 +67865,6 @@ com.inride.client.presentation.arriving.model.DriverUiInfo:
     public final boolean component7()
     public final java.lang.String component8()
     public final java.lang.String component9()
-    public final java.lang.String getDriverId()
-    public final java.lang.String getRating()
 com.inride.client.presentation.arriving.model.EmergencyState:
     public static kotlin.enums.EnumEntries getEntries()
 com.inride.client.presentation.arriving.model.PickupUpdateData
@@ -69049,6 +69045,7 @@ com.inride.client.presentation.home.helper.BottomSheetHelper:
     static synthetic void applyMapZoomAnimated$default(com.inride.client.presentation.home.helper.BottomSheetHelper,float,int,int,java.lang.Object)
     private final void applyMapZoomOnSlide(float)
     public static synthetic void openWhereToBotoomSheet$default(com.inride.client.presentation.home.helper.BottomSheetHelper,boolean,int,java.lang.Object)
+    public final void resetPreparation()
 com.inride.client.presentation.home.helper.CancelRideHelper:
     public static synthetic void show$default(com.inride.client.presentation.home.helper.CancelRideHelper,boolean,java.lang.String,int,java.lang.Object)
 com.inride.client.presentation.home.helper.DriverHelper$findDriverETATimerStart$1
@@ -91253,6 +91250,8 @@ com.inride.client.presentation.arriving.model.DriverUiInfo:
     public static final int $stable
 com.inride.client.presentation.arriving.repository.ArrivingDriverRepository:
     public static final int $stable
+com.inride.client.presentation.arriving.viewmodel.ArrivingDriverViewModel:
+    public static final int $stable
 com.inride.client.presentation.auth.account.AccountViewModel:
     public static final int $stable
 com.inride.client.presentation.auth.account.EnterPromocodeActivity:
@@ -91323,8 +91322,6 @@ com.inride.client.presentation.home.DriverLookupState:
 com.inride.client.presentation.home.HomeActivity:
     private com.inride.client.core.util.SocketDebugOverlay socketDebugOverlay
     private com.inride.client.presentation.adapters.VehiclesRegionAdapterHelper vehiclesRegionAdapter
-com.inride.client.presentation.home.helper.ApiHelper:
-    public static final int $stable
 com.inride.client.presentation.home.helper.BackButtonHelper:
     public static final int $stable
 com.inride.client.presentation.home.helper.BottomSheetHelper:
@@ -91344,8 +91341,6 @@ com.inride.client.presentation.home.helper.NotificationHelper:
 com.inride.client.presentation.home.helper.OpenStreetGeoCodeHelper:
     public static final int $stable
 com.inride.client.presentation.home.helper.PermissionHelper:
-    public static final int $stable
-com.inride.client.presentation.home.helper.PromoHelper:
     public static final int $stable
 com.inride.client.presentation.home.helper.RefrralHelper:
     public static final int $stable
@@ -91367,7 +91362,7 @@ com.inride.client.presentation.home.helper.VehicleSelectionHelper:
     public static final int $stable
 com.inride.client.presentation.home.ui.CancelRideSheetState:
     public static final int $stable
-com.inride.client.presentation.home.ui.WhereToUiState:
+com.inride.client.presentation.home.ui.ChasingPromoBannerUiState:
     public static final int $stable
 com.inride.client.presentation.lookingfordriver.LookingForDriverActivity:
     public static final int $stable

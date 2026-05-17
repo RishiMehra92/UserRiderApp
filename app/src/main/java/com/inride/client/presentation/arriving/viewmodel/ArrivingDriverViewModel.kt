@@ -142,13 +142,15 @@ class ArrivingDriverViewModel @Inject constructor(
         val initialEtaLabel = getLocalizedEtaLabel(phase, initialEta)
 
         _uiState.update { state ->
-            // If polling/socket already set a fresh ETA and the engagement eta
-            // is stale (null/0), keep the existing ETA values instead of overwriting.
+            val currentDriverInfo = state.driverInfo
+            val currentLang = repository.getPreference(Preferences.KEY_LANGUAGE) ?: "en"
+            val isArabic = currentLang == "ar"
+
+            // ─── Restore missing local variables for calculations ───
             val hasExistingEta = state.etaMinutes.isNotBlank()
                     && state.etaMinutes != "0" && state.etaMinutes != "1"
             val engagementEtaIsStale = rawEta <= 0
             val keepExistingEta = hasExistingEta && engagementEtaIsStale
-            val vehicleNo = engagement.vehicleNo?.takeIf { it.isNotBlank() && it != "null" }
 
             val currentDriverLocation = state.driverLocation
             val rawDriverLocation = parseLatLng(
@@ -168,14 +170,56 @@ class ArrivingDriverViewModel @Inject constructor(
             val driverLocationChanged = rawDriverLocation != null &&
                 currentDriverLocation != null &&
                 resolvedDriverLocation != currentDriverLocation
-            
-            val currentLang = repository.getPreference(Preferences.KEY_LANGUAGE) ?: "en"
-            val isArabic = currentLang == "ar"
+            // ────────────────────────────────────────────────────────
+
+            // HYDRATION_LOG: Detect if we are about to overwrite valid data with nulls (common in partial socket payloads)
+            val isHydrateRequired = engagement.vehicleNo.isNullOrBlank() && currentDriverInfo.vehiclePlate.isNotBlank()
+            if (isHydrateRequired) {
+                logger.w("ACTIVE_RIDE_HYDRATE_REQUIRED: Socket/Refresh payload for engagement ${engagement.engagementId} is partial. Merging existing driver/vehicle details.")
+            }
+
+            // 1. Merge Driver & Vehicle Details
+            val mergedDriverInfo = currentDriverInfo.copy(
+                driverId = engagement.driverId?.toString() ?: currentDriverInfo.driverId,
+                name = engagement.userName?.takeIf { it.isNotBlank() && it != "null" } ?: currentDriverInfo.name,
+                phoneNumber = engagement.phoneNo?.takeIf { it.isNotBlank() && it != "null" } ?: currentDriverInfo.phoneNumber,
+                // Fallback: userImage (driver photo) -> driverImage -> current state
+                imageUrl = (engagement.userImage?.takeIf { it.isNotBlank() && it != "null" }
+                    ?: engagement.driverImage?.takeIf { it.isNotBlank() && it != "null" })
+                    ?: currentDriverInfo.imageUrl,
+                rating = engagement.rating?.toString()?.takeIf { it.isNotBlank() && it != "null" } ?: currentDriverInfo.rating,
+                
+                // Plate & Vehicle
+                vehiclePlate = PlateMapper.getPlainPlateString(
+                    ps = engagement.plateStructure,
+                    fallback = engagement.vehicleNo ?: engagement.driverCarNo ?: "",
+                    isArabic = isArabic
+                ).takeIf { it.isNotBlank() && it != "null" } ?: currentDriverInfo.vehiclePlate,
+                
+                showSimpleVehiclePlate = if (engagement.plateNumberIds != null) true else currentDriverInfo.showSimpleVehiclePlate,
+                vehicleBrand = engagement.vehicle_brand?.takeIf { it.isNotBlank() && it != "null" } ?: currentDriverInfo.vehicleBrand,
+                vehicleModel = engagement.vehicle_model?.takeIf { it.isNotBlank() && it != "null" } ?: currentDriverInfo.vehicleModel,
+                vehicleColor = engagement.vehicle_color?.takeIf { it.isNotBlank() && it != "null" } ?: currentDriverInfo.vehicleColor,
+                carImageUrl = engagement.driverCarImage?.takeIf { it.isNotBlank() && it != "null" } ?: currentDriverInfo.carImageUrl,
+                plateStructure = engagement.plateStructure?.takeIf { 
+                    PlateMapper.shouldShowStructuredPlate(it) 
+                } ?: currentDriverInfo.plateStructure
+            )
+
+            // 2. Merge Addresses
+            val resolvedPickup = resolveAddress(
+                engagement.pickupLocationAddress,
+                Preferences.KEY_SOURCE_NAME
+            )
+            val resolvedDrop = resolveAddress(
+                engagement.dropLocationAddress,
+                Preferences.KEY_DESTINATION_NAME
+            )
 
             state.copy(
                 ridePhase = phase,
                 currentStatus = status,
-                engagementId = engagement.engagementId?.toString() ?: "",
+                engagementId = engagement.engagementId?.toString()?.takeIf { it.isNotBlank() && it != "null" } ?: state.engagementId,
                 isRideOnRide = status == 20,
                 lastEngagementInfo = engagement,
 
@@ -184,71 +228,24 @@ class ArrivingDriverViewModel @Inject constructor(
                 etaMinutes = if (keepExistingEta) state.etaMinutes else initialEta.toString(),
                 etaLabel = if (keepExistingEta) state.etaLabel else initialEtaLabel,
 
-                driverInfo = DriverUiInfo(
-                    driverId = engagement.driverId?.toString() ?: "",
-                    name = engagement.userName ?: "",
-                    phoneNumber = engagement.phoneNo ?: "",
-                    // Fix: server sends driver photo under user_image, not driver_image.
-                    // Fall back to driverImage if userImage is null (defensive).
-                    imageUrl = engagement.userImage?.takeIf { it.isNotBlank() }
-                        ?: engagement.driverImage ?: "",
-                    rating = engagement.rating?.toString() ?: "",
-                    vehiclePlate = PlateMapper.getPlainPlateString(
-                        ps = engagement.plateStructure,
-                        fallback = engagement.vehicleNo ?: engagement.driverCarNo ?: "",
-                        isArabic = isArabic
-                    ),
-                    showSimpleVehiclePlate = engagement.plateNumberIds != null,
-                    vehicleBrand = engagement.vehicle_brand ?: "",
-                    vehicleModel = engagement.vehicle_model ?: "",
-                    vehicleColor = engagement.vehicle_color?.takeIf { it.isNotBlank() && it != "null" } ?: "",
-                    carImageUrl = engagement.driverCarImage ?: "",
-                    plateStructure = engagement.plateStructure?.takeIf {
-                        val ps = it
-                        val hasData = PlateMapper.shouldShowStructuredPlate(ps)
-                        if (hasData) {
-                            logger.i("PLATE_STRUCTURE: current_status_plate_structure_received")
-                            logger.d("PLATE_STRUCTURE: plate_structure_alphabets_count - ${ps.alphabets?.size ?: 0}")
-                            logger.d("PLATE_STRUCTURE: plate_structure_numbers_count - ${ps.numbers?.size ?: 0}")
-                            logger.i("PLATE_STRUCTURE: structured_plate_selected")
-                        } else {
-                            logger.w("PLATE_STRUCTURE: plate_structure_missing")
-                            logger.i("PLATE_STRUCTURE: fallback_plain_plate_selected")
-                        }
-                        
-                        // Log rendering phase
-                        when (phase) {
-                            RidePhase.ACCEPTED -> logger.d("PLATE_STRUCTURE: arriving_plate_rendered")
-                            RidePhase.ARRIVED -> logger.d("PLATE_STRUCTURE: arrived_plate_rendered")
-                            RidePhase.STARTED, RidePhase.RIDE_ON_RIDE -> logger.d("PLATE_STRUCTURE: started_plate_rendered")
-                            else -> {}
-                        }
-
-                        hasData
-                    }
-                ),
+                driverInfo = mergedDriverInfo,
 
                 pickupLocation = parseLatLng(
                     engagement.pickupLatitude, engagement.pickupLongitude
-                ),
+                ) ?: state.pickupLocation,
                 dropLocation = parseLatLng(
                     engagement.opDropLatitude, engagement.opDropLongitude
-                ),
+                ) ?: state.dropLocation,
+                
                 previousDriverLocation = if (driverLocationChanged) currentDriverLocation else state.previousDriverLocation,
                 driverLocation = resolvedDriverLocation,
 
-                fareAmount = engagement.final_settled_fare ?: "",
-                currency = engagement.currency ?: "",
-                paymentDescription = engagement.payment_description ?: "",
-                pickupAddress = resolveAddress(
-                    engagement.pickupLocationAddress,
-                    Preferences.KEY_SOURCE_NAME
-                ).ifBlank { _uiState.value.pickupAddress },
-                dropAddress = resolveAddress(
-                    engagement.dropLocationAddress,
-                    Preferences.KEY_DESTINATION_NAME
-                ).ifBlank { _uiState.value.dropAddress },
-                shareEncryptedId = engagement.encrypted ?: "",
+                fareAmount = engagement.final_settled_fare?.takeIf { it.isNotBlank() && it != "null" } ?: state.fareAmount,
+                currency = engagement.currency?.takeIf { it.isNotBlank() && it != "null" } ?: state.currency,
+                paymentDescription = engagement.payment_description?.takeIf { it.isNotBlank() && it != "null" } ?: state.paymentDescription,
+                pickupAddress = resolvedPickup.ifBlank { state.pickupAddress },
+                dropAddress = resolvedDrop.ifBlank { state.dropAddress },
+                shareEncryptedId = engagement.encrypted?.takeIf { it.isNotBlank() && it != "null" } ?: state.shareEncryptedId,
 
                 canCancel = status == 1 || status == 14 || status == 20,
                 isLoading = false,
@@ -261,22 +258,22 @@ class ArrivingDriverViewModel @Inject constructor(
                         licenseNumber = engagement.driverFleet?.commercial_reg_no ?: "",
                         rating = engagement.driverFleet?.company_rating ?: ""
                     )
-                } else null,
+                } else state.companyInfo,
 
-                promoName = engagement.promotion ?: engagement.coupon ?: "",
-                hasPromo = !engagement.promotion.isNullOrBlank() || !engagement.coupon.isNullOrBlank(),
+                promoName = (engagement.promotion ?: engagement.coupon ?: "").takeIf { it.isNotBlank() } ?: state.promoName,
+                hasPromo = !engagement.promotion.isNullOrBlank() || !engagement.coupon.isNullOrBlank() || state.hasPromo,
 
-                // Additional fields for Compose UI
                 customerWarning = engagement.customer_ride_warning?.takeIf { it.isNotBlank() } ?: state.customerWarning,
                 showCustomerWarning = (engagement.customer_ride_warning?.isNotBlank() ?: false) || state.showCustomerWarning,
-                totalMessages = engagement.total_messages ?: 0,
-                isSlotMatched = (engagement.slot_matched ?: 0) != 0,
+                totalMessages = engagement.total_messages ?: state.totalMessages,
+                isSlotMatched = if (engagement.slot_matched != null) (engagement.slot_matched ?: 0) != 0 else state.isSlotMatched,
                 canEditDestination = status == 1 || status == 14 || status == 2,
                 showDriverFinishingBanner = status == 20,
-                emergencyState = if (repository.getPreference(Preferences.KEY_EMERGENCY) == "1") EmergencyState.ACTIVE else EmergencyState.IDLE,
-                emergencyNumber = repository.getPreference(Preferences.CusetomerSupportNumber)
+                emergencyState = if (repository.getPreference(Preferences.KEY_EMERGENCY) == "1") EmergencyState.ACTIVE else state.emergencyState,
+                emergencyNumber = repository.getPreference(Preferences.CusetomerSupportNumber).takeIf { it.isNotBlank() } ?: state.emergencyNumber
             )
         }
+
 
         // If pickup or drop address is still empty, reverse geocode from coordinates
         val currentState = _uiState.value
@@ -1189,7 +1186,47 @@ class ArrivingDriverViewModel @Inject constructor(
                 PushFlags.RIDE_STARTED.getOrdinal(),
                 PushFlags.DRIVER_ARRIVED.getOrdinal(),
                 PushFlags.RIDE_ACCEPTED.getOrdinal() -> {
-                    Log.i(TAG, "Active ride state change (flag=$flag) received. Refreshing session.")
+                    val flagName = when(flag) {
+                        PushFlags.RIDE_STARTED.getOrdinal() -> "RIDE_STARTED"
+                        PushFlags.DRIVER_ARRIVED.getOrdinal() -> "DRIVER_ARRIVED"
+                        PushFlags.RIDE_ACCEPTED.getOrdinal() -> "RIDE_ACCEPTED"
+                        else -> "UNKNOWN"
+                    }
+                    Log.i(TAG, "${flagName}_SOCKET_RECEIVED: flag=$flag")
+                    
+                    val stateBefore = _uiState.value
+                    Log.d(TAG, "${flagName}_STATE_BEFORE: phase=${stateBefore.ridePhase}, vehicle=${stateBefore.driverInfo.vehiclePlate}")
+
+                    // 1. Partial update from socket to keep UI responsive without wiping data
+                    _uiState.update { state ->
+                        val newPhase = when (flag) {
+                            PushFlags.RIDE_STARTED.getOrdinal() -> RidePhase.STARTED
+                            PushFlags.DRIVER_ARRIVED.getOrdinal() -> RidePhase.ARRIVED
+                            PushFlags.RIDE_ACCEPTED.getOrdinal() -> RidePhase.ACCEPTED
+                            else -> state.ridePhase
+                        }
+                        
+                        val newStatus = when (flag) {
+                            PushFlags.RIDE_STARTED.getOrdinal() -> EngagementStatus.STARTED.getOrdinal()
+                            PushFlags.DRIVER_ARRIVED.getOrdinal() -> EngagementStatus.ARRIVED.getOrdinal()
+                            PushFlags.RIDE_ACCEPTED.getOrdinal() -> EngagementStatus.ACCEPTED.getOrdinal()
+                            else -> state.currentStatus
+                        }
+
+                        state.copy(
+                            ridePhase = newPhase,
+                            currentStatus = newStatus,
+                            // PRESERVE: We do NOT create a new DriverUiInfo here. 
+                            // This ensures vehicle details remain visible during the phase transition.
+                            isLoading = false,
+                            isRefreshing = true
+                        )
+                    }
+
+                    val stateAfter = _uiState.value
+                    Log.d(TAG, "${flagName}_STATE_AFTER: phase=${stateAfter.ridePhase}, vehicle=${stateAfter.driverInfo.vehiclePlate}")
+
+                    // 2. Full refresh to hydrate any missing data from REST via HomeActivity
                     refreshSession()
                 }
             }

@@ -580,11 +580,20 @@ class BottomSheetHelper(private val activity: HomeActivity) {
     /**
      * Hydrates the Where To UI (both XML and Compose) with the correct source/destination
      * values based on preferences, cached location, and ride restoration state.
-     * 
+     */
+    /**
+     * Resets the preparation flag to allow re-hydrating the expanded state.
+     * Useful when switching modes (e.g. from Distance Error back to Edit).
+     */
+    fun resetPreparation() {
+        isExpandedPrepared = false
+    }
+
+    /**
      * This is called early during the slide transition to ensure a smooth, flicker-free
      * experience where the user immediately sees "Current Location" instead of a raw address.
      */
-    private fun prepareWhereToForExpansion(requestDestinationFocus: Boolean) {
+    fun prepareWhereToForExpansion(requestDestinationFocus: Boolean) {
         if (isExpandedPrepared) return
         isExpandedPrepared = true
 
@@ -745,7 +754,7 @@ class BottomSheetHelper(private val activity: HomeActivity) {
                 destinationHasTyped = !isBookAgain && destinationHasQuery && preservedDestinationResults.isNotEmpty(),
                 showCurrentLocation = false,
                 requestDestinationFocus = requestDestinationFocus,
-                selectAllDestination = isBookAgain, // Select all destination text for easy editing
+                selectAllDestination = isBookAgain || activity.openFindDriverFrom == "LONG_DISTANCE",
                 isSourceFocused = !focusDestination,
                 isDestinationFocused = focusDestination,
                 isStartSearchActive = false, // Edit Route mode

@@ -843,37 +843,17 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
     // ─── No Region Driver Helper (self-contained state + overlay) ──
     val noRegionDriverHelper by lazy {
         NoRegionDriverHelper(this) {
-            // Reset route state so next destination search starts clean
-            isToLong = false
-            isFromDriver = false
-            rideTime = ""
-            rideDistance = ""
-            appliedPromo = 0
-            for (r in regions) r?.promo_applied = 0
-            for (r in Oldregions) r?.promo_applied = 0
-            for (r in Secondregions) r?.promo_applied = 0
-            checkPromoAppliedStrip()
-            binding!!.includeFindDriver.tvEnterCode.text = mContext.getString(R.string.enter_code)
+            android.util.Log.d("CHANGE_DESTINATION_CLICKED_FROM_DISTANCE_TOO_LONG", "⚠️ sourceName='${whereToState.sourceText}', sourceLatLng=($sourceLatitude,$sourceLongitude), destinationName='${whereToState.destinationText}', destinationLatLng=($destinationLatitude,$destinationLongitude)")
+            
+            // Open "Where To" in Edit mode focusing on Destination
+            isEditRouteFlow = true
+            cameFromFindDriver = true
+            openFindDriverFrom = "LONG_DISTANCE"
+            
+            android.util.Log.d("OPEN_SET_DESTINATION_FOCUS_DESTINATION", "📍 activeField=DESTINATION, sourceName='${whereToState.sourceText}', destinationName='${whereToState.destinationText}'")
 
-            // Hide the find-driver screen so it doesn't re-trigger regionFare calls
-            binding!!.includeFindDriver.relativeFindDriver.visibility = View.GONE
-
-            WhereToHelper().whereToInitialScreen(
-                this@HomeActivity,
-                isFromDriver,
-                appliedPromo,
-                binding,
-                pathToDropLocationPolyline,
-                mMap,
-                markersCustomers,
-                mContext,
-                currentLatitude,
-                currentLongitude,
-                cameraAnimDurationMs = 0,
-                showToolbar = false
-            )
-            pathToDropLocationPolyline = null
-            behaviorInitial?.setState(BottomSheetBehavior.STATE_EXPANDED)
+            // Trigger centralized back navigation logic in BackButtonHelper
+            onBackPressed()
         }
     }
 

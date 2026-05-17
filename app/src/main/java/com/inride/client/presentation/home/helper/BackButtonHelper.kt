@@ -89,6 +89,7 @@ class BackButtonHelper(private val activity: HomeActivity) {
             val isFromSearch = activity.openFindDriverFrom.startsWith("COMPOSE_") || 
                               activity.openFindDriverFrom == "KEYBOARD_DONE" ||
                               activity.openFindDriverFrom == "EDIT_DONE" ||
+                              activity.openFindDriverFrom == "LONG_DISTANCE" ||
                               activity.openFindDriverFrom.startsWith("OPEN_PLACE_")
             val isRideCancel = !activity.isRideCancelByUser.isNullOrEmpty()
             val isBookAgain = activity.openFindDriverFrom == "BOOK_AGAIN"
