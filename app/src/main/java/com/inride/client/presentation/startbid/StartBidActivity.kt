@@ -1596,15 +1596,18 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
         
         if (driverList.isEmpty()) {
             hasActiveDriverRequests = false
-            showDriverRequest = false
             requestCountdownRunning = false
             
             if (countdownSeconds <= 0) {
+                showDriverRequest = false
                 showTryAgainWithType("3")
             } else {
+                showDriverRequest = true
                 startMainRequestTimer(countdownSeconds)
             }
             logPopupState()
+            
+            logger.i("DECLINE_SUCCESS_STATE_AFTER: countdownSeconds=$countdownSeconds, driverListSize=${driverList.size}, showDriverRequest=$showDriverRequest, showTryAgain=$showTryAgain, showRouteMap=true")
         }
         if (!MyApplication.getInstance().isOnline()) return
         val params = buildCommonBidParams()
