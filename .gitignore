@@ -22,7 +22,14 @@ local.properties
  *.aab
 
 .idea
+**/build/
+.gradle/
+.idea/caches/
+.idea/libraries/
 
+captures/
+.externalNativeBuild/
+.cxx/
 *.zip
 *.aar
 *.keystore

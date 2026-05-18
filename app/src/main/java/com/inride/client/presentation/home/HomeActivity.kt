@@ -1129,6 +1129,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
     var isErrorShow: Boolean = true
     var firework_new: LottieAnimationView? = null
     var driverLookupState = DriverLookupState()
+    var shouldRestoreRide: Boolean = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         logger.i("UI_DIAGNOSTIC: HomeActivity.onCreate started")
@@ -1138,6 +1139,9 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         val intent = intent
         val restoreRideOnCreate = intent.getBooleanExtra("RestoreActiveRide", false)
         logger.i("UI_DIAGNOSTIC: restoreRideOnCreate=$restoreRideOnCreate")
+        if (restoreRideOnCreate) {
+            shouldRestoreRide = true
+        }
 
         val isRtl = resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
         if (isRtl) {
