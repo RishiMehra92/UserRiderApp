@@ -950,6 +950,11 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         super.onNewIntent(intent)
         setIntent(intent)
 
+        if (intent.getBooleanExtra("PlayRideStartSound", false)) {
+            com.inride.client.core.fcm.GCMIntentService.playRideStart(this)
+            intent.removeExtra("PlayRideStartSound")
+        }
+
         if (intent.getBooleanExtra("CallSetupComposeRidePanel", false)) {
             logger.i("HomeActivity: onNewIntent - calling setupComposeRidePanel from ChatActivity back navigation")
             setupComposeRidePanel()
@@ -1148,6 +1153,11 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         logger.i("UI_DIAGNOSTIC: restoreRideOnCreate=$restoreRideOnCreate")
         if (restoreRideOnCreate) {
             shouldRestoreRide = true
+        }
+
+        if (intent.getBooleanExtra("PlayRideStartSound", false)) {
+            com.inride.client.core.fcm.GCMIntentService.playRideStart(this)
+            intent.removeExtra("PlayRideStartSound")
         }
 
         val isRtl = resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
@@ -2069,8 +2079,6 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             }
         }
     }
-
-
     // ─── Compose No-Internet Banner ─────────────────────────────
     private fun setupComposeRidePanel() {
         binding!!.composeRidePanel.setViewTreeLifecycleOwner(this)
@@ -2239,10 +2247,6 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         }
     }
 
-    /**
-     * Clears all temporary ride/route markers and polylines from the map.
-     * Used when returning to the Home screen (IDLE state).
-     */
     fun clearHomeMapMarkers() {
         if (mMap == null) return
         android.util.Log.d(

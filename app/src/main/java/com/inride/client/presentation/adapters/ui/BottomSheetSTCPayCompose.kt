@@ -19,6 +19,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -26,6 +27,7 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.components.PoppinsText
 
@@ -67,7 +69,7 @@ class BottomSheetSTCPayCompose(
 
             // Title
             PoppinsText(
-                text = "Confirm your Stc Bank number",
+                text = stringResource(R.string.confirm_your_stc_bank_number),
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(bottom = 24.dp),
@@ -94,7 +96,7 @@ class BottomSheetSTCPayCompose(
                         Box(modifier = Modifier.fillMaxWidth()) {
                             if (stcText.isEmpty()) {
                                 PoppinsText(
-                                    text = "Enter STC bank number",
+                                    text = stringResource(R.string.enter_stc_bank_number),
                                     fontSize = 22.sp,
                                     fontWeight = FontWeight.SemiBold,
                                     color = Color(0xFFAAAAAA)
@@ -117,7 +119,7 @@ class BottomSheetSTCPayCompose(
 
             // Note
             PoppinsText(
-                text = "Note: Make sure the number you entered is correct. Once the transfer is completed, we cannot be held responsible for any errors.",
+                text = stringResource(R.string.stcNote),
                 modifier = Modifier.fillMaxWidth(),
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Normal,
@@ -136,7 +138,7 @@ class BottomSheetSTCPayCompose(
                 contentAlignment = Alignment.Center
             ) {
                 PoppinsText(
-                    text = "Back",
+                    text = stringResource(R.string.back),
                     fontSize = 15.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = InRideColors.DarkBlue
@@ -156,7 +158,7 @@ class BottomSheetSTCPayCompose(
                     contentAlignment = Alignment.Center
                 ) {
                     PoppinsText(
-                        text = "Send Request",
+                        text = stringResource(R.string.send_request),
                         fontSize = 15.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = InRideColors.White

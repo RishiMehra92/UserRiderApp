@@ -571,7 +571,7 @@ private fun SearchInputCard(
             // Source row
             SearchInputRow(
                 icon = R.drawable.search,
-                text = sourceText,
+                text = if(sourceText.equals("Current Loctaion"))stringResource(R.string.current_location)else sourceText,
                 hint = stringResource(R.string.enter_pickup),
                 label = stringResource(R.string.start),
                 isHintMode = sourceText.isEmpty(),

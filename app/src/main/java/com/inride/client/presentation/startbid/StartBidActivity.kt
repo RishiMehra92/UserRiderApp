@@ -1003,6 +1003,9 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
                 Preferences.save(this, Preferences.LAST_ENGAGEMENT_DATA, data.message ?: "")
                 val i = Intent(this, HomeActivity::class.java).apply {
                     putExtra("RestoreActiveRide", true)
+                    if (flag == 5) {
+                        putExtra("PlayRideStartSound", true)
+                    }
                     addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_NEW_TASK)
                 }
                 startActivity(i)
@@ -1825,6 +1828,7 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
                     Preferences.save(this, Preferences.LAST_ENGAGEMENT_DATA, engData)
                     val i = Intent(this, HomeActivity::class.java).apply {
                         putExtra("RestoreActiveRide", true)
+                        putExtra("PlayRideStartSound", true)
                         addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_NEW_TASK)
                     }
                     startActivity(i)
@@ -1860,6 +1864,7 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
                     Preferences.save(this, Preferences.LAST_ENGAGEMENT_DATA, engData)
                     val i = Intent(this, HomeActivity::class.java).apply {
                         putExtra("RestoreActiveRide", true)
+                        putExtra("PlayRideStartSound", true)
                         addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_NEW_TASK)
                     }
                     startActivity(i)

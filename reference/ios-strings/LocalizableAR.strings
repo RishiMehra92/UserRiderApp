@@ -444,7 +444,7 @@
 "payoutRequested" = "طلب السحب";
 "denied" = "مرفوض";
 "confirmStcPayNumber"  = " تأكيد رقم حساب Stc Bank ";
-"confirmStcPayNote"   = "ملاحظة : الرجاء التأكد من إدخال الرقم الصحيح، بمجرد إكتمال التحويل لسنا مسؤولين عن أي اخطاء. ";
+"confirmStcPayNote"   = "تنبيه : يمكنك سحب الرصيد التي قمت بإضافته، أي رصيد مقدم من InRide غير قابل لسحب يمكنك فقط استخدامه بالرحلات";
 "approve" = "مقبول";
 "clientPayout" = "Client payout";
 "withdrawByAccount" = " السحب عن طريق حساب بنكي";

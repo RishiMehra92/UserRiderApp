@@ -792,5 +792,7 @@
     <string name="my_location">My Location</string>
 
     <string name="call">Call</string>
-</resources>
+    <string name="confirm_your_stc_bank_number">تأكيد رقم بنك STC الخاص بك</string>
+    <string name="enter_stc_bank_number">أدخل رقم بنك STC</string>
+    <string name="stcNote">ملاحظة: تأكد من صحة الرقم الذي أدخلته. بمجرد اكتمال التحويل، لا يمكننا تحمل المسؤولية عن أي أخطاء.</string></resources>
 

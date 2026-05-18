@@ -325,7 +325,8 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             builder.setStyle(NotificationCompat.BigTextStyle().bigText(message))
             builder.setContentText(message)
             builder.setTicker(message)
-            setPlaySound(builder, playSound, ringType > 0)
+            val isManualRinging = (ringType > 0) || (flag == PushFlags.RIDE_ACCEPTED.getOrdinal())
+            setPlaySound(builder, playSound, isManualRinging)
             builder.setWhen(whenTime)
             builder.setLargeIcon(BitmapFactory.decodeResource(resources, R.mipmap.ic_launcher))
             builder.setSmallIcon(R.mipmap.new_notification_ic)
@@ -347,7 +348,11 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
 
             if (MyApplication.appMinimized) {
                 notificationManager.notify(finalNotifId, notification)
-                if (ringType > 0) {
+                if (flag == PushFlags.RIDE_ACCEPTED.getOrdinal()) {
+                    Handler(Looper.getMainLooper()).postDelayed({
+                        playRideStart(context)
+                    }, 200)
+                } else if (ringType > 0) {
                     Handler(Looper.getMainLooper()).postDelayed({
                         startRing(context, ringType)
                     }, 200)
@@ -985,6 +990,48 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
         }
 
         @JvmStatic
+        fun playRideStart(context: Context) {
+            try {
+                stopRing()
+                val am = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+                am.setStreamVolume(AudioManager.STREAM_NOTIFICATION, am.getStreamMaxVolume(AudioManager.STREAM_NOTIFICATION), 0)
+
+                mediaPlayer = MediaPlayer.create(context, R.raw.ride_start)
+                mediaPlayer?.isLooping = false
+                
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                    val attrs = AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                        .setLegacyStreamType(AudioManager.STREAM_NOTIFICATION)
+                        .build()
+                    mediaPlayer?.setAudioAttributes(attrs)
+                } else {
+                    @Suppress("DEPRECATION")
+                    mediaPlayer?.setAudioStreamType(AudioManager.STREAM_NOTIFICATION)
+                }
+
+                mediaPlayer?.setOnCompletionListener { _mp ->
+                    try {
+                        logger.d("playRideStart: sound playback completed")
+                        _mp.stop()
+                        _mp.reset()
+                        _mp.release()
+                        if (mediaPlayer == _mp) mediaPlayer = null
+                    } catch (e: Exception) {
+                        e.printStackTrace()
+                    }
+                }
+                mediaPlayer?.start()
+                logger.d("playRideStart: mediaPlayer.start() called on STREAM_NOTIFICATION")
+            } catch (e: Exception) {
+                logger.e("playRideStart error: ${e.message}")
+                e.printStackTrace()
+            }
+        }
+
+
+        @JvmStatic
         @SuppressLint("InvalidWakeLockTag")
         fun notificationManagerResumeAction(context: Context, message: String, ring: Boolean) {
             try {
@@ -1078,6 +1125,13 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                     builder.setTicker(message)
                 }
 
+                // Suppress default system notification sound for manual ringing
+                builder.setSound(null)
+                builder.setDefaults(NotificationCompat.DEFAULT_LIGHTS)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    builder.setChannelId(NOTIF_CHANNEL_SILENT)
+                }
+
                 val notificationIntent = Intent(context, com.inride.client.presentation.auth.splash.SplashScreenActivity::class.java)
                 val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                     PendingIntent.getActivity(context, 0, notificationIntent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
@@ -1099,6 +1153,9 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                 // In foreground, the EventBus/socket handler shows the in-app dialog.
                 if (MyApplication.appMinimized) {
                     notificationManager.notify(202, notification)
+                    Handler(Looper.getMainLooper()).postDelayed({
+                        playRideStart(context)
+                    }, 200)
                 } else {
                     logger.d("notificationForAcceptedRide: skipped — app is in foreground (${MyApplication.appActivity})")
                 }

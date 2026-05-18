@@ -21,7 +21,7 @@ import com.inride.client.presentation.theme.noRippleClickable
 
 
 @Composable
-        fun DestinationSearchBar(
+fun DestinationSearchBar(
     destinationText: String,
     onBackClick: () -> Unit,
     onEditClick: () -> Unit,
@@ -36,46 +36,46 @@ import com.inride.client.presentation.theme.noRippleClickable
 
     ) {
 
-            // Back icon - aligned to start
-            Image(
-                painter = painterResource(R.drawable.ic_back_black_new),
-                contentDescription = "Back",
-                modifier = Modifier
-                    .size(20.dp)
-                    .align(Alignment.CenterStart)
-                    .noRippleClickable { onBackClick() }
-            )
+        // Back icon - aligned to start
+        Image(
+            painter = painterResource(R.drawable.ic_back_black_new),
+            contentDescription = "Back",
+            modifier = Modifier
+                .size(20.dp)
+                .align(Alignment.CenterStart)
+                .noRippleClickable { onBackClick() }
+        )
 
-            // Destination text - truly centered
-            val displayAddress = if (destinationText.length > 28) {
-                destinationText.take(28) + "..."
-            } else {
-                destinationText
-            }
+        // Destination text - truly centered
+        val displayAddress = if (destinationText.length > 28) {
+            destinationText.take(28) + "..."
+        } else {
+            destinationText
+        }
 
-            PoppinsText(
-                text = displayAddress,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = InRideColors.Black,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier
-                    .align(Alignment.Center)
-                    .padding(horizontal = 48.dp) // prevent overlap with icons
-                //.clickable { onEditClick() }
-            )
+        PoppinsText(
+            text = displayAddress,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = InRideColors.Black,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier
+                .align(Alignment.Center)
+                .padding(horizontal = 48.dp) // prevent overlap with icons
+            //.clickable { onEditClick() }
+        )
 
-            // Edit text - aligned to end
-            PoppinsText(
-                text = stringResource(R.string.edit),
-                fontSize = 14.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = InRideColors.BlueLight,
-                textDecoration = TextDecoration.Underline,
-                modifier = Modifier
-                    .align(Alignment.CenterEnd)
-                // .clickable { onEditClick() }
-            )
+        // Edit text - aligned to end
+        PoppinsText(
+            text = stringResource(R.string.edit),
+            fontSize = 14.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = InRideColors.BlueLight,
+            textDecoration = TextDecoration.Underline,
+            modifier = Modifier
+                .align(Alignment.CenterEnd)
+            // .clickable { onEditClick() }
+        )
     }
 }

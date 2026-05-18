@@ -221,7 +221,7 @@ fun PromoBanner(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                    .padding(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 24.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 // Promo image (restored to before title and desc)
@@ -637,7 +637,7 @@ fun ChasingPromoBanner(
             .shadow(elevation = 4.dp, shape = RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp))
             .background(color = navyBg, shape = RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp))
             .then(if (onClick != null) Modifier.clickable { onClick() } else Modifier)
-            .padding(horizontal = 16.dp, vertical = 10.dp)
+            .padding(start = 16.dp, top = 10.dp, end = 16.dp, bottom = 22.dp)
     ) {
 
         // ── Progress bar row: label — bar — label — bar — … ──────────────────

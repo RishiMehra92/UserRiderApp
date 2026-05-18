@@ -124,6 +124,10 @@
         "source": "/Users/rishimehra/.gradle/daemon/8.9/com.inride.client.app-main-121:/drawable/ic_destination_no_driver.xml"
     },
     {
+        "merged": "com.inride.client.app-debug-119:/raw_ride_start.mp3.flat",
+        "source": "com.inride.client.app-main-121:/raw/ride_start.mp3"
+    },
+    {
         "merged": "/Users/rishimehra/.gradle/daemon/8.9/com.inride.client.app-debug-119:/anim_shake.xml.flat",
         "source": "/Users/rishimehra/.gradle/daemon/8.9/com.inride.client.app-main-121:/anim/shake.xml"
     },

@@ -3,7 +3,7 @@
 
     <string name="app_name">إن رايد</string>
 
-    <string name="looking_for_driver">جاري البحث عن سائق</string>
+    <string name="looking_for_driver">جاري البحث عن كابتن</string>
 
     <string name="safety">أمان</string>
     <!-- \n\nPeople with autos can offer rides to users who find taxis a bit too expensive. -->
@@ -64,7 +64,7 @@
     <string name="set_pickup_location"> أدخل موقع الاستلام</string>
 
     <!-- Assigning state strings -->
-    <string name="assigning_state_edit_text_hint">إدخل نقطة الوصول</string>
+    <string name="assigning_state_edit_text_hint">وين مشوارك اليوم؟</string>
 
     <!-- Ride Summary New Strings -->
     <string name="total_fare_colon">الأجرة الكلية: </string>
@@ -129,7 +129,7 @@
 
     <!-- Emergency New -->
     <string name="add">إضافة</string>
-    <string name="edit">تحرير</string>
+    <string name="edit">تعديل</string>
     <string name="delete">حذف</string>
     <string name="add_card">إضافة بطاقة</string>
     <string name="send">إرسال</string>
@@ -185,9 +185,9 @@
     <!--<string name="refer_screen">شارك واربح</string>-->
 
 
-    <string name="declined">مرفوض</string>
+    <string name="declined">تجاهل</string>
     <string name="wallet_transactions">عمليات المحفظة</string>
-    <string name="oh_no_what_went_wrong">ماذا حدث، ما الخطأ الذي حدث؟</string>
+    <string name="oh_no_what_went_wrong">أسباب إلغاء الرحلة</string>
 
     <string name="no">لا</string>
 
@@ -198,12 +198,12 @@
     <string name="please_select_one_reason">من فضلك حدد سبب واحد</string>
 
     <string name="title_my_profile">ملفي الشخصي</string>
-    <string name="back">رجوع</string>
+    <string name="back">إلغاء</string>
     <string name="chat_with_us">دردش معنا</string>
     <string name="something_went_wrong">حدث خطأ ما</string>
     <string name="resend_code_in">أعد إرسال الرمز في  %s</string>
     <string name="call_me_in">اتصل بي في  %s </string>
-    <string name="call_me">إتصل بي</string>
+    <string name="call_me">اتصل بنا</string>
     <string name="how_was_your_experience">كيف كانت تجربتك مع %s؟</string>
     <string name="notification_permission_title">السماح بالإشعارات مطلوب!</string>
     <string name="notification_permission_description">يُعتبر السماح بالإشعارات خطوة ضرورية لاستخدام خدمات إن-رايد بشكل فعّال، حتى تصلك الإشعارات المتعلقة بطلبات الرحلات، وحالة الرحلة، وعروض السائقين.</string>
@@ -218,7 +218,7 @@
 
     <string name="txt_new_message">رسالة جديدة</string>
 
-    <string name="min">دقيقة</string>
+    <string name="min">٢ د</string>
     <string name="mins">دقائق</string>
     <string name="please_enter_valid_email_id">الرجاء إدخال معرف بريد إلكتروني صالح</string>
     <string name="no_transactions_currently">لا يوجد معاملات حاليا</string>
@@ -338,12 +338,12 @@
     <string name="issue_box">صندوق الشكاوي</string>
     <string name="subject">موضوعات</string>
     <string name="description">وصف</string>
-    <string name="contact_us">اتصل بنا</string>
+    <string name="contact_us">تواصل معنا</string>
     <string name="set_this_date">حددالتاريخ والوقت</string>
     <string name="set_current_date">اختر التاريخ والوقت الحاليين</string>
 
     <string name="addbalance">إضافة مبلغ </string>
-    <string name="pay_with_card">إدفع بالبطاقة  </string>
+    <string name="pay_with_card">الدفع بالبطاقة</string>
 
     <string name="delete_account_ask">هل تريد حذف حساب ان رايد الخاص بك بشكل دائم؟</string>
     <string name="Now">جدول</string>
@@ -354,22 +354,22 @@
     <string name="long_distance">المسافة طويلة جدًا</string>
     <string name="another_location">الرجاء تحديد موقع آخر.</string>
     <string name="ride_detail">تفاصيل الرحلة</string>
-    <string name="aditionalnote">يمكن العثور على تفاصيل الرحلة الإضافية في إيصال البريد الإلكتروني الخاص بك</string>
+    <string name="aditionalnote">يمكنك العثور على تفاصيل الرحلة الإضافية في إيصال البريد الإلكتروني الخاص بك</string>
     <string name="your_promotion">الترقيات الخاصة بك</string>
-    <string name="get_help">اطلب المساعدة</string>
+    <string name="get_help">للمساعدة</string>
     <string name="issue_info">تصفح المشكلات الشائعة المتعلقة بالرحلة وتواصل مع فريق الدعم أدناه</string>
     <string name="add_favourite_location">إضافة الموقع المفضل</string>
 
     <string name="favourite_locations">المواقع المفضلة</string>
     <string name="language">اللغة</string>
-    <string name="verify_email_message">سيتم إرسال بريد إلكتروني للتحقق من عنوانك</string>
-    <string name="verify_email">التحقق من البريد الإلكتروني</string>
+    <string name="verify_email_message">سيتم إرسال رابط لتحقق من بريدك الإلكتروني</string>
+    <string name="verify_email">تحقق</string>
     <string name="cars_busy">السيارات مشغولة الآن</string>
     <string name="wallet_balance">رصيد المحفظة</string>
     <string name="see_transactions">انظر المعاملات</string>
     <string name="payment_methods">طرق الدفع</string>
     <string name="add_funds">إضافة مبلغ</string>
-    <string name="add_funds_from">إضافة مبلغ من </string>
+    <string name="add_funds_from">من خلال</string>
     <string name="recent_ride">الرحلات الأخيرة</string>
     <string name="schedule_rides">الرحلات المجدولة</string>
     <string name="please_select_another_destination">برجاء تحديد وجهة أخرى</string>
@@ -417,8 +417,8 @@
     <string name="hours_left">باقي ساعات</string>
     <string name="loading_view">جاري التحميل . . .</string>
     <string name="support_case">حالة الدعم</string>
-    <string name="get_help_with_recent_ride">احصل على مساعدة في رحلتك الحالية</string>
-    <string name="select_an_older_ride">حدد رحلة قديمة</string>
+    <string name="get_help_with_recent_ride">للحصول على مساعدة رحلتك الحالية</string>
+    <string name="select_an_older_ride">اختر رحلة سابقة</string>
     <string name="chat_with_us_via_whatsapp">تواصل معنا (عبر الواتساب) </string>
     <string name="e_mail_support">دعم البريد الإلكتروني</string>
     <string name="thanks">شكراً لك!</string>
@@ -457,7 +457,7 @@
     <string name="withdrawl_history">سجل السحوبات</string>
     <string name="follow_us">تابعونا</string>
     <string name="send_credits">إرسال رصيد</string>
-    <string name="request_credits">طلب رصيد من</string>
+    <string name="request_credits">طلبات الرصيد</string>
     <string name="send_credit_to">إرسال رصيد إلى:</string>
     <string name="change_contact">تغيير جهة الاتصال</string>
     <string name="note_of_recipient">ملاحظة المتلقي</string>
@@ -516,7 +516,7 @@
     <!-- <string name="unable_to_connect_server">غير قادر على الاتصال بالخادم. يرجى التحقق من اتصالك بالإنترنت والمحاولة مرة أخرى أو إعادة تشغيل التطبيق.</string> -->
     <string name="please_check_your_internet_connection_and_try_again">يرجى التحقق من اتصالك بالإنترنت والمحاولة مرة أخرى</string>
      <string name="wallet_balance_low">محفظتك لا تحتوي على رصيد كافي لهذه الرحلة، يرجى إضافة المبلغ المتبقي.</string>
-    <string name="no_current_notification">لاتوجد اشعارات حالياًً</string>
+    <string name="no_current_notification">لاتوجد اشعارات حالياً</string>
     <string name="read_more">اقرأ المزيد</string>
 	<string name="driver_provided_by">السائق مقدم من:</string>
     <string name="verified">تم التحقق</string>
@@ -525,7 +525,7 @@
     <string name="extra_time">الوقت الاضافي</string>
 	<string name="away">بعيد</string>
     <string name="next_promotion">العرض التالي</string>
-	<string name="book_again">اعد الحجز</string>
+	<string name="book_again">إعادة حجز</string>
     <string name="team_inride">فريق إن رايد</string>
     <string name="pending">قيد الانتظار</string>
     <string name="today">اليوم</string>
@@ -634,7 +634,7 @@
     <string name="arriving">جاري الوصول</string>
     <string name="vehicle_label">المركبة - </string>
     <string name="color_label">لون المركبة - </string>
-    <string name="whatsapp">واتساب</string>
+    <string name="whatsapp">WhatsApp</string>
     <string name="update_current_location">تحديث الموقع الحالي</string>
     <string name="share_ride_details">مشاركة تفاصيل الرحلة</string>
     <string name="please_wait_finding_driver">يرجى الانتظار بينما نجد لك سائقًا</string>
@@ -652,7 +652,7 @@
     <string name="no_banks_available">لا توجد بنوك متاحة</string>
     <string name="sign_in_again">تسجيل الدخول مرة أخرى</string>
     <string name="matching_nearby_drivers">مطابقة السائقين القريبين...</string>
-    <string name="viewing_your_request">%1$d %2$s يشاهدون طلبك</string>
+    <string name="viewing_your_request">%1$d %2$s كباتن قريبين منك الآن</string>
     <string name="drivers">سائقين</string>
 
     <string name="max">حد اﻷعلى</string>
@@ -739,10 +739,10 @@
 
     <string name="safety_toolkit">أدوات السلامة</string>
     <string name="safety_toolkit_subtitle">ميزات لمساعدتك على الشعور بالأمان والاطمئنان أثناء رحلتك</string>
-    <string name="emergency_assist">المساعدة في حالات الطوارئ</string>
-    <string name="emergency_assist_subtitle">الاتصال بالسلطات المحلية</string>
-    <string name="share_ride_details_subtitle">اجعل أصدقاءك يتبعون رحلتك</string>
-    <string name="inride_support">دعم إن رايد</string>
+    <string name="emergency_assist">الطوارئ</string>
+    <string name="emergency_assist_subtitle">اتصل بالسلطات المحلية</string>
+    <string name="share_ride_details_subtitle">السماح للأصدقاء بتتبع مسار</string>
+    <string name="inride_support">دعم InRide</string>
     <string name="disabled">معطل</string>
 
     <string name="emergency_assist_desc">قدم للمشغل جميع المعلومات. نحن لا نشاركها تلقائياً.</string>
@@ -753,5 +753,11 @@
     <string name="my_location">موقعي</string>
 
     <string name="call">اتصال</string>
+    <string name="confirm_your_stc_bank_number">تأكيد رقم Stc Bank الخاص بك</string>
+    <string name="enter_stc_bank_number">أدخل رقم بنك STC</string>
+    <string name="stcNote">ملاحظة: يرجى التأكد من صحة الرقم المدخل. التطبيق غير مسؤول
+عن أي أخطاء بعد إتمام عملية التحويل.</string>
+    <string name="current_location">موقعي الحالي</string>
+    <string name="sar">ر.س</string>
 </resources>
 

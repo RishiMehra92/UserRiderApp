@@ -230,6 +230,7 @@
     <string name="confirm_pickup_loc">Confirm Your Pick-up Location</string>
     <string name="confirm_request">Confirm Request</string>
     <string name="confirm_your_destination">Confirm Your Destination</string>
+    <string name="confirm_your_stc_bank_number">تأكيد رقم بنك STC الخاص بك</string>
     <string name="connection_lost_desc">Oops! Your Internet is not working.\nPlease try again.</string>
     <string name="connection_lost_please_try_again">Connection lost. Please try again later.</string>
     <string name="contact_driver">Contact driver</string>
@@ -300,6 +301,7 @@
     <string name="enter_pickup">Search pick-up location</string>
     <string name="enter_promo_code">Enter Promo code</string>
     <string name="enter_referral_code">Enter Referral Code</string>
+    <string name="enter_stc_bank_number">أدخل رقم بنك STC</string>
     <string name="enter_title">Enter Title</string>
     <string name="enter_your_email">Enter your email</string>
     <string name="enter_your_fare">Enter Your Fare</string>
@@ -618,6 +620,7 @@
     <string name="status_back_online">Back Online</string>
     <string name="status_closed">Status: Closed</string>
     <string name="status_pending">Status: Pending</string>
+    <string name="stcNote">ملاحظة: تأكد من صحة الرقم الذي أدخلته. بمجرد اكتمال التحويل، لا يمكننا تحمل المسؤولية عن أي أخطاء.</string>
     <string name="stop">Stop</string>
     <string name="stop_recording">Stop Recording</string>
     <string name="subject">Subject: </string>
