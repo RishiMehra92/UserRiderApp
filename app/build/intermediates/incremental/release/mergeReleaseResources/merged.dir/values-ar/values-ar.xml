@@ -55,14 +55,14 @@
     <string name="add_card">إضافة بطاقة</string>
     <string name="add_favourite_location">إضافة الموقع المفضل</string>
     <string name="add_funds">إضافة مبلغ</string>
-    <string name="add_funds_from">إضافة مبلغ من </string>
+    <string name="add_funds_from">من خلال</string>
     <string name="add_location">إضافة الموقع المفضل</string>
     <string name="add_notes">إضافة ملاحظة</string>
-    <string name="add_place">إضافة مكان</string>
+    <string name="add_place">سجّل مواقعك الي تحبها</string>
     <string name="addbalance">إضافة مبلغ </string>
     <string name="address">العنوان</string>
     <string name="address_delete_confirm_message">هل أنت متأكد أنك تريد حذف هذا العنوان؟</string>
-    <string name="aditionalnote">يمكن العثور على تفاصيل الرحلة الإضافية في إيصال البريد الإلكتروني الخاص بك</string>
+    <string name="aditionalnote">يمكنك العثور على تفاصيل الرحلة الإضافية في إيصال البريد الإلكتروني الخاص بك</string>
     <string name="adjust_your_fare">حدد أجرتك اللي تناسبك</string>
     <string name="agent_reply">رد العميل </string>
     <string name="alert">تنبيه</string>
@@ -85,10 +85,10 @@
     <string name="arriving">جاري الوصول</string>
     <string name="arriving_in_fallback">الوصول خلال %1$d دقيقة</string>
     <string name="arriving_in_time">السائق سيصل خلال </string>
-    <string name="assigning_state_edit_text_hint">إدخل نقطة الوصول</string>
+    <string name="assigning_state_edit_text_hint">وين مشوارك اليوم؟</string>
     <string name="austria">النمسا</string>
     <string name="away">بعيد</string>
-    <string name="back">رجوع</string>
+    <string name="back">إلغاء</string>
     <string name="back_online">متصل الآن</string>
     <string name="back_to_home">العودة إلى الرئيسية</string>
     <string name="bank_detail">تفاصيل البنك</string>
@@ -98,7 +98,7 @@
     <string name="bee_payment">دفع Bee</string>
     <string name="bee_select_another_resion">الرجاء تحديد منطقة أخرى.</string>
     <string name="belgium"> بلجيكا </string>
-    <string name="book_again">اعد الحجز</string>
+    <string name="book_again">إعادة حجز</string>
     <string name="booked_another_auto">حجزت مركبة أخرى</string>
     <string name="bottomsheet_action_collapse">تصغير البطاقة السفلية</string>
     <string name="bottomsheet_action_expand">توسيع البطاقة السفلية</string>
@@ -142,7 +142,7 @@
     <string name="button_ok">موافق</string>
     <string name="call">اتصال</string>
     <string name="call_driver">الاتصال بالسائق</string>
-    <string name="call_me">إتصل بي</string>
+    <string name="call_me">اتصل بنا</string>
     <string name="call_me_in">اتصل بي في  %s </string>
     <string msgid="881409763997275156" name="call_notification_answer_action">"ردّ"</string>
     <string msgid="8793775615905189152" name="call_notification_answer_video_action">"فيديو"</string>
@@ -296,11 +296,12 @@
     <string name="confirm_pickup_loc">تأكيد موقع الانطلاق</string>
     <string name="confirm_request">تأكيد الطلب</string>
     <string name="confirm_your_destination">تأكيد وجهتك</string>
+    <string name="confirm_your_stc_bank_number">تأكيد رقم Stc Bank الخاص بك</string>
     <string name="connection_lost_desc">الإنترنت الخاص بك لا يعمل. \nيرجى المحاولة مرة أخرى.</string>
     <string name="connection_lost_please_try_again">فقد الاتصال. الرجاء معاودة المحاولة في وقت لاحق.</string>
     <string name="contact_driver">التواصل مع الكابتن</string>
     <string name="contact_list">قائمة جهات الاتصال</string>
-    <string name="contact_us">اتصل بنا</string>
+    <string name="contact_us">تواصل معنا</string>
     <string name="continue_text">الإستمرار</string>
     <string name="continue_with_google">استمر</string>
     <string name="continue_with_phone_number">رقم الهاتف</string>
@@ -315,10 +316,11 @@
     <string name="crop_image_activity_title"/>
     <string name="crop_image_menu_crop">قُصّ</string>
     <string name="current_fare">الأجرة الحالية</string>
+    <string name="current_location">موقعي الحالي</string>
     <string name="current_ride_location">موقع الرحلة الحالي</string>
     <string name="custom_ui_callback_scheme">customui</string>
     <string name="day_left">باقي يوم</string>
-    <string name="declined">مرفوض</string>
+    <string name="declined">تجاهل</string>
     <string msgid="8038256446254964252" name="default_error_message">"إدخال غير صالح"</string>
     <string msgid="6312721426453364202" name="default_popup_window_title">"نافذة منبثقة"</string>
     <string name="delete">حذف</string>
@@ -349,7 +351,7 @@
     <string msgid="1890207353314751437" name="dropdown_menu">"قائمة منسدلة"</string>
     <string name="e_mail_support">دعم البريد الإلكتروني</string>
     <string name="earn_money_on_your_schedule">زوّد دخلك في المواعيد اللي تناسبك </string>
-    <string name="edit">تحرير</string>
+    <string name="edit">تعديل</string>
     <string name="edit_destination">تعديل الوجهة</string>
     <string name="edit_phone_number">تعديل رقم الهاتف</string>
     <string name="edit_profile">تعديل الملف الشخصي</string>
@@ -358,9 +360,9 @@
     <string name="email_support">دعم البريد الإلكتروني</string>
     <string name="email_verified">تم تأكيد البريد الإلكتروني</string>
     <string name="emergency_alert_failed">فشل إرسال تنبيه الطوارئ</string>
-    <string name="emergency_assist">المساعدة في حالات الطوارئ</string>
+    <string name="emergency_assist">الطوارئ</string>
     <string name="emergency_assist_desc">قدم للمشغل جميع المعلومات. نحن لا نشاركها تلقائياً.</string>
-    <string name="emergency_assist_subtitle">الاتصال بالسلطات المحلية</string>
+    <string name="emergency_assist_subtitle">اتصل بالسلطات المحلية</string>
     <string name="end_call">إنهاء المكالمة</string>
     <string name="engagement_info_not_loaded">لم يتم تحميل بيانات الرحلة</string>
     <string name="english_gb">العربية(المملكة العربية سعودية)</string>
@@ -370,6 +372,7 @@
     <string name="enter_pickup">إدخل موقع الإنطلاق</string>
     <string name="enter_promo_code">أدخل الرمز الترويجي</string>
     <string name="enter_referral_code">إدخل كود الإحالة</string>
+    <string name="enter_stc_bank_number">أدخل رقم بنك STC</string>
     <string name="enter_title">أدخل العنوان</string>
     <string name="enter_your_email">أدخل بريدك الإلكتروني</string>
     <string name="enter_your_fare">أدخل أجرتك</string>
@@ -405,8 +408,8 @@
     <string name="germany">ألمانيا</string>
     <string name="get_a_ride">طلب رحلة</string>
     <string name="get_fare_estimate">أحصل على تقدير للأجرة</string>
-    <string name="get_help">اطلب المساعدة</string>
-    <string name="get_help_with_recent_ride">احصل على مساعدة في رحلتك الحالية</string>
+    <string name="get_help">للمساعدة</string>
+    <string name="get_help_with_recent_ride">للحصول على مساعدة رحلتك الحالية</string>
     <string name="get_help_with_ride">الحصول على مساعدة في الرحلة</string>
     <string name="get_invoice">عرض الفاتورة</string>
     <string name="getting_address">الحصول على العنوان...</string>
@@ -437,7 +440,7 @@
     <string msgid="7933458017204019916" name="indeterminate">"تم وضع علامة في المربّع بشكل جزئي"</string>
     <string name="india">الهند</string>
     <string name="inride_does_not_operate_in_this_area">InRide لا تعمل في هذه المنطقة</string>
-    <string name="inride_support">دعم إن رايد</string>
+    <string name="inride_support">دعم InRide</string>
     <string name="instagram">انستغرام</string>
     <string name="invalid_phone_error">يرجى إدخال رقم هاتف صالح</string>
     <string name="invite_friends">دعوة الأصدقاء</string>
@@ -462,7 +465,7 @@
     <string name="logout">تسجيل الخروج</string>
     <string name="logs">سجلات</string>
     <string name="long_distance">المسافة طويلة جدًا</string>
-    <string name="looking_for_driver">جاري البحث عن سائق</string>
+    <string name="looking_for_driver">جاري البحث عن كابتن</string>
     <string msgid="2988463736136100848" name="m3c_bottom_sheet_collapse_description">"تصغير البطاقة السفلية"</string>
     <string msgid="1555567894577437024" name="m3c_bottom_sheet_dismiss_description">"إغلاق البطاقة السفلية"</string>
     <string msgid="8403354765404029791" name="m3c_bottom_sheet_drag_handle_description">"مقبض السحب"</string>
@@ -544,7 +547,7 @@
     <string name="maximum_cashback">"الحد الأقصى للكاش باك "</string>
     <string name="message_payment_confirmation">سيتم تنفيذ دفعة بقيمة %1$s %2$s</string>
     <string name="message_unsuccessful_payment">لم يتم الدفع بنجاح</string>
-    <string name="min">دقيقة</string>
+    <string name="min">٢ د</string>
     <string name="min_caps">دقيقة</string>
     <string name="min_label">الأدنى</string>
     <string name="mins">دقائق</string>
@@ -612,8 +615,8 @@
     <string name="no_banks_available">لا توجد بنوك متاحة</string>
     <string name="no_connection">لا يوجد اتصال</string>
     <string name="no_contacts_found">لم يتم العثور على جهات اتصال</string>
-    <string name="no_current_notification">ليس هناك إخطارات حالية</string>
-    <string name="no_current_notification_new">ترقبوا آخر التحديثات!</string>
+    <string name="no_current_notification">لاتوجد اشعارات حالياً</string>
+    <string name="no_current_notification_new">ترقب آخر التحديثات</string>
     <string name="no_data_available">ليس هناك بيانات متاحه</string>
     <string name="no_driver_nearby_try_again">لسوء الحظ، لا يتوفر أي سائقين بالقرب منك \nيرجى المحاولة بعد وقت ما</string>
     <string name="no_internet">لا يوجد اتصال بالإنترنت.</string>
@@ -632,10 +635,10 @@
     <string name="notification_permission_description">يُعتبر السماح بالإشعارات خطوة ضرورية لاستخدام خدمات إن-رايد بشكل فعّال، حتى تصلك الإشعارات المتعلقة بطلبات الرحلات، وحالة الرحلة، وعروض السائقين.</string>
     <string name="notification_permission_required_for_ride">إذن الإخطار</string>
     <string name="notification_permission_title">السماح بالإشعارات مطلوب!</string>
-    <string name="notifications">الإشعارات</string>
+    <string name="notifications">الاشعارات</string>
     <string name="offer_too_low_error">يجب أن يكون العرض أعلى من %1$s %2$s</string>
     <string name="offer_your_fare">عرض الأجرة الخاصة بك</string>
-    <string name="oh_no_what_went_wrong">ماذا حدث، ما الخطأ الذي حدث؟</string>
+    <string name="oh_no_what_went_wrong">أسباب إلغاء الرحلة</string>
     <string name="oh_no_what_went_wrong_title">أوه لا! ماذا حدث؟</string>
     <string name="ok">حسناً</string>
     <string name="okay_got_it">تم</string>
@@ -655,7 +658,7 @@
     <string name="password_toggle_content_description">عرض كلمة المرور</string>
     <string name="pay">دفع</string>
     <string name="pay_now">ادفع الآن</string>
-    <string name="pay_with_card">إدفع بالبطاقة  </string>
+    <string name="pay_with_card">الدفع بالبطاقة</string>
     <string name="pay_with_new_card">الدفع ببطاقة جديدة</string>
     <string name="payfail">عملية الدفع فشلت</string>
     <string name="payment_button_callback_scheme">paymentbutton</string>
@@ -872,7 +875,7 @@
     <string name="referral_rewards">مكافآت الإحالة</string>
     <string name="reject">مرفوض</string>
     <string name="request_callback">طلب معاودة الاتصال: %1$s</string>
-    <string name="request_credits">طلب رصيد من</string>
+    <string name="request_credits">طلبات الرصيد</string>
     <string name="request_failed">فشل الطلب</string>
     <string name="request_failed_try_again">فشل الطلب. يرجى المحاولة مرة أخرى.</string>
     <string name="request_from">طلب من</string>
@@ -892,6 +895,7 @@
     <string name="safety_toolkit">أدوات السلامة</string>
     <string name="safety_toolkit_subtitle">ميزات لمساعدتك على الشعور بالأمان والاطمئنان أثناء رحلتك</string>
     <string name="sample_phone_number">598 - 120 - 099</string>
+    <string name="sar">ر.س</string>
     <string name="saudi_arabia">المملكة العربية السعودية</string>
     <string name="save">يحفظ</string>
     <string name="saved">يحفظ</string>
@@ -913,7 +917,7 @@
     <string name="searchview_navigation_content_description">رجوع</string>
     <string name="see_transactions">انظر المعاملات</string>
     <string name="select">اختار</string>
-    <string name="select_an_older_ride">حدد رحلة قديمة</string>
+    <string name="select_an_older_ride">اختر رحلة سابقة</string>
     <string name="select_bank">تحديد البنك</string>
     <string name="select_country">رمز البلد</string>
     <string name="select_gender">اختر الجنس</string>
@@ -943,7 +947,7 @@
     <string name="share_driver_label">الكابتن: </string>
     <string name="share_from_label">من: </string>
     <string name="share_ride_details">مشاركة تفاصيل الرحلة</string>
-    <string name="share_ride_details_subtitle">اجعل أصدقاءك يتبعون رحلتك</string>
+    <string name="share_ride_details_subtitle">السماح للأصدقاء بتتبع مسار</string>
     <string name="share_ride_on_inride">أنا في رحلة مع إن رايد</string>
     <string name="share_the_ride_nsplit_the_fare">شارك الرحلة وقسم الأجرة</string>
     <string name="share_to_label">إلى: </string>
@@ -972,6 +976,8 @@
     <string msgid="6277540029070332960" name="status_bar_notification_info_overflow">"999+"</string>
     <string name="status_closed">الحالة: مغلقة</string>
     <string name="status_pending">الحالة: معلقة</string>
+    <string name="stcNote">ملاحظة: يرجى التأكد من صحة الرقم المدخل. التطبيق غير مسؤول
+عن أي أخطاء بعد إتمام عملية التحويل.</string>
     <string name="stop">إيقاف</string>
     <string name="stop_recording">إيقاف التسجيل</string>
     <string name="subject">موضوعات</string>
@@ -1026,11 +1032,11 @@
     <string name="vehicle_label">المركبة - </string>
     <string name="verified">تم التحقق</string>
     <string name="verify">تحقق</string>
-    <string name="verify_email">التحقق من البريد الإلكتروني</string>
-    <string name="verify_email_message">سيتم إرسال بريد إلكتروني للتحقق من عنوانك</string>
+    <string name="verify_email">تحقق</string>
+    <string name="verify_email_message">سيتم إرسال رابط لتحقق من بريدك الإلكتروني</string>
     <string name="verify_email_message_success">لقد أرسلنا لك رسالة بريد إلكتروني. يرجى التحقق من صندوق الوارد الخاص بك والتحقق منه.</string>
     <string name="view_invoice">عرض الفاتورة</string>
-    <string name="viewing_your_request">%1$d %2$s يشاهدون طلبك</string>
+    <string name="viewing_your_request">%1$d %2$s كباتن قريبين منك الآن</string>
     <string name="voice_message_sent">تم إرسال رسالة صوتية</string>
     <string name="voice_note">رسالة صوتية</string>
     <string name="voice_ticket">تذكرة صوتية</string>
@@ -1044,7 +1050,7 @@
     <string name="we_re_finding_your_nearest_driver">نحن نبحث عن أقرب سائق لك.</string>
     <string name="we_take_your_feedback_seriously">نحن نأخذ ملاحظاتك على محمل الجد. يرجى إعطاءنا تقييم</string>
     <string name="we_will_send_an_sms_code_to_verify_your_number">سنرسل لك رمز للتحقق من رقمك</string>
-    <string name="whatsapp">واتساب</string>
+    <string name="whatsapp">WhatsApp</string>
     <string name="whatsapp_not_installed">واتساب غير مثبت</string>
     <string name="whatsapp_support_not_available">دعم واتساب غير متوفر</string>
     <string name="whatwecanimprove">ما الذي يمكننا تحسينه ؟</string>

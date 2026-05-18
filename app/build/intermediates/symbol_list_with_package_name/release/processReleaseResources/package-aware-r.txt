@@ -7373,6 +7373,7 @@ raw payment_fail
 raw pink
 raw places_keep
 raw qbglobal
+raw ride_start
 raw ringing
 raw sectigo_ca
 raw slide_up_image
@@ -7688,6 +7689,7 @@ string confirm_location
 string confirm_pickup_loc
 string confirm_request
 string confirm_your_destination
+string confirm_your_stc_bank_number
 string connection_lost_desc
 string connection_lost_please_try_again
 string contact_driver
@@ -7770,6 +7772,7 @@ string enter_iban_number
 string enter_pickup
 string enter_promo_code
 string enter_referral_code
+string enter_stc_bank_number
 string enter_title
 string enter_your_email
 string enter_your_fare
@@ -8517,6 +8520,7 @@ string status_back_online
 string status_bar_notification_info_overflow
 string status_closed
 string status_pending
+string stcNote
 string stop
 string stop_recording
 string subject

@@ -221,8 +221,8 @@
     <string name="closed">Close</string>
     <string name="cnf_drop">Confirm DropOff Location</string>
     <string name="color_label">Color - </string>
-    <string name="com.google.firebase.crashlytics.mapping_file_id" ns1:ignore="UnusedResources,TypographyDashes" translatable="false">b0dc12a0a9854b31996afc8817184e62</string>
-    <string name="com.google.firebase.crashlytics.version_control_info">"repositories {\n  system: GIT\n  local_root_path: \"$PROJECT_DIR\"\n  revision: \"d993d954a43b0e0aaa115971abc40528f0cc2887\"\n}\n"</string>
+    <string name="com.google.firebase.crashlytics.mapping_file_id" ns1:ignore="UnusedResources,TypographyDashes" translatable="false">5be2d7de1fd14c3b88dadb067d1c3c5d</string>
+    <string name="com.google.firebase.crashlytics.version_control_info">"repositories {\n  system: GIT\n  local_root_path: \"$PROJECT_DIR\"\n  revision: \"f6113fa0122d6669bca6b7e9083be4f98b3bc588\"\n}\n"</string>
     <string name="conf_pickup_loc">Confirm Pickup Location</string>
     <string name="confirm">Confirm</string>
     <string name="confirm_destination">Confirm Destination</string>
@@ -230,6 +230,7 @@
     <string name="confirm_pickup_loc">Confirm Your Pick-up Location</string>
     <string name="confirm_request">Confirm Request</string>
     <string name="confirm_your_destination">Confirm Your Destination</string>
+    <string name="confirm_your_stc_bank_number">تأكيد رقم بنك STC الخاص بك</string>
     <string name="connection_lost_desc">Oops! Your Internet is not working.\nPlease try again.</string>
     <string name="connection_lost_please_try_again">Connection lost. Please try again later.</string>
     <string name="contact_driver">Contact driver</string>
@@ -300,6 +301,7 @@
     <string name="enter_pickup">Search pick-up location</string>
     <string name="enter_promo_code">Enter Promo code</string>
     <string name="enter_referral_code">Enter Referral Code</string>
+    <string name="enter_stc_bank_number">أدخل رقم بنك STC</string>
     <string name="enter_title">Enter Title</string>
     <string name="enter_your_email">Enter your email</string>
     <string name="enter_your_fare">Enter Your Fare</string>
@@ -618,6 +620,7 @@
     <string name="status_back_online">Back Online</string>
     <string name="status_closed">Status: Closed</string>
     <string name="status_pending">Status: Pending</string>
+    <string name="stcNote">ملاحظة: تأكد من صحة الرقم الذي أدخلته. بمجرد اكتمال التحويل، لا يمكننا تحمل المسؤولية عن أي أخطاء.</string>
     <string name="stop">Stop</string>
     <string name="stop_recording">Stop Recording</string>
     <string name="subject">Subject: </string>

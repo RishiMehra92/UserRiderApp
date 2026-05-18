@@ -5256,6 +5256,10 @@
         "source": "com.inride.client.app-main-119:/drawable/inbox.xml"
     },
     {
+        "merged": "com.inride.client.app-release-118:/raw_ride_start.mp3.flat",
+        "source": "com.inride.client.app-main-119:/raw/ride_start.mp3"
+    },
+    {
         "merged": "com.inride.client.app-release-118:/drawable-xxxhdpi-v4_abc_switch_track_mtrl_alpha.9.png.flat",
         "source": "com.inride.client.app-appcompat-1.6.1-38:/drawable-xxxhdpi-v4/abc_switch_track_mtrl_alpha.9.png"
     },
