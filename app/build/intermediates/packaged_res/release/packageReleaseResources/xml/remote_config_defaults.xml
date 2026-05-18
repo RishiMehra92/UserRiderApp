@@ -1,6 +1,0 @@
-<defaultsMap>
-	<entry>
-		<key>url_config</key>
-		<value>{ "prod_url_client": "https://engagement.inridenow.com/", "prod_url_driver": "https://engagement.inridenow.com/", "dev_url": "https://hllo.inridenow.com/", "payout_url": "https://payout.inridenow.com/", "driver_url": "https://driver-portal.inridenow.com/", "socket_url": "http://live.inridenow.com:5009", "socket_5013": "http://157.175.126.168:5013/" }</value>
-	</entry>
-</defaultsMap>

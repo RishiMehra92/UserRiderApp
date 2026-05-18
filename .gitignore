@@ -26,3 +26,22 @@ local.properties
 *.zip
 *.aar
 *.keystore
+# Build folders
+ app/build
+**/build/
+
+# Gradle
+ **/.gradle/
+
+# Class, jar, dex files
+*.class
+*.jar
+*.dex
+
+# Kotlin compiled
+**/tmp/
+**/intermediates/
+**/kotlin-classes/
+
+# IDE
+.idea/
