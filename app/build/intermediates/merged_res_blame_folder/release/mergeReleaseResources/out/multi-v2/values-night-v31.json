@@ -4,7 +4,7 @@
             "outputFile": "com.inride.client.app-mergeReleaseResources-115:/values-night-v31/values-night-v31.xml",
             "map": [
                 {
-                    "source": "/Users/shubhamjain/Documents/Akter/InrideCustomerCompose/Inride-Android-client-app/app/src/main/res/values-night-v31/themes.xml",
+                    "source": "/Users/rishimehra/Documents/MyWorkSpace/Inride-Android-client-app/app/src/main/res/values-night-v31/themes.xml",
                     "from": {
                         "startLines": "3,28,34",
                         "startColumns": "4,4,4",

@@ -4,7 +4,7 @@
             "outputFile": "com.inride.client.app-mergeDebugResources-117:/values-v23/values-v23.xml",
             "map": [
                 {
-                    "source": "/Users/shubhamjain/.gradle/caches/8.9/transforms/fc7e0426dd4fd93a132d6f1b89a09ef3/transformed/cardview-1.0.0/res/values-v23/values-v23.xml",
+                    "source": "/Users/rishimehra/.gradle/caches/8.9/transforms/fc7e0426dd4fd93a132d6f1b89a09ef3/transformed/cardview-1.0.0/res/values-v23/values-v23.xml",
                     "from": {
                         "startLines": "2",
                         "startColumns": "4",
@@ -23,7 +23,7 @@
                     }
                 },
                 {
-                    "source": "/Users/shubhamjain/.gradle/caches/8.9/transforms/5fc70f18642b2168d0fcaa2fa62dedde/transformed/appcompat-1.6.1/res/values-v23/values-v23.xml",
+                    "source": "/Users/rishimehra/.gradle/caches/8.9/transforms/5fc70f18642b2168d0fcaa2fa62dedde/transformed/appcompat-1.6.1/res/values-v23/values-v23.xml",
                     "from": {
                         "startLines": "2,3,4,5,6,20,34,35,36,39,43,44,45,46",
                         "startColumns": "4,4,4,4,4,4,4,4,4,4,4,4,4,4",
@@ -34,7 +34,7 @@
                     }
                 },
                 {
-                    "source": "/Users/shubhamjain/.gradle/caches/8.9/transforms/af51f34ce8345990ec8d7e9d39c71818/transformed/material-1.12.0/res/values-v23/values-v23.xml",
+                    "source": "/Users/rishimehra/.gradle/caches/8.9/transforms/af51f34ce8345990ec8d7e9d39c71818/transformed/material-1.12.0/res/values-v23/values-v23.xml",
                     "from": {
                         "startLines": "2,5,9,13,16,19,22,25,28,32",
                         "startColumns": "4,4,4,4,4,4,4,4,4,4",

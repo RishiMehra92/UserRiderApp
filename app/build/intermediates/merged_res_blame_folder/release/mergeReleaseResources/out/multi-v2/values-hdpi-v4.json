@@ -4,7 +4,7 @@
             "outputFile": "com.inride.client.app-mergeReleaseResources-115:/values-hdpi-v4/values-hdpi-v4.xml",
             "map": [
                 {
-                    "source": "/Users/shubhamjain/.gradle/caches/8.9/transforms/5fc70f18642b2168d0fcaa2fa62dedde/transformed/appcompat-1.6.1/res/values-hdpi-v4/values-hdpi-v4.xml",
+                    "source": "/Users/rishimehra/.gradle/caches/8.9/transforms/5fc70f18642b2168d0fcaa2fa62dedde/transformed/appcompat-1.6.1/res/values-hdpi-v4/values-hdpi-v4.xml",
                     "from": {
                         "startLines": "2",
                         "startColumns": "4",
@@ -23,7 +23,7 @@
                     }
                 },
                 {
-                    "source": "/Users/shubhamjain/.gradle/caches/8.9/transforms/1814210ce52e294c2a3738555982b825/transformed/jetified-oppwa.mobile-3.6.0-release/res/values-hdpi-v4/values-hdpi-v4.xml",
+                    "source": "/Users/rishimehra/.gradle/caches/8.9/transforms/1814210ce52e294c2a3738555982b825/transformed/jetified-oppwa.mobile-3.6.0-release/res/values-hdpi-v4/values-hdpi-v4.xml",
                     "from": {
                         "startLines": "2,3,4,5",
                         "startColumns": "4,4,4,4",

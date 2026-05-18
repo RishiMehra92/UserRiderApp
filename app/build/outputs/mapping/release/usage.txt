@@ -87367,179 +87367,6 @@ org.slf4j.spi.LocationAwareLogger
 org.slf4j.spi.LoggerFactoryBinder
 org.slf4j.spi.MDCAdapter
 org.slf4j.spi.MarkerFactoryBinder
-org.tensorflow.lite.DataType:
-    int c()
-org.tensorflow.lite.DataTypeUtils:
-    private void <init>()
-org.tensorflow.lite.Interpreter$Options:
-    public void <init>(org.tensorflow.lite.InterpreterApi$Options)
-    void <init>(org.tensorflow.lite.InterpreterImpl$Options)
-    public org.tensorflow.lite.Interpreter$Options addDelegate(org.tensorflow.lite.Delegate)
-    public synthetic bridge org.tensorflow.lite.InterpreterApi$Options addDelegate(org.tensorflow.lite.Delegate)
-    public org.tensorflow.lite.Interpreter$Options addDelegateFactory(org.tensorflow.lite.DelegateFactory)
-    public synthetic bridge org.tensorflow.lite.InterpreterApi$Options addDelegateFactory(org.tensorflow.lite.DelegateFactory)
-    public org.tensorflow.lite.Interpreter$Options setAllowBufferHandleOutput(boolean)
-    public org.tensorflow.lite.Interpreter$Options setAllowFp16PrecisionForFp32(boolean)
-    public org.tensorflow.lite.Interpreter$Options setCancellable(boolean)
-    public synthetic bridge org.tensorflow.lite.InterpreterApi$Options setCancellable(boolean)
-    public synthetic bridge org.tensorflow.lite.InterpreterApi$Options setNumThreads(int)
-    public org.tensorflow.lite.Interpreter$Options setRuntime(org.tensorflow.lite.InterpreterApi$Options$TfLiteRuntime)
-    public synthetic bridge org.tensorflow.lite.InterpreterApi$Options setRuntime(org.tensorflow.lite.InterpreterApi$Options$TfLiteRuntime)
-    public synthetic bridge org.tensorflow.lite.InterpreterApi$Options setUseNNAPI(boolean)
-    public org.tensorflow.lite.Interpreter$Options setUseXNNPACK(boolean)
-    public synthetic bridge org.tensorflow.lite.InterpreterApi$Options setUseXNNPACK(boolean)
-org.tensorflow.lite.Interpreter:
-    public void <init>(java.io.File)
-    public void <init>(java.io.File,org.tensorflow.lite.Interpreter$Options)
-    public void <init>(java.nio.ByteBuffer)
-    public synthetic bridge void allocateTensors()
-    public synthetic bridge int getInputIndex(java.lang.String)
-    public synthetic bridge org.tensorflow.lite.Tensor getInputTensor(int)
-    public synthetic bridge int getInputTensorCount()
-    public org.tensorflow.lite.Tensor getInputTensorFromSignature(java.lang.String,java.lang.String)
-    public synthetic bridge java.lang.Long getLastNativeInferenceDurationNanoseconds()
-    public synthetic bridge int getOutputIndex(java.lang.String)
-    public synthetic bridge org.tensorflow.lite.Tensor getOutputTensor(int)
-    public synthetic bridge int getOutputTensorCount()
-    public org.tensorflow.lite.Tensor getOutputTensorFromSignature(java.lang.String,java.lang.String)
-    public java.lang.String[] getSignatureInputs(java.lang.String)
-    public java.lang.String[] getSignatureOutputs(java.lang.String)
-    public void resetVariableTensors()
-    public synthetic bridge void resizeInput(int,int[])
-    public synthetic bridge void resizeInput(int,int[],boolean)
-    public void runSignature(java.util.Map,java.util.Map)
-    public void runSignature(java.util.Map,java.util.Map,java.lang.String)
-    public void setCancelled(boolean)
-org.tensorflow.lite.InterpreterApi$Options:
-    public void <init>(org.tensorflow.lite.InterpreterApi$Options)
-    public org.tensorflow.lite.InterpreterApi$Options addDelegate(org.tensorflow.lite.Delegate)
-    public org.tensorflow.lite.InterpreterApi$Options addDelegateFactory(org.tensorflow.lite.DelegateFactory)
-    public org.tensorflow.lite.InterpreterApi$Options setAccelerationConfig(org.tensorflow.lite.acceleration.ValidatedAccelerationConfig)
-    public org.tensorflow.lite.InterpreterApi$Options setCancellable(boolean)
-    public org.tensorflow.lite.InterpreterApi$Options setRuntime(org.tensorflow.lite.InterpreterApi$Options$TfLiteRuntime)
-    public org.tensorflow.lite.InterpreterApi$Options setUseXNNPACK(boolean)
-org.tensorflow.lite.InterpreterApi
-org.tensorflow.lite.InterpreterFactory
-org.tensorflow.lite.InterpreterFactoryApi:
-    public abstract org.tensorflow.lite.InterpreterApi create(java.io.File,org.tensorflow.lite.InterpreterApi$Options)
-    public abstract org.tensorflow.lite.InterpreterApi create(java.nio.ByteBuffer,org.tensorflow.lite.InterpreterApi$Options)
-    public abstract java.lang.String runtimeVersion()
-    public abstract java.lang.String schemaVersion()
-org.tensorflow.lite.InterpreterFactoryImpl:
-    public org.tensorflow.lite.InterpreterApi create(java.io.File,org.tensorflow.lite.InterpreterApi$Options)
-    public org.tensorflow.lite.InterpreterApi create(java.nio.ByteBuffer,org.tensorflow.lite.InterpreterApi$Options)
-    private static native java.lang.String nativeRuntimeVersion()
-    private static native java.lang.String nativeSchemaVersion()
-    public java.lang.String runtimeVersion()
-    public java.lang.String schemaVersion()
-org.tensorflow.lite.InterpreterImpl$Options:
-    public void <init>(org.tensorflow.lite.InterpreterApi$Options)
-    public void <init>(org.tensorflow.lite.InterpreterImpl$Options)
-org.tensorflow.lite.InterpreterImpl:
-    void <init>(java.io.File,org.tensorflow.lite.InterpreterImpl$Options)
-    void <init>(java.nio.ByteBuffer,org.tensorflow.lite.InterpreterImpl$Options)
-    public void allocateTensors()
-    int getExecutionPlanLength()
-    public int getInputIndex(java.lang.String)
-    public org.tensorflow.lite.Tensor getInputTensor(int)
-    public int getInputTensorCount()
-    public java.lang.Long getLastNativeInferenceDurationNanoseconds()
-    public int getOutputIndex(java.lang.String)
-    public org.tensorflow.lite.Tensor getOutputTensor(int)
-    public int getOutputTensorCount()
-    public void resizeInput(int,int[])
-    public void resizeInput(int,int[],boolean)
-org.tensorflow.lite.NativeInterpreterWrapper:
-    private static final int ERROR_BUFFER_SIZE
-    private java.util.Map signatureRunnerMap
-    void <init>(java.lang.String)
-    void <init>(java.lang.String,org.tensorflow.lite.InterpreterImpl$Options)
-    void <init>(java.nio.ByteBuffer)
-    void allocateTensors()
-    private static native long createModel(java.lang.String,long)
-    int getExecutionPlanLength()
-    private static native int getExecutionPlanLength(long)
-    int getInputIndex(java.lang.String)
-    private static native java.lang.String[] getInputNames(long)
-    org.tensorflow.lite.TensorImpl getInputTensor(java.lang.String,java.lang.String)
-    int getInputTensorCount()
-    java.lang.Long getLastNativeInferenceDurationNanoseconds()
-    int getOutputIndex(java.lang.String)
-    private static native java.lang.String[] getOutputNames(long)
-    org.tensorflow.lite.TensorImpl getOutputTensor(java.lang.String,java.lang.String)
-    int getOutputTensorCount()
-    java.lang.String[] getSignatureInputs(java.lang.String)
-    java.lang.String[] getSignatureOutputs(java.lang.String)
-    private org.tensorflow.lite.NativeSignatureRunnerWrapper getSignatureRunnerWrapper(java.lang.String)
-    public void runSignature(java.util.Map,java.util.Map,java.lang.String)
-    private static native void setCancelled(long,long,boolean)
-    void setCancelled(boolean)
-org.tensorflow.lite.NativeInterpreterWrapperExperimental:
-    void <init>(java.lang.String,org.tensorflow.lite.InterpreterImpl$Options)
-    void resetVariableTensors()
-    private static native void resetVariableTensors(long,long)
-org.tensorflow.lite.NativeSignatureRunnerWrapper
-org.tensorflow.lite.R
-org.tensorflow.lite.Tensor$QuantizationParams:
-    public float getScale()
-    public int getZeroPoint()
-org.tensorflow.lite.Tensor
-org.tensorflow.lite.TensorFlowLite$1
-org.tensorflow.lite.TensorFlowLite$PossiblyAvailableRuntime
-org.tensorflow.lite.TensorFlowLite$RuntimeFromApplication
-org.tensorflow.lite.TensorFlowLite$RuntimeFromSystem
-org.tensorflow.lite.TensorFlowLite:
-    static synthetic java.util.logging.Logger access$000()
-    static org.tensorflow.lite.InterpreterFactoryApi getFactory(org.tensorflow.lite.InterpreterApi$Options$TfLiteRuntime)
-    private static org.tensorflow.lite.InterpreterFactoryApi getFactory(org.tensorflow.lite.InterpreterApi$Options$TfLiteRuntime,java.lang.String,java.lang.String)
-    public static java.lang.String runtimeVersion()
-    public static java.lang.String runtimeVersion(org.tensorflow.lite.InterpreterApi$Options$TfLiteRuntime)
-    public static java.lang.String schemaVersion()
-    public static java.lang.String schemaVersion(org.tensorflow.lite.InterpreterApi$Options$TfLiteRuntime)
-    public static java.lang.String version()
-org.tensorflow.lite.TensorImpl:
-    public java.nio.ByteBuffer asReadOnlyBuffer()
-    static int computeNumElements(int[])
-    private static native long createSignatureInputTensor(long,java.lang.String)
-    private static native long createSignatureOutputTensor(long,java.lang.String)
-    public org.tensorflow.lite.DataType dataType()
-    static org.tensorflow.lite.TensorImpl fromSignatureInput(long,java.lang.String)
-    static org.tensorflow.lite.TensorImpl fromSignatureOutput(long,java.lang.String)
-    public int index()
-    private static native int index(long)
-    public int numDimensions()
-    public int numElements()
-    public org.tensorflow.lite.Tensor$QuantizationParams quantizationParams()
-    public int[] shape()
-    public int[] shapeSignature()
-org.tensorflow.lite.acceleration.ValidatedAccelerationConfig:
-    public abstract byte[] serialize()
-org.tensorflow.lite.annotations.UsedByReflection:
-    public abstract java.lang.String value()
-org.tensorflow.lite.api.R
-org.tensorflow.lite.nnapi.NnApiDelegate$Options:
-    public static final int EXECUTION_PREFERENCE_FAST_SINGLE_ANSWER
-    public static final int EXECUTION_PREFERENCE_LOW_POWER
-    public static final int EXECUTION_PREFERENCE_SUSTAINED_SPEED
-    public static final int EXECUTION_PREFERENCE_UNDEFINED
-    public org.tensorflow.lite.nnapi.NnApiDelegate$Options setAcceleratorName(java.lang.String)
-    public org.tensorflow.lite.nnapi.NnApiDelegate$Options setAllowFp16(boolean)
-    public org.tensorflow.lite.nnapi.NnApiDelegate$Options setCacheDir(java.lang.String)
-    public org.tensorflow.lite.nnapi.NnApiDelegate$Options setExecutionPreference(int)
-    public org.tensorflow.lite.nnapi.NnApiDelegate$Options setMaxNumberOfDelegatedPartitions(int)
-    public org.tensorflow.lite.nnapi.NnApiDelegate$Options setModelToken(java.lang.String)
-    public org.tensorflow.lite.nnapi.NnApiDelegate$Options setNnApiSupportLibraryHandle(long)
-    public org.tensorflow.lite.nnapi.NnApiDelegate$Options setUseNnapiCpu(boolean)
-org.tensorflow.lite.nnapi.NnApiDelegate$PrivateInterface:
-    public abstract int getNnapiErrno()
-org.tensorflow.lite.nnapi.NnApiDelegate:
-    public int getNnapiErrno()
-    public boolean hasErrors()
-org.tensorflow.lite.nnapi.NnApiDelegateImpl:
-    private static final long INVALID_DELEGATE_HANDLE
-    private void checkNotClosed()
-    public int getNnapiErrno()
-    private static native int getNnapiErrno(long)
 pl.droidsonroids.gif.AnimationListener
 pl.droidsonroids.gif.ConditionVariable
 pl.droidsonroids.gif.GifAnimationMetaData:
@@ -91231,9 +91058,15 @@ com.inride.client.presentation.activity.SendEmailActivity:
     public static final int $stable
 com.inride.client.presentation.activity.ui.ChatUiState:
     public static final int $stable
+com.inride.client.presentation.adapters.GoogleMapAutocompleteAdapter:
+    public static final int $stable
 com.inride.client.presentation.adapters.HomeTabAdapter:
     public static final int $stable
+com.inride.client.presentation.adapters.MenuListAdapter:
+    public static final int $stable
 com.inride.client.presentation.adapters.SavedPlaceAdapter:
+    public static final int $stable
+com.inride.client.presentation.adapters.SelfSearchAutocompleteAdapter:
     public static final int $stable
 com.inride.client.presentation.adapters.VehiclesRegionAdapterHelper:
     public final com.inride.client.domain.models.regionfare.Region getSelectedRegion()
@@ -91241,11 +91074,15 @@ com.inride.client.presentation.adapters.ViewPager2Adapter:
     public static final int $stable
 com.inride.client.presentation.adapters.ui.BottomSheetNoRegionCompose:
     public static final int $stable
+com.inride.client.presentation.adapters.ui.BottomSheetSTCPayCompose:
+    public static final int $stable
 com.inride.client.presentation.addplace.AddPlaceActivity:
     public static final int $stable
 com.inride.client.presentation.addplace.AddPlaceViewModel:
     public static final int $stable
 com.inride.client.presentation.arriving.helper.EditDestinationSheetState:
+    public static final int $stable
+com.inride.client.presentation.arriving.model.ArrivingUiState:
     public static final int $stable
 com.inride.client.presentation.arriving.model.DriverUiInfo:
     public static final int $stable
@@ -91298,6 +91135,8 @@ com.inride.client.presentation.auth.verifyemail.VerifyEmailViewModel:
     public static final int $stable
 com.inride.client.presentation.changelocation.ChangeDropLocationActivity:
     public static final int $stable
+com.inride.client.presentation.changelocation.ChangeLocationSearchAdapter:
+    public static final int $stable
 com.inride.client.presentation.changelocation.ChangeLocationViewModel:
     public static final int $stable
 com.inride.client.presentation.changelocation.EstimateFairModel:
@@ -91323,6 +91162,8 @@ com.inride.client.presentation.home.DriverLookupState:
 com.inride.client.presentation.home.HomeActivity:
     private com.inride.client.core.util.SocketDebugOverlay socketDebugOverlay
     private com.inride.client.presentation.adapters.VehiclesRegionAdapterHelper vehiclesRegionAdapter
+com.inride.client.presentation.home.helper.ApiHelper:
+    public static final int $stable
 com.inride.client.presentation.home.helper.BackButtonHelper:
     public static final int $stable
 com.inride.client.presentation.home.helper.BottomSheetHelper:
@@ -91333,6 +91174,8 @@ com.inride.client.presentation.home.helper.DriverHelper:
     public static final int $stable
 com.inride.client.presentation.home.helper.LocationDataHelper:
     public static final int $stable
+com.inride.client.presentation.home.helper.MarkeetingHelper:
+    public static final int $stable
 com.inride.client.presentation.home.helper.MarkerHelper:
     public final com.google.android.gms.maps.model.Marker addCarMarkerAndGet(com.google.android.gms.maps.model.LatLng,com.google.android.gms.maps.GoogleMap,android.content.Context)
 com.inride.client.presentation.home.helper.NoRegionDriverHelper:
@@ -91342,6 +91185,8 @@ com.inride.client.presentation.home.helper.NotificationHelper:
 com.inride.client.presentation.home.helper.OpenStreetGeoCodeHelper:
     public static final int $stable
 com.inride.client.presentation.home.helper.PermissionHelper:
+    public static final int $stable
+com.inride.client.presentation.home.helper.PromoHelper:
     public static final int $stable
 com.inride.client.presentation.home.helper.RefrralHelper:
     public static final int $stable
@@ -91362,6 +91207,14 @@ com.inride.client.presentation.home.helper.UserDataHelper:
 com.inride.client.presentation.home.helper.VehicleSelectionHelper:
     public static final int $stable
 com.inride.client.presentation.home.ui.CancelRideSheetState:
+    public static final int $stable
+com.inride.client.presentation.home.ui.ChasingPromoBannerUiState:
+    public static final int $stable
+com.inride.client.presentation.home.ui.InAppPopupUiState:
+    public static final int $stable
+com.inride.client.presentation.home.ui.PlacePickerState:
+    public static final int $stable
+com.inride.client.presentation.home.ui.WhereToUiState:
     public static final int $stable
 com.inride.client.presentation.lookingfordriver.LookingForDriverActivity:
     public static final int $stable
@@ -91701,7 +91554,3 @@ org.greenrobot.eventbus.meta.SubscriberInfo:
     public abstract java.lang.Class getSubscriberClass()
     public abstract org.greenrobot.eventbus.SubscriberMethod[] getSubscriberMethods()
     public abstract org.greenrobot.eventbus.meta.SubscriberInfo getSuperSubscriberInfo()
-org.tensorflow.lite.InterpreterApi$Options:
-    org.tensorflow.lite.acceleration.ValidatedAccelerationConfig validatedAccelerationConfig
-org.tensorflow.lite.acceleration.ValidatedAccelerationConfig:
-    public abstract void apply(org.tensorflow.lite.InterpreterApi$Options)

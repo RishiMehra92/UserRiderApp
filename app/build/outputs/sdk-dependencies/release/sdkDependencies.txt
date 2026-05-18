@@ -3000,7 +3000,7 @@ library {
     version: "1.1.9"
   }
   digests {
-    sha256: "0\207\337\016a\342\262 V\256\271\v\003$X\310p\321\3639\320@\276vr/Z7z\331\335\003"
+    sha256: "W\312\372J\344UQ\"\302\252&\213w\376\343\vt\255\016\267~L\320D\'\021\305\307\261s\n0"
   }
   repo_index {
     value: 3
@@ -3178,32 +3178,6 @@ library {
   }
   digests {
     sha256: "5\r\364S\316_\212\333\307\276;\033\262\177\370=t\355\312\f\\\302/\n\177k\202G)\247,\212"
-  }
-  repo_index {
-    value: 1
-  }
-}
-library {
-  maven_library {
-    groupId: "org.tensorflow"
-    artifactId: "tensorflow-lite"
-    version: "2.16.1"
-  }
-  digests {
-    sha256: "4\260e\201~)N}\323V\225\004\350\271EI8\316\256E;jE\235\245M_nE\323\311N"
-  }
-  repo_index {
-    value: 1
-  }
-}
-library {
-  maven_library {
-    groupId: "org.tensorflow"
-    artifactId: "tensorflow-lite-api"
-    version: "2.16.1"
-  }
-  digests {
-    sha256: "\210[\225\274\236G\244\252\\\370\347\025#\256\331\260^9|\376\361\352\tw?\023\376\250\266I\374\356"
   }
   repo_index {
     value: 1
@@ -5624,12 +5598,11 @@ library_dependencies {
   library_dep_index: 65
   library_dep_index: 123
   library_dep_index: 62
-  library_dep_index: 267
   library_dep_index: 253
   library_dep_index: 130
+  library_dep_index: 267
   library_dep_index: 269
-  library_dep_index: 271
-  library_dep_index: 272
+  library_dep_index: 270
   library_dep_index: 0
 }
 library_dependencies {
@@ -5644,14 +5617,10 @@ library_dependencies {
 }
 library_dependencies {
   library_index: 267
-  library_dep_index: 268
-}
-library_dependencies {
-  library_index: 269
   library_dep_index: 1
   library_dep_index: 14
   library_dep_index: 15
-  library_dep_index: 270
+  library_dep_index: 268
   library_dep_index: 13
   library_dep_index: 204
   library_dep_index: 23
@@ -5661,104 +5630,104 @@ library_dependencies {
   library_dep_index: 16
   library_dep_index: 3
   library_dep_index: 28
+  library_dep_index: 269
+  library_dep_index: 270
   library_dep_index: 271
-  library_dep_index: 272
-  library_dep_index: 273
 }
 library_dependencies {
-  library_index: 270
+  library_index: 268
   library_dep_index: 15
   library_dep_index: 3
   library_dep_index: 25
 }
 library_dependencies {
-  library_index: 271
-  library_dep_index: 269
+  library_index: 269
+  library_dep_index: 267
   library_dep_index: 15
-  library_dep_index: 270
+  library_dep_index: 268
   library_dep_index: 13
   library_dep_index: 23
   library_dep_index: 43
   library_dep_index: 198
   library_dep_index: 16
   library_dep_index: 28
-  library_dep_index: 269
-  library_dep_index: 272
-  library_dep_index: 273
+  library_dep_index: 267
+  library_dep_index: 270
+  library_dep_index: 271
 }
 library_dependencies {
-  library_index: 272
+  library_index: 270
   library_dep_index: 1
   library_dep_index: 14
   library_dep_index: 8
+  library_dep_index: 267
   library_dep_index: 269
   library_dep_index: 271
-  library_dep_index: 273
   library_dep_index: 15
   library_dep_index: 13
   library_dep_index: 23
   library_dep_index: 198
   library_dep_index: 16
+  library_dep_index: 267
   library_dep_index: 269
   library_dep_index: 271
-  library_dep_index: 273
 }
 library_dependencies {
-  library_index: 273
+  library_index: 271
   library_dep_index: 1
-  library_dep_index: 269
+  library_dep_index: 267
   library_dep_index: 15
   library_dep_index: 13
   library_dep_index: 198
+  library_dep_index: 267
   library_dep_index: 269
-  library_dep_index: 271
-  library_dep_index: 272
+  library_dep_index: 270
 }
 library_dependencies {
-  library_index: 274
+  library_index: 272
   library_dep_index: 8
   library_dep_index: 139
 }
 library_dependencies {
-  library_index: 275
-  library_dep_index: 276
-  library_dep_index: 279
+  library_index: 273
+  library_dep_index: 274
+  library_dep_index: 277
+  library_dep_index: 280
+  library_dep_index: 281
   library_dep_index: 282
   library_dep_index: 283
   library_dep_index: 284
-  library_dep_index: 285
-  library_dep_index: 286
   library_dep_index: 3
 }
 library_dependencies {
-  library_index: 276
-  library_dep_index: 277
+  library_index: 274
+  library_dep_index: 275
   library_dep_index: 1
   library_dep_index: 101
-  library_dep_index: 278
+  library_dep_index: 276
+  library_dep_index: 33
+  library_dep_index: 3
+}
+library_dependencies {
+  library_index: 275
+  library_dep_index: 1
   library_dep_index: 33
   library_dep_index: 3
 }
 library_dependencies {
   library_index: 277
-  library_dep_index: 1
-  library_dep_index: 33
-  library_dep_index: 3
-}
-library_dependencies {
-  library_index: 279
-  library_dep_index: 276
+  library_dep_index: 274
   library_dep_index: 253
   library_dep_index: 8
   library_dep_index: 126
-  library_dep_index: 280
+  library_dep_index: 278
   library_dep_index: 9
   library_dep_index: 32
-  library_dep_index: 281
+  library_dep_index: 279
   library_dep_index: 3
 }
 library_dependencies {
-  library_index: 280
+  library_index: 278
   library_dep_index: 13
   library_dep_index: 1
   library_dep_index: 17
@@ -5766,49 +5735,49 @@ library_dependencies {
   library_dep_index: 255
 }
 library_dependencies {
-  library_index: 282
-  library_dep_index: 276
-  library_dep_index: 279
+  library_index: 280
+  library_dep_index: 274
+  library_dep_index: 277
   library_dep_index: 8
   library_dep_index: 3
 }
 library_dependencies {
-  library_index: 283
-  library_dep_index: 276
-  library_dep_index: 279
+  library_index: 281
+  library_dep_index: 274
+  library_dep_index: 277
   library_dep_index: 5
   library_dep_index: 8
 }
 library_dependencies {
-  library_index: 284
-  library_dep_index: 276
+  library_index: 282
+  library_dep_index: 274
   library_dep_index: 5
   library_dep_index: 1
   library_dep_index: 101
 }
 library_dependencies {
-  library_index: 285
-  library_dep_index: 276
+  library_index: 283
+  library_dep_index: 274
   library_dep_index: 5
 }
 library_dependencies {
-  library_index: 286
-  library_dep_index: 276
-  library_dep_index: 279
-  library_dep_index: 283
+  library_index: 284
+  library_dep_index: 274
+  library_dep_index: 277
+  library_dep_index: 281
   library_dep_index: 33
   library_dep_index: 3
   library_dep_index: 144
 }
 library_dependencies {
-  library_index: 287
-  library_dep_index: 288
+  library_index: 285
+  library_dep_index: 286
 }
 library_dependencies {
-  library_index: 289
+  library_index: 287
   library_dep_index: 227
-  library_dep_index: 290
-  library_dep_index: 291
+  library_dep_index: 288
+  library_dep_index: 289
   library_dep_index: 189
   library_dep_index: 9
   library_dep_index: 1
@@ -5821,37 +5790,37 @@ library_dependencies {
   library_dep_index: 3
 }
 library_dependencies {
-  library_index: 291
+  library_index: 289
   library_dep_index: 227
   library_dep_index: 189
   library_dep_index: 164
 }
 library_dependencies {
-  library_index: 292
+  library_index: 290
   library_dep_index: 108
-  library_dep_index: 293
+  library_dep_index: 291
   library_dep_index: 50
   library_dep_index: 80
   library_dep_index: 95
   library_dep_index: 109
   library_dep_index: 46
   library_dep_index: 53
-  library_dep_index: 294
+  library_dep_index: 292
   library_dep_index: 110
   library_dep_index: 114
   library_dep_index: 91
   library_dep_index: 85
   library_dep_index: 112
+  library_dep_index: 293
   library_dep_index: 295
-  library_dep_index: 297
   library_dep_index: 47
   library_dep_index: 81
   library_dep_index: 115
   library_dep_index: 111
   library_dep_index: 92
   library_dep_index: 86
+  library_dep_index: 294
   library_dep_index: 296
-  library_dep_index: 298
   library_dep_index: 83
   library_dep_index: 87
   library_dep_index: 89
@@ -5863,11 +5832,11 @@ library_dependencies {
   library_dep_index: 113
 }
 library_dependencies {
-  library_index: 293
-  library_dep_index: 294
+  library_index: 291
+  library_dep_index: 292
 }
 library_dependencies {
-  library_index: 294
+  library_index: 292
   library_dep_index: 79
   library_dep_index: 1
   library_dep_index: 14
@@ -5875,8 +5844,8 @@ library_dependencies {
   library_dep_index: 112
   library_dep_index: 108
   library_dep_index: 114
+  library_dep_index: 293
   library_dep_index: 295
-  library_dep_index: 297
   library_dep_index: 46
   library_dep_index: 80
   library_dep_index: 91
@@ -5885,21 +5854,21 @@ library_dependencies {
   library_dep_index: 7
 }
 library_dependencies {
-  library_index: 295
-  library_dep_index: 296
+  library_index: 293
+  library_dep_index: 294
 }
 library_dependencies {
-  library_index: 296
+  library_index: 294
   library_dep_index: 80
   library_dep_index: 3
   library_dep_index: 7
 }
 library_dependencies {
-  library_index: 297
-  library_dep_index: 298
+  library_index: 295
+  library_dep_index: 296
 }
 library_dependencies {
-  library_index: 298
+  library_index: 296
   library_dep_index: 10
   library_dep_index: 110
   library_dep_index: 108
@@ -5908,34 +5877,34 @@ library_dependencies {
   library_dep_index: 3
 }
 library_dependencies {
-  library_index: 299
+  library_index: 297
   library_dep_index: 212
   library_dep_index: 5
   library_dep_index: 108
   library_dep_index: 80
 }
 library_dependencies {
-  library_index: 300
-  library_dep_index: 301
-  library_dep_index: 304
+  library_index: 298
+  library_dep_index: 299
+  library_dep_index: 302
   library_dep_index: 5
 }
 library_dependencies {
-  library_index: 301
+  library_index: 299
   library_dep_index: 33
-  library_dep_index: 302
-  library_dep_index: 303
+  library_dep_index: 300
+  library_dep_index: 301
   library_dep_index: 108
   library_dep_index: 5
 }
 library_dependencies {
-  library_index: 302
+  library_index: 300
   library_dep_index: 80
   library_dep_index: 28
   library_dep_index: 5
 }
 library_dependencies {
-  library_index: 303
+  library_index: 301
   library_dep_index: 1
   library_dep_index: 117
   library_dep_index: 10
@@ -5949,8 +5918,8 @@ library_dependencies {
   library_dep_index: 141
 }
 library_dependencies {
-  library_index: 304
-  library_dep_index: 303
+  library_index: 302
+  library_dep_index: 301
   library_dep_index: 5
 }
 module_dependencies {
@@ -6013,13 +5982,13 @@ module_dependencies {
   dependency_index: 263
   dependency_index: 264
   dependency_index: 216
-  dependency_index: 274
-  dependency_index: 275
+  dependency_index: 272
+  dependency_index: 273
   dependency_index: 228
   dependency_index: 229
   dependency_index: 230
+  dependency_index: 285
   dependency_index: 287
-  dependency_index: 289
   dependency_index: 25
   dependency_index: 28
   dependency_index: 70
@@ -6027,16 +5996,16 @@ module_dependencies {
   dependency_index: 65
   dependency_index: 78
   dependency_index: 77
-  dependency_index: 292
-  dependency_index: 293
+  dependency_index: 290
+  dependency_index: 291
   dependency_index: 80
   dependency_index: 95
   dependency_index: 50
   dependency_index: 79
-  dependency_index: 299
-  dependency_index: 300
-  dependency_index: 305
-  dependency_index: 306
+  dependency_index: 297
+  dependency_index: 298
+  dependency_index: 303
+  dependency_index: 304
 }
 repositories {
   maven_repo {

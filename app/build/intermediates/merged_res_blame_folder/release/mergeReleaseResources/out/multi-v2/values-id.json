@@ -4,7 +4,17 @@
             "outputFile": "com.inride.client.app-mergeReleaseResources-115:/values-id/values-id.xml",
             "map": [
                 {
-                    "source": "/Users/shubhamjain/.gradle/caches/8.9/transforms/12d299ef76b802edcb9189b73334006e/transformed/jetified-singledateandtimepicker-2.2.7/res/values-id/values-id.xml",
+                    "source": "/Users/rishimehra/.gradle/caches/8.9/transforms/c1d3f6c4e37a45007ed322b505c60c25/transformed/jetified-facebook-common-15.2.0/res/values-id/values-id.xml",
+                    "from": {
+                        "startLines": "2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23",
+                        "startColumns": "4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4",
+                        "startOffsets": "55,207,332,446,545,612,680,737,808,879,979,1076,1149,1222,1306,1409,1473,1540,1714,1793,1878,1970",
+                        "endColumns": "151,124,113,98,66,67,56,70,70,99,96,72,72,83,102,63,66,173,78,84,91,132",
+                        "endOffsets": "202,327,441,540,607,675,732,803,874,974,1071,1144,1217,1301,1404,1468,1535,1709,1788,1873,1965,2098"
+                    }
+                },
+                {
+                    "source": "/Users/rishimehra/.gradle/caches/8.9/transforms/12d299ef76b802edcb9189b73334006e/transformed/jetified-singledateandtimepicker-2.2.7/res/values-id/values-id.xml",
                     "from": {
                         "startLines": "2",
                         "startColumns": "4",
@@ -21,7 +31,7 @@
                     }
                 },
                 {
-                    "source": "/Users/shubhamjain/.gradle/caches/8.9/transforms/805656c6761a823f430d5a894ef97199/transformed/jetified-android-image-cropper-4.3.3/res/values-id/values-id.xml",
+                    "source": "/Users/rishimehra/.gradle/caches/8.9/transforms/805656c6761a823f430d5a894ef97199/transformed/jetified-android-image-cropper-4.3.3/res/values-id/values-id.xml",
                     "from": {
                         "startLines": "2,3,4,5,6,7,8,9,10",
                         "startColumns": "4,4,4,4,4,4,4,4,4",
@@ -38,17 +48,7 @@
                     }
                 },
                 {
-                    "source": "/Users/shubhamjain/.gradle/caches/8.9/transforms/c1d3f6c4e37a45007ed322b505c60c25/transformed/jetified-facebook-common-15.2.0/res/values-id/values-id.xml",
-                    "from": {
-                        "startLines": "2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23",
-                        "startColumns": "4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4",
-                        "startOffsets": "55,207,332,446,545,612,680,737,808,879,979,1076,1149,1222,1306,1409,1473,1540,1714,1793,1878,1970",
-                        "endColumns": "151,124,113,98,66,67,56,70,70,99,96,72,72,83,102,63,66,173,78,84,91,132",
-                        "endOffsets": "202,327,441,540,607,675,732,803,874,974,1071,1144,1217,1301,1404,1468,1535,1709,1788,1873,1965,2098"
-                    }
-                },
-                {
-                    "source": "/Users/shubhamjain/.gradle/caches/8.9/transforms/e2d5a02dcd63f6b1b37e9ec577033abf/transformed/jetified-play-services-wallet-19.1.0/res/values-id/values.xml",
+                    "source": "/Users/rishimehra/.gradle/caches/8.9/transforms/e2d5a02dcd63f6b1b37e9ec577033abf/transformed/jetified-play-services-wallet-19.1.0/res/values-id/values.xml",
                     "from": {
                         "startLines": "4",
                         "startColumns": "0",

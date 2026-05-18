@@ -4,7 +4,17 @@
             "outputFile": "com.inride.client.app-mergeReleaseResources-115:/values-zh/values-zh.xml",
             "map": [
                 {
-                    "source": "/Users/shubhamjain/.gradle/caches/8.9/transforms/12d299ef76b802edcb9189b73334006e/transformed/jetified-singledateandtimepicker-2.2.7/res/values-zh/values-zh.xml",
+                    "source": "/Users/rishimehra/.gradle/caches/8.9/transforms/805656c6761a823f430d5a894ef97199/transformed/jetified-android-image-cropper-4.3.3/res/values-zh/values-zh.xml",
+                    "from": {
+                        "startLines": "2,3,4,5,6,7,8,9,10",
+                        "startColumns": "4,4,4,4,4,4,4,4,4",
+                        "startOffsets": "55,135,182,234,276,333,388,440,490",
+                        "endColumns": "79,46,51,41,56,54,51,49,57",
+                        "endOffsets": "130,177,229,271,328,383,435,485,543"
+                    }
+                },
+                {
+                    "source": "/Users/rishimehra/.gradle/caches/8.9/transforms/12d299ef76b802edcb9189b73334006e/transformed/jetified-singledateandtimepicker-2.2.7/res/values-zh/values-zh.xml",
                     "from": {
                         "startLines": "2,3,4",
                         "startColumns": "4,4,4",
@@ -18,16 +28,6 @@
                         "startOffsets": "548,589,630",
                         "endColumns": "40,40,43",
                         "endOffsets": "584,625,669"
-                    }
-                },
-                {
-                    "source": "/Users/shubhamjain/.gradle/caches/8.9/transforms/805656c6761a823f430d5a894ef97199/transformed/jetified-android-image-cropper-4.3.3/res/values-zh/values-zh.xml",
-                    "from": {
-                        "startLines": "2,3,4,5,6,7,8,9,10",
-                        "startColumns": "4,4,4,4,4,4,4,4,4",
-                        "startOffsets": "55,135,182,234,276,333,388,440,490",
-                        "endColumns": "79,46,51,41,56,54,51,49,57",
-                        "endOffsets": "130,177,229,271,328,383,435,485,543"
                     }
                 }
             ]

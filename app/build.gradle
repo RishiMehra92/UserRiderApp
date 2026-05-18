@@ -15,6 +15,7 @@ android {
 
     namespace 'com.inride.client'
     compileSdk = 35
+    ndkVersion = "27.0.12077973"
 
     defaultConfig {
         applicationId = 'com.inride.client'
@@ -36,7 +37,7 @@ android {
     }
     signingConfigs {
         release {
-            storeFile file("/Users/rishimehra/Documents/Ram/MyWorkSpace/Inride-Android-client-app/inride.jks")  // keystore path
+            storeFile rootProject.file("inride.jks")  // keystore path
             storePassword "123456"
             keyAlias "key0"
             keyPassword "123456"
@@ -202,11 +203,14 @@ dependencies {
     implementation 'com.github.aids61517:EasyRatingView:1.1.0'
     implementation "androidx.startup:startup-runtime:1.1.1"
     implementation 'net.yslibrary.keyboardvisibilityevent:keyboardvisibilityevent:3.0.0-RC2'
-    implementation 'com.paytabs:payment-sdk:6.7.0'
+    implementation('com.paytabs:payment-sdk:6.7.0') {
+        exclude group: 'org.tensorflow', module: 'tensorflow-lite'
+        exclude group: 'org.tensorflow', module: 'tensorflow-lite-api'
+    }
     // 16KB alignment note:
     // - CameraX .so files fixed via force-resolution to 1.4.0 (16KB aligned)
-    // - PayTabs transitively includes TF Lite with 4KB-aligned .so files;
-    //   will be resolved when PayTabs releases a 16KB-compatible version
+    // - PayTabs' unaligned transitive TensorFlow Lite dependency is excluded
+    //   since Card scanning/OCR is disabled in PayActivity (.hideCardScanner(true)).
     implementation 'com.google.firebase:firebase-perf'
     implementation 'com.github.grapesnberries:curlloggerinterceptor:0.1'
     //fb sdk
