@@ -218,7 +218,7 @@
 
     <string name="txt_new_message">رسالة جديدة</string>
 
-    <string name="min"> د</string>
+    <string name="min">د</string>
     <string name="mins">دقائق</string>
     <string name="please_enter_valid_email_id">الرجاء إدخال معرف بريد إلكتروني صالح</string>
     <string name="no_transactions_currently">لا يوجد معاملات حاليا</string>
@@ -247,7 +247,7 @@
     <string name="order_now">طلب الأن</string>
     <string name="driver_is_late">تأخر السائق</string>
     <string name="no_transactions_currently_camel_case">!لا توجد أي معاملات حالياً</string>
-    <string name="enter_amount">إدخل المبلغ</string>
+    <string name="enter_amount">المبلغ</string>
     <!-- <string name="set_location_on_map">تحديد الموقع على الخريطة</string> -->
     <string name="get_a_ride">طلب رحلة</string>
     <string name="hrs"> ساعات</string>
@@ -358,9 +358,9 @@
     <string name="your_promotion">الترقيات الخاصة بك</string>
     <string name="get_help">للمساعدة</string>
     <string name="issue_info">تصفح المشكلات الشائعة المتعلقة بالرحلة وتواصل مع فريق الدعم أدناه</string>
-    <string name="add_favourite_location">إضافة الموقع المفضل</string>
+    <string name="add_favourite_location">سجّل المواقع الي تحبها</string>
 
-    <string name="favourite_locations">المواقع المفضلة</string>
+    <string name="favourite_locations">المفضلة</string>
     <string name="language">اللغة</string>
     <string name="verify_email_message">سيتم إرسال رابط لتحقق من بريدك الإلكتروني</string>
     <string name="verify_email">تحقق</string>
@@ -417,7 +417,7 @@
     <string name="hours_left">باقي ساعات</string>
     <string name="loading_view">جاري التحميل . . .</string>
     <string name="support_case">حالة الدعم</string>
-    <string name="get_help_with_recent_ride">للحصول على مساعدة رحلتك الحالية</string>
+    <string name="get_help_with_recent_ride">للحصول على المساعدة في رحلتك الحالية</string>
     <string name="select_an_older_ride">اختر رحلة سابقة</string>
     <string name="chat_with_us_via_whatsapp">تواصل معنا (عبر الواتساب) </string>
     <string name="e_mail_support">دعم البريد الإلكتروني</string>

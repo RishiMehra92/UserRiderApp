@@ -180,6 +180,7 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
     private var rideTime: String? = null
     private var driverEta: String? = null
     private var mainFare = ""
+
     /** The original customer_base_fare received from OfferYourFareActivity.
      *  Set once from the Intent and never mutated, so retries always send
      *  the same value as the first bid request. */
@@ -217,6 +218,7 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
     private fun logPopupState() {
         logger.i("POPUP_STATE_CHANGED: showTryAgain=$showTryAgain, showDriverRequest=$showDriverRequest, activeDriverRequestId=$activeDriverRequestId")
     }
+
     private val driverList = mutableStateListOf<RideRequestDriverList>()
     private var countdownSeconds by mutableIntStateOf(0)
     private var countdownReceivedAt: Long = 0L
@@ -243,7 +245,7 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
 
     private var socketDebugOverlay: SocketDebugOverlay? = null
     private var isNavigatingToHome = false
-    
+
     // Timer state management
     private var requestTimer: CountDownTimer? = null
     private var isRequestTimerRunning = false
@@ -296,7 +298,7 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
         logger.i("DRIVER_REQUEST_TIMER: app_foreground - Resuming StartBidActivity")
         MyApplication.REF_SMART_APPLICATION?.getSocketRequestManager()?.connectSocket(this)
         callApiLoginAccessToken()
-        
+
         // DRIVER_REQUEST_TIMER: Restart dummy viewing animation to show fresh avatars and jitter
         if (driverList.isEmpty()) {
             initDummyViewingAvatars()
@@ -347,7 +349,7 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
 
 
     override fun onInternetStateChange(status: Boolean?) {
-         // Optionally react to internet changes
+        // Optionally react to internet changes
     }
 
     private fun parseIntentOrSession() {
@@ -361,9 +363,14 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
             sourceLongitude = intent.getDoubleExtra("longitude", 0.0)
             destinationLatitude = intent.getDoubleExtra("op_drop_latitude", 0.0)
             destinationLongitude = intent.getDoubleExtra("op_drop_longitude", 0.0)
-            destinationName = AddressUtil.safeAddress(intent.getStringExtra("drop_location_address"), "")
+            destinationName =
+                AddressUtil.safeAddress(intent.getStringExtra("drop_location_address"), "")
             val intentPickup = intent.getStringExtra("pickup_location_address")
-            sourceName = if (intentPickup.isNullOrBlank() || AddressUtil.isPlaceHolderLabel(intentPickup, this)) {
+            sourceName = if (intentPickup.isNullOrBlank() || AddressUtil.isPlaceHolderLabel(
+                    intentPickup,
+                    this
+                )
+            ) {
                 AddressUtil.getActualPickupAddress(this)
             } else {
                 AddressUtil.safeAddress(intentPickup, "")
@@ -377,9 +384,21 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
             regionId = intent.getIntExtra("region_id", 0)
 
             // Persist original values to ensure they survive app kills
-            if (minFare > 0.0) Preferences.saveFloat(this, Preferences.KEY_ORIGINAL_MIN_FARE, minFare.toFloat())
-            if (maxFare > 0.0) Preferences.saveFloat(this, Preferences.KEY_ORIGINAL_MAX_FARE, maxFare.toFloat())
-            if (enteredAmount > 0.0) Preferences.saveFloat(this, Preferences.KEY_ORIGINAL_ENTERED_AMOUNT, enteredAmount.toFloat())
+            if (minFare > 0.0) Preferences.saveFloat(
+                this,
+                Preferences.KEY_ORIGINAL_MIN_FARE,
+                minFare.toFloat()
+            )
+            if (maxFare > 0.0) Preferences.saveFloat(
+                this,
+                Preferences.KEY_ORIGINAL_MAX_FARE,
+                maxFare.toFloat()
+            )
+            if (enteredAmount > 0.0) Preferences.saveFloat(
+                this,
+                Preferences.KEY_ORIGINAL_ENTERED_AMOUNT,
+                enteredAmount.toFloat()
+            )
             customerVat = intent.getIntExtra("customer_vat", 0)
             rideTime = intent.getStringExtra("ride_time")
             driverEta = intent.getStringExtra("driver_eta_time")
@@ -436,28 +455,41 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
                     distanceValue = "10"
                     sessionId = ucs.sessionId ?: 0
                     currency = ucs.currency ?: ""
-                    
+
                     // Prioritize preserved original values over dynamic session data
-                    val originalMin = Preferences.getDouble(this, Preferences.KEY_ORIGINAL_MIN_FARE).toDouble()
-                    val originalMax = Preferences.getDouble(this, Preferences.KEY_ORIGINAL_MAX_FARE).toDouble()
-                    val originalAmount = Preferences.getDouble(this, Preferences.KEY_ORIGINAL_ENTERED_AMOUNT).toDouble()
-                    
-                    enteredAmount = if (originalAmount > 0.0) originalAmount else (ucs.finalSettledFare ?: 0.0)
-                    
+                    val originalMin =
+                        Preferences.getDouble(this, Preferences.KEY_ORIGINAL_MIN_FARE).toDouble()
+                    val originalMax =
+                        Preferences.getDouble(this, Preferences.KEY_ORIGINAL_MAX_FARE).toDouble()
+                    val originalAmount =
+                        Preferences.getDouble(this, Preferences.KEY_ORIGINAL_ENTERED_AMOUNT)
+                            .toDouble()
+
+                    enteredAmount =
+                        if (originalAmount > 0.0) originalAmount else (ucs.finalSettledFare ?: 0.0)
+
                     val newMinFare = ucs.min_fare ?: 0.0
                     if (originalMin > 0.0) {
                         minFare = originalMin
                     } else if (minFare <= 0.0 && newMinFare > 0.0) {
                         minFare = newMinFare
-                        Preferences.saveFloat(this, Preferences.KEY_ORIGINAL_MIN_FARE, minFare.toFloat())
+                        Preferences.saveFloat(
+                            this,
+                            Preferences.KEY_ORIGINAL_MIN_FARE,
+                            minFare.toFloat()
+                        )
                     }
-                    
+
                     val newMaxFare = ucs.max_fare ?: 0.0
                     if (originalMax > 0.0) {
                         maxFare = originalMax
                     } else if (maxFare <= 0.0 && newMaxFare > 0.0) {
                         maxFare = newMaxFare
-                        Preferences.saveFloat(this, Preferences.KEY_ORIGINAL_MAX_FARE, maxFare.toFloat())
+                        Preferences.saveFloat(
+                            this,
+                            Preferences.KEY_ORIGINAL_MAX_FARE,
+                            maxFare.toFloat()
+                        )
                     }
 
                     fareInterval = ucs.fare_interval ?: 0.0
@@ -470,7 +502,7 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
                     val timerStr = Preferences.get(this, Preferences.SESSION_TIMER) ?: "0"
                     initialTimer = timerStr.toIntOrNull() ?: 0
                     if (initialTimer <= 0) initialTimer = 60 // Safety fallback
-                    
+
                     if (sessionStarted < initialTimer) {
                         countdownSeconds = initialTimer - sessionStarted
                         countdownReceivedAt = System.currentTimeMillis() - (sessionStarted * 1000L)
@@ -485,12 +517,12 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
                         showDriverRequest = true
                         showFarePanel = false
                         startDriverCountdownTimer()
-                        
+
                         // If coordinates are missing (e.g. session data incomplete), fetch from server
                         if (sourceLatitude == 0.0) {
                             callApiLoginAccessToken()
                         }
-                    } 
+                    }
                     // Priority 2: Logic-based Dialogs (More Offers/Try Again)
                     else if (ucs.flag == 402 || sessionStarted > initialTimer) {
                         logger.d("StartBid: flag=402 or timeout in parseIntentOrSession. Staying on TryAgain screen. sessionStarted=$sessionStarted, initialTimer=$initialTimer")
@@ -507,13 +539,18 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
                 sourceLongitude = intent.getDoubleExtra("longitude", 0.0)
                 destinationLatitude = intent.getDoubleExtra("op_drop_latitude", 0.0)
                 destinationLongitude = intent.getDoubleExtra("op_drop_longitude", 0.0)
-                destinationName = AddressUtil.safeAddress(intent.getStringExtra("drop_location_address"), "")
+                destinationName =
+                    AddressUtil.safeAddress(intent.getStringExtra("drop_location_address"), "")
                 val intentPickup = intent.getStringExtra("pickup_location_address")
-            sourceName = if (intentPickup.isNullOrBlank() || AddressUtil.isPlaceHolderLabel(intentPickup, this)) {
-                AddressUtil.getActualPickupAddress(this)
-            } else {
-                AddressUtil.safeAddress(intentPickup, "")
-            }
+                sourceName = if (intentPickup.isNullOrBlank() || AddressUtil.isPlaceHolderLabel(
+                        intentPickup,
+                        this
+                    )
+                ) {
+                    AddressUtil.getActualPickupAddress(this)
+                } else {
+                    AddressUtil.safeAddress(intentPickup, "")
+                }
                 distanceValue = intent.getStringExtra("ride_distance") ?: ""
                 currency = intent.getStringExtra("currency") ?: ""
                 enteredAmount = intent.getDoubleExtra("enteredAmount", 0.0)
@@ -545,7 +582,7 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
                     showDriverRequest = true
                     showFarePanel = false
                     startDriverCountdownTimer()
-                    
+
                     // Critical: if launched from notification after being killed, coordinates will be 0.0
                     // Trigger a status check to recover the map and ride details.
                     if (sourceLatitude == 0.0) {
@@ -600,7 +637,7 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
                 }
             }
         }
-        
+
         if (driverList.isNotEmpty()) {
             stopMainRequestTimer()
         }
@@ -670,13 +707,16 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
                                 // Restart looping zoom-out + ripple (may have been stopped by cancelDriverETATime)
                                 startLoopingZoomOut()
                             }
+
                             426 -> {
                                 Toast.makeText(this, jObj.getString("message"), Toast.LENGTH_SHORT)
                                     .show()
                             }
+
                             ApiResponseFlags.SESSIONEXPIRED401.getOrdinal(), ApiResponseFlags.SESSION_EXPIRED101.getOrdinal() -> {
                                 Utils.logoutUser(this, this)
                             }
+
                             603 -> logoutUser()
                             ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal() -> {
                                 Toast.makeText(
@@ -935,8 +975,8 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
                     putExtra("RideCancel", "Yes")
                     addFlags(
                         Intent.FLAG_ACTIVITY_CLEAR_TOP or
-                            Intent.FLAG_ACTIVITY_SINGLE_TOP or
-                            Intent.FLAG_ACTIVITY_NEW_TASK
+                                Intent.FLAG_ACTIVITY_SINGLE_TOP or
+                                Intent.FLAG_ACTIVITY_NEW_TASK
                     )
                 }
                 startActivity(homeIntent)
@@ -948,17 +988,17 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
             // Flag 301 — new driver bid
             if (flag == 301) {
                 GCMIntentService.startRing(this, 1)
-                
+
                 // DRIVER_REQUEST_TIMER: Pause main search timer immediately
                 stopMainRequestTimer()
-                
+
                 // Hide Cancel Dialog if a new driver offer comes in
                 showCancelConfirmDialog = false
 
                 val driverId = jObj.optInt("driver_id", -1)
-                
+
                 logger.i("DRIVER_REQUEST_RECEIVED: driverRequestId=$driverId, wasTryAgainVisible=$showTryAgain, action=DISMISS_TRY_AGAIN_SHOW_DRIVER_REQUEST")
-                
+
                 showTryAgain = false
                 showDriverRequest = true
                 activeDriverRequestId = driverId.toString()
@@ -1206,7 +1246,7 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
         initDummyViewingAvatars()
         visibleDriverCount = 0
         startProgressiveDriverReveal()
-        
+
         if (driverList.isEmpty()) {
             startMainRequestTimer(countdownSeconds)
         }
@@ -1216,13 +1256,13 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
             override fun run() {
                 runOnUiThread {
                     val currentTime = System.currentTimeMillis()
-                    
+
                     if (driverList.isNotEmpty()) {
                         if (isRequestTimerRunning) {
                             stopMainRequestTimer()
                         }
                         hasActiveDriverRequests = true
-                        
+
                         val iterator = driverList.listIterator()
                         var changed = false
                         while (iterator.hasNext()) {
@@ -1241,7 +1281,7 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
                                 changed = true
                             }
                         }
-                        
+
                         if (changed) {
                             val snapshot = ArrayList(driverList)
                             driverList.clear()
@@ -1574,7 +1614,7 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
         clearAllNotifications()
         showTryAgain = false
         if (!MyApplication.getInstance().isOnline()) return
-        
+
         // Join engagement room immediately for real-time updates
         MyApplication.getInstance().getSocketRequestManager()?.setupDriverEtaSocket(sessionId)
 
@@ -1589,14 +1629,14 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
     fun callDeclinedApi(driverId: Long, fare: Double) {
         clearNotification(driverId)
         driverList.removeAll { it.driverID == driverId }
-        
+
         activeDriverRequestId = null
         logger.i("DRIVER_REQUEST_EXPIRED_OR_REJECTED: driverRequestId=$driverId, action=SHOW_TRY_AGAIN_IF_NO_ACTIVE_REQUEST")
-        
+
         if (driverList.isEmpty()) {
             hasActiveDriverRequests = false
             requestCountdownRunning = false
-            
+
             if (countdownSeconds <= 0) {
                 showDriverRequest = false
                 showTryAgainWithType("3")
@@ -1605,7 +1645,7 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
                 startMainRequestTimer(countdownSeconds)
             }
             logPopupState()
-            
+
             logger.i("DECLINE_SUCCESS_STATE_AFTER: countdownSeconds=$countdownSeconds, driverListSize=${driverList.size}, showDriverRequest=$showDriverRequest, showTryAgain=$showTryAgain, showRouteMap=true")
         }
         if (!MyApplication.getInstance().isOnline()) return
@@ -1663,7 +1703,7 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
         params["longitude"] = Preferences.get(this, Preferences.KEY_LONGITUDE) ?: ""
         params["login_type"] = "0"
         HomeUtil().putDefaultParams(params)
-        Log.d("sdhfjshdfjh ",params.toList().toString())
+        Log.d("sdhfjshdfjh ", params.toList().toString())
         viewModel.getUserCurrentStatus(params)
     }
 
@@ -1688,7 +1728,7 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
         params["ride_distance"] = distanceValue
         params["latitude"] = "$sourceLatitude"
         params["op_drop_latitude"] = "$destinationLatitude"
-        
+
         params["pickup_location_address"] = AddressUtil.getActualPickupAddress(this)
         params["promo_to_apply"] = promoToApply
         params["promo_applied"] = promoApplied
@@ -1716,7 +1756,7 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
         destinationLatitude = response.opDropLatitude ?: destinationLatitude
         destinationLongitude = response.opDropLongitude ?: destinationLongitude
         destinationName = AddressUtil.safeAddress(response.dropLocationAddress, destinationName)
-        
+
         val newSource = response.pickupLocationAddress ?: ""
         val geocoded = Preferences.get(this, Preferences.KEY_CURRENT_LOCATION) ?: ""
         sourceName = if (AddressUtil.isPlaceHolderLabel(newSource, this)) {
@@ -1726,15 +1766,16 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
         }
         sessionId = response.sessionId ?: sessionId
         currency = response.currency ?: currency
-        enteredAmount = if (enteredAmount <= 0.0) (response.finalSettledFare ?: enteredAmount) else enteredAmount
-        
+        enteredAmount = if (enteredAmount <= 0.0) (response.finalSettledFare
+            ?: enteredAmount) else enteredAmount
+
         val responseMinFare = response.min_fare ?: 0.0
         // Lock fare bounds once set (either from intent or first valid status)
         if (minFare <= 0.0 && responseMinFare > 0.0) {
             minFare = responseMinFare
             Preferences.saveFloat(this, Preferences.KEY_ORIGINAL_MIN_FARE, minFare.toFloat())
         }
-        
+
         val responseMaxFare = response.max_fare ?: 0.0
         if (maxFare <= 0.0 && responseMaxFare > 0.0) {
             maxFare = responseMaxFare
@@ -1782,7 +1823,7 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
         // Flag 402 — bidding session timed out / no drivers found
         if (response.flag == 402) {
             logger.d("StartBid: flag=402 (Timeout) received. sessionStarted=${response.sessionStarted}, initialTimer=$initialTimer. Staying on TryAgain screen.")
-            
+
             // Show Try Again dialog and STAY on screen (Requirement)
             // But ONLY if there are no pending driver offers to view AND the local timer is up.
             if (driverList.isEmpty() && countdownSeconds <= 0) {
@@ -1792,12 +1833,11 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
         }
 
 
-
         // Flag 105 — active bidding session (drivers may still be bidding)
         if (response.flag == 105) {
             val sStarted = response.sessionStarted ?: 0
             val serverRemaining = (initialTimer - sStarted).coerceAtLeast(0)
-            
+
             // TIMER_SYNC: Only update local countdown if the server offers more time than we have,
             // OR if our local timer is empty but the server says we still have time.
             // This preserves the "paused" time when bids expire.
@@ -1919,7 +1959,7 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
         Preferences.save(this, Preferences.KEY_ORIGINAL_MAX_FARE, "0")
         Preferences.save(this, Preferences.KEY_ORIGINAL_ENTERED_AMOUNT, "0")
         Handler(Looper.getMainLooper()).postDelayed({
-            val intent = Intent(this,  HomeActivity::class.java)
+            val intent = Intent(this, HomeActivity::class.java)
             intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_NEW_TASK)
             startActivity(intent)
             finish()
@@ -1932,7 +1972,7 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
     private fun showTryAgainWithType(type: String) {
         // Stop all animations (timer, zoom, and ripple) when the dialog appears
         cancelDriverETATime()
-        
+
         // Suppress ringtone for the "More Offers" / "Try Again" dialog.
         // Ringtone should only play for actual driver bids (Flag 301).
         callCancelRequestMissed()
@@ -1954,7 +1994,7 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
     private fun resetMapToInitialZoom() {
         // Stop map zoom animation but keep ripple playing
         cancelZoomOut()
-        
+
         mMap?.let { map ->
             val location = LatLng(sourceLatitude, sourceLongitude)
             map.moveCamera(CameraUpdateFactory.newLatLngZoom(location, effectiveZoomStart))
@@ -1985,7 +2025,6 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
             logger.e("logoutUser error", e)
         }
     }
-
 
 
     private fun callOpenStreetPolyline(position: Int, modify: ArrayList<MapPriority>) {
@@ -2163,7 +2202,7 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
             // ── Grey Shadow Scrim ──
             // Appears only when a dialog/offer panel is actually being shown to the user.
             val shouldShowShadow = showFarePanel || showTryAgain || showDriverRequest
-            
+
             if (shouldShowShadow) {
                 Box(
                     modifier = Modifier
@@ -2417,7 +2456,10 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         PoppinsText(
-                            text = Utils.getLocalizedDistance(this@StartBidActivity, driver.pickupDistance),
+                            text = Utils.getLocalizedDistance(
+                                this@StartBidActivity,
+                                driver.pickupDistance
+                            ),
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
                             color = InRideColors.Black
@@ -2467,7 +2509,8 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
                                 driver.isAcceptclick = true
                                 // Immediately join the engagement room using sessionId to be ready for ETA updates
                                 if (sessionId != 0) {
-                                    MyApplication.REF_SMART_APPLICATION?.getSocketRequestManager()?.setupDriverEtaSocket(sessionId)
+                                    MyApplication.REF_SMART_APPLICATION?.getSocketRequestManager()
+                                        ?.setupDriverEtaSocket(sessionId)
                                 }
                                 callAcceptRide(driver.driverID, driver.driverFare)
                                 // Force recompose
@@ -2522,7 +2565,7 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
                     .wrapContentHeight()
                     .padding(horizontal = 24.dp)
 
-                    .padding(bottom = 62.dp, top = 8.dp,),
+                    .padding(bottom = 62.dp, top = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 PoppinsText(
