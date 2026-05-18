@@ -60,6 +60,7 @@ class RideStateManager(private val activity: HomeActivity) {
 
             HomeRidePanel.FIND_DRIVER -> {
                 activity.binding?.includeHomeInitial?.whereToLayout?.visibility = View.GONE
+                activity.binding?.includeHomeInitial?.slidingLayoutInital?.visibility = View.GONE
                 activity.binding?.includeFindDriver?.relativeFindDriver?.visibility = View.VISIBLE
                 activity.binding?.composeRidePanel?.visibility = View.GONE
                 activity.mMap?.isMyLocationEnabled = false
@@ -86,6 +87,7 @@ class RideStateManager(private val activity: HomeActivity) {
                 }
                 activity.binding?.txtMainHeading?.visibility = View.GONE
                 activity.binding?.includeHomeInitial?.whereToLayout?.visibility = View.GONE
+                activity.binding?.includeHomeInitial?.slidingLayoutInital?.visibility = View.GONE
                 activity.setFindDriverPanelVisibility(false)
                 activity.binding?.composeRidePanel?.visibility = View.VISIBLE
                 activity.mMap?.isMyLocationEnabled = false

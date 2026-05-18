@@ -993,6 +993,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                     com.inride.client.domain.models.LoginOtp.LastEngagementInfo::class.java
                 )
                 rideStateManager.restoreFromEngagement(lastEngagementInfo.status)
+                setupComposeRidePanel()
             } catch (e: Exception) {
                 logger.e("Failed to restore engagement data onNewIntent", e)
             }

@@ -13,8 +13,7 @@
 .externalNativeBuild
 .cxx
 local.properties
-app/build/
-**/build/
+
 # APK and DM files
 *.apk
 *.dm
@@ -23,16 +22,7 @@ app/build/
  *.aab
 
 .idea
- .gradle/
-.idea/caches/
-.idea/libraries/
 
-captures/
-.externalNativeBuild/
-.cxx/
 *.zip
 *.aar
 *.keystore
-# Testing
-driverCode/
-/driverCode/
