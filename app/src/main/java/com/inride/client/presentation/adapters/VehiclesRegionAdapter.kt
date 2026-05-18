@@ -241,23 +241,24 @@ private fun RegularVehicleItem(
 
                 // Fare Display
                 Row(verticalAlignment = Alignment.CenterVertically) {
+                    val displayCurrency = if (currency.equals("SAR", ignoreCase = true)) mContext.getString(R.string.sar) else currency
                     if (hasPromo) {
                         val promofare = Math.round(region.after_promo_fare ?: 0.0).toInt()
                         PoppinsText(
-                            text = "$currency $fare",
+                            text = "$displayCurrency $fare",
                             fontSize = 12.sp,
                             textDecoration = TextDecoration.LineThrough,
                             color = if (isBusy) InRideColors.GreyIcon else InRideColors.Black
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         PoppinsText(
-                            text = "$currency $promofare",
+                            text = "$displayCurrency $promofare",
                             fontSize = 12.sp,
                             color = InRideColors.DarkBlue
                         )
                     } else {
                         PoppinsText(
-                            text = "$currency $fare",
+                            text = "$displayCurrency $fare",
                             fontSize = 12.sp,
                             color = if (isBusy) InRideColors.GreyIcon else InRideColors.Black
                         )
@@ -678,7 +679,8 @@ class VehiclesRegionAdapterHelper(
                     if (cityHourlyRates[i]!!.hourlyRate != null && cityHourlyRates[i]!!.hourlyRate!!.isNotEmpty()) {
                         for (j in cityHourlyRates[i]!!.hourlyRate!!.indices) {
                             if (regionObj.hourlyPos == j) {
-                                val getFare = cityHourlyRates[i]!!.hourlyRate!![j]!!.fare.toString() + " " + currency + " • " +
+                                val displayCurrency = if (currency.equals("SAR", ignoreCase = true)) mContext.getString(R.string.sar) else currency
+                                val getFare = cityHourlyRates[i]!!.hourlyRate!![j]!!.fare.toString() + " " + displayCurrency + " • " +
                                         convertHoursToMinutesIfBelowOne(cityHourlyRates[i]!!.hourlyRate!![j]!!.hours ?: 0.0) + " • " +
                                         cityHourlyRates[i]!!.hourlyRate!![j]!!.maxDistance + " KMS"
                                 return getFare

@@ -619,7 +619,7 @@ class OfferYourFareActivity : BaseComposeActivity(), Internetchange {
                 Spacer(modifier = Modifier.height(32.dp))
 
                 FareInputField(
-                    currency = if (isSarCurrency) "﷼" else currency,
+                    currency = if (isSarCurrency) stringResource(R.string.sar) else currency,
                     fareText = fareText,
                     onFareTextChanged = { onFareTextChanged(it) })
 

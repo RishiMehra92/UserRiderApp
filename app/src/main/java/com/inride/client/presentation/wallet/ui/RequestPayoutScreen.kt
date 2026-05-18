@@ -229,10 +229,11 @@ private fun PayoutToolbar(
                 )
                 Spacer(modifier = Modifier.width(4.dp))
                 if (currency == "SAR") {
-                    Image(
-                        painter = painterResource(R.drawable.saudi_riyal_symbol),
-                        contentDescription = "SAR",
-                        modifier = Modifier.size(10.dp)
+                    PoppinsText(
+                        text = stringResource(R.string.sar),
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 12.sp,
+                        color = InRideColors.Red
                     )
                 } else {
                     PoppinsText(

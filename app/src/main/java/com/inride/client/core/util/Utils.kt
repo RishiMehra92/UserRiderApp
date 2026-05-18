@@ -746,4 +746,30 @@ object Utils {
             e.printStackTrace()
         }
     }
+
+    @JvmStatic
+    fun getLocalizedTime(context: Context, time: String): String {
+        if (time.isEmpty()) return "0${context.getString(com.inride.client.R.string.min)}"
+        val numberRegex = """([0-9.,]+)""".toRegex()
+        val matchResult = numberRegex.find(time)
+        return if (matchResult != null) {
+            val number = matchResult.value
+            "$number${context.getString(com.inride.client.R.string.min)}"
+        } else {
+            time
+        }
+    }
+
+    @JvmStatic
+    fun getLocalizedDistance(context: Context, distance: String): String {
+        if (distance.isEmpty()) return "0.0 ${context.getString(com.inride.client.R.string.km)}"
+        val numberRegex = """([0-9.,]+)""".toRegex()
+        val matchResult = numberRegex.find(distance)
+        return if (matchResult != null) {
+            val number = matchResult.value
+            "$number ${context.getString(com.inride.client.R.string.km)}"
+        } else {
+            distance
+        }
+    }
 }

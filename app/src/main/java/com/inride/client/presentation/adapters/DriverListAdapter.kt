@@ -154,7 +154,7 @@ fun DriverListItem(
                     color = InRideColors.GreyText
                 )
                 PoppinsText(
-                    text = driver.pickupTime,
+                    text = com.inride.client.core.util.Utils.getLocalizedTime(context, driver.pickupTime),
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     color = InRideColors.Black
@@ -170,7 +170,7 @@ fun DriverListItem(
                     color = InRideColors.GreyText
                 )
                 PoppinsText(
-                    text = driver.pickupDistance,
+                    text = com.inride.client.core.util.Utils.getLocalizedDistance(context, driver.pickupDistance),
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     color = InRideColors.Black

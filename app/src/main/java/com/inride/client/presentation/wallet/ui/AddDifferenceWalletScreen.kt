@@ -112,7 +112,7 @@ fun AddDifferenceWalletScreen(
                 ) {
                     // Currency
                     PoppinsText(
-                        text = uiState.currency,
+                        text = if (uiState.currency == "SAR") stringResource(R.string.sar) else uiState.currency,
                         fontWeight = FontWeight.Bold,
                         fontSize = 14.sp
                     )

@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.inride.client.R
+import androidx.compose.ui.res.stringResource
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsFamily
 import androidx.compose.runtime.*
@@ -58,12 +59,12 @@ fun CurrencyAmountInput(
             verticalAlignment = Alignment.Top) {
             // Currency label / Icon — sits at the top-left of the amount digits
             if (currency == "SAR") {
-                Image(
-                    painter = painterResource(id = R.drawable.saudi_riyal_symbol),
-                    contentDescription = "SAR",
-                    modifier = Modifier
-                        .padding(top =   15.dp, end = 4.dp)
-                        .size(25.dp)
+                PoppinsText(
+                    text = stringResource(id = R.string.sar),
+                    fontWeight = FontWeight.Bold,
+                    fontSize = currencyFontSize,
+                    color = Color(0xFF888888),
+                    modifier = Modifier.padding(top = currencyTopPadding, end = 4.dp)
                 )
             } else {
                 PoppinsText(

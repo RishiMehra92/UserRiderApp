@@ -105,7 +105,7 @@ fun AddFundsScreen(
                 Spacer(modifier = Modifier.height(5.dp))
 
                 PoppinsText(
-                    text = uiState.currency.ifEmpty { "SAR" },
+                    text = if (uiState.currency.ifEmpty { "SAR" } == "SAR") stringResource(R.string.sar) else uiState.currency,
                     fontWeight = FontWeight.Bold,
                     fontSize = 16.sp,
                     textAlign = TextAlign.Center

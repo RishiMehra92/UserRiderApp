@@ -641,8 +641,8 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
                     try {
                         val jObj = JSONObject(result.data.toString())
                         val flag = jObj.getInt("flag")
-                        when {
-                            flag == 200 -> {
+                        when (flag) {
+                            200 -> {
                                 // Extract session_id from response if available
                                 val data = jObj.optJSONObject("data")
                                 if (data != null && data.has("session_id")) {
@@ -670,19 +670,15 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
                                 // Restart looping zoom-out + ripple (may have been stopped by cancelDriverETATime)
                                 startLoopingZoomOut()
                             }
-
-                            flag == 426 -> {
+                            426 -> {
                                 Toast.makeText(this, jObj.getString("message"), Toast.LENGTH_SHORT)
                                     .show()
                             }
-
-                            flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
-                                    flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal() -> {
+                            ApiResponseFlags.SESSIONEXPIRED401.getOrdinal(), ApiResponseFlags.SESSION_EXPIRED101.getOrdinal() -> {
                                 Utils.logoutUser(this, this)
                             }
-
-                            flag == 603 -> logoutUser()
-                            flag == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal() -> {
+                            603 -> logoutUser()
+                            ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal() -> {
                                 Toast.makeText(
                                     this,
                                     getString(R.string.we_are_unable_to_process_your_request),
@@ -2414,14 +2410,14 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         PoppinsText(
-                            text = driver.pickupTime.ifEmpty { "0 ${stringResource(R.string.min)}" },
+                            text = Utils.getLocalizedTime(this@StartBidActivity, driver.pickupTime),
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
                             color = InRideColors.Black
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         PoppinsText(
-                            text = driver.pickupDistance.ifEmpty { "0.0 ${stringResource(R.string.km)}" },
+                            text = Utils.getLocalizedDistance(this@StartBidActivity, driver.pickupDistance),
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
                             color = InRideColors.Black

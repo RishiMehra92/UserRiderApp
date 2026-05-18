@@ -218,7 +218,7 @@
 
     <string name="txt_new_message">رسالة جديدة</string>
 
-    <string name="min">٢ د</string>
+    <string name="min"> د</string>
     <string name="mins">دقائق</string>
     <string name="please_enter_valid_email_id">الرجاء إدخال معرف بريد إلكتروني صالح</string>
     <string name="no_transactions_currently">لا يوجد معاملات حاليا</string>

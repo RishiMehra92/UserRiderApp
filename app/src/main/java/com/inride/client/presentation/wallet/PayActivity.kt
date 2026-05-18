@@ -289,14 +289,19 @@ class PayActivity : BaseComposeActivity(), CallbackPaymentInterface {
                                     callApiStartBid()
                                 } else {
                                     val walletBalance = mJSonObj.getInt("wallet_balance")
-                                    val currency = Preferences.get(
+                                    val rawCurrency = Preferences.get(
                                         this@PayActivity, Preferences.CURRENCY
                                     ) ?: "SAR"
+                                    val displayCurrency = if (rawCurrency.equals("SAR", ignoreCase = true)) {
+                                        getString(R.string.sar)
+                                    } else {
+                                        rawCurrency
+                                    }
 
                                     uiState = uiState.copy(
                                         screenState = PaymentScreenState.SUCCESS,
                                         statusText = getString(R.string.transaction_successful),
-                                        paymentMessage = "${getString(R.string.updated_wallet_balance)} $walletBalance $currency"
+                                        paymentMessage = "${getString(R.string.updated_wallet_balance)} $walletBalance $displayCurrency"
                                     )
                                 }
                             } else {
