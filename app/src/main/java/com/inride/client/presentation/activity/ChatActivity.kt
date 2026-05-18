@@ -107,13 +107,14 @@ class ChatActivity : BaseActivity() {
 
     private fun handleBackNavigation() {
         val fromNotification = intent.getBooleanExtra("fromNotification", false)
-        if (fromNotification || isTaskRoot) {
-            val homeIntent = Intent(this, HomeActivity::class.java).apply {
+        val homeIntent = Intent(this, HomeActivity::class.java).apply {
+            putExtra("CallSetupComposeRidePanel", true)
+            if (fromNotification || isTaskRoot) {
                 putExtra("RestoreActiveRide", true)
-                addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
             }
-            startActivity(homeIntent)
+            addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
         }
+        startActivity(homeIntent)
         finish()
     }
 

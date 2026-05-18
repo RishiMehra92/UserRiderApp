@@ -137,7 +137,7 @@
 
     <string name="driver">سائق</string>
 
-    <string name="notifications">الإشعارات</string>
+    <string name="notifications">الاشعارات</string>
 
     <string name="rides">رحلات</string>
     <string name="address">العنوان</string>
@@ -516,7 +516,7 @@
     <!-- <string name="unable_to_connect_server">غير قادر على الاتصال بالخادم. يرجى التحقق من اتصالك بالإنترنت والمحاولة مرة أخرى أو إعادة تشغيل التطبيق.</string> -->
     <string name="please_check_your_internet_connection_and_try_again">يرجى التحقق من اتصالك بالإنترنت والمحاولة مرة أخرى</string>
      <string name="wallet_balance_low">محفظتك لا تحتوي على رصيد كافي لهذه الرحلة، يرجى إضافة المبلغ المتبقي.</string>
-    <string name="no_current_notification">ليس هناك إخطارات حالية</string>
+    <string name="no_current_notification">لاتوجد اشعارات حالياًً</string>
     <string name="read_more">اقرأ المزيد</string>
 	<string name="driver_provided_by">السائق مقدم من:</string>
     <string name="verified">تم التحقق</string>
@@ -534,7 +534,7 @@
 	<string name="voice_note">رسالة صوتية</string>
 	<string name="voice_message_sent">تم إرسال رسالة صوتية</string>
 
-    <string name="add_place">إضافة مكان</string>
+    <string name="add_place">سجّل مواقعك الي تحبها</string>
     <string name="bee_payment">دفع Bee</string>
     <string name="button_cancel">إلغاء</string>
     <string name="button_ok">موافق</string>
@@ -555,7 +555,7 @@
     <string name="message_payment_confirmation">سيتم تنفيذ دفعة بقيمة %1$s %2$s</string>
     <string name="message_unsuccessful_payment">لم يتم الدفع بنجاح</string>
     <string name="no_address">عنوان غير صالح</string>
-    <string name="no_current_notification_new">ترقبوا آخر التحديثات!</string>
+    <string name="no_current_notification_new">ترقب آخر التحديثات</string>
     <string name="no_location_found">لم يتم العثور على موقع</string>
     <string name="oops">عفوًا!</string>
     <string name="operator_token">249469694e7e17f335cf23e203dd64ba</string>

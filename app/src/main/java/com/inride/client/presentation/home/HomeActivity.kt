@@ -950,6 +950,12 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         super.onNewIntent(intent)
         setIntent(intent)
 
+        if (intent.getBooleanExtra("CallSetupComposeRidePanel", false)) {
+            logger.i("HomeActivity: onNewIntent - calling setupComposeRidePanel from ChatActivity back navigation")
+            setupComposeRidePanel()
+            intent.removeExtra("CallSetupComposeRidePanel")
+        }
+
         // Handle Ride Cancel from StartBidActivity or Notifications
         val rideCancel = intent.getStringExtra("RideCancel")
         if (!rideCancel.isNullOrEmpty()) {
@@ -4586,6 +4592,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             if (rideStateManager.isRideActive()) {
                 android.util.Log.d("LIFECYCLE", "🔄 App Resume - refreshing active ride status")
                 refreshActiveRideStatus()
+                setupComposeRidePanel()
             }
         }
         android.util.Log.d("LIFECYCLE", "▶️ App Foreground - reconnect socket")
@@ -4676,6 +4683,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 lastHomeRecenterAtMs = now
             }
         }
+
     }
 
     override fun onPause() {
@@ -4985,6 +4993,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
 
         HomeUtil().putDefaultParams(params)
         homeViewModel.refreshRideStatus(params)
+
     }
 
     /**

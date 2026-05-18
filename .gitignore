@@ -13,7 +13,8 @@
 .externalNativeBuild
 .cxx
 local.properties
-
+app/build/
+**/build/
 # APK and DM files
 *.apk
 *.dm
@@ -22,8 +23,7 @@ local.properties
  *.aab
 
 .idea
-**/build/
-.gradle/
+ .gradle/
 .idea/caches/
 .idea/libraries/
 

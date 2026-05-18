@@ -14,7 +14,7 @@
     <string name="add_funds_from">إضافة مبلغ من </string>
     <string name="add_location">إضافة الموقع المفضل</string>
     <string name="add_notes">إضافة ملاحظة</string>
-    <string name="add_place">إضافة مكان</string>
+    <string name="add_place">سجّل مواقعك الي تحبها</string>
     <string name="addbalance">إضافة مبلغ </string>
     <string name="address">العنوان</string>
     <string name="address_delete_confirm_message">هل أنت متأكد أنك تريد حذف هذا العنوان؟</string>
@@ -270,8 +270,8 @@
     <string name="no_banks_available">لا توجد بنوك متاحة</string>
     <string name="no_connection">لا يوجد اتصال</string>
     <string name="no_contacts_found">لم يتم العثور على جهات اتصال</string>
-    <string name="no_current_notification">ليس هناك إخطارات حالية</string>
-    <string name="no_current_notification_new">ترقبوا آخر التحديثات!</string>
+    <string name="no_current_notification">لاتوجد اشعارات حالياًً</string>
+    <string name="no_current_notification_new">ترقب آخر التحديثات</string>
     <string name="no_data_available">ليس هناك بيانات متاحه</string>
     <string name="no_driver_nearby_try_again">لسوء الحظ، لا يتوفر أي سائقين بالقرب منك \nيرجى المحاولة بعد وقت ما</string>
     <string name="no_internet">لا يوجد اتصال بالإنترنت.</string>
@@ -289,7 +289,7 @@
     <string name="notification_permission_description">يُعتبر السماح بالإشعارات خطوة ضرورية لاستخدام خدمات إن-رايد بشكل فعّال، حتى تصلك الإشعارات المتعلقة بطلبات الرحلات، وحالة الرحلة، وعروض السائقين.</string>
     <string name="notification_permission_required_for_ride">إذن الإخطار</string>
     <string name="notification_permission_title">السماح بالإشعارات مطلوب!</string>
-    <string name="notifications">الإشعارات</string>
+    <string name="notifications">الاشعارات</string>
     <string name="offer_too_low_error">يجب أن يكون العرض أعلى من %1$s %2$s</string>
     <string name="offer_your_fare">عرض الأجرة الخاصة بك</string>
     <string name="oh_no_what_went_wrong">ماذا حدث، ما الخطأ الذي حدث؟</string>
