@@ -135,7 +135,7 @@
     <string name="send">إرسال</string>
     <string name="send_invites">إرسال دعوات</string>
 
-    <string name="driver">سائق</string>
+    <string name="driver">كباتن</string>
 
     <string name="notifications">الاشعارات</string>
 
@@ -652,8 +652,8 @@
     <string name="no_banks_available">لا توجد بنوك متاحة</string>
     <string name="sign_in_again">تسجيل الدخول مرة أخرى</string>
     <string name="matching_nearby_drivers">مطابقة السائقين القريبين...</string>
-    <string name="viewing_your_request">%1$d %2$s كباتن قريبين منك الآن</string>
-    <string name="drivers">سائقين</string>
+    <string name="viewing_your_request">%1$d %2$s قريبين منك الآن</string>
+    <string name="drivers">كباتن</string>
 
     <string name="max">حد اﻷعلى</string>
 
