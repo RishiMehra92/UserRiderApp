@@ -1263,7 +1263,7 @@ public final class DaggerInRideApplication_HiltComponents_SingletonC {
     }
 
     @Override
-    public void injectInRideApplication(InRideApplication arg0) {
+    public void injectInRideApplication(InRideApplication inRideApplication) {
     }
 
     @Override
