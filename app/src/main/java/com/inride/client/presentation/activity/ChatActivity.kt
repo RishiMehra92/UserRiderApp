@@ -79,7 +79,7 @@ class ChatActivity : BaseActivity() {
             InRideTheme {
                 ChatScreen(
                     state = uiState,
-                    onBackClick = { onBackPressedDispatcher.onBackPressed() },
+                    onBackClick = { handleBackNavigation() },
                     onMessageTextChanged = { uiState = uiState.copy(messageText = it) },
                     onSendClick = { sendMessage() },
                     onQuickMessageClick = { msg ->
@@ -98,6 +98,23 @@ class ChatActivity : BaseActivity() {
         
         // Check socket status and request history
         checkSocketAndRequestHistory()
+    }
+
+    @Suppress("DEPRECATION")
+    override fun onBackPressed() {
+        handleBackNavigation()
+    }
+
+    private fun handleBackNavigation() {
+        val fromNotification = intent.getBooleanExtra("fromNotification", false)
+        if (fromNotification || isTaskRoot) {
+            val homeIntent = Intent(this, HomeActivity::class.java).apply {
+                putExtra("RestoreActiveRide", true)
+                addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            }
+            startActivity(homeIntent)
+        }
+        finish()
     }
 
     private fun checkSocketAndRequestHistory() {

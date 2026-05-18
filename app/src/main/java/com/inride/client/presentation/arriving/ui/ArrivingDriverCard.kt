@@ -102,6 +102,7 @@ fun ArrivingDriverCard(
                         timeColor = InRideColors.Green,
                         backgroundColor = InRideColors.GreyLight
                     )
+                    Spacer(modifier = Modifier.height(8.dp))
                 }
                 if (state.waitingTimeInfo.showPaidWaiting) {
                     WaitingTimeBanner(
@@ -111,6 +112,7 @@ fun ArrivingDriverCard(
                         timeColor = InRideColors.Red,
                         backgroundColor = InRideColors.GreyLight
                     )
+                    Spacer(modifier = Modifier.height(8.dp))
                 }
 
                 // ── Arriving info section ──
