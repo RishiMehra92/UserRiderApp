@@ -177,8 +177,8 @@ fun ArrivingDriverScreenContent(
             sheetContainerColor = Color.Transparent,
             sheetShadowElevation = 0.dp,
             sheetTonalElevation = 0.dp,
-            sheetShape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
-            sheetDragHandle = null,
+            sheetShape = RoundedCornerShape(0.dp),
+            sheetDragHandle = {},
             sheetContent = {
 
                 // Warning banner background color peeks behind the white card's
