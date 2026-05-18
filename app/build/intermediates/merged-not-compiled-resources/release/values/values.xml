@@ -3926,8 +3926,8 @@
     <string name="closed">Close</string>
     <string name="cnf_drop">Confirm DropOff Location</string>
     <string name="color_label">Color - </string>
-    <string name="com.google.firebase.crashlytics.mapping_file_id" ns1:ignore="UnusedResources,TypographyDashes" translatable="false">5be2d7de1fd14c3b88dadb067d1c3c5d</string>
-    <string name="com.google.firebase.crashlytics.version_control_info">"repositories {\n  system: GIT\n  local_root_path: \"$PROJECT_DIR\"\n  revision: \"f6113fa0122d6669bca6b7e9083be4f98b3bc588\"\n}\n"</string>
+    <string name="com.google.firebase.crashlytics.mapping_file_id" ns1:ignore="UnusedResources,TypographyDashes" translatable="false">7cf574ae4f3a4fc7be1df999e91cf1e6</string>
+    <string name="com.google.firebase.crashlytics.version_control_info">"repositories {\n  system: GIT\n  local_root_path: \"$PROJECT_DIR\"\n  revision: \"2b5be12d942c0cb0520f844ae45d5023f86c9f5c\"\n}\n"</string>
     <string name="com_facebook_device_auth_instructions">Visit &lt;b>facebook.com/device&lt;/b> and enter the code shown above.</string>
     <string name="com_facebook_image_download_unknown_error">Unexpected error while downloading an image.</string>
     <string name="com_facebook_internet_permission_error_message">WebView login requires INTERNET permission</string>
