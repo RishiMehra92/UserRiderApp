@@ -65,6 +65,7 @@
 
     <!-- Assigning state strings -->
     <string name="assigning_state_edit_text_hint">وين مشوارك اليوم؟</string>
+    <string name="desitnation_hint">الوجهة</string>
 
     <!-- Ride Summary New Strings -->
     <string name="total_fare_colon">الأجرة الكلية: </string>
@@ -72,6 +73,7 @@
     <string name="get_invoice">عرض الفاتورة</string>
     <string name="leave_a_comment">ترك تقييم</string>
     <string name="we_take_your_feedback_seriously">نحن نأخذ ملاحظاتك على محمل الجد. يرجى إعطاءنا تقييم</string>
+    <string name="your_wallet_balance_is_low">رصيد محفظتك منخفض</string>
 
     <!-- Add Places -->
 
@@ -115,7 +117,7 @@
 
     <!-- Support Screen-->
     <string name="start">نقطة الإنطلاق</string>
-    <string name="ride_history">تاريخ الرحلة</string>
+    <string name="ride_history">سجل الرحلات</string>
     <string name="support_main_title">كيف يمكننا المساعدة؟</string>
     <string name="support_feedback_lengthy_error_format">فقط  %s من الأحرف مسموح بها</string>
     <string name="need_help">بحاجة إلى المساعدة ؟</string>
@@ -327,9 +329,9 @@
     <string name="reaching_in_time">ستصل وجهتك خلال </string>
 
     <!-- <string name="current_location">الموقع الحالي</string> -->
-    <string name="your_email">بريدك الالكتروني</string>
+    <string name="your_email">بريدك الإلكتروني</string>
     <string name="fullname">الإسم بالكامل</string>
-    <string name="arriving_in_time">السائق سيصل خلال </string>
+    <string name="arriving_in_time">الكابتن سيصل خلال</string>
     <string name="no_ticket">لا توجد مشكلة لعرضها هنا، نحن سعداء أن كل شيء على ما يرام</string>
     <string name="set_your_pickup_time">حدد وقت الإنطلاق</string>
     <string name="status_pending">الحالة: معلقة</string>
@@ -355,7 +357,7 @@
     <string name="another_location">الرجاء تحديد موقع آخر.</string>
     <string name="ride_detail">تفاصيل الرحلة</string>
     <string name="aditionalnote">يمكنك العثور على تفاصيل الرحلة الإضافية في إيصال البريد الإلكتروني الخاص بك</string>
-    <string name="your_promotion">الترقيات الخاصة بك</string>
+    <string name="your_promotion">العروض المتاحة</string>
     <string name="get_help">للمساعدة</string>
     <string name="issue_info">تصفح المشكلات الشائعة المتعلقة بالرحلة وتواصل مع فريق الدعم أدناه</string>
     <string name="add_favourite_location">سجّل المواقع الي تحبها</string>
@@ -366,11 +368,11 @@
     <string name="verify_email">تحقق</string>
     <string name="cars_busy">السيارات مشغولة الآن</string>
     <string name="wallet_balance">رصيد المحفظة</string>
-    <string name="see_transactions">انظر المعاملات</string>
+    <string name="see_transactions">سجل المعاملات</string>
     <string name="payment_methods">طرق الدفع</string>
     <string name="add_funds">إضافة مبلغ</string>
     <string name="add_funds_from">من خلال</string>
-    <string name="recent_ride">الرحلات الأخيرة</string>
+    <string name="recent_ride">الرحلات السابقة</string>
     <string name="schedule_rides">الرحلات المجدولة</string>
     <string name="please_select_another_destination">برجاء تحديد وجهة أخرى</string>
     <string name="change_destinations"> تغيير الوجهة</string>
@@ -384,7 +386,7 @@
     <string name="edit_phone_number">تعديل رقم الهاتف</string>
     <string name="ride_fare">سعر الرحلة</string>
     <string name="amount_to_be_paid">المبلغ المستحق للدفع</string>
-    <string name="you_have_no_ride">!لم تقم بأي رحلات لا تتركها فارغة</string>
+    <string name="you_have_no_ride">لم تقم بأي رحلات لا تتركها فارغة</string>
     <string name="you_have_no_scheduleride">!لا توجد أي رحلات مُجدوّلة هنا لا تتركها فارغة</string>
     <string name="lets_schedule_ride">جدوّل رحلتك الحين</string>
     <string name="total">المجموع</string>
@@ -394,8 +396,8 @@
     <string name="no_internet">لا يوجد اتصال بالإنترنت.</string>
     <string name="english_gb">العربية(المملكة العربية سعودية)</string>
     <string name="busy">مشغول</string>
-    <string name="arrived_by">"الوصول من قبل"</string>
-    <string name="offer_your_fare">عرض الأجرة الخاصة بك</string>
+    <string name="arrived_by">الوصول قبل</string>
+    <string name="offer_your_fare">فاوض بالسعر</string>
     <string name="request_now">اطلب الان</string>
     <string name="you_ll_lose_your_data_and_ride_n_history_from_inride_app">ستفقد جميع بياناتك وسجل الرحلات من تطبيق ان رايد</string>
     <string name="conf_pickup_loc">تأكيد موقع الالتقاط</string>
@@ -633,7 +635,7 @@
     <string name="driving_to_destination">القيادة إلى وجهة الرحلة</string>
     <string name="arriving">جاري الوصول</string>
     <string name="vehicle_label">المركبة - </string>
-    <string name="color_label">لون المركبة - </string>
+    <string name="color_label">لون السيارة - </string>
     <string name="whatsapp">WhatsApp</string>
     <string name="update_current_location">تحديث الموقع الحالي</string>
     <string name="share_ride_details">مشاركة تفاصيل الرحلة</string>
@@ -732,7 +734,7 @@
     <string name="ride_status">حالة الرحلة</string>
 
 
-    <string name="enter_your_fare">أدخل أجرتك</string>
+    <string name="enter_your_fare">حدد السعر</string>
     <string name="fare_range_error">يجب أن تكون الأجرة بين %1$s%2$d و %1$s%3$d</string>
     <string name="min_label">الأدنى</string>
     <string name="max_label">الأقصى</string>
@@ -759,5 +761,7 @@
 عن أي أخطاء بعد إتمام عملية التحويل.</string>
     <string name="current_location">موقعي الحالي</string>
     <string name="sar">ر.س</string>
+    <string name="unable_to_connect_server">غير قادر على الاتصال بالخادم</string>
+    <string name="set_location_on_map">تحديد الموقع على الخريطة</string>
 </resources>
 

@@ -53,33 +53,37 @@ fun FareInputField(
             .padding(horizontal = 24.dp, vertical = 6.dp),
         contentAlignment = Alignment.Center
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            PoppinsText(
-                text = currency,
-                fontSize = 28.sp,
-                fontWeight = FontWeight.Bold,
-                color = InRideColors.DarkBlue
-            )
-            Spacer(modifier = Modifier.width(6.dp))
-            BasicTextField(
-                value = fareText,
-                onValueChange = { newValue ->
-                    // Only allow digits, max 4 chars
-                    val filtered = newValue.filter { it.isDigit() }.take(4)
-                    onFareTextChanged(filtered)
-                },
-                textStyle = TextStyle(
-                    fontFamily = PoppinsFamily,
-                    fontWeight = FontWeight.Bold,
+        androidx.compose.runtime.CompositionLocalProvider(
+            androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                PoppinsText(
+                    text = currency,
                     fontSize = 28.sp,
-                    color = InRideColors.DarkBlue,
-                    textAlign = TextAlign.Start
-                ),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                singleLine = true,
-                cursorBrush = SolidColor(InRideColors.DarkBlue),
-                modifier = Modifier.widthIn(min = 24.dp)
-            )
+                    fontWeight = FontWeight.Bold,
+                    color = InRideColors.DarkBlue
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+                BasicTextField(
+                    value = fareText,
+                    onValueChange = { newValue ->
+                        // Only allow digits, max 4 chars
+                        val filtered = newValue.filter { it.isDigit() }.take(4)
+                        onFareTextChanged(filtered)
+                    },
+                    textStyle = TextStyle(
+                        fontFamily = PoppinsFamily,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 28.sp,
+                        color = InRideColors.DarkBlue,
+                        textAlign = TextAlign.Start
+                    ),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    singleLine = true,
+                    cursorBrush = SolidColor(InRideColors.DarkBlue),
+                    modifier = Modifier.widthIn(min = 24.dp)
+                )
+            }
         }
     }
 }
@@ -97,13 +101,13 @@ fun FareSlider(
         modifier = modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        PoppinsText(
-            text = stringResource(R.string.adjust_your_fare),
-            fontSize = 16.sp,
-            fontWeight = FontWeight.Medium,
-            color = Color(0xFF818391),
-            textAlign = TextAlign.Center
-        )
+//        PoppinsText(
+//            text = stringResource(R.string.adjust_your_fare),
+//            fontSize = 16.sp,
+//            fontWeight = FontWeight.Medium,
+//            color = Color(0xFF818391),
+//            textAlign = TextAlign.Center
+//        )
 
         Spacer(modifier = Modifier.height(20.dp))
 

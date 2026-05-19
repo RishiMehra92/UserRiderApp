@@ -220,6 +220,7 @@ private fun ArrivingInfoCard(state: ArrivingUiState) {
                         fontSize = 13.sp,
                         color = InRideColors.Black
                     )
+                    Spacer(modifier = Modifier.height(3.dp))
                 }
 
                 if (state.driverInfo.vehicleColor.isNotBlank() || state.isLoading) {
@@ -804,6 +805,7 @@ private fun RideDetailsCard(
                 verticalArrangement = Arrangement.Top // Moved to top to remove space from pickup address
             ) {
                 if (state.ridePhase != RidePhase.STARTED) {
+                    Spacer(modifier = Modifier.height(3.dp))
                     PoppinsText(
                         text = stringResource(R.string.update_current_location),
                         fontSize = 12.sp,
@@ -896,6 +898,7 @@ private fun PaymentCard(state: ArrivingUiState) {
                     color = Color.Black
                 )
                 if (state.paymentDescription.isNotBlank()) {
+                    Spacer(modifier = Modifier.height(3.dp))
                     PoppinsText(
                         text = state.paymentDescription,
                         fontSize = 12.sp,

@@ -90,8 +90,11 @@ class SendCreditActivity : BaseComposeActivity() {
                     onAmountChange = { newAmount ->
                         val error = if (newAmount.isNotEmpty()) {
                             val value = newAmount.toIntOrNull() ?: 0
+                            val walletBalance = Preferences.getDouble(this, Preferences.WALLET_BALANCE)
                             if (value < 1) {
                                 "Invalid Amount, Please enter an amount equal to or above the minimum recharge value of 1 $currency."
+                            } else if (uiState.isSendCredits && (walletBalance <= 0f || value > walletBalance)) {
+                                "Your wallet balance is low"
                             } else null
                         } else null
 
@@ -117,13 +120,13 @@ class SendCreditActivity : BaseComposeActivity() {
                         contactLauncher.launch(intent)
                     },
                     onNextClick = {
-                        if (uiState.isContactSelected) {
-                            validateAndSend()
-                        } else {
+//                        if (uiState.isContactSelected) {
+//                            validateAndSend()
+//                        } else {
                             val intent = Intent(this, AccessContactActivity::class.java)
                             intent.putExtra("From", fromType)
                             contactLauncher.launch(intent)
-                        }
+                      //  }
                     },
                     onDialogDismiss = {
                         uiState = uiState.copy(
@@ -158,8 +161,20 @@ class SendCreditActivity : BaseComposeActivity() {
     private fun validateAndSend() {
         val amount = uiState.amountText.trim()
         if (amount.isEmpty()) {
-            uiState = uiState.copy(amountError = "Please enter valid amount")
+            uiState = uiState.copy(amountError = getString(R.string.please_enter_valid_amount))
             return
+        }
+
+        if (uiState.isSendCredits) {
+            val walletBalance = Preferences.getDouble(this, Preferences.WALLET_BALANCE)
+            val sendAmount = amount.toIntOrNull() ?: 0
+            if (walletBalance <= 0f || sendAmount > walletBalance) {
+                uiState = uiState.copy(
+                    amountError = getString(R.string.your_wallet_balance_is_low),
+                    isNextEnabled = false
+                )
+                return
+            }
         }
 
         if (uiState.selectedPhone.isEmpty()) {

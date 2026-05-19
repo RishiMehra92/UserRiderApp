@@ -771,6 +771,16 @@ class MapHelper(val activity: HomeActivity) {
         val bmpText = Bitmap.createBitmap(width, height, conf)
 
         val paint: Paint = textView.paint
+        val isArabic = com.inride.client.core.util.LocaleHelper.getLanguage(context) == "ar" || Locale.getDefault().language == "ar"
+        if (isArabic) {
+            paint.isFakeBoldText = true
+            try {
+                paint.typeface = android.graphics.Typeface.create(paint.typeface, android.graphics.Typeface.BOLD)
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+            paint.textSize *= 1.25f
+        }
         paint.getTextBounds(textToWrite, 0, textView.length(), boundsText)
         paint.textAlign = Paint.Align.CENTER
         paint.color = Color.WHITE

@@ -38,7 +38,7 @@ data class ArrivingUiState(
 
     // ETA
     val etaMinutes: String = "",
-    val etaLabel: String = "",
+     val etaLabel: String = "",
 
     // Fare & payment
     val fareAmount: String = "",

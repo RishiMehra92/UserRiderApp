@@ -26,6 +26,7 @@ import androidx.core.content.FileProvider
 import com.canhub.cropper.CropImageContract
 import com.canhub.cropper.CropImageContractOptions
 import com.canhub.cropper.CropImageOptions
+import com.canhub.cropper.CropImageView
 import com.inride.client.BuildConfig
 import com.inride.client.core.util.HomeUtil
 import com.inride.client.core.util.LocaleHelper
@@ -448,7 +449,13 @@ class EditAccountActivity : BaseComposeActivity() {
     }
 
     private fun cropImageIntent(selectedImageUri: Uri) {
-        val options = CropImageContractOptions(selectedImageUri, CropImageOptions())
+        val options = CropImageContractOptions(
+            selectedImageUri,
+            CropImageOptions().apply {
+                cropShape = CropImageView.CropShape.OVAL
+                fixAspectRatio = true
+            }
+        )
         cropImage.launch(options)
     }
 

@@ -58,10 +58,30 @@ object LocaleHelper {
         // Keep legacy key updated just in case any library depends on it
         persistLegacy(context, language)
 
+        val locale = Locale(language)
+        Locale.setDefault(locale)
+
+        // 1. Update resources configuration on the passed context/activity to apply immediately
+        val resources = context.resources
+        val configuration = resources.configuration
+        configuration.setLocale(locale)
+        configuration.setLayoutDirection(locale)
+        resources.updateConfiguration(configuration, resources.displayMetrics)
+
+        // 2. Globally update the ApplicationContext resources as well so the entire app stays in sync
+        val appContext = context.applicationContext
+        if (appContext != null && appContext !== context) {
+            val appResources = appContext.resources
+            val appConfig = appResources.configuration
+            appConfig.setLocale(locale)
+            appConfig.setLayoutDirection(locale)
+            appResources.updateConfiguration(appConfig, appResources.displayMetrics)
+        }
+
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            updateResources(context, language)!!
+            context.createConfigurationContext(configuration)
         } else {
-            updateResourcesLegacy(context, language)
+            context
         }
     }
 
@@ -73,34 +93,5 @@ object LocaleHelper {
         } catch (e: Exception) {
             e.printStackTrace()
         }
-    }
-
-    @TargetApi(Build.VERSION_CODES.N)
-    private fun updateResources(context: Context, language: String): Context? {
-        val locale = Locale(language)
-        Locale.setDefault(locale)
-
-        val configuration = context.getResources().getConfiguration()
-        configuration.setLocale(locale)
-        configuration.setLayoutDirection(locale)
-
-        return context.createConfigurationContext(configuration)
-    }
-
-    @Suppress("deprecation")
-    private fun updateResourcesLegacy(context: Context, language: String): Context {
-        val locale = Locale(language)
-        Locale.setDefault(locale)
-
-        val resources = context.getResources()
-
-        val configuration = resources.getConfiguration()
-        configuration.locale = locale
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1) {
-            configuration.setLayoutDirection(locale)
-        }
-        resources.updateConfiguration(configuration, resources.getDisplayMetrics())
-
-        return context
     }
 }

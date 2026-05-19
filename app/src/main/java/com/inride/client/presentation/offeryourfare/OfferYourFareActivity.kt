@@ -5,6 +5,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.net.ConnectivityManager
 import android.os.Bundle
+import android.util.Log
 import android.widget.Toast
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.Image
@@ -660,6 +661,7 @@ class OfferYourFareActivity : BaseComposeActivity(), Internetchange {
                 modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()
                     .background(Color.White).padding(horizontal = 48.dp, vertical = 24.dp)
             ) {
+                Log.d("isRtl",isRtl.toString())
                 Box(
                     modifier = Modifier.fillMaxWidth().height(45.dp).clip(RoundedCornerShape(28.dp))
                         .background(InRideColors.DarkBlue)
@@ -679,7 +681,7 @@ class OfferYourFareActivity : BaseComposeActivity(), Internetchange {
 
                         Spacer(modifier = Modifier.width(12.dp))
                         Icon(
-                            painter = painterResource(if (isRtl) R.drawable.offer_arrow_left else R.drawable.offer_arrow_right),
+                            painter = painterResource(if (isRtl) R.drawable.offer_arrow_right else R.drawable.offer_arrow_left),
                             contentDescription = null,
                             tint = Color(0xFFA6DB4E),
                             modifier = Modifier.size(24.dp)

@@ -665,13 +665,13 @@
     <string name="current_location">Current Location</string>
     <string name="set_your_current_location">Set your current location</string>
     <string name="set_on_map">Set On Map</string>
-    <string name="set_location_on_map">Set location on map</string>
     <string name="no_connection">No connection</string>
     <string name="back_online">Back Online</string>
     <string name="profile_pic_updated">Profile pic has been updated</string>
     <string name="unable_to_place_call">Unable to place the call</string>
     <string name="something_went_wrong_record_again">Something went wrong. Please record again</string>
     <string name="unable_to_connect_server">Unable to connect to the server</string>
+    <string name="set_location_on_map">Set location on map</string>
     <string name="no_app_found_share_pdf">No app found to share PDF</string>
     <string name="please_select_withdrawal_method">Please select a withdrawal method</string>
     <string name="please_select_contact">Please select a contact</string>
@@ -796,5 +796,7 @@
     <string name="enter_stc_bank_number">أدخل رقم بنك STC</string>
     <string name="stcNote">ملاحظة: تأكد من صحة الرقم الذي أدخلته. بمجرد اكتمال التحويل، لا يمكننا تحمل المسؤولية عن أي أخطاء.</string>
     <string name="sar">SAR</string>
+    <string name="your_wallet_balance_is_low">Your wallet balance is low</string>
+    <string name="desitnation_hint">Enter destination</string>
 </resources>
 

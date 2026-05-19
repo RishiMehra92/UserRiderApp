@@ -317,8 +317,11 @@ private fun PromotionCard(
                 }
                 item.isNextPromotion -> {
                     // → Next Promotion
+                    val context = androidx.compose.ui.platform.LocalContext.current
+                    val isArabic = com.inride.client.core.util.LocaleHelper.getLanguage(context) == "ar" || java.util.Locale.getDefault().language == "ar"
+                    val nextIcon = if (isArabic) R.drawable.left_arrow else R.drawable.next
                     Image(
-                        painter = painterResource(id = R.drawable.next),
+                        painter = painterResource(id = nextIcon),
                         contentDescription = "Next",
                         modifier = Modifier.size(20.dp, 14.dp)
                     )

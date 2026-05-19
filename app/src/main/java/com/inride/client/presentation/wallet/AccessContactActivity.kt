@@ -106,11 +106,16 @@ class AccessContactActivity : BaseComposeActivity() {
         cursor?.use {
             val nameIdx = it.getColumnIndex(ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME)
             val numberIdx = it.getColumnIndex(ContactsContract.CommonDataKinds.Phone.NUMBER)
+            val seenContacts = HashSet<Pair<String, String>>()
             while (it.moveToNext()) {
                 val name = it.getString(nameIdx) ?: ""
                 val number = it.getString(numberIdx) ?: ""
                 if (name.isNotEmpty() && number.isNotEmpty()) {
-                    allContacts.add(ContactModel(name, number))
+                    val normalizedNumber = number.replace(Regex("[\\s\\-\\(\\)]"), "")
+                    val key = Pair(name.trim(), normalizedNumber)
+                    if (seenContacts.add(key)) {
+                        allContacts.add(ContactModel(name, number))
+                    }
                 }
             }
         }

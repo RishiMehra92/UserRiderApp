@@ -11,6 +11,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -18,6 +19,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
@@ -75,121 +78,122 @@ fun PhoneInputSection(
         // Phone input row
         val borderColor = if (isError) InRideColors.Red else InRideColors.DarkBlue
 
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 20.dp)
-                .height(52.dp)
-                .border(1.5.dp, borderColor, RoundedCornerShape(8.dp))
-                .clip(RoundedCornerShape(8.dp))
-                .padding(horizontal = 12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            // Flag + country code (clickable to open picker)
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             Row(
                 modifier = Modifier
-                    .clickable { onCountryCodeClick() },
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 20.dp)
+                    .height(52.dp)
+                    .border(1.5.dp, borderColor, RoundedCornerShape(8.dp))
+                    .clip(RoundedCornerShape(8.dp))
+                    .padding(horizontal = 12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                // Flag
-                if (countryState.flagBitmap != null) {
-                    Image(
-                        bitmap = countryState.flagBitmap.asImageBitmap(),
-                        contentDescription = stringResource(R.string.flag),
-                        modifier = Modifier.size(26.dp, 24.dp),
-                        contentScale = ContentScale.FillBounds
+                // Flag + country code (clickable to open picker)
+                Row(
+                    modifier = Modifier
+                        .clickable { onCountryCodeClick() },
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    // Flag
+                    if (countryState.flagBitmap != null) {
+                        Image(
+                            bitmap = countryState.flagBitmap.asImageBitmap(),
+                            contentDescription = stringResource(R.string.flag),
+                            modifier = Modifier.size(26.dp, 24.dp),
+                            contentScale = ContentScale.FillBounds
+                        )
+                    } else if (countryState.flagResId != 0) {
+                        Image(
+                            painter = painterResource(countryState.flagResId),
+                            contentDescription = stringResource(R.string.flag),
+                            modifier = Modifier.size(26.dp, 24.dp),
+                            contentScale = ContentScale.FillBounds
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.width(4.dp))
+
+                    // Dropdown arrow
+                    Icon(
+                        painter = painterResource(R.drawable.ic_arrow_down_countrycode),
+                        contentDescription = stringResource(R.string.select_country),
+                        tint = Color.Unspecified,
+                        modifier = Modifier.size(12.dp)
                     )
-                } else if (countryState.flagResId != 0) {
-                    Image(
-                        painter = painterResource(countryState.flagResId),
-                        contentDescription = stringResource(R.string.flag),
-                        modifier = Modifier.size(26.dp, 24.dp),
-                        contentScale = ContentScale.FillBounds
-                    )
-                }
 
-                Spacer(modifier = Modifier.width(4.dp))
+                    Spacer(modifier = Modifier.width(8.dp))
 
-                // Dropdown arrow
-                Icon(
-                    painter = painterResource(R.drawable.ic_arrow_down_countrycode),
-                    contentDescription = stringResource(R.string.select_country),
-                    tint = Color.Unspecified,
-                    modifier = Modifier.size(12.dp)
-                )
-
-                Spacer(modifier = Modifier.width(8.dp))
-
-                // Country code text
-                PoppinsText(
-                    text = countryState.dialCode,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = InRideColors.Black
-
-                )
-            }
-
-            Spacer(modifier = Modifier.width(12.dp))
-
-            // Phone number input
-            Box(
-                modifier = Modifier.weight(1f),
-                contentAlignment = Alignment.CenterStart
-            ) {
-                if (phoneNumber.isEmpty()) {
+                    // Country code text (prefixed with LRM Unicode marker to render LTR under Arabic context)
                     PoppinsText(
-                        text = stringResource(R.string.sample_phone_number),
-                        color = Color(0xFFA5A5A5),
-                        fontSize = 16.sp
+                        text = "\u200E${countryState.dialCode}",
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = InRideColors.Black
                     )
                 }
 
-                BasicTextField(
-                    value = textFieldValue,
-                    onValueChange = { newValue ->
-                        // Strip everything except digits, enforce max 10
-                        val digitsOnly = newValue.text.replace("[^\\d]".toRegex(), "").take(10)
-                        if (digitsOnly != phoneNumber) {
-                            onPhoneChange(digitsOnly)
-                        } else {
-                            // Even if text didn't change (e.g. cursor movement), update internal state
-                            textFieldValue = newValue
-                        }
-                    },
-                    textStyle = TextStyle(
-                        fontFamily = PoppinsFamily,
-                        fontWeight = FontWeight.Medium,
-                        fontSize = 16.sp,
-                        color = InRideColors.Black
-                    ),
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Number,
-                        imeAction = ImeAction.Done
-                    ),
-                    keyboardActions = KeyboardActions(
-                        onDone = { onDone() }
-                    ),
-                    visualTransformation = PhoneVisualTransformation(),
-                    cursorBrush = SolidColor(InRideColors.Black),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .focusRequester(localFocusRequester)
-                )
-            }
+                Spacer(modifier = Modifier.width(12.dp))
 
-            // Clear button
-            if (phoneNumber.isNotEmpty()) {
-                Spacer(modifier = Modifier.width(8.dp))
-                Icon(
-                    painter = painterResource(R.drawable.ic_cross_internal),
-                    contentDescription = stringResource(R.string.clear),
-                    tint = Color.Unspecified,
-                    modifier = Modifier
-                        .size(20.dp)
-                        .clickable { onClearPhone() }
-                )
+                // Phone number input
+                Box(
+                    modifier = Modifier.weight(1f),
+                    contentAlignment = Alignment.CenterStart
+                ) {
+                    if (phoneNumber.isEmpty()) {
+                        PoppinsText(
+                            text = stringResource(R.string.sample_phone_number),
+                            color = Color(0xFFA5A5A5),
+                            fontSize = 16.sp
+                        )
+                    }
+
+                    BasicTextField(
+                        value = textFieldValue,
+                        onValueChange = { newValue ->
+                            // Strip everything except digits, enforce max 10
+                            val digitsOnly = newValue.text.replace("[^\\d]".toRegex(), "").take(10)
+                            if (digitsOnly != phoneNumber) {
+                                onPhoneChange(digitsOnly)
+                            } else {
+                                // Even if text didn't change (e.g. cursor movement), update internal state
+                                textFieldValue = newValue
+                            }
+                        },
+                        textStyle = TextStyle(
+                            fontFamily = PoppinsFamily,
+                            fontWeight = FontWeight.Medium,
+                            fontSize = 16.sp,
+                            color = InRideColors.Black
+                        ),
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Number,
+                            imeAction = ImeAction.Done
+                        ),
+                        keyboardActions = KeyboardActions(
+                            onDone = { onDone() }
+                        ),
+                        visualTransformation = PhoneVisualTransformation(),
+                        cursorBrush = SolidColor(InRideColors.Black),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .focusRequester(localFocusRequester)
+                    )
+                }
+
+                // Clear button
+                if (phoneNumber.isNotEmpty()) {
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Icon(
+                        painter = painterResource(R.drawable.ic_cross_internal),
+                        contentDescription = stringResource(R.string.clear),
+                        tint = Color.Unspecified,
+                        modifier = Modifier
+                            .size(20.dp)
+                            .clickable { onClearPhone() }
+                    )
+                }
             }
         }
 

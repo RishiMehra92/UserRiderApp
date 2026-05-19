@@ -596,7 +596,7 @@ private fun SearchInputCard(
             SearchInputRow(
                 icon = R.drawable.gray_search,
                 text = destinationText,
-                hint = stringResource(R.string.assigning_state_edit_text_hint),
+                hint = stringResource(R.string.desitnation_hint),
                 label = stringResource(R.string.destination),
                 isHintMode = destinationText.isEmpty(),
                 onTextChanged = onDestinationTextChanged,
