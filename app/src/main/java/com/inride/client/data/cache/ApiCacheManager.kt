@@ -128,6 +128,14 @@ object ApiCacheManager {
         Preferences.save(context, Preferences.KEY_LAST_SYNC_DATE, "")
         Preferences.save(context, Preferences.KEY_LAST_SYNC_TIME, "")
 
+        // Clear persistent regions cache so old vehicle categories are not restored in the previous language
+        Preferences.save(context, "KEY_REGIONS_CACHE", "")
+        Preferences.save(context, "KEY_REGIONS_CACHE_LAT", "0")
+        Preferences.save(context, "KEY_REGIONS_CACHE_LNG", "0")
+
+        // Clear in-memory session cache so old regional fares / vehicle lists are not reused
+        FindDriverSessionCache.clearAll()
+
         logger.i("All API caches and localized preference data invalidated")
     }
 }

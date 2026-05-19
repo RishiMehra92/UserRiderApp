@@ -746,7 +746,7 @@
     <string name="share_ride_details_subtitle">السماح للأصدقاء بتتبع مسار</string>
     <string name="inride_support">دعم InRide</string>
     <string name="disabled">معطل</string>
-
+    <string name="minimum"> الحد الأدنى</string>
     <string name="emergency_assist_desc">قدم للمشغل جميع المعلومات. نحن لا نشاركها تلقائياً.</string>
     <string name="current_ride_location">موقع الرحلة الحالي</string>
     <string name="call_with_number">اتصل بـ %1$s</string>

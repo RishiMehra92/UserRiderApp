@@ -256,6 +256,7 @@
 
     <string name="mins">mins</string>
     <string name="min"> min</string>
+    <string name="minimum">min</string>
     <string name="hrs"> hrs</string>
     <string name="please_enter_valid_email_id">Please enter valid email address</string>
     <string name="no_transactions_currently">No transactions currently</string>
