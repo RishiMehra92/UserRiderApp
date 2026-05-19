@@ -1488,6 +1488,7 @@ private fun HomeTabListItem(
                 } else {
                     Color(0xFF888888)
                 }
+                Spacer(modifier= Modifier.height(3.dp))
                 PoppinsText(
                     text = item.addressDes ?: "",
                     fontSize = 12.sp,

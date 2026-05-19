@@ -338,7 +338,7 @@ private fun RecentRideRow(
                     fontSize = 12.sp,
                     color = Color(0xFF999999)
                 )
-
+                Spacer(modifier = Modifier.height(2.dp))
                 // Address (Primary: Drop, Fallback: Pickup)
                 val displayAddress = remember(ride.dropAddress, ride.pickupAddress) {
                     val drop = ride.dropAddress.trim()
@@ -360,7 +360,7 @@ private fun RecentRideRow(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-
+                Spacer(modifier = Modifier.height(3.dp))
                 // Status
                 PoppinsText(
                     text = ride.statusText,
@@ -495,8 +495,8 @@ private fun ScheduleRideRow(
                     // Date/time
                     ride.pickupTime?.let { time ->
                         PoppinsText(
-                            text = time,
-                            fontSize = 11.sp,
+                            text = "\u200E$time",
+                            fontSize = 12.sp,
                             color = Color(0xFF999999)
                         )
                     }
@@ -515,18 +515,19 @@ private fun ScheduleRideRow(
                             else -> "Scheduled Ride"
                         }
                     }
+                    Spacer(modifier = Modifier.height(3.dp))
                     PoppinsText(
                         text = displayAddress,
-                        fontWeight = FontWeight.Medium,
-                        fontSize = 13.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 14.sp,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
-
+                    Spacer(modifier = Modifier.height(3.dp))
                     // Status
                     PoppinsText(
                         text = ride.statusText,
-                        fontSize = 11.sp,
+                        fontSize = 12.sp,
                         color = Color(0xFF999999)
                     )
                 }

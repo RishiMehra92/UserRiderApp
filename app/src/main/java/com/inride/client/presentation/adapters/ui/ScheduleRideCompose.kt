@@ -89,7 +89,7 @@ class ScheduleRideCompose(
                     )
 
                     PoppinsText(
-                        text = item.pickUpTime ?: "",
+                        text = item.pickUpTime?.let { "\u200E$it" } ?: "",
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Normal,
                         color = Color(0xFF8E8D99),

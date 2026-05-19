@@ -93,7 +93,7 @@ fun ScheduleRideDetailsScreen(
     ) {
         // Toolbar
         InRideToolbar(
-            title = uiState.pickupTime,
+            title = if (uiState.pickupTime.isNotEmpty()) "\u200E${uiState.pickupTime}" else "",
             onBackClick = onBackClick
         )
 
