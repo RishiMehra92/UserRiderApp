@@ -22,7 +22,10 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
@@ -185,59 +188,61 @@ private fun OTPInputField(
     focusRequester: FocusRequester,
     onBoxClick: () -> Unit = {}
 ) {
-    // Hidden BasicTextField that captures all keyboard input
-    Box {
-        BasicTextField(
-            value = otpDigits,
-            onValueChange = { newValue ->
-                if (newValue.length <= 4 && newValue.all { it.isDigit() }) {
-                    onOtpChange(newValue)
-                }
-            },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            textStyle = TextStyle(color = Color.Transparent, fontSize = 1.sp),
-            modifier = Modifier
-                .focusRequester(focusRequester)
-                .fillMaxWidth()
-                .height(1.dp),
-            decorationBox = { _ -> }
-        )
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        // Hidden BasicTextField that captures all keyboard input
+        Box {
+            BasicTextField(
+                value = otpDigits,
+                onValueChange = { newValue ->
+                    if (newValue.length <= 4 && newValue.all { it.isDigit() }) {
+                        onOtpChange(newValue)
+                    }
+                },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                textStyle = TextStyle(color = Color.Transparent, fontSize = 1.sp),
+                modifier = Modifier
+                    .focusRequester(focusRequester)
+                    .fillMaxWidth()
+                    .height(1.dp),
+                decorationBox = { _ -> }
+            )
 
-        // Visible OTP boxes
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            for (i in 0 until 4) {
-                val digit = otpDigits.getOrNull(i)?.toString() ?: ""
-                val isFocused = otpDigits.length == i
-                val borderColor = when {
-                    isError -> InRideColors.Red
-                    isFocused -> InRideColors.DarkBlue
-                    digit.isNotEmpty() -> InRideColors.DarkBlue
-                    else -> Color(0xFFE0E0E0)
-                }
+            // Visible OTP boxes
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                for (i in 0 until 4) {
+                    val digit = otpDigits.getOrNull(i)?.toString() ?: ""
+                    val isFocused = otpDigits.length == i
+                    val borderColor = when {
+                        isError -> InRideColors.Red
+                        isFocused -> InRideColors.DarkBlue
+                        digit.isNotEmpty() -> InRideColors.DarkBlue
+                        else -> Color(0xFFE0E0E0)
+                    }
 
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(56.dp)
-                        .border(
-                            width = if (isFocused) 2.dp else 1.5.dp,
-                            color = borderColor,
-                            shape = RoundedCornerShape(12.dp)
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(56.dp)
+                            .border(
+                                width = if (isFocused) 2.dp else 1.5.dp,
+                                color = borderColor,
+                                shape = RoundedCornerShape(12.dp)
+                            )
+                            .clip(RoundedCornerShape(12.dp))
+                            .singleClick { onBoxClick() },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        PoppinsText(
+                            text = digit,
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 24.sp,
+                            color = InRideColors.Black,
+                            textAlign = TextAlign.Center
                         )
-                        .clip(RoundedCornerShape(12.dp))
-                        .singleClick { onBoxClick() },
-                    contentAlignment = Alignment.Center
-                ) {
-                    PoppinsText(
-                        text = digit,
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = 24.sp,
-                        color = InRideColors.Black,
-                        textAlign = TextAlign.Center
-                    )
+                    }
                 }
             }
         }
