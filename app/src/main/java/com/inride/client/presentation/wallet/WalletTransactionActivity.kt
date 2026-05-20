@@ -5,6 +5,7 @@ import com.inride.client.presentation.wallet.ui.*
 import android.content.res.Configuration
 import android.os.Bundle
 import android.widget.Toast
+import com.inride.client.core.util.CurrencyUtils.formatCurrencyAmount
 import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -168,7 +169,7 @@ class WalletTransactionActivity : BaseComposeActivity() {
                         else -> {
                             // Positive transactions
                             amountColor = greenColor
-                            amountText = "$formattedAmount $currency"
+                            amountText = formatCurrencyAmount(this@WalletTransactionActivity, formattedAmount, currency)
                         }
                     }
 

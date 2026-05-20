@@ -4,6 +4,7 @@ import com.inride.client.presentation.wallet.viewmodel.WalletViewModel
 import com.inride.client.presentation.wallet.ui.*
 import android.os.Bundle
 import android.widget.Toast
+import com.inride.client.core.util.CurrencyUtils.formatCurrencyAmount
 import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -106,7 +107,7 @@ class PayoutHistoryActivity : BaseComposeActivity() {
     private fun mapDatumToItem(datum: PayloutListResponse.Datum): PayoutHistoryItem {
         return PayoutHistoryItem(
             paymentRequest = datum.createdAt ?: "",
-            amount = "$currency ${datum.amount}",
+            amount = formatCurrencyAmount(this@PayoutHistoryActivity, datum.amount.toString(), currency),
             statusText = datum.payout_status_text ?: "",
             date = DateOperations.convertDateViaFormat(datum.createdAt ?: "") ?: "",
             adminComment = datum.adminComment ?: ""

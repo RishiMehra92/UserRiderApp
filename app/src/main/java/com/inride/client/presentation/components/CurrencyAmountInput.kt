@@ -54,9 +54,12 @@ fun CurrencyAmountInput(
         modifier = modifier.fillMaxWidth(),
         contentAlignment = Alignment.Center
     ) {
-        Row(
-
-            verticalAlignment = Alignment.Top) {
+        androidx.compose.runtime.CompositionLocalProvider(
+            androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr
+        ) {
+            Row(
+                modifier = Modifier.align(Alignment.Center),
+                verticalAlignment = Alignment.Top) {
             // Currency label / Icon — sits at the top-left of the amount digits
             if (currency == "SAR") {
                 PoppinsText(
@@ -141,6 +144,7 @@ fun CurrencyAmountInput(
                         else Modifier
                     )
             )
+            }
         }
     }
 }

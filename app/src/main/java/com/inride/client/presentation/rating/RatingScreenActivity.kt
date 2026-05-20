@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import com.inride.client.core.util.AppLogger
 import android.widget.Toast
+import com.inride.client.core.util.CurrencyUtils.formatCurrencyAmount
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
@@ -365,7 +366,7 @@ class RatingScreenActivity : BaseActivity() {
                     color = InRideColors.Black
                 )
                 PoppinsText(
-                    text = "$currency ${String.format("%.1f", fare)}",
+                    text = formatCurrencyAmount(this@RatingScreenActivity, String.format("%.1f", fare), currency),
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Medium,
                     color = InRideColors.Black
@@ -396,7 +397,7 @@ class RatingScreenActivity : BaseActivity() {
                     color = InRideColors.Black
                 )
                 PoppinsText(
-                    text = "$currency ${String.format("%.1f", fare)}",
+                    text = formatCurrencyAmount(this@RatingScreenActivity, String.format("%.1f", fare), currency),
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Medium,
                     color = InRideColors.Black
@@ -420,7 +421,7 @@ class RatingScreenActivity : BaseActivity() {
                         color = InRideColors.Black
                     )
                     PoppinsText(
-                        text = "$currency ${String.format("%.1f", amountToPay?.toDouble() ?: 0.0)}",
+                        text = formatCurrencyAmount(this@RatingScreenActivity, String.format("%.1f", amountToPay?.toDouble() ?: 0.0), currency),
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Medium,
                         color = InRideColors.Black

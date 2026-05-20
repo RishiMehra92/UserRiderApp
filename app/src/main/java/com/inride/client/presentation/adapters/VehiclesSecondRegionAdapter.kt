@@ -6,6 +6,7 @@ import android.text.Spannable
 import android.text.SpannableStringBuilder
 import android.text.style.ImageSpan
 import android.util.Log
+import com.inride.client.core.util.CurrencyUtils.formatCurrencyAmount
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -234,20 +235,20 @@ private fun SecondRegularVehicleItem(
                     if (hasPromo) {
                         val promofare = Math.round(region.after_promo_fare ?: 0.0).toInt()
                         PoppinsText(
-                            text = "$currency $fare",
+                            text = formatCurrencyAmount(context, fare.toString(), currency),
                             fontSize = 12.sp,
                             textDecoration = TextDecoration.LineThrough,
                             color = if (isBusy) InRideColors.GreyIcon else InRideColors.Black
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         PoppinsText(
-                            text = "$currency $promofare",
+                            text = formatCurrencyAmount(context, promofare.toString(), currency),
                             fontSize = 12.sp,
                             color = InRideColors.DarkBlue
                         )
                     } else {
                         PoppinsText(
-                            text = "$currency $fare",
+                            text = formatCurrencyAmount(context, fare.toString(), currency),
                             fontSize = 12.sp,
                             color = if (isBusy) InRideColors.GreyIcon else InRideColors.Black
                         )

@@ -10,6 +10,7 @@ import android.view.ViewGroup
 import android.view.Window
 import android.view.inputmethod.InputMethodManager
 import android.widget.Toast
+import com.inride.client.core.util.CurrencyUtils.formatCurrencyAmount
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -468,8 +469,8 @@ class EditDestinationHelper(
                 com.inride.client.presentation.composables.ChangeLocationDialogContent(
                     pickupAddress = pickupAddr,
                     dropAddress = description,
-                    oldFare = "$currency$oldFare",
-                    newFare = "$currency$newFare",
+                    oldFare = formatCurrencyAmount(context, oldFare, currency),
+                    newFare = formatCurrencyAmount(context, newFare, currency),
                     onCancelClick = {
                         dialog.dismiss()
                         dismiss()

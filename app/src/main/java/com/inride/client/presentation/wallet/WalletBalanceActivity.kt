@@ -7,6 +7,7 @@ import android.content.IntentFilter
 import android.net.ConnectivityManager
 import android.os.Bundle
 import android.widget.Toast
+import com.inride.client.core.util.CurrencyUtils.formatCurrencyAmount
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -225,7 +226,7 @@ class WalletBalanceActivity : BaseComposeActivity() {
                         uiState = uiState.copy(
                             walletBalance = walletBalance.toString(),
                             currency = currency,
-                            walletAmountLabel = "$walletBalance $currency"
+                            walletAmountLabel = formatCurrencyAmount(this@WalletBalanceActivity, walletBalance.toString(), currency)
                         )
                     } else if (flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                         flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()

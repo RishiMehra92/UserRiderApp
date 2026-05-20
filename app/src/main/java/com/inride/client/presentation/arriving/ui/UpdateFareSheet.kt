@@ -1,5 +1,6 @@
 package com.inride.client.presentation.arriving.ui
 
+import com.inride.client.core.util.CurrencyUtils.formatCurrencyAmount
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -108,7 +109,7 @@ fun UpdateFareSheet(
             ) {
                 PoppinsText(text = stringResource(R.string.current_fare), color = Color.Gray)
                 PoppinsText(
-                    text = "$currency $currentFare",
+                    text = formatCurrencyAmount(LocalContext.current, currentFare.toString(), currency),
                     fontWeight = FontWeight.SemiBold,
                     color = Color.Black
                 )

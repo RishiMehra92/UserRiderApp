@@ -103,12 +103,14 @@ fun OTPConfirmScreen(
             Spacer(modifier = Modifier.height(8.dp))
 
             // Phone number
-            PoppinsText(
-                text = uiState.phoneDisplay,
-                fontWeight = FontWeight.Medium,
-                fontSize = 16.sp,
-                color = InRideColors.GreyIcon
-            )
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                PoppinsText(
+                    text = uiState.phoneDisplay,
+                    fontWeight = FontWeight.Medium,
+                    fontSize = 16.sp,
+                    color = InRideColors.GreyIcon
+                )
+            }
 
             Spacer(modifier = Modifier.height(8.dp))
 

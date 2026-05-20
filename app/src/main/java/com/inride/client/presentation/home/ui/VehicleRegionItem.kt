@@ -1,5 +1,6 @@
 package com.inride.client.presentation.home.ui
 
+import com.inride.client.core.util.CurrencyUtils.formatCurrencyAmount
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -620,7 +621,7 @@ private fun FareText(
             Spacer(modifier = Modifier.width(3.dp))
         }
         PoppinsText(
-            text = if (isSar) "$fare" else "$fare $currency",
+            text = if (isSar) "$fare" else formatCurrencyAmount(LocalContext.current, fare.toString(), currency),
             fontWeight = fontWeight,
             fontSize = fontSize,
             color = color,
