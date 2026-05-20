@@ -33,6 +33,8 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.input.*
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -129,7 +131,8 @@ fun PhoneInputSection(
                         text = "\u200E${countryState.dialCode}",
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Medium,
-                        color = InRideColors.Black
+                        color = InRideColors.Black,
+                        textAlign = TextAlign.Left
                     )
                 }
 
@@ -144,7 +147,8 @@ fun PhoneInputSection(
                         PoppinsText(
                             text = stringResource(R.string.sample_phone_number),
                             color = Color(0xFFA5A5A5),
-                            fontSize = 16.sp
+                            fontSize = 16.sp,
+                            textAlign = TextAlign.Left
                         )
                     }
 
@@ -164,7 +168,9 @@ fun PhoneInputSection(
                             fontFamily = PoppinsFamily,
                             fontWeight = FontWeight.Medium,
                             fontSize = 16.sp,
-                            color = InRideColors.Black
+                            color = InRideColors.Black,
+                            textAlign = TextAlign.Left,
+                            textDirection = TextDirection.Ltr
                         ),
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(
@@ -256,6 +262,9 @@ class PhoneVisualTransformation : VisualTransformation {
     override fun filter(text: AnnotatedString): TransformedText {
         val digits = text.text
         val out = StringBuilder()
+        
+        // Force the visual string to render as Left-to-Right by prepending LRM
+        out.append("\u200E")
 
         for (i in digits.indices) {
             // Add separator
@@ -270,18 +279,21 @@ class PhoneVisualTransformation : VisualTransformation {
         val offsetMapping = object : OffsetMapping {
 
             override fun originalToTransformed(offset: Int): Int {
+                val baseShift = 1
                 return when {
-                    offset <= 3 -> offset
-                    offset <= 6 -> offset + 1
-                    else -> offset + 2
+                    offset <= 3 -> offset + baseShift
+                    offset <= 6 -> offset + 1 + baseShift
+                    else -> offset + 2 + baseShift
                 }
             }
 
             override fun transformedToOriginal(offset: Int): Int {
+                if (offset <= 1) return 0
+                val adjustedOffset = offset - 1
                 return when {
-                    offset <= 3 -> offset
-                    offset <= 7 -> offset - 1
-                    else -> offset - 2
+                    adjustedOffset <= 3 -> adjustedOffset
+                    adjustedOffset <= 7 -> adjustedOffset - 1
+                    else -> adjustedOffset - 2
                 }
             }
         }

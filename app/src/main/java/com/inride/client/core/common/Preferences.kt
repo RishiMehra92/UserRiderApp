@@ -144,6 +144,9 @@ object Preferences {
 
     @JvmStatic
     fun save(context: Context, key: String, value: String) {
+        if (key == KEY_LANGUAGE) {
+            android.util.Log.d("KEY_LANGUAGE_WRITE", "Preferences.save called for KEY_LANGUAGE with value '$value'")
+        }
         try {
             if (AddressUtil.shouldFilterSave(key, value)) return
         } catch (e: Exception) {
@@ -171,6 +174,9 @@ object Preferences {
      */
     @JvmStatic
     fun saveSync(context: Context, key: String, value: String) {
+        if (key == KEY_LANGUAGE) {
+            android.util.Log.d("KEY_LANGUAGE_WRITE", "Preferences.saveSync called for KEY_LANGUAGE with value '$value'")
+        }
         try {
             if (AddressUtil.shouldFilterSave(key, value)) return
         } catch (e: Exception) {
@@ -179,6 +185,7 @@ object Preferences {
         sp = context.getSharedPreferences(APP_PREF, 0)
         sp!!.edit().putString(key, value).commit()
     }
+
 
 
     @JvmStatic
@@ -238,6 +245,9 @@ object Preferences {
      */
     @JvmStatic
     fun saveBatch(context: Context, values: Map<String, Any>) {
+        if (values.containsKey(KEY_LANGUAGE)) {
+            android.util.Log.d("KEY_LANGUAGE_WRITE", "Preferences.saveBatch called with KEY_LANGUAGE = '${values[KEY_LANGUAGE]}'")
+        }
         sp = context.getSharedPreferences(APP_PREF, 0)
         val edit = sp!!.edit()
         for ((key, value) in values) {
@@ -269,6 +279,8 @@ object Preferences {
         val userId = get(context, KEY_USER_ID)
         val isLogin = get(context, com.inride.client.core.network.retrofit.Constants.Is_login)
         val language = get(context, KEY_LANGUAGE)
+        val deviceLanguage = get(context, KEY_DEVICE_LANGUAGE)
+        val isLangInitialized = getBool(context, KEY_IS_LANGUAGE_INITIALIZED)
 
         sp = context.getSharedPreferences(APP_PREF, Context.MODE_PRIVATE)
         val edit = sp!!.edit()
@@ -283,8 +295,11 @@ object Preferences {
         if (accessToken.isNotEmpty()) edit.putString(ACCESS_TOKEN, accessToken)
         if (userId.isNotEmpty()) edit.putString(KEY_USER_ID, userId)
         if (isLogin.isNotEmpty()) edit.putString(com.inride.client.core.network.retrofit.Constants.Is_login, isLogin)
+        if (language.isNotEmpty()) edit.putString(KEY_LANGUAGE, language)
+        if (deviceLanguage.isNotEmpty()) edit.putString(KEY_DEVICE_LANGUAGE, deviceLanguage)
+        edit.putBoolean(KEY_IS_LANGUAGE_INITIALIZED, isLangInitialized)
         
-        edit.apply()
+        edit.commit()
     }
 
     @JvmStatic
@@ -296,7 +311,17 @@ object Preferences {
             e.printStackTrace()
         }
 
+        val language = get(context, KEY_LANGUAGE)
+        val deviceLanguage = get(context, KEY_DEVICE_LANGUAGE)
+        val isLangInitialized = getBool(context, KEY_IS_LANGUAGE_INITIALIZED)
+
         sp = context.getSharedPreferences(APP_PREF, Context.MODE_PRIVATE)
-        sp!!.edit().clear().apply() // Use apply for non-blocking clear
+        val edit = sp!!.edit()
+        edit.clear()
+
+        if (language.isNotEmpty()) edit.putString(KEY_LANGUAGE, language)
+        if (deviceLanguage.isNotEmpty()) edit.putString(KEY_DEVICE_LANGUAGE, deviceLanguage)
+        edit.putBoolean(KEY_IS_LANGUAGE_INITIALIZED, isLangInitialized)
+        edit.commit() // Use commit for synchronous disk write
     }
 }

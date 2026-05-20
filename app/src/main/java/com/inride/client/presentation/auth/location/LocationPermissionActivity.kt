@@ -112,9 +112,17 @@ class LocationPermissionActivity : BaseComposeActivity() {
 
         logger.e("current_deviceLanguage- $currentDeviceLanguage")
 
-        if (currentDeviceLanguage == pastLanguage) {
-            Preferences.save(this, Preferences.KEY_LANGUAGE, myLanguage)
+        if (pastLanguage.isEmpty()) {
+            // First launch or after preference reset (like logout). Save KEY_DEVICE_LANGUAGE,
+            // but preserve any existing user-selected language preference (myLanguage).
+            Preferences.save(this, Preferences.KEY_DEVICE_LANGUAGE, currentDeviceLanguage)
+            if (myLanguage.isEmpty()) {
+                Preferences.save(this, Preferences.KEY_LANGUAGE, currentDeviceLanguage)
+            }
+        } else if (currentDeviceLanguage == pastLanguage) {
+            Preferences.save(this, Preferences.KEY_LANGUAGE, myLanguage.ifEmpty { currentDeviceLanguage })
         } else {
+            // System language actually changed — update app to match new system language
             Preferences.save(this, Preferences.KEY_LANGUAGE, currentDeviceLanguage)
             Preferences.save(this, Preferences.KEY_DEVICE_LANGUAGE, currentDeviceLanguage)
         }

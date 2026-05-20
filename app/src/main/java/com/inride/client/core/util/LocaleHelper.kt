@@ -27,36 +27,49 @@ object LocaleHelper {
 
         // Check if language has been initialized (first launch or after logout)
         val isInitialized = Preferences.getBool(context, Preferences.KEY_IS_LANGUAGE_INITIALIZED)
+        val currentSaved = Preferences.get(context, Preferences.KEY_LANGUAGE)
+
+        android.util.Log.e("LOCALE_HELPER_DEBUG", "--------------------------------------------------------")
+        android.util.Log.e("LOCALE_HELPER_DEBUG", "getLanguage() called! Context: ${context.javaClass.name}")
+        android.util.Log.e("LOCALE_HELPER_DEBUG", "Preferences KEY_IS_LANGUAGE_INITIALIZED read: $isInitialized")
+        android.util.Log.e("LOCALE_HELPER_DEBUG", "Preferences KEY_LANGUAGE read: '$currentSaved'")
 
         if (!isInitialized) {
             val systemLang = Locale.getDefault().language
             // Rule: If system language is Arabic, set app to Arabic. Else, default to English.
             val languageToSet = if (systemLang == "ar") "ar" else "en"
 
-            // Persist the choice and mark as initialized
-            Preferences.save(context, Preferences.KEY_LANGUAGE, languageToSet)
-            Preferences.saveBool(context, Preferences.KEY_IS_LANGUAGE_INITIALIZED, true)
+            android.util.Log.e("LOCALE_HELPER_DEBUG", "Language NOT initialized. Auto-detecting: '$languageToSet' (NOT saving to SharedPreferences here to avoid early context corruption)")
+            android.util.Log.e("LOCALE_HELPER_DEBUG", "--------------------------------------------------------")
 
             return languageToSet
         }
 
         val lang = Preferences.get(context, Preferences.KEY_LANGUAGE)
+        android.util.Log.e("LOCALE_HELPER_DEBUG", "Language IS initialized. Returning: '$lang'")
+        android.util.Log.e("LOCALE_HELPER_DEBUG", "--------------------------------------------------------")
         return if (lang.isNotEmpty()) lang else "en"
     }
 
     /**
      * Call this in attachBaseContext of Application and Activities
      */
+    @JvmStatic
     fun onAttach(context: Context): Context {
         val lang = getLanguage(context) ?: "en"
-        return setLocale(context, lang)
+        return setLocale(context, lang, persist = false)
     }
 
-    fun setLocale(context: Context, language: String): Context {
-        Preferences.save(context, Preferences.KEY_LANGUAGE, language)
-        Preferences.saveBool(context, Preferences.KEY_IS_LANGUAGE_INITIALIZED, true)
-        // Keep legacy key updated just in case any library depends on it
-        persistLegacy(context, language)
+    @JvmStatic
+    @JvmOverloads
+    fun setLocale(context: Context, language: String, persist: Boolean = true): Context {
+        android.util.Log.e("LOCALE_HELPER_DEBUG", "setLocale() called! Context: ${context.javaClass.name}, Language: '$language', Persist: $persist")
+        if (persist) {
+            Preferences.save(context, Preferences.KEY_LANGUAGE, language)
+            Preferences.saveBool(context, Preferences.KEY_IS_LANGUAGE_INITIALIZED, true)
+            // Keep legacy key updated just in case any library depends on it
+            persistLegacy(context, language)
+        }
 
         val locale = Locale(language)
         Locale.setDefault(locale)

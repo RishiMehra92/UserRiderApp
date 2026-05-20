@@ -133,6 +133,16 @@ class SplashScreenActivity : BaseComposeActivity() {
         // Theme.Bee.Splash sets windowBackground=dark_blue to avoid white flash.
         super.onCreate(savedInstanceState)
         splashStartTime = System.currentTimeMillis()
+        
+        // Log the saved language and initialization state in Preferences as requested by user
+        val savedLanguage = Preferences.get(this, Preferences.KEY_LANGUAGE)
+        val isLanguageInit = Preferences.getBool(this, Preferences.KEY_IS_LANGUAGE_INITIALIZED)
+        android.util.Log.e("SPLASH_LANGUAGE_DEBUG", "--------------------------------------------------------")
+        android.util.Log.e("SPLASH_LANGUAGE_DEBUG", "Splash Launched! Saved Language: '$savedLanguage'")
+        android.util.Log.e("SPLASH_LANGUAGE_DEBUG", "Is Language Initialized: $isLanguageInit")
+        android.util.Log.e("SPLASH_LANGUAGE_DEBUG", "System Default Locale Language: '${java.util.Locale.getDefault().language}'")
+        android.util.Log.e("SPLASH_LANGUAGE_DEBUG", "--------------------------------------------------------")
+
         logger.i("UI_DIAGNOSTIC: SplashScreenActivity.onCreate started")
         setupStatusBar()
 
