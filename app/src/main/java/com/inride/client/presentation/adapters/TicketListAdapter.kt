@@ -2,6 +2,7 @@ package com.inride.client.presentation.adapters
 
 import android.content.Context
 import android.content.Intent
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -82,6 +83,7 @@ private fun TicketListItem(
     val timeDisplay = ticket.last_message_on?.let {
         TicketListAdapter.formatDate(it)
     } ?: "--"
+    Log.d("timeDisplay== ",timeDisplay)
 
     val unreadCount = ticket.un_read_message ?: 0
 
@@ -190,33 +192,31 @@ private fun TicketListItem(
  */
 object TicketListAdapter {
     fun formatDate(isoDate: String): String {
-        return try {
-            val isoFormat = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.getDefault())
-            isoFormat.timeZone = TimeZone.getTimeZone("UTC")
-            val date = isoFormat.parse(isoDate) ?: return isoDate
-
-            val now = Calendar.getInstance()
-            val inputCal = Calendar.getInstance()
-            inputCal.time = date
-
-            val timeFormat = SimpleDateFormat("hh:mm a", Locale.getDefault())
-
-            when {
-                isSameDay(now, inputCal) -> "Today ${timeFormat.format(date)}"
-                isSameDay(now.apply { add(Calendar.DATE, -1) }, inputCal) -> "Yesterday ${timeFormat.format(date)}"
-                else -> {
-                    val fullFormat = SimpleDateFormat("dd/MM/yyyy hh:mm a", Locale.getDefault())
-                    fullFormat.format(date)
+        if (isoDate.isEmpty()) return ""
+        val formats = listOf(
+            "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",
+            "yyyy-MM-dd HH:mm:ss",
+            "yyyy-MM-dd'T'HH:mm:ss'Z'",
+            "yyyy-MM-dd'T'HH:mm:ss.SSS",
+            "yyyy-MM-dd'T'HH:mm:ss"
+        )
+        var parsedDate: java.util.Date? = null
+        for (fmt in formats) {
+            try {
+                val sdf = SimpleDateFormat(fmt, Locale.ENGLISH)
+                if (fmt.contains("'Z'")) {
+                    sdf.timeZone = TimeZone.getTimeZone("UTC")
                 }
-            }
-        } catch (e: ParseException) {
-            e.printStackTrace()
+                parsedDate = sdf.parse(isoDate)
+                if (parsedDate != null) break
+            } catch (_: Exception) {}
+        }
+        if (parsedDate == null) return isoDate
+        return try {
+            val outFormat = SimpleDateFormat("d MMM yyyy h:mma", Locale.ENGLISH)
+            outFormat.format(parsedDate)
+        } catch (e: Exception) {
             isoDate
         }
-    }
-
-    private fun isSameDay(cal1: Calendar, cal2: Calendar): Boolean {
-        return cal1.get(Calendar.YEAR) == cal2.get(Calendar.YEAR) &&
-                cal1.get(Calendar.DAY_OF_YEAR) == cal2.get(Calendar.DAY_OF_YEAR)
     }
 }

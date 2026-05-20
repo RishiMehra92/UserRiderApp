@@ -204,26 +204,27 @@ class TicketListActivity : BaseComposeActivity() {
     private fun formatTicketTime(dateStr: String?): String {
         if (dateStr.isNullOrEmpty()) return ""
         return try {
-            val inputFormat = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
-            val date = inputFormat.parse(dateStr) ?: return dateStr
-
-            val calendar = Calendar.getInstance()
-            val today = calendar.time
-
-            calendar.add(Calendar.DAY_OF_YEAR, -1)
-            val yesterday = calendar.time
-
-            val dayFormat = SimpleDateFormat("yyyyMMdd", Locale.getDefault())
-            val timeFormat = SimpleDateFormat("hh:mm a", Locale.getDefault())
-
-            when (dayFormat.format(date)) {
-                dayFormat.format(today) -> "${getString(R.string.today)} ${timeFormat.format(date)}"
-                dayFormat.format(yesterday) -> "${getString(R.string.yesterday)} ${timeFormat.format(date)}"
-                else -> {
-                    val fullFormat = SimpleDateFormat("dd MMM yyyy, hh:mm a", Locale.getDefault())
-                    fullFormat.format(date)
-                }
+            val formats = listOf(
+                "yyyy-MM-dd HH:mm:ss",
+                "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",
+                "yyyy-MM-dd'T'HH:mm:ss'Z'",
+                "yyyy-MM-dd'T'HH:mm:ss.SSS",
+                "yyyy-MM-dd'T'HH:mm:ss"
+            )
+            var parsedDate: java.util.Date? = null
+            for (fmt in formats) {
+                try {
+                    val sdf = SimpleDateFormat(fmt, Locale.ENGLISH)
+                    if (fmt.contains("'Z'")) {
+                        sdf.timeZone = java.util.TimeZone.getTimeZone("UTC")
+                    }
+                    parsedDate = sdf.parse(dateStr)
+                    if (parsedDate != null) break
+                } catch (_: Exception) {}
             }
+            if (parsedDate == null) return dateStr
+            val outFormat = SimpleDateFormat("d MMM yyyy h:mma", Locale.ENGLISH)
+            outFormat.format(parsedDate)
         } catch (e: Exception) {
             dateStr
         }

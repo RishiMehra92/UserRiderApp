@@ -35,10 +35,13 @@ import com.inride.client.domain.models.chatscreen.SupportChatListModel
 import com.inride.client.R
 import com.inride.client.core.util.MyApplication
 import com.inride.client.core.common.Preferences
+import com.inride.client.core.common.PushFlags
+import com.inride.client.core.fcm.FCMEvent
 import com.inride.client.core.base.BaseResult
 import com.inride.client.presentation.supportchat.ui.SupportChatScreen
 import com.inride.client.presentation.supportchat.ui.SupportChatUiState
 import com.inride.client.core.network.socket.CustomerSupportArrivedSocket
+import com.inride.client.core.network.socket.CustomerRequestSocket
 import com.inride.client.core.network.socket.SocketConstant
 import com.inride.client.core.network.socket.SocketRequestManager
 import dagger.hilt.android.AndroidEntryPoint
@@ -200,6 +203,7 @@ class SupportChatActivity : BaseComposeActivity(),
             senderId = Preferences.get(this@SupportChatActivity, Preferences.KEY_USER_ID).toIntOrNull() ?: 0
             messageType = 1
             senderType = 2
+            createdAt = "now"
         }
         mMessageList.add(0, initialMsg)
         updateMessagesState()
@@ -246,6 +250,7 @@ class SupportChatActivity : BaseComposeActivity(),
                     senderId = Preferences.get(this@SupportChatActivity, Preferences.KEY_USER_ID).toIntOrNull() ?: 0
                     messageType = 1
                     senderType = 2
+                    createdAt = "now"
                 }
                 mMessageList.add(0, chatMsg)
                 updateMessagesState()
@@ -603,13 +608,177 @@ class SupportChatActivity : BaseComposeActivity(),
                     messageType = jsonObj.getInt("message_type")
                     createdAt = jsonObj.getString("created_at")
                 }
-                mMessageList.add(0, chatMsg)
-                updateMessagesState()
+                
+                val existingLocalMsg = mMessageList.find {
+                    it.message == chatMsg.message &&
+                    it.senderId == chatMsg.senderId &&
+                    (it.createdAt.isNullOrEmpty() || it.createdAt == "now" || it.id == null || it.id == 0)
+                }
+                
+                if (existingLocalMsg != null) {
+                    Log.d(TAG, "Map event: Updating existing local message with server id and createdAt")
+                    existingLocalMsg.id = chatMsg.id
+                    existingLocalMsg.createdAt = chatMsg.createdAt
+                    updateMessagesState()
+                } else {
+                    val isDuplicate = mMessageList.any { 
+                        (it.id != null && chatMsg.id != null && it.id == chatMsg.id && it.id != 0) ||
+                        (it.message == chatMsg.message && 
+                         it.senderId == chatMsg.senderId && 
+                         !it.createdAt.isNullOrEmpty() && 
+                         it.createdAt == chatMsg.createdAt)
+                    }
+                    if (!isDuplicate) {
+                        mMessageList.add(0, chatMsg)
+                        updateMessagesState()
+                    }
+                }
             }
         } catch (e: Exception) {
             Log.e(TAG, "Map event parse error", e)
         }
     }
+
+    @Subscribe(threadMode = ThreadMode.MAIN)
+    fun onEvent(event: FCMEvent) {
+        Log.e(TAG, "FCMEvent received in SupportChatActivity: $event")
+        val data = event.data
+        val message = data["message"]?.toString() ?: return
+        try {
+            val jsonObj = JSONObject(message)
+            var flag = jsonObj.optInt("flag", 0)
+            if (flag == 0) {
+                flag = data["flag"]?.toString()?.toIntOrNull() ?: 0
+            }
+            Log.d(TAG, "onEvent: Parsed flag=$flag")
+            if (flag == PushFlags.SUPPORT_CHAT_MESSAGE.getOrdinal()) {
+                val msgEngagementId = if (jsonObj.has("engagement_id")) {
+                    jsonObj.opt("engagement_id")?.toString().orEmpty()
+                } else {
+                    data["engagement_id"]?.toString().orEmpty()
+                }
+                
+                val currentEngagementId = engagementID.trim()
+                val parsedEngagementId = msgEngagementId.trim()
+                
+                Log.d(TAG, "onEvent: engagementID comparison: current='$currentEngagementId' vs received='$parsedEngagementId'")
+                
+                if (parsedEngagementId.equals(currentEngagementId, ignoreCase = true)) {
+                    val chatMsg = SupportChatListModel().apply {
+                        id = jsonObj.optInt("id", 0)
+                        this.message = jsonObj.optString("message", "")
+                        senderId = jsonObj.optInt("sender_id", 1)
+                        senderType = jsonObj.optInt("sender_type", 1)
+                        messageType = jsonObj.optInt("message_type", 1)
+                        createdAt = jsonObj.optString("created_at", "")
+                    }
+                    
+                    // Check if we can update an existing local "now" message
+                    val existingLocalMsg = mMessageList.find {
+                        it.message == chatMsg.message &&
+                        it.senderId == chatMsg.senderId &&
+                        (it.createdAt.isNullOrEmpty() || it.createdAt == "now" || it.id == null || it.id == 0)
+                    }
+                    
+                    if (existingLocalMsg != null) {
+                        Log.d(TAG, "onEvent FCMEvent: Updating existing local message with server id and createdAt")
+                        existingLocalMsg.id = chatMsg.id
+                        existingLocalMsg.createdAt = chatMsg.createdAt
+                        updateMessagesState()
+                    } else {
+                        // Prevent duplicating if already added using ID or unique combo
+                        val isDuplicate = mMessageList.any { 
+                            (it.id != null && chatMsg.id != null && it.id == chatMsg.id && it.id != 0) ||
+                            (it.message == chatMsg.message && 
+                             it.senderId == chatMsg.senderId && 
+                             !it.createdAt.isNullOrEmpty() && 
+                             it.createdAt == chatMsg.createdAt)
+                        }
+                        Log.d(TAG, "onEvent: Message duplicate check result=$isDuplicate")
+                        if (!isDuplicate) {
+                            mMessageList.add(0, chatMsg)
+                            updateMessagesState()
+                            Log.d(TAG, "onEvent: Appended new real-time message successfully. Total messages: ${mMessageList.size}")
+                        }
+                    }
+                } else {
+                    Log.d(TAG, "onEvent: Engagement ID mismatch, ignoring message")
+                }
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "FCMEvent parse error in SupportChatActivity", e)
+        }
+    }
+
+
+    @Subscribe(threadMode = ThreadMode.MAIN)
+    fun onEvent(event: CustomerRequestSocket) {
+        Log.e(TAG, "CustomerRequestSocket received in SupportChatActivity: ${event.message}")
+        val message = event.message
+        if (message.isNullOrEmpty()) return
+        try {
+            val jsonObj = JSONObject(message)
+            var flag = jsonObj.optInt("flag", 0)
+            Log.d(TAG, "CustomerRequestSocket: Parsed flag=$flag")
+            if (flag == PushFlags.SUPPORT_CHAT_MESSAGE.getOrdinal()) {
+                val msgEngagementId = if (jsonObj.has("engagement_id")) {
+                    jsonObj.opt("engagement_id")?.toString().orEmpty()
+                } else {
+                    jsonObj.optString("engagement_id", "")
+                }
+                
+                val currentEngagementId = engagementID.trim()
+                val parsedEngagementId = msgEngagementId.trim()
+                
+                Log.d(TAG, "CustomerRequestSocket: engagementID comparison: current='$currentEngagementId' vs received='$parsedEngagementId'")
+                
+                if (parsedEngagementId.equals(currentEngagementId, ignoreCase = true)) {
+                    val chatMsg = SupportChatListModel().apply {
+                        id = jsonObj.optInt("id", 0)
+                        this.message = jsonObj.optString("message", "")
+                        senderId = jsonObj.optInt("sender_id", 1)
+                        senderType = jsonObj.optInt("sender_type", 1)
+                        messageType = jsonObj.optInt("message_type", 1)
+                        createdAt = jsonObj.optString("created_at", "")
+                    }
+                    
+                    // Check if we can update an existing local "now" message
+                    val existingLocalMsg = mMessageList.find {
+                        it.message == chatMsg.message &&
+                        it.senderId == chatMsg.senderId &&
+                        (it.createdAt.isNullOrEmpty() || it.createdAt == "now" || it.id == null || it.id == 0)
+                    }
+                    
+                    if (existingLocalMsg != null) {
+                        Log.d(TAG, "CustomerRequestSocket: Updating existing local message with server id and createdAt")
+                        existingLocalMsg.id = chatMsg.id
+                        existingLocalMsg.createdAt = chatMsg.createdAt
+                        updateMessagesState()
+                    } else {
+                        // Prevent duplicating if already added using ID or unique combo
+                        val isDuplicate = mMessageList.any { 
+                            (it.id != null && chatMsg.id != null && it.id == chatMsg.id && it.id != 0) ||
+                            (it.message == chatMsg.message && 
+                             it.senderId == chatMsg.senderId && 
+                             !it.createdAt.isNullOrEmpty() && 
+                             it.createdAt == chatMsg.createdAt)
+                        }
+                        Log.d(TAG, "CustomerRequestSocket: Message duplicate check result=$isDuplicate")
+                        if (!isDuplicate) {
+                            mMessageList.add(0, chatMsg)
+                            updateMessagesState()
+                            Log.d(TAG, "CustomerRequestSocket: Appended new real-time message successfully. Total messages: ${mMessageList.size}")
+                        }
+                    }
+                } else {
+                    Log.d(TAG, "CustomerRequestSocket: Engagement ID mismatch, ignoring message")
+                }
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "CustomerRequestSocket parse error in SupportChatActivity", e)
+        }
+    }
+
 
     override fun onEmitSuccessCallback_ReceiveSupportMessage(jsonArray: org.json.JSONArray) {
         // No-op — handled via socket callback in setupSocketCallbacks

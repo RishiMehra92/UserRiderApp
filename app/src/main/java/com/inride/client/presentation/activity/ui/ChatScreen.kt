@@ -192,11 +192,16 @@ private fun ChatToolbar(
             .background(Color.White),
         verticalAlignment = Alignment.CenterVertically
     ) {
+        val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+        if (isRtl) {
+            android.util.Log.i("RTL_DEBUG", "toolbar_arrow_mirrored")
+        }
+        val backIcon = R.drawable.ic_back_black_new
         IconButton(onClick = onBackClick) {
             Icon(
-                painter = painterResource(R.drawable.baseline_arrow_back_24),
+                painter = painterResource(backIcon),
                 contentDescription = "Back",
-                modifier = Modifier.size(24.dp)
+                modifier = Modifier.size(20.dp)
             )
         }
 

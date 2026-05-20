@@ -135,7 +135,13 @@ fun SupportChatScreen(
             ) {
                 items(
                     items = uiState.messages,
-                    key = { it.hashCode() }
+                    key = { message ->
+                        if (message.id != null && message.id != 0) {
+                            message.id!!
+                        } else {
+                            "${message.message}_${message.createdAt}_${message.hashCode()}"
+                        }
+                    }
                 ) { message ->
                     ChatMessageItem(
                         message = message,
@@ -600,12 +606,37 @@ private fun RecordingPanel(
 // ─────────────────────────────────────────────────────────────
 
 private fun formatChatTime(createdAt: String?): String {
-    if (createdAt.isNullOrEmpty() || createdAt == "now") return ""
+    if (createdAt.isNullOrEmpty()) return ""
+    if (createdAt == "now") {
+        return try {
+            val outFormat = java.text.SimpleDateFormat("d MMM yyyy h:mma", java.util.Locale.ENGLISH)
+            outFormat.format(java.util.Date())
+        } catch (_: Exception) {
+            "Now"
+        }
+    }
+    val formats = listOf(
+        "yyyy-MM-dd HH:mm:ss",
+        "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",
+        "yyyy-MM-dd'T'HH:mm:ss'Z'",
+        "yyyy-MM-dd'T'HH:mm:ss.SSS",
+        "yyyy-MM-dd'T'HH:mm:ss"
+    )
+    var parsedDate: java.util.Date? = null
+    for (fmt in formats) {
+        try {
+            val sdf = java.text.SimpleDateFormat(fmt, java.util.Locale.ENGLISH)
+            if (fmt.contains("'Z'")) {
+                sdf.timeZone = java.util.TimeZone.getTimeZone("UTC")
+            }
+            parsedDate = sdf.parse(createdAt)
+            if (parsedDate != null) break
+        } catch (_: Exception) {}
+    }
+    if (parsedDate == null) return createdAt
     return try {
-        val sdf = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.getDefault())
-        val date = sdf.parse(createdAt) ?: return createdAt
-        val outFormat = java.text.SimpleDateFormat("hh:mm a", java.util.Locale.getDefault())
-        outFormat.format(date)
+        val outFormat = java.text.SimpleDateFormat("d MMM yyyy h:mma", java.util.Locale.ENGLISH)
+        outFormat.format(parsedDate)
     } catch (_: Exception) {
         createdAt
     }

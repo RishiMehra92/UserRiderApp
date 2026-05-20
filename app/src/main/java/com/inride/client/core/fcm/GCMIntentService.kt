@@ -431,7 +431,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             val flag = jObj?.optInt(NotificationConstant.Companion.KEY_FLAG, 0) ?: 0
 
             // Exclude critical flags from FCM skip. We want redundancy for transitions like RIDE_ENDED (3).
-            val isCriticalFlag = flag == 3 || flag == 5 || flag == 20 || flag == 134 || flag == 2
+            val isCriticalFlag = flag == 3 || flag == 5 || flag == 20 || flag == 134 || flag == 2 || flag == PushFlags.SUPPORT_CHAT_MESSAGE.getOrdinal()
 
             if (isAppInForeground && isSocketConnected) {
                 // Critical flags (3=RIDE_ENDED, 134=Rating) are handled by the socket/activity UI logic
