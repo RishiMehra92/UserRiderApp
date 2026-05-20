@@ -128,23 +128,23 @@ class SupportChatActivity : BaseComposeActivity(),
         }
 
         setThemedContent {
-                SupportChatScreen(
-                    uiState = uiState,
-                    onBackClick = {
-                        finish()
-                        //startActivity(Intent(this, HomeActivity::class.java))
-                    },
-                    onSendClick = { onSendClicked() },
-                    onAttachmentClick = { onAttachmentClicked() },
-                    onDeleteRecording = { onDeleteRecordingClicked() },
-                    onMessageChange = { text ->
-                        uiState = uiState.copy(messageText = text)
-                    },
-                    onRecordStart = { onRecordStarted() },
-                    onRecordStop = { onRecordStopped() },
-                    onImageClick = { /* Could open full-screen image viewer */ }
-                )
-            }
+            SupportChatScreen(
+                uiState = uiState,
+                onBackClick = {
+                    finish()
+                    //startActivity(Intent(this, HomeActivity::class.java))
+                },
+                onSendClick = { onSendClicked() },
+                onAttachmentClick = { onAttachmentClicked() },
+                onDeleteRecording = { onDeleteRecordingClicked() },
+                onMessageChange = { text ->
+                    uiState = uiState.copy(messageText = text)
+                },
+                onRecordStart = { onRecordStarted() },
+                onRecordStop = { onRecordStopped() },
+                onImageClick = { /* Could open full-screen image viewer */ }
+            )
+        }
     }
 
     // ─────────────────── Language ───────────────────
@@ -166,7 +166,10 @@ class SupportChatActivity : BaseComposeActivity(),
         supportId = intent.getIntExtra("support_id", 0)
         ticketStatus = intent.getIntExtra("ticket_status", -1)
         engagementID = intent.getStringExtra("engagementID").orEmpty()
-        android.util.Log.d("SUPPORT_CHAT_LOG", "extractIntentData: engagementID=$engagementID, issueHeading=$issueHeading, supportId=$supportId, ticketStatus=$ticketStatus")
+        android.util.Log.d(
+            "SUPPORT_CHAT_LOG",
+            "extractIntentData: engagementID=$engagementID, issueHeading=$issueHeading, supportId=$supportId, ticketStatus=$ticketStatus"
+        )
 
         uiState = uiState.copy(
             title = "${getString(R.string.team_inride)} #$engagementID",
@@ -200,7 +203,9 @@ class SupportChatActivity : BaseComposeActivity(),
 
         val initialMsg = SupportChatListModel().apply {
             message = issueHeading
-            senderId = Preferences.get(this@SupportChatActivity, Preferences.KEY_USER_ID).toIntOrNull() ?: 0
+            senderId =
+                Preferences.get(this@SupportChatActivity, Preferences.KEY_USER_ID).toIntOrNull()
+                    ?: 0
             messageType = 1
             senderType = 2
             createdAt = "now"
@@ -219,7 +224,11 @@ class SupportChatActivity : BaseComposeActivity(),
                 sendFileToS3(File(path), "Audio")
                 uiState = uiState.copy(showRecordingPanel = false)
             } else {
-                Toast.makeText(this, getString(R.string.something_went_wrong_record_again), Toast.LENGTH_SHORT).show()
+                Toast.makeText(
+                    this,
+                    getString(R.string.something_went_wrong_record_again),
+                    Toast.LENGTH_SHORT
+                ).show()
             }
         } else {
             // Send text message
@@ -228,7 +237,8 @@ class SupportChatActivity : BaseComposeActivity(),
                 val params = hashMapOf<String, Any?>(
                     "message" to msg,
                     "engagement_id" to (engagementID.toIntOrNull() ?: 0),
-                    "sender_id" to (Preferences.get(this, Preferences.KEY_USER_ID)?.toIntOrNull() ?: 0),
+                    "sender_id" to (Preferences.get(this, Preferences.KEY_USER_ID)?.toIntOrNull()
+                        ?: 0),
                     "receiver_id" to 1,
                     "sender_type" to 2,
                     "receiver_type" to 1,
@@ -242,12 +252,15 @@ class SupportChatActivity : BaseComposeActivity(),
 
                 MyApplication.REF_SMART_APPLICATION?.getSocketRequestManager()
                     ?.emitSocketEvent_SendSupportMessage(
-                        SocketConstant.CHANNEL_CHAT_ON_ENGAGEMENT, JSONObject(params as Map<*, *>), 11
+                        SocketConstant.CHANNEL_CHAT_ON_ENGAGEMENT,
+                        JSONObject(params as Map<*, *>),
+                        11
                     )
 
                 val chatMsg = SupportChatListModel().apply {
                     message = msg
-                    senderId = Preferences.get(this@SupportChatActivity, Preferences.KEY_USER_ID).toIntOrNull() ?: 0
+                    senderId = Preferences.get(this@SupportChatActivity, Preferences.KEY_USER_ID)
+                        .toIntOrNull() ?: 0
                     messageType = 1
                     senderType = 2
                     createdAt = "now"
@@ -320,12 +333,15 @@ class SupportChatActivity : BaseComposeActivity(),
     private fun observeViewModel() {
         viewModel.supportTicketState.observe(this) { result ->
             when (result) {
-                is BaseResult.Loading -> { /* no-op */ }
+                is BaseResult.Loading -> { /* no-op */
+                }
+
                 is BaseResult.Success -> {
                     Log.i(TAG, "Support ticket generated: ${result.data}")
                     // Small delay so server has time to persist the ticket before fetching chat
                     Handler(Looper.getMainLooper()).postDelayed({ getChatHistory() }, 500)
                 }
+
                 is BaseResult.Error -> {
                     Log.e(TAG, "Support ticket error: ${result.message}")
                 }
@@ -337,6 +353,7 @@ class SupportChatActivity : BaseComposeActivity(),
                 is BaseResult.Loading -> {
                     // no-op — loading state is set by getChatHistory()
                 }
+
                 is BaseResult.Success -> {
                     if (chatHistoryResolved.compareAndSet(false, true)) {
                         val body = result.data
@@ -351,6 +368,7 @@ class SupportChatActivity : BaseComposeActivity(),
                         Log.d(TAG, "API chat history loaded: ${mMessageList.size} messages")
                     }
                 }
+
                 is BaseResult.Error -> {
                     // Only hide loading if nothing else has resolved
                     if (chatHistoryResolved.compareAndSet(false, true)) {
@@ -363,11 +381,17 @@ class SupportChatActivity : BaseComposeActivity(),
 
         viewModel.uploadState.observe(this) { result ->
             when (result) {
-                is BaseResult.Loading -> { /* no-op */ }
+                is BaseResult.Loading -> { /* no-op */
+                }
+
                 is BaseResult.Success -> handleUploadSuccess(result.data)
                 is BaseResult.Error -> {
                     Log.e(TAG, "Upload error: ${result.message}")
-                    Toast.makeText(this, getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show()
+                    Toast.makeText(
+                        this,
+                        getString(R.string.we_are_unable_to_process_your_request),
+                        Toast.LENGTH_SHORT
+                    ).show()
                 }
             }
         }
@@ -471,7 +495,8 @@ class SupportChatActivity : BaseComposeActivity(),
                 val msgType = if (uploadFileType.equals("Image", ignoreCase = true)) 2 else 3
                 val chatMsg = SupportChatListModel().apply {
                     message = fileUrl
-                    senderId = Preferences.get(this@SupportChatActivity, Preferences.KEY_USER_ID).toIntOrNull() ?: 0
+                    senderId = Preferences.get(this@SupportChatActivity, Preferences.KEY_USER_ID)
+                        .toIntOrNull() ?: 0
                     createdAt = "now"
                     messageType = msgType
                     senderType = 2
@@ -486,7 +511,8 @@ class SupportChatActivity : BaseComposeActivity(),
                 }
 
                 val params = hashMapOf<String, Any?>(
-                    "sender_id" to (Preferences.get(this, Preferences.KEY_USER_ID)?.toIntOrNull() ?: 0),
+                    "sender_id" to (Preferences.get(this, Preferences.KEY_USER_ID)?.toIntOrNull()
+                        ?: 0),
                     "receiver_id" to 1,
                     "message" to fileUrl,
                     "engagement_id" to (engagementID.toIntOrNull() ?: 0),
@@ -501,14 +527,24 @@ class SupportChatActivity : BaseComposeActivity(),
                 android.util.Log.d("SUPPORT_CHAT_LOG", "handleUploadSuccess: params=$params")
                 MyApplication.REF_SMART_APPLICATION?.getSocketRequestManager()
                     ?.emitSocketEvent_SendSupportMessage(
-                        SocketConstant.CHANNEL_CHAT_ON_ENGAGEMENT, JSONObject(params as Map<*, *>), 11
+                        SocketConstant.CHANNEL_CHAT_ON_ENGAGEMENT,
+                        JSONObject(params as Map<*, *>),
+                        11
                     )
             } else {
-                Toast.makeText(this, getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show()
+                Toast.makeText(
+                    this,
+                    getString(R.string.we_are_unable_to_process_your_request),
+                    Toast.LENGTH_SHORT
+                ).show()
             }
         } catch (e: Exception) {
             Log.e(TAG, "handleUploadSuccess error", e)
-            Toast.makeText(this, getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show()
+            Toast.makeText(
+                this,
+                getString(R.string.we_are_unable_to_process_your_request),
+                Toast.LENGTH_SHORT
+            ).show()
         }
     }
 
@@ -523,14 +559,16 @@ class SupportChatActivity : BaseComposeActivity(),
 
     private fun setupSocketCallbacks() {
         MyApplication.REF_SMART_APPLICATION?.getSocketRequestManager()
-            ?.setEmitSuccessCallback_SendSupportMessage(object : SocketRequestManager.EmitSuccessCallback_SendSupportMessage {
+            ?.setEmitSuccessCallback_SendSupportMessage(object :
+                SocketRequestManager.EmitSuccessCallback_SendSupportMessage {
                 override fun onEmitSuccessCallback_SendSupportMessage(jsonObject: JSONObject) {
                     Log.w(TAG, "SendSupportMessage callback: $jsonObject")
                 }
             })
 
         MyApplication.REF_SMART_APPLICATION?.getSocketRequestManager()
-            ?.setEmitSuccessCallback_ReceiveSupportMessage(object : SocketRequestManager.EmitSuccessCallback_ReceiveSupportMessage {
+            ?.setEmitSuccessCallback_ReceiveSupportMessage(object :
+                SocketRequestManager.EmitSuccessCallback_ReceiveSupportMessage {
                 override fun onEmitSuccessCallback_ReceiveSupportMessage(jsonArray: org.json.JSONArray) {
                     Log.w(TAG, "ReceiveSupportMessage callback: $jsonArray")
                     val requestId = chatRequestId
@@ -552,7 +590,11 @@ class SupportChatActivity : BaseComposeActivity(),
                             }
 
                             // Only apply if this response belongs to the current request
-                            if (requestId == chatRequestId && chatHistoryResolved.compareAndSet(false, true)) {
+                            if (requestId == chatRequestId && chatHistoryResolved.compareAndSet(
+                                    false,
+                                    true
+                                )
+                            ) {
                                 socketTimeoutHandler.removeCallbacks(socketTimeoutRunnable)
                                 mMessageList = chatList.toMutableList()
                                 runOnUiThread {
@@ -562,7 +604,10 @@ class SupportChatActivity : BaseComposeActivity(),
                                 Log.d(TAG, "Socket chat history loaded: ${chatList.size} messages")
                             }
                         } else {
-                            Log.w(TAG, "Socket returned empty chat, API already running in parallel")
+                            Log.w(
+                                TAG,
+                                "Socket returned empty chat, API already running in parallel"
+                            )
                         }
                     } catch (e: Exception) {
                         Log.e(TAG, "ReceiveSupportMessage parse error", e)
@@ -608,25 +653,28 @@ class SupportChatActivity : BaseComposeActivity(),
                     messageType = jsonObj.getInt("message_type")
                     createdAt = jsonObj.getString("created_at")
                 }
-                
+
                 val existingLocalMsg = mMessageList.find {
                     it.message == chatMsg.message &&
-                    it.senderId == chatMsg.senderId &&
-                    (it.createdAt.isNullOrEmpty() || it.createdAt == "now" || it.id == null || it.id == 0)
+                            it.senderId == chatMsg.senderId &&
+                            (it.createdAt.isNullOrEmpty() || it.createdAt == "now" || it.id == null || it.id == 0)
                 }
-                
+
                 if (existingLocalMsg != null) {
-                    Log.d(TAG, "Map event: Updating existing local message with server id and createdAt")
+                    Log.d(
+                        TAG,
+                        "Map event: Updating existing local message with server id and createdAt"
+                    )
                     existingLocalMsg.id = chatMsg.id
                     existingLocalMsg.createdAt = chatMsg.createdAt
                     updateMessagesState()
                 } else {
-                    val isDuplicate = mMessageList.any { 
+                    val isDuplicate = mMessageList.any {
                         (it.id != null && chatMsg.id != null && it.id == chatMsg.id && it.id != 0) ||
-                        (it.message == chatMsg.message && 
-                         it.senderId == chatMsg.senderId && 
-                         !it.createdAt.isNullOrEmpty() && 
-                         it.createdAt == chatMsg.createdAt)
+                                (it.message == chatMsg.message &&
+                                        it.senderId == chatMsg.senderId &&
+                                        !it.createdAt.isNullOrEmpty() &&
+                                        it.createdAt == chatMsg.createdAt)
                     }
                     if (!isDuplicate) {
                         mMessageList.add(0, chatMsg)
@@ -657,12 +705,15 @@ class SupportChatActivity : BaseComposeActivity(),
                 } else {
                     data["engagement_id"]?.toString().orEmpty()
                 }
-                
+
                 val currentEngagementId = engagementID.trim()
                 val parsedEngagementId = msgEngagementId.trim()
-                
-                Log.d(TAG, "onEvent: engagementID comparison: current='$currentEngagementId' vs received='$parsedEngagementId'")
-                
+
+                Log.d(
+                    TAG,
+                    "onEvent: engagementID comparison: current='$currentEngagementId' vs received='$parsedEngagementId'"
+                )
+
                 if (parsedEngagementId.equals(currentEngagementId, ignoreCase = true)) {
                     val chatMsg = SupportChatListModel().apply {
                         id = jsonObj.optInt("id", 0)
@@ -672,33 +723,39 @@ class SupportChatActivity : BaseComposeActivity(),
                         messageType = jsonObj.optInt("message_type", 1)
                         createdAt = jsonObj.optString("created_at", "")
                     }
-                    
+
                     // Check if we can update an existing local "now" message
                     val existingLocalMsg = mMessageList.find {
                         it.message == chatMsg.message &&
-                        it.senderId == chatMsg.senderId &&
-                        (it.createdAt.isNullOrEmpty() || it.createdAt == "now" || it.id == null || it.id == 0)
+                                it.senderId == chatMsg.senderId &&
+                                (it.createdAt.isNullOrEmpty() || it.createdAt == "now" || it.id == null || it.id == 0)
                     }
-                    
+
                     if (existingLocalMsg != null) {
-                        Log.d(TAG, "onEvent FCMEvent: Updating existing local message with server id and createdAt")
+                        Log.d(
+                            TAG,
+                            "onEvent FCMEvent: Updating existing local message with server id and createdAt"
+                        )
                         existingLocalMsg.id = chatMsg.id
                         existingLocalMsg.createdAt = chatMsg.createdAt
                         updateMessagesState()
                     } else {
                         // Prevent duplicating if already added using ID or unique combo
-                        val isDuplicate = mMessageList.any { 
+                        val isDuplicate = mMessageList.any {
                             (it.id != null && chatMsg.id != null && it.id == chatMsg.id && it.id != 0) ||
-                            (it.message == chatMsg.message && 
-                             it.senderId == chatMsg.senderId && 
-                             !it.createdAt.isNullOrEmpty() && 
-                             it.createdAt == chatMsg.createdAt)
+                                    (it.message == chatMsg.message &&
+                                            it.senderId == chatMsg.senderId &&
+                                            !it.createdAt.isNullOrEmpty() &&
+                                            it.createdAt == chatMsg.createdAt)
                         }
                         Log.d(TAG, "onEvent: Message duplicate check result=$isDuplicate")
                         if (!isDuplicate) {
                             mMessageList.add(0, chatMsg)
                             updateMessagesState()
-                            Log.d(TAG, "onEvent: Appended new real-time message successfully. Total messages: ${mMessageList.size}")
+                            Log.d(
+                                TAG,
+                                "onEvent: Appended new real-time message successfully. Total messages: ${mMessageList.size}"
+                            )
                         }
                     }
                 } else {
@@ -726,12 +783,15 @@ class SupportChatActivity : BaseComposeActivity(),
                 } else {
                     jsonObj.optString("engagement_id", "")
                 }
-                
+
                 val currentEngagementId = engagementID.trim()
                 val parsedEngagementId = msgEngagementId.trim()
-                
-                Log.d(TAG, "CustomerRequestSocket: engagementID comparison: current='$currentEngagementId' vs received='$parsedEngagementId'")
-                
+
+                Log.d(
+                    TAG,
+                    "CustomerRequestSocket: engagementID comparison: current='$currentEngagementId' vs received='$parsedEngagementId'"
+                )
+
                 if (parsedEngagementId.equals(currentEngagementId, ignoreCase = true)) {
                     val chatMsg = SupportChatListModel().apply {
                         id = jsonObj.optInt("id", 0)
@@ -741,33 +801,42 @@ class SupportChatActivity : BaseComposeActivity(),
                         messageType = jsonObj.optInt("message_type", 1)
                         createdAt = jsonObj.optString("created_at", "")
                     }
-                    
+
                     // Check if we can update an existing local "now" message
                     val existingLocalMsg = mMessageList.find {
                         it.message == chatMsg.message &&
-                        it.senderId == chatMsg.senderId &&
-                        (it.createdAt.isNullOrEmpty() || it.createdAt == "now" || it.id == null || it.id == 0)
+                                it.senderId == chatMsg.senderId &&
+                                (it.createdAt.isNullOrEmpty() || it.createdAt == "now" || it.id == null || it.id == 0)
                     }
-                    
+
                     if (existingLocalMsg != null) {
-                        Log.d(TAG, "CustomerRequestSocket: Updating existing local message with server id and createdAt")
+                        Log.d(
+                            TAG,
+                            "CustomerRequestSocket: Updating existing local message with server id and createdAt"
+                        )
                         existingLocalMsg.id = chatMsg.id
                         existingLocalMsg.createdAt = chatMsg.createdAt
                         updateMessagesState()
                     } else {
                         // Prevent duplicating if already added using ID or unique combo
-                        val isDuplicate = mMessageList.any { 
+                        val isDuplicate = mMessageList.any {
                             (it.id != null && chatMsg.id != null && it.id == chatMsg.id && it.id != 0) ||
-                            (it.message == chatMsg.message && 
-                             it.senderId == chatMsg.senderId && 
-                             !it.createdAt.isNullOrEmpty() && 
-                             it.createdAt == chatMsg.createdAt)
+                                    (it.message == chatMsg.message &&
+                                            it.senderId == chatMsg.senderId &&
+                                            !it.createdAt.isNullOrEmpty() &&
+                                            it.createdAt == chatMsg.createdAt)
                         }
-                        Log.d(TAG, "CustomerRequestSocket: Message duplicate check result=$isDuplicate")
+                        Log.d(
+                            TAG,
+                            "CustomerRequestSocket: Message duplicate check result=$isDuplicate"
+                        )
                         if (!isDuplicate) {
                             mMessageList.add(0, chatMsg)
                             updateMessagesState()
-                            Log.d(TAG, "CustomerRequestSocket: Appended new real-time message successfully. Total messages: ${mMessageList.size}")
+                            Log.d(
+                                TAG,
+                                "CustomerRequestSocket: Appended new real-time message successfully. Total messages: ${mMessageList.size}"
+                            )
                         }
                     }
                 } else {
@@ -787,14 +856,18 @@ class SupportChatActivity : BaseComposeActivity(),
     // ─────────────────── Camera / Gallery ───────────────────
 
     private fun callCropCamera() {
-        val options = arrayOf(getString(R.string.lbl_take_camera_picture), getString(R.string.lbl_choose_from_gallery))
+        val options = arrayOf(
+            getString(R.string.lbl_take_camera_picture),
+            getString(R.string.lbl_choose_from_gallery)
+        )
         AlertDialog.Builder(this)
             .setTitle(getString(R.string.lbl_set_profile_photo))
             .setItems(options) { _, which ->
                 when (which) {
                     0 -> takePhoto()
                     1 -> {
-                        val intent = Intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI)
+                        val intent =
+                            Intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI)
                         galleryLauncher.launch(intent)
                     }
                 }
@@ -822,15 +895,17 @@ class SupportChatActivity : BaseComposeActivity(),
         cameraLauncher.launch(photoTakenUri)
     }
 
-    private val cameraLauncher = registerForActivityResult(ActivityResultContracts.TakePicture()) { success ->
-        if (success) photoTakenUri?.let { cropImageIntent(it) }
-    }
-
-    private val galleryLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-        if (result.resultCode == Activity.RESULT_OK) {
-            result.data?.data?.let { cropImageIntent(it) }
+    private val cameraLauncher =
+        registerForActivityResult(ActivityResultContracts.TakePicture()) { success ->
+            if (success) photoTakenUri?.let { cropImageIntent(it) }
         }
-    }
+
+    private val galleryLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            if (result.resultCode == Activity.RESULT_OK) {
+                result.data?.data?.let { cropImageIntent(it) }
+            }
+        }
 
     private fun cropImageIntent(uri: Uri) {
         val options = CropImageContractOptions(uri, CropImageOptions())
@@ -841,7 +916,8 @@ class SupportChatActivity : BaseComposeActivity(),
         if (result.isSuccessful) {
             try {
                 val selectedUri = result.uriContent ?: return@registerForActivityResult
-                val bitmap = BitmapFactory.decodeStream(contentResolver.openInputStream(selectedUri))
+                val bitmap =
+                    BitmapFactory.decodeStream(contentResolver.openInputStream(selectedUri))
                 saveImage(bitmap)
             } catch (e: Exception) {
                 Log.e(TAG, "cropImage error", e)
