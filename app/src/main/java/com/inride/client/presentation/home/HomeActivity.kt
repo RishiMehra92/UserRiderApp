@@ -219,6 +219,7 @@ import com.inride.client.core.util.SocketDebugOverlay
 import com.inride.client.core.network.socket.SocketConnectionStatusEvent
 import com.inride.client.BuildConfig
 import com.inride.client.core.util.HomeUtil
+import com.inride.client.core.util.BiddingTextHelper
 import com.inride.client.presentation.home.helper.PromoHelper
 import com.inride.client.presentation.home.helper.SearchHelper
 import com.inride.client.domain.models.LocationModel
@@ -1535,6 +1536,19 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         composePromoBanner?.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
             logger.d("PromoBanner: onLayoutChange triggered, visibility=${composePromoBanner?.visibility}")
             updateMapOverlayPositions()
+            updateBusyBannerPosition("PROMO_STRIP_LAYOUT_CHANGED")
+        }
+
+        composeChasingPromoBanner?.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+            updateBusyBannerPosition("PROMO_PROGRESS_LAYOUT_CHANGED")
+        }
+
+        binding!!.includeFindDriver.swipeLayoutDriver.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+            updateBusyBannerPosition("CASHBACK_STRIP_LAYOUT_CHANGED")
+        }
+
+        binding!!.includeFindDriver.slidingLayoutConfirm.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+            updateBusyBannerPosition("BOTTOM_SHEET_LAYOUT_CHANGED")
         }
 
         lifecycleScope.launch {
@@ -4544,6 +4558,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             binding?.includeFindDriver?.composeChasingPromoBanner?.visibility = View.GONE
             removeInAppBanner()
             removeInAppStory()
+            updateBusyBannerPosition("CASHBACK_STRIP_FORCE_HIDDEN")
             return
         }
 
@@ -4555,6 +4570,9 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         binding?.includeFindDriver?.llCashBackDriver?.visibility = View.GONE
 
         binding?.includeFindDriver?.composePromoBanner?.visibility = visibility
+        updateBusyBannerPosition(
+            if (visible) "PROMO_STRIP_VISIBILITY_VISIBLE" else "PROMO_STRIP_VISIBILITY_GONE"
+        )
     }
 
     /**
@@ -5447,10 +5465,11 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 Preferences.save(mContext, Preferences.SharingUrl, body.data?.sharingUrl ?: "")
 
                 val gson = Gson()
-                Preferences.save(
-                    mContext,
-                    Preferences.BID_MESAGE,
-                    gson.toJson(body.data?.biddingText)
+                BiddingTextHelper.saveBiddingText(
+                    context = mContext,
+                    biddingText = body.data?.biddingText,
+                    source = "get_settings",
+                    locale = com.inride.client.core.util.LocaleHelper.getLanguage(mContext) ?: "en"
                 )
                 Preferences.save(
                     mContext,
@@ -7410,6 +7429,9 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
     fun setChasingBannerVisibility(visible: Boolean) {
         binding?.includeFindDriver?.composeChasingPromoBanner?.visibility =
             if (visible) android.view.View.VISIBLE else android.view.View.GONE
+        updateBusyBannerPosition(
+            if (visible) "PROMO_PROGRESS_VISIBLE" else "PROMO_PROGRESS_HIDDEN"
+        )
     }
 
     fun setupPromoBannerCompose() {
@@ -8417,29 +8439,9 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             include.tvNoRegionTitle.text = title
             include.llNoRegionFound.visibility = View.VISIBLE
 
-            // Position the banner just above the bottom sheet using real screen coordinates.
-            // This is independent of promo strip visibility — no stale state possible.
             include.llNoRegionFound.post {
-                positionBusyBannerAboveSheet()
+                updateBusyBannerPosition("VEHICLE_BUSY")
                 mapHelper.updateFindDriverCameraBounds("BusyBannerShown")
-
-                val promoVisible = include.composePromoBanner.visibility == View.VISIBLE
-                val bannerHeight = include.llNoRegionFound.height
-                android.util.Log.d(
-                    "FIND_DRIVER_BUSY_BANNER",
-                    "category=$title\n" +
-                    "promo_strip_visible=$promoVisible\n" +
-                    "banner_shown=true\n" +
-                    "overlap_prevented=true\n" +
-                    "banner_height=$bannerHeight"
-                )
-                android.util.Log.d(
-                    "FIND_DRIVER_LAYOUT_FLOW",
-                    "reason=BUSY_BANNER_SHOWN\n" +
-                    "promo_strip_visible=$promoVisible\n" +
-                    "bottom_sheet_recalculated=true\n" +
-                    "busy_banner_margin_updated=true"
-                )
             }
 
             // Auto-hide after 4.5 seconds
@@ -8448,53 +8450,90 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         }
     }
 
-    /**
-     * Positions llNoRegionFound (busy banner) just above the current top of the bottom sheet.
-     * Called after the view is laid out so we have real height measurements.
-     * Works correctly regardless of promo strip visibility.
-     */
-    private fun positionBusyBannerAboveSheet() {
-        val include = binding?.includeFindDriver ?: return
-        val rootView = binding?.root ?: return
+    private data class FindDriverSpacingSnapshot(
+        val promoStripVisible: Boolean,
+        val cashbackStripVisible: Boolean,
+        val promoProgressVisible: Boolean,
+        val bottomSheetTop: Int,
+        val anchor: String,
+        val anchorTop: Int,
+        val busyBannerBottomMargin: Int,
+        val resolvedBannerTop: Int,
+        val bannerHeight: Int,
+        val bannerMarginUpdated: Boolean = false
+    )
 
-        // Get the sheet's current top position on screen
+    private fun buildFindDriverSpacingSnapshot(): FindDriverSpacingSnapshot? {
+        val include = binding?.includeFindDriver ?: return null
+        val bannerParent = include.llNoRegionFound.parent as? View ?: return null
+        if (bannerParent.height <= 0 || include.slidingLayoutConfirm.height <= 0) return null
+
+        val density = resources.displayMetrics.density
+        val gap = (8 * density).toInt()
+        val bannerHeight = include.llNoRegionFound.height.takeIf { it > 0 }
+            ?: (44 * density).toInt()
+
+        val parentLoc = IntArray(2)
+        bannerParent.getLocationOnScreen(parentLoc)
         val sheetLoc = IntArray(2)
         include.slidingLayoutConfirm.getLocationOnScreen(sheetLoc)
-        val sheetTopOnScreen = sheetLoc[1]
 
-        val rootLoc = IntArray(2)
-        rootView.getLocationOnScreen(rootLoc)
-        val rootTopOnScreen = rootLoc[1]
+        val sheetTopInParent = (sheetLoc[1] - parentLoc[1]).coerceIn(0, bannerParent.height)
+        val promoStripVisible = include.composePromoBanner.visibility == View.VISIBLE &&
+            include.composePromoBanner.height > 0
+        val cashbackStripVisible = include.swipeLayoutDriver.visibility == View.VISIBLE &&
+            include.llCashBackDriver.visibility == View.VISIBLE &&
+            include.swipeLayoutDriver.height > 0
+        val promoProgressVisible = promoStripVisible && promoBannerState.showProgress
 
-        // Convert to local Y within the root view
-        val sheetTopLocal = sheetTopOnScreen - rootTopOnScreen
+        data class AnchorCandidate(val anchor: String, val topInParent: Int)
+        val anchorCandidates = mutableListOf<AnchorCandidate>()
 
-        val bannerHeight = if (include.llNoRegionFound.height > 0)
-            include.llNoRegionFound.height else (44 * resources.displayMetrics.density).toInt()
-        val gap = (8 * resources.displayMetrics.density).toInt()
-
-        // Place the banner so its BOTTOM is gap above the sheet top
-        val bannerBottomY = sheetTopLocal - gap
-        val bannerTopY = (bannerBottomY - bannerHeight).coerceAtLeast(0)
-
-        // Apply as translationY on the banner (it's alignParentBottom in XML; we override with translation)
-        // We need to set its Y position directly in its parent coordinate space.
-        // The banner is a direct child of clickOFBackgroundMap (match_parent RelativeLayout).
-        // alignParentBottom puts its bottom at parent bottom. We shift it up so bottom = bannerBottomY.
-        val parentHeight = (include.llNoRegionFound.parent as? android.view.View)?.height ?: 0
-        if (parentHeight > 0) {
-            // layoutParams.bottomMargin = parentHeight - bannerBottomY - bannerHeight not reliable mid-draw;
-            // use translationY instead: default bottom = parentBottom, shift up by (parentHeight - bannerBottomY)
-            val translationNeeded = -(parentHeight - bannerBottomY).toFloat()
-            include.llNoRegionFound.translationY = translationNeeded
+        if (promoStripVisible) {
+            val promoLoc = IntArray(2)
+            include.composePromoBanner.getLocationOnScreen(promoLoc)
+            anchorCandidates += AnchorCandidate(
+                anchor = "ABOVE_PROMO_STRIP",
+                topInParent = (promoLoc[1] - parentLoc[1]).coerceIn(0, bannerParent.height)
+            )
         }
 
-        android.util.Log.d(
-            "FIND_DRIVER_BUSY_BANNER",
-            "sheet_top_local=$sheetTopLocal\n" +
-            "banner_height=$bannerHeight\n" +
-            "banner_bottom_y=$bannerBottomY\n" +
-            "parent_height=$parentHeight"
+        if (cashbackStripVisible) {
+            val cashbackLoc = IntArray(2)
+            include.swipeLayoutDriver.getLocationOnScreen(cashbackLoc)
+            anchorCandidates += AnchorCandidate(
+                anchor = "ABOVE_PROMO_STRIP",
+                topInParent = (cashbackLoc[1] - parentLoc[1]).coerceIn(0, bannerParent.height)
+            )
+        }
+
+        if (include.composeChasingPromoBanner.visibility == View.VISIBLE &&
+            include.composeChasingPromoBanner.height > 0
+        ) {
+            val chasingLoc = IntArray(2)
+            include.composeChasingPromoBanner.getLocationOnScreen(chasingLoc)
+            anchorCandidates += AnchorCandidate(
+                anchor = "ABOVE_PROMO_STRIP",
+                topInParent = (chasingLoc[1] - parentLoc[1]).coerceIn(0, bannerParent.height)
+            )
+        }
+
+        val selectedAnchor = anchorCandidates.minByOrNull { it.topInParent }
+        val anchorTop = selectedAnchor?.topInParent ?: sheetTopInParent
+        val anchorName = selectedAnchor?.anchor ?: "ABOVE_BOTTOM_SHEET"
+        val bottomMargin = (bannerParent.height - anchorTop + gap).coerceAtLeast(gap)
+        val bannerTop = (anchorTop - gap - bannerHeight).coerceAtLeast(0)
+
+        return FindDriverSpacingSnapshot(
+            promoStripVisible = promoStripVisible,
+            cashbackStripVisible = cashbackStripVisible,
+            promoProgressVisible = promoProgressVisible,
+            bottomSheetTop = sheetTopInParent,
+            anchor = anchorName,
+            anchorTop = anchorTop,
+            busyBannerBottomMargin = bottomMargin,
+            resolvedBannerTop = bannerTop,
+            bannerHeight = bannerHeight
         )
     }
 
@@ -8508,6 +8547,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 include.llNoRegionFound.visibility = View.GONE
                 include.llNoRegionFound.removeCallbacks(hideBusyBannerRunnable)
                 mapHelper.updateFindDriverCameraBounds("BusyBannerHidden")
+                updateBusyBannerPosition("BUSY_BANNER_HIDDEN")
             }
         }
     }
@@ -8517,19 +8557,61 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         // Spacer and stacking logic are no longer needed.
     }
 
-    fun updateFindDriverDynamicSpacing(reason: String) {
-        // Re-position the busy banner if it is currently visible.
+    fun updateBusyBannerPosition(reason: String) {
         val include = binding?.includeFindDriver ?: return
-        if (include.llNoRegionFound.visibility == View.VISIBLE) {
-            include.llNoRegionFound.post { positionBusyBannerAboveSheet() }
+        var spacing = buildFindDriverSpacingSnapshot()
+        var busyBannerMarginUpdated = false
+
+        if (include.llNoRegionFound.visibility == View.VISIBLE && spacing != null) {
+            val params = include.llNoRegionFound.layoutParams as? RelativeLayout.LayoutParams
+            if (params != null && params.bottomMargin != spacing.busyBannerBottomMargin) {
+                params.bottomMargin = spacing.busyBannerBottomMargin
+                include.llNoRegionFound.layoutParams = params
+                busyBannerMarginUpdated = true
+            }
+            if (include.llNoRegionFound.translationY != 0f) {
+                include.llNoRegionFound.translationY = 0f
+                busyBannerMarginUpdated = true
+            }
         }
+
+        if (busyBannerMarginUpdated) {
+            include.llNoRegionFound.requestLayout()
+        }
+        spacing = spacing?.copy(bannerMarginUpdated = busyBannerMarginUpdated)
+
         android.util.Log.d(
             "FIND_DRIVER_LAYOUT_FLOW",
             "reason=$reason\n" +
-            "promo_strip_visible=${include.composePromoBanner.visibility == View.VISIBLE}\n" +
+            "promo_strip_visible=${spacing?.promoStripVisible ?: (include.composePromoBanner.visibility == View.VISIBLE)}\n" +
             "bottom_sheet_recalculated=true\n" +
-            "busy_banner_margin_updated=true"
+            "busy_banner_margin_updated=$busyBannerMarginUpdated"
         )
+
+        if (include.llNoRegionFound.visibility == View.VISIBLE && spacing != null) {
+            val fullTitle = include.tvNoRegionTitle.text?.toString().orEmpty()
+            val categoryName = fullTitle.substringBefore(" ${getString(R.string.cars_busy)}").ifBlank {
+                fullTitle
+            }
+            android.util.Log.d(
+                "FIND_DRIVER_BUSY_BANNER",
+                "reason=$reason\n" +
+                "category=$categoryName\n" +
+                "promo_strip_visible=${spacing.promoStripVisible}\n" +
+                "cashback_strip_visible=${spacing.cashbackStripVisible}\n" +
+                "promo_progress_visible=${spacing.promoProgressVisible}\n" +
+                "anchor=${spacing.anchor}\n" +
+                "banner_margin_updated=${spacing.bannerMarginUpdated}\n" +
+                "overlap_prevented=true\n" +
+                "top_margin=${spacing.resolvedBannerTop}\n" +
+                "bottom_margin=${spacing.busyBannerBottomMargin}\n" +
+                "bottom_sheet_top=${spacing.bottomSheetTop}"
+            )
+        }
+    }
+
+    fun updateFindDriverDynamicSpacing(reason: String) {
+        updateBusyBannerPosition(reason)
     }
 
 

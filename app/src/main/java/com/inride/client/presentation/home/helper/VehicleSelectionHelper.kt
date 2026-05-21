@@ -73,6 +73,7 @@ class VehicleSelectionHelper(private val activity: HomeActivity) {
         )
         activity.refreshVehicleLists()
         activity.refreshDriverMarkers()
+        activity.updateFindDriverDynamicSpacing("VEHICLE_CATEGORY_CHANGED")
     }
 
     fun handleHourlyIncrement(index: Int, isSecondList: Boolean) {

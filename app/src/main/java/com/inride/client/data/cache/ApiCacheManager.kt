@@ -120,6 +120,7 @@ object ApiCacheManager {
         // Clear localized data stored directly in preferences
         Preferences.save(context, Preferences.KEY_HOME_TAB_LIST, "")
         Preferences.save(context, Preferences.BID_MESAGE, "")
+        Preferences.save(context, Preferences.KEY_BIDDING_TEXT_SETTING, "")
         Preferences.save(context, Preferences.CANCELATION_REASON, "")
         Preferences.save(context, Preferences.HOURLY_LIST, "")
         Preferences.save(context, Preferences.LAST_MESSAGE, "")

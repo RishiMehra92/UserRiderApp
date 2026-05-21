@@ -94,8 +94,10 @@ class RefrralHelper(private val activity: HomeActivity) {
             // Skip shimmer — just update fares in-place after API response
             activity.callApiGetRegionFare(showShimmer = false)
             logger.e("PromoBanner applied promo: ${activity.appliedPromo}")
+            activity.updateFindDriverDynamicSpacing("PROMO_APPLIED")
             Handler(android.os.Looper.getMainLooper()).postDelayed({
                 activity.promoHelper.hidePromoBanner()
+                activity.updateFindDriverDynamicSpacing("PROMO_APPLIED_BANNER_HIDDEN")
                 // Play firework after sheet has settled to half-expanded
                 logger.d("apply_code_clicked: banner_setting")
                 logger.d("promo_layout_update_started")
@@ -179,11 +181,13 @@ class RefrralHelper(private val activity: HomeActivity) {
                                 // Skip shimmer — just update fares in-place after API response
                                 activity.apiHelper.callApiGetRegionFare(showShimmer = false)
                                 activity.refreshVehicleLists()
+                                activity.updateFindDriverDynamicSpacing("PROMO_APPLIED")
 
                                 // Play firework after sheet settles
                                 logger.d("apply_code_clicked: success")
                                 logger.d("promo_layout_update_started")
                                 Handler(android.os.Looper.getMainLooper()).postDelayed({
+                                    activity.updateFindDriverDynamicSpacing("PROMO_APPLIED_LAYOUT_SETTLED")
                                     logger.d("promo_layout_update_completed")
                                     activity.showFireAnimation()
                                     logger.d("recenter_after_promo_layout")

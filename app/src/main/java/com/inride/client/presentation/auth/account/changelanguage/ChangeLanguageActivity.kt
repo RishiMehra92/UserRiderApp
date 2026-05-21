@@ -9,6 +9,7 @@ import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.google.gson.Gson
 import com.inride.client.core.util.HomeUtil
 import com.inride.client.R
 import com.inride.client.core.util.MyApplication
@@ -23,7 +24,10 @@ import com.inride.client.presentation.auth.account.changelanguage.ui.LanguageIte
 import com.inride.client.core.base.BaseComposeActivity
 import com.inride.client.core.util.LocaleHelper
 import com.inride.client.core.util.Utils
+import com.inride.client.core.util.BiddingTextHelper
+import com.inride.client.core.util.EncryptionUtils
 import com.inride.client.data.remote.response.changelangugage.ChangeLanguageModel
+import com.inride.client.domain.models.settingModel.SettingResponse
 import com.inride.client.domain.models.verifyOTP.VerifyOTPResponse
 import com.inride.client.presentation.auth.splash.SplashScreenActivity
 import com.inride.client.data.cache.ApiCacheManager
@@ -38,6 +42,7 @@ class ChangeLanguageActivity : BaseComposeActivity() {
 
     private var mReceiver: BroadcastReceiver? = null
     private var selectedLanguage: String = ""
+    private var pendingLocalizedSettingsRefresh = false
 
     // ─────────────────────────────────────────────────────────────
     // LIFECYCLE
@@ -117,6 +122,22 @@ class ChangeLanguageActivity : BaseComposeActivity() {
                 }
             }
         }
+
+        viewModel.settingsState.observe(this) { result ->
+            when (result) {
+                is BaseResult.Loading -> {
+                    uiState = uiState.copy(isLoading = true)
+                }
+                is BaseResult.Success -> {
+                    uiState = uiState.copy(isLoading = false)
+                    handleSettingsResponse(result.data)
+                }
+                is BaseResult.Error -> {
+                    uiState = uiState.copy(isLoading = false)
+                    navigateToSplashAfterLanguageChange()
+                }
+            }
+        }
     }
 
     // ─────────────────────────────────────────────────────────────
@@ -188,11 +209,12 @@ class ChangeLanguageActivity : BaseComposeActivity() {
             data.flag == 200 -> {
                 ApiCacheManager.invalidateAll(this)
                 LocaleHelper.setLocale(this, selectedLanguage)
-                val intent = Intent(this, SplashScreenActivity::class.java).apply {
-                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                pendingLocalizedSettingsRefresh = true
+                val settingsParams = HashMap<String, String>().apply {
+                    put("access_token", Preferences.get(this@ChangeLanguageActivity, Preferences.ACCESS_TOKEN))
+                    HomeUtil().putDefaultParams(this)
                 }
-                startActivity(intent)
-                finishAffinity()
+                viewModel.getSettings(settingsParams)
             }
             data.flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
             data.flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal() -> {
@@ -202,6 +224,53 @@ class ChangeLanguageActivity : BaseComposeActivity() {
                 somethingWentWrongDialog()
             }
         }
+    }
+
+    private fun handleSettingsResponse(data: SettingResponse?) {
+        if (!pendingLocalizedSettingsRefresh || data == null || data.flag != 200) {
+            navigateToSplashAfterLanguageChange()
+            return
+        }
+
+        val resolvedData = if (data.data != null) {
+            data.data
+        } else {
+            try {
+                val decrypted = EncryptionUtils.decrypt(data.encryptData ?: "")
+                if (decrypted.isNullOrEmpty()) null
+                else Gson().fromJson(
+                    decrypted,
+                    com.inride.client.domain.models.settingModel.Data::class.java
+                )
+            } catch (_: Exception) {
+                null
+            }
+        }
+
+        val locale = Preferences.get(this, Preferences.KEY_LANGUAGE).ifEmpty { selectedLanguage }
+        val saved = BiddingTextHelper.saveBiddingText(
+            context = this,
+            biddingText = resolvedData?.biddingText,
+            source = "get_settings",
+            locale = locale
+        )
+        android.util.Log.d(
+            "BIDDING_TEXT_FLOW",
+            "source=language_change\n" +
+                "locale=$locale\n" +
+                "get_settings_called=true\n" +
+                "saved_to_preferences=$saved"
+        )
+        navigateToSplashAfterLanguageChange()
+    }
+
+    private fun navigateToSplashAfterLanguageChange() {
+        pendingLocalizedSettingsRefresh = false
+        val intent = Intent(this, SplashScreenActivity::class.java).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+        }
+        startActivity(intent)
+        finishAffinity()
     }
 
 

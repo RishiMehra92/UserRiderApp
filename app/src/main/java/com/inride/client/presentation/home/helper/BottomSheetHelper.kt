@@ -176,6 +176,7 @@ class BottomSheetHelper(private val activity: HomeActivity) {
                             "sheetState=COLLAPSED " +
                             "vehicleListVisible=${activity.recyclerViewVehicleSecond?.visibility == View.VISIBLE} " +
                             "showPaymentCard=true")
+                        activity.updateFindDriverDynamicSpacing("BOTTOM_SHEET_COLLAPSED")
                     }
                     BottomSheetBehavior.STATE_EXPANDED -> {
                         // Expanded (75% max): full vehicle list, payment card STILL VISIBLE
@@ -201,12 +202,14 @@ class BottomSheetHelper(private val activity: HomeActivity) {
                             "sheetState=EXPANDED " +
                             "vehicleListVisible=${activity.recyclerViewVehicle?.visibility == View.VISIBLE} " +
                             "showPaymentCard=true")
+                        activity.updateFindDriverDynamicSpacing("BOTTOM_SHEET_EXPANDED")
                     }
                 }
                 if (activity.promoBannerState.isVisible) {
                     activity.binding!!.includeFindDriver.composePromoBanner.visibility = View.VISIBLE
                     activity.binding!!.includeFindDriver.composePromoBanner.alpha = 1f
                 }
+                activity.updateFindDriverDynamicSpacing("BOTTOM_SHEET_STATE_CHANGED_$newState")
             }
 
             override fun onSlide(bottomSheet: View, slideOffset: Float) {
@@ -231,6 +234,7 @@ class BottomSheetHelper(private val activity: HomeActivity) {
 
                 // Requirement Step 5: Smoothly recenter while sliding (debounced to avoid jitter)
                 activity.mapHelper.updateFindDriverCameraBoundsDebounced("bottom_sheet_sliding")
+                activity.updateFindDriverDynamicSpacing("BOTTOM_SHEET_SLIDING")
             }
         })
         activity.behaviorConfirmButton!!.addBottomSheetCallback(object : BottomSheetCallback() {

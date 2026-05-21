@@ -209,6 +209,7 @@ class PromotionActivity : BaseComposeActivity() {
 
     private fun mapToUiItem(promo: Promotion, index: Int, currency: String): PromotionItemUi {
         val cashbackeyList = promo.cashbackeyList
+        val displayCurrency = localizedPromotionCurrency(currency)
 
         // ── Cashback label + value ─────────────────────────────────────────
         // Use the first cashbackeyList entry: key = label, values = pre-formatted amount.
@@ -219,9 +220,9 @@ class PromotionActivity : BaseComposeActivity() {
             getString(R.string.maximum_cashback)
         }
         val maxCashbackValue = if (!cashbackeyList.isNullOrEmpty()) {
-            cashbackeyList[0].values ?: "${promo.discountMaximum ?: 0}$currency"
+            localizeSarValue(cashbackeyList[0].values ?: "${promo.discountMaximum ?: 0}$displayCurrency")
         } else {
-            "${promo.discountMaximum ?: 0}$currency"
+            "${promo.discountMaximum ?: 0}$displayCurrency"
         }
 
         // ── Time left ─────────────────────────────────────────────────────
@@ -269,6 +270,24 @@ class PromotionActivity : BaseComposeActivity() {
             cashBackListJson = cashBackJson,
             subDesc = promo.subDesc ?: ""
         )
+    }
+
+    private fun localizedPromotionCurrency(currency: String): String {
+        val language = Preferences.get(this, Preferences.KEY_LANGUAGE).ifEmpty { "en" }
+        return if (language == "ar" && currency.equals("SAR", ignoreCase = true)) {
+            getString(R.string.sar)
+        } else {
+            currency
+        }
+    }
+
+    private fun localizeSarValue(value: String): String {
+        val language = Preferences.get(this, Preferences.KEY_LANGUAGE).ifEmpty { "en" }
+        return if (language == "ar") {
+            value.replace("SAR", getString(R.string.sar), ignoreCase = true)
+        } else {
+            value
+        }
     }
 
     /**

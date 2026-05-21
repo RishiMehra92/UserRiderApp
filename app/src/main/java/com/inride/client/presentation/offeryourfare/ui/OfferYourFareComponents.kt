@@ -42,48 +42,65 @@ import com.inride.client.presentation.components.PoppinsText
 fun FareInputField(
     currency: String,
     fareText: String,
+    errorMessage: String?,
     onFareTextChanged: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Box(
-        modifier = modifier
-            .width(IntrinsicSize.Min)
-            .clip(RoundedCornerShape(12.dp))
-            .background(Color(0xFFE8EAF0), RoundedCornerShape(12.dp))
-            .padding(horizontal = 24.dp, vertical = 6.dp),
-        contentAlignment = Alignment.Center
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        androidx.compose.runtime.CompositionLocalProvider(
-            androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr
+        Box(
+            modifier = Modifier
+                .width(IntrinsicSize.Min)
+                .clip(RoundedCornerShape(12.dp))
+                .background(Color(0xFFE8EAF0), RoundedCornerShape(12.dp))
+                .padding(horizontal = 24.dp, vertical = 6.dp),
+            contentAlignment = Alignment.Center
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                PoppinsText(
-                    text = currency,
-                    fontSize = 28.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = InRideColors.DarkBlue
-                )
-                Spacer(modifier = Modifier.width(6.dp))
-                BasicTextField(
-                    value = fareText,
-                    onValueChange = { newValue ->
-                        // Only allow digits, max 4 chars
-                        val filtered = newValue.filter { it.isDigit() }.take(4)
-                        onFareTextChanged(filtered)
-                    },
-                    textStyle = TextStyle(
-                        fontFamily = PoppinsFamily,
-                        fontWeight = FontWeight.Bold,
+            androidx.compose.runtime.CompositionLocalProvider(
+                androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    PoppinsText(
+                        text = currency,
                         fontSize = 28.sp,
-                        color = InRideColors.DarkBlue,
-                        textAlign = TextAlign.Start
-                    ),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    singleLine = true,
-                    cursorBrush = SolidColor(InRideColors.DarkBlue),
-                    modifier = Modifier.widthIn(min = 24.dp)
-                )
+                        fontWeight = FontWeight.Bold,
+                        color = InRideColors.DarkBlue
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    BasicTextField(
+                        value = fareText,
+                        onValueChange = { newValue ->
+                            val filtered = newValue.filter { it.isDigit() }.take(4)
+                            onFareTextChanged(filtered)
+                        },
+                        textStyle = TextStyle(
+                            fontFamily = PoppinsFamily,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 28.sp,
+                            color = InRideColors.DarkBlue,
+                            textAlign = TextAlign.Start
+                        ),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        singleLine = true,
+                        cursorBrush = SolidColor(InRideColors.DarkBlue),
+                        modifier = Modifier.widthIn(min = 24.dp)
+                    )
+                }
             }
+        }
+
+        if (!errorMessage.isNullOrEmpty()) {
+            Spacer(modifier = Modifier.height(10.dp))
+            PoppinsText(
+                text = errorMessage,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Medium,
+                color = InRideColors.Red,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp)
+            )
         }
     }
 }

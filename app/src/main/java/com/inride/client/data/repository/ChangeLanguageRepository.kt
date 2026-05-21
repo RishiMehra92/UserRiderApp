@@ -5,6 +5,7 @@ import com.inride.client.core.base.BaseRepository
 import com.inride.client.core.base.BaseResult
 import com.inride.client.core.network.retrofit.ApiInterface
 import com.inride.client.data.remote.response.changelangugage.ChangeLanguageModel
+import com.inride.client.domain.models.settingModel.SettingResponse
 import javax.inject.Inject
 
 /**
@@ -22,5 +23,9 @@ class ChangeLanguageRepository @Inject constructor(
 
      suspend fun changeLanguage(params: HashMap<String, String>): BaseResult<VerifyOTPResponse> {
         return execute { apiServiceNew.callSignUpApi(params) }
+    }
+
+    suspend fun getSettings(params: Map<String, String>): BaseResult<SettingResponse> {
+        return execute { apiServiceNew.getSetting(params) }
     }
 }

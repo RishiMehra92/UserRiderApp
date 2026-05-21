@@ -7,10 +7,12 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -31,6 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -43,6 +46,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import android.util.Log
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.components.PoppinsButton
@@ -518,32 +522,62 @@ fun RegionDetailContent(
     popupBottomText: String,
     bannerImageUrl: String?,
     @DrawableRes placeholderRes: Int = R.drawable.cash_new,
+    onClose: () -> Unit = {},
     regionDetailContent: @Composable () -> Unit = {}
 ) {
+    val resolvedImageUrl = bannerImageUrl.orEmpty()
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .background(Color.White)
     ) {
-        // Banner image
-        PicassoImage(
-            imageUrl = bannerImageUrl,
-            placeholderRes = placeholderRes,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(200.dp)
-                .clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp))
-        )
-        // Drag handle
         Box(
             modifier = Modifier
-                .align(Alignment.CenterHorizontally)
-                .padding(top = 8.dp)
-                .width(30.dp)
-                .height(7.dp)
-                .clip(RoundedCornerShape(4.dp))
-                .background(Color.LightGray)
-        )
+                .fillMaxWidth()
+                .heightIn(min = 180.dp, max = 240.dp)
+                .aspectRatio(1.9f)
+                .onSizeChanged { size ->
+                    Log.d(
+                        "VEHICLE_DETAIL_IMAGE_FLOW",
+                        "vehicle_type=$regionName\n" +
+                            "image_url=$resolvedImageUrl\n" +
+                            "container_width=${size.width}\n" +
+                            "container_height=${size.height}\n" +
+                            "scale_type=FIT_CENTER\n" +
+                            "image_loaded=${resolvedImageUrl.isNotEmpty()}\n" +
+                            "image_clipped=false"
+                    )
+                },
+            contentAlignment = Alignment.Center
+        ) {
+            PicassoImage(
+                imageUrl = bannerImageUrl,
+                placeholderRes = placeholderRes,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 180.dp, max = 240.dp)
+            )
+
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(top = 12.dp)
+                    .width(42.dp)
+                    .height(6.dp)
+                    .clip(RoundedCornerShape(4.dp))
+                    .background(Color(0xFFD8D8E2))
+            )
+
+            Image(
+                painter = painterResource(R.drawable.ic_close),
+                contentDescription = "Close",
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .padding(start = 12.dp, top = 12.dp)
+                    .size(28.dp)
+                    .clickable(onClick = onClose)
+            )
+        }
         // Region name
         Spacer(Modifier.height(10.dp))
         Text(
@@ -551,7 +585,10 @@ fun RegionDetailContent(
             color = Color.Black,
             fontSize = 15.sp,
             fontFamily = poppinsSemiBold,
-            modifier = Modifier.align(Alignment.CenterHorizontally)
+            textAlign = TextAlign.Center,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp)
         )
         // Region desc
         Spacer(Modifier.height(10.dp))
@@ -560,7 +597,10 @@ fun RegionDetailContent(
             color = Color.Black,
             fontSize = 13.sp,
             fontFamily = poppinsRegular,
-            modifier = Modifier.align(Alignment.CenterHorizontally)
+            textAlign = TextAlign.Center,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp)
         )
         // Popup top text
         Spacer(Modifier.height(10.dp))
@@ -569,9 +609,10 @@ fun RegionDetailContent(
             color = Color.Black,
             fontSize = 13.sp,
             fontFamily = poppinsRegular,
+            textAlign = TextAlign.Center,
             modifier = Modifier
-                .padding(horizontal = 14.dp)
-                .align(Alignment.CenterHorizontally)
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp)
         )
         // Region fare list (passed as composable content)
         regionDetailContent()
@@ -581,7 +622,10 @@ fun RegionDetailContent(
             text = popupBottomText,
             color = Color.Black,
             fontSize = 13.sp,
-            modifier = Modifier.padding(horizontal = 17.dp)
+            textAlign = TextAlign.Center,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp)
         )
         Spacer(Modifier.height(16.dp))
     }

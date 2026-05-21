@@ -8,6 +8,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
+import com.inride.client.R
 import com.inride.client.presentation.promotion.Pmodel.Cashbackey
 import com.inride.client.core.common.Preferences
 import dagger.hilt.android.AndroidEntryPoint
@@ -89,10 +90,24 @@ class PromotionDescriptionActivity : BaseComposeActivity() {
         return try {
             val type = object : TypeToken<List<Cashbackey>>() {}.type
             val list: List<Cashbackey> = Gson().fromJson(json, type)
-            list.map { CashbackItemUi(key = it.key ?: "", value = it.values ?: "") }
+            list.map {
+                CashbackItemUi(
+                    key = it.key ?: "",
+                    value = localizeSarValue(it.values ?: "")
+                )
+            }
         } catch (e: Exception) {
             logger.w("Failed to parse cashback list", e)
             emptyList()
+        }
+    }
+
+    private fun localizeSarValue(value: String): String {
+        val language = Preferences.get(this, Preferences.KEY_LANGUAGE).ifEmpty { "en" }
+        return if (language == "ar") {
+            value.replace("SAR", getString(R.string.sar), ignoreCase = true)
+        } else {
+            value
         }
     }
 

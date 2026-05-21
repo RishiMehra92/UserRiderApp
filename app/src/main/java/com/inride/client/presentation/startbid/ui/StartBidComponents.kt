@@ -66,7 +66,8 @@ data class FareAdjustUiState(
     val currentFare: Double = 0.0,
     val minFare: Double = 0.0,
     val maxFare: Double = 0.0,
-    val currency: String = ""
+    val currency: String = "",
+    val fareErrorMessage: String? = null
 )
 
 
@@ -452,6 +453,18 @@ fun MoreOffersBottomSheet(
                                 )
                             }
                         )
+
+                        if (!fareState.fareErrorMessage.isNullOrEmpty()) {
+                            Spacer(modifier = Modifier.height(8.dp))
+                            PoppinsText(
+                                text = fareState.fareErrorMessage,
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = InRideColors.Red,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
                     }
 
                     Spacer(modifier = Modifier.height(24.dp))
@@ -613,6 +626,18 @@ fun FareAdjustmentBottomSheet(
                     )
                 }
             )
+
+            if (!state.fareErrorMessage.isNullOrEmpty()) {
+                Spacer(modifier = Modifier.height(8.dp))
+                PoppinsText(
+                    text = state.fareErrorMessage,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = InRideColors.Red,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
 
             Spacer(modifier = Modifier.height(24.dp))
 

@@ -71,6 +71,7 @@ import com.inride.client.core.network.retrofit.ApiClient
 import com.inride.client.core.network.retrofit.ApiInterface
 import com.inride.client.core.network.retrofit.ApiResponseFlags
 import com.inride.client.core.util.AddressUtil
+import com.inride.client.core.util.BiddingTextHelper
 import com.inride.client.core.util.Utils
 import com.inride.client.presentation.home.HomeActivity
 import dagger.hilt.android.AndroidEntryPoint
@@ -106,6 +107,7 @@ class OfferYourFareActivity : BaseComposeActivity(), Internetchange {
     private var recommendedTitle by mutableStateOf("")
     private var recommendedDesc by mutableStateOf("")
     private var isError by mutableStateOf(false)
+    private var fareErrorMessage by mutableStateOf<String?>(null)
 
     private var isLoading by mutableStateOf(false)
     private var bannerUrl by mutableStateOf<String?>(null)
@@ -147,27 +149,26 @@ class OfferYourFareActivity : BaseComposeActivity(), Internetchange {
             bannerUrl = region.banner_image ?: region.banner_image
         }
 
-        val bidJson = Preferences.get(this, Preferences.BID_MESAGE) ?: ""
-        if (bidJson.isNotEmpty()) {
-            biddingText = gson.fromJson(bidJson, object : TypeToken<BiddingText>() {}.type)
-            biddingText?.recommendedFare?.let {
-                recommendedTitle = it.title ?: ""
-                recommendedDesc = it.desc ?: ""
-            }
-        }
+        loadBiddingText()
+        validateAndUpdateFare(currentFare)
     }
 
     private fun validateAndUpdateFare(newFare: Int) {
         currentFare = newFare
         fareText = newFare.toString()
 
-        val region = regionObj ?: return
-        val bidText = biddingText ?: return
+        recommendedTitle = biddingText?.recommendedFare?.title.orEmpty()
+        recommendedDesc = biddingText?.recommendedFare?.desc.orEmpty()
 
-        // Update isError based on bounds, but keep recommended fare text visible
-        isError = newFare < minFare || newFare > maxFare
-        recommendedTitle = bidText.recommendedFare?.title ?: ""
-        recommendedDesc = bidText.recommendedFare?.desc ?: ""
+        val validation = BiddingTextHelper.validateFare(
+            context = this,
+            enteredFare = newFare.toDouble(),
+            minFare = minFare.toDouble(),
+            maxFare = maxFare.toDouble(),
+            biddingText = biddingText
+        )
+        fareErrorMessage = validation.message
+        isError = validation.type != "valid"
     }
 
     private fun onFareTextChanged(text: String) {
@@ -181,13 +182,16 @@ class OfferYourFareActivity : BaseComposeActivity(), Internetchange {
         val enteredFare = fareText.toDoubleOrNull() ?: return
         val region = regionObj ?: return
 
-        // Enforce min/max fare bounds
-        if (enteredFare < minFare || enteredFare > maxFare) {
-            Toast.makeText(
-                this,
-                getString(R.string.fare_range_error, currency, minFare, maxFare),
-                Toast.LENGTH_SHORT
-            ).show()
+        val validation = BiddingTextHelper.validateFare(
+            context = this,
+            enteredFare = enteredFare,
+            minFare = minFare.toDouble(),
+            maxFare = maxFare.toDouble(),
+            biddingText = biddingText
+        )
+        fareErrorMessage = validation.message
+        isError = validation.type != "valid"
+        if (validation.type != "valid") {
             return
         }
 
@@ -412,8 +416,18 @@ class OfferYourFareActivity : BaseComposeActivity(), Internetchange {
 
     override fun onResume() {
         super.onResume()
+        loadBiddingText()
+        validateAndUpdateFare(fareText.toIntOrNull() ?: currentFare)
         getWalletBalance()
         callApiLoginAccessToken()
+    }
+
+    private fun loadBiddingText() {
+        biddingText = BiddingTextHelper.loadBiddingText(this)
+        biddingText?.recommendedFare?.let {
+            recommendedTitle = it.title.orEmpty()
+            recommendedDesc = it.desc.orEmpty()
+        }
     }
 
     override fun onStop() {
@@ -597,12 +611,29 @@ class OfferYourFareActivity : BaseComposeActivity(), Internetchange {
             ) {
                 Spacer(modifier = Modifier.height(20.dp))
 
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 12.dp)
+                ) {
+                    IconButton(
+                        onClick = { finish() },
+                        modifier = Modifier.align(Alignment.CenterStart)
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_cross_internal_blue),
+                            contentDescription = "Back",
+                            tint = Color.Unspecified,
+                            modifier = Modifier.size(24.dp)
+                        )
+                    }
+                }
+
                 // Vehicle Image from Backend or Local Fallback
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(200.dp)
-                        .padding(horizontal = 24.dp),
+                        .height(200.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     if (!bannerUrl.isNullOrEmpty()) {
@@ -612,7 +643,7 @@ class OfferYourFareActivity : BaseComposeActivity(), Internetchange {
                                 .crossfade(true)
                                 .build(),
                             contentDescription = "Vehicle Banner",
-                            contentScale = ContentScale.Fit,
+                            contentScale = ContentScale.FillWidth,
                             modifier = Modifier.fillMaxSize()
                         )
                     }
@@ -640,6 +671,7 @@ class OfferYourFareActivity : BaseComposeActivity(), Internetchange {
                 FareInputField(
                     currency = if (isSarCurrency) stringResource(R.string.sar) else currency,
                     fareText = fareText,
+                    errorMessage = fareErrorMessage,
                     onFareTextChanged = { onFareTextChanged(it) })
 
                 Spacer(modifier = Modifier.height(32.dp))
@@ -658,20 +690,6 @@ class OfferYourFareActivity : BaseComposeActivity(), Internetchange {
                     maxFare = maxFare,
                     onFareChanged = { validateAndUpdateFare(it) })
             }
-
-                IconButton(
-                    onClick = { finish() },
-                    modifier = Modifier
-                        .padding(start = 12.dp, top = 12.dp)
-                        .align(Alignment.TopStart)
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_cross_internal_blue),
-                        contentDescription = "Back",
-                        tint = Color.Unspecified,
-                        modifier = Modifier.size(24.dp)
-                    )
-                }
 
 
             // Fixed Bottom Button
@@ -720,4 +738,3 @@ class OfferYourFareActivity : BaseComposeActivity(), Internetchange {
         }
     }
 }
-

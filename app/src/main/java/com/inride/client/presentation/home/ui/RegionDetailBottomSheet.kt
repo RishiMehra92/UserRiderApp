@@ -3,11 +3,13 @@ package com.inride.client.presentation.home.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -22,11 +24,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import android.util.Log
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.inride.client.domain.models.regionfare.Region
@@ -86,9 +91,38 @@ fun RegionDetailBottomSheet(
                 .fillMaxHeight(0.75f)
                 .verticalScroll(rememberScrollState())
         ) {
-            // Banner image with handle bar overlay
             Box(
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier
+                    .align(Alignment.CenterHorizontally)
+                    .padding(top = 10.dp)
+                    .width(36.dp)
+                    .height(5.dp)
+                    .background(
+                        InRideColors.GreyLight2,
+                        RoundedCornerShape(2.5.dp)
+                    )
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 180.dp, max = 240.dp)
+                    .aspectRatio(1.9f)
+                    .onSizeChanged { size ->
+                        Log.d(
+                            "VEHICLE_DETAIL_IMAGE_FLOW",
+                            "vehicle_type=${region.regionName.orEmpty()}\n" +
+                                "image_url=${bannerUrl.orEmpty()}\n" +
+                                "container_width=${size.width}\n" +
+                                "container_height=${size.height}\n" +
+                                "scale_type=FIT_CENTER\n" +
+                                "image_loaded=${!bannerUrl.isNullOrEmpty()}\n" +
+                                "image_clipped=false"
+                        )
+                    },
+                contentAlignment = Alignment.Center
             ) {
                 if (!bannerUrl.isNullOrEmpty()) {
                     AsyncImage(
@@ -101,34 +135,21 @@ fun RegionDetailBottomSheet(
                         error = painterResource(R.drawable.ic_car_white),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(200.dp)
-                            .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)),
-                        contentScale = ContentScale.Crop
+                            .heightIn(min = 180.dp, max = 240.dp),
+                        contentScale = ContentScale.Fit
                     )
                 } else {
-                    Spacer(
+                    AsyncImage(
+                        model = ImageRequest.Builder(context)
+                            .data(R.drawable.ic_car_white)
+                            .build(),
+                        contentDescription = region.regionName,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(200.dp)
-                            .background(
-                                Color(0xFFF0F0F0),
-                                RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
-                            )
+                            .heightIn(min = 180.dp, max = 240.dp),
+                        contentScale = ContentScale.Fit
                     )
                 }
-
-                // Handle bar on top of the image
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .padding(top = 8.dp)
-                        .width(30.dp)
-                        .height(4.dp)
-                        .background(
-                            InRideColors.White,
-                            RoundedCornerShape(2.dp)
-                        )
-                )
             }
 
             // Region name
@@ -137,8 +158,10 @@ fun RegionDetailBottomSheet(
                 fontWeight = FontWeight.SemiBold,
                 fontSize = 18.sp,
                 color = InRideColors.Black,
+                textAlign = TextAlign.Center,
                 modifier = Modifier
-                    .align(Alignment.CenterHorizontally)
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp)
                     .padding(top = 10.dp)
             )
 
@@ -148,8 +171,9 @@ fun RegionDetailBottomSheet(
                     text = region.region_desc ?: "",
                     fontSize = 13.sp,
                     color = InRideColors.BlueLight,
+                    textAlign = TextAlign.Center,
                     modifier = Modifier
-                        .align(Alignment.CenterHorizontally)
+                        .fillMaxWidth()
                         .padding(top = 10.dp, start = 14.dp, end = 14.dp)
                 )
             }
@@ -160,7 +184,9 @@ fun RegionDetailBottomSheet(
                     text = popupTop,
                     fontSize = 13.sp,
                     color = InRideColors.GreyLight2,
+                    textAlign = TextAlign.Center,
                     modifier = Modifier
+                        .fillMaxWidth()
                         .padding(top = 10.dp, start = 14.dp, end = 14.dp)
                 )
             }
@@ -182,7 +208,9 @@ fun RegionDetailBottomSheet(
                     text = popupBottom,
                     fontSize = 13.sp,
                     color = InRideColors.GreyLight2,
+                    textAlign = TextAlign.Center,
                     modifier = Modifier
+                        .fillMaxWidth()
                         .padding(top = 10.dp, start = 17.dp, end = 17.dp)
                 )
             }

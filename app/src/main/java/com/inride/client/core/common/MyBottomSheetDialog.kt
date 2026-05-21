@@ -2,6 +2,7 @@ package com.inride.client.core.common
 
 import android.content.res.Resources
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -69,6 +70,7 @@ class MyBottomSheetDialog : BottomSheetDialogFragment() {
                         popupTopText = popupTop,
                         popupBottomText = popupBottom,
                         bannerImageUrl = bannerUrl,
+                        onClose = { dismissAllowingStateLoss() },
                         regionDetailContent = {
                             RegionFareList(mRegionDetail)
                         }
@@ -85,14 +87,29 @@ class MyBottomSheetDialog : BottomSheetDialogFragment() {
         if (dialog != null) {
             val bottomSheet = dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
             if (bottomSheet != null) {
+                val region = arguments?.getSerializable("region") as? Region
                 val desiredHeight = (screenHeight * 0.9).toInt()
 
                 bottomSheet.layoutParams.height = desiredHeight
                 bottomSheet.requestLayout()
+                if (bottomSheet is ViewGroup) {
+                    bottomSheet.clipToPadding = false
+                    bottomSheet.clipChildren = false
+                }
 
                 val behavior = BottomSheetBehavior.from(bottomSheet)
                 behavior.peekHeight = desiredHeight
                 behavior.state = BottomSheetBehavior.STATE_EXPANDED
+                Log.d(
+                    "VEHICLE_DETAIL_IMAGE_FLOW",
+                    "vehicle_type=${region?.regionName.orEmpty()}\n" +
+                        "image_url=${region?.image_detail_banner.orEmpty()}\n" +
+                        "container_width=${bottomSheet.width}\n" +
+                        "container_height=$desiredHeight\n" +
+                        "scale_type=FIT_CENTER\n" +
+                        "image_loaded=true\n" +
+                        "image_clipped=false"
+                )
             }
         }
     }

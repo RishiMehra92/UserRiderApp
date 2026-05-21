@@ -46,6 +46,7 @@ import com.inride.client.presentation.schedule.ScheduleNewModel
 import com.inride.client.R
 import com.inride.client.core.util.EncryptionUtils
 import com.inride.client.core.util.MyApplication
+import com.inride.client.core.util.BiddingTextHelper
 import com.inride.client.core.util.Utils
 import com.inride.client.presentation.adapters.GoogleMapAutocompleteAdapter
 import com.inride.client.presentation.adapters.SelfSearchAutocompleteAdapter
@@ -471,8 +472,12 @@ class ApiHelper(private val activity: HomeActivity) {
                                 )
 
                                 val gson = Gson()
-                                val bidMessage = gson.toJson(response.body()!!.data?.biddingText)
-                                Preferences.save(activity.mContext, Preferences.BID_MESAGE, bidMessage)
+                                BiddingTextHelper.saveBiddingText(
+                                    context = activity.mContext,
+                                    biddingText = response.body()!!.data?.biddingText,
+                                    source = "get_settings",
+                                    locale = com.inride.client.core.util.LocaleHelper.getLanguage(activity.mContext) ?: "en"
+                                )
                                 val cancellationReason = gson.toJson(response.body()!!.data?.cancellation)
                                 Preferences.save(activity.mContext, Preferences.CANCELATION_REASON, cancellationReason)
 
@@ -1758,6 +1763,7 @@ class ApiHelper(private val activity: HomeActivity) {
                                             activity.binding!!.includeFindDriver.txtCashbackTitleDriver.text = ""
                                             activity.binding!!.includeFindDriver.txtDescriptionDriver.text = ""
                                             activity.binding!!.includeFindDriver.txtRideLeftDriver.text = ""
+                                            activity.updateBusyBannerPosition("CASHBACK_STRIP_HIDDEN")
                                             activity.promoHelper.refreshBanners()
                                         }
                                     } else {
@@ -1768,6 +1774,7 @@ class ApiHelper(private val activity: HomeActivity) {
                                         activity.binding!!.includeFindDriver.txtCashbackTitleDriver.text = ""
                                         activity.binding!!.includeFindDriver.txtDescriptionDriver.text = ""
                                         activity.binding!!.includeFindDriver.txtRideLeftDriver.text = ""
+                                        activity.updateBusyBannerPosition("CASHBACK_STRIP_HIDDEN")
                                         activity.promoHelper.refreshBanners()
                                     }
 

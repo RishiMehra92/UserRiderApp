@@ -124,11 +124,13 @@ import com.inride.client.core.receiver.MyInternetReceiver
 import com.inride.client.core.util.AddressUtil
 import com.inride.client.core.util.EncryptionUtils
 import com.inride.client.core.util.HomeUtil
+import com.inride.client.core.util.BiddingTextHelper
 import com.inride.client.core.util.MyApplication
 import com.inride.client.core.util.Utils
 import com.inride.client.domain.models.EngagementStatus
 import com.inride.client.domain.models.RideResponse.RideStatusResponse
 import com.inride.client.domain.models.startbid.RideRequestDriverList
+import com.inride.client.domain.models.settingModel.BiddingText
 import com.inride.client.domain.models.verifyOTP.ActiveBid
 import com.inride.client.domain.models.verifyOTP.MORE_OFFER
 import com.inride.client.domain.models.verifyOTP.MapPriority
@@ -203,6 +205,8 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
     private var minFare by mutableDoubleStateOf(0.0)
     private var maxFare by mutableDoubleStateOf(0.0)
     private var fareInterval by mutableDoubleStateOf(0.0)
+    private var biddingText: BiddingText? = null
+    private var fareErrorMessage by mutableStateOf<String?>(null)
 
     private var isRaiseFareLoading by mutableStateOf(false)
     private var isCancelLoading by mutableStateOf(false)
@@ -262,6 +266,8 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
         registerReceiver(mReceiver, IntentFilter(ConnectivityManager.CONNECTIVITY_ACTION))
 
         parseIntentOrSession()
+        loadBiddingText()
+        refreshFareValidation()
         observeViewModelStates()
 
         Handler(Looper.getMainLooper()).postDelayed({ Utils.hideKeyboard(this) }, 200)
@@ -296,6 +302,8 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
     override fun onResume() {
         super.onResume()
         logger.i("DRIVER_REQUEST_TIMER: app_foreground - Resuming StartBidActivity")
+        loadBiddingText()
+        refreshFareValidation()
         MyApplication.REF_SMART_APPLICATION?.getSocketRequestManager()?.connectSocket(this)
         callApiLoginAccessToken()
 
@@ -400,6 +408,7 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
                 enteredAmount.toFloat()
             )
             customerVat = intent.getIntExtra("customer_vat", 0)
+            refreshFareValidation()
             rideTime = intent.getStringExtra("ride_time")
             driverEta = intent.getStringExtra("driver_eta_time")
             mainFare = intent.getStringExtra("mainFare") ?: ""
@@ -495,6 +504,7 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
                     fareInterval = ucs.fare_interval ?: 0.0
                     regionId = ucs.regionId ?: 0
                     customerVat = ucs.customer_vat ?: 0
+                    refreshFareValidation()
                     mainFare = "${ucs.finalSettledFare ?: 0.0}"
                     sessionStarted = ucs.sessionStarted ?: 0
                     activeBid = ArrayList(ucs.activeBids.orEmpty())
@@ -1567,6 +1577,7 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
                 .show()
             return
         }
+        if (!isFareValid()) return
         val params = HashMap<String, String>()
         params["client_id"] = "EEBUOvQq7RRJBxJm"
         params["access_token"] = Preferences.get(this, Preferences.ACCESS_TOKEN) ?: ""
@@ -1784,6 +1795,7 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
         fareInterval = response.fare_interval ?: fareInterval
         regionId = response.regionId ?: regionId
         customerVat = response.customer_vat ?: customerVat
+        refreshFareValidation()
         mainFare = "${response.finalSettledFare ?: enteredAmount}"
 
         // Update active bids if available
@@ -2276,16 +2288,22 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
                         currentFare = enteredAmount,
                         minFare = minFare,
                         maxFare = maxFare,
-                        currency = currency
+                        currency = currency,
+                        fareErrorMessage = fareErrorMessage
                     ),
                     isRaiseFareLoading = isRaiseFareLoading,
                     isCancelLoading = isCancelLoading,
                     callbacks = FareAdjustCallbacks(
-                        onFareChanged = { newFare -> enteredAmount = newFare },
+                        onFareChanged = { newFare ->
+                            enteredAmount = newFare
+                            refreshFareValidation()
+                        },
                         onTryAgain = {
                             // Restart zoom from 24→12 immediately
-                            startLoopingZoomOut()
-                            callApiStartBid()
+                            if (isFareValid()) {
+                                startLoopingZoomOut()
+                                callApiStartBid()
+                            }
                         },
                         onCancelRequest = { callCancelRequest() }
                     ),
@@ -2327,7 +2345,8 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
                         currentFare = enteredAmount,
                         minFare = minFare,
                         maxFare = maxFare,
-                        currency = currency
+                        currency = currency,
+                        fareErrorMessage = fareErrorMessage
                     ),
                     callbacks = MoreOffersCallbacks(
                         onGetMoreOffers = {
@@ -2354,7 +2373,10 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
                             }
                         }
                     ),
-                    onFareChanged = { newFare -> enteredAmount = newFare },
+                    onFareChanged = { newFare ->
+                        enteredAmount = newFare
+                        refreshFareValidation()
+                    },
                     modifier = Modifier.align(Alignment.BottomCenter)
                 )
             }
@@ -2365,6 +2387,29 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
             CancelConfirmDialogContent()
         }
     }
+
+    private fun loadBiddingText() {
+        biddingText = BiddingTextHelper.loadBiddingText(this)
+    }
+
+    private fun refreshFareValidation(): Boolean {
+        if (minFare <= 0.0 || maxFare <= 0.0) {
+            fareErrorMessage = null
+            return true
+        }
+
+        val validation = BiddingTextHelper.validateFare(
+            context = this,
+            enteredFare = enteredAmount,
+            minFare = minFare,
+            maxFare = maxFare,
+            biddingText = biddingText
+        )
+        fareErrorMessage = validation.message
+        return validation.type == "valid"
+    }
+
+    private fun isFareValid(): Boolean = refreshFareValidation()
 
     // ── Single Driver Card (matches screenshot design) ────────────
     @Composable

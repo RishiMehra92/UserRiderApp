@@ -4,6 +4,7 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.inride.client.domain.models.settingModel.SettingResponse
 import com.inride.client.domain.models.verifyOTP.VerifyOTPResponse
 import com.inride.client.core.base.BaseResult
 import com.inride.client.data.repository.ChangeLanguageRepository
@@ -40,6 +41,16 @@ class ChangeLanguageViewModel @Inject constructor(
         _changeLanguageState.value = BaseResult.Loading
         viewModelScope.launch {
             _changeLanguageState.value = repository.changeLanguage(params)
+        }
+    }
+
+    private val _settingsState = MutableLiveData<BaseResult<SettingResponse>>()
+    val settingsState: LiveData<BaseResult<SettingResponse>> = _settingsState
+
+    fun getSettings(params: Map<String, String>) {
+        _settingsState.value = BaseResult.Loading
+        viewModelScope.launch {
+            _settingsState.value = repository.getSettings(params)
         }
     }
 }
