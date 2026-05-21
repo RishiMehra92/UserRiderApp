@@ -2038,13 +2038,13 @@ class ApiHelper(private val activity: HomeActivity) {
 
                                         // Use Compose-aware marker update with selected region + busy check
                                         // This handles BOTH driver markers AND customer (source/dest) markers
-                                        activity.refreshDriverMarkers()
+                                        activity.refreshDriverMarkers("GET_REGION_FARE")
                                     } else {
                                         // No drivers available — still need to update customer markers (source/dest)
                                         var selectedIndex = activity.regions.indexOfFirst { it?.isSelected == true }
                                         if (selectedIndex < 0 && activity.regions.isNotEmpty()) selectedIndex = 0
                                         if (selectedIndex >= 0) {
-                                            activity.changeTimeInMarkerRegion("1", activity.regions, selectedIndex)
+                                            activity.changeTimeInMarkerRegion("1", activity.regions, selectedIndex, "GET_REGION_FARE")
                                         }
                                     }
 
@@ -2081,7 +2081,7 @@ class ApiHelper(private val activity: HomeActivity) {
                                         activity.mDriverList = ArrayList()
                                     }
                                     activity.refreshVehicleLists(); activity.saveRegionCache()
-                                    activity.refreshDriverMarkers()
+                                    activity.refreshDriverMarkers("GET_REGION_FARE")
 
                                     // Only show the dialog if it isn't already visible — prevents
                                     // duplicate dialogs from rapid or overlapping API calls
@@ -3184,6 +3184,22 @@ class ApiHelper(private val activity: HomeActivity) {
                                 } else {
                                     Preferences.save(activity.mContext, Preferences.KEY_DESTINATION_LAT, lat.toString())
                                     Preferences.save(activity.mContext, Preferences.KEY_DESTINATION_LONG, lng.toString())
+                                    Preferences.save(activity.mContext, Preferences.KEY_SELECTED_DEST_LAT, lat.toString())
+                                    Preferences.save(activity.mContext, Preferences.KEY_SELECTED_DEST_LNG, lng.toString())
+                                    Preferences.save(activity.mContext, Preferences.KEY_DESTINATION_SOURCE, "SEARCH_RESULT")
+
+                                    val dispName = Preferences.get(activity.mContext, "KEY_SELECTED_DEST_DISPLAY_NAME")
+                                    val fullAddr = Preferences.get(activity.mContext, "KEY_SELECTED_DEST_FULL_ADDRESS")
+                                    android.util.Log.d(
+                                        "DESTINATION_SELECTION_FLOW",
+                                        "source=SEARCH_RESULT\n" +
+                                        "place_name=$dispName\n" +
+                                        "selected_destination_address=$fullAddr\n" +
+                                        "lat=$lat\n" +
+                                        "lng=$lng\n" +
+                                        "reverse_geocode_allowed=false"
+                                    )
+
                                     activity.destinationLatitude = lat
                                     activity.destinationLongitude = lng
                                     activity.selectedDestinationLocation = com.inride.client.domain.models.LocationModel(
@@ -3493,18 +3509,25 @@ class ApiHelper(private val activity: HomeActivity) {
                 params["client_id"] = "EEBUOvQq7RRJBxJm"
                 params["access_token"] = Preferences.get(activity.mContext, Preferences.ACCESS_TOKEN)
                 params["operator_token"] = "249469694e7e17f335cf23e203dd64ba"
-                params["drop_location_address"] = safeDropAddress()
+                val destSource = Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_SOURCE)
+                if (destSource == "SEARCH_RESULT") {
+                    val fullAddr = Preferences.get(activity.mContext, Preferences.KEY_SELECTED_DEST_FULL_ADDRESS)
+                    params["drop_location_address"] = fullAddr.ifEmpty { safeDropAddress() }
+                    
+                    val dispName = Preferences.get(activity.mContext, Preferences.KEY_SELECTED_DEST_DISPLAY_NAME)
+                    params["short_drop_address"] = dispName.ifEmpty { params["drop_location_address"] ?: "" }
+                } else {
+                    params["drop_location_address"] = safeDropAddress()
+                    if (Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_NAME_SHORT).equals("", ignoreCase = true)) {
+                        params["short_drop_address"] = safeDropAddress()
+                    } else {
+                        params["short_drop_address"] = Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_NAME_SHORT) + ""
+                    }
+                }
                 params["ride_distance"] = mRegionObj.rideDistance.toString() + ""
                 params["pickup_location_address"] = safePickupAddress()
-
                 val shortSrc = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME_SHORT) ?: ""
                 params["short_picup_address"] = if (shortSrc.isEmpty()) safePickupAddress() else shortSrc
-
-                if (Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_NAME_SHORT).equals("", ignoreCase = true)) {
-                    params["short_drop_address"] = safeDropAddress()
-                } else {
-                    params["short_drop_address"] = Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_NAME_SHORT) + ""
-                }
 
                 if (activity.appliedPromo != 0) {
                     params["promo_to_apply"] = activity.appliedPromo.toString() + ""
@@ -3556,6 +3579,15 @@ class ApiHelper(private val activity: HomeActivity) {
                 HomeUtil().putDefaultParams(params)
                 @Suppress("UNCHECKED_CAST")
                 logger.i("FindADriver Params: ${JSONObject(params as Map<Any, Any>)}")
+
+                android.util.Log.d(
+                    "START_BID_PARAMS",
+                    "drop_location_address=${params["drop_location_address"]}\n" +
+                    "short_drop_address=${params["short_drop_address"]}\n" +
+                    "destination_source=${Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_SOURCE)}\n" +
+                    "op_drop_latitude=${activity.destinationLatitude}\n" +
+                    "op_drop_longitude=${activity.destinationLongitude}"
+                )
 
                 val resultCall = apiInterface.startBidCallback(params)
                 resultCall.enqueue(object : Callback<JsonObject?> {
@@ -3660,7 +3692,21 @@ class ApiHelper(private val activity: HomeActivity) {
                 params["client_id"] = "EEBUOvQq7RRJBxJm"
                 params["access_token"] = Preferences.get(activity.mContext, Preferences.ACCESS_TOKEN)
                 params["operator_token"] = "249469694e7e17f335cf23e203dd64ba"
-                params["drop_location_address"] = safeDropAddress()
+                val destSource = Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_SOURCE)
+                if (destSource == "SEARCH_RESULT") {
+                    val fullAddr = Preferences.get(activity.mContext, Preferences.KEY_SELECTED_DEST_FULL_ADDRESS)
+                    params["drop_location_address"] = fullAddr.ifEmpty { safeDropAddress() }
+                    
+                    val dispName = Preferences.get(activity.mContext, Preferences.KEY_SELECTED_DEST_DISPLAY_NAME)
+                    params["short_drop_address"] = dispName.ifEmpty { params["drop_location_address"] ?: "" }
+                } else {
+                    params["drop_location_address"] = safeDropAddress()
+                    if (Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_NAME_SHORT).equals("", ignoreCase = true)) {
+                        params["short_drop_address"] = safeDropAddress()
+                    } else {
+                        params["short_drop_address"] = Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_NAME_SHORT) + ""
+                    }
+                }
                 params["ride_distance"] = mRegionObj.rideDistance.toString() + ""
                 params["pickup_location_address"] = safePickupAddress()
                 params["promo_to_apply"] = "-1"
@@ -3682,12 +3728,6 @@ class ApiHelper(private val activity: HomeActivity) {
 
                 val shortSrc = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME_SHORT) ?: ""
                 params["short_picup_address"] = if (shortSrc.isEmpty()) safePickupAddress() else shortSrc
-
-                if (Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_NAME_SHORT).equals("", ignoreCase = true)) {
-                    params["short_drop_address"] = safeDropAddress()
-                } else {
-                    params["short_drop_address"] = Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_NAME_SHORT) + ""
-                }
 
                 if (!putCoordinatePairOrAbort(
                         params,
@@ -3721,6 +3761,15 @@ class ApiHelper(private val activity: HomeActivity) {
                 HomeUtil().putDefaultParams(params)
                 @Suppress("UNCHECKED_CAST")
                 logger.i("FindADriver Params: ${JSONObject(params as Map<Any, Any>)}")
+
+                android.util.Log.d(
+                    "START_BID_PARAMS",
+                    "drop_location_address=${params["drop_location_address"]}\n" +
+                    "short_drop_address=${params["short_drop_address"]}\n" +
+                    "destination_source=${Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_SOURCE)}\n" +
+                    "op_drop_latitude=${activity.destinationLatitude}\n" +
+                    "op_drop_longitude=${activity.destinationLongitude}"
+                )
 
                 val resultCall = apiInterface.startBidCallback(params)
                 resultCall.enqueue(object : Callback<JsonObject?> {
@@ -4046,19 +4095,24 @@ class ApiHelper(private val activity: HomeActivity) {
                     // PROMO_VISIBILITY: login_promo_setting_received
                     android.util.Log.d("PROMO_VISIBILITY", "login_promo_setting_received: promo_id=${data.promo_code_setting?.promo_id}")
 
-                    // If the server omits rides_taken inside promo_code_setting, fall back to
-                    // the top-level total_ride_teken field so the progress bar reflects actual progress.
-                    val promoToSave = if (data.promo_code_setting!!.rides_taken == null && data.total_ride_teken != null) {
-                        android.util.Log.d("PROMO_VISIBILITY", "promo_rides_taken_fallback: using total_ride_teken=${data.total_ride_teken} because rides_taken absent in promo_code_setting")
-                        data.promo_code_setting!!.copy(rides_taken = data.total_ride_teken)
-                    } else {
-                        data.promo_code_setting!!
-                    }
+                    val promoToSave = data.promo_code_setting!!.copy(
+                        rides_taken = data.promo_code_setting!!.rides_taken ?: 0,
+                        max_per_user = data.promo_code_setting!!.max_per_user ?: 0
+                    )
 
                     batch[Preferences.KEY_PROMO_SETTING] = gson.toJson(promoToSave)
-                    // PROMO_VISIBILITY: promo_session_saved
-                    android.util.Log.d("PROMO_VISIBILITY", "promo_session_saved: rides_taken=${promoToSave.rides_taken}, max_per_user=${promoToSave.max_per_user}")
+                    android.util.Log.d(
+                        "PROMO_USAGE_FLOW",
+                        "source=login_using_access_token\n" +
+                        "promo_code=${promoToSave.promo_code ?: ""}\n" +
+                        "rides_taken=${promoToSave.rides_taken}\n" +
+                        "max_per_user=${promoToSave.max_per_user}\n" +
+                        "saved_to_preferences=true"
+                    )
+                } else {
+                    batch[Preferences.KEY_PROMO_SETTING] = ""
                 }
+                activity.isPromoApplied = false
                 batch[Preferences.KEY_NEW_USER_PROMO_ELIGIBLE] = data.new_user_promo_eligible
                 // Chasing promotion tiers (campaign for returning users)
                 if (!data.chasingPromotion.isNullOrEmpty()) {
@@ -4101,4 +4155,127 @@ class ApiHelper(private val activity: HomeActivity) {
         }
     }
 
+    companion object {
+        fun refreshLoginDataInBackground(context: android.content.Context, source: String) {
+            val logger = AppLogger.create<ApiHelper>()
+            if (!com.inride.client.core.util.MyApplication.getInstance().isOnline()) return
+
+            val accessToken = Preferences.get(context, Preferences.ACCESS_TOKEN) ?: return
+            val lat = Preferences.get(context, Preferences.KEY_LATITUDE) ?: ""
+            val lng = Preferences.get(context, Preferences.KEY_LONGITUDE) ?: ""
+            val deviceToken = Preferences.get(context, Preferences.KEY_DEVICE_TOKEN) ?: ""
+
+            val params = HashMap<String, String>()
+            params["access_token"] = accessToken
+            params["device_name"] = com.inride.client.core.util.MyApplication.getInstance().deviceName()
+            params["os_version"] = com.inride.client.core.util.MyApplication.getInstance().osVersion()
+            params["country"] = com.inride.client.core.util.MyApplication.getInstance().country()
+            params["latitude"] = lat
+            params["longitude"] = lng
+            params["login_type"] = "0"
+            params["initial_login_after_restart"] = "0"
+            params["device_token"] = deviceToken
+
+            com.inride.client.core.util.HomeUtil.addDefaultParams(params)
+            logger.d("refreshLoginDataInBackground: called with source=$source")
+
+            android.util.Log.d(
+                "PROMO_REFRESH_FLOW",
+                "source=$source\n" +
+                "login_using_access_token_called=true\n" +
+                "api_completed=false\n" +
+                "promo_code=\n" +
+                "rides_taken=\n" +
+                "max_per_user=\n" +
+                "promo_setting_saved=false"
+            )
+
+            val apiInterface = ApiClient.client.create(ApiInterface::class.java)
+            val call = apiInterface.loginUsingAccessTokenCallback(params)
+
+            call.enqueue(object : retrofit2.Callback<VerifyOTPResponse?> {
+                override fun onResponse(call: retrofit2.Call<VerifyOTPResponse?>, response: retrofit2.Response<VerifyOTPResponse?>) {
+                    val body = response.body() ?: return
+                    if (body.flag == ApiResponseFlags.SUCCESS_FLAG.getOrdinal()) {
+                        val gson = com.google.gson.Gson()
+                        val encryptionUrls = Preferences.get(context, Preferences.ENCRYPTION_URLS).orEmpty()
+                        
+                        if (encryptionUrls.contains("login_using_access_token") || body.data == null) {
+                            try {
+                                val encrypted = body.encryptedData
+                                if (!encrypted.isNullOrEmpty()) {
+                                    val decryptedData = com.inride.client.core.util.EncryptionUtils.decrypt(encrypted)
+                                    if (!decryptedData.isNullOrEmpty()) {
+                                        val datum = gson.fromJson(decryptedData, com.inride.client.domain.models.verifyOTP.Datum::class.java)
+                                        body.data = datum
+                                    }
+                                }
+                            } catch (e: Exception) {
+                                logger.e("refreshLoginDataInBackground: decryption failed", e)
+                            }
+                        }
+
+                        val data = body.data ?: return
+                        val batch = HashMap<String, Any>()
+                        
+                        if (data.promo_code_setting != null) {
+                            val promoToSave = data.promo_code_setting!!.copy(
+                                rides_taken = data.promo_code_setting!!.rides_taken ?: 0,
+                                max_per_user = data.promo_code_setting!!.max_per_user ?: 0
+                            )
+                            batch[Preferences.KEY_PROMO_SETTING] = gson.toJson(promoToSave)
+                            
+                            android.util.Log.d(
+                                "PROMO_REFRESH_FLOW",
+                                "source=$source\n" +
+                                "login_using_access_token_called=true\n" +
+                                "api_completed=true\n" +
+                                "promo_code=${promoToSave.promo_code ?: ""}\n" +
+                                "rides_taken=${promoToSave.rides_taken}\n" +
+                                "max_per_user=${promoToSave.max_per_user}\n" +
+                                "promo_setting_saved=true"
+                            )
+                        } else {
+                            batch[Preferences.KEY_PROMO_SETTING] = ""
+                            android.util.Log.d(
+                                "PROMO_REFRESH_FLOW",
+                                "source=$source\n" +
+                                "api_completed=true\n" +
+                                "promo_setting_available=false\n" +
+                                "promo_setting_cleared=true"
+                            )
+                        }
+                        
+                        batch[Preferences.KEY_NEW_USER_PROMO_ELIGIBLE] = data.new_user_promo_eligible ?: 0
+                        if (!data.chasingPromotion.isNullOrEmpty()) {
+                            batch[Preferences.KEY_CHASING_PROMOTION] = gson.toJson(data.chasingPromotion)
+                        } else {
+                            batch[Preferences.KEY_CHASING_PROMOTION] = ""
+                        }
+                        
+                        batch[Preferences.KEY_IS_WALLET_ENABLE] = data.is_wallet_enabled ?: 0
+                        batch[Preferences.WALLET_BALANCE] = data.money_in_wallet?.toString() ?: "0.0"
+                        if (data.is_wallet_enabled == 0) {
+                            batch[Preferences.KEY_PAYMENT_PREFERENCE] = "1"
+                        }
+                        
+                        batch[Preferences.USER_IMAGE] = data.userImage ?: ""
+                        batch[Preferences.USER_NAME] = data.userName ?: ""
+                        batch[Preferences.USER_PHONE] = data.phoneNo ?: ""
+                        val ratingString = "%.1f".format(java.util.Locale.US, data.rating ?: 0.0)
+                        batch[Preferences.USER_RATING] = ratingString
+                        batch[Preferences.IS_NEW_PROMO] = data.is_new_promo ?: 0
+                        batch[Preferences.KEY_INVITE_MESSAGE] = data.invite_message ?: ""
+                        
+                        Preferences.saveBatch(context, batch)
+                        Preferences.save(context, ApiCacheManager.KEY_LOGIN_DATA_TIMESTAMP, System.currentTimeMillis().toString())
+                    }
+                }
+
+                override fun onFailure(call: retrofit2.Call<VerifyOTPResponse?>, t: Throwable) {
+                    logger.e("refreshLoginDataInBackground: API failure", t)
+                }
+            })
+        }
+    }
 }

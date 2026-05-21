@@ -261,10 +261,13 @@ class OfferYourFareActivity : BaseComposeActivity(), Internetchange {
                     Preferences.get(this@OfferYourFareActivity, Preferences.ACCESS_TOKEN)
                 )
                 put("operator_token", "249469694e7e17f335cf23e203dd64ba")
-                put(
-                    "drop_location_address",
+                val destSource = Preferences.get(this@OfferYourFareActivity, Preferences.KEY_DESTINATION_SOURCE)
+                val dropLoc = if (destSource == "SEARCH_RESULT") {
+                    Preferences.get(this@OfferYourFareActivity, Preferences.KEY_SELECTED_DEST_FULL_ADDRESS) ?: ""
+                } else {
                     AddressUtil.getActualDropAddress(this@OfferYourFareActivity)
-                )
+                }
+                put("drop_location_address", dropLoc)
                 put("ride_distance", "${region.rideDistance}")
                 put("latitude", "$sourceLatitude")
                 put("op_drop_latitude", "$destinationLatitude")
@@ -300,10 +303,25 @@ class OfferYourFareActivity : BaseComposeActivity(), Internetchange {
             val shortPickup = Preferences.get(this, Preferences.KEY_SOURCE_NAME_SHORT) ?: ""
             params["short_picup_address"] =
                 shortPickup.ifEmpty { Preferences.get(this, Preferences.KEY_SOURCE_NAME) ?: "" }
-            val shortDrop = Preferences.get(this, Preferences.KEY_DESTINATION_NAME_SHORT) ?: ""
+            val destSource = Preferences.get(this, Preferences.KEY_DESTINATION_SOURCE) ?: ""
+            val shortDrop = if (destSource == "SEARCH_RESULT") {
+                Preferences.get(this, Preferences.KEY_SELECTED_DEST_DISPLAY_NAME) ?: ""
+            } else {
+                Preferences.get(this, Preferences.KEY_DESTINATION_NAME_SHORT) ?: ""
+            }
             params["short_drop_address"] =
-                shortDrop.ifEmpty { Preferences.get(this, Preferences.KEY_DESTINATION_NAME) ?: "" }
+                shortDrop.ifEmpty { params["drop_location_address"] ?: "" }
             HomeUtil().putDefaultParams(params)
+
+            android.util.Log.d(
+                "START_BID_PARAMS",
+                "drop_location_address=${params["drop_location_address"]}\n" +
+                "short_drop_address=${params["short_drop_address"]}\n" +
+                "destination_source=$destSource\n" +
+                "op_drop_latitude=$destinationLatitude\n" +
+                "op_drop_longitude=$destinationLongitude"
+            )
+
             apiInterface.startBidCallback(params).enqueue(object : Callback<JsonObject> {
                 override fun onResponse(call: Call<JsonObject>, response: Response<JsonObject>) {
                     try {

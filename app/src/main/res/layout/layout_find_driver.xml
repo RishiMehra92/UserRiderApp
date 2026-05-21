@@ -15,6 +15,40 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
+        <!-- Busy category banner: floats above the bottom sheet, independent of promo strip -->
+        <RelativeLayout
+            android:id="@+id/llNoRegionFound"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_alignParentBottom="true"
+            android:layout_marginStart="@dimen/_15sdp"
+            android:layout_marginEnd="@dimen/_15sdp"
+            android:layout_marginBottom="0dp"
+            android:elevation="9dp"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/rounded_dialog_dark_blue"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layoutDirection="locale"
+                    android:id="@+id/tvNoRegionTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/app_font_regular"
+                    android:gravity="start"
+                    android:paddingStart="@dimen/_10sdp"
+                    android:paddingEnd="@dimen/_10sdp"
+                    tools:text="Premium cars are busy now"
+                    android:paddingTop="@dimen/_8sdp"
+                    android:paddingBottom="@dimen/_8sdp"
+                    android:textColor="@color/white"
+                    android:textSize="@dimen/_14sdp" />
+            </LinearLayout>
+        </RelativeLayout>
 
         <RelativeLayout
             android:id="@+id/relativeLayoutConfirmBottom"
@@ -173,45 +207,8 @@
                 app:layout_anchor="@+id/slidingLayoutConfirm"
                 app:layout_anchorGravity="top">
 
-                <RelativeLayout
-                    android:id="@+id/llNoRegionFound"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/_15sdp"
-                    android:layout_marginEnd="@dimen/_15sdp"
-                    android:layout_marginBottom="0dp"
-                    android:visibility="gone">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:background="@drawable/rounded_dialog_dark_blue"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:layoutDirection="locale"
-                            android:id="@+id/tvNoRegionTitle"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="@font/app_font_regular"
-                            android:gravity="start"
-                            android:paddingStart="@dimen/_10sdp"
-                            android:paddingEnd="@dimen/_10sdp"
-                            tools:text="Tet"
-                            android:paddingTop="@dimen/_8sdp"
-                            android:paddingBottom="@dimen/_8sdp"
-                            android:textColor="@color/white"
-                            android:textSize="@dimen/_14sdp" />
-                    </LinearLayout>
-                </RelativeLayout>
-
-                <View
-                    android:id="@+id/bannerSpacer"
-                    android:layout_width="match_parent"
-                    android:layout_height="10dp"
-                    android:visibility="gone" />
-
                 <!-- Chasing-promotion banner (returning-user campaign tiers) -->
+
                 <androidx.compose.ui.platform.ComposeView
                     android:id="@+id/composeChasingPromoBanner"
                     android:layout_width="match_parent"

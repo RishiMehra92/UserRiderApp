@@ -356,7 +356,13 @@ class PayActivity : BaseComposeActivity(), CallbackPaymentInterface {
             params["client_id"] = "EEBUOvQq7RRJBxJm"
             params["access_token"] = Preferences.get(this, Preferences.ACCESS_TOKEN) ?: ""
             params["operator_token"] = "249469694e7e17f335cf23e203dd64ba"
-            params["drop_location_address"] = AddressUtil.safeAddress(Preferences.get(this, Preferences.KEY_DESTINATION_NAME) ?: "", "")
+            val destSource = Preferences.get(this, Preferences.KEY_DESTINATION_SOURCE) ?: ""
+            val dropLoc = if (destSource == "SEARCH_RESULT") {
+                Preferences.get(this, Preferences.KEY_SELECTED_DEST_FULL_ADDRESS) ?: ""
+            } else {
+                AddressUtil.safeAddress(Preferences.get(this, Preferences.KEY_DESTINATION_NAME) ?: "", "")
+            }
+            params["drop_location_address"] = dropLoc
             params["ride_distance"] = rideDistance
             params["latitude"] = sourceLatitude
             params["op_drop_latitude"] = destinationLatitude
@@ -391,12 +397,25 @@ class PayActivity : BaseComposeActivity(), CallbackPaymentInterface {
                 Preferences.get(this, Preferences.KEY_SOURCE_NAME) ?: ""
             }, "")
 
-            val shortDrop = Preferences.get(this, Preferences.KEY_DESTINATION_NAME_SHORT) ?: ""
+            val shortDrop = if (destSource == "SEARCH_RESULT") {
+                Preferences.get(this, Preferences.KEY_SELECTED_DEST_DISPLAY_NAME) ?: ""
+            } else {
+                Preferences.get(this, Preferences.KEY_DESTINATION_NAME_SHORT) ?: ""
+            }
             params["short_drop_address"] = AddressUtil.safeAddress(shortDrop.ifEmpty {
                 Preferences.get(this, Preferences.KEY_DESTINATION_NAME) ?: ""
             }, "")
 
             HomeUtil().putDefaultParams(params)
+
+            android.util.Log.d(
+                "START_BID_PARAMS",
+                "drop_location_address=${params["drop_location_address"]}\n" +
+                "short_drop_address=${params["short_drop_address"]}\n" +
+                "destination_source=$destSource\n" +
+                "op_drop_latitude=$destinationLatitude\n" +
+                "op_drop_longitude=$destinationLongitude"
+            )
 
             val resultCall = apiInterface.startBidCallback(params)
             resultCall.enqueue(object : Callback<com.google.gson.JsonObject> {

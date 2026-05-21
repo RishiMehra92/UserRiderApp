@@ -30,6 +30,8 @@ class PromoHelper(private val activity: HomeActivity) {
         }
         activity.binding?.includeFindDriver?.composePromoBanner?.alpha = 1f
         activity.updateMapOverlayPositions()
+        // Recalculate peekHeight so the bottom sheet accounts for the promo strip height
+        activity.updateFindDriverDynamicSpacing("PROMO_SHOWN")
     }
 
     fun showOutstandingTopBanner(state: PromoBannerUiState) {
@@ -53,6 +55,8 @@ class PromoHelper(private val activity: HomeActivity) {
         activity.promoBannerState = activity.promoBannerState.copy(isVisible = false, isOutstanding = false)
         activity.setCashbackVisibility(false)
         activity.updateMapOverlayPositions()
+        // Recalculate peekHeight so busy banner (if shown next) won't overlap the bottom sheet
+        activity.updateFindDriverDynamicSpacing("PROMO_HIDDEN")
     }
 
     fun hideOutstandingTopBanner() {
@@ -69,6 +73,35 @@ class PromoHelper(private val activity: HomeActivity) {
     fun refreshBanners() {
         val balanceFloat = Preferences.getDouble(activity.mContext, Preferences.WALLET_BALANCE)
         val hasOutstanding = balanceFloat < 0
+
+        var promoSetting: PromoSetting? = null
+        val promoJson = Preferences.get(activity.mContext, Preferences.KEY_PROMO_SETTING)
+        if (!promoJson.isNullOrEmpty()) {
+            try {
+                promoSetting = GsonBuilder().create().fromJson<PromoSetting>(
+                    promoJson,
+                    object : TypeToken<PromoSetting?>() {}.type
+                )
+                // PROMO_VISIBILITY: find_driver_promo_loaded_from_session
+                android.util.Log.d("PROMO_VISIBILITY", "find_driver_promo_loaded_from_session: promo_id=${promoSetting?.promo_id}")
+            } catch (e: Exception) {
+                logger.e("Failed to parse promo settings", e)
+            }
+        }
+
+        fun logPromoVisibility(shown: Boolean, reason: String) {
+            val isAvail = promoSetting != null && promoSetting.promo_id != null && promoSetting.promo_id > 0
+            android.util.Log.d(
+                "PROMO_VISIBILITY",
+                "source=FIND_DRIVER_OPEN\n" +
+                "promo_setting_available=$isAvail\n" +
+                "promo_code=${promoSetting?.promo_code ?: ""}\n" +
+                "rides_taken=${promoSetting?.rides_taken ?: 0}\n" +
+                "max_per_user=${promoSetting?.max_per_user ?: 0}\n" +
+                "promo_strip_shown=$shown\n" +
+                "reason=$reason"
+            )
+        }
 
         // --- Schedule Guard ---
         // Promocodes and campaigns are only for normal rides.
@@ -88,22 +121,8 @@ class PromoHelper(private val activity: HomeActivity) {
             } else {
                 hideOutstandingTopBanner()
             }
+            logPromoVisibility(false, "latest_backend_setting")
             return
-        }
-
-        var promoSetting: PromoSetting? = null
-        val promoJson = Preferences.get(activity.mContext, Preferences.KEY_PROMO_SETTING)
-        if (!promoJson.isNullOrEmpty()) {
-            try {
-                promoSetting = GsonBuilder().create().fromJson<PromoSetting>(
-                    promoJson,
-                    object : TypeToken<PromoSetting?>() {}.type
-                )
-                // PROMO_VISIBILITY: find_driver_promo_loaded_from_session
-                android.util.Log.d("PROMO_VISIBILITY", "find_driver_promo_loaded_from_session: promo_id=${promoSetting?.promo_id}")
-            } catch (e: Exception) {
-                logger.e("Failed to parse promo settings", e)
-            }
         }
 
         // VALIDATION: promo_code_setting != null, promo_id exists, promo_id > 0
@@ -136,6 +155,7 @@ class PromoHelper(private val activity: HomeActivity) {
             } else {
                 hideOutstandingTopBanner()
             }
+            logPromoVisibility(false, "latest_backend_setting")
             return
         }
 
@@ -160,6 +180,7 @@ class PromoHelper(private val activity: HomeActivity) {
             } else {
                 hideOutstandingTopBanner()
             }
+            logPromoVisibility(false, "latest_backend_setting")
             return
         }
 
@@ -178,13 +199,24 @@ class PromoHelper(private val activity: HomeActivity) {
             } else {
                 hideOutstandingTopBanner()
             }
+            logPromoVisibility(false, "latest_backend_setting")
             return
         }
 
         val shouldShowProgress = maxPerUser > 1
         val safeRidesTaken = ridesTaken.coerceIn(0, maxPerUser)
-        // currentStep is 1-based: next ride to complete. Cap at maxPerUser so we never exceed total.
-        val currentStep = (safeRidesTaken + 1).coerceAtMost(maxPerUser)
+        val currentStep = safeRidesTaken
+
+        android.util.Log.d(
+            "PROMO_USAGE_FLOW",
+            "source=find_driver_ui\n" +
+            "promo_code=${promoSetting?.promo_code ?: ""}\n" +
+            "display_used=$currentStep\n" +
+            "display_total=$maxPerUser\n" +
+            "display_text=$promoTitle\n" +
+            "used_source=promo_code_setting.rides_taken\n" +
+            "total_source=promo_code_setting.max_per_user"
+        )
 
         if (shouldShowProgress) {
             android.util.Log.d("PROMO_UI", "promo_progress_visible: maxPerUser=$maxPerUser, currentStep=$currentStep, safeRidesTaken=$safeRidesTaken")
@@ -231,8 +263,10 @@ class PromoHelper(private val activity: HomeActivity) {
                 val state = buildPromoBannerState()
                 android.util.Log.d("PROMO_UI", "promo_strip_rendered: title=${state.title}, showProgress=${state.showProgress}, step=${state.progressCurrent}/${state.progressTotal}")
                 showPromoBanner(state)
+                logPromoVisibility(true, "latest_backend_setting")
             } else {
                 hidePromoBanner()
+                logPromoVisibility(false, "latest_backend_setting")
             }
         } else {
             // No outstanding balance
@@ -241,8 +275,10 @@ class PromoHelper(private val activity: HomeActivity) {
                 val state = buildPromoBannerState()
                 android.util.Log.d("PROMO_UI", "promo_strip_rendered: title=${state.title}, showProgress=${state.showProgress}, step=${state.progressCurrent}/${state.progressTotal}")
                 showPromoBanner(state)
+                logPromoVisibility(true, "latest_backend_setting")
             } else {
                 hidePromoBanner()
+                logPromoVisibility(false, "latest_backend_setting")
             }
         }
     }

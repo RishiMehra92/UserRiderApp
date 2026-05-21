@@ -42,7 +42,8 @@ class DriverHelper(private val activity: HomeActivity) {
     var checkDriveStatusTimerTaskETA: TimerTask? = null
 
     // Open Find a Driver Layout
-    fun openFindADriverScreen(isFrom: String?) {
+    @JvmOverloads
+    fun openFindADriverScreen(isFrom: String?, source: String = "GET_REGION_FARE/ETA_API/SOCKET") {
         logger.i("JOURNEY_LOG: DriverHelper.openFindADriverScreen(isFrom='$isFrom') started")
         val lastConfirmedDestinationKey = "KEY_LAST_CONFIRMED_DESTINATION_NAME"
 
@@ -392,7 +393,7 @@ class DriverHelper(private val activity: HomeActivity) {
                         android.util.Log.i("BOOK_AGAIN_PERF", "loading_markers_plotted: ${System.currentTimeMillis()}")
                     }
                 } else {
-                    activity.refreshDriverMarkers()
+                    activity.refreshDriverMarkers(source)
                     android.util.Log.i("BOOK_AGAIN_PERF", "cached_markers_plotted: ${System.currentTimeMillis()}")
                     // DRIVER_LOOKUP_STATE: cache_applied_to_find_driver_marker_immediately
                     android.util.Log.d("DRIVER_LOOKUP_STATE", "cache_applied_to_find_driver_marker_immediately")

@@ -308,6 +308,7 @@ class MarkerHelper {
         }
     }
 
+    @JvmOverloads
     fun changeTimeInMarkerRegion(
         type: String,
         regions: MutableList<Region?>?,
@@ -322,7 +323,8 @@ class MarkerHelper {
         mContext: Context,
         markersCustomers: ArrayList<Marker>,
         layoutInflater: LayoutInflater,
-        panel: String = "UNKNOWN"
+        panel: String = "UNKNOWN",
+        source: String = "GET_REGION_FARE/ETA_API/SOCKET"
     ) {
         logger.d("changeTimeInMarkerRegion called - type=$type, pos=$pos, srcLat=$sourceLatitude, srcLng=$sourceLongitude, destLat=$destinationLatitude, destLng=$destinationLongitude, isSchedule=$isScheduleON, mapNull=${mMap == null}, regionsSize=${regions?.size}")
          val currentLocationz = LatLng(sourceLatitude, sourceLongitude)
@@ -386,6 +388,10 @@ class MarkerHelper {
                         ),
                         markersCustomers
                     )
+                    android.util.Log.d(
+                        "FIND_DRIVER_MARKER_ETA_UPDATE",
+                        "ride_time=$timeToReachDestination\narrival_time=$currentDateandTime\nmarker_time_updated=true\nsource=$source"
+                    )
                     logger.d("Added ETA markers at src=$currentLocationz, dest=$destLoc, eta=$timeToReachCustomer, arriveBy=$currentDateandTime, markersCount=${markersCustomers.size}")
                 }
             } else {
@@ -420,6 +426,10 @@ class MarkerHelper {
                             layoutInflater
                         ),
                         markersCustomers
+                    )
+                    android.util.Log.d(
+                        "FIND_DRIVER_MARKER_ETA_UPDATE",
+                        "ride_time=$timeToReachDestination\narrival_time=$currentDateandTime\nmarker_time_updated=true\nsource=$source"
                     )
                 } else {
                     // No drivers available — busy marker applies even for schedule mode

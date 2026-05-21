@@ -438,12 +438,19 @@ class OTPConfirmScreen : BaseComposeActivity() {
                 }
 
                 val promoToSave = if (data.promo_code_setting != null) {
-                    // PROMO_VISIBILITY: rides_taken fallback logic (matches SplashScreen/ApiHelper)
-                    if (data.promo_code_setting!!.rides_taken == null && data.total_ride_teken != null) {
-                        gson.toJson(data.promo_code_setting!!.copy(rides_taken = data.total_ride_teken))
-                    } else {
-                        gson.toJson(data.promo_code_setting)
-                    }
+                    val promo = data.promo_code_setting!!.copy(
+                        rides_taken = data.promo_code_setting!!.rides_taken ?: 0,
+                        max_per_user = data.promo_code_setting!!.max_per_user ?: 0
+                    )
+                    android.util.Log.d(
+                        "PROMO_USAGE_FLOW",
+                        "source=login_using_access_token\n" +
+                        "promo_code=${promo.promo_code ?: ""}\n" +
+                        "rides_taken=${promo.rides_taken}\n" +
+                        "max_per_user=${promo.max_per_user}\n" +
+                        "saved_to_preferences=true"
+                    )
+                    gson.toJson(promo)
                 } else ""
                 editor.putString(Preferences.KEY_PROMO_SETTING, promoToSave)
 

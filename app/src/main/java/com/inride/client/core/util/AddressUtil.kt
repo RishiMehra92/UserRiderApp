@@ -403,7 +403,7 @@ object AddressUtil {
     /**
      * Checks if the string matches the pattern "(lat, lng)"
      */
-    private fun isCoordinateString(s: String?): Boolean {
+    fun isCoordinateString(s: String?): Boolean {
         if (s.isNullOrBlank()) return false
         return s.startsWith("(") && s.endsWith(")") && s.contains(",")
     }
@@ -466,12 +466,35 @@ object AddressUtil {
         lng: Double,
         fallback: String = ""
     ): String {
+        val destSource = Preferences.get(context, Preferences.KEY_DESTINATION_SOURCE) ?: ""
+        val oldDestAddress = Preferences.get(context, Preferences.KEY_DESTINATION_NAME) ?: ""
+
+        if (destSource == "SEARCH_RESULT" && oldDestAddress.isNotEmpty()) {
+            android.util.Log.d(
+                "DESTINATION_ADDRESS_GUARD",
+                "source=$destSource\n" +
+                "old_destination_address=$oldDestAddress\n" +
+                "reverse_geocode_address=\n" +
+                "overwrite_blocked=true\n" +
+                "final_destination_address=$oldDestAddress"
+            )
+            return oldDestAddress
+        }
+
         if (lat == 0.0 || lng == 0.0) return fallback
 
         val isMainThread = android.os.Looper.myLooper() == android.os.Looper.getMainLooper()
         if (isMainThread) {
             kotlinx.coroutines.GlobalScope.launch(Dispatchers.IO) {
                 val resolved = fetchAddressSync(lat, lng).ifBlank { fallback }
+                android.util.Log.d(
+                    "DESTINATION_ADDRESS_GUARD",
+                    "source=$destSource\n" +
+                    "old_destination_address=$oldDestAddress\n" +
+                    "reverse_geocode_address=$resolved\n" +
+                    "overwrite_blocked=false\n" +
+                    "final_destination_address=${resolved.ifBlank { oldDestAddress }}"
+                )
                 if (resolved.isNotBlank()) {
                     withContext(Dispatchers.Main) {
                         syncDestinationAddress(context, resolved)
@@ -481,6 +504,14 @@ object AddressUtil {
             return fallback
         } else {
             val resolved = fetchAddressSync(lat, lng).ifBlank { fallback }
+            android.util.Log.d(
+                "DESTINATION_ADDRESS_GUARD",
+                "source=$destSource\n" +
+                "old_destination_address=$oldDestAddress\n" +
+                "reverse_geocode_address=$resolved\n" +
+                "overwrite_blocked=false\n" +
+                "final_destination_address=${resolved.ifBlank { oldDestAddress }}"
+            )
             if (resolved.isNotBlank()) {
                 syncDestinationAddress(context, resolved)
             }
@@ -494,9 +525,32 @@ object AddressUtil {
         lng: Double,
         fallback: String = ""
     ): String {
+        val destSource = Preferences.get(context, Preferences.KEY_DESTINATION_SOURCE) ?: ""
+        val oldDestAddress = Preferences.get(context, Preferences.KEY_DESTINATION_NAME) ?: ""
+
+        if (destSource == "SEARCH_RESULT" && oldDestAddress.isNotEmpty()) {
+            android.util.Log.d(
+                "DESTINATION_ADDRESS_GUARD",
+                "source=$destSource\n" +
+                "old_destination_address=$oldDestAddress\n" +
+                "reverse_geocode_address=\n" +
+                "overwrite_blocked=true\n" +
+                "final_destination_address=$oldDestAddress"
+            )
+            return oldDestAddress
+        }
+
         if (lat == 0.0 || lng == 0.0) return fallback
 
         val resolved = fetchAddressAsync(lat, lng).ifBlank { fallback }
+        android.util.Log.d(
+            "DESTINATION_ADDRESS_GUARD",
+            "source=$destSource\n" +
+            "old_destination_address=$oldDestAddress\n" +
+            "reverse_geocode_address=$resolved\n" +
+            "overwrite_blocked=false\n" +
+            "final_destination_address=${resolved.ifBlank { oldDestAddress }}"
+        )
         if (resolved.isNotBlank()) {
             withContext(Dispatchers.Main) {
                 syncDestinationAddress(context, resolved)
@@ -509,7 +563,12 @@ object AddressUtil {
      * Centralized logic to get the most "real" drop address for API calls.
      */
     fun getActualDropAddress(context: android.content.Context): String {
+        val destSource = Preferences.get(context, Preferences.KEY_DESTINATION_SOURCE) ?: ""
         val destName = Preferences.get(context, "KEY_DESTINATION_NAME") ?: ""
+        if (destSource == "SEARCH_RESULT" && destName.isNotEmpty()) {
+            return destName
+        }
+
         var resolved = if (isPlaceHolderLabel(destName, context)) "" else destName
 
         val lat = Preferences.get(context, Preferences.KEY_DESTINATION_LAT).toDoubleOrNull() ?: 0.0
@@ -523,7 +582,12 @@ object AddressUtil {
     }
 
     suspend fun getActualDropAddressAsync(context: android.content.Context): String {
+        val destSource = Preferences.get(context, Preferences.KEY_DESTINATION_SOURCE) ?: ""
         val destName = Preferences.get(context, "KEY_DESTINATION_NAME") ?: ""
+        if (destSource == "SEARCH_RESULT" && destName.isNotEmpty()) {
+            return destName
+        }
+
         var resolved = if (isPlaceHolderLabel(destName, context)) "" else destName
 
         val lat = Preferences.get(context, Preferences.KEY_DESTINATION_LAT).toDoubleOrNull() ?: 0.0

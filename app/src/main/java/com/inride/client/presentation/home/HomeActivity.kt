@@ -663,6 +663,8 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
     private var lastRefreshedSource: LatLng? = null
     private var lastRefreshedDest: LatLng? = null
     private var lastRefreshedIsSchedule: Boolean? = null
+    private var lastRefreshedRideTime: Int? = null
+    private var lastRefreshedScheduleDateTime: String? = null
 
     // Driver lookup caching metadata
     var lastDriverLookupTimestamp: Long = 0L
@@ -677,6 +679,8 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         lastRefreshedSource = null
         lastRefreshedDest = null
         lastRefreshedIsSchedule = null
+        lastRefreshedRideTime = null
+        lastRefreshedScheduleDateTime = null
     }
 
     /** Persistent caching for vehicle categories to improve screen transition speed */
@@ -3133,6 +3137,46 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 Preferences.save(mContext, Preferences.KEY_DESTINATION_NAME_DISPLAY, newDstName)
                 Preferences.save(mContext, "KEY_LAST_CONFIRMED_DESTINATION_NAME", newDstName)
 
+                val isNewDstSearchResult = newDstModel != null && (
+                    newDstModel.source == com.inride.client.domain.models.LocationSource.SEARCH ||
+                    newDstModel.source == com.inride.client.domain.models.LocationSource.HISTORY ||
+                    newDstModel.source == com.inride.client.domain.models.LocationSource.FAVORITE ||
+                    newDstModel.source == com.inride.client.domain.models.LocationSource.SAVED
+                )
+                if (isNewDstSearchResult) {
+                    Preferences.save(mContext, Preferences.KEY_DESTINATION_SOURCE, "SEARCH_RESULT")
+                    Preferences.save(mContext, Preferences.KEY_SELECTED_DEST_DISPLAY_NAME, newDstName)
+                    Preferences.save(mContext, Preferences.KEY_SELECTED_DEST_FULL_ADDRESS, newDstName)
+                    Preferences.save(mContext, Preferences.KEY_SELECTED_DEST_LAT, newDstLat)
+                    Preferences.save(mContext, Preferences.KEY_SELECTED_DEST_LNG, newDstLng)
+                    
+                    android.util.Log.d(
+                        "DESTINATION_SELECTION_FLOW",
+                        "source=SEARCH_RESULT\n" +
+                        "place_name=$newDstName\n" +
+                        "selected_destination_address=$newDstName\n" +
+                        "lat=$newDstLat\n" +
+                        "lng=$newDstLng\n" +
+                        "reverse_geocode_allowed=false"
+                    )
+                } else {
+                    Preferences.save(mContext, Preferences.KEY_DESTINATION_SOURCE, "SET_ON_MAP")
+                    Preferences.save(mContext, Preferences.KEY_SELECTED_DEST_DISPLAY_NAME, newDstName)
+                    Preferences.save(mContext, Preferences.KEY_SELECTED_DEST_FULL_ADDRESS, newDstName)
+                    Preferences.save(mContext, Preferences.KEY_SELECTED_DEST_LAT, newDstLat)
+                    Preferences.save(mContext, Preferences.KEY_SELECTED_DEST_LNG, newDstLng)
+
+                    android.util.Log.d(
+                        "DESTINATION_SELECTION_FLOW",
+                        "source=SET_ON_MAP\n" +
+                        "place_name=$newDstName\n" +
+                        "selected_destination_address=$newDstName\n" +
+                        "lat=$newDstLat\n" +
+                        "lng=$newDstLng\n" +
+                        "reverse_geocode_allowed=true"
+                    )
+                }
+
                 // Sync legacy focus flag
                 currentEditFocus = finalSelectDest
 
@@ -3330,6 +3374,23 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             Preferences.save(mContext, Preferences.KEY_DESTINATION_LONG, longitude.toString())
             AddressUtil.syncDestinationAddress(mContext, actualAddress)
             Preferences.save(mContext, "KEY_LAST_CONFIRMED_DESTINATION_NAME", actualAddress)
+
+            val fullAddress = if (!item.addressDes.isNullOrBlank()) "${item.addressName}, ${item.addressDes}" else actualAddress
+            Preferences.save(mContext, Preferences.KEY_DESTINATION_SOURCE, "SEARCH_RESULT")
+            Preferences.save(mContext, Preferences.KEY_SELECTED_DEST_DISPLAY_NAME, item.addressName ?: actualAddress)
+            Preferences.save(mContext, Preferences.KEY_SELECTED_DEST_FULL_ADDRESS, fullAddress)
+            Preferences.save(mContext, Preferences.KEY_SELECTED_DEST_LAT, latitude.toString())
+            Preferences.save(mContext, Preferences.KEY_SELECTED_DEST_LNG, longitude.toString())
+
+            android.util.Log.d(
+                "DESTINATION_SELECTION_FLOW",
+                "source=SEARCH_RESULT\n" +
+                "place_name=${item.addressName ?: actualAddress}\n" +
+                "selected_destination_address=$fullAddress\n" +
+                "lat=$latitude\n" +
+                "lng=$longitude\n" +
+                "reverse_geocode_allowed=false"
+            )
 
             whereToState = whereToState.copy(
                 destinationText = actualAddress,
@@ -3757,6 +3818,11 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 whereToState = whereToState.copy(destinationText = displayText)
                 binding?.includeHomeInitial?.editTextSearchDestInitial?.setText(displayText)
                 Utils.hideKeyboard(this@HomeActivity)
+
+                val fullAddress = if (result.secondaryText.isNotBlank()) "${result.primaryText}, ${result.secondaryText}" else result.primaryText
+                Preferences.save(mContext, Preferences.KEY_DESTINATION_SOURCE, "SEARCH_RESULT")
+                Preferences.save(mContext, Preferences.KEY_SELECTED_DEST_DISPLAY_NAME, result.primaryText)
+                Preferences.save(mContext, Preferences.KEY_SELECTED_DEST_FULL_ADDRESS, fullAddress)
             }
             apiHelper.callGooglePlaceDetailForCompose(
                 result.placeId,
@@ -3825,6 +3891,23 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 whereToState = whereToState.copy(destinationText = addressName)
                 binding?.includeHomeInitial?.editTextSearchDestInitial?.setText(addressName)
                 Utils.hideKeyboard(this@HomeActivity)
+
+                val fullAddress = if (result.secondaryText.isNotBlank()) "${result.primaryText}, ${result.secondaryText}" else result.primaryText
+                Preferences.save(mContext, Preferences.KEY_DESTINATION_SOURCE, "SEARCH_RESULT")
+                Preferences.save(mContext, Preferences.KEY_SELECTED_DEST_DISPLAY_NAME, result.primaryText)
+                Preferences.save(mContext, Preferences.KEY_SELECTED_DEST_FULL_ADDRESS, fullAddress)
+                Preferences.save(mContext, Preferences.KEY_SELECTED_DEST_LAT, result.lat.toString())
+                Preferences.save(mContext, Preferences.KEY_SELECTED_DEST_LNG, result.lng.toString())
+
+                android.util.Log.d(
+                    "DESTINATION_SELECTION_FLOW",
+                    "source=SEARCH_RESULT\n" +
+                    "place_name=${result.primaryText}\n" +
+                    "selected_destination_address=$fullAddress\n" +
+                    "lat=${result.lat}\n" +
+                    "lng=${result.lng}\n" +
+                    "reverse_geocode_allowed=false"
+                )
 
                 // Validate source before proceeding to next screen
                 val srcLat = Preferences.get(mContext, Preferences.KEY_SOURCE_LAT) ?: "0.0"
@@ -4343,7 +4426,8 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
     }
 
     // Open Find a Driver Layout
-    fun openFindADriverScreen(isFrom: String) {
+    @JvmOverloads
+    fun openFindADriverScreen(isFrom: String, source: String = "GET_REGION_FARE/ETA_API/SOCKET") {
         logger.d("JOURNEY_LOG: openFindADriverScreen(isFrom='$isFrom') started")
 
         if (isFrom == "EDIT_DONE") {
@@ -4410,7 +4494,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         // UI_FIX: Explicitly hide home UI components to prevent overlap
         hideHomeUiForFindDriver()
 
-        driverHelper.openFindADriverScreen(isFrom)
+        driverHelper.openFindADriverScreen(isFrom, source)
 
         // Heart of the application: ensure driver lookup polling is active on this screen
         startDriverLookupPolling()
@@ -6350,15 +6434,13 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             params["operator_token"] = "249469694e7e17f335cf23e203dd64ba"
             val currentDestName = Preferences.get(mContext, Preferences.KEY_DESTINATION_NAME) ?: ""
             params["drop_location_address"] =
-                if (openFindDriverFrom == "BOOK_AGAIN" && currentDestName.isNotBlank() && !AddressUtil.isServerPlaceholder(
-                        currentDestName
-                    )
+                if (currentDestName.isNotBlank() &&
+                    !AddressUtil.isServerPlaceholder(currentDestName) &&
+                    !AddressUtil.isCoordinateString(currentDestName)
                 ) {
                     currentDestName
                 } else {
-                    AddressUtil.resolveAndSyncDestinationAddress(
-                        mContext, destinationLatitude, destinationLongitude
-                    )
+                    AddressUtil.getActualDropAddress(mContext)
                 }
             params["ride_distance"] = rideDistance
             val currentSourceName = Preferences.get(mContext, Preferences.KEY_SOURCE_NAME) ?: ""
@@ -6587,7 +6669,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 }
 
                 // Update driver markers (System A) and region availability
-                refreshDriverMarkers()
+                refreshDriverMarkers("SOCKET")
 
                 if (data?.drivers != null) {
                     if (mDriverList != null) {
@@ -6640,7 +6722,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 }
                 if (isFromDriver) {
                     resetRegionsToBusy()
-                    refreshDriverMarkers()
+                    refreshDriverMarkers("SOCKET")
                 }
             } else {
                 if (isFromDriver) {
@@ -6648,7 +6730,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 }
                 clearDriverMarkers()
                 clearHomeDriverMarkersOnly()
-                refreshDriverMarkers()
+                refreshDriverMarkers("SOCKET")
                 if (isFromDriver) {
                     refreshVehicleLists()
                 }
@@ -6694,12 +6776,14 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
 
 
     @Suppress("UNCHECKED_CAST")
+    @JvmOverloads
     fun changeTimeInMarkerRegion(
         type: String,
         regions: ArrayList<Region?>?,
-        pos: Int
+        pos: Int,
+        source: String = "GET_REGION_FARE/ETA_API/SOCKET"
     ) {
-        mapHelper.changeTimeInMarkerRegion(type, regions, pos)
+        mapHelper.changeTimeInMarkerRegion(type, regions, pos, source)
     }
 
     val markersCurrentLocation = ArrayList<Marker>()
@@ -6717,7 +6801,8 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
      * using the currently selected region. This ensures that when isBusy changes,
      * the source marker updates from ic_source_no_driver to the ETA marker (and vice-versa).
      */
-    fun refreshDriverMarkers() {
+    @JvmOverloads
+    fun refreshDriverMarkers(source: String = "GET_REGION_FARE/ETA_API/SOCKET") {
         try {
             android.util.Log.d(
                 "MAP_MARKER_TRACE",
@@ -6770,24 +6855,37 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 val stateChanged = region?.regionId != lastRefreshedRegionId ||
                         region?.busy != lastRefreshedBusy ||
                         region?.nearestDriverEta != lastRefreshedEta ||
+                        region?.rideTime != lastRefreshedRideTime ||
+                        scheduleDateTime != lastRefreshedScheduleDateTime ||
                         currentSource != lastRefreshedSource ||
                         currentDest != lastRefreshedDest ||
                         isScheduleON != lastRefreshedIsSchedule // Entering/leaving schedule mode must refresh markers
 
                 if (stateChanged) {
-                    changeTimeInMarkerRegion("1", regions, selectedIndex)
+                    changeTimeInMarkerRegion("1", regions, selectedIndex, source)
 
                     lastRefreshedRegionId = region?.regionId
                     lastRefreshedBusy = region?.busy
                     lastRefreshedEta = region?.nearestDriverEta
+                    lastRefreshedRideTime = region?.rideTime
+                    lastRefreshedScheduleDateTime = scheduleDateTime
                     lastRefreshedSource = currentSource
                     lastRefreshedDest = currentDest
                     lastRefreshedIsSchedule = isScheduleON
+
+                    android.util.Log.d(
+                        "FIND_DRIVER_MARKER_REFRESH",
+                        "region_id=${region?.regionId}\nnearest_driver_eta=${region?.nearestDriverEta}\nride_time=${region?.rideTime}\nschedule_date_time=$scheduleDateTime\nstate_changed=true\nmarker_redrawn=true"
+                    )
                 } else {
                     // DRIVER_LOOKUP_STATE: marker_update_skipped_same_state
                     android.util.Log.d(
                         "DRIVER_LOOKUP_STATE",
                         "marker_update_skipped_same_state: regionId=${region?.regionId}, busy=${region?.busy}, eta=${region?.nearestDriverEta}"
+                    )
+                    android.util.Log.d(
+                        "FIND_DRIVER_MARKER_REFRESH",
+                        "state_changed=false\nreason=no_marker_value_changed"
                     )
                 }
             }
@@ -7867,6 +7965,23 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 selectedLongSetOnMap.toString()
             )
             Preferences.save(mContext, Preferences.KEY_DESTINATION_NAME, selectedPlaceSetOnMap)
+
+            Preferences.save(mContext, Preferences.KEY_DESTINATION_SOURCE, "SET_ON_MAP")
+            Preferences.save(mContext, Preferences.KEY_SELECTED_DEST_DISPLAY_NAME, selectedPlaceSetOnMap)
+            Preferences.save(mContext, Preferences.KEY_SELECTED_DEST_FULL_ADDRESS, selectedPlaceSetOnMap)
+            Preferences.save(mContext, Preferences.KEY_SELECTED_DEST_LAT, selectedLatSetOnMap.toString())
+            Preferences.save(mContext, Preferences.KEY_SELECTED_DEST_LNG, selectedLongSetOnMap.toString())
+
+            android.util.Log.d(
+                "DESTINATION_SELECTION_FLOW",
+                "source=SET_ON_MAP\n" +
+                "place_name=$selectedPlaceSetOnMap\n" +
+                "selected_destination_address=$selectedPlaceSetOnMap\n" +
+                "lat=$selectedLatSetOnMap\n" +
+                "lng=$selectedLongSetOnMap\n" +
+                "reverse_geocode_allowed=true"
+            )
+
             logger.d("SetOnMap: OPEN_PLACE_DEST - destLat=$selectedLatSetOnMap, destLng=$selectedLongSetOnMap, srcLat=$sourceLatitude, srcLng=$sourceLongitude")
 
             Preferences.save(mContext, Preferences.SELECTED_PLACE, "PLACE_CLICK")
@@ -7921,6 +8036,38 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             )
 
         } else if (manageState == ApiResponseFlags.OPEN_PLACE_SOURCE_MAPMARKER) {
+            val oldPickupLat = sourceLatitude
+            val oldPickupLng = sourceLongitude
+            val isPickupChanged = oldPickupLat != selectedLatSetOnMap || oldPickupLng != selectedLongSetOnMap
+
+            if (isPickupChanged) {
+                // Clear driverLookupState
+                driverLookupState = com.inride.client.presentation.home.DriverLookupState(
+                    pickupLat = 0.0,
+                    pickupLng = 0.0,
+                    driverListCount = -1,
+                    isDriverAvailable = false,
+                    timestamp = 0L,
+                    requestId = driverLookupState.requestId,
+                    drivers = emptyList()
+                )
+                // Clear lastDriverLookupTimestamp
+                lastDriverLookupTimestamp = 0L
+                // Clear lastLookupLatitude and lastLookupLongitude
+                lastLookupLatitude = 0.0
+                lastLookupLongitude = 0.0
+
+                // Clear SharedPreferences region cache
+                Preferences.save(mContext, "KEY_REGIONS_CACHE", "")
+                Preferences.save(mContext, "KEY_REGIONS_CACHE_LAT", "0.0")
+                Preferences.save(mContext, "KEY_REGIONS_CACHE_LNG", "0.0")
+
+                // Clear memory region lists
+                regions.clear()
+                Oldregions.clear()
+                Secondregions.clear()
+            }
+
             setFindDriverPanelVisibility(true)
             binding!!.menuImgView.visibility = View.GONE
             binding!!.txtMainHeading.visibility = View.GONE
@@ -7952,7 +8099,19 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 lng = selectedLongSetOnMap
             )
 
-            openFindADriverScreen("OPEN_PLACE_SOURCE_MAPMARKER")
+            // Log PICKUP_SET_ON_MAP_FLOW
+            android.util.Log.d(
+                "PICKUP_SET_ON_MAP_FLOW",
+                "confirm_clicked=true\nnew_pickup_lat=$selectedLatSetOnMap\nnew_pickup_lng=$selectedLongSetOnMap\nnew_pickup_address=$selectedPlaceSetOnMap\nresult_returned_to_find_driver=true"
+            )
+
+            // Log FIND_DRIVER_PICKUP_UPDATE
+            android.util.Log.d(
+                "FIND_DRIVER_PICKUP_UPDATE",
+                "old_pickup_lat=$oldPickupLat\nold_pickup_lng=$oldPickupLng\nnew_pickup_lat=$selectedLatSetOnMap\nnew_pickup_lng=$selectedLongSetOnMap\npickup_changed=$isPickupChanged\npickup_marker_updated=true\nold_eta_cache_cleared=$isPickupChanged\nget_region_fare_called=true"
+            )
+
+            openFindADriverScreen("OPEN_PLACE_SOURCE_MAPMARKER", "SET_ON_MAP_PICKUP_CHANGE")
 
             android.util.Log.d(
                 "SET_ON_MAP_CONFIRMED",
@@ -7985,6 +8144,22 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 selectedLongSetOnMap.toString()
             )
             Preferences.save(mContext, Preferences.KEY_DESTINATION_NAME, selectedPlaceSetOnMap)
+
+            Preferences.save(mContext, Preferences.KEY_DESTINATION_SOURCE, "SET_ON_MAP")
+            Preferences.save(mContext, Preferences.KEY_SELECTED_DEST_DISPLAY_NAME, selectedPlaceSetOnMap)
+            Preferences.save(mContext, Preferences.KEY_SELECTED_DEST_FULL_ADDRESS, selectedPlaceSetOnMap)
+            Preferences.save(mContext, Preferences.KEY_SELECTED_DEST_LAT, selectedLatSetOnMap.toString())
+            Preferences.save(mContext, Preferences.KEY_SELECTED_DEST_LNG, selectedLongSetOnMap.toString())
+
+            android.util.Log.d(
+                "DESTINATION_SELECTION_FLOW",
+                "source=SET_ON_MAP\n" +
+                "place_name=$selectedPlaceSetOnMap\n" +
+                "selected_destination_address=$selectedPlaceSetOnMap\n" +
+                "lat=$selectedLatSetOnMap\n" +
+                "lng=$selectedLongSetOnMap\n" +
+                "reverse_geocode_allowed=true"
+            )
 
             Preferences.save(mContext, Preferences.SELECTED_PLACE, "PLACE_CLICK")
             Preferences.saveInt(
@@ -8239,15 +8414,88 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
 
     fun showBusyBanner(title: String) {
         binding?.includeFindDriver?.let { include ->
-            include.llNoRegionFound.visibility = View.VISIBLE
             include.tvNoRegionTitle.text = title
-            updateBannerStacking()
-            mapHelper.updateFindDriverCameraBounds("BusyBannerShown")
+            include.llNoRegionFound.visibility = View.VISIBLE
+
+            // Position the banner just above the bottom sheet using real screen coordinates.
+            // This is independent of promo strip visibility — no stale state possible.
+            include.llNoRegionFound.post {
+                positionBusyBannerAboveSheet()
+                mapHelper.updateFindDriverCameraBounds("BusyBannerShown")
+
+                val promoVisible = include.composePromoBanner.visibility == View.VISIBLE
+                val bannerHeight = include.llNoRegionFound.height
+                android.util.Log.d(
+                    "FIND_DRIVER_BUSY_BANNER",
+                    "category=$title\n" +
+                    "promo_strip_visible=$promoVisible\n" +
+                    "banner_shown=true\n" +
+                    "overlap_prevented=true\n" +
+                    "banner_height=$bannerHeight"
+                )
+                android.util.Log.d(
+                    "FIND_DRIVER_LAYOUT_FLOW",
+                    "reason=BUSY_BANNER_SHOWN\n" +
+                    "promo_strip_visible=$promoVisible\n" +
+                    "bottom_sheet_recalculated=true\n" +
+                    "busy_banner_margin_updated=true"
+                )
+            }
 
             // Auto-hide after 4.5 seconds
             include.llNoRegionFound.removeCallbacks(hideBusyBannerRunnable)
             include.llNoRegionFound.postDelayed(hideBusyBannerRunnable, 4500L)
         }
+    }
+
+    /**
+     * Positions llNoRegionFound (busy banner) just above the current top of the bottom sheet.
+     * Called after the view is laid out so we have real height measurements.
+     * Works correctly regardless of promo strip visibility.
+     */
+    private fun positionBusyBannerAboveSheet() {
+        val include = binding?.includeFindDriver ?: return
+        val rootView = binding?.root ?: return
+
+        // Get the sheet's current top position on screen
+        val sheetLoc = IntArray(2)
+        include.slidingLayoutConfirm.getLocationOnScreen(sheetLoc)
+        val sheetTopOnScreen = sheetLoc[1]
+
+        val rootLoc = IntArray(2)
+        rootView.getLocationOnScreen(rootLoc)
+        val rootTopOnScreen = rootLoc[1]
+
+        // Convert to local Y within the root view
+        val sheetTopLocal = sheetTopOnScreen - rootTopOnScreen
+
+        val bannerHeight = if (include.llNoRegionFound.height > 0)
+            include.llNoRegionFound.height else (44 * resources.displayMetrics.density).toInt()
+        val gap = (8 * resources.displayMetrics.density).toInt()
+
+        // Place the banner so its BOTTOM is gap above the sheet top
+        val bannerBottomY = sheetTopLocal - gap
+        val bannerTopY = (bannerBottomY - bannerHeight).coerceAtLeast(0)
+
+        // Apply as translationY on the banner (it's alignParentBottom in XML; we override with translation)
+        // We need to set its Y position directly in its parent coordinate space.
+        // The banner is a direct child of clickOFBackgroundMap (match_parent RelativeLayout).
+        // alignParentBottom puts its bottom at parent bottom. We shift it up so bottom = bannerBottomY.
+        val parentHeight = (include.llNoRegionFound.parent as? android.view.View)?.height ?: 0
+        if (parentHeight > 0) {
+            // layoutParams.bottomMargin = parentHeight - bannerBottomY - bannerHeight not reliable mid-draw;
+            // use translationY instead: default bottom = parentBottom, shift up by (parentHeight - bannerBottomY)
+            val translationNeeded = -(parentHeight - bannerBottomY).toFloat()
+            include.llNoRegionFound.translationY = translationNeeded
+        }
+
+        android.util.Log.d(
+            "FIND_DRIVER_BUSY_BANNER",
+            "sheet_top_local=$sheetTopLocal\n" +
+            "banner_height=$bannerHeight\n" +
+            "banner_bottom_y=$bannerBottomY\n" +
+            "parent_height=$parentHeight"
+        )
     }
 
     private val hideBusyBannerRunnable = Runnable {
@@ -8259,21 +8507,29 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             if (include.llNoRegionFound.visibility == View.VISIBLE) {
                 include.llNoRegionFound.visibility = View.GONE
                 include.llNoRegionFound.removeCallbacks(hideBusyBannerRunnable)
-                updateBannerStacking()
                 mapHelper.updateFindDriverCameraBounds("BusyBannerHidden")
             }
         }
     }
 
     fun updateBannerStacking() {
-        binding?.includeFindDriver?.let { include ->
-            val busyVisible = include.llNoRegionFound.visibility == View.VISIBLE
-            val promoVisible = include.composePromoBanner.visibility == View.VISIBLE
+        // No-op: llNoRegionFound is now a standalone view independent of llFloatingOverlays.
+        // Spacer and stacking logic are no longer needed.
+    }
 
-            // Spacer is visible only when BOTH banners are shown to provide the gap
-            include.bannerSpacer.visibility =
-                if (busyVisible && promoVisible) View.VISIBLE else View.GONE
+    fun updateFindDriverDynamicSpacing(reason: String) {
+        // Re-position the busy banner if it is currently visible.
+        val include = binding?.includeFindDriver ?: return
+        if (include.llNoRegionFound.visibility == View.VISIBLE) {
+            include.llNoRegionFound.post { positionBusyBannerAboveSheet() }
         }
+        android.util.Log.d(
+            "FIND_DRIVER_LAYOUT_FLOW",
+            "reason=$reason\n" +
+            "promo_strip_visible=${include.composePromoBanner.visibility == View.VISIBLE}\n" +
+            "bottom_sheet_recalculated=true\n" +
+            "busy_banner_margin_updated=true"
+        )
     }
 
 

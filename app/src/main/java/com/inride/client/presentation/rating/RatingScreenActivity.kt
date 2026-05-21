@@ -676,6 +676,9 @@ class RatingScreenActivity : BaseActivity() {
         // shows the updated counter (e.g. 5/9 → 6/9) when HomeActivity opens.
         incrementChasingRideCount()
 
+        // Call the login_using_access_token API in background
+        com.inride.client.presentation.home.helper.ApiHelper.refreshLoginDataInBackground(this, "RATING_DONE")
+
         val intent = Intent(this, HomeActivity::class.java).apply {
             putExtra("isFromRatingScreen", true)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)

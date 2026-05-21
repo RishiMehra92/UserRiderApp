@@ -22,6 +22,17 @@ class LocaleInterceptor(private val context: Context) : Interceptor {
 
     override fun intercept(chain: Interceptor.Chain): Response {
         val originalRequest = chain.request()
+        val host = originalRequest.url.host
+
+        // Skip adding locale to third-party endpoints (e.g. OpenStreetMap, Google Maps)
+        val isThirdParty = host.contains("openstreetmap", ignoreCase = true) ||
+                           host.contains("google", ignoreCase = true) ||
+                           host.contains("googleapis", ignoreCase = true)
+
+        if (isThirdParty) {
+            return chain.proceed(originalRequest)
+        }
+
         val locale = Preferences.get(context, Preferences.KEY_LANGUAGE).takeIf { it.isNotEmpty() } ?: "en"
 
         var request = originalRequest
