@@ -62,24 +62,32 @@ object BiddingTextHelper {
         maxFare: Double,
         biddingText: BiddingText?
     ): FareValidationResult {
+        val currency = Preferences.get(context, Preferences.CURRENCY)
+
         val validationResult = when {
-            enteredFare < minFare -> FareValidationResult(
-                type = "min_error",
-                message = biddingText?.minFareError?.title?.takeIf { it.isNotBlank() }
+            enteredFare < minFare -> {
+                val baseMsg = biddingText?.minFareError?.title?.takeIf { it.isNotBlank() }
                     ?: context.getString(
                         R.string.fare_range_error,
-                        Preferences.get(context, Preferences.CURRENCY),
+                        currency,
                         minFare.toInt(),
                         maxFare.toInt()
                     )
-            )
+                // Append the minimum fare value so it reads: "...is SAR 10"
+                val finalMsg = if (baseMsg.isNotBlank() && minFare > 0) {
+                    "$baseMsg $currency ${minFare.toInt()}"
+                } else {
+                    baseMsg
+                }
+                FareValidationResult(type = "min_error", message = finalMsg)
+            }
 
             enteredFare > maxFare -> FareValidationResult(
                 type = "max_error",
                 message = biddingText?.maxFareError?.title?.takeIf { it.isNotBlank() }
                     ?: context.getString(
                         R.string.fare_range_error,
-                        Preferences.get(context, Preferences.CURRENCY),
+                        currency,
                         minFare.toInt(),
                         maxFare.toInt()
                     )

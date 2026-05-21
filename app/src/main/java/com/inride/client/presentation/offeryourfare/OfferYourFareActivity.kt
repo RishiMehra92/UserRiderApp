@@ -158,7 +158,14 @@ class OfferYourFareActivity : BaseComposeActivity(), Internetchange {
         fareText = newFare.toString()
 
         recommendedTitle = biddingText?.recommendedFare?.title.orEmpty()
-        recommendedDesc = biddingText?.recommendedFare?.desc.orEmpty()
+        val rawDesc = biddingText?.recommendedFare?.desc.orEmpty()
+        // Append minimum fare value so it reads: "...is SAR 10"
+        recommendedDesc = if (rawDesc.isNotEmpty() && minFare > 0) {
+            val displayCurrency = if (isSarCurrency) "SAR" else currency
+            "$rawDesc $displayCurrency $minFare"
+        } else {
+            rawDesc
+        }
 
         val validation = BiddingTextHelper.validateFare(
             context = this,
@@ -426,7 +433,13 @@ class OfferYourFareActivity : BaseComposeActivity(), Internetchange {
         biddingText = BiddingTextHelper.loadBiddingText(this)
         biddingText?.recommendedFare?.let {
             recommendedTitle = it.title.orEmpty()
-            recommendedDesc = it.desc.orEmpty()
+            val rawDesc = it.desc.orEmpty()
+            recommendedDesc = if (rawDesc.isNotEmpty() && minFare > 0) {
+                val displayCurrency = if (isSarCurrency) "SAR" else currency
+                "$rawDesc $displayCurrency $minFare"
+            } else {
+                rawDesc
+            }
         }
     }
 
