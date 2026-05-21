@@ -62,7 +62,7 @@ class EditDestinationHelper(
 
     // ─── Public API ──────────────────────────────────────────────
 
-    fun show(pickupAddress: String, dropAddress: String, engagementId: String) {
+    fun show(pickupAddress: String, dropAddress: String, engagementId: String, dropLat: Double = 0.0, dropLng: Double = 0.0) {
         currentEngagementId = engagementId
         loadEngagementInfo()
 
@@ -71,7 +71,9 @@ class EditDestinationHelper(
         sheetState = EditDestinationSheetState(
             isVisible = true,
             pickupAddress = pickupAddress,
-            destinationQuery = shortDrop
+            destinationQuery = shortDrop,
+            currentDropLat = dropLat,
+            currentDropLng = dropLng
         )
         ensureOverlay()
         showKeyboard()
@@ -498,8 +500,8 @@ class EditDestinationHelper(
 
     private fun openDropPlacePicker() {
         hideKeyboard()
-        val dropLat = lastEngagementInfo?.opDropLatitude ?: 0.0
-        val dropLng = lastEngagementInfo?.opDropLongitude ?: 0.0
+        val dropLat = if (sheetState.currentDropLat != 0.0) sheetState.currentDropLat else lastEngagementInfo?.opDropLatitude ?: 0.0
+        val dropLng = if (sheetState.currentDropLng != 0.0) sheetState.currentDropLng else lastEngagementInfo?.opDropLongitude ?: 0.0
 
         val intent = com.inride.client.presentation.placepicker.PlacePickerNew.IntentBuilder()
             .setLatLong(dropLat, dropLng)
@@ -556,5 +558,7 @@ data class EditDestinationSheetState(
     val isSearching: Boolean = false,
     val isLoading: Boolean = false,
     val errorMessage: String = "",
-    val searchResults: List<ChangeLocationSearchAdapter.SearchResultItem> = emptyList()
+    val searchResults: List<ChangeLocationSearchAdapter.SearchResultItem> = emptyList(),
+    val currentDropLat: Double = 0.0,
+    val currentDropLng: Double = 0.0
 )

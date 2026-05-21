@@ -104,23 +104,29 @@ class PlacePickerState {
         ) {
             Image(
                 painter = painterResource(
-                    R.drawable.drop_pick_marker
-//                    id = if (state.isSource) R.drawable.ic_setmap_source
-//                    else R.drawable.ic_setmap_destination
+                    id = if (!state.isConfirmEnabled) {
+                        R.drawable.ic_source_no_driver 
+                    } else if (state.isSource) {
+                        R.drawable.place_picker_marker
+                    } else {
+                        R.drawable.drop_pick_marker
+                    }
                 ),
                 contentDescription = "Marker",
                 modifier = Modifier.height(55.dp),
                 contentScale = ContentScale.Fit
             )
             // Shadow dot below marker
-            Image(
-                painter = painterResource(id = R.drawable.ic_shadow_dot),
-                contentDescription = null,
-                modifier = Modifier
-                    .width(8.dp)
-                    .height(11.dp)
-                    .offset(y = (-8).dp)
-            )
+            if (state.isConfirmEnabled) {
+                Image(
+                    painter = painterResource(id = R.drawable.ic_shadow_dot),
+                    contentDescription = null,
+                    modifier = Modifier
+                        .width(8.dp)
+                        .height(11.dp)
+                        .offset(y = (-8).dp)
+                )
+            }
         }
 
         // ── Bottom section: google logo + my location + info panel ──

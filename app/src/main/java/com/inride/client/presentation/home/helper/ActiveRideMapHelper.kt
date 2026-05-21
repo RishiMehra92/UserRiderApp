@@ -423,7 +423,7 @@ class ActiveRideMapHelper(private val activity: HomeActivity) {
         val baseUrl = Constants.ensureTrailingSlash(Constants.OPEN_STREET_POLYLINE_URL)
         val fullUrl = "${baseUrl}routed-car/route/v1/driving/" +
             "${src.longitude},${src.latitude};${dst.longitude},${dst.latitude}" +
-            "?overview=false&geometries=polyline&steps=true"
+            "?overview=full&geometries=polyline&steps=true"
 
         ApiClient.client.create(ApiInterface::class.java)
             .getGoogleDirection(fullUrl)
@@ -441,7 +441,15 @@ class ActiveRideMapHelper(private val activity: HomeActivity) {
                                 val jsonObject = JSONObject(bodyString)
                                 when {
                                     jsonObject.optString("code") == "NoRoute" -> emptyList()
-                                    jsonObject.has("routes") -> Utils.getLatLngListFromOSM(bodyString)
+                                    jsonObject.has("routes") -> {
+                                        val routes = jsonObject.getJSONArray("routes")
+                                        if (routes.length() > 0 && routes.getJSONObject(0).has("geometry")) {
+                                            val geometry = routes.getJSONObject(0).getString("geometry")
+                                            Utils.decodePoly(geometry)
+                                        } else {
+                                            Utils.getLatLngListFromOSM(bodyString)
+                                        }
+                                    }
                                     jsonObject.has("features") -> Utils.extractLatLngFromSelfServer(bodyString)
                                     else -> emptyList()
                                 }

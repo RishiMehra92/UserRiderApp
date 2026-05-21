@@ -1028,8 +1028,11 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             isStartSearchInProgress = false,
             isDestinationSearchInProgress = false
         )
+        markersCustomers.forEach { it.remove() }
         markersCustomers.clear()
+        pathToDropLocationPolyline?.remove()
         pathToDropLocationPolyline = null
+        activeRideMapHelper.clearActiveRideMapData()
 
         // Open FindDriver immediately
         logger.w("RideCancelRestore: navigation target=FindDriverScreen (immediate)")
@@ -2116,7 +2119,9 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                         editDestinationHelper.show(
                             pickupAddress = arrivingState.pickupAddress,
                             dropAddress = arrivingState.dropAddress,
-                            engagementId = arrivingState.engagementId
+                            engagementId = arrivingState.engagementId,
+                            dropLat = arrivingState.dropLocation?.latitude ?: 0.0,
+                            dropLng = arrivingState.dropLocation?.longitude ?: 0.0
                         )
                     },
                     onUpdateCurrentLocation = {
@@ -5680,8 +5685,8 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         ) {
             // User picked a drop location via the map picker launched from Edit Destination popup.
             val fullAddress = data?.getStringExtra("fullAddress") ?: ""
-            val dropLat = data?.getDoubleExtra("latitude", 0.0) ?: 0.0
-            val dropLng = data?.getDoubleExtra("longitude", 0.0) ?: 0.0
+            val dropLat = data?.getDoubleExtra("sourceLatitude", 0.0) ?: 0.0
+            val dropLng = data?.getDoubleExtra("sourceLongitude", 0.0) ?: 0.0
             editDestinationHelper.handlePlacePickerResult(fullAddress, dropLat, dropLng)
         }
     }
@@ -7840,6 +7845,12 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 requestDestinationFocus = true
             )
 
+            selectedSourceLocation = com.inride.client.domain.models.LocationModel(
+                address = selectedPlaceSetOnMap,
+                lat = selectedLatSetOnMap,
+                lng = selectedLongSetOnMap
+            )
+
             android.util.Log.d(
                 "SET_ON_MAP_CONFIRMED",
                 "✅ target=SOURCE, confirmedAddress='$selectedPlaceSetOnMap', confirmedLatLng=($selectedLatSetOnMap,$selectedLongSetOnMap)"
@@ -7895,6 +7906,12 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 }
             }
 
+            selectedDestinationLocation = com.inride.client.domain.models.LocationModel(
+                address = selectedPlaceSetOnMap,
+                lat = selectedLatSetOnMap,
+                lng = selectedLongSetOnMap
+            )
+
             // Transition directly to Find Driver screen instead of showing WhereTo briefly (Requirement)
             openFindADriverScreen("OPEN_PLACE_DEST")
 
@@ -7929,17 +7946,17 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             sourceLatitude = selectedLatSetOnMap
             sourceLongitude = selectedLongSetOnMap
 
+            selectedSourceLocation = com.inride.client.domain.models.LocationModel(
+                address = selectedPlaceSetOnMap,
+                lat = selectedLatSetOnMap,
+                lng = selectedLongSetOnMap
+            )
+
             openFindADriverScreen("OPEN_PLACE_SOURCE_MAPMARKER")
 
             android.util.Log.d(
                 "SET_ON_MAP_CONFIRMED",
                 "✅ target=SOURCE, confirmedAddress='$selectedPlaceSetOnMap', confirmedLatLng=($selectedLatSetOnMap,$selectedLongSetOnMap)"
-            )
-
-            selectedSourceLocation = com.inride.client.domain.models.LocationModel(
-                address = selectedPlaceSetOnMap,
-                lat = selectedLatSetOnMap,
-                lng = selectedLongSetOnMap
             )
 
             android.util.Log.d(
@@ -7984,17 +8001,17 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             destinationSearchText = selectedPlaceSetOnMap
             logger.d("SetOnMap: OPEN_PLACE_DEST_MAPMARKER - destinationSearchText='$destinationSearchText'")
 
+            selectedDestinationLocation = com.inride.client.domain.models.LocationModel(
+                address = selectedPlaceSetOnMap,
+                lat = selectedLatSetOnMap,
+                lng = selectedLongSetOnMap
+            )
+
             openFindADriverScreen("OPEN_PLACE_DEST_MAPMARKER")
 
             android.util.Log.d(
                 "SET_ON_MAP_CONFIRMED",
                 "✅ target=DESTINATION, confirmedAddress='$selectedPlaceSetOnMap', confirmedLatLng=($selectedLatSetOnMap,$selectedLongSetOnMap)"
-            )
-
-            selectedDestinationLocation = com.inride.client.domain.models.LocationModel(
-                address = selectedPlaceSetOnMap,
-                lat = selectedLatSetOnMap,
-                lng = selectedLongSetOnMap
             )
 
             android.util.Log.d(
@@ -8185,7 +8202,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             // set correctly by the caller. Don't let the geocode callback overwrite it with
             // currentEditFocus, which is unrelated in the arriving flow.
             if (!isRidePlacePickerSession) {
-                placePickerState.isSource = currentEditFocus
+                placePickerState.isSource = manageState == ApiResponseFlags.OPEN_PLACE_SOURCE
             }
             placePickerState.placeName = placeName
             placePickerState.placeAddress = placeAddress

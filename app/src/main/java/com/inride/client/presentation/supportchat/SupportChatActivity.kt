@@ -267,8 +267,8 @@ class SupportChatActivity : BaseComposeActivity(),
                 }
                 mMessageList.add(0, chatMsg)
                 updateMessagesState()
-                uiState = uiState.copy(messageText = "")
             }
+            uiState = uiState.copy(messageText = "")
         }
     }
 

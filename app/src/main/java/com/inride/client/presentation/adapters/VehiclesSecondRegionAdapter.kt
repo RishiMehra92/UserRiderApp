@@ -53,6 +53,7 @@ import com.inride.client.presentation.components.PoppinsText
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
+import kotlin.math.roundToInt
 
 /**
  * Jetpack Compose version of VehiclesSecondRegionAdapter
@@ -233,22 +234,22 @@ private fun SecondRegularVehicleItem(
                 // Fare Display
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (hasPromo) {
-                        val promofare = Math.round(region.after_promo_fare ?: 0.0).toInt()
+                        val promofare = (region.after_promo_fare ?: 0.0).roundToInt().toInt()
                         PoppinsText(
-                            text = formatCurrencyAmount(context, fare.toString(), currency),
+                            text = formatCurrencyAmount(mContext, fare.toString(), currency),
                             fontSize = 12.sp,
                             textDecoration = TextDecoration.LineThrough,
                             color = if (isBusy) InRideColors.GreyIcon else InRideColors.Black
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         PoppinsText(
-                            text = formatCurrencyAmount(context, promofare.toString(), currency),
+                            text = formatCurrencyAmount(mContext, promofare.toString(), currency),
                             fontSize = 12.sp,
                             color = InRideColors.DarkBlue
                         )
                     } else {
                         PoppinsText(
-                            text = formatCurrencyAmount(context, fare.toString(), currency),
+                            text = formatCurrencyAmount(mContext, fare.toString(), currency),
                             fontSize = 12.sp,
                             color = if (isBusy) InRideColors.GreyIcon else InRideColors.Black
                         )

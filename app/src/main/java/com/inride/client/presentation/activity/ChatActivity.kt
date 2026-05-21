@@ -259,8 +259,11 @@ class ChatActivity : BaseActivity() {
     // ── Send Message ──
 
     private fun sendMessage() {
-        val msg = uiState.messageText
-        if (msg.isEmpty()) return
+        val msg = uiState.messageText.trim()
+        if (msg.isEmpty()) {
+            uiState = uiState.copy(messageText = "")
+            return
+        }
         
         Log.w("ChatActivity", "CHAT_DEBUG: >>> ATTEMPTING TO SEND MESSAGE <<< Msg: $msg")
         
@@ -301,7 +304,7 @@ class ChatActivity : BaseActivity() {
     }
 
     fun sendDirectMessage(directMsg: String?) {
-        if (directMsg.isNullOrEmpty()) return
+        if (directMsg.isNullOrBlank()) return
         
         val currentUserId = Preferences.get(this, Preferences.KEY_USER_ID)?.toIntOrNull() ?: 0
         
