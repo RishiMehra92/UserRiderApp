@@ -164,7 +164,9 @@ class SplashScreenActivity : BaseComposeActivity() {
                                 startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(state.url)))
                             },
                             onCancel = {
+                                // User dismissed optional update — unblock navigation and proceed
                                 dialogState = SplashDialogState.None
+                                isNavigating = false
                                 proceedAfterConfig()
                             }
                         )
@@ -658,6 +660,12 @@ class SplashScreenActivity : BaseComposeActivity() {
     }
 
     private fun showRemoteConfigUpdateDialog(isForce: Boolean) {
+        // Block all navigation until the user interacts with the update dialog.
+        // This prevents fast-path login (running in parallel) from navigating
+        // away and dismissing the dialog before the user takes action.
+        isNavigating = true
+        pendingNavigation = null
+
         dialogState = SplashDialogState.Update(
             title = rcUpdateTitle,
             message = rcUpdateText,
