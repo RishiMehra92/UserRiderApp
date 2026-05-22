@@ -772,4 +772,14 @@ object Utils {
             distance
         }
     }
+
+    fun String.toCapitalized(): String {
+        return replaceFirstChar {
+            if (it.isLowerCase()) {
+                it.titlecase()
+            } else {
+                it.toString()
+            }
+        }
+    }
 }

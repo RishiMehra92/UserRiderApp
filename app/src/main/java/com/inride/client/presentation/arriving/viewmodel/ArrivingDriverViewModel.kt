@@ -211,19 +211,38 @@ class ArrivingDriverViewModel @Inject constructor(
             )
 
             // 2. Merge Addresses
-            val resolvedPickup = resolveAddress(
-                engagement.pickupLocationAddress,
-                Preferences.KEY_SOURCE_NAME
-            )
+            val overrideEngagementId = repository.getPreference("UPDATED_PICKUP_ENGAGEMENT_ID")
+            val engagementStr = engagement.engagementId?.toString()
+            val useOverride = overrideEngagementId != null && overrideEngagementId == engagementStr
+
+            val resolvedPickup = if (useOverride) {
+                repository.getPreference(Preferences.KEY_SOURCE_NAME)?.takeIf { it.isNotBlank() } 
+                    ?: engagement.pickupLocationAddress ?: ""
+            } else {
+                resolveAddress(engagement.pickupLocationAddress, Preferences.KEY_SOURCE_NAME)
+            }
+            
             val resolvedDrop = resolveAddress(
                 engagement.dropLocationAddress,
                 Preferences.KEY_DESTINATION_NAME
             )
 
+            val finalPickupLat = if (useOverride) {
+                repository.getPreference("UPDATED_PICKUP_LAT")?.toDoubleOrNull() ?: engagement.pickupLatitude
+            } else {
+                engagement.pickupLatitude
+            }
+
+            val finalPickupLng = if (useOverride) {
+                repository.getPreference("UPDATED_PICKUP_LNG")?.toDoubleOrNull() ?: engagement.pickupLongitude
+            } else {
+                engagement.pickupLongitude
+            }
+
             state.copy(
                 ridePhase = phase,
                 currentStatus = status,
-                engagementId = engagement.engagementId?.toString()?.takeIf { it.isNotBlank() && it != "null" } ?: state.engagementId,
+                engagementId = engagementStr?.takeIf { it.isNotBlank() && it != "null" } ?: state.engagementId,
                 isRideOnRide = status == 20,
                 lastEngagementInfo = engagement,
 
@@ -234,9 +253,7 @@ class ArrivingDriverViewModel @Inject constructor(
 
                 driverInfo = mergedDriverInfo,
 
-                pickupLocation = parseLatLng(
-                    engagement.pickupLatitude, engagement.pickupLongitude
-                ) ?: state.pickupLocation,
+                pickupLocation = parseLatLng(finalPickupLat, finalPickupLng) ?: state.pickupLocation,
                 dropLocation = parseLatLng(
                     engagement.opDropLatitude, engagement.opDropLongitude
                 ) ?: state.dropLocation,
@@ -951,6 +968,13 @@ class ArrivingDriverViewModel @Inject constructor(
                         repository.savePreference(Preferences.KEY_SOURCE_NAME, address)
                         repository.savePreference(Preferences.KEY_LATITUDE, lat.toString())
                         repository.savePreference(Preferences.KEY_LONGITUDE, lng.toString())
+                        
+                        repository.savePreference(Preferences.KEY_SOURCE_LAT, lat.toString())
+                        repository.savePreference(Preferences.KEY_SOURCE_LONG, lng.toString())
+                        
+                        repository.savePreference("UPDATED_PICKUP_ENGAGEMENT_ID", engagementId)
+                        repository.savePreference("UPDATED_PICKUP_LAT", lat.toString())
+                        repository.savePreference("UPDATED_PICKUP_LNG", lng.toString())
 
                         // Update local StateFlow immediately for responsive UI
                         _uiState.update { it.copy(
@@ -996,6 +1020,8 @@ class ArrivingDriverViewModel @Inject constructor(
                     if (flag == 200) {
                         repository.savePreference(Preferences.KEY_EMERGENCY, "1")
                         _uiState.update { it.copy(emergencyState = EmergencyState.ACTIVE) }
+                    } else {
+                        _uiState.update { it.copy(emergencyState = EmergencyState.IDLE) }
                     }
                 }
                 .onFailure {
@@ -1492,7 +1518,7 @@ class ArrivingDriverViewModel @Inject constructor(
                 val now = System.currentTimeMillis()
                 val remainingSeconds = ((expiryTime - now) / 1000).toInt()
                 if (remainingSeconds <= 0) {
-                    _uiState.update { it.copy(callbackTimerSeconds = 0) }
+                    _uiState.update { it.copy(callbackTimerSeconds = 0, emergencyState = EmergencyState.IDLE) }
                     repository.savePreference(Preferences.KEY_CALLBACK_REQUEST_TIME, "0")
                     break
                 }
@@ -1506,7 +1532,7 @@ class ArrivingDriverViewModel @Inject constructor(
         callbackTimerJob?.cancel()
         callbackTimerJob = null
         repository.savePreference(Preferences.KEY_CALLBACK_REQUEST_TIME, "0")
-        _uiState.update { it.copy(callbackTimerSeconds = 0) }
+        _uiState.update { it.copy(callbackTimerSeconds = 0, emergencyState = EmergencyState.IDLE) }
     }
 
     // ─── Lifecycle ──────────────────────────────────────────────────────

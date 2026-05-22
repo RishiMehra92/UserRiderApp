@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.inride.client.R
+import com.inride.client.core.util.Utils.toCapitalized
 import com.inride.client.domain.models.LoginOtp.PlateStructure
 import com.inride.client.presentation.arriving.model.*
 import com.inride.client.presentation.theme.InRideColors
@@ -563,7 +564,7 @@ private fun DriverActionRow(
         // Driver avatar + name
         ActionIconColumn(
             onClick = {},
-            label = state.driverInfo.name.ifBlank { stringResource(R.string.driver) }
+            label = state.driverInfo.name.toCapitalized().ifBlank { stringResource(R.string.driver) }
         ) {
             Box(contentAlignment = Alignment.TopEnd) {
                 AsyncImage(

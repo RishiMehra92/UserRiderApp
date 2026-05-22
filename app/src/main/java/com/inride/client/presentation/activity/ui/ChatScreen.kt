@@ -46,15 +46,16 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.inride.client.R
+import com.inride.client.core.util.Utils.toCapitalized
+import com.inride.client.presentation.components.PoppinsText
 import com.inride.client.presentation.theme.InRideColors
 
-private val poppinsRegular = FontFamily(Font(R.font.poppins_regular))
-private val poppinsMedium = FontFamily(Font(R.font.poppins_medium))
 
 // ── UI State ──
 
@@ -106,7 +107,7 @@ fun ChatScreen(
     ) {
         // ── Toolbar ──
         ChatToolbar(
-            userName = state.userName,
+            userName = state.userName.toCapitalized(),
             vehicleDetail = state.vehicleDetail,
             userImage = state.userImage,
             onBackClick = onBackClick
@@ -151,11 +152,10 @@ fun ChatScreen(
                 .background(Color.White)
                 .padding(10.dp)
         ) {
-            Text(
-                text = stringResource(R.string.start_ur_convo) + state.userName,
+            PoppinsText(
+                text = "${stringResource(R.string.start_ur_convo)} ${state.userName.toCapitalized()}",
                 fontSize = 14.sp,
-                fontFamily = poppinsRegular,
-                color = Color(0xFF9E9E9E)
+                 color = Color(0xFF9E9E9E)
             )
             Spacer(modifier = Modifier.height(8.dp))
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -219,18 +219,17 @@ private fun ChatToolbar(
         Spacer(modifier = Modifier.width(8.dp))
 
         Column(modifier = Modifier.weight(1f)) {
-            Text(
+            PoppinsText(
                 text = userName,
                 fontSize = 18.sp,
-                fontFamily = poppinsMedium,
+                fontWeight = FontWeight.Medium,
                 color = Color.Black,
                 maxLines = 1
             )
-            Text(
+            PoppinsText(
                 text = vehicleDetail,
                 fontSize = 14.sp,
-                fontFamily = poppinsRegular,
-                color = Color(0xFF9E9E9E),
+                 color = Color(0xFF9E9E9E),
                 maxLines = 1
             )
         }
@@ -260,19 +259,17 @@ private fun ChatBubble(message: String, isSentByMe: Boolean, isPending: Boolean)
                     .background(if (isSentByMe) InRideColors.DarkBlue else Color(0xFFE8E8E8))
                     .padding(horizontal = 14.dp, vertical = 10.dp)
             ) {
-                Text(
+                PoppinsText(
                     text = message,
                     fontSize = 15.sp,
-                    fontFamily = poppinsRegular,
-                    color = if (isSentByMe) Color.White else Color.Black
+                     color = if (isSentByMe) Color.White else Color.Black
                 )
             }
             if (isSentByMe) {
-                Text(
+                PoppinsText(
                     text = if (isPending) "Sending..." else "Sent",
                     fontSize = 10.sp,
-                    fontFamily = poppinsRegular,
-                    color = Color.Gray,
+                     color = Color.Gray,
                     modifier = Modifier.padding(top = 2.dp, end = 4.dp)
                 )
             }
@@ -291,11 +288,10 @@ private fun QuickMessageChip(text: String, onClick: () -> Unit) {
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 8.dp)
     ) {
-        Text(
+        PoppinsText(
             text = text,
             fontSize = 14.sp,
-            fontFamily = poppinsRegular,
-            color = Color.Black
+             color = Color.Black
         )
     }
 }
@@ -326,18 +322,16 @@ private fun MessageInputBar(
                 .focusRequester(focusRequester),
             textStyle = TextStyle(
                 fontSize = 18.sp,
-                fontFamily = poppinsRegular,
-                color = Color.Black
+                 color = Color.Black
             ),
             singleLine = false,
             decorationBox = { innerTextField ->
                 Box(contentAlignment = Alignment.CenterStart) {
                     if (text.isEmpty()) {
-                        Text(
+                        PoppinsText(
                             text = stringResource(R.string.type_your_message),
                             fontSize = 18.sp,
-                            fontFamily = poppinsRegular,
-                            color = Color(0xFF9E9E9E)
+                             color = Color(0xFF9E9E9E)
                         )
                     }
                     innerTextField()

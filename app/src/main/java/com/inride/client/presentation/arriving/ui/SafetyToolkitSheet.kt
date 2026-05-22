@@ -139,34 +139,49 @@ fun SafetyToolkitSheet(
                     }
                 }
 
-                when (state.emergencyState) {
-                    EmergencyState.CALLING -> {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(24.dp),
-                            strokeWidth = 2.dp
-                        )
-                    }
-                    EmergencyState.ACTIVE -> {
-                        PoppinsText(
-                            text = stringResource(R.string.disabled),
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = Color.White,
-                            modifier = Modifier
-                                .background(InRideColors.DarkBlue, RoundedCornerShape(20.dp))
-                                .padding(horizontal = 12.dp, vertical = 3.dp)
-                        )
-                    }
-                    else -> {
-                        PoppinsText(
-                            text = stringResource(R.string.call_me),
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = Color.White,
-                            modifier = Modifier
-                                .background(InRideColors.DarkBlue, RoundedCornerShape(20.dp))
-                                .padding(horizontal = 12.dp, vertical = 3.dp)
-                        )
+                if (state.callbackTimerSeconds > 0) {
+                    val minutes = state.callbackTimerSeconds / 60
+                    val seconds = state.callbackTimerSeconds % 60
+                    val timeStr = String.format("%02d:%02d", minutes, seconds)
+                    PoppinsText(
+                        text = timeStr,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = Color.White,
+                        modifier = Modifier
+                            .background(InRideColors.DarkBlue, RoundedCornerShape(20.dp))
+                            .padding(horizontal = 12.dp, vertical = 3.dp)
+                    )
+                } else {
+                    when (state.emergencyState) {
+                        EmergencyState.CALLING -> {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(24.dp),
+                                strokeWidth = 2.dp
+                            )
+                        }
+                        EmergencyState.ACTIVE -> {
+                            PoppinsText(
+                                text = stringResource(R.string.disabled),
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = Color.White,
+                                modifier = Modifier
+                                    .background(InRideColors.DarkBlue, RoundedCornerShape(20.dp))
+                                    .padding(horizontal = 12.dp, vertical = 3.dp)
+                            )
+                        }
+                        else -> {
+                            PoppinsText(
+                                text = stringResource(R.string.call_me),
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = Color.White,
+                                modifier = Modifier
+                                    .background(InRideColors.DarkBlue, RoundedCornerShape(20.dp))
+                                    .padding(horizontal = 12.dp, vertical = 3.dp)
+                            )
+                        }
                     }
                 }
             }
