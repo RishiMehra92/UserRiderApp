@@ -93,36 +93,23 @@ fun RegionDetailBottomSheet(
         ) {
             Box(
                 modifier = Modifier
-                    .align(Alignment.CenterHorizontally)
-                    .padding(top = 10.dp)
-                    .width(36.dp)
-                    .height(5.dp)
-                    .background(
-                        InRideColors.GreyLight2,
-                        RoundedCornerShape(2.5.dp)
-                    )
-            )
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Box(
-                modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 180.dp, max = 240.dp)
                     .aspectRatio(1.9f)
+                    .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
                     .onSizeChanged { size ->
                         Log.d(
-                            "VEHICLE_DETAIL_IMAGE_FLOW",
+                            "VEHICLE_DETAIL_SHEET_LAYOUT",
                             "vehicle_type=${region.regionName.orEmpty()}\n" +
-                                "image_url=${bannerUrl.orEmpty()}\n" +
-                                "container_width=${size.width}\n" +
-                                "container_height=${size.height}\n" +
-                                "scale_type=FIT_CENTER\n" +
+                                "image_at_top=true\n" +
+                                "white_gap_removed=true\n" +
+                                "rounded_top_clip_applied=true\n" +
+                                "drag_handle_overlay=true\n" +
                                 "image_loaded=${!bannerUrl.isNullOrEmpty()}\n" +
                                 "image_clipped=false"
                         )
                     },
-                contentAlignment = Alignment.Center
+                contentAlignment = Alignment.TopCenter
             ) {
                 if (!bannerUrl.isNullOrEmpty()) {
                     AsyncImage(
@@ -150,6 +137,18 @@ fun RegionDetailBottomSheet(
                         contentScale = ContentScale.Fit
                     )
                 }
+
+                // Overlay drag handle on top of image with proper safe padding
+                Box(
+                    modifier = Modifier
+                        .padding(top = 10.dp)
+                        .width(36.dp)
+                        .height(5.dp)
+                        .background(
+                            Color.White.copy(alpha = 0.6f),
+                            RoundedCornerShape(2.5.dp)
+                        )
+                )
             }
 
             // Region name

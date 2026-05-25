@@ -1,6 +1,8 @@
 package com.inride.client.core.network
 
+import com.inride.client.BuildConfig
 import com.inride.client.core.util.AppLogger
+import com.inride.client.core.util.LogRepository
 import okhttp3.Interceptor
 import okhttp3.MultipartBody
 import okhttp3.Request
@@ -21,8 +23,22 @@ class CurlInterceptor : Interceptor {
         val request = chain.request()
         
         val apiName = request.url.pathSegments.lastOrNull() ?: "api"
+        val path = request.url.encodedPath
+        
+        val isLoginEndpoint = path.contains("generate_login_otp") || 
+                              path.contains("login_using_access_token") || 
+                              path.contains("verify_otp") || 
+                              path.contains("customer/login")
+
         val curl = toCurl(request)
-        AppLogger.create(CurlInterceptor::class.java).d("CURL_LOG_$apiName: \n$curl\n")
+        
+        if (BuildConfig.DEBUG || isLoginEndpoint) {
+            LogRepository.addLog("DEBUG", "CurlInterceptor", "CURL_LOG_$apiName: \n$curl\n")
+        }
+
+        if (BuildConfig.DEBUG) {
+            AppLogger.create(CurlInterceptor::class.java).d("CURL_LOG_$apiName: \n$curl\n")
+        }
 
         return chain.proceed(request)
     }

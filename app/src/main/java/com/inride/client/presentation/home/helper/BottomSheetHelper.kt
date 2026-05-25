@@ -381,6 +381,7 @@ class BottomSheetHelper(private val activity: HomeActivity) {
                     activity.binding!!.includeHomeInitial.rrWhereTOBackground.background =
                         activity.getDrawable(R.drawable.rounded_dialog)
                     activity.updateHamburgerVisibilityForCurrentScreen()
+                    activity.updateWhereToCashbackLayout("WHERE_TO_OPEN")
                 } else if (newState == BottomSheetBehavior.STATE_EXPANDED) {
                     logger.w("RideCancelRestore: BottomSheet EXPANDED. isBackFromVehicleListing=${activity.isBackFromVehicleListing}")
                     activity.updateWhereToSlideOffset(1f)
@@ -422,6 +423,7 @@ class BottomSheetHelper(private val activity: HomeActivity) {
                         }, 300)
                     }
                     activity.updateHamburgerVisibilityForCurrentScreen()
+                    activity.updateWhereToCashbackLayout("SET_DESTINATION_OPEN")
                 }
             }
 
@@ -548,6 +550,7 @@ class BottomSheetHelper(private val activity: HomeActivity) {
      */
     fun openWhereToBotoomSheet(focusDestination: Boolean = false) {
         try {
+            activity.updateWhereToCashbackLayout("SET_DESTINATION_OPEN")
             activity.currentEditFocus = focusDestination
             desiredFocusAfterExpand = focusDestination
             isFocusRequestedOnSlide = false // Allow onSlide to trigger focus at the end of animation

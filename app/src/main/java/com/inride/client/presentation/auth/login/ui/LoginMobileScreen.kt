@@ -37,7 +37,8 @@ fun LoginMobileScreen(
     onPhoneChange: (String) -> Unit,
     onClearPhone: () -> Unit,
     onCountryCodeClick: () -> Unit,
-    onContinueClick: () -> Unit
+    onContinueClick: () -> Unit,
+    onTitleClick: () -> Unit = {}
 ) {
     val focusManager = LocalFocusManager.current
 
@@ -50,7 +51,8 @@ fun LoginMobileScreen(
         // ── Toolbar ──────────────────────────────────────────
         InRideToolbar(
             title = uiState.toolbarTitle,
-            onBackClick = onBackClick
+            onBackClick = onBackClick,
+            onTitleClick = onTitleClick
         )
 
         // ── Phone input area ─────────────────────────────────

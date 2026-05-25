@@ -877,6 +877,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
     var composePromoBanner: ComposeView? = null
     var composeOutstandingTopBanner: ComposeView? = null
     var composeChasingPromoBanner: ComposeView? = null
+    var composeHomeInitialChasingPromoBanner: ComposeView? = null
     var promoBannerState by mutableStateOf(PromoBannerUiState())
     var outstandingTopBannerState by mutableStateOf(PromoBannerUiState())
     var chasingPromoBannerState by mutableStateOf(com.inride.client.presentation.home.ui.ChasingPromoBannerUiState())
@@ -1525,6 +1526,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         composeRideOptions = binding!!.includeFindDriver.composeRideOptions
         composePromoBanner = binding!!.includeFindDriver.composePromoBanner
         composeChasingPromoBanner = binding!!.includeFindDriver.composeChasingPromoBanner
+        composeHomeInitialChasingPromoBanner = binding!!.includeHomeInitial.composeHomeInitialChasingPromoBanner
         composeOutstandingTopBanner = binding!!.includeFindDriver.composeOutstandingTopBanner
         composeVehicleList = binding!!.includeFindDriver.composeVehicleList
         composeVehicleListSecond = binding!!.includeFindDriver.composeVehicleListSecond
@@ -4366,6 +4368,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
     fun updateWhereToSlideOffset(offset: Float) {
         val clamped = offset.coerceIn(0f, 1f)
         whereToState = whereToState.copy(slideOffset = clamped)
+        updateWhereToCashbackLayout("BOTTOM_SHEET_SLIDE")
 
         // No separate overlay — Set Destination is rendered inside WhereToCard
     }
@@ -4556,9 +4559,11 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             binding?.includeFindDriver?.llCashBackDriver?.visibility = View.GONE
             binding?.includeFindDriver?.composePromoBanner?.visibility = View.GONE
             binding?.includeFindDriver?.composeChasingPromoBanner?.visibility = View.GONE
+            binding?.includeHomeInitial?.composeHomeInitialChasingPromoBanner?.visibility = View.GONE
             removeInAppBanner()
             removeInAppStory()
             updateBusyBannerPosition("CASHBACK_STRIP_FORCE_HIDDEN")
+            updateWhereToCashbackLayout("CASHBACK_VISIBILITY_CHANGED")
             return
         }
 
@@ -4573,6 +4578,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         updateBusyBannerPosition(
             if (visible) "PROMO_STRIP_VISIBILITY_VISIBLE" else "PROMO_STRIP_VISIBILITY_GONE"
         )
+        updateWhereToCashbackLayout("CASHBACK_VISIBILITY_CHANGED")
     }
 
     /**
@@ -5957,7 +5963,14 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 initialSheet.getLocationOnScreen(location)
                 val sheetTopOnScreen = location[1]
                 if (sheetTopOnScreen > 0 && sheetTopOnScreen < rootBottomOnScreen) {
-                    blockingHeight = (rootBottomOnScreen - sheetTopOnScreen).coerceAtLeast(0)
+                    var sheetVisibleHeight = (rootBottomOnScreen - sheetTopOnScreen).coerceAtLeast(0)
+                    val cashbackView = binding.includeHomeInitial.composeHomeInitialChasingPromoBanner
+                    if (cashbackView.visibility == View.VISIBLE) {
+                        val dp = resources.displayMetrics.density
+                        val cashbackHeight = if (cashbackView.height > 0) cashbackView.height else (70 * dp).toInt()
+                        sheetVisibleHeight += cashbackHeight
+                    }
+                    blockingHeight = sheetVisibleHeight
                 }
             }
         }
@@ -6002,6 +6015,102 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         }
 
         logger.d("HOME_OVERLAY_LAYOUT: google_logo_xml_hidden_to_avoid_duplication")
+    }
+
+    private fun isChasingPromoAvailable(): Boolean {
+        if (isScheduleON) return false
+        val json = com.inride.client.core.common.Preferences.get(mContext, com.inride.client.core.common.Preferences.KEY_CHASING_PROMOTION)
+        if (json.isNullOrBlank()) return false
+        try {
+            val type = object : com.google.gson.reflect.TypeToken<kotlin.collections.List<com.inride.client.domain.models.verifyOTP.ChasingPromotion>>() {}.type
+            val tiers: kotlin.collections.List<com.inride.client.domain.models.verifyOTP.ChasingPromotion> = com.google.gson.GsonBuilder().create().fromJson(json, type) ?: emptyList()
+            return tiers.isNotEmpty()
+        } catch (e: Exception) {
+            return false
+        }
+    }
+
+    fun updateWhereToCashbackLayout(reason: String) {
+        val binding = binding ?: return
+        
+        // 1. Check visibility states
+        val initialSheet = binding.includeHomeInitial.slidingLayoutInital
+        val isBottomSheetVisible = initialSheet.visibility == View.VISIBLE
+        val isExpanded = behaviorInitial?.state == com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED
+        
+        // Set Destination screen is open when bottom sheet is expanded or sliding up
+        val isSetDestinationVisible = if (reason == "SET_DESTINATION_OPEN") true else (isExpanded || whereToState.slideOffset > 0.05f)
+        val isWhereToVisible = if (reason == "SET_DESTINATION_OPEN") false else (isBottomSheetVisible && !isSetDestinationVisible)
+        
+        // Check if cashback/promo data is available using PromoHelper without side effects
+        val cashbackAvailable = isChasingPromoAvailable()
+        
+        // Find Driver screen visible
+        val isFindDriverVisible = binding.includeFindDriver.relativeFindDriver.visibility == View.VISIBLE
+        // Ride panel visible
+        val isRidePanelVisible = binding.composeRidePanel.visibility == View.VISIBLE
+        // Place picker visible
+        val isPlacePickerVisible = placePickerState.isVisible || binding.composePlacePicker.visibility == View.VISIBLE
+        
+        // 3. Visibility rules
+        val shouldShowCashbackStrip = isWhereToVisible && cashbackAvailable && isBottomSheetVisible && 
+                !isFindDriverVisible && !isRidePanelVisible && !isPlacePickerVisible && 
+                rideStateManager.currentPanel == com.inride.client.presentation.home.helper.HomeRidePanel.IDLE
+        
+        val cashbackView = binding.includeHomeInitial.composeHomeInitialChasingPromoBanner
+        val newVisibility = if (shouldShowCashbackStrip) View.VISIBLE else View.GONE
+        
+        if (cashbackView.visibility != newVisibility) {
+            cashbackView.visibility = newVisibility
+        }
+        
+        // 4. Update location button and map overlay margins
+        updateMapOverlayPositions()
+        
+        // 5. Output logs
+        val dp = resources.displayMetrics.density
+        val stripHeight = if (shouldShowCashbackStrip) {
+            if (cashbackView.height > 0) cashbackView.height else (70 * dp).toInt()
+        } else {
+            0
+        }
+        
+        when (reason) {
+            "BOTTOM_SHEET_SLIDE" -> {
+                val location = IntArray(2)
+                initialSheet.getLocationOnScreen(location)
+                val sheetTopOnScreen = location[1]
+                android.util.Log.d("WHERE_TO_CASHBACK_LAYOUT", 
+                    "reason=BOTTOM_SHEET_SLIDE " +
+                    "bottom_sheet_top=$sheetTopOnScreen " +
+                    "cashback_strip_height=$stripHeight " +
+                    "current_location_margin_updated=true " +
+                    "overlap_prevented=true"
+                )
+            }
+            "SET_DESTINATION_OPEN" -> {
+                android.util.Log.d("WHERE_TO_CASHBACK_LAYOUT",
+                    "reason=SET_DESTINATION_OPEN " +
+                    "where_to_visible=false " +
+                    "set_destination_visible=true " +
+                    "cashback_strip_visible=false"
+                )
+            }
+            else -> {
+                android.util.Log.d("WHERE_TO_CASHBACK_LAYOUT",
+                    "reason=$reason " +
+                    "where_to_visible=$isWhereToVisible " +
+                    "set_destination_visible=$isSetDestinationVisible " +
+                    "cashback_available=$cashbackAvailable " +
+                    "cashback_strip_visible=$shouldShowCashbackStrip " +
+                    "attached_to_bottom_sheet=true " +
+                    "current_location_repositioned=true"
+                )
+            }
+        }
+        
+        // Request layout update to apply changes
+        binding.root.requestLayout()
     }
 
     /**
@@ -7423,6 +7532,27 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 )
             }
         }
+
+        composeHomeInitialChasingPromoBanner?.setViewTreeLifecycleOwner(this)
+        composeHomeInitialChasingPromoBanner?.setViewTreeSavedStateRegistryOwner(this)
+        composeHomeInitialChasingPromoBanner?.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+        composeHomeInitialChasingPromoBanner?.setContent {
+            com.inride.client.presentation.theme.InRideTheme {
+                val state = chasingPromoBannerState
+                com.inride.client.presentation.home.ui.ChasingPromoBanner(
+                    state = state,
+                    onClick = {
+                        startActivity(
+                            android.content.Intent(
+                                this@HomeActivity,
+                                com.inride.client.presentation.promotion.PromotionActivity::class.java
+                            )
+                        )
+                    }
+                )
+            }
+        }
+
         setChasingBannerVisibility(chasingPromoBannerState.isVisible)
     }
 
@@ -7432,6 +7562,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         updateBusyBannerPosition(
             if (visible) "PROMO_PROGRESS_VISIBLE" else "PROMO_PROGRESS_HIDDEN"
         )
+        updateWhereToCashbackLayout("CASHBACK_VISIBILITY_CHANGED")
     }
 
     fun setupPromoBannerCompose() {

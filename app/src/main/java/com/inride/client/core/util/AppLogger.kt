@@ -18,23 +18,38 @@ class AppLogger<T : Any>(private val clazz: Class<T>) {
 
     // --- Developer-level Logging (debug builds only) ---
     fun v(message: String) {
-        if (BuildConfig.DEBUG) Log.v(clazz.simpleName, message)
+        if (BuildConfig.DEBUG) {
+            LogRepository.addLog("VERBOSE", clazz.simpleName, message)
+            Log.v(clazz.simpleName, message)
+        }
     }
 
     fun d(message: String) {
-        if (BuildConfig.DEBUG) Log.d(clazz.simpleName, message)
+        if (BuildConfig.DEBUG) {
+            LogRepository.addLog("DEBUG", clazz.simpleName, message)
+            Log.d(clazz.simpleName, message)
+        }
     }
 
     fun i(message: String) {
-        if (BuildConfig.DEBUG) Log.i(clazz.simpleName, message)
+        if (BuildConfig.DEBUG) {
+            LogRepository.addLog("INFO", clazz.simpleName, message)
+            Log.i(clazz.simpleName, message)
+        }
     }
 
     fun w(message: String) {
-        if (BuildConfig.DEBUG) Log.w(clazz.simpleName, message)
+        if (BuildConfig.DEBUG) {
+            LogRepository.addLog("WARN", clazz.simpleName, message)
+            Log.w(clazz.simpleName, message)
+        }
     }
 
     fun w(message: String, throwable: Throwable) {
-        if (BuildConfig.DEBUG) Log.w(clazz.simpleName, message, throwable)
+        if (BuildConfig.DEBUG) {
+            LogRepository.addLog("WARN", clazz.simpleName, message, throwable)
+            Log.w(clazz.simpleName, message, throwable)
+        }
     }
 
     // --- Error logging ---
@@ -43,6 +58,7 @@ class AppLogger<T : Any>(private val clazz: Class<T>) {
     //             without the logcat I/O overhead on every production device.
     fun e(message: String) {
         if (BuildConfig.DEBUG) {
+            LogRepository.addLog("ERROR", clazz.simpleName, message)
             Log.e(clazz.simpleName, message)
         } else {
             try {
@@ -53,6 +69,7 @@ class AppLogger<T : Any>(private val clazz: Class<T>) {
 
     fun e(message: String, throwable: Throwable) {
         if (BuildConfig.DEBUG) {
+            LogRepository.addLog("ERROR", clazz.simpleName, message, throwable)
             Log.e(clazz.simpleName, message, throwable)
         } else {
             try {

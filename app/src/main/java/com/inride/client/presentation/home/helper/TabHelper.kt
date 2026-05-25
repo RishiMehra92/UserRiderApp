@@ -58,7 +58,9 @@ class TabHelper(private val activity: HomeActivity) {
                     )
                 }
                 activity.binding!!.includeHomeInitial.viewPager.setAdapter(activity.viewPagerAdapter)
-                activity.binding!!.includeHomeInitial.viewPager.setOffscreenPageLimit(activity.homeTabListModel!!.size)
+                if (activity.homeTabListModel!!.size > 0) {
+                    activity.binding!!.includeHomeInitial.viewPager.setOffscreenPageLimit(activity.homeTabListModel!!.size)
+                }
             }
 
             if (activity.viewPagerAdapterInside == null) {
@@ -75,7 +77,9 @@ class TabHelper(private val activity: HomeActivity) {
                 }
                 activity.binding!!.includeHomeInitial.tabsInside.setTabGravity(TabLayout.GRAVITY_FILL)
                 activity.binding!!.includeHomeInitial.viewPagerInside.setAdapter(activity.viewPagerAdapterInside)
-                activity.binding!!.includeHomeInitial.viewPagerInside.setOffscreenPageLimit(activity.homeTabListModel!!.size)
+                if (activity.homeTabListModel!!.size > 0) {
+                    activity.binding!!.includeHomeInitial.viewPagerInside.setOffscreenPageLimit(activity.homeTabListModel!!.size)
+                }
             } else {
                 activity.binding!!.includeHomeInitial.viewPagerInside.isSaveFromParentEnabled = false
                 activity.viewPagerAdapterInside = null
@@ -93,7 +97,9 @@ class TabHelper(private val activity: HomeActivity) {
                     )
                 }
                 activity.binding!!.includeHomeInitial.viewPagerInside.setAdapter(activity.viewPagerAdapterInside)
-                activity.binding!!.includeHomeInitial.viewPagerInside.setOffscreenPageLimit(activity.homeTabListModel!!.size)
+                if (activity.homeTabListModel!!.size > 0) {
+                    activity.binding!!.includeHomeInitial.viewPagerInside.setOffscreenPageLimit(activity.homeTabListModel!!.size)
+                }
             }
 
             // Sync tab data to Compose Where-To UI

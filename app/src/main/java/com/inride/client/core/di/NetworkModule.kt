@@ -115,9 +115,7 @@ object NetworkModule {
                             .encodedPath(finalPath)
                             .build()
                         val newRequest = original.newBuilder().url(newUrl).build()
-                        if (BuildConfig.DEBUG) {
-                            com.inride.client.core.util.AppLogger.create(NetworkModule::class.java).d("NEW_API_URL: ${newRequest.url}")
-                        }
+                        com.inride.client.core.util.AppLogger.create(NetworkModule::class.java).d("NEW_API_URL: ${newRequest.url}")
                         chain.proceed(newRequest)
                     } catch (e: IllegalArgumentException) {
                         com.inride.client.core.util.AppLogger.create(NetworkModule::class.java).e("Invalid BASE_URL: $currentBaseUrl", e)
@@ -130,11 +128,7 @@ object NetworkModule {
             .readTimeout(15, TimeUnit.SECONDS)
             .connectTimeout(10, TimeUnit.SECONDS)
             .writeTimeout(10, TimeUnit.SECONDS)
-            .apply {
-                if (BuildConfig.DEBUG) {
-                    addInterceptor(CurlInterceptor())
-                }
-            }
+            .addInterceptor(CurlInterceptor())
 
         return builder.build()
     }
@@ -198,8 +192,8 @@ object NetworkModule {
             .connectTimeout(10, TimeUnit.SECONDS)
             .writeTimeout(10, TimeUnit.SECONDS)
 
+        builder.addInterceptor(CurlInterceptor())
         if (BuildConfig.DEBUG) {
-            builder.addInterceptor(CurlInterceptor())
             builder.addInterceptor(HttpLoggingInterceptor().apply {
                 level = HttpLoggingInterceptor.Level.BODY
             })

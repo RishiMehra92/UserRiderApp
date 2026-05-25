@@ -112,30 +112,34 @@ class LoginMobileActivity : BaseComposeActivity() {
         MyApplication.getInstance().mActivity = this
         locationManager = getSystemService(Context.LOCATION_SERVICE) as LocationManager
 
+        com.inride.client.core.util.LogRepository.addLog("INFO", "LoginMobileActivity", "onCreate started")
         initState()
         observeOtpState()
         setupCountryFlag()
-        if (hasLocationPermission()) {
+        val hasPermission = hasLocationPermission()
+        com.inride.client.core.util.LogRepository.addLog("INFO", "LoginMobileActivity", "Location Permission Checked: $hasPermission")
+        if (hasPermission) {
             fetchCurrentLatLong()
         } else {
             requestLocationPermissions()
         }
 
         setThemedContent {
-                LoginMobileScreen(
-                    uiState = uiState,
-                    onBackClick = { onBackPressedDispatcher.onBackPressed() },
-                    onPhoneChange = { newValue -> onPhoneChanged(newValue) },
-                    onClearPhone = {
-                        uiState = uiState.copy(phoneNumber = "", isError = false)
-                    },
-                    onCountryCodeClick = {
-                        val intent = Intent(this, SelectCountryActivity::class.java)
-                        countryPickerLauncher.launch(intent)
-                    },
-                    onContinueClick = { onLoginButtonClicked() }
-                )
-            }
+            LoginMobileScreen(
+                uiState = uiState,
+                onBackClick = { onBackPressedDispatcher.onBackPressed() },
+                onPhoneChange = { newValue -> onPhoneChanged(newValue) },
+                onClearPhone = {
+                    uiState = uiState.copy(phoneNumber = "", isError = false)
+                },
+                onCountryCodeClick = {
+                    val intent = Intent(this, SelectCountryActivity::class.java)
+                    countryPickerLauncher.launch(intent)
+                },
+                onContinueClick = { onLoginButtonClicked() },
+                onTitleClick = { handleDeveloperTrigger() }
+            )
+        }
     }
 
     // ─────────────────────────────────────────────────────────
@@ -326,19 +330,29 @@ class LoginMobileActivity : BaseComposeActivity() {
         val mobNumber = uiState.phoneNumber
         val phoneNumber = mobNumber.replace("[^0-9]".toRegex(), "")
         val countryCode = uiState.countryState.dialCode
+        com.inride.client.core.util.LogRepository.addLog("INFO", "LoginMobileActivity", "Continue clicked: phone=$phoneNumber code=$countryCode")
 
         if (TextUtils.isEmpty(countryCode)) {
+            com.inride.client.core.util.LogRepository.addLog("WARN", "LoginMobileActivity", "Continue clicked but country code is empty")
             Toast.makeText(this, getString(R.string.please_select_country_code), Toast.LENGTH_SHORT).show()
             return
         }
 
         when {
-            phoneNumber.isEmpty() -> showPhoneError()
-            phoneNumber.length < 9 -> showPhoneError()
+            phoneNumber.isEmpty() -> {
+                com.inride.client.core.util.LogRepository.addLog("WARN", "LoginMobileActivity", "Continue clicked but phone number is empty")
+                showPhoneError()
+            }
+            phoneNumber.length < 9 -> {
+                com.inride.client.core.util.LogRepository.addLog("WARN", "LoginMobileActivity", "Continue clicked but phone number length < 9")
+                showPhoneError()
+            }
             else -> {
                 if (Utils.checkIfOnlyDigits(phoneNumber)) {
                     var validatedPhone = Utils.retrievePhoneNumberTenChars(phoneNumber, countryCode)
+                    com.inride.client.core.util.LogRepository.addLog("INFO", "LoginMobileActivity", "Phone validation passed: validatedPhone=$validatedPhone")
                     if (!Utils.validPhoneNumber(validatedPhone)) {
+                        com.inride.client.core.util.LogRepository.addLog("WARN", "LoginMobileActivity", "Phone validation failed: invalid format")
                         // Invalid phone — just keep focus
                     } else {
                         val phoneNumberOnly = validatedPhone
@@ -346,8 +360,11 @@ class LoginMobileActivity : BaseComposeActivity() {
                             validatedPhone = validatedPhone.substring(1)
                         }
                         val fullPhoneNumber = countryCode + validatedPhone
+                        com.inride.client.core.util.LogRepository.addLog("INFO", "LoginMobileActivity", "Submitting phone: full=$fullPhoneNumber")
                         handlePhoneSubmit(fullPhoneNumber, countryCode, phoneNumberOnly, mobNumber)
                     }
+                } else {
+                    com.inride.client.core.util.LogRepository.addLog("WARN", "LoginMobileActivity", "Phone validation failed: contains non-digits")
                 }
             }
         }
@@ -400,12 +417,15 @@ class LoginMobileActivity : BaseComposeActivity() {
         phoneNumberOnly: String,
         mobNumber: String
     ) {
-        if (!MyApplication.getInstance().isOnline()) return
+        val isOnline = MyApplication.getInstance().isOnline()
+        com.inride.client.core.util.LogRepository.addLog("INFO", "LoginMobileActivity", "callGenerateOtp: isOnline=$isOnline")
+        if (!isOnline) return
 
         uiState = uiState.copy(isLoading = true)
 
         val lat = Preferences.get(this, Preferences.KEY_LATITUDE) ?: ""
         val lng = Preferences.get(this, Preferences.KEY_LONGITUDE) ?: ""
+        com.inride.client.core.util.LogRepository.addLog("INFO", "LoginMobileActivity", "callGenerateOtp: phone=$phoneNumber lat=$lat lng=$lng")
 
         pendingPhoneNumber = phoneNumber
         pendingCountryCode = countryCode
@@ -419,14 +439,17 @@ class LoginMobileActivity : BaseComposeActivity() {
         viewModel.otpState.observe(this) { result ->
             when (result) {
                 is BaseResult.Loading -> {
+                    com.inride.client.core.util.LogRepository.addLog("INFO", "LoginMobileActivity", "OTP response Loading...")
                     logger.d("Generating OTP...")
                 }
 
                 is BaseResult.Success -> {
+                    com.inride.client.core.util.LogRepository.addLog("INFO", "LoginMobileActivity", "OTP response SUCCESS: flag=${result.data.flag}")
                     handleOtpSuccess(result.data)
                 }
 
                 is BaseResult.Error -> {
+                    com.inride.client.core.util.LogRepository.addLog("ERROR", "LoginMobileActivity", "OTP response ERROR: message=${result.message}")
                     logger.e("OTP error: ${result.message}")
                     uiState = uiState.copy(isLoading = false)
                     Toast.makeText(this, getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show()
@@ -598,6 +621,29 @@ class LoginMobileActivity : BaseComposeActivity() {
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode == REQUEST_LOCATION_SETTINGS) {
             fetchCurrentLatLong()
+        }
+    }
+
+    private var developerClickCount = 0
+    private var lastDeveloperClickTime = 0L
+
+    private fun handleDeveloperTrigger() {
+        val currentTime = System.currentTimeMillis()
+        if (currentTime - lastDeveloperClickTime > 1500L) {
+            developerClickCount = 0
+        }
+        developerClickCount++
+        lastDeveloperClickTime = currentTime
+
+        if (developerClickCount >= 7) {
+            developerClickCount = 0
+            Toast.makeText(this, "Developer Mode Activated", Toast.LENGTH_SHORT).show()
+            try {
+                val intent = Intent(this, LogViewerActivity::class.java)
+                startActivity(intent)
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
         }
     }
 

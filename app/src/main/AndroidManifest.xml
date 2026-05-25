@@ -187,6 +187,14 @@
             android:theme="@style/Theme.Bee.Auth"
             android:windowSoftInputMode="stateVisible|adjustResize"></activity>
 
+        <!-- Hidden Developer Log Viewer Screen -->
+        <activity
+            android:name=".presentation.auth.login.LogViewerActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.Bee.Auth"
+            android:windowSoftInputMode="stateHidden"></activity>
+
         <!-- NEW migrated OTPConfirmScreen (MVVM + Hilt) -->
         <activity
             android:name=".presentation.auth.otp.OTPConfirmScreen"

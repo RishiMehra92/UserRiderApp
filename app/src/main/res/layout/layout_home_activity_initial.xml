@@ -430,6 +430,25 @@
         </RelativeLayout>
     </RelativeLayout>
 
+    <LinearLayout
+        android:id="@+id/llHomeInitialFloatingOverlays"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:elevation="@dimen/_9sdp"
+        android:translationY="0dp"
+        android:layout_gravity="top"
+        app:layout_anchor="@+id/slidingLayoutInital"
+        app:layout_anchorGravity="top">
+
+        <androidx.compose.ui.platform.ComposeView
+            android:id="@+id/composeHomeInitialChasingPromoBanner"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:visibility="gone" />
+
+    </LinearLayout>
+
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/slidingLayoutInital"
         android:layout_width="match_parent"

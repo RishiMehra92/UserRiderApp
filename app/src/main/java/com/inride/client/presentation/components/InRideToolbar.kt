@@ -30,7 +30,8 @@ fun InRideToolbar(
     title: String,
     onBackClick: () -> Unit,
     showEditButton: Boolean = false,
-    onEditProfileClick: (() -> Unit)? = null
+    onEditProfileClick: (() -> Unit)? = null,
+    onTitleClick: (() -> Unit)? = null
 ) {
     Row(
         modifier = Modifier
@@ -70,6 +71,7 @@ fun InRideToolbar(
             modifier = Modifier
                 .weight(1f)
                 .padding(start = 8.dp)
+                .noRippleClickable { onTitleClick?.invoke() }
         )
 
         // Edit button — only show when showEditButton = true

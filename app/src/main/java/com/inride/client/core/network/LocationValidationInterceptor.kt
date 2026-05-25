@@ -18,15 +18,22 @@ class LocationValidationInterceptor : Interceptor {
     override fun intercept(chain: Interceptor.Chain): Response {
         val request = chain.request()
         val path = request.url.encodedPath
-        // operator-settings is a pre-login/public endpoint and may legitimately use
-        // placeholder coordinates (e.g. 0.0,0.0 right after logout).
-        if (path.contains("/v8/general/operater-settings")) {
+        // Whitelist public auth/settings endpoints to allow the login flow to proceed
+        // even if GPS coordinates haven't resolved yet.
+        val isWhitelisted = path.contains("/v8/general/operater-settings") ||
+                path.contains("generate_login_otp") ||
+                path.contains("login_using_access_token") ||
+                path.contains("verify_otp") ||
+                path.contains("customer/login")
+
+        if (isWhitelisted) {
             return chain.proceed(request)
         }
         val invalidField = findInvalidLocationField(request)
         if (invalidField != null) {
             val message = "Blocked API call due to invalid coordinates: $invalidField url=${request.url}"
             logger.w(message)
+            com.inride.client.core.util.LogRepository.addLog("ERROR", "LocationValidationInterceptor", message)
             throw IOException(message)
         }
         return chain.proceed(request)

@@ -101,6 +101,7 @@ class RideStateManager(private val activity: HomeActivity) {
             }
             else -> {}
         }
+        activity.updateWhereToCashbackLayout("SCREEN_STATE_CHANGED")
     }
 
     fun isRideActive(): Boolean {

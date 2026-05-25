@@ -106,39 +106,59 @@ private fun PromoProgressRow(
         modifier = modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // Steps + connecting bars — weight(1f) on bars fills remaining space evenly
-        Row(
-            modifier = Modifier.weight(1f),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            for (i in 1..progressTotal) {
-                val isActiveStep = i <= progressCurrent
+        if (progressTotal <= 10) {
+            // Steps + connecting bars — weight(1f) on bars fills remaining space evenly
+            Row(
+                modifier = Modifier.weight(1f),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                for (i in 1..progressTotal) {
+                    val isActiveStep = i <= progressCurrent
 
-                // Numbered step circle
-                Box(
-                    modifier = Modifier
-                        .size(24.dp)
-                        .clip(CircleShape)
-                        .background(if (isActiveStep) activeColor else inactiveColor),
-                    contentAlignment = Alignment.Center
-                ) {
-                    PoppinsText(
-                        text = "$i",
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White
-                    )
-                }
-
-                // Connecting bar (not drawn after the last step)
-                if (i < progressTotal) {
+                    // Numbered step circle
                     Box(
                         modifier = Modifier
-                            .weight(1f)
-                            .height(3.dp)
-                            .background(if (isActiveStep) activeColor else inactiveColor)
-                    )
+                            .size(24.dp)
+                            .clip(CircleShape)
+                            .background(if (isActiveStep) activeColor else inactiveColor),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        PoppinsText(
+                            text = "$i",
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White
+                        )
+                    }
+
+                    // Connecting bar (not drawn after the last step)
+                    if (i < progressTotal) {
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(3.dp)
+                                .background(if (isActiveStep) activeColor else inactiveColor)
+                        )
+                    }
                 }
+            }
+        } else {
+            // Sleek continuous progress indicator for large values
+            val progressFraction = if (progressTotal > 0) progressCurrent.toFloat() / progressTotal.toFloat() else 0f
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .height(6.dp)
+                    .clip(RoundedCornerShape(3.dp))
+                    .background(inactiveColor)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(progressFraction)
+                        .height(6.dp)
+                        .clip(RoundedCornerShape(3.dp))
+                        .background(activeColor)
+                )
             }
         }
 
@@ -564,7 +584,9 @@ fun BottomPaymentBar(
  */
 data class ChasingPromoBannerUiState(
     val isVisible: Boolean = false,
-    val tiers: List<ChasingPromotion> = emptyList()
+    val tiers: List<ChasingPromotion> = emptyList(),
+    val ridesTaken: Int = 0,
+    val maxPerUser: Int = 0
 ) {
     /** The active tier (is_selected == 1), or null if none. */
     val selectedTier: ChasingPromotion? get() = tiers.firstOrNull { it.isSelected == 1 }
@@ -639,6 +661,13 @@ fun ChasingPromoBanner(
             .then(if (onClick != null) Modifier.clickable { onClick() } else Modifier)
             .padding(start = 16.dp, top = 10.dp, end = 16.dp, bottom = 22.dp)
     ) {
+        if (state.maxPerUser > 1) {
+            PromoProgressRow(
+                progressCurrent = state.ridesTaken,
+                progressTotal = state.maxPerUser,
+                modifier = Modifier.padding(bottom = 12.dp)
+            )
+        }
 
         // ── Progress bar row: label — bar — label — bar — … ──────────────────
         Row(
