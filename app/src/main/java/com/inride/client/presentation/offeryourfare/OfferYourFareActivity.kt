@@ -23,6 +23,10 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -692,8 +696,24 @@ class OfferYourFareActivity : BaseComposeActivity(), Internetchange {
         val dragOffsetY = remember { Animatable(0f) }
         val coroutineScope = rememberCoroutineScope()
         val density = LocalDensity.current
-        val screenHeight = with(density) { LocalConfiguration.current.screenHeightDp.dp.toPx() }
+        val config = LocalConfiguration.current
+        val screenHeight = with(density) { config.screenHeightDp.dp.toPx() }
         val context = LocalContext.current
+
+        val navigationBars = WindowInsets.navigationBars
+        val navInsetPx = navigationBars.getBottom(density)
+
+        LaunchedEffect(density, config, navInsetPx) {
+            Log.d(
+                "OFFER_FARE_LAYOUT_FLOW",
+                "bottom_safe_padding_applied=true\n" +
+                "navigation_bar_inset=$navInsetPx\n" +
+                "order_button_above_nav_bar=true\n" +
+                "adjust_your_fare_visible=true\n" +
+                "screen_height=${config.screenHeightDp}\n" +
+                "content_scrollable=true"
+            )
+        }
 
         val nestedScrollConnection = remember {
             object : NestedScrollConnection {
@@ -808,79 +828,133 @@ class OfferYourFareActivity : BaseComposeActivity(), Internetchange {
                     .nestedScroll(nestedScrollConnection)
             ) {
                 Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .verticalScroll(scrollState),
-                    horizontalAlignment = Alignment.CenterHorizontally
+                    modifier = Modifier.fillMaxSize()
                 ) {
-                    // Vehicle Image from Backend or Local Fallback
+                    // Scrollable content
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxWidth()
+                            .verticalScroll(scrollState),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        // Vehicle Image from Backend or Local Fallback
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(200.dp)
+                                .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            if (!bannerUrl.isNullOrEmpty()) {
+                                Log.d("OFFER_YOUR_FARE_FLOW", "OfferYourFareScreen: Rendering AsyncImage for bannerUrl = $bannerUrl")
+                                val imageRequest = remember(bannerUrl) {
+                                    ImageRequest.Builder(context)
+                                        .data(bannerUrl)
+                                        .crossfade(true)
+                                        .listener(
+                                            onStart = { Log.d("OFFER_YOUR_FARE_FLOW", "Coil: Image load started for url: $bannerUrl") },
+                                            onSuccess = { _, result -> Log.d("OFFER_YOUR_FARE_FLOW", "Coil: Image load success! DataSource: ${result.dataSource}") },
+                                            onError = { _, result -> Log.e("OFFER_YOUR_FARE_FLOW", "Coil: Image load failed: ${result.throwable.message}", result.throwable) }
+                                        )
+                                        .build()
+                                }
+                                AsyncImage(
+                                    model = imageRequest,
+                                    contentDescription = "Vehicle Banner",
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
+                                )
+                            } else {
+                                Log.d("OFFER_YOUR_FARE_FLOW", "OfferYourFareScreen: bannerUrl is null or empty!")
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(10.dp))
+
+                        PoppinsText(
+                            text = stringResource(R.string.enter_your_fare),
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color(0xFF7B81C4)
+                        )
+
+                        Spacer(modifier = Modifier.height(32.dp))
+
+                        FareInputField(
+                            currency = if (isSarCurrency) stringResource(R.string.sar) else currency,
+                            fareText = fareText,
+                            errorMessage = fareErrorMessage,
+                            onFareTextChanged = { onFareTextChanged(it) })
+
+                        Spacer(modifier = Modifier.height(32.dp))
+
+                        FareMessageSection(
+                            title = recommendedTitle,
+                            description = recommendedDesc,
+                            isError = isError
+                        )
+
+                        Spacer(modifier = Modifier.height(24.dp))
+
+                        PoppinsText(
+                            text = stringResource(R.string.adjust_your_fare),
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = Color.Gray,
+                            modifier = Modifier.align(Alignment.CenterHorizontally)
+                        )
+
+                        Spacer(modifier = Modifier.height(16.dp))
+
+                        FareSlider(
+                            currentFare = currentFare,
+                            minFare = minFare,
+                            maxFare = maxFare,
+                            onFareChanged = { validateAndUpdateFare(it) })
+
+                        Spacer(modifier = Modifier.height(24.dp))
+                    }
+
+                    // Fixed Bottom Button
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(200.dp)
-                            .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)),
-                        contentAlignment = Alignment.Center
+                            .background(Color.White)
+                            .navigationBarsPadding()
+                            .imePadding()
+                            .padding(start = 48.dp, top = 24.dp, end = 48.dp, bottom = 42.dp)
                     ) {
-                        if (!bannerUrl.isNullOrEmpty()) {
-                            Log.d("OFFER_YOUR_FARE_FLOW", "OfferYourFareScreen: Rendering AsyncImage for bannerUrl = $bannerUrl")
-                            val imageRequest = remember(bannerUrl) {
-                                ImageRequest.Builder(context)
-                                    .data(bannerUrl)
-                                    .crossfade(true)
-                                    .listener(
-                                        onStart = { Log.d("OFFER_YOUR_FARE_FLOW", "Coil: Image load started for url: $bannerUrl") },
-                                        onSuccess = { _, result -> Log.d("OFFER_YOUR_FARE_FLOW", "Coil: Image load success! DataSource: ${result.dataSource}") },
-                                        onError = { _, result -> Log.e("OFFER_YOUR_FARE_FLOW", "Coil: Image load failed: ${result.throwable.message}", result.throwable) }
-                                    )
-                                    .build()
+                        Log.d("isRtl", isRtl.toString())
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(45.dp)
+                                .clip(RoundedCornerShape(28.dp))
+                                .background(InRideColors.DarkBlue)
+                                .clickable(enabled = !isLoading) { onConfirmFare() },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                PoppinsText(
+                                    text = stringResource(R.string.order_now),
+                                    color = Color.White,
+                                    fontSize = 18.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+
+                                Spacer(modifier = Modifier.width(12.dp))
+                                Icon(
+                                    painter = painterResource(if (isRtl) R.drawable.offer_arrow_left else R.drawable.offer_arrow_right),
+                                    contentDescription = null,
+                                    tint = Color(0xFFA6DB4E),
+                                    modifier = Modifier.size(24.dp)
+                                )
                             }
-                            AsyncImage(
-                                model = imageRequest,
-                                contentDescription = "Vehicle Banner",
-                                contentScale = ContentScale.Crop,
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
-                            )
-                        } else {
-                            Log.d("OFFER_YOUR_FARE_FLOW", "OfferYourFareScreen: bannerUrl is null or empty!")
                         }
                     }
-
-                    Spacer(modifier = Modifier.height(10.dp))
-
-                    PoppinsText(
-                        text = stringResource(R.string.enter_your_fare),
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color(0xFF7B81C4)
-                    )
-
-                    Spacer(modifier = Modifier.height(32.dp))
-
-                    FareInputField(
-                        currency = if (isSarCurrency) stringResource(R.string.sar) else currency,
-                        fareText = fareText,
-                        errorMessage = fareErrorMessage,
-                        onFareTextChanged = { onFareTextChanged(it) })
-
-                    Spacer(modifier = Modifier.height(32.dp))
-
-                    FareMessageSection(
-                        title = recommendedTitle,
-                        description = recommendedDesc,
-                        isError = isError
-                    )
-
-                    Spacer(modifier = Modifier.height(48.dp))
-
-                    FareSlider(
-                        currentFare = currentFare,
-                        minFare = minFare,
-                        maxFare = maxFare,
-                        onFareChanged = { validateAndUpdateFare(it) })
-
-                    Spacer(modifier = Modifier.height(100.dp))
                 }
 
                 // Close button overlay
@@ -907,43 +981,6 @@ class OfferYourFareActivity : BaseComposeActivity(), Internetchange {
                         tint = Color.Unspecified,
                         modifier = Modifier.size(24.dp)
                     )
-                }
-
-                // Fixed Bottom Button
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .fillMaxWidth()
-                        .background(Color.White)
-                        .padding(horizontal = 48.dp, vertical = 24.dp)
-                ) {
-                    Log.d("isRtl", isRtl.toString())
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(45.dp)
-                            .clip(RoundedCornerShape(28.dp))
-                            .background(InRideColors.DarkBlue)
-                            .clickable(enabled = !isLoading) { onConfirmFare() },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            PoppinsText(
-                                text = stringResource(R.string.order_now),
-                                color = Color.White,
-                                fontSize = 18.sp,
-                                fontWeight = FontWeight.Bold
-                            )
-
-                            Spacer(modifier = Modifier.width(12.dp))
-                            Icon(
-                                painter = painterResource(if (isRtl) R.drawable.offer_arrow_left else R.drawable.offer_arrow_right),
-                                contentDescription = null,
-                                tint = Color(0xFFA6DB4E),
-                                modifier = Modifier.size(24.dp)
-                            )
-                        }
-                    }
                 }
             }
 

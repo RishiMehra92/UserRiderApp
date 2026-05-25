@@ -1090,6 +1090,8 @@ class MapHelper(val activity: HomeActivity) {
             activity.refreshDriverMarkers()
         } else {
             activity.mMap!!.moveCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 16.0f))
+            activity.refreshDriverMarkers("MAP_READY_DEFAULT")
+            activity.startDriverLookupPolling("MAP_READY_DEFAULT")
         }
 
         activity.mMap!!.uiSettings.isMyLocationButtonEnabled = false

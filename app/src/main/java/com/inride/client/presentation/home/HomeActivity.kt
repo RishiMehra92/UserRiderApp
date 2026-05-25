@@ -1065,10 +1065,16 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
     var mDriverList: ArrayList<Driver?>? = ArrayList<Driver?>()
     private val homeDriverMarkers = ArrayList<Marker>()
 
-    internal fun clearHomeDriverMarkersOnly() {
+    internal fun clearHomeDriverMarkersOnly(reason: String = "NO_DRIVERS") {
         android.util.Log.d("DRIVER_LOOKUP_MARKER", "home_driver_markers_cleared_no_driver")
+        val removedCount = homeDriverMarkers.size
         homeDriverMarkers.forEach { it.remove() }
         homeDriverMarkers.clear()
+
+        android.util.Log.d(
+            "HOME_DRIVER_MARKER_FLOW",
+            "screen=HOME\nclear_called=true\nreason=$reason\nmarkers_removed=$removedCount"
+        )
     }
 
     internal fun updateHomeDriverMarkers(
@@ -1130,6 +1136,23 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             "DRIVER_LOOKUP_MARKER",
             "home_driver_markers_applied: count=${homeDriverMarkers.size}, filter=$filterVehicleType"
         )
+
+        val isScreenFromDriver = isFromDriver
+        val driverCount = drivers.size
+        val addedCount = homeDriverMarkers.size
+        val markersVisible = addedCount > 0
+
+        if (isScreenFromDriver) {
+            android.util.Log.d(
+                "HOME_DRIVER_MARKER_FLOW",
+                "screen=FIND_DRIVER\nexisting_logic_reused=true\ndriver_count=$driverCount\nmarkers_visible=$markersVisible"
+            )
+        } else {
+            android.util.Log.d(
+                "HOME_DRIVER_MARKER_FLOW",
+                "screen=HOME\ndriver_lookup_received=true\ndriver_count=$driverCount\nmarkers_added=$addedCount\nmarkers_visible=$markersVisible\nclear_called=false"
+            )
+        }
     }
 
     var dialogOffer: Dialog? = null
@@ -2275,42 +2298,56 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
 
     fun clearHomeMapMarkers() {
         if (mMap == null) return
+        val currentPanelVal = rideStateManager.currentPanel
+        val isIdleOrFindDriver = currentPanelVal == com.inride.client.presentation.home.helper.HomeRidePanel.IDLE || 
+                                 currentPanelVal == com.inride.client.presentation.home.helper.HomeRidePanel.FIND_DRIVER
+
         android.util.Log.d(
             "MAP_MARKER_TRACE",
-            "CLEAR method=clearHomeMapMarkers panel=${rideStateManager.currentPanel}"
+            "method=clearHomeMapMarkers\npanel=${currentPanelVal.name}\ndriver_markers_preserved=$isIdleOrFindDriver\ncustomer_markers_cleared=true\nmap_clear_called=${!isIdleOrFindDriver}"
         )
 
-        // 1. Aggressive map clear to remove all untracked markers and polylines
-        mMap?.clear()
+        if (isIdleOrFindDriver) {
+            // Only clear route polylines and customer markers
+            pathToDropLocationPolyline?.remove()
+            pathToDropLocationPolyline = null
+            pathToDropLocationPolylineOptions = null
+            
+            MarkerHelper().clearCustomerMarkers(markersCustomers, currentPanelVal.name)
+            MarkerHelper().clearCurrentLocationMarker(markersCurrentLocation)
+        } else {
+            // Aggressive map clear to remove all untracked markers and polylines
+            mMap?.clear()
 
-        // 2. Clear tracked lists to keep state in sync
-        MarkerHelper().clearCustomerMarkers(markersCustomers, rideStateManager.currentPanel.name)
-        MarkerHelper().clearCurrentLocationMarker(markersCurrentLocation)
+            // Clear tracked lists to keep state in sync
+            MarkerHelper().clearCustomerMarkers(markersCustomers, currentPanelVal.name)
+            MarkerHelper().clearCurrentLocationMarker(markersCurrentLocation)
 
-        // 3. Explicitly remove and clear nearby drivers
-        clearHomeDriverMarkersOnly()
-        if (mDriverList != null) {
-            for (driver in mDriverList!!) {
-                if (driver?.marker != null) {
-                    android.util.Log.d(
-                        "MAP_MARKER_TRACE",
-                        "REMOVE markerType=driver method=clearHomeMapMarkers panel=${rideStateManager.currentPanel} marker=${driver.marker.hashCode()}"
-                    )
+            // Explicitly remove and clear nearby drivers
+            clearHomeDriverMarkersOnly("ACTIVE_RIDE")
+            if (mDriverList != null) {
+                for (driver in mDriverList!!) {
+                    if (driver?.marker != null) {
+                        android.util.Log.d(
+                            "MAP_MARKER_TRACE",
+                            "REMOVE markerType=driver method=clearHomeMapMarkers panel=${currentPanelVal.name} marker=${driver.marker.hashCode()}"
+                        )
+                    }
+                    driver?.marker?.remove()
+                    driver?.marker = null
                 }
-                driver?.marker?.remove()
-                driver?.marker = null
+                mDriverList!!.clear()
             }
-            mDriverList!!.clear()
         }
 
-        // 4. Reset polyline references
+        // Reset polyline references (safety fallback)
         pathToDropLocationPolyline = null
         pathToDropLocationPolylineOptions = null
 
-        // 5. Reset ActiveRideMapHelper internal references
+        // Reset ActiveRideMapHelper internal references
         activeRideMapHelper.clearActiveRideMapData()
 
-        // 6. Restore blue dot current location
+        // Restore blue dot current location
         if (ActivityCompat.checkSelfPermission(
                 this,
                 Manifest.permission.ACCESS_FINE_LOCATION
@@ -4771,6 +4808,8 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         // Safety cleanup: Ensure no stale route overlays persist on Home screen (IDLE state)
         if (rideStateManager.currentPanel == HomeRidePanel.IDLE) {
             clearHomeMapMarkers()
+            refreshDriverMarkers("RESUME")
+            startDriverLookupPolling("RESUME")
         }
 
         // Re-read payment preference in case it was changed in WalletBalanceActivity
@@ -6547,13 +6586,14 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
      * Starts the 10-second polling for driver lookup / ETA updates.
      * Uses HomeViewModel for the polling loop.
      */
-    fun startDriverLookupPolling() {
-        val isActive = isSingleMapRidePanelActive()
+    @JvmOverloads
+    fun startDriverLookupPolling(source: String = "DEFAULT") {
+        val isRideActive = rideStateManager.isRideActive()
         android.util.Log.d(
             "DRIVER_LOOKUP_POLL",
-            "startDriverLookupPolling: called. isActiveRide=$isActive, currentPanel=${rideStateManager.currentPanel}"
+            "source=$source\nlat=$sourceLatitude\nlng=$sourceLongitude\npolling_started=${!isRideActive}\nblocked_by_active_ride=$isRideActive"
         )
-        if (isActive) {
+        if (isRideActive) {
             android.util.Log.d(
                 "DRIVER_LOOKUP_POLL",
                 "startDriverLookupPolling: Skipping because an active ride is being displayed."

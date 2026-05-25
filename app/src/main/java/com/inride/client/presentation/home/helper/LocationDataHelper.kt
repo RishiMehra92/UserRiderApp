@@ -51,6 +51,9 @@ class LocationDataHelper(private val activity: HomeActivity) {
                 // Update HomeActivity variables directly from the fresh location object
                 activity.currentLatitude = location.latitude
                 activity.currentLongitude = location.longitude
+
+                // Trigger polling update with new coordinates
+                activity.startDriverLookupPolling("LOCATION_CHANGED")
             }
             
             // If the user is using "Current Location" (not a custom selection),
