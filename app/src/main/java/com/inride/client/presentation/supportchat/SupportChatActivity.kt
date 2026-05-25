@@ -131,8 +131,16 @@ class SupportChatActivity : BaseComposeActivity(),
             SupportChatScreen(
                 uiState = uiState,
                 onBackClick = {
-                    finish()
-                    //startActivity(Intent(this, HomeActivity::class.java))
+                    val isFromSideMenu = intent.getBooleanExtra("is_from_side_menu", false)
+                    if (isFromSideMenu) {
+                        finish()
+                    } else {
+                        val homeIntent = Intent(this, com.inride.client.presentation.home.HomeActivity::class.java).apply {
+                            flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK
+                        }
+                        startActivity(homeIntent)
+                        finish()
+                    }
                 },
                 onSendClick = { onSendClicked() },
                 onAttachmentClick = { onAttachmentClicked() },

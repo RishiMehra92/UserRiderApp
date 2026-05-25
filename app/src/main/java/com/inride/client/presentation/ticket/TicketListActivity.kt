@@ -243,6 +243,7 @@ class TicketListActivity : BaseComposeActivity() {
                 putExtra("ticket_status", ticket.ticketStatus)
                 putExtra("supportID", ticket.supportId.toString())
                 putExtra("date", ticket.time)
+                putExtra("is_from_side_menu", true)
             }
             startActivity(intent)
         } catch (e: Exception) {

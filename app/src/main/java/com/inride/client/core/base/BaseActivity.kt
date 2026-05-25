@@ -281,8 +281,8 @@ abstract class BaseActivity : AppCompatActivity(), IBaseLocationListener {
         Preferences.save(this, Preferences.KEY_LONGITUDE, location.longitude.toString())
     }
 
-    override fun onProviderDisabled() {}
-    override fun onProviderEnabled() {}
+    override fun onProviderDisabled(provider: String) {}
+    override fun onProviderEnabled(provider: String) {}
     override fun onStatusChanged(provider: String, status: Int, extras: Bundle) {}
     override fun onGpsStatusChanged(event: Int) {}
 
