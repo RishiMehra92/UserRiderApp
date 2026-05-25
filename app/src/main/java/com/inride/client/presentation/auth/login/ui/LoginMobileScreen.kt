@@ -74,8 +74,12 @@ fun LoginMobileScreen(
         Spacer(modifier = Modifier.weight(1f))
 
         // ── Continue Button ──────────────────────────────────
+        val maxLength = com.inride.client.presentation.components.getMaxLengthForCountry(uiState.countryState.dialCode)
+        val isPhoneValid = uiState.phoneNumber.length == maxLength
+
         ContinueButton(
             isLoading = uiState.isLoading,
+            isEnabled = isPhoneValid,
             onClick = onContinueClick,
             modifier = Modifier
                 .fillMaxWidth()
@@ -90,6 +94,7 @@ fun LoginMobileScreen(
 @Composable
 private fun ContinueButton(
     isLoading: Boolean,
+    isEnabled: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -98,7 +103,8 @@ private fun ContinueButton(
         onClick = onClick,
         modifier = modifier,
         fontWeight = FontWeight.SemiBold,
-        isLoading = isLoading
+        isLoading = isLoading,
+        isEnabled = isEnabled
     )
 }
 

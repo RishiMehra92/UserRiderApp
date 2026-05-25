@@ -306,9 +306,10 @@ class LoginMobileActivity : BaseComposeActivity() {
             digitsOnly = digitsOnly.substring(1)
         }
 
-        // Enforce maximum 10 digits
-        if (digitsOnly.length > 10) {
-            digitsOnly = digitsOnly.substring(0, 10)
+        // Enforce maximum digits based on country
+        val maxLength = com.inride.client.presentation.components.getMaxLengthForCountry(uiState.countryState.dialCode)
+        if (digitsOnly.length > maxLength) {
+            digitsOnly = digitsOnly.substring(0, maxLength)
         }
 
         // Clear error when typing
@@ -343,8 +344,8 @@ class LoginMobileActivity : BaseComposeActivity() {
                 com.inride.client.core.util.LogRepository.addLog("WARN", "LoginMobileActivity", "Continue clicked but phone number is empty")
                 showPhoneError()
             }
-            phoneNumber.length < 9 -> {
-                com.inride.client.core.util.LogRepository.addLog("WARN", "LoginMobileActivity", "Continue clicked but phone number length < 9")
+            phoneNumber.length < com.inride.client.presentation.components.getMaxLengthForCountry(countryCode) -> {
+                com.inride.client.core.util.LogRepository.addLog("WARN", "LoginMobileActivity", "Continue clicked but phone number length < ${com.inride.client.presentation.components.getMaxLengthForCountry(countryCode)}")
                 showPhoneError()
             }
             else -> {

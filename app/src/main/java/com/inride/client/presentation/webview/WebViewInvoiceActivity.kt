@@ -59,6 +59,7 @@ class WebViewInvoiceActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
 
         invoiceURL = intent.getStringExtra("invoiceURL").orEmpty()
+        Log.d("invoiceURL",invoiceURL)
 
         var showLoading by mutableStateOf(true)
         var isDownloadButtonVisible by mutableStateOf(false)

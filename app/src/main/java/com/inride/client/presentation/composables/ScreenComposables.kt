@@ -16,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -28,6 +29,7 @@ import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.LayoutDirection
 import com.inride.client.presentation.components.PoppinsText
 import com.inride.client.presentation.components.PoppinsTextField
 import com.inride.client.presentation.theme.noRippleClickable
@@ -605,23 +607,29 @@ fun WebViewScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(50.dp)
+                .noRippleClickable(onBackClick)
                 .padding(horizontal = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+            if (isRtl) {
+                android.util.Log.i("RTL_DEBUG", "toolbar_arrow_mirrored")
+            }
+            val backIcon = R.drawable.ic_back_black_new
             Icon(
-                painter = painterResource(R.drawable.back_image_new_new),
+                painter = painterResource(backIcon),
                 contentDescription = "Back",
                 modifier = Modifier
-                    .size(35.dp)
-                    .clickable { onBackClick() },
+                    .size(20.dp),
+
                 tint = Color.Unspecified
             )
             Spacer(modifier = Modifier.width(12.dp))
             PoppinsText(
                 text = title,
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold,
-                color = Color.Black,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 20.sp,
+                color = InRideColors.DarkBlue,
                 modifier = Modifier.weight(1f),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis

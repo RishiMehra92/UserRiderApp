@@ -50,6 +50,26 @@ data class CountryState(
     val dialCode: String = "+966"
 )
 
+fun getMaxLengthForCountry(dialCode: String): Int {
+    return when (dialCode) {
+        "+966" -> 9  // Saudi Arabia
+        "+91" -> 10  // India
+        "+20" -> 10  // Egypt
+        "+971" -> 9  // UAE
+        "+92" -> 10  // Pakistan
+        "+1" -> 10   // USA/Canada
+        "+44" -> 10  // UK
+        "+880" -> 10 // Bangladesh
+        "+63" -> 10  // Philippines
+        "+62" -> 10  // Indonesia
+        "+974" -> 8  // Qatar
+        "+965" -> 8  // Kuwait
+        "+968" -> 8  // Oman
+        "+973" -> 8  // Bahrain
+        else -> 15   // Default fallback (ITU E.164 max)
+    }
+}
+
 // ─── Phone Input Section ─────────────────────────────────────
 @Composable
 fun PhoneInputSection(
@@ -155,12 +175,22 @@ fun PhoneInputSection(
                     BasicTextField(
                         value = textFieldValue,
                         onValueChange = { newValue ->
-                            // Strip everything except digits, enforce max 10
-                            val digitsOnly = newValue.text.replace("[^\\d]".toRegex(), "").take(10)
-                            if (digitsOnly != phoneNumber) {
-                                onPhoneChange(digitsOnly)
+                            val maxLength = getMaxLengthForCountry(countryState.dialCode)
+                            val allDigits = newValue.text.replace("[^\\d]".toRegex(), "")
+                            
+                            if (allDigits.length > maxLength) {
+                                // Truncate and ignore the rest of the input
+                                val truncated = allDigits.take(maxLength)
+                                if (truncated != phoneNumber) {
+                                    onPhoneChange(truncated)
+                                }
+                                return@BasicTextField
+                            }
+
+                            if (allDigits != phoneNumber) {
+                                onPhoneChange(allDigits)
                             } else {
-                                // Even if text didn't change (e.g. cursor movement), update internal state
+                                // Update internal state for cursor movements, etc.
                                 textFieldValue = newValue
                             }
                         },
