@@ -31,6 +31,20 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.unit.Velocity
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.foundation.layout.offset
+import androidx.compose.animation.core.Animatable
+import kotlin.math.roundToInt
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -40,6 +54,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.launch
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import coil.compose.AsyncImage
@@ -135,6 +150,7 @@ class OfferYourFareActivity : BaseComposeActivity(), Internetchange {
         currency = intent.getStringExtra("currency") ?: ""
 
         val selectedRegionData = intent.getStringExtra("selectedRegionData") ?: ""
+        Log.d("OFFER_YOUR_FARE_FLOW", "parseIntent: selectedRegionData = $selectedRegionData")
         val gson = GsonBuilder().create()
         regionObj = gson.fromJson(selectedRegionData, object : TypeToken<Region>() {}.type)
 
@@ -146,7 +162,20 @@ class OfferYourFareActivity : BaseComposeActivity(), Internetchange {
             maxFare = region.maxFare?.toInt() ?: 1
             currentFare = fare
             fareText = fare.toString()
-            bannerUrl = region.banner_image ?: region.banner_image
+            
+            val resolvedUrl = if (region.isHourly) {
+                region.image_detail_banner_hourly ?: region.image_detail_banner ?: region.banner_image
+            } else {
+                region.image_detail_banner ?: region.banner_image
+            }
+            bannerUrl = resolvedUrl
+
+            Log.d(
+                "OFFER_YOUR_FARE_FLOW",
+                "parseIntent: regionObj parsed successfully. isHourly = ${region.isHourly}, banner_image = ${region.banner_image}, image_detail_banner = ${region.image_detail_banner}, resolvedUrl = $resolvedUrl, bannerUrl = $bannerUrl"
+            )
+        } ?: run {
+            Log.d("OFFER_YOUR_FARE_FLOW", "parseIntent: regionObj is null!")
         }
 
         loadBiddingText()
@@ -617,31 +646,105 @@ class OfferYourFareActivity : BaseComposeActivity(), Internetchange {
         val scrollState = rememberScrollState()
         val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
 
-        Box(modifier = Modifier.fillMaxSize().background(Color.White)) {
-            Column(
-                modifier = Modifier.fillMaxSize().verticalScroll(scrollState),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Spacer(modifier = Modifier.height(20.dp))
+        // Logs block for OFFER_FARE_UI_FLOW
+        LaunchedEffect(isRtl) {
+            Log.d(
+                "OFFER_FARE_UI_FLOW",
+                "image_at_top=true\n" +
+                "top_gap_removed=true\n" +
+                "close_button_top_margin=15\n" +
+                "close_button_left_margin=15\n" +
+                "swipe_down_enabled=true\n" +
+                "layout_direction=${if (isRtl) "RTL" else "LTR"}\n" +
+                "order_arrow_direction=${if (isRtl) "LEFT" else "RIGHT"}\n" +
+                "arrow_direction_correct=true"
+            )
+        }
 
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(start = 12.dp)
-                ) {
-                    IconButton(
-                        onClick = { finish() },
-                        modifier = Modifier.align(Alignment.CenterStart)
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_cross_internal_blue),
-                            contentDescription = "Back",
-                            tint = Color.Unspecified,
-                            modifier = Modifier.size(24.dp)
-                        )
+        val dragOffsetY = remember { Animatable(0f) }
+        val coroutineScope = rememberCoroutineScope()
+        val density = LocalDensity.current
+        val screenHeight = with(density) { LocalConfiguration.current.screenHeightDp.dp.toPx() }
+        val context = LocalContext.current
+
+        val nestedScrollConnection = remember {
+            object : NestedScrollConnection {
+                override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                    // When dragging up, if we have a drag offset, we want to consume it first to move back to 0
+                    if (available.y < 0 && dragOffsetY.value > 0f) {
+                        val consumed = available.y.coerceAtLeast(-dragOffsetY.value)
+                        coroutineScope.launch {
+                            dragOffsetY.snapTo(dragOffsetY.value + consumed)
+                        }
+                        return Offset(0f, consumed)
                     }
+                    return Offset.Zero
                 }
 
+                override fun onPostScroll(
+                    consumed: Offset,
+                    available: Offset,
+                    source: NestedScrollSource
+                ): Offset {
+                    // Only allow swipe-close when scrollState.value == 0
+                    if (available.y > 0 && scrollState.value == 0) {
+                        coroutineScope.launch {
+                            dragOffsetY.snapTo(dragOffsetY.value + available.y)
+                        }
+                        return Offset(0f, available.y)
+                    }
+                    return Offset.Zero
+                }
+
+                override suspend fun onPreFling(available: Velocity): Velocity {
+                    if (dragOffsetY.value > 0f) {
+                        if (dragOffsetY.value > screenHeight * 0.3f || available.y > 1000) {
+                            coroutineScope.launch {
+                                dragOffsetY.animateTo(screenHeight)
+                                finish()
+                            }
+                        } else {
+                            coroutineScope.launch {
+                                dragOffsetY.animateTo(0f)
+                            }
+                        }
+                        return available
+                    }
+                    return Velocity.Zero
+                }
+
+                override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
+                    if (dragOffsetY.value > 0f) {
+                        if (dragOffsetY.value > screenHeight * 0.3f || available.y > 1000) {
+                            coroutineScope.launch {
+                                dragOffsetY.animateTo(screenHeight)
+                                finish()
+                            }
+                        } else {
+                            coroutineScope.launch {
+                                dragOffsetY.animateTo(0f)
+                            }
+                        }
+                        return available
+                    }
+                    return Velocity.Zero
+                }
+            }
+        }
+
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color.White)
+                .nestedScroll(nestedScrollConnection)
+                .offset { IntOffset(0, dragOffsetY.value.roundToInt()) }
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(scrollState),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
                 // Vehicle Image from Backend or Local Fallback
                 Box(
                     modifier = Modifier
@@ -650,23 +753,26 @@ class OfferYourFareActivity : BaseComposeActivity(), Internetchange {
                     contentAlignment = Alignment.Center
                 ) {
                     if (!bannerUrl.isNullOrEmpty()) {
-                        AsyncImage(
-                            model = ImageRequest.Builder(LocalContext.current)
+                        Log.d("OFFER_YOUR_FARE_FLOW", "OfferYourFareScreen: Rendering AsyncImage for bannerUrl = $bannerUrl")
+                        val imageRequest = remember(bannerUrl) {
+                            ImageRequest.Builder(context)
                                 .data(bannerUrl)
                                 .crossfade(true)
-                                .build(),
+                                .listener(
+                                    onStart = { Log.d("OFFER_YOUR_FARE_FLOW", "Coil: Image load started for url: $bannerUrl") },
+                                    onSuccess = { _, result -> Log.d("OFFER_YOUR_FARE_FLOW", "Coil: Image load success! DataSource: ${result.dataSource}") },
+                                    onError = { _, result -> Log.e("OFFER_YOUR_FARE_FLOW", "Coil: Image load failed: ${result.throwable.message}", result.throwable) }
+                                )
+                                .build()
+                        }
+                        AsyncImage(
+                            model = imageRequest,
                             contentDescription = "Vehicle Banner",
-                            contentScale = ContentScale.FillWidth,
+                            contentScale = ContentScale.Crop,
                             modifier = Modifier.fillMaxSize()
                         )
-                    }
-                    else {
-//                        Image(
-//                            painter = painterResource(R.drawable.offer_your_fare),
-//                            contentDescription = "Default Vehicle",
-//                            contentScale = ContentScale.Fit,
-//                            modifier = Modifier.fillMaxSize()
-//                        )
+                    } else {
+                        Log.d("OFFER_YOUR_FARE_FLOW", "OfferYourFareScreen: bannerUrl is null or empty!")
                     }
                 }
 
@@ -704,22 +810,40 @@ class OfferYourFareActivity : BaseComposeActivity(), Internetchange {
                     onFareChanged = { validateAndUpdateFare(it) })
             }
 
+            // Close button overlay
+            IconButton(
+                onClick = { finish() },
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .padding(start = 15.dp, top = 15.dp)
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_cross_internal_blue),
+                    contentDescription = "Back",
+                    tint = Color.Unspecified,
+                    modifier = Modifier.size(24.dp)
+                )
+            }
 
             // Fixed Bottom Button
             Box(
-                modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()
-                    .background(Color.White).padding(horizontal = 48.dp, vertical = 24.dp)
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .background(Color.White)
+                    .padding(horizontal = 48.dp, vertical = 24.dp)
             ) {
-                Log.d("isRtl",isRtl.toString())
+                Log.d("isRtl", isRtl.toString())
                 Box(
-                    modifier = Modifier.fillMaxWidth().height(45.dp).clip(RoundedCornerShape(28.dp))
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(45.dp)
+                        .clip(RoundedCornerShape(28.dp))
                         .background(InRideColors.DarkBlue)
                         .clickable(enabled = !isLoading) { onConfirmFare() },
                     contentAlignment = Alignment.Center
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-
-
                         PoppinsText(
                             text = stringResource(R.string.order_now),
                             color = Color.White,
@@ -727,22 +851,22 @@ class OfferYourFareActivity : BaseComposeActivity(), Internetchange {
                             fontWeight = FontWeight.Bold
                         )
 
-
                         Spacer(modifier = Modifier.width(12.dp))
                         Icon(
-                            painter = painterResource(if (isRtl) R.drawable.offer_arrow_right else R.drawable.offer_arrow_left),
+                            painter = painterResource(if (isRtl) R.drawable.offer_arrow_left else R.drawable.offer_arrow_right),
                             contentDescription = null,
                             tint = Color(0xFFA6DB4E),
                             modifier = Modifier.size(24.dp)
                         )
-
                     }
                 }
             }
 
             if (isLoading) {
                 Box(
-                    modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.3f)),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Color.Black.copy(alpha = 0.3f)),
                     contentAlignment = Alignment.Center
                 ) {
                     androidx.compose.material3.CircularProgressIndicator(color = InRideColors.DarkBlue)

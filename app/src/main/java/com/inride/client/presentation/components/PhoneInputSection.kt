@@ -53,7 +53,7 @@ data class CountryState(
 fun getMaxLengthForCountry(dialCode: String): Int {
     return when (dialCode) {
         "+966" -> 9  // Saudi Arabia
-        "+91" -> 10  // India
+        "+91" -> 9   // India
         "+20" -> 10  // Egypt
         "+971" -> 9  // UAE
         "+92" -> 10  // Pakistan

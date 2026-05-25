@@ -565,6 +565,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
     }
 
     var isScheduleON by mutableStateOf(false)
+    private var isUpdatingCashbackLayout = false
     var isFromDriver = false
     var openFindDriverFrom: String = ""
     var wasSheetExpanded: Boolean = false
@@ -6031,86 +6032,91 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
     }
 
     fun updateWhereToCashbackLayout(reason: String) {
+        if (isUpdatingCashbackLayout) return
         val binding = binding ?: return
-        
-        // 1. Check visibility states
-        val initialSheet = binding.includeHomeInitial.slidingLayoutInital
-        val isBottomSheetVisible = initialSheet.visibility == View.VISIBLE
-        val isExpanded = behaviorInitial?.state == com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED
-        
-        // Set Destination screen is open when bottom sheet is expanded or sliding up
-        val isSetDestinationVisible = if (reason == "SET_DESTINATION_OPEN") true else (isExpanded || whereToState.slideOffset > 0.05f)
-        val isWhereToVisible = if (reason == "SET_DESTINATION_OPEN") false else (isBottomSheetVisible && !isSetDestinationVisible)
-        
-        // Check if cashback/promo data is available using PromoHelper without side effects
-        val cashbackAvailable = isChasingPromoAvailable()
-        
-        // Find Driver screen visible
-        val isFindDriverVisible = binding.includeFindDriver.relativeFindDriver.visibility == View.VISIBLE
-        // Ride panel visible
-        val isRidePanelVisible = binding.composeRidePanel.visibility == View.VISIBLE
-        // Place picker visible
-        val isPlacePickerVisible = placePickerState.isVisible || binding.composePlacePicker.visibility == View.VISIBLE
-        
-        // 3. Visibility rules
-        val shouldShowCashbackStrip = isWhereToVisible && cashbackAvailable && isBottomSheetVisible && 
-                !isFindDriverVisible && !isRidePanelVisible && !isPlacePickerVisible && 
-                rideStateManager.currentPanel == com.inride.client.presentation.home.helper.HomeRidePanel.IDLE
-        
-        val cashbackView = binding.includeHomeInitial.composeHomeInitialChasingPromoBanner
-        val newVisibility = if (shouldShowCashbackStrip) View.VISIBLE else View.GONE
-        
-        if (cashbackView.visibility != newVisibility) {
-            cashbackView.visibility = newVisibility
-        }
-        
-        // 4. Update location button and map overlay margins
-        updateMapOverlayPositions()
-        
-        // 5. Output logs
-        val dp = resources.displayMetrics.density
-        val stripHeight = if (shouldShowCashbackStrip) {
-            if (cashbackView.height > 0) cashbackView.height else (70 * dp).toInt()
-        } else {
-            0
-        }
-        
-        when (reason) {
-            "BOTTOM_SHEET_SLIDE" -> {
-                val location = IntArray(2)
-                initialSheet.getLocationOnScreen(location)
-                val sheetTopOnScreen = location[1]
-                android.util.Log.d("WHERE_TO_CASHBACK_LAYOUT", 
-                    "reason=BOTTOM_SHEET_SLIDE " +
-                    "bottom_sheet_top=$sheetTopOnScreen " +
-                    "cashback_strip_height=$stripHeight " +
-                    "current_location_margin_updated=true " +
-                    "overlap_prevented=true"
-                )
+        isUpdatingCashbackLayout = true
+        try {
+            // 1. Check visibility states
+            val initialSheet = binding.includeHomeInitial.slidingLayoutInital
+            val isBottomSheetVisible = initialSheet.visibility == View.VISIBLE
+            val isExpanded = behaviorInitial?.state == com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED
+            
+            // Set Destination screen is open when bottom sheet is expanded or sliding up
+            val isSetDestinationVisible = if (reason == "SET_DESTINATION_OPEN") true else (isExpanded || whereToState.slideOffset > 0.05f)
+            val isWhereToVisible = if (reason == "SET_DESTINATION_OPEN") false else (isBottomSheetVisible && !isSetDestinationVisible)
+            
+            // Check if cashback/promo data is available using PromoHelper without side effects
+            val cashbackAvailable = isChasingPromoAvailable()
+            
+            // Find Driver screen visible
+            val isFindDriverVisible = binding.includeFindDriver.relativeFindDriver.visibility == View.VISIBLE
+            // Ride panel visible
+            val isRidePanelVisible = binding.composeRidePanel.visibility == View.VISIBLE
+            // Place picker visible
+            val isPlacePickerVisible = placePickerState.isVisible || binding.composePlacePicker.visibility == View.VISIBLE
+            
+            // 3. Visibility rules
+            val shouldShowCashbackStrip = isWhereToVisible && cashbackAvailable && isBottomSheetVisible && 
+                    !isFindDriverVisible && !isRidePanelVisible && !isPlacePickerVisible && 
+                    rideStateManager.currentPanel == com.inride.client.presentation.home.helper.HomeRidePanel.IDLE
+            
+            val cashbackView = binding.includeHomeInitial.composeHomeInitialChasingPromoBanner
+            val newVisibility = if (shouldShowCashbackStrip) View.VISIBLE else View.GONE
+            
+            if (cashbackView.visibility != newVisibility) {
+                cashbackView.visibility = newVisibility
             }
-            "SET_DESTINATION_OPEN" -> {
-                android.util.Log.d("WHERE_TO_CASHBACK_LAYOUT",
-                    "reason=SET_DESTINATION_OPEN " +
-                    "where_to_visible=false " +
-                    "set_destination_visible=true " +
-                    "cashback_strip_visible=false"
-                )
+            
+            // 4. Update location button and map overlay margins
+            updateMapOverlayPositions()
+            
+            // 5. Output logs
+            val dp = resources.displayMetrics.density
+            val stripHeight = if (shouldShowCashbackStrip) {
+                if (cashbackView.height > 0) cashbackView.height else (70 * dp).toInt()
+            } else {
+                0
             }
-            else -> {
-                android.util.Log.d("WHERE_TO_CASHBACK_LAYOUT",
-                    "reason=$reason " +
-                    "where_to_visible=$isWhereToVisible " +
-                    "set_destination_visible=$isSetDestinationVisible " +
-                    "cashback_available=$cashbackAvailable " +
-                    "cashback_strip_visible=$shouldShowCashbackStrip " +
-                    "attached_to_bottom_sheet=true " +
-                    "current_location_repositioned=true"
-                )
+            
+            when (reason) {
+                "BOTTOM_SHEET_SLIDE" -> {
+                    val location = IntArray(2)
+                    initialSheet.getLocationOnScreen(location)
+                    val sheetTopOnScreen = location[1]
+                    android.util.Log.d("WHERE_TO_CASHBACK_LAYOUT", 
+                        "reason=BOTTOM_SHEET_SLIDE " +
+                        "bottom_sheet_top=$sheetTopOnScreen " +
+                        "cashback_strip_height=$stripHeight " +
+                        "current_location_margin_updated=true " +
+                        "overlap_prevented=true"
+                    )
+                }
+                "SET_DESTINATION_OPEN" -> {
+                    android.util.Log.d("WHERE_TO_CASHBACK_LAYOUT",
+                        "reason=SET_DESTINATION_OPEN " +
+                        "where_to_visible=false " +
+                        "set_destination_visible=true " +
+                        "cashback_strip_visible=false"
+                    )
+                }
+                else -> {
+                    android.util.Log.d("WHERE_TO_CASHBACK_LAYOUT",
+                        "reason=$reason " +
+                        "where_to_visible=$isWhereToVisible " +
+                        "set_destination_visible=$isSetDestinationVisible " +
+                        "cashback_available=$cashbackAvailable " +
+                        "cashback_strip_visible=$shouldShowCashbackStrip " +
+                        "attached_to_bottom_sheet=true " +
+                        "current_location_repositioned=true"
+                    )
+                }
             }
+            
+            // Request layout update to apply changes
+            binding.root.requestLayout()
+        } finally {
+            isUpdatingCashbackLayout = false
         }
-        
-        // Request layout update to apply changes
-        binding.root.requestLayout()
     }
 
     /**

@@ -170,23 +170,6 @@ class MarkeetingHelper {
                     modifier = Modifier.fillMaxSize()
                 )
             }
-
-            // Close button (hidden)
-            Box(
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(top = 40.dp, end = 30.dp)
-                    .size(35.dp)
-                    .background(color = InRideColors.White, shape = CircleShape),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    painter = painterResource(id = R.drawable.ic_close_pay_red),
-                    contentDescription = "Close",
-                    tint = InRideColors.Red,
-                    modifier = Modifier.size(20.dp)
-                )
-            }
         }
     }
 }
