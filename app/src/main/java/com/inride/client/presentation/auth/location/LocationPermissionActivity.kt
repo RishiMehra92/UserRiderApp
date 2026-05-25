@@ -101,7 +101,10 @@ class LocationPermissionActivity : BaseComposeActivity() {
      * Language setup logic — mirrors old LocationPermissionActivity exactly.
      */
     private fun setupLanguage() {
-        val myLanguage = Preferences.get(this, Preferences.KEY_LANGUAGE)
+        var myLanguage = Preferences.get(this, Preferences.KEY_APP_LOCALE)
+        if (myLanguage.isEmpty()) {
+            myLanguage = Preferences.get(this, Preferences.KEY_LANGUAGE)
+        }
         val pastLanguage = Preferences.get(this, Preferences.KEY_DEVICE_LANGUAGE)
 
         val currentDeviceLanguage = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
@@ -117,12 +120,19 @@ class LocationPermissionActivity : BaseComposeActivity() {
             // but preserve any existing user-selected language preference (myLanguage).
             Preferences.save(this, Preferences.KEY_DEVICE_LANGUAGE, currentDeviceLanguage)
             if (myLanguage.isEmpty()) {
+                Preferences.save(this, Preferences.KEY_APP_LOCALE, currentDeviceLanguage)
                 Preferences.save(this, Preferences.KEY_LANGUAGE, currentDeviceLanguage)
+            } else {
+                Preferences.save(this, Preferences.KEY_APP_LOCALE, myLanguage)
+                Preferences.save(this, Preferences.KEY_LANGUAGE, myLanguage)
             }
         } else if (currentDeviceLanguage == pastLanguage) {
-            Preferences.save(this, Preferences.KEY_LANGUAGE, myLanguage.ifEmpty { currentDeviceLanguage })
+            val resolvedLang = myLanguage.ifEmpty { currentDeviceLanguage }
+            Preferences.save(this, Preferences.KEY_APP_LOCALE, resolvedLang)
+            Preferences.save(this, Preferences.KEY_LANGUAGE, resolvedLang)
         } else {
             // System language actually changed — update app to match new system language
+            Preferences.save(this, Preferences.KEY_APP_LOCALE, currentDeviceLanguage)
             Preferences.save(this, Preferences.KEY_LANGUAGE, currentDeviceLanguage)
             Preferences.save(this, Preferences.KEY_DEVICE_LANGUAGE, currentDeviceLanguage)
         }
@@ -176,7 +186,9 @@ class LocationPermissionActivity : BaseComposeActivity() {
      */
     @Suppress("DEPRECATION")
     private fun ChangeLang() {
-        val lang = Preferences.get(this, Preferences.KEY_LANGUAGE) ?: return
+        val lang = Preferences.get(this, Preferences.KEY_APP_LOCALE).ifEmpty {
+            Preferences.get(this, Preferences.KEY_LANGUAGE)
+        }.ifEmpty { "en" }
         val myLocale = Locale(lang)
         val res = resources
         val conf: Configuration = res.configuration

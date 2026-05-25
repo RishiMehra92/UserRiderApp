@@ -38,6 +38,7 @@ object Preferences {
     @JvmField var KEY_IS_WALLET_ENABLE = "KEY_IS_WALLET_ENABLE"
     @JvmField var KEY_PAY_TAB = "KEY_PAY_TAB"
     @JvmField var KEY_LANGUAGE = "KEY_LANGUAGE"
+    @JvmField var KEY_APP_LOCALE = "KEY_APP_LOCALE"
     @JvmField var KEY_IS_LANGUAGE_INITIALIZED = "KEY_IS_LANGUAGE_INITIALIZED"
     @JvmField var KEY_MAP_SEQUANCE = "KEY_MAP_SEQUANCE"
     @JvmField var KEY_Reverse_SEQUANCE = "KEY_Reverse_SEQUANCE"
@@ -285,8 +286,17 @@ object Preferences {
         val userId = get(context, KEY_USER_ID)
         val isLogin = get(context, com.inride.client.core.network.retrofit.Constants.Is_login)
         val language = get(context, KEY_LANGUAGE)
+        val appLocale = get(context, KEY_APP_LOCALE)
         val deviceLanguage = get(context, KEY_DEVICE_LANGUAGE)
         val isLangInitialized = getBool(context, KEY_IS_LANGUAGE_INITIALIZED)
+
+        val resolvedAppLocale = appLocale.ifEmpty { language }.ifEmpty { "en" }
+        android.util.Log.d(
+            "LOCALE_FLOW",
+            "event=logout_started\n" +
+            "current_app_locale=$resolvedAppLocale\n" +
+            "locale_preserved=true"
+        )
 
         sp = context.getSharedPreferences(APP_PREF, Context.MODE_PRIVATE)
         val edit = sp!!.edit()
@@ -302,10 +312,17 @@ object Preferences {
         if (userId.isNotEmpty()) edit.putString(KEY_USER_ID, userId)
         if (isLogin.isNotEmpty()) edit.putString(com.inride.client.core.network.retrofit.Constants.Is_login, isLogin)
         if (language.isNotEmpty()) edit.putString(KEY_LANGUAGE, language)
+        if (resolvedAppLocale.isNotEmpty()) edit.putString(KEY_APP_LOCALE, resolvedAppLocale)
         if (deviceLanguage.isNotEmpty()) edit.putString(KEY_DEVICE_LANGUAGE, deviceLanguage)
         edit.putBoolean(KEY_IS_LANGUAGE_INITIALIZED, isLangInitialized)
         
         edit.commit()
+
+        android.util.Log.d(
+            "LOCALE_FLOW",
+            "event=preferences_cleared\n" +
+            "locale_restored=$resolvedAppLocale"
+        )
     }
 
     @JvmStatic
@@ -318,16 +335,32 @@ object Preferences {
         }
 
         val language = get(context, KEY_LANGUAGE)
+        val appLocale = get(context, KEY_APP_LOCALE)
         val deviceLanguage = get(context, KEY_DEVICE_LANGUAGE)
         val isLangInitialized = getBool(context, KEY_IS_LANGUAGE_INITIALIZED)
+
+        val resolvedAppLocale = appLocale.ifEmpty { language }.ifEmpty { "en" }
+        android.util.Log.d(
+            "LOCALE_FLOW",
+            "event=logout_started\n" +
+            "current_app_locale=$resolvedAppLocale\n" +
+            "locale_preserved=true"
+        )
 
         sp = context.getSharedPreferences(APP_PREF, Context.MODE_PRIVATE)
         val edit = sp!!.edit()
         edit.clear()
 
         if (language.isNotEmpty()) edit.putString(KEY_LANGUAGE, language)
+        if (resolvedAppLocale.isNotEmpty()) edit.putString(KEY_APP_LOCALE, resolvedAppLocale)
         if (deviceLanguage.isNotEmpty()) edit.putString(KEY_DEVICE_LANGUAGE, deviceLanguage)
         edit.putBoolean(KEY_IS_LANGUAGE_INITIALIZED, isLangInitialized)
         edit.commit() // Use commit for synchronous disk write
+
+        android.util.Log.d(
+            "LOCALE_FLOW",
+            "event=preferences_cleared\n" +
+            "locale_restored=$resolvedAppLocale"
+        )
     }
 }

@@ -493,17 +493,26 @@ class SignupEmailActivity : BaseComposeActivity() {
         Preferences.saveInt(this, Preferences.IS_NEW_PROMO, data.is_new_promo ?: 0)
 
         // Language
-        val locale = data.locale
-        if (!locale.isNullOrEmpty()) {
-            Preferences.save(this, Preferences.KEY_LANGUAGE, locale)
-        } else {
-            val currentDeviceLanguage = if (Preferences.get(this, Preferences.KEY_LANGUAGE).isNullOrEmpty()) {
-                LocaleHelper.getLanguage(MyApplication.getInstance()) ?: ""
-            } else {
-                Preferences.get(this, Preferences.KEY_LANGUAGE) ?: ""
+        val appLocaleBefore = Preferences.get(this, Preferences.KEY_APP_LOCALE).ifEmpty {
+            Preferences.get(this, Preferences.KEY_LANGUAGE).ifEmpty {
+                LocaleHelper.getLanguage(MyApplication.getInstance()) ?: "en"
             }
-            Preferences.save(this, Preferences.KEY_LANGUAGE, currentDeviceLanguage)
         }
+        val apiLocale = data.locale
+        if (!apiLocale.isNullOrEmpty()) {
+            Preferences.save(this, "KEY_USER_PROFILE_LOCALE", apiLocale)
+        }
+        Preferences.save(this, Preferences.KEY_APP_LOCALE, appLocaleBefore)
+        Preferences.save(this, Preferences.KEY_LANGUAGE, appLocaleBefore)
+
+        android.util.Log.d(
+            "LOCALE_FLOW",
+            "event=login_response_received\n" +
+            "api_locale=${apiLocale ?: "null"}\n" +
+            "app_locale_before=$appLocaleBefore\n" +
+            "api_locale_ignored_for_ui=true\n" +
+            "app_locale_after=$appLocaleBefore"
+        )
 
         ChangeLang()
 
@@ -548,7 +557,9 @@ class SignupEmailActivity : BaseComposeActivity() {
 
     @Suppress("DEPRECATION")
     private fun ChangeLang() {
-        val languageToLoad = Preferences.get(this, Preferences.KEY_LANGUAGE) ?: return
+        val languageToLoad = Preferences.get(this, Preferences.KEY_APP_LOCALE).ifEmpty {
+            Preferences.get(this, Preferences.KEY_LANGUAGE)
+        }.ifEmpty { "en" }
         val locale = java.util.Locale(languageToLoad)
         java.util.Locale.setDefault(locale)
         val config = android.content.res.Configuration()

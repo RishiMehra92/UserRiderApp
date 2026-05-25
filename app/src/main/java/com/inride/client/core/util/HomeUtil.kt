@@ -28,12 +28,13 @@ class HomeUtil {
             params[Constants.KEY_LOGIN_TYPE] = 0.toString()
             params[Constants.KEY_OPERATOR_TOKEN] = getInstance().getString(R.string.operator_token)
             params[Constants.KEY_CUSTOMER_PACKAGE_NAME] = getInstance().getPackageName()
-            if (get(getInstance().getApplicationContext(), Preferences.KEY_LANGUAGE) == "") {
-                params[Constants.KEY_LOCALE] = getLanguage(getInstance()) ?: ""
-            } else {
-                params[Constants.KEY_LOCALE] =
-                    get(getInstance().getApplicationContext(), Preferences.KEY_LANGUAGE) ?: ""
+            
+            val appLocale = get(getInstance().getApplicationContext(), Preferences.KEY_APP_LOCALE)
+            val langLocale = get(getInstance().getApplicationContext(), Preferences.KEY_LANGUAGE)
+            val resolvedLocale = if (appLocale.isNotEmpty()) appLocale else {
+                if (langLocale.isNotEmpty()) langLocale else (getLanguage(getInstance()) ?: "en")
             }
+            params[Constants.KEY_LOCALE] = resolvedLocale
         }
 
         fun getValidatedCurrentCoordinates(context: Context): ValidatedCoordinates? {

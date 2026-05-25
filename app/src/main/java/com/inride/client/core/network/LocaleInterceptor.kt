@@ -33,7 +33,17 @@ class LocaleInterceptor(private val context: Context) : Interceptor {
             return chain.proceed(originalRequest)
         }
 
-        val locale = Preferences.get(context, Preferences.KEY_LANGUAGE).takeIf { it.isNotEmpty() } ?: "en"
+        val locale = Preferences.get(context, Preferences.KEY_APP_LOCALE).takeIf { it.isNotEmpty() }
+            ?: Preferences.get(context, Preferences.KEY_LANGUAGE).takeIf { it.isNotEmpty() }
+            ?: "en"
+
+        android.util.Log.d(
+            "LOCALE_FLOW",
+            "event=api_params\n" +
+            "api_name=${originalRequest.url.encodedPath}\n" +
+            "locale_sent=$locale\n" +
+            "source=APP_SELECTED_LOCALE"
+        )
 
         var request = originalRequest
 

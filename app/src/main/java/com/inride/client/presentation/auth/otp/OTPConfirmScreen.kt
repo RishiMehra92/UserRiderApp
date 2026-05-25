@@ -413,17 +413,25 @@ class OTPConfirmScreen : BaseComposeActivity() {
                 val blackListString = data.blackListAPI?.joinToString(",") ?: ""
                 editor.putString(Preferences.KEY_BLACKLIST_API, blackListString)
 
-                val languageToSave = if (!data.locale.isNullOrEmpty()) {
-                    data.locale
-                } else {
-                    val currentLang = Preferences.get(this@OTPConfirmScreen, Preferences.KEY_LANGUAGE)
-                    if (currentLang.isNullOrEmpty()) {
-                        LocaleHelper.getLanguage(MyApplication.getInstance())
-                    } else {
-                        currentLang
+                val appLocaleBefore = Preferences.get(this@OTPConfirmScreen, Preferences.KEY_APP_LOCALE).ifEmpty {
+                    Preferences.get(this@OTPConfirmScreen, Preferences.KEY_LANGUAGE).ifEmpty {
+                        LocaleHelper.getLanguage(MyApplication.getInstance()) ?: "en"
                     }
                 }
-                editor.putString(Preferences.KEY_LANGUAGE, languageToSave)
+                if (!data.locale.isNullOrEmpty()) {
+                    editor.putString("KEY_USER_PROFILE_LOCALE", data.locale)
+                }
+                editor.putString(Preferences.KEY_APP_LOCALE, appLocaleBefore)
+                editor.putString(Preferences.KEY_LANGUAGE, appLocaleBefore)
+
+                android.util.Log.d(
+                    "LOCALE_FLOW",
+                    "event=login_response_received\n" +
+                    "api_locale=${data.locale ?: "null"}\n" +
+                    "app_locale_before=$appLocaleBefore\n" +
+                    "api_locale_ignored_for_ui=true\n" +
+                    "app_locale_after=$appLocaleBefore"
+                )
 
                 val mapPrioritiesJson = if (data.mapPriority != null) {
                     gson.toJson(data.mapPriority)
