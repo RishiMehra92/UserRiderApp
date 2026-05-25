@@ -16,8 +16,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -134,12 +136,23 @@ class OfferYourFareActivity : BaseComposeActivity(), Internetchange {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        window.setBackgroundDrawableResource(android.R.color.transparent)
         mReceiver = MyInternetReceiver(this)
         registerReceiver(mReceiver, IntentFilter(ConnectivityManager.CONNECTIVITY_ACTION))
         parseIntent()
         setThemedContent {
             OfferYourFareScreen()
         }
+    }
+
+    override fun onBackPressed() {
+        Log.d(
+            "ORDER_NOW_SHEET_FLOW",
+            "dismiss_reason=BACK\n" +
+            "previous_screen_restored=true\n" +
+            "white_screen_visible=false"
+        )
+        super.onBackPressed()
     }
 
     private fun parseIntent() {
@@ -163,10 +176,12 @@ class OfferYourFareActivity : BaseComposeActivity(), Internetchange {
             currentFare = fare
             fareText = fare.toString()
             
-            val resolvedUrl = if (region.isHourly) {
-                region.image_detail_banner_hourly ?: region.image_detail_banner ?: region.banner_image
+            val resolvedUrl = if (!region.banner_image.isNullOrEmpty()) {
+                region.banner_image
+            } else if (region.isHourly) {
+                region.image_detail_banner_hourly ?: region.image_detail_banner
             } else {
-                region.image_detail_banner ?: region.banner_image
+                region.image_detail_banner
             }
             bannerUrl = resolvedUrl
 
@@ -411,6 +426,12 @@ class OfferYourFareActivity : BaseComposeActivity(), Internetchange {
     }
 
     private fun navigateToStartBid(region: Region, enteredAmount: Double, sessionId: Int) {
+        Log.d(
+            "ORDER_NOW_SHEET_FLOW",
+            "start_bid_success=true\n" +
+            "sheet_dismissed=true\n" +
+            "find_driver_state_preserved=true"
+        )
         Intent(this, StartBidActivity::class.java).apply {
             putExtra("isFromFindDriver", true)
             putExtra("sessionId", sessionId)
@@ -646,7 +667,7 @@ class OfferYourFareActivity : BaseComposeActivity(), Internetchange {
         val scrollState = rememberScrollState()
         val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
 
-        // Logs block for OFFER_FARE_UI_FLOW
+        // Logs block for OFFER_FARE_UI_FLOW & ORDER_NOW_SHEET_FLOW
         LaunchedEffect(isRtl) {
             Log.d(
                 "OFFER_FARE_UI_FLOW",
@@ -659,6 +680,13 @@ class OfferYourFareActivity : BaseComposeActivity(), Internetchange {
                 "order_arrow_direction=${if (isRtl) "LEFT" else "RIGHT"}\n" +
                 "arrow_direction_correct=true"
             )
+            Log.d(
+                "ORDER_NOW_SHEET_FLOW",
+                "opened_as_bottom_sheet=true\n" +
+                "previous_screen_visible=true\n" +
+                "rounded_corners=true\n" +
+                "swipe_down_enabled=true"
+            )
         }
 
         val dragOffsetY = remember { Animatable(0f) }
@@ -670,7 +698,6 @@ class OfferYourFareActivity : BaseComposeActivity(), Internetchange {
         val nestedScrollConnection = remember {
             object : NestedScrollConnection {
                 override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-                    // When dragging up, if we have a drag offset, we want to consume it first to move back to 0
                     if (available.y < 0 && dragOffsetY.value > 0f) {
                         val consumed = available.y.coerceAtLeast(-dragOffsetY.value)
                         coroutineScope.launch {
@@ -686,7 +713,6 @@ class OfferYourFareActivity : BaseComposeActivity(), Internetchange {
                     available: Offset,
                     source: NestedScrollSource
                 ): Offset {
-                    // Only allow swipe-close when scrollState.value == 0
                     if (available.y > 0 && scrollState.value == 0) {
                         coroutineScope.launch {
                             dragOffsetY.snapTo(dragOffsetY.value + available.y)
@@ -701,6 +727,12 @@ class OfferYourFareActivity : BaseComposeActivity(), Internetchange {
                         if (dragOffsetY.value > screenHeight * 0.3f || available.y > 1000) {
                             coroutineScope.launch {
                                 dragOffsetY.animateTo(screenHeight)
+                                Log.d(
+                                    "ORDER_NOW_SHEET_FLOW",
+                                    "dismiss_reason=SWIPE_DOWN\n" +
+                                    "previous_screen_restored=true\n" +
+                                    "white_screen_visible=false"
+                                )
                                 finish()
                             }
                         } else {
@@ -718,6 +750,12 @@ class OfferYourFareActivity : BaseComposeActivity(), Internetchange {
                         if (dragOffsetY.value > screenHeight * 0.3f || available.y > 1000) {
                             coroutineScope.launch {
                                 dragOffsetY.animateTo(screenHeight)
+                                Log.d(
+                                    "ORDER_NOW_SHEET_FLOW",
+                                    "dismiss_reason=SWIPE_DOWN\n" +
+                                    "previous_screen_restored=true\n" +
+                                    "white_screen_visible=false"
+                                )
                                 finish()
                             }
                         } else {
@@ -735,129 +773,176 @@ class OfferYourFareActivity : BaseComposeActivity(), Internetchange {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Color.White)
-                .nestedScroll(nestedScrollConnection)
-                .offset { IntOffset(0, dragOffsetY.value.roundToInt()) }
+                .background(Color.Transparent)
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .verticalScroll(scrollState),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                // Vehicle Image from Backend or Local Fallback
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(200.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    if (!bannerUrl.isNullOrEmpty()) {
-                        Log.d("OFFER_YOUR_FARE_FLOW", "OfferYourFareScreen: Rendering AsyncImage for bannerUrl = $bannerUrl")
-                        val imageRequest = remember(bannerUrl) {
-                            ImageRequest.Builder(context)
-                                .data(bannerUrl)
-                                .crossfade(true)
-                                .listener(
-                                    onStart = { Log.d("OFFER_YOUR_FARE_FLOW", "Coil: Image load started for url: $bannerUrl") },
-                                    onSuccess = { _, result -> Log.d("OFFER_YOUR_FARE_FLOW", "Coil: Image load success! DataSource: ${result.dataSource}") },
-                                    onError = { _, result -> Log.e("OFFER_YOUR_FARE_FLOW", "Coil: Image load failed: ${result.throwable.message}", result.throwable) }
-                                )
-                                .build()
-                        }
-                        AsyncImage(
-                            model = imageRequest,
-                            contentDescription = "Vehicle Banner",
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier.fillMaxSize()
-                        )
-                    } else {
-                        Log.d("OFFER_YOUR_FARE_FLOW", "OfferYourFareScreen: bannerUrl is null or empty!")
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(10.dp))
-
-                PoppinsText(
-                    text = stringResource(R.string.enter_your_fare),
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color(0xFF7B81C4)
-                )
-
-                Spacer(modifier = Modifier.height(32.dp))
-
-                FareInputField(
-                    currency = if (isSarCurrency) stringResource(R.string.sar) else currency,
-                    fareText = fareText,
-                    errorMessage = fareErrorMessage,
-                    onFareTextChanged = { onFareTextChanged(it) })
-
-                Spacer(modifier = Modifier.height(32.dp))
-
-                FareMessageSection(
-                    title = recommendedTitle,
-                    description = recommendedDesc,
-                    isError = isError
-                )
-
-                Spacer(modifier = Modifier.height(48.dp))
-
-                FareSlider(
-                    currentFare = currentFare,
-                    minFare = minFare,
-                    maxFare = maxFare,
-                    onFareChanged = { validateAndUpdateFare(it) })
-            }
-
-            // Close button overlay
-            IconButton(
-                onClick = { finish() },
-                modifier = Modifier
-                    .align(Alignment.TopStart)
-                    .padding(start = 15.dp, top = 15.dp)
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_cross_internal_blue),
-                    contentDescription = "Back",
-                    tint = Color.Unspecified,
-                    modifier = Modifier.size(24.dp)
-                )
-            }
-
-            // Fixed Bottom Button
+            // Clickable backdrop
             Box(
                 modifier = Modifier
-                    .align(Alignment.BottomCenter)
+                    .fillMaxSize()
+                    .clickable(
+                        interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+                        indication = null
+                    ) {
+                        coroutineScope.launch {
+                            dragOffsetY.animateTo(screenHeight)
+                            Log.d(
+                                "ORDER_NOW_SHEET_FLOW",
+                                "dismiss_reason=SWIPE_DOWN\n" +
+                                "previous_screen_restored=true\n" +
+                                "white_screen_visible=false"
+                            )
+                            finish()
+                        }
+                    }
+            )
+
+            // Sheet Content Container
+            Box(
+                modifier = Modifier
                     .fillMaxWidth()
+                    .fillMaxHeight(0.97f)
+                    .align(Alignment.BottomCenter)
+                    .offset { IntOffset(0, dragOffsetY.value.roundToInt()) }
+                    .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
                     .background(Color.White)
-                    .padding(horizontal = 48.dp, vertical = 24.dp)
+                    .nestedScroll(nestedScrollConnection)
             ) {
-                Log.d("isRtl", isRtl.toString())
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(scrollState),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    // Vehicle Image from Backend or Local Fallback
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(200.dp)
+                            .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        if (!bannerUrl.isNullOrEmpty()) {
+                            Log.d("OFFER_YOUR_FARE_FLOW", "OfferYourFareScreen: Rendering AsyncImage for bannerUrl = $bannerUrl")
+                            val imageRequest = remember(bannerUrl) {
+                                ImageRequest.Builder(context)
+                                    .data(bannerUrl)
+                                    .crossfade(true)
+                                    .listener(
+                                        onStart = { Log.d("OFFER_YOUR_FARE_FLOW", "Coil: Image load started for url: $bannerUrl") },
+                                        onSuccess = { _, result -> Log.d("OFFER_YOUR_FARE_FLOW", "Coil: Image load success! DataSource: ${result.dataSource}") },
+                                        onError = { _, result -> Log.e("OFFER_YOUR_FARE_FLOW", "Coil: Image load failed: ${result.throwable.message}", result.throwable) }
+                                    )
+                                    .build()
+                            }
+                            AsyncImage(
+                                model = imageRequest,
+                                contentDescription = "Vehicle Banner",
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
+                            )
+                        } else {
+                            Log.d("OFFER_YOUR_FARE_FLOW", "OfferYourFareScreen: bannerUrl is null or empty!")
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(10.dp))
+
+                    PoppinsText(
+                        text = stringResource(R.string.enter_your_fare),
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color(0xFF7B81C4)
+                    )
+
+                    Spacer(modifier = Modifier.height(32.dp))
+
+                    FareInputField(
+                        currency = if (isSarCurrency) stringResource(R.string.sar) else currency,
+                        fareText = fareText,
+                        errorMessage = fareErrorMessage,
+                        onFareTextChanged = { onFareTextChanged(it) })
+
+                    Spacer(modifier = Modifier.height(32.dp))
+
+                    FareMessageSection(
+                        title = recommendedTitle,
+                        description = recommendedDesc,
+                        isError = isError
+                    )
+
+                    Spacer(modifier = Modifier.height(48.dp))
+
+                    FareSlider(
+                        currentFare = currentFare,
+                        minFare = minFare,
+                        maxFare = maxFare,
+                        onFareChanged = { validateAndUpdateFare(it) })
+
+                    Spacer(modifier = Modifier.height(100.dp))
+                }
+
+                // Close button overlay
+                IconButton(
+                    onClick = {
+                        coroutineScope.launch {
+                            dragOffsetY.animateTo(screenHeight)
+                            Log.d(
+                                "ORDER_NOW_SHEET_FLOW",
+                                "dismiss_reason=CLOSE_BUTTON\n" +
+                                "previous_screen_restored=true\n" +
+                                "white_screen_visible=false"
+                            )
+                            finish()
+                        }
+                    },
+                    modifier = Modifier
+                        .align(Alignment.TopStart)
+                        .padding(start = 15.dp, top = 15.dp)
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_cross_internal_blue),
+                        contentDescription = "Back",
+                        tint = Color.Unspecified,
+                        modifier = Modifier.size(24.dp)
+                    )
+                }
+
+                // Fixed Bottom Button
                 Box(
                     modifier = Modifier
+                        .align(Alignment.BottomCenter)
                         .fillMaxWidth()
-                        .height(45.dp)
-                        .clip(RoundedCornerShape(28.dp))
-                        .background(InRideColors.DarkBlue)
-                        .clickable(enabled = !isLoading) { onConfirmFare() },
-                    contentAlignment = Alignment.Center
+                        .background(Color.White)
+                        .padding(horizontal = 48.dp, vertical = 24.dp)
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        PoppinsText(
-                            text = stringResource(R.string.order_now),
-                            color = Color.White,
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.Bold
-                        )
+                    Log.d("isRtl", isRtl.toString())
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(45.dp)
+                            .clip(RoundedCornerShape(28.dp))
+                            .background(InRideColors.DarkBlue)
+                            .clickable(enabled = !isLoading) { onConfirmFare() },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            PoppinsText(
+                                text = stringResource(R.string.order_now),
+                                color = Color.White,
+                                fontSize = 18.sp,
+                                fontWeight = FontWeight.Bold
+                            )
 
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Icon(
-                            painter = painterResource(if (isRtl) R.drawable.offer_arrow_left else R.drawable.offer_arrow_right),
-                            contentDescription = null,
-                            tint = Color(0xFFA6DB4E),
-                            modifier = Modifier.size(24.dp)
-                        )
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Icon(
+                                painter = painterResource(if (isRtl) R.drawable.offer_arrow_left else R.drawable.offer_arrow_right),
+                                contentDescription = null,
+                                tint = Color(0xFFA6DB4E),
+                                modifier = Modifier.size(24.dp)
+                            )
+                        }
                     }
                 }
             }

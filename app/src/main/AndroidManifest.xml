@@ -80,6 +80,7 @@
             android:clearTaskOnLaunch="true"
             android:exported="false"
             android:screenOrientation="portrait"
+            android:theme="@style/Theme.Bee.BottomSheet"
             android:windowSoftInputMode="adjustPan" />
         <activity
             android:name=".presentation.activity.SendEmailActivity"
