@@ -1267,6 +1267,10 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 }
             }
         }
+        
+        mapTouchFragment =
+            supportFragmentManager.findFragmentById(R.id.googleMap) as TouchableMapFragment?
+            
         initializeMapEarlyIfNeeded(homeStart)
 
         // Setup Compose-based no-internet banner
@@ -1485,9 +1489,6 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         firework_new = binding!!.includeFindDriver.fireworkNew
         sideDrawerHelper.setupDrawer()
         setupComposeDrawer()
-
-        mapTouchFragment =
-            supportFragmentManager.findFragmentById(R.id.googleMap) as TouchableMapFragment?
 
         // UI_FIX: Guard early promo checks to prevent "ghost" banners on app relaunch
         if (!rideStateManager.isRideActive()) {
@@ -4436,18 +4437,23 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
 
     //aman
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
-        if (ev.action == MotionEvent.ACTION_DOWN) {
-            val view = currentFocus
-            if (view != null && view is EditText) {
-                val r = Rect()
-                view.getGlobalVisibleRect(r)
-                val _rawX = ev.rawX.toInt()
-                val _rawY = ev.rawY.toInt()
-            }
+        try {
+            if (ev.action == MotionEvent.ACTION_DOWN) {
+                val view = currentFocus
+                if (view != null && view is EditText) {
+                    val r = Rect()
+                    view.getGlobalVisibleRect(r)
+                    val _rawX = ev.rawX.toInt()
+                    val _rawY = ev.rawY.toInt()
+                }
 
-            bottomSheetHelper.handleDispatchTouchEvent(ev)
+                bottomSheetHelper.handleDispatchTouchEvent(ev)
+            }
+            return super.dispatchTouchEvent(ev)
+        } catch (e: IllegalArgumentException) {
+            e.printStackTrace()
+            return false
         }
-        return super.dispatchTouchEvent(ev)
     }
 
 
@@ -6257,12 +6263,6 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
 
     override fun onLocationChanged(location: Location) {
         locationDataHelper.onLocationChanged(location)
-    }
-
-    override fun onProviderDisabled() {
-    }
-
-    override fun onProviderEnabled() {
     }
 
     override fun onGpsStatusChanged(event: Int) {

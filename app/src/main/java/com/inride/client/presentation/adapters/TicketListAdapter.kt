@@ -98,6 +98,7 @@ private fun TicketListItem(
                     putExtra("ticket_status", ticket.ticket_status)
                     putExtra("supportID", "${ticket.supportId}")
                     putExtra("date", "${ticket.updatedAt}")
+                    putExtra("is_from_side_menu", true)
                     context.startActivity(this)
                 }
             }

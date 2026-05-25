@@ -1,0 +1,36 @@
+<!--
+  ~ Copyright (C) 2026 The Android Open Source Project
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~      http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="199dp"
+    android:height="199dp"
+    android:viewportWidth="199"
+    android:viewportHeight="199">
+    <path
+        android:pathData="M99.5,199.01C154.46,199.01 199.01,154.46 199.01,99.5C199.01,44.55 154.46,0 99.5,0C44.55,0 0,44.55 0,99.5C0,154.46 44.55,199.01 99.5,199.01Z"
+        android:fillColor="#F02929"/>
+    <path
+        android:pathData="M139,54.07H120.8L114.11,48H85.89L79.2,54.07H61V66.2H139M62.49,139.87C62.49,143.09 63.89,146.17 66.4,148.45C68.91,150.72 72.31,152 75.86,152H124.14C127.69,152 131.09,150.72 133.6,148.45C136.11,146.17 137.51,143.09 137.51,139.87V72.27H62.49V139.87Z"
+        android:fillColor="#ffffff"/>
+    <path
+        android:pathData="M79.2,89.6L79.2,89.6A2.6,2.6 0,0 1,81.8 92.2L81.8,133.8A2.6,2.6 0,0 1,79.2 136.4L79.2,136.4A2.6,2.6 0,0 1,76.6 133.8L76.6,92.2A2.6,2.6 0,0 1,79.2 89.6z"
+        android:fillColor="#F02929"/>
+    <path
+        android:pathData="M100,89.6L100,89.6A2.6,2.6 0,0 1,102.6 92.2L102.6,133.8A2.6,2.6 0,0 1,100 136.4L100,136.4A2.6,2.6 0,0 1,97.4 133.8L97.4,92.2A2.6,2.6 0,0 1,100 89.6z"
+        android:fillColor="#F02929"/>
+    <path
+        android:pathData="M120.8,89.6L120.8,89.6A2.6,2.6 0,0 1,123.4 92.2L123.4,133.8A2.6,2.6 0,0 1,120.8 136.4L120.8,136.4A2.6,2.6 0,0 1,118.2 133.8L118.2,92.2A2.6,2.6 0,0 1,120.8 89.6z"
+        android:fillColor="#F02929"/>
+</vector>

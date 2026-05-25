@@ -8,9 +8,9 @@ import android.os.Bundle
 interface IBaseLocationListener : LocationListener, GpsStatus.Listener {
     override fun onLocationChanged(location: Location)
 
-    fun onProviderDisabled()
+    override fun onProviderDisabled(provider: String)
 
-    fun onProviderEnabled()
+    override fun onProviderEnabled(provider: String)
 
     override fun onGpsStatusChanged(event: Int)
 }

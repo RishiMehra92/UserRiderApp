@@ -1119,28 +1119,30 @@ class MapHelper(val activity: HomeActivity) {
         @Suppress("DEPRECATION")
         Handler().postDelayed({ activity.updateTabAddress() }, 500)
 
-        val mapTouchFragment = activity.mapTouchFragment!!
-        val map = activity.mMap!!
-        object : MapStateListener(map, mapTouchFragment, activity) {
-            override fun onMapTouched() {
-            }
+        val mapTouchFragment = activity.mapTouchFragment
+        if (mapTouchFragment != null) {
+            val map = activity.mMap!!
+            object : MapStateListener(map, mapTouchFragment, activity) {
+                override fun onMapTouched() {
+                }
 
-            override fun onMapReleased() {
-            }
+                override fun onMapReleased() {
+                }
 
-            override fun onMapUnsettled() {
-            }
+                override fun onMapUnsettled() {
+                }
 
-            override fun onMapSettled() {
-                val dis = Utils.distanceFrom_in_Km(
-                    activity.currentLatitude,
-                    activity.currentLongitude,
-                    activity.mMap!!.cameraPosition.target.latitude,
-                    activity.mMap!!.cameraPosition.target.longitude
-                )
-                logger.e("cameramoveeee testset$dis")
-                if (dis > 200) {
-                } else {
+                override fun onMapSettled() {
+                    val dis = Utils.distanceFrom_in_Km(
+                        activity.currentLatitude,
+                        activity.currentLongitude,
+                        activity.mMap!!.cameraPosition.target.latitude,
+                        activity.mMap!!.cameraPosition.target.longitude
+                    )
+                    logger.e("cameramoveeee testset$dis")
+                    if (dis > 200) {
+                    } else {
+                    }
                 }
             }
         }

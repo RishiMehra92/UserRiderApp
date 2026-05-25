@@ -62,6 +62,10 @@ import com.inride.client.presentation.theme.noRippleClickable
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 
 // ─────────────────────────────────────────────────────────────
 // UI State
@@ -107,7 +111,6 @@ fun SupportChatScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(Color.White)
-            .imePadding()
     ) {
         // ─── Top Bar ───
         ChatTopBar(
@@ -434,6 +437,14 @@ private fun ChatInputBar(
     onRecordStart: () -> Unit,
     onRecordStop: () -> Unit
 ) {
+    val focusRequester = remember { FocusRequester() }
+    val keyboardController = LocalSoftwareKeyboardController.current
+
+    LaunchedEffect(Unit) {
+        focusRequester.requestFocus()
+        keyboardController?.show()
+    }
+
     // Divider
     Box(
         modifier = Modifier
@@ -488,6 +499,9 @@ private fun ChatInputBar(
                 BasicTextField(
                     value = messageText,
                     onValueChange = onMessageChange,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .focusRequester(focusRequester),
                     textStyle = TextStyle(
                         fontFamily = PoppinsFamily,
                         fontWeight = FontWeight.Normal,
@@ -497,8 +511,7 @@ private fun ChatInputBar(
                     cursorBrush = SolidColor(InRideColors.DarkBlue),
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
                     singleLine = false,
-                    maxLines = 4,
-                    modifier = Modifier.fillMaxWidth()
+                    maxLines = 4
                 )
             }
         }
@@ -509,7 +522,7 @@ private fun ChatInputBar(
         if (messageText.isNotEmpty() || showRecordingPanel) {
             val layoutDirection = LocalLayoutDirection.current
             Image(
-                painter = painterResource(R.drawable.send),
+                painter = painterResource(R.drawable.ic_send_icon),
                 contentDescription = "Send",
                 modifier = Modifier
                     .size(40.dp)
