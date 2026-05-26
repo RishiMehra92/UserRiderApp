@@ -74,8 +74,10 @@ fun LoginMobileScreen(
         Spacer(modifier = Modifier.weight(1f))
 
         // ── Continue Button ──────────────────────────────────
-        val maxLength = com.inride.client.presentation.components.getMaxLengthForCountry(uiState.countryState.dialCode)
-        val isPhoneValid = uiState.phoneNumber.length == maxLength
+        val isPhoneValid = com.inride.client.presentation.components.isPhoneLengthValidForCountry(
+            uiState.countryState.dialCode,
+            uiState.phoneNumber.length
+        )
 
         ContinueButton(
             isLoading = uiState.isLoading,

@@ -247,8 +247,6 @@ class PromoHelper(private val activity: HomeActivity) {
              android.util.Log.d("PROMO_VISIBILITY", "promo_hide_blocked_valid_login_promo_exists: valid promo found in session")
         }
 
-        // Build the promo banner state (shared for both outstanding and normal paths)
-        // Progress display is moved to chasing promo banner, so disabled here
         fun buildPromoBannerState() = PromoBannerUiState(
             isVisible = true,
             title = promoTitle,
@@ -256,9 +254,9 @@ class PromoHelper(private val activity: HomeActivity) {
             imageUrl = promoSetting?.promo_icon ?: "",
             isApplied = false,
             backgroundColorHex = promoSetting?.popup_colur_code ?: "",
-            showProgress = false,
-            progressCurrent = 0,
-            progressTotal = 0
+            showProgress = newUserPromoEligible == 1,
+            progressCurrent = ridesTaken,
+            progressTotal = maxPerUser
         )
 
         if (hasOutstanding) {

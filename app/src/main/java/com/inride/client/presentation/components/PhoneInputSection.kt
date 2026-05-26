@@ -53,7 +53,7 @@ data class CountryState(
 fun getMaxLengthForCountry(dialCode: String): Int {
     return when (dialCode) {
         "+966" -> 9  // Saudi Arabia
-        "+91" -> 9   // India
+        "+91" -> 10  // India
         "+20" -> 10  // Egypt
         "+971" -> 9  // UAE
         "+92" -> 10  // Pakistan
@@ -67,6 +67,14 @@ fun getMaxLengthForCountry(dialCode: String): Int {
         "+968" -> 8  // Oman
         "+973" -> 8  // Bahrain
         else -> 15   // Default fallback (ITU E.164 max)
+    }
+}
+
+fun isPhoneLengthValidForCountry(dialCode: String, length: Int): Boolean {
+    val maxLength = getMaxLengthForCountry(dialCode)
+    return when (dialCode) {
+        "+91" -> length == 9 || length == 10
+        else -> length == maxLength
     }
 }
 

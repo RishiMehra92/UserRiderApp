@@ -344,8 +344,8 @@ class LoginMobileActivity : BaseComposeActivity() {
                 com.inride.client.core.util.LogRepository.addLog("WARN", "LoginMobileActivity", "Continue clicked but phone number is empty")
                 showPhoneError()
             }
-            phoneNumber.length < com.inride.client.presentation.components.getMaxLengthForCountry(countryCode) -> {
-                com.inride.client.core.util.LogRepository.addLog("WARN", "LoginMobileActivity", "Continue clicked but phone number length < ${com.inride.client.presentation.components.getMaxLengthForCountry(countryCode)}")
+            !com.inride.client.presentation.components.isPhoneLengthValidForCountry(countryCode, phoneNumber.length) -> {
+                com.inride.client.core.util.LogRepository.addLog("WARN", "LoginMobileActivity", "Continue clicked but phone number length is invalid for $countryCode (length: ${phoneNumber.length})")
                 showPhoneError()
             }
             else -> {
