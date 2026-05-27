@@ -38,6 +38,15 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.autofill.AutofillNode
+import androidx.compose.ui.autofill.AutofillType
+import androidx.compose.ui.composed
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalAutofill
+import androidx.compose.ui.platform.LocalAutofillTree
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.components.InRideToolbar
@@ -212,7 +221,12 @@ private fun EmailInputField(
                     color = InRideColors.Black
                 ),
                 cursorBrush = SolidColor(InRideColors.Black),
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .autofill(
+                        autofillTypes = listOf(AutofillType.EmailAddress),
+                        onFill = onValueChange
+                    )
             )
         }
 
@@ -273,7 +287,8 @@ private fun ReferralInputField(
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(
                     capitalization = KeyboardCapitalization.Characters,
-                    keyboardType = KeyboardType.Text
+                    keyboardType = KeyboardType.Text,
+                    autoCorrect = false
                 ),
                 textStyle = TextStyle(
                     fontFamily = PoppinsFamily,
@@ -298,4 +313,29 @@ private fun ReferralInputField(
             )
         }
     }
+}
+
+@OptIn(ExperimentalComposeUiApi::class)
+private fun Modifier.autofill(
+    autofillTypes: List<AutofillType>,
+    onFill: (String) -> Unit
+) = composed {
+    val autofill = LocalAutofill.current
+    val autofillNode = remember { AutofillNode(onFill = onFill, autofillTypes = autofillTypes) }
+    
+    LocalAutofillTree.current += autofillNode
+
+    this
+        .onGloballyPositioned { 
+            autofillNode.boundingBox = it.boundsInWindow() 
+        }
+        .onFocusChanged { focusState ->
+            autofill?.run {
+                if (focusState.isFocused) {
+                    requestAutofillForNode(autofillNode)
+                } else {
+                    cancelAutofillForNode(autofillNode)
+                }
+            }
+        }
 }

@@ -35,19 +35,12 @@ import com.inride.client.presentation.auth.signup.ui.SignupEmailScreen
 import com.inride.client.presentation.auth.signup.ui.SignupEmailUiState
 import com.inride.client.core.base.BaseComposeActivity
 
-/**
- * Compose version of SignupEmailActivity (MVVM + Hilt + Compose).
- * Collects email + optional referral code, then calls signup API.
- *
- * Flow: SignupNameActivity → SignupEmailActivity → HomeActivity
- */
 @AndroidEntryPoint
 class SignupEmailActivity : BaseComposeActivity() {
 
     private val viewModel: SignupEmailViewModel by viewModels()
     override val logger = AppLogger.create<SignupEmailActivity>()
     private lateinit var analytics: FirebaseAnalytics
-
     private var fullname = ""
     private var name = ""
     private var gender = ""
