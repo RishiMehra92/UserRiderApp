@@ -323,6 +323,16 @@ class PromoHelper(private val activity: HomeActivity) {
                 android.util.Log.d("CHASING_PROMO", "chasing_banner_hidden: empty list")
                 return false
             }
+            val selection = com.inride.client.presentation.home.ui.ChasingPromoSelector.select(tiers)
+            val selected = selection.selected
+            
+            if (selected == null) {
+                activity.chasingPromoBannerState = ChasingPromoBannerUiState(isVisible = false)
+                activity.setChasingBannerVisibility(false)
+                android.util.Log.d("CHASING_PROMO", "chasing_banner_hidden: no active/selected promotion found")
+                return false
+            }
+
             var maxPerUser = 0
             var ridesTaken = 0
             val promoJson = Preferences.get(activity.mContext, Preferences.KEY_PROMO_SETTING)
@@ -343,10 +353,13 @@ class PromoHelper(private val activity: HomeActivity) {
                 isVisible = true,
                 tiers = tiers,
                 ridesTaken = ridesTaken,
-                maxPerUser = maxPerUser
+                maxPerUser = maxPerUser,
+                selectedPromotion = selected,
+                nextPromotion = selection.next,
+                showEndFlag = selection.showEndFlag
             )
             activity.setChasingBannerVisibility(true)
-            android.util.Log.d("CHASING_PROMO", "chasing_banner_shown: tiers=${tiers.size}, selected=${tiers.count { it.isSelected == 1 }}")
+            android.util.Log.d("CHASING_PROMO", "chasing_banner_shown: selected=${selected.title}, next=${selection.next?.title}, showEndFlag=${selection.showEndFlag}")
             return true
         } catch (e: Exception) {
             activity.chasingPromoBannerState = ChasingPromoBannerUiState(isVisible = false)

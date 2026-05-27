@@ -586,10 +586,13 @@ data class ChasingPromoBannerUiState(
     val isVisible: Boolean = false,
     val tiers: List<ChasingPromotion> = emptyList(),
     val ridesTaken: Int = 0,
-    val maxPerUser: Int = 0
+    val maxPerUser: Int = 0,
+    val selectedPromotion: ChasingPromotion? = null,
+    val nextPromotion: ChasingPromotion? = null,
+    val showEndFlag: Boolean = false
 ) {
     /** The active tier (is_selected == 1), or null if none. */
-    val selectedTier: ChasingPromotion? get() = tiers.firstOrNull { it.isSelected == 1 }
+    val selectedTier: ChasingPromotion? get() = selectedPromotion ?: tiers.firstOrNull { it.isSelected == 1 }
 
     /** 1-based position of the selected tier. e.g. item at index 2 → 3. 0 if none selected. */
     val selectedPosition: Int
@@ -625,174 +628,18 @@ data class ChasingPromoBannerUiState(
 fun ChasingPromoBanner(
     state: ChasingPromoBannerUiState,
     modifier: Modifier = Modifier,
+    source: String = "FIND_DRIVER_SCREEN",
     onClick: (() -> Unit)? = null
 ) {
-    // Guard: hide if no data or no selected tier
-    if (!state.isVisible || state.tiers.isEmpty() || state.selectedTier == null) return
+    if (!state.isVisible) return
+    val selected = state.selectedPromotion ?: return
 
-    val navyBg = Color(0xFF0D1B3E)
-    val activeGreen = Color(0xFFA6E22E)
-    val inactiveBar = Color.White.copy(alpha = 0.25f)
-    val labelColor = Color.White
-    // Re-capture as a non-null local val so the compiler can smart-cast it.
-    // The guard above already checked state.selectedTier == null, but since
-    // selectedTier is a computed property (get()), Kotlin can't smart-cast
-    // across a second property access — hence ?: return for safety.
-    val selectedTier = state.selectedTier ?: return
-    val total = state.tiers.size
-    val selectedPosition = state.selectedPosition
-    // completedCount = 0-based index of the selected tier = number of tiers the user has PASSED.
-    // e.g. is_selected on index 2 → completedCount=2, display shows "2/3" (completed 2 of 3 milestones).
-    val completedCount = state.completedCount
-
-    // Diagnostic log (once per composition)
-    androidx.compose.runtime.LaunchedEffect(state) {
-        android.util.Log.d("CHASING_PROMO", "ChasingPromoBanner composed: tiers=$total selectedPos=$selectedPosition completedCount=$completedCount title=${selectedTier?.title} subDesc=${selectedTier?.subDesc}")
-    }
-
-
-
-    Column(
+    ChasingPromoStrip(
+        selectedPromotion = selected,
+        nextPromotion = state.nextPromotion,
+        showEndFlag = state.showEndFlag,
+        onClick = onClick,
+        source = source,
         modifier = modifier
-            .fillMaxWidth()
-            .padding(vertical = 0.dp)
-            .shadow(elevation = 4.dp, shape = RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp))
-            .background(color = navyBg, shape = RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp))
-            .then(if (onClick != null) Modifier.clickable { onClick() } else Modifier)
-            .padding(start = 16.dp, top = 10.dp, end = 16.dp, bottom = 22.dp)
-    ) {
-        if (state.maxPerUser > 1) {
-            PromoProgressRow(
-                progressCurrent = state.ridesTaken,
-                progressTotal = state.maxPerUser,
-                modifier = Modifier.padding(bottom = 12.dp)
-            )
-        }
-
-        // ── Progress bar row: label — bar — label — bar — … ──────────────────
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            state.tiers.forEachIndexed { idx, tier ->
-                // A tier is "reached" when the user's ride_count has met or exceeded its fromRides threshold.
-                // ride_count is the same across all tiers (it's the user's total rides).
-                val isReached = tier.rideCount >= tier.fromRides
-                val isActive = tier.isSelected == 1
-
-                // Discount label: use `discount` field; append % only for promo_type == 1.
-                val discountLabel = if (tier.promoType == 1) "${tier.discount}%" else "${tier.discount}"
-                PoppinsText(
-                    text = discountLabel,
-                    fontSize = 10.sp,
-                    fontWeight = if (isReached) FontWeight.Bold else FontWeight.Normal,
-                    color = if (isReached) activeGreen else labelColor.copy(alpha = 0.5f)
-                )
-
-                // Connecting bar between this tier and the next:
-                // highlight green if the current tier is reached (bar "fills in" after the milestone is met).
-                if (idx < state.tiers.lastIndex) {
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(3.dp)
-                            .padding(horizontal = 4.dp)
-                            .background(
-                                color = if (isReached) activeGreen else inactiveBar,
-                                shape = RoundedCornerShape(2.dp)
-                            )
-                    )
-                }
-            }
-        }
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        // ── Icon + Title/SubDesc row + Ride Status ───────────────────────────
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            // Promo Image from API or fallback to percentage badge
-            if (selectedTier.promoImage.isNotEmpty()) {
-                AsyncImage(
-                    model = ImageRequest.Builder(LocalContext.current)
-                        .data(selectedTier.promoImage)
-                        .crossfade(true)
-                        .build(),
-                    contentDescription = "Promo Icon",
-                    modifier = Modifier
-                        .size(36.dp)
-                        .clip(CircleShape),
-                    contentScale = ContentScale.Crop
-                )
-            } else {
-                Box(
-                    modifier = Modifier
-                        .size(36.dp)
-                        .background(Color.White.copy(alpha = 0.15f), CircleShape),
-                    contentAlignment = Alignment.Center
-                ) {
-                    PoppinsText(text = "%", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = activeGreen)
-                }
-            }
-
-            Spacer(modifier = Modifier.width(10.dp))
-
-            // Title + description
-            Column(modifier = Modifier.weight(1f)) {
-                PoppinsText(
-                    text = selectedTier?.title ?: "",
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                PoppinsText(
-                    text = selectedTier?.subDesc ?: "",
-                    fontSize = 11.sp,
-                    color = Color.White.copy(alpha = 0.8f),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-
-            Spacer(modifier = Modifier.width(8.dp))
-
-            // Ride status + info icon
-            Column(horizontalAlignment = Alignment.End) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    PoppinsText(
-                        // Show ride_count / fromRides of the selected tier
-                        // e.g. ride_count=5, fromRides=9 → "5/9"
-                        text = "${selectedTier.rideCount}/${selectedTier.fromRides}",
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    // ℹ️ info icon — tappable to show terms
-                    Box(
-                        modifier = Modifier
-                            .size(18.dp)
-                            .background(Color.White.copy(alpha = 0.2f), CircleShape),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        PoppinsText(
-                            text = "i",
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White
-                        )
-                    }
-                }
-                PoppinsText(
-                    text = stringResource(R.string.ride_status),
-                    fontSize = 9.sp,
-                    color = Color.White.copy(alpha = 0.6f)
-                )
-            }
-        }
-    }
+    )
 }

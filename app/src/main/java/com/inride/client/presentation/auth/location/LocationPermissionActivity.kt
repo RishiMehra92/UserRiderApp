@@ -68,6 +68,9 @@ class LocationPermissionActivity : BaseComposeActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        // TODO: REMOVE THIS TEST LINE AFTER VERIFYING CUSTOM CRASH LOGGING
+        //throw RuntimeException("TEST CRASH FOR CUSTOM CRASH LOGGER")
+
         setupLanguage()
         startService(Intent(this, AppKillService::class.java))
 

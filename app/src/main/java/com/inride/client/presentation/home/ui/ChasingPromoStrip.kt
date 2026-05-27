@@ -1,0 +1,360 @@
+package com.inride.client.presentation.home.ui
+
+import android.util.Log
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
+import coil.request.ImageRequest
+import com.inride.client.R
+import com.inride.client.domain.models.verifyOTP.ChasingPromotion
+import com.inride.client.presentation.components.PoppinsText
+import com.inride.client.presentation.theme.InRideColors
+
+object ChasingPromoSelector {
+    data class Result(
+        val selected: ChasingPromotion?,
+        val next: ChasingPromotion?,
+        val showEndFlag: Boolean
+    )
+
+    fun select(tiers: List<ChasingPromotion>): Result {
+        // 1. Filter only active promotions
+        val activeTiers = tiers.filter { it.isExpired == 0 }
+        if (activeTiers.isEmpty()) {
+            return Result(null, null, false)
+        }
+
+        // 2. Filter active promotions where is_selected == 1
+        val selectedList = activeTiers.filter { it.isSelected == 1 }
+
+        val selected = if (selectedList.size == 1) {
+            selectedList[0]
+        } else if (selectedList.size > 1) {
+            // Choose the currently active range using ride_count / toRides / fromRides
+            selectedList.firstOrNull { t ->
+                val rideCount = t.rideCount
+                val low = minOf(t.toRides, t.fromRides)
+                val high = maxOf(t.toRides, t.fromRides)
+                rideCount in low..high
+            } ?: selectedList.firstOrNull { t ->
+                val rideCount = t.rideCount
+                val low = minOf(t.toRides, t.fromRides)
+                rideCount < low
+            } ?: selectedList.first()
+        } else {
+            // Fallback: use first active tier if none has isSelected == 1
+            activeTiers.firstOrNull()
+        }
+
+        if (selected == null) {
+            return Result(null, null, false)
+        }
+
+        // 3. Find next promotion after selected promotion in the activeTiers array
+        val selectedIndex = activeTiers.indexOf(selected)
+        val next = if (selectedIndex != -1 && selectedIndex < activeTiers.lastIndex) {
+            activeTiers[selectedIndex + 1]
+        } else {
+            null
+        }
+
+        // 4. End flag is shown if there is no next active promotion
+        val showEndFlag = next == null
+
+        return Result(selected, next, showEndFlag)
+    }
+}
+
+@Composable
+fun ChasingPromoStrip(
+    selectedPromotion: ChasingPromotion,
+    nextPromotion: ChasingPromotion?,
+    showEndFlag: Boolean,
+    onClick: (() -> Unit)?,
+    source: String,
+    modifier: Modifier = Modifier
+) {
+    val navyBg = Color(0xFF0D1B3E)
+    val activeGreen = Color(0xFFA6E22E)
+    val inactiveColor = Color.White.copy(alpha = 0.25f)
+    val labelColor = Color.White
+
+    var showTermsDialog by remember { mutableStateOf(false) }
+
+    // Left Discount label format
+    val leftDiscountVal = if (selectedPromotion.discount != 0) selectedPromotion.discount else selectedPromotion.discountMaximum
+    val leftDiscountLabel = if (selectedPromotion.promoType == 1) "$leftDiscountVal%" else "$leftDiscountVal"
+
+    // Right side target/flag format
+    val rightLabel = if (showEndFlag) {
+        "🏁"
+    } else if (nextPromotion != null) {
+        val rightDiscountVal = if (nextPromotion.discount != 0) nextPromotion.discount else nextPromotion.discountMaximum
+        if (nextPromotion.promoType == 1) "$rightDiscountVal%" else "$rightDiscountVal"
+    } else {
+        ""
+    }
+
+    val toRides = selectedPromotion.toRides
+    val fromRides = selectedPromotion.fromRides
+    val rideCount = selectedPromotion.rideCount
+
+    val stepCount = maxOf(1, fromRides - toRides + 1)
+
+    val activeSteps = when {
+        rideCount < toRides -> 1
+        rideCount >= fromRides -> stepCount
+        else -> (rideCount - toRides + 2).coerceIn(1, stepCount)
+    }
+
+    val maxDisplaySteps = 8
+    val displayStepCount = if (stepCount > maxDisplaySteps) maxDisplaySteps else stepCount
+    val gap = if (displayStepCount > 6) 4.dp else 6.dp
+    val displayActiveSteps = if (stepCount > maxDisplaySteps) {
+        ((activeSteps.toFloat() / stepCount.toFloat()) * maxDisplaySteps).toInt().coerceIn(1, maxDisplaySteps)
+    } else {
+        activeSteps
+    }
+
+    // Diagnostics / Progress UI Logging
+    LaunchedEffect(selectedPromotion, source) {
+        Log.d(
+            "CHASING_PROMO_PROGRESS_UI",
+            "selected_discount=$leftDiscountLabel\n" +
+            "next_discount=$rightLabel\n" +
+            "to_rides=$toRides\n" +
+            "from_rides=$fromRides\n" +
+            "ride_count=$rideCount\n" +
+            "step_count=$stepCount\n" +
+            "active_steps=$activeSteps\n" +
+            "calculation=RANGE_BASED\n" +
+            "render_style=DOT_SEGMENT_DOT"
+        )
+        Log.d(
+            "CHASING_PROMO_PROGRESS_SPACING",
+            "source=$source\n" +
+            "step_count=$stepCount\n" +
+            "active_steps=$activeSteps\n" +
+            "dot_size_dp=6\n" +
+            "segment_height_dp=6\n" +
+            "dot_segment_gap_dp=${if (stepCount > 8) 4 else 6}\n" +
+            "segment_weighted=true\n" +
+            "ios_spacing_matched=true"
+        )
+    }
+
+    if (showTermsDialog && selectedPromotion.termsNConds.isNotBlank()) {
+        AlertDialog(
+            onDismissRequest = { showTermsDialog = false },
+            title = {
+                PoppinsText(
+                    text = stringResource(R.string.terms_conditions_new),
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 16.sp,
+                    color = InRideColors.Black
+                )
+            },
+            text = {
+                PoppinsText(
+                    text = selectedPromotion.termsNConds,
+                    fontSize = 14.sp,
+                    color = InRideColors.GreyText
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = { showTermsDialog = false }) {
+                    PoppinsText(
+                        text = stringResource(R.string.ok),
+                        fontWeight = FontWeight.Bold,
+                        color = InRideColors.DarkBlue
+                    )
+                }
+            }
+        )
+    }
+
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .shadow(elevation = 4.dp, shape = RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp))
+            .background(color = navyBg, shape = RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp))
+            .then(if (onClick != null) Modifier.clickable { onClick() } else Modifier)
+            .padding(start = 16.dp, top = 14.dp, end = 16.dp, bottom = 22.dp)
+    ) {
+        // ─── Row 1: Left Discount [Dot-Segment-Dot-Segment-Dot...] Right Target/Flag ───
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            // Left Discount Label
+            PoppinsText(
+                text = leftDiscountLabel,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Bold,
+                color = activeGreen
+            )
+
+            Spacer(modifier = Modifier.width(gap))
+
+            // Progress segmented row in the middle
+            Row(
+                modifier = Modifier.weight(1f),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                repeat(displayStepCount) { index ->
+                    val isDotActive = index < displayActiveSteps
+                    Box(
+                        modifier = Modifier
+                            .size(6.dp)
+                            .clip(CircleShape)
+                            .background(if (isDotActive) activeGreen else inactiveColor)
+                    )
+                    if (index < displayStepCount - 1) {
+                        val isSegmentActive = index + 1 < displayActiveSteps
+                        Spacer(modifier = Modifier.width(gap))
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(6.dp)
+                                .clip(RoundedCornerShape(3.dp))
+                                .background(if (isSegmentActive) activeGreen else inactiveColor)
+                        )
+                        Spacer(modifier = Modifier.width(gap))
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.width(gap))
+
+            // Right Target / Flag Label
+            PoppinsText(
+                text = rightLabel,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Bold,
+                color = if (rideCount >= fromRides) activeGreen else labelColor
+            )
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        // ─── Row 2: Icon + Title/Subtitle + Ride Status ───
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            // Promo Image/Icon
+            if (selectedPromotion.promoImage.isNotEmpty()) {
+                AsyncImage(
+                    model = ImageRequest.Builder(LocalContext.current)
+                        .data(selectedPromotion.promoImage)
+                        .crossfade(true)
+                        .build(),
+                    contentDescription = "Promo Image",
+                    modifier = Modifier
+                        .size(36.dp)
+                        .clip(CircleShape),
+                    contentScale = ContentScale.Crop
+                )
+            } else {
+                Box(
+                    modifier = Modifier
+                        .size(36.dp)
+                        .background(Color.White.copy(alpha = 0.15f), CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Image(
+                        painter = painterResource(R.drawable.discount_new),
+                        contentDescription = "Promo Icon",
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.width(10.dp))
+
+            // Title & Subtitle
+            Column(modifier = Modifier.weight(1f)) {
+                PoppinsText(
+                    text = selectedPromotion.title,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                PoppinsText(
+                    text = selectedPromotion.subDesc,
+                    fontSize = 11.sp,
+                    color = Color.White.copy(alpha = 0.8f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+
+            Spacer(modifier = Modifier.width(8.dp))
+
+            // Ride Status + Info Dialog Trigger
+            Column(horizontalAlignment = Alignment.End) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.clickable {
+                        if (selectedPromotion.termsNConds.isNotBlank()) {
+                            showTermsDialog = true
+                        }
+                    }
+                ) {
+                    val statusText = if (selectedPromotion.cashbackeyList.isNotEmpty()) {
+                        selectedPromotion.cashbackeyList[0].values ?: "${selectedPromotion.rideCount}/${selectedPromotion.fromRides}"
+                    } else {
+                        "${selectedPromotion.rideCount}/${selectedPromotion.fromRides}"
+                    }
+                    PoppinsText(
+                        text = statusText,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Box(
+                        modifier = Modifier
+                            .size(18.dp)
+                            .background(Color.White.copy(alpha = 0.2f), CircleShape),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        PoppinsText(
+                            text = "i",
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White
+                        )
+                    }
+                }
+                PoppinsText(
+                    text = stringResource(R.string.ride_status),
+                    fontSize = 9.sp,
+                    color = Color.White.copy(alpha = 0.6f)
+                )
+            }
+        }
+    }
+}

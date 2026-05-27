@@ -7567,6 +7567,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 val state = chasingPromoBannerState
                 com.inride.client.presentation.home.ui.ChasingPromoBanner(
                     state = state,
+                    source = "FIND_DRIVER_SCREEN",
                     onClick = {
                         startActivity(
                             android.content.Intent(
@@ -7587,6 +7588,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 val state = chasingPromoBannerState
                 com.inride.client.presentation.home.ui.ChasingPromoBanner(
                     state = state,
+                    source = "WHERE_TO_SCREEN",
                     onClick = {
                         startActivity(
                             android.content.Intent(

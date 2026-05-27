@@ -771,4 +771,8 @@ interface ApiInterface {
 
     @GET
     suspend fun searchAutoCompleteOpenPremises(@Url url: String): Response<JsonArray>
+
+    @Headers("Content-Type: application/json")
+    @POST("v8/general/crash_log")
+    fun sendCrashLog(@Body body: JsonObject): Call<JsonObject>
 }

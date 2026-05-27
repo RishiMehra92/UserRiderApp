@@ -41,6 +41,8 @@ import retrofit2.Response
 import java.net.Inet4Address
 import java.net.NetworkInterface
 import java.util.*
+import java.io.File
+
 
 /**
  * Created by socomo20 on 8/22/15.
@@ -54,6 +56,14 @@ open class MyApplication : MultiDexApplication(), Application.ActivityLifecycleC
     override fun onCreate() {
         super.onCreate()
         mInstance = this
+
+        // Initialize custom crash handler to capture uncaught JVM exceptions
+        try {
+            val defaultHandler = Thread.getDefaultUncaughtExceptionHandler()
+            Thread.setDefaultUncaughtExceptionHandler(CustomCrashHandler(applicationContext, defaultHandler))
+        } catch (e: Exception) {
+            logger.e("Failed to initialize CustomCrashHandler", e)
+        }
 
         // Early initialization: Restore BASE_URL from Preferences so that Hilt injections
         // in Activities and ViewModels always see the correct URL from the start.
@@ -168,6 +178,40 @@ open class MyApplication : MultiDexApplication(), Application.ActivityLifecycleC
             }
         } catch (e: Exception) {
             logger.e("Failed to check version for cache clearing", e)
+        }
+
+        // Check and report any pending crash logs to the admin endpoint
+        checkAndReportCrashes()
+    }
+
+    private fun checkAndReportCrashes() {
+        try {
+            val file = File(filesDir, "pending_crash_log.txt")
+            if (file.exists()) {
+                val logContent = file.readText()
+
+                val crashPayload = JsonObject().apply {
+                    addProperty("crashLog", logContent)
+                }
+
+                val apiInterface = ApiClient.client.create(ApiInterface::class.java)
+                apiInterface.sendCrashLog(crashPayload).enqueue(object : Callback<JsonObject> {
+                    override fun onResponse(call: Call<JsonObject>, response: Response<JsonObject>) {
+                        if (response.isSuccessful) {
+                            logger.i("Crash report successfully sent to API, deleting local file.")
+                            file.delete()
+                        } else {
+                            logger.e("Failed to send crash report, API returned status: ${response.code()}")
+                        }
+                    }
+
+                    override fun onFailure(call: Call<JsonObject>, t: Throwable) {
+                        logger.e("Failed to send crash report to API: ${t.message}", t)
+                    }
+                })
+            }
+        } catch (e: Exception) {
+            logger.e("Error while checking/reporting crashes", e)
         }
     }
 
