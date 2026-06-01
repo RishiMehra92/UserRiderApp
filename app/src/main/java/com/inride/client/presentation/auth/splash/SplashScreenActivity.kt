@@ -383,8 +383,8 @@ class SplashScreenActivity : BaseComposeActivity() {
                     // for socket/encryption settings but do NOT navigate again
                     if (task.isSuccessful) {
                         try {
-                          //  val jsonString = mFirebaseRemoteConfig?.getString("url_config")
-                            val jsonString = mFirebaseRemoteConfig?.getString("customer_config_url_live")
+                            val configKey = if (Constants.IS_DEV_MODE) "customer_config_url_dev" else "customer_config_url_live"
+                            val jsonString = mFirebaseRemoteConfig?.getString(configKey)
                                 ?: return@addOnCompleteListener
                             val json = org.json.JSONObject(jsonString)
                             json.optString("socket_url", "").takeIf { it.isNotEmpty() }?.let {
@@ -414,7 +414,8 @@ class SplashScreenActivity : BaseComposeActivity() {
     private fun applyConfig() {
         try {
             //Change the LIVE_BASE_URL in constant file as well if changing config file
-              val jsonString = mFirebaseRemoteConfig?.getString("customer_config_url_live").orEmpty()
+              val configKey = if (Constants.IS_DEV_MODE) "customer_config_url_dev" else "customer_config_url_live"
+              val jsonString = mFirebaseRemoteConfig?.getString(configKey).orEmpty()
             //  val jsonString = mFirebaseRemoteConfig?.getString("url_config").orEmpty()
             logger.d("applyConfig_key - $jsonString")
 

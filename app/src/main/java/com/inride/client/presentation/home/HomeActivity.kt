@@ -1045,6 +1045,68 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         logger.w("RideCancelRestore: navigation target=FindDriverScreen (immediate)")
         openFindADriverScreen("RIDE_CANCEL")
     }
+    fun handleDriverCancelledRide(message: String, engagementId: String, source: String) {
+        val logTag = "CUSTOMER_RIDE_CANCEL_FLOW"
+        val dedupeKey = engagementId.ifEmpty { "unknown" }
+
+        // Apply dedup guard (shared with GCMIntentService for cross-thread coverage)
+        val isDuplicate = com.inride.client.core.fcm.GCMIntentService.isDriverCancelDuplicate(
+            dedupeKey,
+            com.inride.client.core.common.PushFlags.RIDE_REJECTED_BY_DRIVER.getOrdinal()
+        )
+        if (isDuplicate) {
+            logger.d("$logTag: duplicate_ignored=true, source=$source, engagement_id=$engagementId")
+            return
+        }
+
+        logger.w(
+            "$logTag: flag=${com.inride.client.core.common.PushFlags.RIDE_REJECTED_BY_DRIVER.value}\n" +
+            "source=$source\n" +
+            "app_state=FOREGROUND\n" +
+            "engagement_id=$engagementId\n" +
+            "message=$message\n" +
+            "duplicate_ignored=false"
+        )
+
+        val cancelMsg = message.ifBlank { getString(R.string.driver_cancelled_ride) }
+
+        if (com.inride.client.core.util.MyApplication.appMinimized) {
+            // App is in background/killed. Post a system tray notification instead of in-app UI.
+            com.inride.client.core.fcm.GCMIntentService.notificationForDriverCancelledRide(
+                this, cancelMsg, engagementId
+            )
+        } else {
+            // 1. Play cancel_ride.mp3 (MediaPlayer, foreground, full volume)
+            //    Skip for NOTIFICATION_TAP — the FCM notification already played sound.
+            if (source != "NOTIFICATION_TAP") {
+                try {
+                    com.inride.client.core.fcm.GCMIntentService.playDriverCancelSound(this)
+                    logger.i("CUSTOMER_RIDE_CANCEL_SOUND: source=FOREGROUND, sound_file=cancel_ride.mp3, triggered=true")
+                } catch (e: Exception) {
+                    logger.e("CUSTOMER_RIDE_CANCEL_SOUND: playDriverCancelSound error", e)
+                }
+            }
+
+            // 2. Show cancellation message as a red Toast (shown in foreground)
+            try {
+                runOnUiThread {
+                    android.widget.Toast.makeText(this, cancelMsg, android.widget.Toast.LENGTH_LONG).show()
+                }
+            } catch (e: Exception) {
+                logger.e("$logTag: Toast error", e)
+            }
+        }
+
+        // 3. Clear pending-cancel Preference keys
+        com.inride.client.core.common.Preferences.save(
+            this, com.inride.client.core.common.Preferences.KEY_PENDING_DRIVER_CANCEL, ""
+        )
+        
+        // 4. Update UI to CANCELLED state
+        runOnUiThread {
+            rideStateManager.setPanel(com.inride.client.presentation.home.helper.HomeRidePanel.CANCELLED)
+        }
+    }
 
     private var composeInAppStory: ComposeView? = null
     var inAppPopupState by mutableStateOf(InAppPopupUiState())
@@ -6394,8 +6456,9 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 val flag = jObj.optInt(com.inride.client.core.fcm.NotificationConstant.KEY_FLAG)
 
                 if (flag == com.inride.client.core.common.PushFlags.RIDE_REJECTED_BY_DRIVER.getOrdinal()) {
-                    logger.w("RIDE_REJECTED_BY_DRIVER via push map event. Resetting to cancel.")
-                    rideStateManager.setPanel(com.inride.client.presentation.home.helper.HomeRidePanel.CANCELLED)
+                    val cancelMsg = jObj.optString("message", getString(R.string.driver_cancelled_ride))
+                    val engagementId = jObj.optString("engagement_id", "")
+                    handleDriverCancelledRide(cancelMsg, engagementId, "PUSH_MAP_EVENT")
                     return
                 }
 
@@ -6505,8 +6568,12 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
 
             // Short-circuit cancel flow
             if (flag == PushFlags.RIDE_REJECTED_BY_DRIVER.getOrdinal()) {
-                logger.w("RIDE_REJECTED_BY_DRIVER via socket. Navigating immediately to find driver.")
-                rideStateManager.setPanel(com.inride.client.presentation.home.helper.HomeRidePanel.CANCELLED)
+                val cancelMsg = jObj.optString("message", getString(R.string.driver_cancelled_ride))
+                val engagementId = try {
+                    val dataObj = jObj.optJSONObject("data")
+                    dataObj?.optString("engagement_id", "") ?: jObj.optString("engagement_id", "")
+                } catch (e: Exception) { "" }
+                handleDriverCancelledRide(cancelMsg, engagementId, "SOCKET")
                 return
             }
 

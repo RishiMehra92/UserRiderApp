@@ -157,6 +157,8 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
 
     // ── Google Map state (kept imperative — Compose does not own the map) ──
     private var mMap: GoogleMap? = null
+    private var isAcceptingBid = false
+
     private val rippleCircles = mutableListOf<Circle>()
     private val rippleAnimators = mutableListOf<ValueAnimator>()
     private var pathToDropLocationPolyline: Polyline? = null
@@ -822,23 +824,28 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
                             flag == 200 -> callApiLoginAccessToken()
                             flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                                     flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal() -> {
+                                isAcceptingBid = false
                                 Utils.logoutUser(this, this)
                             }
 
                             flag == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal() -> {
+                                isAcceptingBid = false
                                 Toast.makeText(
                                     this,
                                     getString(R.string.we_are_unable_to_process_your_request),
                                     Toast.LENGTH_SHORT
                                 ).show()
                             }
+                            else -> isAcceptingBid = false
                         }
                     } catch (e: Exception) {
+                        isAcceptingBid = false
                         logger.e("acceptDriver parse error", e)
                     }
                 }
 
                 is BaseResult.Error -> {
+                    isAcceptingBid = false
                     Toast.makeText(
                         this,
                         getString(R.string.we_are_unable_to_process_your_request),
@@ -2551,6 +2558,8 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
                                 driver.driverTimer.toFloat() / driver.driverActualTimer.toFloat()
                             else 1f,
                             onClick = {
+                                if (isAcceptingBid) return@AcceptButtonWithTimer
+                                isAcceptingBid = true
                                 driver.isAcceptclick = true
                                 // Immediately join the engagement room using sessionId to be ready for ETA updates
                                 if (sessionId != 0) {

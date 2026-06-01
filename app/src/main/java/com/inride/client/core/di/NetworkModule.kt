@@ -77,22 +77,22 @@ object NetworkModule {
             .addInterceptor(loggingInterceptor)
             .addInterceptor(AuthInterceptor(context))
             .addInterceptor(LocationValidationInterceptor())
-            // Dynamic base URL interceptor — rewrites scheme, host, port AND path prefix.
-            // Needed because ApiServiceNew endpoints use absolute paths ("/v8/general/...")
-            // and Retrofit drops the base URL path for absolute endpoints.
-            // e.g. BASE_URL = "https://api.inride-admin.com/engagement/"
-            //      endpoint = "/v8/general/operater-settings"
-            //      Without interceptor: https://api.inride-admin.com/v8/general/operater-settings (WRONG)
-            //      With interceptor:    https://api.inride-admin.com/engagement/v8/general/operater-settings (CORRECT)
             .addInterceptor { chain ->
                 val original = chain.request()
                 val currentBaseUrl = Constants.BASE_URL
                 if (!currentBaseUrl.isNullOrEmpty()) {
                     try {
                         val newBaseUrl = currentBaseUrl.toHttpUrl()
+                        
+                        val host = original.url.host
+                        val isInternalHost = host.contains("inride", ignoreCase = true) || 
+                                             host.contains("nextgrow", ignoreCase = true) || 
+                                             host.contains("bee-ride", ignoreCase = true) ||
+                                             host == newBaseUrl.host
+                        
                         // Skip rewriting for @Url requests targeting external hosts
                         // (e.g. ORS polyline, Google Directions, SelfServer)
-                        if (original.url.host != newBaseUrl.host) {
+                        if (!isInternalHost) {
                             return@addInterceptor chain.proceed(original)
                         }
                         val basePath = newBaseUrl.encodedPath.trimEnd('/')

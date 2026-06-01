@@ -1448,6 +1448,12 @@ class ArrivingDriverViewModel @Inject constructor(
         _uiState.update { ArrivingUiState() }
     }
 
+    /**
+     * Public accessor so HomeActivity can synchronously clear ride state
+     * when driver cancels the ride (foreground flow).
+     */
+    fun clearRideDataPublic() = clearRideData()
+
 
     // ─── Address updates from Activity results ──────────────────────────
 

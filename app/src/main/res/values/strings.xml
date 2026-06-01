@@ -178,6 +178,10 @@
     <!-- strings used in AddToAddressBookActivity -->
 
     <string name="ride_cancelled">Ride Cancelled</string>
+    <string name="driver_cancelled_ride">Your ride has been cancelled by the driver</string>
+    <string name="driver_cancelled_ride_notification_title">Ride Cancelled</string>
+    <string name="notification_channel_ride_cancelled">Ride Cancellation Alerts</string>
+    <string name="notification_channel_ride_cancelled_desc">Alerts when a driver cancels your ride</string>
     <string name="you_have_no_ride">You haven\’t took any ride</string>
     <string name="you_have_no_scheduleride">You haven\’t schedule any ride yet.</string>
     <string name="lets_schedule_ride">Let\’s schedule a ride</string>

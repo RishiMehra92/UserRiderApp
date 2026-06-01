@@ -148,6 +148,8 @@ object Preferences {
     @JvmField var KEY_ORIGINAL_MAX_FARE = "KEY_ORIGINAL_MAX_FARE"
     @JvmField var KEY_ORIGINAL_ENTERED_AMOUNT = "KEY_ORIGINAL_ENTERED_AMOUNT"
     @JvmField var RATING_SUBMITTED_ID = "RATING_SUBMITTED_ID"
+    @JvmField var KEY_PENDING_DRIVER_CANCEL = "KEY_PENDING_DRIVER_CANCEL"
+    @JvmField var KEY_PENDING_DRIVER_CANCEL_MSG = "KEY_PENDING_DRIVER_CANCEL_MSG"
 
     @JvmStatic
     fun save(context: Context, key: String, value: String) {

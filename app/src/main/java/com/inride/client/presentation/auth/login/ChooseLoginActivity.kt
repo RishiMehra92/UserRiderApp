@@ -277,14 +277,15 @@ class ChooseLoginActivity : BaseComposeActivity() {
 
     private fun loadLoginContentFromRemoteConfig() {
         val remoteConfig = FirebaseRemoteConfig.getInstance()
+        val configKey = if (Constants.IS_DEV_MODE) "customer_config_url_dev" else "customer_config_url_live"
 
         // First apply already-activated values (instant, no network wait)
-        applyLoginContentFromRemoteConfigString(remoteConfig.getString("customer_config_url_live"))
+        applyLoginContentFromRemoteConfigString(remoteConfig.getString(configKey))
 
         // Then refresh in background and re-apply if new data arrives
         remoteConfig.fetchAndActivate().addOnCompleteListener { task ->
             if (task.isSuccessful) {
-                applyLoginContentFromRemoteConfigString(remoteConfig.getString("customer_config_url_live"))
+                applyLoginContentFromRemoteConfigString(remoteConfig.getString(configKey))
             } else if (bannerState is BannerState.Loading) {
                 bannerState = BannerState.Fallback
             }

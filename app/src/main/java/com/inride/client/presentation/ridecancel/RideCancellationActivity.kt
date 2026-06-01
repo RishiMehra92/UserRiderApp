@@ -24,6 +24,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.statusBarsPadding
+
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.IconButton
@@ -298,7 +301,8 @@ private fun CancelRideScreen(
         modifier = Modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.background
     ) {
-        Column(modifier = Modifier.fillMaxSize()) {
+        Column(modifier = Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
+
             // Toolbar
              Row(
                 modifier = Modifier
@@ -317,6 +321,7 @@ private fun CancelRideScreen(
                     text = stringResource(R.string.oh_no_what_went_wrong_title),
                     modifier = Modifier.weight(1f),
                     fontWeight = FontWeight.Medium,
+
 
                 )
             }

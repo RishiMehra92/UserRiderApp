@@ -510,7 +510,28 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                             callApiLoginAccessToken(this)
                         }
                         PushFlags.RIDE_REJECTED_BY_DRIVER.getOrdinal() -> {
-                            notificationManager(this, title, message1, playSound, flag)
+                            val logTag = "CUSTOMER_RIDE_CANCEL_FLOW"
+                            val engagementId = jObj.optString("engagement_id", "")
+                            val cancelMsg = message1.ifBlank {
+                                this.getString(R.string.driver_cancelled_ride)
+                            }
+
+                            Preferences.save(this, Preferences.KEY_PENDING_DRIVER_CANCEL, "1")
+                            Preferences.save(this, Preferences.KEY_PENDING_DRIVER_CANCEL_MSG, cancelMsg)
+                            if (engagementId.isNotEmpty()) {
+                                Preferences.save(this, NotificationConstant.KEY_DRIVER_CANCEL_ENGAGEMENT_ID, engagementId)
+                            }
+
+                            val isDuplicate = isDriverCancelDuplicate(engagementId.ifEmpty { "unknown" }, flag)
+                            if (isDuplicate) {
+                                android.util.Log.d(logTag,
+                                    "flag=$flag\nsource=PUSH\napp_state=BACKGROUND/KILLED\n" +
+                                    "engagement_id=$engagementId\nmessage=$cancelMsg\n" +
+                                    "duplicate_ignored=true"
+                                )
+                            } else {
+                                notificationForDriverCancelledRide(this, cancelMsg, engagementId)
+                            }
                         }
                         PushFlags.WAITING_STARTED.getOrdinal(),
                         PushFlags.WAITING_ENDED.getOrdinal() -> {
@@ -925,6 +946,115 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
 
         const val ACTION_ANSWER_CALL = "com.inride.client.ACTION_ANSWER_CALL"
         const val ACTION_DECLINE_CALL = "com.inride.client.ACTION_DECLINE_CALL"
+
+        // ─── Deduplication guard for driver-cancel events ─────────────────────
+        private const val DRIVER_CANCEL_DEDUP_WINDOW_MS = 12_000L // 12 seconds
+        private val driverCancelDedupeMap = mutableMapOf<String, Long>()
+
+        @JvmStatic
+        fun isDriverCancelDuplicate(engagementId: String, flag: Int): Boolean {
+            val key = "${engagementId}_${flag}"
+            val last = driverCancelDedupeMap[key] ?: 0L
+            val now = System.currentTimeMillis()
+            return if (now - last < DRIVER_CANCEL_DEDUP_WINDOW_MS) {
+                true
+            } else {
+                driverCancelDedupeMap[key] = now
+                false
+            }
+        }
+
+        @JvmStatic
+        fun notificationForDriverCancelledRide(context: Context, message: String, engagementId: String) {
+            try {
+                val notifManager = getNotificationManager(context, NotificationConstant.NOTIF_CHANNEL_RIDE_CANCELLED)
+                val whenTime = System.currentTimeMillis()
+
+                val notificationIntent: Intent = if (Preferences.get(context, Preferences.ACCESS_TOKEN).isNotEmpty()) {
+                    Intent(context, HomeActivity::class.java).apply {
+                        putExtra("RideCancel", "Yes")
+                        putExtra("RideCancelSource", "DRIVER_CANCEL_PUSH")
+                        putExtra("driver_cancel_message", message)
+                        putExtra("driver_cancel_engagement_id", engagementId)
+                    }
+                } else {
+                    Intent(context, ChooseLoginActivity::class.java)
+                }
+                notificationIntent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+
+                val pendingIntent = PendingIntent.getActivity(
+                    context,
+                    NotificationConstant.DRIVER_CANCEL_NOTIFICATION_ID,
+                    notificationIntent,
+                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+                )
+
+                val cancelSoundUri = Uri.parse(
+                    "android.resource://${context.packageName}/${R.raw.cancel_ride}"
+                )
+
+                val builder = NotificationCompat.Builder(context, NotificationConstant.NOTIF_CHANNEL_RIDE_CANCELLED)
+                    .setAutoCancel(true)
+                    .setContentTitle(context.getString(R.string.driver_cancelled_ride_notification_title))
+                    .setStyle(NotificationCompat.BigTextStyle().bigText(message))
+                    .setContentText(message)
+                    .setTicker(message)
+                    .setWhen(whenTime)
+                    .setLargeIcon(BitmapFactory.decodeResource(context.resources, R.mipmap.ic_launcher))
+                    .setSmallIcon(R.mipmap.new_notification_ic)
+                    .setContentIntent(pendingIntent)
+                    .setPriority(NotificationCompat.PRIORITY_HIGH)
+
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+                    builder.setSound(cancelSoundUri)
+                    builder.setDefaults(Notification.DEFAULT_VIBRATE or Notification.DEFAULT_LIGHTS)
+                }
+
+                val notification = builder.build()
+                notifManager.notify(NotificationConstant.DRIVER_CANCEL_NOTIFICATION_ID, notification)
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+
+        @JvmStatic
+        fun playDriverCancelSound(context: Context) {
+            try {
+                stopRing()
+                val am = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+                am.setStreamVolume(
+                    AudioManager.STREAM_NOTIFICATION,
+                    am.getStreamMaxVolume(AudioManager.STREAM_NOTIFICATION),
+                    0
+                )
+                mediaPlayer = MediaPlayer.create(context, R.raw.cancel_ride)
+                mediaPlayer?.isLooping = false
+
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                    val attrs = AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_NOTIFICATION_EVENT)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                        .setLegacyStreamType(AudioManager.STREAM_NOTIFICATION)
+                        .build()
+                    mediaPlayer?.setAudioAttributes(attrs)
+                } else {
+                    @Suppress("DEPRECATION")
+                    mediaPlayer?.setAudioStreamType(AudioManager.STREAM_NOTIFICATION)
+                }
+
+                mediaPlayer?.setOnCompletionListener { _mp ->
+                    try {
+                        _mp.stop(); _mp.reset(); _mp.release()
+                        if (mediaPlayer == _mp) mediaPlayer = null
+                    } catch (e: Exception) {
+                        e.printStackTrace()
+                    }
+                }
+                mediaPlayer?.start()
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
 
         @JvmStatic
         fun startRing(context: Context, ringType: Int) {

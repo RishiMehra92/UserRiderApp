@@ -72,6 +72,22 @@ fun NetworkAwareContent(
 
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
             content()
+            
+            if (com.inride.client.core.network.retrofit.Constants.IS_DEV_MODE) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .background(Color.Red)
+                        .padding(horizontal = 16.dp, vertical = 4.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    PoppinsText(
+                        text = "DEBUG",
+                        color = Color.White,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
         }
     }
 }

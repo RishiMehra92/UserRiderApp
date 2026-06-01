@@ -254,7 +254,10 @@ class OTPConfirmScreen : BaseComposeActivity() {
             Preferences.get(this, Preferences.KEY_DEVICE_TOKEN).orEmpty()
         }
 
-        viewModel.verifyOtp(email, countryCode, otp, deviceToken, cachedUniqueDeviceId, cachedLat, cachedLng)
+        val lat = Preferences.get(this, Preferences.KEY_LATITUDE).orEmpty().ifEmpty { "0.0" }
+        val lng = Preferences.get(this, Preferences.KEY_LONGITUDE).orEmpty().ifEmpty { "0.0" }
+
+        viewModel.verifyOtp(email, countryCode, otp, deviceToken, cachedUniqueDeviceId, lat, lng)
     }
 
     private fun observeVerifyOtpState() {
@@ -284,8 +287,8 @@ class OTPConfirmScreen : BaseComposeActivity() {
         if (!MyApplication.getInstance().isOnline()) return
 
         uiState = uiState.copy(isLoading = true)
-        val lat = Preferences.get(this, Preferences.KEY_LATITUDE).orEmpty()
-        val lng = Preferences.get(this, Preferences.KEY_LONGITUDE).orEmpty()
+        val lat = Preferences.get(this, Preferences.KEY_LATITUDE).orEmpty().ifEmpty { "0.0" }
+        val lng = Preferences.get(this, Preferences.KEY_LONGITUDE).orEmpty().ifEmpty { "0.0" }
         viewModel.resendLoginOtp(email, countryCode, lat, lng)
         startTimerForRetry()
     }

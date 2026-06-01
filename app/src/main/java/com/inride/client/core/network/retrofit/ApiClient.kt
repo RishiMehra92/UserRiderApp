@@ -160,23 +160,31 @@ class ApiClient : Application() {
                 if (!currentBaseUrl.isNullOrEmpty()) {
                     try {
                         val newBaseUrl = currentBaseUrl.toHttpUrlOrNull()
-                        if (newBaseUrl != null && original.url.host == newBaseUrl.host) {
-                            val pathOrig = original.url.encodedPath
-                            var path = pathOrig
+                        if (newBaseUrl != null) {
+                            val host = original.url.host
+                            val isInternalHost = host.contains("inride", ignoreCase = true) || 
+                                                 host.contains("nextgrow", ignoreCase = true) || 
+                                                 host.contains("bee-ride", ignoreCase = true) ||
+                                                 host == newBaseUrl.host
+                            
+                            if (isInternalHost) {
+                                val pathOrig = original.url.encodedPath
+                                var path = pathOrig
 
-                            // Safety check: Collapse any doubled /engagement/ segments
-                            if (path.contains("/engagement/engagement/")) {
-                                path = path.replace("/engagement/engagement/", "/engagement/")
+                                // Safety check: Collapse any doubled /engagement/ segments
+                                if (path.contains("/engagement/engagement/")) {
+                                    path = path.replace("/engagement/engagement/", "/engagement/")
+                                }
+
+                                val newUrl = original.url.newBuilder()
+                                    .scheme(newBaseUrl.scheme)
+                                    .host(newBaseUrl.host)
+                                    .port(newBaseUrl.port)
+                                    .encodedPath(path)
+                                    .build()
+
+                                return@Interceptor chain.proceed(original.newBuilder().url(newUrl).build())
                             }
-
-                            val newUrl = original.url.newBuilder()
-                                .scheme(newBaseUrl.scheme)
-                                .host(newBaseUrl.host)
-                                .port(newBaseUrl.port)
-                                .encodedPath(path)
-                                .build()
-
-                            return@Interceptor chain.proceed(original.newBuilder().url(newUrl).build())
                         }
                     } catch (e: Exception) {
                         logger.e("Intercept error", e)

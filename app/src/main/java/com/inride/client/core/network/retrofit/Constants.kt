@@ -7,6 +7,9 @@ object Constants {
 
     var BASE_URL: String = ""
 
+    // Set to true for development mode, false for production
+    const val IS_DEV_MODE: Boolean = true
+
      var BASE_URL_LAST: String = "" //http://40.172.238.170:5013/
 
     const val DEVSMP_URL: String = "https://devsmp.bee-ride.com/"
