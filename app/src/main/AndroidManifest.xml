@@ -655,7 +655,6 @@
                 android:resource="@xml/provider_paths"
                 tools:replace="android:resource" />
         </provider>
-
     </application>
 
 </manifest>

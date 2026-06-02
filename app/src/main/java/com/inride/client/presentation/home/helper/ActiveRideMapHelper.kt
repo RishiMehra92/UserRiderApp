@@ -46,6 +46,7 @@ class ActiveRideMapHelper(private val activity: HomeActivity) {
 
     private var driverMarker: Marker? = null
     private var pickupMarker: Marker? = null
+    private var dropMarker: Marker? = null
     private var activeRidePolyline: Polyline? = null
     private var lastPolylineSrc: LatLng? = null
     private var lastPolylineDst: LatLng? = null
@@ -230,6 +231,8 @@ class ActiveRideMapHelper(private val activity: HomeActivity) {
         driverMarker = null
         pickupMarker?.remove()
         pickupMarker = null
+        dropMarker?.remove()
+        dropMarker = null
         activeRidePolyline?.remove()
         activeRidePolyline = null
         lastPolylineSrc = null
@@ -243,6 +246,7 @@ class ActiveRideMapHelper(private val activity: HomeActivity) {
         logger.d("ActiveRide resetMarkerReferences: nulling out zombie markers")
         driverMarker = null
         pickupMarker = null
+        dropMarker = null
         activeRidePolyline = null
         lastResolvedRouteKey = null
         inFlightRouteKey = null
@@ -329,21 +333,106 @@ class ActiveRideMapHelper(private val activity: HomeActivity) {
         logger.d("ActiveRide updatePickupMarker location=${location.latitude},${location.longitude} eta=$etaText")
 
         pickupMarker?.remove()
-        val markerBitmap = MarkerHelper().createStoreMarker(etaText.orEmpty(), activity.layoutInflater)
+        
         val markerOptions = MarkerOptions()
             .position(location)
             .zIndex(99f)
-            .anchor(0.5f, 1f)
-            .icon(BitmapDescriptorFactory.fromBitmap(markerBitmap))
+            
+        if (etaText.isNullOrEmpty()) {
+            val icon = com.inride.client.presentation.home.helper.ArriveHelper().bitmapDescriptorFromVector(activity, R.drawable.ic_source_no_driver)
+            markerOptions.icon(icon)
+            markerOptions.anchor(0.5f, 0.5f)
+        } else {
+            val markerBitmap = MarkerHelper().createStoreMarker(etaText, activity.layoutInflater)
+            markerOptions.icon(BitmapDescriptorFactory.fromBitmap(markerBitmap))
+            markerOptions.anchor(0.5f, 1f)
+        }
+        
         pickupMarker = map.addMarker(markerOptions)
         android.util.Log.d("MAP_MARKER_TRACE", "ADD markerType=active_pickup method=updatePickupMarker lat=${location.latitude} lng=${location.longitude} marker=${pickupMarker?.hashCode()} eta=$etaText")
         logger.d("ActiveRide pickupMarker recreated=${pickupMarker != null}")
+    }
+
+    fun updateReallocationMarkers(pickup: com.google.android.gms.maps.model.LatLng?, drop: com.google.android.gms.maps.model.LatLng?) {
+        val map = activity.mMap ?: return
+
+        // 1. Pickup Marker (drop_marker_round.png)
+        if (pickup != null && (pickup.latitude != 0.0 || pickup.longitude != 0.0)) {
+            pickupMarker?.remove()
+            
+            // Get base dimensions from the vector to scale the PNG
+            val baseDrawable = androidx.core.content.ContextCompat.getDrawable(activity, com.inride.client.R.drawable.ic_bid_marker)
+            val baseWidth = ((baseDrawable?.intrinsicWidth ?: 100) * com.inride.client.presentation.home.helper.MarkerHelper.MARKER_SCALE).toInt()
+            val baseHeight = ((baseDrawable?.intrinsicHeight ?: 100) * com.inride.client.presentation.home.helper.MarkerHelper.MARKER_SCALE).toInt()
+
+            // --- MANUAL ADJUSTMENT ---
+            // Adjust this multiplier if the round marker is too big or too small.
+            val markerScaleMultiplier = 0.65f 
+            
+            val pngWidth = (baseWidth * markerScaleMultiplier).toInt()
+            val pngHeight = pngWidth // Force perfect square/circle so it doesn't stretch
+
+            val pngBitmap = android.graphics.BitmapFactory.decodeResource(activity.resources, com.inride.client.R.drawable.drop_marker_round)
+            val scaledPngBitmap = android.graphics.Bitmap.createScaledBitmap(pngBitmap, pngWidth, pngHeight, true)
+            val pickupIcon = com.google.android.gms.maps.model.BitmapDescriptorFactory.fromBitmap(scaledPngBitmap)
+            
+            pickupMarker = map.addMarker(
+                com.google.android.gms.maps.model.MarkerOptions()
+                    .position(pickup)
+                    .zIndex(99f)
+                    .icon(pickupIcon)
+                    .anchor(0.5f, 0.5f)
+            )
+        }
+
+        // 2. Drop Marker (ic_bid_marker.xml)
+        if (drop != null && (drop.latitude != 0.0 || drop.longitude != 0.0)) {
+            dropMarker?.remove()
+            val dropIcon = com.inride.client.presentation.home.helper.ArriveHelper().bitmapDescriptorFromVector(activity, com.inride.client.R.drawable.ic_bid_marker)
+            dropMarker = map.addMarker(
+                com.google.android.gms.maps.model.MarkerOptions()
+                    .position(drop)
+                    .zIndex(99f)
+                    .icon(dropIcon)
+                    .anchor(0.5f, 0.5f)
+            )
+        }
     }
 
     fun removePickupMarker() {
         android.util.Log.d("MAP_MARKER_TRACE", "REMOVE markerType=active_pickup method=removePickupMarker marker=${pickupMarker?.hashCode()}")
         pickupMarker?.remove()
         pickupMarker = null
+    }
+
+    fun updateDropMarker(location: LatLng?) {
+        if (location == null) return
+        val map = activity.mMap ?: return
+
+        if (dropMarker == null) {
+            val dropIcon = com.inride.client.presentation.home.helper.ArriveHelper().bitmapDescriptorFromVector(activity, R.drawable.ic_destination_pin)
+            dropMarker = map.addMarker(
+                MarkerOptions()
+                    .position(location)
+                    .icon(dropIcon)
+                    .anchor(0.5f, 0.5f)
+            )
+            android.util.Log.d("MAP_MARKER_TRACE", "ADD markerType=active_drop method=updateDropMarker lat=${location.latitude} lng=${location.longitude} marker=${dropMarker?.hashCode()}")
+        } else {
+            dropMarker?.position = location
+        }
+    }
+
+    fun removeDropMarker() {
+        android.util.Log.d("MAP_MARKER_TRACE", "REMOVE markerType=active_drop method=removeDropMarker marker=${dropMarker?.hashCode()}")
+        dropMarker?.remove()
+        dropMarker = null
+    }
+
+    fun removeDriverMarker() {
+        android.util.Log.d("MAP_MARKER_TRACE", "REMOVE markerType=active_driver method=removeDriverMarker marker=${driverMarker?.hashCode()}")
+        driverMarker?.remove()
+        driverMarker = null
     }
 
     fun removeActiveRidePolyline() {

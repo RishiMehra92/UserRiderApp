@@ -1625,6 +1625,11 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
             shortDrop.ifEmpty { Preferences.get(this, Preferences.KEY_DESTINATION_NAME) ?: "" }
 
         HomeUtil().putDefaultParams(params)
+        try {
+            Preferences.save(this, "LAST_START_BID_PARAMS", Gson().toJson(params))
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
         viewModel.startBid(params)
     }
 

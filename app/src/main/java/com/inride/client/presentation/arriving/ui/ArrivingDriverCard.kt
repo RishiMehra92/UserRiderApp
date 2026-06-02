@@ -1,5 +1,6 @@
 package com.inride.client.presentation.arriving.ui
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -744,7 +745,8 @@ private fun CompanyInfoCard(info: CompanyInfo) {
 private fun RideDetailsCard(
     state: ArrivingUiState,
     onEditDestination: () -> Unit,
-    onUpdateCurrentLocation: () -> Unit
+    onUpdateCurrentLocation: () -> Unit,
+    isReadOnly: Boolean = false
 ) {
     Column(
         modifier = Modifier
@@ -805,7 +807,7 @@ private fun RideDetailsCard(
                     .heightIn(min = 50.dp),
                 verticalArrangement = Arrangement.Top // Moved to top to remove space from pickup address
             ) {
-                if (state.ridePhase != RidePhase.STARTED) {
+                if (!isReadOnly && state.ridePhase != RidePhase.STARTED) {
                     Spacer(modifier = Modifier.height(3.dp))
                     PoppinsText(
                         text = stringResource(R.string.update_current_location),
@@ -844,7 +846,7 @@ private fun RideDetailsCard(
         }
 
         // Edit destination — visible throughout the ride until it ends
-        if (state.canEditDestination) {
+        if (!isReadOnly && state.canEditDestination) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -1070,7 +1072,179 @@ fun LookingForDriverCard(
 
             Spacer(modifier = Modifier.height(16.dp))
         }
-    } // end outer Column
+    }
+}
+
+@Composable
+fun ReallocatingDriverCard(
+    state: ArrivingUiState,
+    onCancelRide: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .graphicsLayer(clip = false)
+            .drawBehind {
+                drawRect(
+                    brush = Brush.verticalGradient(
+                        colors = listOf(
+                            Color.Black.copy(alpha = 0.5f),
+                            Color.Transparent
+                        ),
+                        startY = -40f,
+                        endY = 0f
+                    )
+                )
+            }
+            .clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp))
+            .background(Color.White)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp)
+        ) {
+            // Looking for driver card
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(InRideColors.White, RoundedCornerShape(12.dp))
+                    .border(1.dp, Color(0xFFEBEBEB), RoundedCornerShape(12.dp))
+                    .padding(16.dp)
+            ) {
+                PoppinsText(
+                    text = stringResource(R.string.looking_for_another_driver),
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = Color.Black
+                )
+
+                Spacer(modifier = Modifier.height(4.dp))
+
+                PoppinsText(
+                    text = stringResource(R.string.previous_driver_couldnt_confirm),
+                    fontSize = 12.sp,
+                    color = InRideColors.GreyLight3
+                )
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                // Thin progress bar below subtitle
+                LinearProgressIndicator(
+                    progress = state.reallocationProgress / 100f,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(4.dp)
+                        .clip(RoundedCornerShape(2.dp)),
+                    color = Color(0xFF1E204A),
+                    trackColor = Color(0xFFF2F2F2)
+                )
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                // Profile placeholder
+                Box(
+                    modifier = Modifier.fillMaxWidth(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Image(
+                        painter = painterResource(R.drawable.ic_driver),
+                        contentDescription = null,
+                        modifier = Modifier.size(56.dp)
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // Address Card
+            RideDetailsCard(
+                state = state,
+                onEditDestination = {},
+                onUpdateCurrentLocation = {},
+                isReadOnly = true
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // Payment Card
+            PaymentCard(state = state)
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // Actions Card
+            ReallocatingActionsCard(onCancelRide = onCancelRide)
+
+            Spacer(modifier = Modifier.height(16.dp))
+        }
+    }
+}
+
+@Composable
+private fun ReallocatingActionsCard(
+    onCancelRide: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(InRideColors.White, RoundedCornerShape(12.dp))
+            .border(1.dp, Color(0xFFEBEBEB), RoundedCornerShape(12.dp))
+            .padding(vertical = 4.dp)
+    ) {
+        // Disabled Share ride details
+        DisabledActionRow(
+            iconRes = R.drawable.share_ride_details,
+            label = stringResource(R.string.share_ride_details)
+        )
+
+        // Disabled Contact driver
+        DisabledActionRow(
+            iconRes = R.drawable.contact_icon_ic,
+            label = stringResource(R.string.contact_driver)
+        )
+
+        // Enabled Cancel ride
+        ActionRow(
+            iconRes = R.drawable.ic_ride_cancel,
+            label = stringResource(R.string.cancel_ride),
+            onClick = onCancelRide,
+            showArrow = true
+        )
+    }
+}
+
+@Composable
+private fun DisabledActionRow(
+    iconRes: Int,
+    label: String
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            painter = painterResource(iconRes),
+            contentDescription = label,
+            modifier = Modifier.size(22.dp),
+            tint = Color(0xFFBDBDBD)
+        )
+        Spacer(modifier = Modifier.width(12.dp))
+        PoppinsText(
+            text = label,
+            fontSize = 14.sp,
+            color = Color(0xFFBDBDBD),
+            modifier = Modifier.weight(1f)
+        )
+        Icon(
+            painter = painterResource(R.drawable.baseline_keyboard_arrow_right_24),
+            contentDescription = null,
+            modifier = Modifier.size(24.dp),
+            tint = Color(0xFFE0E0E0)
+        )
+    }
 }
 
 // ─── Driver Finishing Another Ride Banner ────────────────────────────────

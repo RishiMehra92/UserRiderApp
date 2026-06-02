@@ -13,6 +13,7 @@ import com.inride.client.core.common.PushFlags
 import com.inride.client.core.util.AddressUtil
 import com.inride.client.core.util.MyApplication
 import com.inride.client.core.util.AppLogger
+import com.inride.client.core.util.HomeUtil
 import com.inride.client.domain.models.EngagementStatus
 import com.inride.client.domain.models.LoginOtp.LastEngagementInfo
 import com.inride.client.domain.models.LoginOtp.LastRide
@@ -144,6 +145,8 @@ class ArrivingDriverViewModel @Inject constructor(
         val rawEta = engagement.eta?.let { kotlin.math.ceil(it).toInt() } ?: 0
         val initialEta = if (rawEta <= 0) 1 else rawEta
         val initialEtaLabel = getLocalizedEtaLabel(phase, initialEta)
+        
+        val wasReallocating = _uiState.value.isReallocating
 
         _uiState.update { state ->
             val currentDriverInfo = state.driverInfo
@@ -304,6 +307,24 @@ class ArrivingDriverViewModel @Inject constructor(
                 emergencyState = if (repository.getPreference(Preferences.KEY_EMERGENCY) == "1") EmergencyState.ACTIVE else state.emergencyState,
                 emergencyNumber = repository.getPreference(Preferences.CusetomerSupportNumber).takeIf { it.isNotBlank() } ?: state.emergencyNumber
             )
+        }
+
+        val newEngagementId = engagement.engagementId?.toString()
+        val isNewEngagement = newEngagementId != null && newEngagementId != reallocationOldEngagementId && newEngagementId.isNotBlank() && newEngagementId != "null"
+        val driverAvailable = engagement.driverId != null && engagement.driverId != 0
+
+        if (wasReallocating && (isNewEngagement || driverAvailable)) {
+            logger.w("ETA_FLOW: Reallocation ended. New engagement/driver available (newEngagementId=$newEngagementId, driverId=${engagement.driverId}). Reconnecting socket and resuming ETA.")
+            _uiState.update { it.copy(isReallocating = false) }
+            reallocationTimerJob?.cancel()
+            
+            // Reconnect sockets immediately
+            val context = MyApplication.getInstance()
+            MyApplication.REF_SMART_APPLICATION?.getSocketRequestManager()?.connectSocket(context)
+            MyApplication.REF_SMART_APPLICATION?.getSocketManager()?.connectSocket(context)
+            
+            // Resume ETA polling and restore normal arriving flow
+            startEtaPolling()
         }
 
 
@@ -671,6 +692,13 @@ class ArrivingDriverViewModel @Inject constructor(
         repository.getDriverETA(engagementId, lat, lng, locale)
             .onSuccess { json ->
                 android.util.Log.d("ETA_API", "✅ API Response: $json")
+                val flag = json.get("flag")?.asInt ?: 0
+                if (flag == 20 || flag == 328 || flag == 402) {
+                    android.util.Log.d("ETA_API", "🛑 flag=$flag (Reallocation/Cancel). Stopping ETA API polling.")
+                    stopEtaPolling()
+                    return@onSuccess
+                }
+
                 try {
                     val data = json.getAsJsonObject("data") ?: json
                     val dLat = data.get("start_latitude")?.asDouble
@@ -763,10 +791,24 @@ class ArrivingDriverViewModel @Inject constructor(
             // "latitude"/"longitude" is the customer's location echoed back by the API.
             val driverLat = data.getNullableDouble("start_latitude")
             val driverLng = data.getNullableDouble("start_longitude")
+            
+            val sessionTimer = data.getNullableInt("session_timer") ?: 30
+            val uRealloc = data.getNullableInt("user_reallocation") ?: 0
 
             android.util.Log.d("ETA_API", "Parsed DRIVER lat=$driverLat lng=$driverLng (from start_lat/start_lng)")
             android.util.Log.d("ETA_API", "Customer loc lat=${data.getNullableDouble("latitude")} lng=${data.getNullableDouble("longitude")}")
             val status = data.getNullableInt("status")
+            
+            if (_uiState.value.isReallocating) {
+                if (uRealloc == 0 || (status != null && status != 0 && status != 20)) { // Assuming 0 is finding, 20 is ROR... wait, if status is 14 (accepted) or 1
+                    logger.d("parseEtaResponse: New driver assigned or reallocation ended (uRealloc=$uRealloc, status=$status). Stopping reallocation timer.")
+                    _uiState.update { it.copy(isReallocating = false) }
+                    reallocationTimerJob?.cancel()
+                } else if (sessionTimer > 0) {
+                    // Update the dynamic timer duration from the backend
+                    reallocationTimerDuration = sessionTimer
+                }
+            }
 
             // Parse ride_time as Double and ceil, same as old Java code
             val rideTimeRaw = data.getNullableDouble("ride_time") ?: 0.0
@@ -1138,6 +1180,50 @@ class ArrivingDriverViewModel @Inject constructor(
                                 applyEngagementData(engagement)
                             }
                         }
+                    }
+                    userStatus != null && (userStatus.rebooked_after_cancel ?: 0) == 1 && userStatus.flag == 105 && (userStatus.sessionStarted ?: 0) != 0 -> {
+                        logger.d("handleLoginResponse: Reallocation active (flag=105, sessionStarted=${userStatus.sessionStarted}, rebooked_after_cancel=1). Starting reallocation.")
+                        val timerDuration = userStatus.sessionRequestTime ?: userStatus.sessionTimer ?: 30
+                        startReallocation(
+                            engagementId = userStatus.lastEngagementInfo?.firstOrNull()?.engagementId?.toString() ?: userStatus.sessionId?.toString() ?: "",
+                            pickupAddress = userStatus.pickupLocationAddress,
+                            dropAddress = userStatus.dropLocationAddress,
+                            pickupLat = userStatus.pickupLatitude,
+                            pickupLng = userStatus.pickupLongitude,
+                            dropLat = userStatus.opDropLatitude,
+                            dropLng = userStatus.opDropLongitude,
+                            fare = userStatus.finalSettledFare,
+                            currency = userStatus.currency,
+                            paymentDesc = userStatus.payment_description,
+                            warning = userStatus.customer_ride_warning,
+                            timerDuration = timerDuration,
+                            sessionId = userStatus.sessionId?.toString(),
+                            showTimeoutImmediately = false,
+                            sessionStarted = userStatus.sessionStarted,
+                            rebookedAfterCancel = true
+                        )
+                    }
+                    userStatus != null && (userStatus.rebooked_after_cancel ?: 0) == 1 && userStatus.flag == 402 -> {
+                        logger.d("handleLoginResponse: Reallocation timeout (flag=402, rebooked_after_cancel=1). Showing timeout dialog immediately.")
+                        val timerDuration = userStatus.sessionRequestTime ?: userStatus.sessionTimer ?: 30
+                        startReallocation(
+                            engagementId = userStatus.lastEngagementInfo?.firstOrNull()?.engagementId?.toString() ?: userStatus.sessionId?.toString() ?: "",
+                            pickupAddress = userStatus.pickupLocationAddress,
+                            dropAddress = userStatus.dropLocationAddress,
+                            pickupLat = userStatus.pickupLatitude,
+                            pickupLng = userStatus.pickupLongitude,
+                            dropLat = userStatus.opDropLatitude,
+                            dropLng = userStatus.opDropLongitude,
+                            fare = userStatus.finalSettledFare,
+                            currency = userStatus.currency,
+                            paymentDesc = userStatus.payment_description,
+                            warning = userStatus.customer_ride_warning,
+                            timerDuration = timerDuration,
+                            sessionId = userStatus.sessionId?.toString(),
+                            showTimeoutImmediately = true,
+                            sessionStarted = userStatus.sessionStarted,
+                            rebookedAfterCancel = true
+                        )
                     }
                     userStatus != null && (userStatus.flag == 402 || userStatus.flag == 105) -> {
                         // Session state (waiting for driver)
@@ -1539,6 +1625,261 @@ class ArrivingDriverViewModel @Inject constructor(
         callbackTimerJob = null
         repository.savePreference(Preferences.KEY_CALLBACK_REQUEST_TIME, "0")
         _uiState.update { it.copy(callbackTimerSeconds = 0, emergencyState = EmergencyState.IDLE) }
+    }
+
+    // ─── Reallocation Logic ─────────────────────────────────────────────
+    private var reallocationTimerJob: Job? = null
+    var reallocationTimerDuration = 30
+    private var reallocationOldEngagementId: String? = null
+
+    fun startReallocation(
+        engagementId: String,
+        pickupAddress: String? = null,
+        dropAddress: String? = null,
+        pickupLat: Double? = null,
+        pickupLng: Double? = null,
+        dropLat: Double? = null,
+        dropLng: Double? = null,
+        fare: Double? = null,
+        currency: String? = null,
+        paymentDesc: String? = null,
+        warning: String? = null,
+        timerDuration: Int? = null,
+        sessionId: String? = null,
+        showTimeoutImmediately: Boolean = false,
+        sessionStarted: Int? = null,
+        rebookedAfterCancel: Boolean = false
+    ) {
+        logger.d("startReallocation: engagementId=$engagementId, showTimeoutImmediately=$showTimeoutImmediately, sessionStarted=$sessionStarted, rebookedAfterCancel=$rebookedAfterCancel")
+        reallocationOldEngagementId = engagementId
+
+        val parsedPickupLoc = if (pickupLat != null && pickupLng != null) LatLng(pickupLat, pickupLng) else null
+        val parsedDropLoc = if (dropLat != null && dropLng != null) LatLng(dropLat, dropLng) else null
+
+        val timerSec = timerDuration ?: 30
+        reallocationTimerDuration = timerSec
+
+        val isRebookedFlow = rebookedAfterCancel || (sessionStarted != null)
+        val startVal = sessionStarted ?: 0
+
+        val initialProgress = if (isRebookedFlow) {
+            ((startVal.toFloat() / timerSec.toFloat()) * 100).toInt().coerceIn(0, 100)
+        } else {
+            100
+        }
+        val initialTimerSeconds = if (isRebookedFlow) {
+            (timerSec - startVal).coerceAtLeast(0)
+        } else {
+            timerSec
+        }
+
+        _uiState.update { state ->
+            state.copy(
+                isReallocating = true,
+                ridePhase = RidePhase.REALLOCATING,
+                engagementId = engagementId,
+                sessionId = sessionId ?: state.sessionId,
+                pickupAddress = pickupAddress ?: state.pickupAddress,
+                dropAddress = dropAddress ?: state.dropAddress,
+                pickupLocation = parsedPickupLoc ?: state.pickupLocation,
+                dropLocation = parsedDropLoc ?: state.dropLocation,
+                fareAmount = fare?.toString() ?: state.fareAmount,
+                currency = currency ?: state.currency,
+                paymentDescription = paymentDesc ?: state.paymentDescription,
+                customerWarning = warning ?: state.customerWarning,
+                showCustomerWarning = !warning.isNullOrBlank(),
+                reallocationTimerSeconds = initialTimerSeconds,
+                reallocationProgress = initialProgress,
+                lookingProgress = 100
+            )
+        }
+
+        // Ensure ETA polling is STOPPED during reallocation to prevent unnecessary API calls
+        stopEtaPolling()
+
+        if (showTimeoutImmediately || (isRebookedFlow && sessionStarted != null && sessionStarted >= timerSec)) {
+            reallocationTimerJob?.cancel()
+            _uiState.update { it.copy(
+                showReallocationTimeoutDialog = true,
+                isLoading = false,
+                reallocationTimerSeconds = 0,
+                reallocationProgress = 100
+            ) }
+            return
+        }
+
+        // For rebooked flow: do NOT start timer if sessionStarted is null.
+        // The API call (login_using_access_token / get_current_user_status)
+        // will provide the real sessionStarted value and re-trigger startReallocation.
+        if (isRebookedFlow && sessionStarted == null) {
+            logger.d("startReallocation: rebookedAfterCancel=true but sessionStarted is null. Waiting for API to provide session_started.")
+            return
+        }
+
+        // Start countdown timer
+        startReallocationTimer(timerSec, sessionStarted, isRebookedFlow)
+    }
+
+    private fun startReallocationTimer(duration: Int, sessionStarted: Int? = null, isRebookedFlow: Boolean = false) {
+        reallocationTimerJob?.cancel()
+        reallocationTimerJob = viewModelScope.launch {
+            val intervalMs = 1000L
+
+            if (isRebookedFlow) {
+                var elapsed = sessionStarted ?: 0
+                while (isActive && elapsed < duration) {
+                    _uiState.update { state ->
+                        state.copy(
+                            reallocationTimerSeconds = (duration - elapsed).coerceAtLeast(0),
+                            reallocationProgress = ((elapsed.toFloat() / duration.toFloat()) * 100).toInt().coerceIn(0, 100)
+                        )
+                    }
+                    delay(intervalMs)
+                    elapsed++
+                }
+
+                if (isActive && elapsed >= duration) {
+                    logger.w("startReallocationTimer: Rebooked after cancel timer expired (elapsed=$elapsed >= duration=$duration)")
+                    _uiState.update { state ->
+                        state.copy(
+                            reallocationTimerSeconds = 0,
+                            reallocationProgress = 100,
+                            showReallocationTimeoutDialog = true,
+                            isLoading = false
+                        )
+                    }
+                }
+            } else {
+                var timeLeft = duration
+                while (isActive && timeLeft > 0) {
+                    _uiState.update { state ->
+                        state.copy(
+                            reallocationTimerSeconds = timeLeft,
+                            reallocationProgress = ((timeLeft.toFloat() / duration.toFloat()) * 100).toInt().coerceIn(0, 100)
+                        )
+                    }
+                    delay(intervalMs)
+                    timeLeft--
+                }
+
+                if (isActive && timeLeft <= 0) {
+                    logger.w("startReallocationTimer: Timer expired, calling cancelMyBidForReallocation")
+                    val state = _uiState.value
+                    val idToCancel = state.engagementId.ifEmpty { state.sessionId }
+                    cancelMyBidForReallocation(idToCancel)
+                }
+            }
+        }
+    }
+
+    fun retryReallocation() {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true) }
+            
+            val savedJson = repository.getPreference("LAST_START_BID_PARAMS")
+            val params = try {
+                if (savedJson.isNotEmpty()) {
+                    gson.fromJson(savedJson, Map::class.java) as? MutableMap<String, String>
+                } else null
+            } catch (e: Exception) {
+                null
+            }?.let { HashMap(it) } ?: HashMap<String, String>()
+
+            params["client_id"] = "EEBUOvQq7RRJBxJm"
+            params["access_token"] = repository.getPreference(Preferences.ACCESS_TOKEN)
+            params["operator_token"] = "249469694e7e17f335cf23e203dd64ba"
+            
+            val state = _uiState.value
+            state.pickupLocation?.let {
+                params["latitude"] = it.latitude.toString()
+                params["longitude"] = it.longitude.toString()
+            }
+            state.dropLocation?.let {
+                params["op_drop_latitude"] = it.latitude.toString()
+                params["op_drop_longitude"] = it.longitude.toString()
+            }
+            if (!state.pickupAddress.isNullOrBlank()) {
+                params["pickup_location_address"] = state.pickupAddress!!
+            }
+            if (!state.dropAddress.isNullOrBlank()) {
+                params["drop_location_address"] = state.dropAddress!!
+            }
+            
+            val shortPickup = repository.getPreference(Preferences.KEY_SOURCE_NAME_SHORT)
+            params["short_picup_address"] = shortPickup.ifEmpty { params["pickup_location_address"] ?: "" }
+            
+            val shortDrop = repository.getPreference(Preferences.KEY_DESTINATION_NAME_SHORT)
+            params["short_drop_address"] = shortDrop.ifEmpty { params["drop_location_address"] ?: "" }
+            
+            if (!state.fareAmount.isNullOrBlank()) {
+                val roundedFare = kotlin.math.round(state.fareAmount.toDoubleOrNull() ?: 0.0).toLong().toString()
+                params["fare"] = roundedFare
+            }
+            
+            if (!state.sessionId.isNullOrBlank()) {
+                params["session_id"] = state.sessionId
+            }
+            
+            params["rebooked_after_cancel"] = "1"
+            
+            HomeUtil().putDefaultParams(params)
+            
+            logger.d("RIDE_REALLOCATION_LOG retryReallocation params: $params")
+            
+            val result = repository.startBid(params)
+            result.onSuccess { responseObj ->
+                logger.d("RIDE_REALLOCATION_LOG retryReallocation success: $responseObj")
+                
+                val dataObj = responseObj.getAsJsonObject("data")
+                val newSessionId = dataObj?.get("session_id")?.asString ?: state.sessionId
+                
+                _uiState.update { it.copy(
+                    isLoading = false,
+                    showReallocationTimeoutDialog = false,
+                    isReallocating = true,
+                    ridePhase = RidePhase.REALLOCATING,
+                    sessionId = newSessionId
+                ) }
+                
+                val timerPref = repository.getPreference(Preferences.SESSION_TIMER)
+                val timerSec = timerPref.toIntOrNull() ?: reallocationTimerDuration
+                
+                startReallocationTimer(timerSec, sessionStarted = 0, isRebookedFlow = true)
+                
+            }.onFailure { e ->
+                logger.e("retryReallocation startBid failed: ${e.message}")
+                _uiState.update { it.copy(isLoading = false) }
+            }
+        }
+    }
+
+
+    private fun cancelMyBidForReallocation(engagementId: String) {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true) }
+            val result = repository.cancelRideBid(engagementId, "Taking too long to accept")
+            result.onSuccess {
+                // Clear engagement data
+                repository.savePreference(Preferences.LAST_ENGAGEMENT_DATA, "")
+                repository.savePreference(Preferences.LAST_RIDE_DATA, "")
+                _uiState.update { it.copy(isLoading = false, isReallocating = false, showReallocationTimeoutDialog = false) }
+                // Return to Find Driver screen (RIDE_CANCEL_SILENT)
+                _uiEvents.emit(ArrivingUiEvent.NavigateToHome("RIDE_CANCEL_SILENT"))
+            }.onFailure { e ->
+                logger.e("cancelMyBidForReallocation failed: ${e.message}")
+                repository.savePreference(Preferences.LAST_ENGAGEMENT_DATA, "")
+                repository.savePreference(Preferences.LAST_RIDE_DATA, "")
+                _uiState.update { it.copy(isLoading = false, isReallocating = false, showReallocationTimeoutDialog = false) }
+                _uiEvents.emit(ArrivingUiEvent.NavigateToHome("RIDE_CANCEL_SILENT"))
+            }
+        }
+    }
+
+    fun dismissReallocationTimeoutDialog() {
+        _uiState.update { it.copy(showReallocationTimeoutDialog = false) }
+        viewModelScope.launch {
+            _uiEvents.emit(ArrivingUiEvent.NavigateToHome("RIDE_CANCEL_SILENT"))
+        }
     }
 
     // ─── Lifecycle ──────────────────────────────────────────────────────

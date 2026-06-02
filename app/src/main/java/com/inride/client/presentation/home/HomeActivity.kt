@@ -970,9 +970,17 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
 
         // Handle Ride Cancel from StartBidActivity or Notifications
         val rideCancel = intent.getStringExtra("RideCancel")
-        if (!rideCancel.isNullOrEmpty()) {
+        if (!rideCancel.isNullOrEmpty() || intent.getBooleanExtra("is_reallocation_push", false)) {
             isRideCancelByUser = rideCancel
-            handleRideCancelIntent(intent)
+            if (intent.getBooleanExtra("is_reallocation_push", false)) {
+                MyApplication.REF_SMART_APPLICATION?.getSocketRequestManager()?.disconnectSocket()
+                activeRideMapHelper.clearActiveRideMapData()
+                clearDriverMarkers()
+                clearHomeDriverMarkersOnly()
+                apiHelper.callApiLoginAccessToken()
+            } else {
+                handleRideCancelIntent(intent)
+            }
         }
 
         // Handle Book Again
@@ -1045,9 +1053,71 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         logger.w("RideCancelRestore: navigation target=FindDriverScreen (immediate)")
         openFindADriverScreen("RIDE_CANCEL")
     }
-    fun handleDriverCancelledRide(message: String, engagementId: String, source: String) {
+    fun handleDriverCancelledRide(
+        message: String,
+        engagementId: String,
+        source: String,
+        userReallocation: Int = 0,
+        flag: Int = 0,
+        pickupAddress: String? = null,
+        dropAddress: String? = null,
+        pickupLat: Double? = null,
+        pickupLng: Double? = null,
+        dropLat: Double? = null,
+        dropLng: Double? = null,
+        fare: Double? = null,
+        currency: String? = null,
+        paymentDesc: String? = null,
+        warning: String? = null,
+        timerDuration: Int? = null,
+        sessionId: String? = null,
+        showTimeoutImmediately: Boolean = false,
+        sessionStarted: Int? = null,
+        rebookedAfterCancel: Boolean = false
+    ) {
         val logTag = "CUSTOMER_RIDE_CANCEL_FLOW"
         val dedupeKey = engagementId.ifEmpty { "unknown" }
+        
+        if (userReallocation == 1) {
+            // Disconnect old socket
+            MyApplication.REF_SMART_APPLICATION?.getSocketRequestManager()?.disconnectSocket()
+            
+            // Stop ETA polling
+            arrivingViewModel.stopEtaPolling()
+            
+            // Clear old driver marker
+            activeRideMapHelper.removeDriverMarker()
+            clearDriverMarkers()
+            clearHomeDriverMarkersOnly()
+            
+            // Set panel to ARRIVING and start reallocation in ViewModel
+            rideStateManager.setPanel(com.inride.client.presentation.home.helper.HomeRidePanel.ARRIVING)
+            arrivingViewModel.startReallocation(
+                engagementId = engagementId,
+                pickupAddress = pickupAddress,
+                dropAddress = dropAddress,
+                pickupLat = pickupLat,
+                pickupLng = pickupLng,
+                dropLat = dropLat,
+                dropLng = dropLng,
+                fare = fare,
+                currency = currency,
+                paymentDesc = paymentDesc,
+                warning = warning,
+                timerDuration = timerDuration,
+                sessionId = sessionId,
+                showTimeoutImmediately = showTimeoutImmediately,
+                sessionStarted = sessionStarted,
+                rebookedAfterCancel = rebookedAfterCancel
+            )
+
+            // If sessionStarted is missing for reallocation, trigger API refresh
+            if (sessionStarted == null) {
+                logger.d("$logTag: sessionStarted is missing. Fetching via API.")
+                apiHelper.callApiLoginAccessToken()
+            }
+            return
+        }
 
         // Apply dedup guard (shared with GCMIntentService for cross-thread coverage)
         val isDuplicate = com.inride.client.core.fcm.GCMIntentService.isDriverCancelDuplicate(
@@ -1073,7 +1143,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         if (com.inride.client.core.util.MyApplication.appMinimized) {
             // App is in background/killed. Post a system tray notification instead of in-app UI.
             com.inride.client.core.fcm.GCMIntentService.notificationForDriverCancelledRide(
-                this, cancelMsg, engagementId
+                this, cancelMsg, engagementId, flag
             )
         } else {
             // 1. Play cancel_ride.mp3 (MediaPlayer, foreground, full volume)
@@ -2099,8 +2169,16 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
 
         llRideCancelledStatus = binding!!.includeFindDriver.relativeFindDriver
         //Ride Cancel — go straight to vehicle listing so user can rebook quickly
-        if (isRideCancelByUser != null && !isRideCancelByUser.equals("", ignoreCase = true)) {
-            handleRideCancelIntent(intent)
+        if ((isRideCancelByUser != null && !isRideCancelByUser.equals("", ignoreCase = true)) || intent.getBooleanExtra("is_reallocation_push", false)) {
+            if (intent.getBooleanExtra("is_reallocation_push", false)) {
+                MyApplication.REF_SMART_APPLICATION?.getSocketRequestManager()?.disconnectSocket()
+                activeRideMapHelper.clearActiveRideMapData()
+                clearDriverMarkers()
+                clearHomeDriverMarkersOnly()
+                apiHelper.callApiLoginAccessToken()
+            } else {
+                handleRideCancelIntent(intent)
+            }
         }
 
         // Handle Book Again on creation (Already handled early in onCreate for UI state sync)
@@ -4557,7 +4635,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             logger.i("FIND_DRIVER_OPEN_FROM_EDIT_DONE: pickupName='${selectedSourceLocation?.address}', pickupLatLng=(${selectedSourceLocation?.lat},${selectedSourceLocation?.lng}), destinationName='${selectedDestinationLocation?.address}', destinationLatLng=(${selectedDestinationLocation?.lat},${selectedDestinationLocation?.lng})")
         }
 
-        val isCancellation = isFrom == "RIDE_CANCEL" || isFrom == "RIDE_CANCEL_SOCKET"
+        val isCancellation = isFrom == "RIDE_CANCEL" || isFrom == "RIDE_CANCEL_SOCKET" || isFrom == "RIDE_CANCEL_SILENT"
         if (rideStateManager.isRideActive() && !isCancellation) {
             val stackTrace = Thread.currentThread().stackTrace
                 .drop(2).take(8)
@@ -4973,11 +5051,39 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 arrivingViewModel.uiEvents.collect { event ->
                     when (event) {
                         is com.inride.client.presentation.arriving.model.ArrivingUiEvent.NavigateToHome -> {
-                            // rideStateManager.currentPanel is still ARRIVING here, so calling
-                            // openFindADriverScreen directly would be aborted by its isRideActive() guard.
-                            // setPanel(CANCELLED) first resets currentPanel to CANCELLED (not isRideActive),
-                            // then internally calls openFindADriverScreen("RIDE_CANCEL_SOCKET").
-                            rideStateManager.setPanel(com.inride.client.presentation.home.helper.HomeRidePanel.CANCELLED)
+                            if (event.type == "RIDE_CANCEL_SILENT") {
+                                val state = arrivingViewModel.uiState.value
+                                state.pickupLocation?.let { latLng ->
+                                    selectedSourceLocation = com.inride.client.domain.models.LocationModel(
+                                        address = state.pickupAddress ?: Preferences.get(mContext, Preferences.KEY_SOURCE_NAME) ?: "",
+                                        lat = latLng.latitude,
+                                        lng = latLng.longitude,
+                                        source = com.inride.client.domain.models.LocationSource.SEARCH
+                                    )
+                                    Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, latLng.latitude.toString())
+                                    Preferences.save(mContext, Preferences.KEY_SOURCE_LONG, latLng.longitude.toString())
+                                }
+                                if (!state.pickupAddress.isNullOrBlank()) {
+                                    Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, state.pickupAddress!!)
+                                }
+                                state.dropLocation?.let { latLng ->
+                                    selectedDestinationLocation = com.inride.client.domain.models.LocationModel(
+                                        address = state.dropAddress ?: Preferences.get(mContext, Preferences.KEY_DESTINATION_NAME) ?: "",
+                                        lat = latLng.latitude,
+                                        lng = latLng.longitude,
+                                        source = com.inride.client.domain.models.LocationSource.SEARCH
+                                    )
+                                    Preferences.save(mContext, Preferences.KEY_DESTINATION_LAT, latLng.latitude.toString())
+                                    Preferences.save(mContext, Preferences.KEY_DESTINATION_LONG, latLng.longitude.toString())
+                                }
+                                if (!state.dropAddress.isNullOrBlank()) {
+                                    Preferences.save(mContext, Preferences.KEY_DESTINATION_NAME, state.dropAddress!!)
+                                }
+                                activeRideMapHelper.clearActiveRideMapData()
+                                openFindADriverScreen("RIDE_CANCEL_SILENT")
+                            } else {
+                                rideStateManager.setPanel(com.inride.client.presentation.home.helper.HomeRidePanel.CANCELLED)
+                            }
                         }
 
                         is com.inride.client.presentation.arriving.model.ArrivingUiEvent.NavigateToRating -> {
@@ -5112,6 +5218,26 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         }
         if (mMap == null) {
             logger.d("RideMapRender skipped: map not ready")
+            return
+        }
+
+        if (state.isReallocating) {
+            logger.d("RideMapRender: Reallocating mode active. Drawing route between pickup and drop.")
+            activeRideMapHelper.removeDriverMarker()
+            activeRideMapHelper.updateReallocationMarkers(state.pickupLocation, state.dropLocation)
+            
+            if (state.pickupLocation != null && state.dropLocation != null) {
+                activeRideMapHelper.updateRidePolyline(state.pickupLocation, state.dropLocation)
+            }
+            
+            if (recenter) {
+                activeRideMapHelper.fitBoundsForActiveRide(
+                    driverLocation = null,
+                    pickupLocation = state.pickupLocation,
+                    dropLocation = state.dropLocation,
+                    status = 2 // using status=2 to ensure bounds include both pickup and drop in helper
+                )
+            }
             return
         }
 
@@ -5363,9 +5489,95 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                     val body = result.data
                     val flag = body.flag ?: 0
                     val gson = Gson()
+                    
+                    val engagementInfo = body.lastEngagementInfo
+                    val rebookedAfterCancel = body.rebooked_after_cancel ?: engagementInfo?.firstOrNull()?.rebooked_after_cancel ?: 0
+                    val sessionStarted = body.sessionStarted ?: 0
+                    
+                    if (rebookedAfterCancel == 1) {
+                        if (flag == 105 && sessionStarted != 0) {
+                            val pickupAddress = body.pickupLocationAddress
+                            val dropAddress = body.dropLocationAddress
+                            val pickupLat = body.pickupLatitude
+                            val pickupLng = body.pickupLongitude
+                            val dropLat = body.opDropLatitude
+                            val dropLng = body.opDropLongitude
+                            val fare = body.finalSettledFare
+                            val currency = body.currency
+                            val paymentDesc = body.payment_description
+                            val warning = body.customer_ride_warning
+                            val timerDuration = body.sessionRequestTime ?: body.sessionTimer ?: 30
+                            val sessionId = body.sessionId?.toString() ?: ""
+                            val engagementId = engagementInfo?.firstOrNull()?.engagementId?.toString() ?: body.sessionId?.toString() ?: ""
+                            
+                            android.util.Log.d("HomeActivity", "RIDE_REALLOCATION_LOG rideStatusState: Reallocation active (flag=105, sessionStarted=$sessionStarted, rebookedAfterCancel=1) with engagementId=$engagementId")
+                            handleDriverCancelledRide(
+                                message = "Looking for driver...",
+                                engagementId = engagementId,
+                                source = "RIDE_STATUS_STATE_COLLECT",
+                                userReallocation = 1,
+                                flag = flag,
+                                pickupAddress = pickupAddress,
+                                dropAddress = dropAddress,
+                                pickupLat = pickupLat,
+                                pickupLng = pickupLng,
+                                dropLat = dropLat,
+                                dropLng = dropLng,
+                                fare = fare,
+                                currency = currency,
+                                paymentDesc = paymentDesc,
+                                warning = warning,
+                                timerDuration = timerDuration,
+                                sessionId = sessionId,
+                                showTimeoutImmediately = false,
+                                sessionStarted = sessionStarted,
+                                rebookedAfterCancel = true
+                            )
+                            return@collect
+                        }
+                        if (flag == 402) {
+                            val pickupAddress = body.pickupLocationAddress
+                            val dropAddress = body.dropLocationAddress
+                            val pickupLat = body.pickupLatitude
+                            val pickupLng = body.pickupLongitude
+                            val dropLat = body.opDropLatitude
+                            val dropLng = body.opDropLongitude
+                            val fare = body.finalSettledFare
+                            val currency = body.currency
+                            val paymentDesc = body.payment_description
+                            val warning = body.customer_ride_warning
+                            val timerDuration = body.sessionRequestTime ?: body.sessionTimer ?: 30
+                            val sessionId = body.sessionId?.toString() ?: ""
+                            val engagementId = engagementInfo?.firstOrNull()?.engagementId?.toString() ?: body.sessionId?.toString() ?: ""
+                            
+                            android.util.Log.d("HomeActivity", "RIDE_REALLOCATION_LOG rideStatusState: Reallocation timeout (flag=402, rebookedAfterCancel=1) with engagementId=$engagementId")
+                            handleDriverCancelledRide(
+                                message = "Timeout",
+                                engagementId = engagementId,
+                                source = "RIDE_STATUS_STATE_COLLECT",
+                                userReallocation = 1,
+                                flag = flag,
+                                pickupAddress = pickupAddress,
+                                dropAddress = dropAddress,
+                                pickupLat = pickupLat,
+                                pickupLng = pickupLng,
+                                dropLat = dropLat,
+                                dropLng = dropLng,
+                                fare = fare,
+                                currency = currency,
+                                paymentDesc = paymentDesc,
+                                warning = warning,
+                                timerDuration = timerDuration,
+                                sessionId = sessionId,
+                                showTimeoutImmediately = true,
+                                sessionStarted = sessionStarted,
+                                rebookedAfterCancel = true
+                            )
+                            return@collect
+                        }
+                    }
 
                     if (flag == 132 || flag == 105) { // Active engagement
-                        val engagementInfo = body.lastEngagementInfo
                         if (engagementInfo != null && engagementInfo.isNotEmpty()) {
                             val lastEngagementInfo = engagementInfo[0]
                             val lastEngagementData = gson.toJson(lastEngagementInfo)
@@ -5376,6 +5588,17 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                                 status == com.inride.client.domain.models.EngagementStatus.RIDE_ON_RIDE.getOrdinal() ||
                                 status == com.inride.client.domain.models.EngagementStatus.ARRIVED.getOrdinal()
                             ) {
+                                val isReallocating = arrivingViewModel.uiState.value.isReallocating
+                                val oldEngagementId = arrivingViewModel.uiState.value.engagementId
+                                val newEngagementId = lastEngagementInfo.engagementId?.toString()
+                                val isNewEngagement = newEngagementId != null && newEngagementId != oldEngagementId && newEngagementId.isNotBlank() && newEngagementId != "null"
+                                val driverAvailable = lastEngagementInfo.driverId != null && lastEngagementInfo.driverId != 0
+                                
+                                if (isReallocating && !isNewEngagement && !driverAvailable) {
+                                    android.util.Log.d("HomeActivity", "RIDE_REALLOCATION_LOG: Reallocating active, ignoring old status reconnect for engagementId=$newEngagementId")
+                                    return@collect
+                                }
+
                                 android.util.Log.d(
                                     "LIFECYCLE",
                                     "🔄 Ride status sync: restoring engagement with status $status"
@@ -6455,10 +6678,22 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 val jObj = org.json.JSONObject(message)
                 val flag = jObj.optInt(com.inride.client.core.fcm.NotificationConstant.KEY_FLAG)
 
-                if (flag == com.inride.client.core.common.PushFlags.RIDE_REJECTED_BY_DRIVER.getOrdinal()) {
+                if (flag == com.inride.client.core.common.PushFlags.RIDE_REJECTED_BY_DRIVER.getOrdinal() || flag == 20 || flag == 402 || flag == 328) {
                     val cancelMsg = jObj.optString("message", getString(R.string.driver_cancelled_ride))
                     val engagementId = jObj.optString("engagement_id", "")
-                    handleDriverCancelledRide(cancelMsg, engagementId, "PUSH_MAP_EVENT")
+                    val userRealloc = jObj.optInt("user_reallocation", if (flag == 402 || flag == 328) 1 else 0)
+                    val rebookedAfterCancelVal = (flag == 328) || (jObj.optInt("rebooked_after_cancel", 0) == 1)
+                    
+                    // session_started is NOT read from push payload.
+                    // handleDriverCancelledRide will trigger API call to get the real value.
+                    handleDriverCancelledRide(
+                        message = cancelMsg,
+                        engagementId = engagementId,
+                        source = "PUSH_MAP_EVENT",
+                        userReallocation = userRealloc,
+                        flag = flag,
+                        rebookedAfterCancel = rebookedAfterCancelVal
+                    )
                     return
                 }
 
@@ -6567,13 +6802,25 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             val flag = jObj.optInt(com.inride.client.core.fcm.NotificationConstant.KEY_FLAG, 0)
 
             // Short-circuit cancel flow
-            if (flag == PushFlags.RIDE_REJECTED_BY_DRIVER.getOrdinal()) {
+            if (flag == PushFlags.RIDE_REJECTED_BY_DRIVER.getOrdinal() || flag == 20 || flag == 402 || flag == 328) {
                 val cancelMsg = jObj.optString("message", getString(R.string.driver_cancelled_ride))
                 val engagementId = try {
                     val dataObj = jObj.optJSONObject("data")
                     dataObj?.optString("engagement_id", "") ?: jObj.optString("engagement_id", "")
                 } catch (e: Exception) { "" }
-                handleDriverCancelledRide(cancelMsg, engagementId, "SOCKET")
+                val userRealloc = jObj.optInt("user_reallocation", if (flag == 402 || flag == 328) 1 else 0)
+                val rebookedAfterCancelVal = (flag == 328) || (jObj.optInt("rebooked_after_cancel", 0) == 1)
+
+                // session_started is NOT read from socket payload.
+                // handleDriverCancelledRide will trigger API call to get the real value.
+                handleDriverCancelledRide(
+                    message = cancelMsg,
+                    engagementId = engagementId,
+                    source = "SOCKET",
+                    userReallocation = userRealloc,
+                    flag = flag,
+                    rebookedAfterCancel = rebookedAfterCancelVal
+                )
                 return
             }
 

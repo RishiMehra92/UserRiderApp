@@ -371,6 +371,11 @@ class OfferYourFareActivity : BaseComposeActivity(), Internetchange {
             params["short_drop_address"] =
                 shortDrop.ifEmpty { params["drop_location_address"] ?: "" }
             HomeUtil().putDefaultParams(params)
+            try {
+                Preferences.save(this, "LAST_START_BID_PARAMS", Gson().toJson(params))
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
 
             android.util.Log.d(
                 "START_BID_PARAMS",

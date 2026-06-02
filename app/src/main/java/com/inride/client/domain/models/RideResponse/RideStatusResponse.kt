@@ -26,6 +26,8 @@ data class RideStatusResponse(
     @SerializedName("session_id") @Expose var sessionId: Int? = null,
     @SerializedName("latitude") @Expose var latitude: Double? = null,
     @SerializedName("longitude") @Expose var longitude: Double? = null,
+    @SerializedName("pickup_latitude") @Expose var pickupLatitude: Double? = null,
+    @SerializedName("pickup_longitude") @Expose var pickupLongitude: Double? = null,
     @SerializedName("pickup_location_address") @Expose var pickupLocationAddress: String? = null,
     @SerializedName("op_drop_latitude") @Expose var opDropLatitude: Double? = null,
     @SerializedName("op_drop_longitude") @Expose var opDropLongitude: Double? = null,
@@ -56,5 +58,8 @@ data class RideStatusResponse(
     @SerializedName("customer_ride_warning") @Expose var customer_ride_warning: String? = null,
     @SerializedName("activeBids") @Expose var activeBids: List<ActiveBid>? = null,
     @SerializedName("slot_matched") @Expose var slot_matched: Int? = null,
-    @SerializedName("slot_hour") @Expose var slot_hour: Double? = null
+    @SerializedName("slot_hour") @Expose var slot_hour: Double? = null,
+    @SerializedName("session_timer") @Expose var sessionTimer: Int? = null,
+    @SerializedName("user_reallocation") @Expose var userReallocation: Int? = null,
+    @SerializedName("sessionRequestTime") @Expose var sessionRequestTime: Int? = null
 )

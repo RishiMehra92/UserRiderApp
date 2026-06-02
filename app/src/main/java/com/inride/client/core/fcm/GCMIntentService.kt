@@ -431,7 +431,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             val flag = jObj?.optInt(NotificationConstant.Companion.KEY_FLAG, 0) ?: 0
 
             // Exclude critical flags from FCM skip. We want redundancy for transitions like RIDE_ENDED (3).
-            val isCriticalFlag = flag == 3 || flag == 5 || flag == 20 || flag == 134 || flag == 2 || flag == PushFlags.SUPPORT_CHAT_MESSAGE.getOrdinal()
+            val isCriticalFlag = flag == 3 || flag == 5 || flag == 20 || flag == 134 || flag == 2 || flag == PushFlags.SUPPORT_CHAT_MESSAGE.getOrdinal() || flag == 328
 
             if (isAppInForeground && isSocketConnected) {
                 // Critical flags (3=RIDE_ENDED, 134=Rating) are handled by the socket/activity UI logic
@@ -509,9 +509,13 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                             notificationManager(this, title, message1, playSound, flag)
                             callApiLoginAccessToken(this)
                         }
-                        PushFlags.RIDE_REJECTED_BY_DRIVER.getOrdinal() -> {
+                        PushFlags.RIDE_REJECTED_BY_DRIVER.getOrdinal(), PushFlags.CHANGE_STATE.getOrdinal(), 402, 20, 328 -> {
                             val logTag = "CUSTOMER_RIDE_CANCEL_FLOW"
                             val engagementId = jObj.optString("engagement_id", "")
+                            val userReallocation = jObj.optInt("user_reallocation", 0)
+                            
+                            // Reallocation (Flag 20 / 402) will be handled by HomeActivity's handleDriverCancelledRide
+                            // We just let this flow through as a normal cancel so it triggers the EventBus/Notification.
                             val cancelMsg = message1.ifBlank {
                                 this.getString(R.string.driver_cancelled_ride)
                             }
@@ -530,7 +534,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                                     "duplicate_ignored=true"
                                 )
                             } else {
-                                notificationForDriverCancelledRide(this, cancelMsg, engagementId)
+                                notificationForDriverCancelledRide(this, cancelMsg, engagementId, flag)
                             }
                         }
                         PushFlags.WAITING_STARTED.getOrdinal(),
@@ -641,10 +645,15 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                 resultCall.enqueue(object : Callback<RideStatusResponse?> {
                     override fun onResponse(call: Call<RideStatusResponse?>, response: Response<RideStatusResponse?>) {
                         val body = response.body() ?: return
-                        if (ApiResponseFlags.ENGAGEMENT_DATA.getOrdinal() == body.flag) {
+                        if (ApiResponseFlags.ENGAGEMENT_DATA.getOrdinal() == body.flag || body.flag == 402 || body.flag == 328) {
                             val gson = Gson()
                             Preferences.save(mContext, Preferences.LAST_RIDE_DATA, "")
                             val lastEngagementInfoList = body.lastEngagementInfo
+                            
+                            val uRealloc = body.userReallocation ?: lastEngagementInfoList?.firstOrNull()?.userReallocation
+                            val status = lastEngagementInfoList?.firstOrNull()?.status
+                            // Reallocation handled by HomeActivity
+
                             if (lastEngagementInfoList != null && lastEngagementInfoList.isNotEmpty() && (body.flag == 132 || body.flag == 105)) {
                                 val lastEngagementInfo = lastEngagementInfoList[0]
                                 val mLastEngagmentData = gson.toJson(lastEngagementInfo)
@@ -758,10 +767,15 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
     }
 
     private fun decryptedDataGetCurrentUserStatus(mDataResponse: RideStatusResponse, mContext: Context) {
-        if (ApiResponseFlags.ENGAGEMENT_DATA.getOrdinal() == mDataResponse.flag) {
+        if (ApiResponseFlags.ENGAGEMENT_DATA.getOrdinal() == mDataResponse.flag || mDataResponse.flag == 402 || mDataResponse.flag == 328) {
             val gson = Gson()
             Preferences.save(mContext, Preferences.LAST_RIDE_DATA, "")
             val lastEngagementInfoList = mDataResponse.lastEngagementInfo
+            
+            val uRealloc = mDataResponse.userReallocation ?: lastEngagementInfoList?.firstOrNull()?.userReallocation
+            val status = lastEngagementInfoList?.firstOrNull()?.status
+            // Reallocation handled by HomeActivity
+
             if (lastEngagementInfoList != null && lastEngagementInfoList.isNotEmpty() && (mDataResponse.flag == 132 || mDataResponse.flag == 105)) {
                 val lastEngagementInfo = lastEngagementInfoList[0]
                 val mLastEngagmentData = gson.toJson(lastEngagementInfo)
@@ -965,8 +979,9 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
         }
 
         @JvmStatic
-        fun notificationForDriverCancelledRide(context: Context, message: String, engagementId: String) {
+        fun notificationForDriverCancelledRide(context: Context, message: String, engagementId: String, flag: Int = 0) {
             try {
+                playDriverCancelSound(context)
                 val notifManager = getNotificationManager(context, NotificationConstant.NOTIF_CHANNEL_RIDE_CANCELLED)
                 val whenTime = System.currentTimeMillis()
 
@@ -976,6 +991,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                         putExtra("RideCancelSource", "DRIVER_CANCEL_PUSH")
                         putExtra("driver_cancel_message", message)
                         putExtra("driver_cancel_engagement_id", engagementId)
+                        putExtra("is_reallocation_push", flag == 328)
                     }
                 } else {
                     Intent(context, ChooseLoginActivity::class.java)
@@ -1340,6 +1356,20 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                     lightColor = Color.GREEN
                 }
                 manager.createNotificationChannel(silentChannel)
+
+                // 3. Driver Cancelled Ride Channel (Silent, we play sound manually via MediaPlayer)
+                val cancelChannel = NotificationChannel(
+                    NotificationConstant.NOTIF_CHANNEL_RIDE_CANCELLED,
+                    "Ride Cancellations",
+                    NotificationManager.IMPORTANCE_HIGH
+                ).apply {
+                    description = "Notifications for ride cancellations by drivers"
+                    setSound(null, null)
+                    enableVibration(true)
+                    enableLights(true)
+                    lightColor = Color.RED
+                }
+                manager.createNotificationChannel(cancelChannel)
             }
         }
 

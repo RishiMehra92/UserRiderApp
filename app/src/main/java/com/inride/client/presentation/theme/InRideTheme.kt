@@ -41,6 +41,7 @@ object InRideColors {
     val hintColor = Color(0xFFE0E0E0)
     val Red = Color(0xFFC91D2B)
     val RedNew = Color(0xFFE00000)
+    val Orange = Color(0xFFF2994A)
 //    val Pink = Color(0xFFFD15B3)
     val LightPink = Color(0xFFFDF0F6)
     val GreyText = Color(0xFF595968)

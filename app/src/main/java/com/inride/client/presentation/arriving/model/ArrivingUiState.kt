@@ -12,6 +12,7 @@ enum class RidePhase {
     STARTED,         // Ride in progress, heading to destination
     RIDE_ON_RIDE,    // Current ride done, next pickup queued
     WAITING_SESSION, // Session exists, waiting for driver assignment
+    REALLOCATING,    // Driver cancelled, finding another driver
     UNKNOWN
 }
 
@@ -118,6 +119,12 @@ data class ArrivingUiState(
 
     // Callback timer
     val callbackTimerSeconds: Int = 0,
+
+    // Reallocation state
+    val isReallocating: Boolean = false,
+    val reallocationProgress: Int = 100,
+    val reallocationTimerSeconds: Int = 0,
+    val showReallocationTimeoutDialog: Boolean = false,
 
     // Error
     val errorMessage: String? = null

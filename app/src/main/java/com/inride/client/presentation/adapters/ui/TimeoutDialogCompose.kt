@@ -18,6 +18,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.components.PoppinsText
+import androidx.compose.ui.res.stringResource
+import com.inride.client.R
+
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.draw.clip
 
 /**
  * Composable for Timeout Dialog (ArrvingDriverActivity.java)
@@ -25,19 +33,22 @@ import com.inride.client.presentation.components.PoppinsText
  */
 @Composable
 fun TimeoutDialog(
+    message: String = stringResource(R.string.no_driver_nearby_try_again),
+    onRetry: (() -> Unit)? = null,
     onConfirm: () -> Unit = {}
 ) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
             .background(InRideColors.White)
-            .padding(10.dp),
+            .padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
         // Title
         PoppinsText(
-            text = "Oops!",
+            text = stringResource(R.string.oops),
             fontSize = 16.sp,
             fontWeight = FontWeight.Medium,
             color = InRideColors.Black,
@@ -49,7 +60,7 @@ fun TimeoutDialog(
 
         // Message
         PoppinsText(
-            text = "No driver nearby. Try again",
+            text = message,
             fontSize = 14.sp,
             color = InRideColors.Black,
             textAlign = TextAlign.Center,
@@ -58,26 +69,80 @@ fun TimeoutDialog(
                 .padding(top = 10.dp, bottom = 10.dp)
         )
 
-        // OK Button
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(35.dp)
-                .background(
-                    color = InRideColors.RedNew,
-                    shape = RoundedCornerShape(8.dp)
+        // Buttons
+        if (onRetry != null) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 10.dp, bottom = 10.dp),
+                horizontalArrangement = Arrangement.SpaceEvenly
+            ) {
+                // Retry Button
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(45.dp)
+                        .padding(end = 8.dp)
+                        .background(
+                            color = androidx.compose.ui.graphics.Color(0xFFF3F4F6),
+                            shape = RoundedCornerShape(16.dp)
+                        )
+                        .clickable { onRetry() },
+                    contentAlignment = Alignment.Center
+                ) {
+                    PoppinsText(
+                        text = stringResource(R.string.retry),
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = InRideColors.Black,
+                        textAlign = TextAlign.Center
+                    )
+                }
+
+                // OK Button
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(45.dp)
+                        .padding(start = 8.dp)
+                        .background(
+                            color = InRideColors.DarkBlue, // or a suitable dark theme color
+                            shape = RoundedCornerShape(16.dp)
+                        )
+                        .clickable { onConfirm() },
+                    contentAlignment = Alignment.Center
+                ) {
+                    PoppinsText(
+                        text = stringResource(R.string.button_ok),
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = InRideColors.White,
+                        textAlign = TextAlign.Center
+                    )
+                }
+            }
+        } else {
+            // Original Single OK Button
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(35.dp)
+                    .background(
+                        color = InRideColors.RedNew,
+                        shape = RoundedCornerShape(8.dp)
+                    )
+                    .clickable { onConfirm() }
+                    .padding(horizontal = 25.dp, vertical = 5.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                PoppinsText(
+                    text = stringResource(R.string.button_ok),
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = InRideColors.White,
+                    textAlign = TextAlign.Center
                 )
-                .clickable { onConfirm() }
-                .padding(horizontal = 25.dp, vertical = 5.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            PoppinsText(
-                text = "OK",
-                fontSize = 15.sp,
-                fontWeight = FontWeight.Bold,
-                color = InRideColors.White,
-                textAlign = TextAlign.Center
-            )
+            }
         }
     }
 }

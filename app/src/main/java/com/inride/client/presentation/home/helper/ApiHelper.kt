@@ -2879,16 +2879,103 @@ class ApiHelper(private val activity: HomeActivity) {
                         call: Call<RideStatusResponse?>,
                         response: Response<RideStatusResponse?>
                     ) {
-                        if (ApiResponseFlags.ENGAGEMENT_DATA.getOrdinal() == response.body()!!.flag) {
+                        val body = response.body() ?: return
+                        val flag = body.flag ?: 0
+                        val engagementInfo = body.lastEngagementInfo
+                        val rebookedAfterCancel = body.rebooked_after_cancel ?: engagementInfo?.firstOrNull()?.rebooked_after_cancel ?: 0
+                        val sessionStarted = body.sessionStarted ?: 0
+                        
+                        if (rebookedAfterCancel == 1) {
+                            if (flag == 105 && sessionStarted != 0) {
+                                val pickupAddress = body.pickupLocationAddress
+                                val dropAddress = body.dropLocationAddress
+                                val pickupLat = body.pickupLatitude
+                                val pickupLng = body.pickupLongitude
+                                val dropLat = body.opDropLatitude
+                                val dropLng = body.opDropLongitude
+                                val fare = body.finalSettledFare
+                                val currency = body.currency
+                                val paymentDesc = body.payment_description
+                                val warning = body.customer_ride_warning
+                                val timerDuration = body.sessionRequestTime ?: body.sessionTimer ?: 30
+                                val sessionId = body.sessionId?.toString() ?: ""
+                                val engagementId = engagementInfo?.firstOrNull()?.engagementId?.toString() ?: body.sessionId?.toString() ?: ""
+                                
+                                logger.d("RIDE_REALLOCATION_LOG ApiHelper: Reallocation active (flag=105, sessionStarted=$sessionStarted, rebookedAfterCancel=1) with engagementId=$engagementId")
+                                activity.handleDriverCancelledRide(
+                                    message = "Looking for driver...",
+                                    engagementId = engagementId,
+                                    source = "API_HELPER",
+                                    userReallocation = 1,
+                                    flag = flag,
+                                    pickupAddress = pickupAddress,
+                                    dropAddress = dropAddress,
+                                    pickupLat = pickupLat,
+                                    pickupLng = pickupLng,
+                                    dropLat = dropLat,
+                                    dropLng = dropLng,
+                                    fare = fare,
+                                    currency = currency,
+                                    paymentDesc = paymentDesc,
+                                    warning = warning,
+                                    timerDuration = timerDuration,
+                                    sessionId = sessionId,
+                                    showTimeoutImmediately = false,
+                                    sessionStarted = sessionStarted,
+                                    rebookedAfterCancel = true
+                                )
+                                return
+                            }
+                            if (flag == 402) {
+                                val pickupAddress = body.pickupLocationAddress
+                                val dropAddress = body.dropLocationAddress
+                                val pickupLat = body.pickupLatitude
+                                val pickupLng = body.pickupLongitude
+                                val dropLat = body.opDropLatitude
+                                val dropLng = body.opDropLongitude
+                                val fare = body.finalSettledFare
+                                val currency = body.currency
+                                val paymentDesc = body.payment_description
+                                val warning = body.customer_ride_warning
+                                val timerDuration = body.sessionRequestTime ?: body.sessionTimer ?: 30
+                                val sessionId = body.sessionId?.toString() ?: ""
+                                val engagementId = engagementInfo?.firstOrNull()?.engagementId?.toString() ?: body.sessionId?.toString() ?: ""
+
+                                logger.d("RIDE_REALLOCATION_LOG ApiHelper: Reallocation timeout (flag=402, rebookedAfterCancel=1) with engagementId=$engagementId")
+                                activity.handleDriverCancelledRide(
+                                    message = "Timeout",
+                                    engagementId = engagementId,
+                                    source = "API_HELPER",
+                                    userReallocation = 1,
+                                    flag = flag,
+                                    pickupAddress = pickupAddress,
+                                    dropAddress = dropAddress,
+                                    pickupLat = pickupLat,
+                                    pickupLng = pickupLng,
+                                    dropLat = dropLat,
+                                    dropLng = dropLng,
+                                    fare = fare,
+                                    currency = currency,
+                                    paymentDesc = paymentDesc,
+                                    warning = warning,
+                                    timerDuration = timerDuration,
+                                    sessionId = sessionId,
+                                    showTimeoutImmediately = true,
+                                    sessionStarted = sessionStarted,
+                                    rebookedAfterCancel = true
+                                )
+                                return
+                            }
+                        }
+
+                        if (ApiResponseFlags.ENGAGEMENT_DATA.getOrdinal() == response.body()!!.flag || response.body()!!.flag == 402 || response.body()!!.flag == 328) {
                             val gson = Gson()
                             gson.toJson(response.body())
                             Preferences.save(activity.mContext, Preferences.LAST_RIDE_DATA, "")
-                            val engagementInfo = response.body()?.lastEngagementInfo
                             if (engagementInfo != null && engagementInfo.isNotEmpty() &&
                                 (response.body()!!.flag == 132 || response.body()!!.flag == 105)
                             ) {
                                 val lastEngagementInfo = engagementInfo[0]
-                                
                                 val ps = lastEngagementInfo.plateStructure
                                 if (ps != null) {
                                     logger.i("PLATE_STRUCTURE: ride_creation_plate_structure_received")
@@ -2905,6 +2992,17 @@ class ApiHelper(private val activity: HomeActivity) {
                                     com.inride.client.domain.models.EngagementStatus.RIDE_ON_RIDE.getOrdinal() == lastEngagementInfo.status ||
                                     com.inride.client.domain.models.EngagementStatus.ARRIVED.getOrdinal() == lastEngagementInfo.status
                                 ) {
+                                    val isReallocating = activity.arrivingViewModel.uiState.value.isReallocating
+                                    val oldEngagementId = activity.arrivingViewModel.uiState.value.engagementId
+                                    val newEngagementId = lastEngagementInfo.engagementId?.toString()
+                                    val isNewEngagement = newEngagementId != null && newEngagementId != oldEngagementId && newEngagementId.isNotBlank() && newEngagementId != "null"
+                                    val driverAvailable = lastEngagementInfo.driverId != null && lastEngagementInfo.driverId != 0
+                                    
+                                    if (isReallocating && !isNewEngagement && !driverAvailable) {
+                                        logger.d("ApiHelper: Reallocating active, ignoring old status reconnect for engagementId=$newEngagementId")
+                                        return
+                                    }
+
                                     activity.cancelFindDriverETATime()
                                     Preferences.save(activity.mContext, Preferences.LAST_ENGAGEMENT_DATA, mLastEngagmentData)
                                     activity.rideStateManager.restoreFromEngagement(lastEngagementInfo.status)
@@ -3584,6 +3682,11 @@ class ApiHelper(private val activity: HomeActivity) {
                 }
 
                 HomeUtil().putDefaultParams(params)
+                try {
+                    Preferences.save(activity.mContext, "LAST_START_BID_PARAMS", Gson().toJson(params))
+                } catch (e: Exception) {
+                    logger.e("Failed to save LAST_START_BID_PARAMS: ${e.message}")
+                }
                 @Suppress("UNCHECKED_CAST")
                 logger.i("FindADriver Params: ${JSONObject(params as Map<Any, Any>)}")
 
@@ -3766,6 +3869,11 @@ class ApiHelper(private val activity: HomeActivity) {
                 }
 
                 HomeUtil().putDefaultParams(params)
+                try {
+                    Preferences.save(activity.mContext, "LAST_START_BID_PARAMS", Gson().toJson(params))
+                } catch (e: Exception) {
+                    logger.e("Failed to save LAST_START_BID_PARAMS (Hourly): ${e.message}")
+                }
                 @Suppress("UNCHECKED_CAST")
                 logger.i("FindADriver Params: ${JSONObject(params as Map<Any, Any>)}")
 

@@ -99,6 +99,8 @@ fun ArrivingDriverScreen(
         onMyLocationClick = onMyLocationClick,
         onDismissUpdateFare = onDismissUpdateFare,
         onConfirmUpdateFare = onConfirmUpdateFare,
+        onRetryReallocationTimeout = { viewModel.retryReallocation() },
+        onConfirmReallocationTimeout = { viewModel.dismissReallocationTimeoutDialog() },
         onBottomSheetHeightChanged = onBottomSheetHeightChanged,
         modifier = modifier
     )
@@ -127,6 +129,8 @@ fun ArrivingDriverScreenContent(
     onMyLocationClick: () -> Unit,
     onDismissUpdateFare: () -> Unit,
     onConfirmUpdateFare: (newFare: String) -> Unit,
+    onRetryReallocationTimeout: () -> Unit,
+    onConfirmReallocationTimeout: () -> Unit,
     onBottomSheetHeightChanged: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -221,6 +225,13 @@ fun ArrivingDriverScreenContent(
                         RidePhase.WAITING_SESSION -> {
                             LookingForDriverCard(
                                 progress = state.lookingProgress,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+                        RidePhase.REALLOCATING -> {
+                            ReallocatingDriverCard(
+                                state = state,
+                                onCancelRide = onCancelRide,
                                 modifier = Modifier.fillMaxWidth()
                             )
                         }
@@ -330,6 +341,19 @@ fun ArrivingDriverScreenContent(
                     onConfirm = onConfirmUpdateFare,
                     onDismiss = onDismissUpdateFare,
                     modifier = Modifier.fillMaxWidth()
+                )
+            }
+        }
+
+        // ── Reallocation Timeout Dialog ──
+        if (state.showReallocationTimeoutDialog) {
+            androidx.compose.ui.window.Dialog(
+                onDismissRequest = { /* No-op, force click on button */ }
+            ) {
+                com.inride.client.presentation.adapters.ui.TimeoutDialog(
+                    message = stringResource(R.string.reallocation_timeout_desc),
+                    onRetry = onRetryReallocationTimeout,
+                    onConfirm = onConfirmReallocationTimeout
                 )
             }
         }

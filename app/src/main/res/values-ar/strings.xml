@@ -763,5 +763,7 @@
     <string name="sar">ر.س</string>
     <string name="unable_to_connect_server">غير قادر على الاتصال بالخادم</string>
     <string name="set_location_on_map">تحديد الموقع على الخريطة</string>
+    <string name="reallocation_timeout_desc">نأسف! لم نتمكن من العثور على أي كابتن قريب منك حالياً. يرجى المحاولة مرة أخرى.</string>
+    <string name="retry">حاول ثانية</string>
 </resources>
 

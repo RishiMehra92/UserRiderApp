@@ -164,6 +164,23 @@ class ArrivingDriverRepository @Inject constructor(
         }
     }
 
+    suspend fun startBid(params: Map<String, String>): Result<JsonObject> = withContext(Dispatchers.IO) {
+        try {
+            val response = getApiService().startBid(params)
+            if (response.isSuccessful && response.body() != null) {
+                Result.success(response.body()!!)
+            } else {
+                val errorMsg = response.errorBody()?.string() ?: "Unknown error"
+                logger.e("startBid API error: ${response.code()} - $errorMsg")
+                Result.failure(Exception("API error: ${response.code()}"))
+            }
+        } catch (e: Exception) {
+            logger.e("startBid Network error: ${e.message}", e)
+            Result.failure(e)
+        }
+    }
+
+
     // ─── Location Updates ──────────────────────────────────────────────
     suspend fun updateLocationAPI(params: Map<String, String>): Result<JsonObject> = safeApiCall {
         val mutableParams = java.util.HashMap(params)
