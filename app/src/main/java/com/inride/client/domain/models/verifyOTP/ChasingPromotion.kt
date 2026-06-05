@@ -20,6 +20,7 @@ data class ChasingPromotion(
     @SerializedName("toRides") @Expose val toRides: Int = 0,
     @SerializedName("promo_image") @Expose val promoImage: String = "",
     @SerializedName("isExpired") @Expose val isExpired: Int = 0,
+    @SerializedName("end_on") @Expose val endOn: String = "",
     @SerializedName("cashbackeyList") @Expose val cashbackeyList: List<ChasingCashbackey> = emptyList()
 )
 

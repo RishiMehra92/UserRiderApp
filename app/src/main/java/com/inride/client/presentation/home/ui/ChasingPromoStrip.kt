@@ -193,6 +193,8 @@ fun ChasingPromoStrip(
         )
     }
 
+    val timerStr by com.inride.client.presentation.home.helper.ChasingPromotionManager.remainingTimeStr.collectAsState()
+
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -201,6 +203,65 @@ fun ChasingPromoStrip(
             .then(if (onClick != null) Modifier.clickable { onClick() } else Modifier)
             .padding(start = 16.dp, top = 14.dp, end = 16.dp, bottom = 22.dp)
     ) {
+        // ─── Live Timer Display ───
+        if (timerStr.isNotEmpty()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 10.dp),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                // Parse the timerStr: "Expires in XX day XX hrs XX min XX sec"
+                // Split by spaces to extract values: ["Expires", "in", "XX", "day", "XX", "hrs", "XX", "min", "XX", "sec"]
+                val parts = timerStr.split(" ")
+                if (parts.size >= 10) {
+                    PoppinsText(
+                        text = "Expires in ",
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = Color.White.copy(alpha = 0.8f)
+                    )
+                    
+                    @Composable
+                    fun TimerBox(value: String, label: String) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Box(
+                                modifier = Modifier
+                                    .background(Color.White, RoundedCornerShape(4.dp))
+                                    .padding(horizontal = 4.dp, vertical = 2.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                PoppinsText(
+                                    text = value,
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color(0xFF0D1B3E)
+                                )
+                            }
+                            PoppinsText(
+                                text = " $label ",
+                                fontSize = 11.sp,
+                                color = Color.White
+                            )
+                        }
+                    }
+
+                    TimerBox(parts[2], "day")
+                    TimerBox(parts[4], "hrs")
+                    TimerBox(parts[6], "min")
+                    TimerBox(parts[8], "sec")
+                } else {
+                    PoppinsText(
+                        text = timerStr,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = Color.White
+                    )
+                }
+            }
+        }
+
         // ─── Row 1: Left Discount [Dot-Segment-Dot-Segment-Dot...] Right Target/Flag ───
         Row(
             modifier = Modifier.fillMaxWidth(),

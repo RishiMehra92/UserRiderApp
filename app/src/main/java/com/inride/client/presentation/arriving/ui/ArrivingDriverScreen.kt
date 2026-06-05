@@ -8,6 +8,8 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
  import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.text.style.TextAlign
  import androidx.compose.material3.BottomSheetScaffold
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SheetValue
@@ -101,6 +103,8 @@ fun ArrivingDriverScreen(
         onConfirmUpdateFare = onConfirmUpdateFare,
         onRetryReallocationTimeout = { viewModel.retryReallocation() },
         onConfirmReallocationTimeout = { viewModel.dismissReallocationTimeoutDialog() },
+        onDismissReallocationCancel = { viewModel.dismissReallocationCancelConfirm() },
+        onConfirmReallocationCancel = { viewModel.confirmReallocationCancel() },
         onBottomSheetHeightChanged = onBottomSheetHeightChanged,
         modifier = modifier
     )
@@ -131,6 +135,8 @@ fun ArrivingDriverScreenContent(
     onConfirmUpdateFare: (newFare: String) -> Unit,
     onRetryReallocationTimeout: () -> Unit,
     onConfirmReallocationTimeout: () -> Unit,
+    onDismissReallocationCancel: () -> Unit,
+    onConfirmReallocationCancel: () -> Unit,
     onBottomSheetHeightChanged: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -148,7 +154,7 @@ fun ArrivingDriverScreenContent(
 
     Box(modifier = modifier.fillMaxSize()) {
         // ── Callback Timer Bar ──
-        if (state.callbackTimerSeconds > 0) {
+        if (state.callbackTimerSeconds > 0 && !state.isReallocating) {
             val minutes = state.callbackTimerSeconds / 60
             val seconds = state.callbackTimerSeconds % 60
             val timeStr = String.format("%02d:%02d", minutes, seconds)
@@ -355,6 +361,78 @@ fun ArrivingDriverScreenContent(
                     onRetry = onRetryReallocationTimeout,
                     onConfirm = onConfirmReallocationTimeout
                 )
+            }
+        }
+
+        // ── Reallocation Cancel Confirm Dialog ──
+        if (state.showReallocationCancelConfirmDialog) {
+            androidx.compose.ui.window.Dialog(
+                onDismissRequest = onDismissReallocationCancel
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(Color.White)
+                        .padding(24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    com.inride.client.presentation.components.PoppinsText(
+                        text = stringResource(R.string.cancel_ride),
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.Black,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+                    com.inride.client.presentation.components.PoppinsText(
+                        text = stringResource(R.string.are_you_sure_you_want_to_cancel),
+                        fontSize = 14.sp,
+                        color = Color.Black,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Spacer(modifier = Modifier.height(24.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        // "No" button
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(45.dp)
+                                .background(Color(0xFFF3F4F6), RoundedCornerShape(24.dp))
+                                .clickable { onDismissReallocationCancel() },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            com.inride.client.presentation.components.PoppinsText(
+                                text = stringResource(R.string.no),
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.Black
+                            )
+                        }
+
+                        // "Yes" button
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(45.dp)
+                                .background(com.inride.client.presentation.theme.InRideColors.DarkBlue, RoundedCornerShape(24.dp))
+                                .clickable { onConfirmReallocationCancel() },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            com.inride.client.presentation.components.PoppinsText(
+                                text = stringResource(R.string.yes),
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.White
+                            )
+                        }
+                    }
+                }
             }
         }
     }

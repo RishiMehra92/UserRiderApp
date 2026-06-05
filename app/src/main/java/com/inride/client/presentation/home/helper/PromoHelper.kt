@@ -307,65 +307,8 @@ class PromoHelper(private val activity: HomeActivity) {
             activity.setChasingBannerVisibility(false)
             return false
         }
-        val json = Preferences.get(activity.mContext, Preferences.KEY_CHASING_PROMOTION)
-        if (json.isNullOrBlank()) {
-            activity.chasingPromoBannerState = ChasingPromoBannerUiState(isVisible = false)
-            activity.setChasingBannerVisibility(false)
-            android.util.Log.d("CHASING_PROMO", "chasing_banner_hidden: no data in preferences")
-            return false
-        }
-        try {
-            val type = object : TypeToken<List<ChasingPromotion>>() {}.type
-            val tiers: List<ChasingPromotion> = GsonBuilder().create().fromJson(json, type) ?: emptyList()
-            if (tiers.isEmpty()) {
-                activity.chasingPromoBannerState = ChasingPromoBannerUiState(isVisible = false)
-                activity.setChasingBannerVisibility(false)
-                android.util.Log.d("CHASING_PROMO", "chasing_banner_hidden: empty list")
-                return false
-            }
-            val selection = com.inride.client.presentation.home.ui.ChasingPromoSelector.select(tiers)
-            val selected = selection.selected
-            
-            if (selected == null) {
-                activity.chasingPromoBannerState = ChasingPromoBannerUiState(isVisible = false)
-                activity.setChasingBannerVisibility(false)
-                android.util.Log.d("CHASING_PROMO", "chasing_banner_hidden: no active/selected promotion found")
-                return false
-            }
-
-            var maxPerUser = 0
-            var ridesTaken = 0
-            val promoJson = Preferences.get(activity.mContext, Preferences.KEY_PROMO_SETTING)
-            if (!promoJson.isNullOrEmpty()) {
-                try {
-                    val promoSetting = GsonBuilder().create().fromJson<PromoSetting>(
-                        promoJson,
-                        object : TypeToken<PromoSetting?>() {}.type
-                    )
-                    maxPerUser = promoSetting?.max_per_user ?: 0
-                    ridesTaken = promoSetting?.rides_taken ?: 0
-                } catch (e: Exception) {
-                    logger.e("Failed to parse promo settings in refreshChasingBanner", e)
-                }
-            }
-
-            activity.chasingPromoBannerState = ChasingPromoBannerUiState(
-                isVisible = true,
-                tiers = tiers,
-                ridesTaken = ridesTaken,
-                maxPerUser = maxPerUser,
-                selectedPromotion = selected,
-                nextPromotion = selection.next,
-                showEndFlag = selection.showEndFlag
-            )
-            activity.setChasingBannerVisibility(true)
-            android.util.Log.d("CHASING_PROMO", "chasing_banner_shown: selected=${selected.title}, next=${selection.next?.title}, showEndFlag=${selection.showEndFlag}")
-            return true
-        } catch (e: Exception) {
-            activity.chasingPromoBannerState = ChasingPromoBannerUiState(isVisible = false)
-            activity.setChasingBannerVisibility(false)
-            android.util.Log.e("CHASING_PROMO", "chasing_banner_parse_error: ${e.message}")
-            return false
-        }
+        val isVisible = ChasingPromotionManager.bannerUiState.value.isVisible
+        activity.setChasingBannerVisibility(isVisible)
+        return isVisible
     }
 }

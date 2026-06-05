@@ -55,6 +55,8 @@ class StartBidRepository @Inject constructor(
         return execute { polylineApiService.createPolyLineDynamic(fullUrl) }
     }
 
-    suspend fun getDirection(url: String): BaseResult<JsonObject> =
-        execute { openStreetApiService.getGoogleDirection(url) }
+    suspend fun getDirection(url: String): BaseResult<JsonObject> {
+        val resolvedUrl = Constants.resolveBaseUrl(url)
+        return execute { openStreetApiService.getGoogleDirection(resolvedUrl) }
+    }
 }

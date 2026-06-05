@@ -512,6 +512,7 @@ class OTPConfirmScreen : BaseComposeActivity() {
                 // (same process), so HomeActivity reads the fresh token without waiting
                 // for the disk flush that commit() forces synchronously.
                 editor.apply()
+                com.inride.client.presentation.home.helper.ChasingPromotionManager.refresh(this@OTPConfirmScreen)
 
                 // Cache values needed on Main thread
                 val userid = data.userId

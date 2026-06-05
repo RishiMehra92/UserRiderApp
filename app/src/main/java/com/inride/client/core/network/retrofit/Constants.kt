@@ -112,4 +112,15 @@ object Constants {
     @JvmStatic
     fun ensureTrailingSlash(url: String): String =
         if (url.endsWith("/")) url else "$url/"
+
+    @JvmStatic
+    fun resolveBaseUrl(url: String): String {
+        if (IS_DEV_MODE) {
+            return url
+                .replace("https://api.inride-admin.com/engagement/", "https://api-dev.inride-admin.com/engagement/")
+                .replace("https://api.inride-admin.com/ors/", "https://api-dev.inride-admin.com/ors/")
+                .replace("https://api.inride-admin.com/", "https://api-dev.inride-admin.com/")
+        }
+        return url
+    }
 }

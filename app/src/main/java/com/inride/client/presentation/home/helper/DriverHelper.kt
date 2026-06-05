@@ -636,7 +636,7 @@ class DriverHelper(private val activity: HomeActivity) {
         val sessionStarted = mDataResponse.sessionStarted ?: 0
 
         if (rebookedAfterCancel == 1) {
-            if (flag == 105 && sessionStarted != 0) {
+            if (flag == 105) {
                 val pickupAddress = mDataResponse.pickupLocationAddress
                 val dropAddress = mDataResponse.dropLocationAddress
                 val pickupLat = mDataResponse.pickupLatitude

@@ -102,5 +102,9 @@ data class LastEngagementInfo(
     @SerializedName("ride_accept_time") @Expose var ride_accept_time: String? = null,
     @SerializedName("plate_number_ids") @Expose var plateNumberIds: String? = null,
     @SerializedName("plate_letter_ids") @Expose var plateLetterIds: String? = null,
-    @SerializedName("plate_structure") @Expose var plateStructure: PlateStructure? = null
+    @SerializedName("plate_structure") @Expose var plateStructure: PlateStructure? = null,
+    @SerializedName("is_ror") @Expose var isRor: Int? = null,
+    @SerializedName("active_target_latitude") @Expose var activeTargetLatitude: Double? = null,
+    @SerializedName("active_target_longitude") @Expose var activeTargetLongitude: Double? = null,
+    @SerializedName("active_ride_status") @Expose var activeRideStatus: Int? = null
 )

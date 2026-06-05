@@ -33,7 +33,9 @@ class MarkerHelper {
 
     companion object {
         /** Scale factor for source/destination/no-driver markers */
-        const val MARKER_SCALE = 0.60f
+        const val MARKER_SCALE = 0.25f
+        /** Scale factor for ETA timer markers */
+        const val TIMER_MARKER_SCALE = 0.60f
         /** Scale factor for arrived/schedule text markers (slightly larger for readability) */
         const val MARKER_SCALE_ARRIVED = 0.9f
 
@@ -95,8 +97,8 @@ class MarkerHelper {
         val canvas = Canvas(bitmap)
         markerLayout.draw(canvas)
         // Scale down the marker
-        val scaledWidth = (bitmap.width * MARKER_SCALE).toInt()
-        val scaledHeight = (bitmap.height * MARKER_SCALE).toInt()
+        val scaledWidth = (bitmap.width * TIMER_MARKER_SCALE).toInt()
+        val scaledHeight = (bitmap.height * TIMER_MARKER_SCALE).toInt()
         val result = Bitmap.createScaledBitmap(bitmap, scaledWidth, scaledHeight, true)
         storeMarkerCache[cacheKey] = result
         return result

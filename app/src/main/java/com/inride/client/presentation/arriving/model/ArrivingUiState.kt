@@ -27,6 +27,13 @@ data class ArrivingUiState(
     val sessionId: String = "",
     val engagementId: String = "",
     val isRideOnRide: Boolean = false,
+    val isRor: Int = 0,
+    val activeTargetLocation: LatLng? = null,
+    val activeRideStatus: Int = 0,
+
+    // True when the driver is still finishing another ride (ROR active).
+    // Drives: "Arriving" label, disabled Chat/Call/Share/EditDest/UpdateLocation.
+    val isRideOnRideActive: Boolean = false,
 
     // Driver info
     val driverInfo: DriverUiInfo = DriverUiInfo(),
@@ -125,6 +132,7 @@ data class ArrivingUiState(
     val reallocationProgress: Int = 100,
     val reallocationTimerSeconds: Int = 0,
     val showReallocationTimeoutDialog: Boolean = false,
+    val showReallocationCancelConfirmDialog: Boolean = false,
 
     // Error
     val errorMessage: String? = null

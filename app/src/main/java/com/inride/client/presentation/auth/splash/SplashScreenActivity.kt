@@ -257,7 +257,7 @@ class SplashScreenActivity : BaseComposeActivity() {
         val cachedUrl = Preferences.get(this, Preferences.REMOTE_BASE_URL)
         val accessToken = Preferences.get(this, Preferences.ACCESS_TOKEN).orEmpty()
 
-        if (!cachedUrl.isNullOrEmpty() && accessToken.isNotEmpty()) {
+        if (!Constants.IS_DEV_MODE && !cachedUrl.isNullOrEmpty() && accessToken.isNotEmpty()) {
             fastPathUrl = cachedUrl  // remember which URL fast path used
             Constants.BASE_URL = cachedUrl
             logger.d("Fast-path login starting with URL: $cachedUrl")
@@ -451,8 +451,9 @@ class SplashScreenActivity : BaseComposeActivity() {
             for (i in 0 until maxUrlRetries) {
                 val key = if (i == 0) "prod_url_client" else "prod_url_client$i"
                 if (jsonConfig.has(key)) {
-                    baseUrls.add(jsonConfig.getString(key))
-                    logger.d("URL[$i] loaded: key=$key → ${jsonConfig.getString(key)}")
+                    val resolvedUrl = Constants.resolveBaseUrl(jsonConfig.getString(key))
+                    baseUrls.add(resolvedUrl)
+                    logger.d("URL[$i] loaded: key=$key → $resolvedUrl")
                 } else {
                     logger.w("URL[$i] key=$key not found in remote config — stopping URL collection")
                     break
@@ -490,17 +491,19 @@ class SplashScreenActivity : BaseComposeActivity() {
             // WebSocket/Socket URLs
             val wssPUD = jsonConfig.optString("prod_url_driver3", "")
             if (wssPUD.isNotEmpty()) {
-                Preferences.save(this, Preferences.WEBSOCKET_URL, wssPUD)
+                Preferences.save(this, Preferences.WEBSOCKET_URL, Constants.resolveBaseUrl(wssPUD))
             }
             jsonConfig.optString("socket_url", "").takeIf { it.isNotEmpty() }
                 ?.let {
-                    SocketConstant.SERVER_URL = it
-                    Preferences.save(this, Preferences.REMOTE_SOCKET_URL, it)
+                    val resolved = Constants.resolveBaseUrl(it)
+                    SocketConstant.SERVER_URL = resolved
+                    Preferences.save(this, Preferences.REMOTE_SOCKET_URL, resolved)
                 }
             jsonConfig.optString("socket_5013", "").takeIf { it.isNotEmpty() }
                 ?.let {
-                    SocketConstant.SERVER_URL_REQUEST = it
-                    Preferences.save(this, Preferences.REMOTE_SOCKET_REQUEST_URL, it)
+                    val resolved = Constants.resolveBaseUrl(it)
+                    SocketConstant.SERVER_URL_REQUEST = resolved
+                    Preferences.save(this, Preferences.REMOTE_SOCKET_REQUEST_URL, resolved)
                 }
 
             // 2. Parse encryption settings (whitelisted URLs for decryption)
@@ -530,7 +533,7 @@ class SplashScreenActivity : BaseComposeActivity() {
             SocketSessionController.connectIfEligible(this, "remote_config_applied")
 
             jsonConfig.optString("payout_url", "").takeIf { it.isNotEmpty() }
-                ?.let { Preferences.save(this, Preferences.PAYOUT_BASE_URL, it) }
+                ?.let { Preferences.save(this, Preferences.PAYOUT_BASE_URL, Constants.resolveBaseUrl(it)) }
 
             // Dynamic polyline URL
             jsonConfig.optString("POLYLINE_ULR", "").takeIf { it.isNotEmpty() }
@@ -1045,6 +1048,7 @@ class SplashScreenActivity : BaseComposeActivity() {
         batch[Preferences.KEY_USER_ID] = data.userId ?: ""
         batch[Preferences.ACCESS_TOKEN] = data.accessToken ?: ""
         Preferences.saveBatch(this, batch)
+        com.inride.client.presentation.home.helper.ChasingPromotionManager.refresh(this)
     }
 
     private fun handleEngagementStatus(data: Datum, _response: VerifyOTPResponse, gson: Gson) {

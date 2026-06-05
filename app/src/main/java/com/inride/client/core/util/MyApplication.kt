@@ -67,7 +67,12 @@ open class MyApplication : MultiDexApplication(), Application.ActivityLifecycleC
 
         // Early initialization: Restore BASE_URL from Preferences so that Hilt injections
         // in Activities and ViewModels always see the correct URL from the start.
-        val cachedUrl = Preferences.get(this, Preferences.REMOTE_BASE_URL)
+        var cachedUrl = Preferences.get(this, Preferences.REMOTE_BASE_URL)
+        if (com.inride.client.core.network.retrofit.Constants.IS_DEV_MODE && cachedUrl.contains("api.inride-admin.com")) {
+            cachedUrl = com.inride.client.core.network.retrofit.Constants.resolveBaseUrl(cachedUrl)
+            Preferences.saveSync(this, Preferences.REMOTE_BASE_URL, cachedUrl)
+            logger.w("Dev mode early restored BASE_URL rewritten to dev: $cachedUrl")
+        }
         if (cachedUrl.isNotEmpty()) {
             com.inride.client.core.network.retrofit.Constants.updateBaseUrl(this, cachedUrl)
             logger.d("Early restored BASE_URL: ${com.inride.client.core.network.retrofit.Constants.BASE_URL}")
@@ -75,16 +80,30 @@ open class MyApplication : MultiDexApplication(), Application.ActivityLifecycleC
 
         // Restore dynamic polyline and geocode URLs
         Preferences.get(this, Preferences.REMOTE_POLYLINE_URL).takeIf { it.isNotEmpty() }
-            ?.let { com.inride.client.core.network.retrofit.Constants.POLYLINE_URL = com.inride.client.core.network.retrofit.Constants.ensureTrailingSlash(it) }
+            ?.let { 
+                val resolvedPolyline = com.inride.client.core.network.retrofit.Constants.resolveBaseUrl(it)
+                com.inride.client.core.network.retrofit.Constants.POLYLINE_URL = com.inride.client.core.network.retrofit.Constants.ensureTrailingSlash(resolvedPolyline) 
+            }
         Preferences.get(this, Preferences.REMOTE_REVERSE_GEOCODE_URL).takeIf { it.isNotEmpty() }
-            ?.let { com.inride.client.core.network.retrofit.Constants.REVERSE_GEOCODE_URL = it }
+            ?.let { com.inride.client.core.network.retrofit.Constants.REVERSE_GEOCODE_URL = com.inride.client.core.network.retrofit.Constants.resolveBaseUrl(it) }
 
         // Restore socket URL/path from last successful remote config so first app-start connection
         // does not fallback to hardcoded defaults.
-        Preferences.get(this, Preferences.REMOTE_SOCKET_URL).takeIf { it.isNotEmpty() }
-            ?.let { SocketConstant.SERVER_URL = it }
+        var socketUrl = Preferences.get(this, Preferences.REMOTE_SOCKET_URL)
+        if (com.inride.client.core.network.retrofit.Constants.IS_DEV_MODE && socketUrl.contains("api.inride-admin.com")) {
+            socketUrl = com.inride.client.core.network.retrofit.Constants.resolveBaseUrl(socketUrl)
+            Preferences.saveSync(this, Preferences.REMOTE_SOCKET_URL, socketUrl)
+        }
+        if (socketUrl.isNotEmpty()) {
+            SocketConstant.SERVER_URL = socketUrl
+        }
+        
+        // Also ensure SocketConstant SERVER_URL itself is resolved
+        SocketConstant.SERVER_URL = com.inride.client.core.network.retrofit.Constants.resolveBaseUrl(SocketConstant.SERVER_URL)
+        SocketConstant.SERVER_URL_REQUEST = com.inride.client.core.network.retrofit.Constants.resolveBaseUrl(SocketConstant.SERVER_URL_REQUEST)
+
         Preferences.get(this, Preferences.REMOTE_SOCKET_REQUEST_URL).takeIf { it.isNotEmpty() }
-            ?.let { SocketConstant.SERVER_URL_REQUEST = it }
+            ?.let { SocketConstant.SERVER_URL_REQUEST = com.inride.client.core.network.retrofit.Constants.resolveBaseUrl(it) }
         val cachedChatPath = Preferences.get(this, Preferences.REMOTE_CHAT_SOCKET_PATH)
         SocketConstant.CHAT_SOCKET_PATH = if (cachedChatPath.isNotEmpty()) cachedChatPath else null
         val cachedRidesPath = Preferences.get(this, Preferences.REMOTE_RIDES_SOCKET_PATH)
@@ -97,12 +116,15 @@ open class MyApplication : MultiDexApplication(), Application.ActivityLifecycleC
                     this@MyApplication,
                     "app_foreground"
                 )
+                com.inride.client.presentation.home.helper.ChasingPromotionManager.refresh(this@MyApplication)
             }
             override fun onBecameBackground() {
                 logger.w("App moved to background, disconnecting all sockets...")
                 SocketSessionController.disconnect("app_background")
             }
         })
+
+        com.inride.client.presentation.home.helper.ChasingPromotionManager.refresh(this)
 
         // Initialize network connectivity monitor
         com.inride.client.core.network.NetworkMonitor.init(this)

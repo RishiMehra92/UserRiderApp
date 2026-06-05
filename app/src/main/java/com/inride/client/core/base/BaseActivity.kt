@@ -261,7 +261,12 @@ abstract class BaseActivity : AppCompatActivity(), IBaseLocationListener {
 
     override fun onResume() {
         super.onResume()
-        Constants.BASE_URL = Preferences.get(context, Preferences.REMOTE_BASE_URL)
+        if (Constants.BASE_URL.isNullOrEmpty()) {
+            val cachedUrl = Preferences.get(context, Preferences.REMOTE_BASE_URL)
+            Constants.BASE_URL = Constants.resolveBaseUrl(cachedUrl)
+        } else {
+            Constants.BASE_URL = Constants.resolveBaseUrl(Constants.BASE_URL)
+        }
         println("Base URL" + Constants.BASE_URL)
     }
 

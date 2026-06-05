@@ -5,6 +5,8 @@ import android.content.Context
 import android.view.WindowManager
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.lifecycle.setViewTreeLifecycleOwner
+import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.inride.client.presentation.theme.InRideTheme
 
 object DialogCustomOneButtonBridge {
@@ -44,6 +46,29 @@ object DialogCustomOneButtonBridge {
         }
 
         dialog.setContentView(composeView)
+
+        // Find activity and lifecycle owners from context wrappers
+        var currentContext = context
+        var activity: android.app.Activity? = null
+        while (currentContext is android.content.ContextWrapper) {
+            if (currentContext is android.app.Activity) {
+                activity = currentContext
+                break
+            }
+            currentContext = currentContext.baseContext
+        }
+        
+        val lifecycleOwner = activity as? androidx.lifecycle.LifecycleOwner
+        val savedStateRegistryOwner = activity as? androidx.savedstate.SavedStateRegistryOwner
+        dialog.window?.decorView?.let { decorView ->
+            if (lifecycleOwner != null) {
+                decorView.setViewTreeLifecycleOwner(lifecycleOwner)
+            }
+            if (savedStateRegistryOwner != null) {
+                decorView.setViewTreeSavedStateRegistryOwner(savedStateRegistryOwner)
+            }
+        }
+
         dialog.show()
         return dialog
     }

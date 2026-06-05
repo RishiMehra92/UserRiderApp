@@ -32,8 +32,24 @@ object DialogSomethingWentWrongBridge {
         val composeView = ComposeView(context).apply {
             setBackgroundColor(android.graphics.Color.TRANSPARENT)
             
-            (context as? LifecycleOwner)?.let { setViewTreeLifecycleOwner(it) }
-            (context as? SavedStateRegistryOwner)?.let { setViewTreeSavedStateRegistryOwner(it) }
+            var currentContext = context
+            var activity: android.app.Activity? = null
+            while (currentContext is android.content.ContextWrapper) {
+                if (currentContext is android.app.Activity) {
+                    activity = currentContext
+                    break
+                }
+                currentContext = currentContext.baseContext
+            }
+            
+            val lifecycleOwner = activity as? androidx.lifecycle.LifecycleOwner
+            val savedStateRegistry = activity as? androidx.savedstate.SavedStateRegistryOwner
+            if (lifecycleOwner != null) {
+                setViewTreeLifecycleOwner(lifecycleOwner)
+            }
+            if (savedStateRegistry != null) {
+                setViewTreeSavedStateRegistryOwner(savedStateRegistry)
+            }
             
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
             setContent {

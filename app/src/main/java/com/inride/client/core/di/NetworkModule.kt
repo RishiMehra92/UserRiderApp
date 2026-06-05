@@ -79,12 +79,20 @@ object NetworkModule {
             .addInterceptor(LocationValidationInterceptor())
             .addInterceptor { chain ->
                 val original = chain.request()
-                val currentBaseUrl = Constants.BASE_URL
+                val originalUrlStr = original.url.toString()
+                val resolvedUrlStr = Constants.resolveBaseUrl(originalUrlStr)
+                val originalRequest = if (resolvedUrlStr != originalUrlStr) {
+                    original.newBuilder().url(resolvedUrlStr).build()
+                } else {
+                    original
+                }
+
+                val currentBaseUrl = Constants.resolveBaseUrl(Constants.BASE_URL)
                 if (!currentBaseUrl.isNullOrEmpty()) {
                     try {
                         val newBaseUrl = currentBaseUrl.toHttpUrl()
                         
-                        val host = original.url.host
+                        val host = originalRequest.url.host
                         val isInternalHost = host.contains("inride", ignoreCase = true) || 
                                              host.contains("nextgrow", ignoreCase = true) || 
                                              host.contains("bee-ride", ignoreCase = true) ||
@@ -93,10 +101,10 @@ object NetworkModule {
                         // Skip rewriting for @Url requests targeting external hosts
                         // (e.g. ORS polyline, Google Directions, SelfServer)
                         if (!isInternalHost) {
-                            return@addInterceptor chain.proceed(original)
+                            return@addInterceptor chain.proceed(originalRequest)
                         }
                         val basePath = newBaseUrl.encodedPath.trimEnd('/')
-                        val originalPath = original.url.encodedPath
+                        val originalPath = originalRequest.url.encodedPath
 
                         val finalPath = if (basePath.isNotEmpty() && basePath != "/") {
                             if (originalPath.startsWith("$basePath/") || originalPath == basePath) {
@@ -108,21 +116,21 @@ object NetworkModule {
                             originalPath
                         }
 
-                        val newUrl = original.url.newBuilder()
+                        val newUrl = originalRequest.url.newBuilder()
                             .scheme(newBaseUrl.scheme)
                             .host(newBaseUrl.host)
                             .port(newBaseUrl.port)
                             .encodedPath(finalPath)
                             .build()
-                        val newRequest = original.newBuilder().url(newUrl).build()
+                        val newRequest = originalRequest.newBuilder().url(newUrl).build()
                         com.inride.client.core.util.AppLogger.create(NetworkModule::class.java).d("NEW_API_URL: ${newRequest.url}")
                         chain.proceed(newRequest)
                     } catch (e: IllegalArgumentException) {
                         com.inride.client.core.util.AppLogger.create(NetworkModule::class.java).e("Invalid BASE_URL: $currentBaseUrl", e)
-                        chain.proceed(original)
+                        chain.proceed(originalRequest)
                     }
                 } else {
-                    chain.proceed(original)
+                    chain.proceed(originalRequest)
                 }
             }
             .readTimeout(15, TimeUnit.SECONDS)
@@ -137,7 +145,7 @@ object NetworkModule {
     // ApiServiceNew — NOT Singleton.
     // Rebuilds Retrofit from Constants.BASE_URL (set by Splash via
     // Remote Config). Caches to avoid unnecessary rebuilds.
-    // Same pattern as legacy ApiClient.client.
+    // Pattern matches legacy ApiClient.client.
     // -----------------------------------------------------------------
 
     @Provides
@@ -148,9 +156,11 @@ object NetworkModule {
         // Strictly follow Constants.BASE_URL as the single source of truth.
         // Restoration from Preferences is now handled in MyApplication.onCreate()
         // and updates from Remote Config in SplashScreenActivity.
-        val currentUrl = Constants.BASE_URL.takeUnless { it.isNullOrEmpty() }
-            ?: Constants.LIVE_BASE_URL.takeUnless { it.isNullOrEmpty() }
-            ?: "https://api.inride.com/"
+        val currentUrl = Constants.resolveBaseUrl(
+            Constants.BASE_URL.takeUnless { it.isNullOrEmpty() }
+                ?: Constants.LIVE_BASE_URL.takeUnless { it.isNullOrEmpty() }
+                ?: "https://api.inride.com/"
+        )
 
         // Return cached if BASE_URL hasn't changed
         if (currentUrl == cachedBaseUrl) {

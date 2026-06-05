@@ -293,6 +293,7 @@ class SignupEmailActivity : BaseComposeActivity() {
             this, Preferences.KEY_CHASING_PROMOTION,
             if (!data.chasingPromotion.isNullOrEmpty()) gson.toJson(data.chasingPromotion) else ""
         )
+        com.inride.client.presentation.home.helper.ChasingPromotionManager.refresh(this)
 
         // Promo eligibility gate — required by PromoHelper.refreshBanners().
         // new_user_promo_eligible == 1 → new user, show promo strip.

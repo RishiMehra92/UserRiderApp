@@ -434,6 +434,10 @@ class EditDestinationHelper(
                 flag == 408 -> {
                     Toast.makeText(activity, jObj.getString("message"), Toast.LENGTH_SHORT).show()
                 }
+                flag == 152 -> {
+                    val msg = jObj.optString("message", "Distance is too long!")
+                    com.inride.client.presentation.dialog.DialogPopup.alertPopup(activity, "Oops!", msg)
+                }
                 flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                 flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal() -> {
                     dismiss()

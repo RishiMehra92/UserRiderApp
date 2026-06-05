@@ -32,10 +32,10 @@ object DialogPopup {
     @JvmStatic
     fun alertPopup(activity: Context, title: String, message: String) {
         try {
-            dialog = DialogCustomOneButtonBridge.showDialog(
+            dialog = com.inride.client.presentation.adapters.ui.DialogSomethingWentWrongBridge.showDialog(
                 context = activity,
                 title = title,
-                message = message
+                description = message
             )
         } catch (e: Exception) {
             e.printStackTrace()

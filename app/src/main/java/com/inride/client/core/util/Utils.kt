@@ -551,8 +551,9 @@ object Utils {
 
     @JvmStatic
     fun makeURLForSelf(url: String, sourcelat: Double, sourcelog: Double, destlat: Double, destlog: Double): String {
-        val separator = if (url.contains("?")) "&" else "?"
-        return "${url}${separator}start=$sourcelog,$sourcelat&end=$destlog,$destlat"
+        val resolvedUrl = com.inride.client.core.network.retrofit.Constants.resolveBaseUrl(url)
+        val separator = if (resolvedUrl.contains("?")) "&" else "?"
+        return "${resolvedUrl}${separator}start=$sourcelog,$sourcelat&end=$destlog,$destlat"
     }
 
     @JvmStatic

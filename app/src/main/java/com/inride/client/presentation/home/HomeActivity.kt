@@ -1248,9 +1248,9 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             if (lat != 0.0 && lng != 0.0 && lat in -90.0..90.0 && lng in -180.0..180.0) {
                 val pos = LatLng(lat, lng)
 
-                // Use the standard car descriptor from MapUtils for consistency
+                // Use the standard car descriptor from MapUtils for consistency initially
                 val bitmapDescriptor =
-                    com.inride.client.domain.models.driveNearby.MapUtils.getCarDescriptor(this)
+                    com.inride.client.domain.models.driveNearby.MapUtils.getCarDescriptor(this@HomeActivity)
 
                 val markerOptions = com.google.android.gms.maps.model.MarkerOptions()
                     .position(pos)
@@ -1261,6 +1261,34 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 val marker = mMap?.addMarker(markerOptions)
                 if (marker != null) {
                     homeDriverMarkers.add(marker)
+
+                    val historyIconUrl = driver.historyIcon
+                    if (!historyIconUrl.isNullOrEmpty()) {
+                        com.bumptech.glide.Glide.with(this@HomeActivity)
+                            .asBitmap()
+                            .load(historyIconUrl)
+                            .into(object : com.bumptech.glide.request.target.CustomTarget<android.graphics.Bitmap>() {
+                                override fun onResourceReady(
+                                    resource: android.graphics.Bitmap,
+                                    transition: com.bumptech.glide.request.transition.Transition<in android.graphics.Bitmap>?
+                                ) {
+                                    try {
+                                        // Ensure the marker is still part of the map before updating it
+                                        if (homeDriverMarkers.contains(marker)) {
+                                            val aspectRatio = resource.width.toFloat() / resource.height.toFloat()
+                                            val targetHeight = 100
+                                            val targetWidth = (targetHeight * aspectRatio).toInt().takeIf { it > 0 } ?: 50
+                                            val scaled = android.graphics.Bitmap.createScaledBitmap(resource, targetWidth, targetHeight, false)
+                                            marker.setIcon(com.google.android.gms.maps.model.BitmapDescriptorFactory.fromBitmap(scaled))
+                                        }
+                                    } catch (e: Exception) {
+                                        android.util.Log.e("DRIVER_MARKER", "Failed to set history_icon", e)
+                                    }
+                                }
+
+                                override fun onLoadCleared(placeholder: android.graphics.drawable.Drawable?) {}
+                            })
+                    }
                 }
             }
         }
@@ -5266,17 +5294,30 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 state.pickupLocation
             }
 
-        if (state.ridePhase == com.inride.client.presentation.arriving.model.RidePhase.ACCEPTED ||
-            state.ridePhase == com.inride.client.presentation.arriving.model.RidePhase.ARRIVED ||
-            state.ridePhase == com.inride.client.presentation.arriving.model.RidePhase.RIDE_ON_RIDE ||
-            state.ridePhase == com.inride.client.presentation.arriving.model.RidePhase.STARTED
-        ) {
+        val isRorRide = state.isRor == 1 && state.activeTargetLocation != null && state.dropLocation != null
+
+        if (isRorRide) {
+            // Draw marker for active target (pickupMarker is reused for target, dropMarker for dropLocation)
             activeRideMapHelper.updatePickupMarker(
-                location = targetLocation,
+                location = state.activeTargetLocation,
                 etaText = state.etaMinutes
             )
+            activeRideMapHelper.updateDropMarker(
+                location = state.dropLocation
+            )
         } else {
-            activeRideMapHelper.removePickupMarker()
+            if (state.ridePhase == com.inride.client.presentation.arriving.model.RidePhase.ACCEPTED ||
+                state.ridePhase == com.inride.client.presentation.arriving.model.RidePhase.ARRIVED ||
+                state.ridePhase == com.inride.client.presentation.arriving.model.RidePhase.RIDE_ON_RIDE ||
+                state.ridePhase == com.inride.client.presentation.arriving.model.RidePhase.STARTED
+            ) {
+                activeRideMapHelper.updatePickupMarker(
+                    location = targetLocation,
+                    etaText = state.etaMinutes
+                )
+            } else {
+                activeRideMapHelper.removePickupMarker()
+            }
         }
 
         if (hasDriverLocation) {
@@ -5294,28 +5335,51 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 isSocketSource = state.etaSource == "SOCKET"
             )
 
-            if (targetLocation != null) {
-                // Use the marker's current animated position as the polyline source so the
-                // route line always originates from where the car icon is visually shown on
-                // screen, not from the raw GPS coordinate in state which can lag behind animation.
+            if (isRorRide) {
                 val polylineSrc = activeRideMapHelper.getDriverMarkerPosition()
                     ?: com.google.android.gms.maps.model.LatLng(driverLat, driverLng)
-                activeRideMapHelper.updateRidePolyline(
-                    src = polylineSrc,
-                    dst = targetLocation
+                // Clear single polyline cache/rendering first by passing null to updateRidePolyline
+                activeRideMapHelper.removeActiveRidePolyline()
+                activeRideMapHelper.updateRorPolylines(
+                    driverLoc = polylineSrc,
+                    activeTarget = state.activeTargetLocation!!,
+                    finalTarget = state.dropLocation!!
                 )
+            } else {
+                if (targetLocation != null) {
+                    // Use the marker's current animated position as the polyline source so the
+                    // route line always originates from where the car icon is visually shown on
+                    // screen, not from the raw GPS coordinate in state which can lag behind animation.
+                    val polylineSrc = activeRideMapHelper.getDriverMarkerPosition()
+                        ?: com.google.android.gms.maps.model.LatLng(driverLat, driverLng)
+                    activeRideMapHelper.updateRidePolyline(
+                        src = polylineSrc,
+                        dst = targetLocation
+                    )
+                }
             }
         } else {
             logger.w("RideMapRender: driver location unavailable, marker/polyline deferred")
         }
 
         if (recenter) {
-            activeRideMapHelper.fitBoundsForActiveRide(
-                driverLocation = if (hasDriverLocation) driverLocation else null,
-                pickupLocation = state.pickupLocation,
-                dropLocation = state.dropLocation,
-                status = state.currentStatus
-            )
+            if (isRorRide) {
+                activeRideMapHelper.fitBoundsForActiveRideWithRor(
+                    driverLocation = if (hasDriverLocation) driverLocation else null,
+                    pickupLocation = state.pickupLocation,
+                    dropLocation = state.dropLocation,
+                    status = state.currentStatus,
+                    isRor = 1,
+                    activeTargetLocation = state.activeTargetLocation
+                )
+            } else {
+                activeRideMapHelper.fitBoundsForActiveRide(
+                    driverLocation = if (hasDriverLocation) driverLocation else null,
+                    pickupLocation = state.pickupLocation,
+                    dropLocation = state.dropLocation,
+                    status = state.currentStatus
+                )
+            }
         }
     }
 
@@ -5495,7 +5559,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                     val sessionStarted = body.sessionStarted ?: 0
                     
                     if (rebookedAfterCancel == 1) {
-                        if (flag == 105 && sessionStarted != 0) {
+                        if (flag == 105) {
                             val pickupAddress = body.pickupLocationAddress
                             val dropAddress = body.dropLocationAddress
                             val pickupLat = body.pickupLatitude
@@ -6681,7 +6745,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 if (flag == com.inride.client.core.common.PushFlags.RIDE_REJECTED_BY_DRIVER.getOrdinal() || flag == 20 || flag == 402 || flag == 328) {
                     val cancelMsg = jObj.optString("message", getString(R.string.driver_cancelled_ride))
                     val engagementId = jObj.optString("engagement_id", "")
-                    val userRealloc = jObj.optInt("user_reallocation", if (flag == 402 || flag == 328) 1 else 0)
+                    val userRealloc = if (flag == com.inride.client.core.common.PushFlags.RIDE_REJECTED_BY_DRIVER.getOrdinal() || flag == 7) 0 else jObj.optInt("user_reallocation", if (flag == 402 || flag == 328) 1 else 0)
                     val rebookedAfterCancelVal = (flag == 328) || (jObj.optInt("rebooked_after_cancel", 0) == 1)
                     
                     // session_started is NOT read from push payload.
@@ -6808,7 +6872,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                     val dataObj = jObj.optJSONObject("data")
                     dataObj?.optString("engagement_id", "") ?: jObj.optString("engagement_id", "")
                 } catch (e: Exception) { "" }
-                val userRealloc = jObj.optInt("user_reallocation", if (flag == 402 || flag == 328) 1 else 0)
+                val userRealloc = if (flag == PushFlags.RIDE_REJECTED_BY_DRIVER.getOrdinal() || flag == 7) 0 else jObj.optInt("user_reallocation", if (flag == 402 || flag == 328) 1 else 0)
                 val rebookedAfterCancelVal = (flag == 328) || (jObj.optInt("rebooked_after_cancel", 0) == 1)
 
                 // session_started is NOT read from socket payload.
@@ -7878,7 +7942,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         composeChasingPromoBanner?.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
         composeChasingPromoBanner?.setContent {
             com.inride.client.presentation.theme.InRideTheme {
-                val state = chasingPromoBannerState
+                val state by com.inride.client.presentation.home.helper.ChasingPromotionManager.bannerUiState.collectAsState()
                 com.inride.client.presentation.home.ui.ChasingPromoBanner(
                     state = state,
                     source = "FIND_DRIVER_SCREEN",
@@ -7891,6 +7955,10 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                         )
                     }
                 )
+                // Side-effect to set visibility in the layout:
+                androidx.compose.runtime.LaunchedEffect(state.isVisible) {
+                    setChasingBannerVisibility(state.isVisible)
+                }
             }
         }
 
@@ -7899,7 +7967,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         composeHomeInitialChasingPromoBanner?.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
         composeHomeInitialChasingPromoBanner?.setContent {
             com.inride.client.presentation.theme.InRideTheme {
-                val state = chasingPromoBannerState
+                val state by com.inride.client.presentation.home.helper.ChasingPromotionManager.bannerUiState.collectAsState()
                 com.inride.client.presentation.home.ui.ChasingPromoBanner(
                     state = state,
                     source = "WHERE_TO_SCREEN",
@@ -7914,8 +7982,6 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 )
             }
         }
-
-        setChasingBannerVisibility(chasingPromoBannerState.isVisible)
     }
 
     fun setChasingBannerVisibility(visible: Boolean) {

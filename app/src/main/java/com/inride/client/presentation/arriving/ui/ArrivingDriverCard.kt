@@ -192,7 +192,10 @@ private fun ArrivingInfoCard(state: ArrivingUiState) {
             // Left side: ETA + Vehicle details
             Column(modifier = Modifier.weight(1f)) {
                 // ETA status
+                // For ROR: driver is still coming → never show "Driving to destination"
                 val statusText = when {
+                    state.isRideOnRideActive && state.etaLabel.isNotBlank() -> state.etaLabel
+                    state.isRideOnRideActive -> stringResource(R.string.arriving)
                     state.etaLabel.isNotBlank() -> state.etaLabel
                     state.ridePhase == RidePhase.ARRIVED -> stringResource(R.string.arrived_for_pickup)
                     state.ridePhase == RidePhase.STARTED -> stringResource(R.string.driving_to_destination)
@@ -588,20 +591,18 @@ private fun DriverActionRow(
             }
         }
 
-        // Chat button
+        // Chat button — disabled during ROR (driver is finishing another ride)
         ActionIconColumn(
-            onClick = onChat,
+            onClick = if (state.isRideOnRideActive) ({}) else onChat,
             label = stringResource(R.string.chat)
         ) {
-
-                Icon(
-                    painter = painterResource(R.drawable.ic_chat_icon),
-                    contentDescription = stringResource(R.string.chat),
-                    modifier = Modifier.size(42.dp),
-                    tint = Color.Unspecified
-                )
-
-             if (state.hasUnreadChat) {
+            Icon(
+                painter = painterResource(R.drawable.ic_chat_icon),
+                contentDescription = stringResource(R.string.chat),
+                modifier = Modifier.size(42.dp),
+                tint = if (state.isRideOnRideActive) Color(0xFFBDBDBD) else Color.Unspecified
+            )
+            if (!state.isRideOnRideActive && state.hasUnreadChat) {
                 Box(
                     modifier = Modifier
                         .size(10.dp)
@@ -612,32 +613,30 @@ private fun DriverActionRow(
             }
         }
 
-        // Whatsapp button
+        // WhatsApp button — disabled during ROR
         ActionIconColumn(
-            onClick = onWhatsApp,
+            onClick = if (state.isRideOnRideActive) ({}) else onWhatsApp,
             label = stringResource(R.string.whatsapp)
         ) {
-                Icon(
-                    painter = painterResource(R.drawable.whatsapp),
-                    contentDescription = stringResource(R.string.whatsapp),
-                    modifier = Modifier.size(42.dp),
-                    tint = Color.Unspecified
-                )
-
+            Icon(
+                painter = painterResource(R.drawable.whatsapp),
+                contentDescription = stringResource(R.string.whatsapp),
+                modifier = Modifier.size(42.dp),
+                tint = if (state.isRideOnRideActive) Color(0xFFBDBDBD) else Color.Unspecified
+            )
         }
 
-        // Safety button
+        // Safety button — disabled during ROR
         ActionIconColumn(
-            onClick = onSafety,
+            onClick = if (state.isRideOnRideActive) ({}) else onSafety,
             label = stringResource(R.string.safety)
         ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_securty),
-                    contentDescription = stringResource(R.string.safety),
-                    modifier = Modifier.size(42.dp),
-                    tint = Color.Unspecified
-                )
-
+            Icon(
+                painter = painterResource(R.drawable.ic_securty),
+                contentDescription = stringResource(R.string.safety),
+                modifier = Modifier.size(42.dp),
+                tint = if (state.isRideOnRideActive) Color(0xFFBDBDBD) else Color.Unspecified
+            )
         }
     }
 }
@@ -807,7 +806,7 @@ private fun RideDetailsCard(
                     .heightIn(min = 50.dp),
                 verticalArrangement = Arrangement.Top // Moved to top to remove space from pickup address
             ) {
-                if (!isReadOnly && state.ridePhase != RidePhase.STARTED) {
+                if (!isReadOnly && state.ridePhase != RidePhase.STARTED && !state.isRideOnRideActive) {
                     Spacer(modifier = Modifier.height(3.dp))
                     PoppinsText(
                         text = stringResource(R.string.update_current_location),
@@ -845,8 +844,8 @@ private fun RideDetailsCard(
             )
         }
 
-        // Edit destination — visible throughout the ride until it ends
-        if (!isReadOnly && state.canEditDestination) {
+        // Edit destination — hidden during ROR (driver is finishing another ride)
+        if (!isReadOnly && state.canEditDestination && !state.isRideOnRideActive) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -936,23 +935,37 @@ private fun ActionsCard(
             .border(1.dp, Color(0xFFEBEBEB), RoundedCornerShape(12.dp))
             .padding(vertical = 4.dp)
     ) {
-        // Share ride details
-        ActionRow(
-            iconRes = R.drawable.share_ride_details,
-            label = stringResource(R.string.share_ride_details),
-            onClick = onShareRide,
-            showArrow = true
-        )
+        // Share ride details — disabled during ROR
+        if (state.isRideOnRideActive) {
+            DisabledActionRow(
+                iconRes = R.drawable.share_ride_details,
+                label = stringResource(R.string.share_ride_details)
+            )
+        } else {
+            ActionRow(
+                iconRes = R.drawable.share_ride_details,
+                label = stringResource(R.string.share_ride_details),
+                onClick = onShareRide,
+                showArrow = true
+            )
+        }
 
-        // Contact driver
-        ActionRow(
-            iconRes = R.drawable.contact_icon_ic,
-            label = stringResource(R.string.contact_driver),
-            onClick = onCallDriver,
-            showArrow = true
-        )
+        // Contact driver — disabled during ROR
+        if (state.isRideOnRideActive) {
+            DisabledActionRow(
+                iconRes = R.drawable.contact_icon_ic,
+                label = stringResource(R.string.contact_driver)
+            )
+        } else {
+            ActionRow(
+                iconRes = R.drawable.contact_icon_ic,
+                label = stringResource(R.string.contact_driver),
+                onClick = onCallDriver,
+                showArrow = true
+            )
+        }
 
-        // Cancel ride
+        // Cancel ride — always available
         if (state.canCancel) {
             ActionRow(
                 iconRes = R.drawable.ic_ride_cancel,
@@ -1269,7 +1282,7 @@ fun DriverFinishingBanner(modifier: Modifier = Modifier) {
             text = stringResource(R.string.driver_finishing_another_ride),
             fontSize = 12.sp,
             fontWeight = FontWeight.Medium,
-            color = Color.Black
+            color = Color.White
         )
     }
 }

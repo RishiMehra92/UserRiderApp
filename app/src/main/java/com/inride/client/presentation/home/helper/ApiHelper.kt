@@ -2886,7 +2886,7 @@ class ApiHelper(private val activity: HomeActivity) {
                         val sessionStarted = body.sessionStarted ?: 0
                         
                         if (rebookedAfterCancel == 1) {
-                            if (flag == 105 && sessionStarted != 0) {
+                            if (flag == 105) {
                                 val pickupAddress = body.pickupLocationAddress
                                 val dropAddress = body.dropLocationAddress
                                 val pickupLat = body.pickupLatitude
@@ -4261,6 +4261,7 @@ class ApiHelper(private val activity: HomeActivity) {
                 Preferences.save(activity.mContext, ApiCacheManager.KEY_LOGIN_DATA_TIMESTAMP, System.currentTimeMillis().toString())
 
                 // Refresh Home UI elements
+                com.inride.client.presentation.home.helper.ChasingPromotionManager.refresh(activity.mContext)
                 activity.promoHelper.refreshBanners() // Re-evaluates promos
                 activity.updatePaymentState()
                 activity.sideDrawerHelper.setProfileData() // Updates name/rating/image
@@ -4384,6 +4385,8 @@ class ApiHelper(private val activity: HomeActivity) {
                         
                         Preferences.saveBatch(context, batch)
                         Preferences.save(context, ApiCacheManager.KEY_LOGIN_DATA_TIMESTAMP, System.currentTimeMillis().toString())
+                        
+                        com.inride.client.presentation.home.helper.ChasingPromotionManager.refresh(context)
                     }
                 }
 
