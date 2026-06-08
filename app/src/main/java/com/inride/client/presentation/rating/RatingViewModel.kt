@@ -169,4 +169,16 @@ class RatingViewModel @Inject constructor(
         }
         return Pair(texts.toString(), ids.toString())
     }
+
+    /**
+     * Clears the selected state from all feedback items.
+     * This resets the in-memory cache so the next ride starts with clean state.
+     */
+    fun clearSelectedFeedback() {
+        _moreReasons.value?.forEach { reason ->
+            reason.iteam?.forEach { item ->
+                item.isChecked = false
+            }
+        }
+    }
 }

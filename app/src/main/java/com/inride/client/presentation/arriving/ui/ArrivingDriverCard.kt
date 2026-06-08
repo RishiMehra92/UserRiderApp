@@ -431,7 +431,7 @@ private fun PlateColumn(
             modifier = Modifier.weight(1f).fillMaxWidth(),
             contentAlignment = Alignment.Center
         ) {
-            PoppinsText(
+            Text(
                 text = topText,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.Bold,

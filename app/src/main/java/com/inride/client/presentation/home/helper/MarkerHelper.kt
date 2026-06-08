@@ -32,8 +32,16 @@ class MarkerHelper {
     private val logger = AppLogger.create<MarkerHelper>()
 
     companion object {
-        /** Scale factor for source/destination/no-driver markers */
-        const val MARKER_SCALE = 0.25f
+        /** 
+         * Scale factor for source/destination/no-driver markers.
+         * INCREASE this value (e.g., 1.0f, 1.5f) to make the markers larger,
+         * or DECREASE (e.g., 0.5f, 0.25f) to make them smaller.
+         */
+        const val MARKER_SCALE = 1.0f
+        
+        /** Scale factor specifically for No-driver / Busy markers */
+        const val NO_DRIVER_MARKER_SCALE = 0.7f
+        
         /** Scale factor for ETA timer markers */
         const val TIMER_MARKER_SCALE = 0.60f
         /** Scale factor for arrived/schedule text markers (slightly larger for readability) */

@@ -664,6 +664,9 @@ class RatingScreenActivity : BaseActivity() {
         viewModel.submitRatingFireAndForget(params)
         firePolyLineUpdateAsync()
 
+        // ── Clear selected reasons from memory ──────────
+        viewModel.clearSelectedFeedback()
+
         // ── Clear ride state and navigate immediately ───────────────────────
         Preferences.save(this, Preferences.LAST_RIDE_DATA, "")
         Preferences.save(this, Preferences.KEY_DESTINATION_LAT, "")

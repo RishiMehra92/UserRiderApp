@@ -68,6 +68,7 @@ data class LastEngagementInfo(
     @SerializedName("vehicle_model") @Expose var vehicle_model: String? = null,
     @SerializedName("vehicle_color") @Expose var vehicle_color: String? = null,
     @SerializedName("user_name") @Expose var userName: String? = null,
+    @SerializedName("driver_name") @Expose var driverName: String? = null,
     @SerializedName("phone_no") @Expose var phoneNo: String? = null,
     @SerializedName("user_image") @Expose var userImage: String? = null,
     @SerializedName("driver_image") @Expose var driverImage: String? = null,

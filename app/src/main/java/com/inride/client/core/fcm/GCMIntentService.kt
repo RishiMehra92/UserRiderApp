@@ -522,6 +522,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
 
                             Preferences.save(this, Preferences.KEY_PENDING_DRIVER_CANCEL, "1")
                             Preferences.save(this, Preferences.KEY_PENDING_DRIVER_CANCEL_MSG, cancelMsg)
+                            Preferences.save(this, Preferences.LAST_ENGAGEMENT_DATA, "")
                             if (engagementId.isNotEmpty()) {
                                 Preferences.save(this, NotificationConstant.KEY_DRIVER_CANCEL_ENGAGEMENT_ID, engagementId)
                             }

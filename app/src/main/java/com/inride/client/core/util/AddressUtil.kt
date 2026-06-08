@@ -151,9 +151,11 @@ object AddressUtil {
         // Search the string for "Current Location" (English and local)
         val currentLocationLabel = context.getString(com.inride.client.R.string.current_location)
         val loadingLabel = context.getString(com.inride.client.R.string.loading_view)
+        val selectedLocationLabel = context.getString(com.inride.client.R.string.selected_location)
         val input = address?.trim() ?: ""
         if (input.equals(currentLocationLabel.trim(), ignoreCase = true)) return true
         if (input.equals(loadingLabel.trim(), ignoreCase = true)) return true
+        if (input.equals(selectedLocationLabel.trim(), ignoreCase = true)) return true
         
         // Common fallbacks to prevent leaking these into the API
         val commonLabels = listOf("Current Location", "موقعي الحالي", "الموقع الحالي", "Where To?", "من أين؟", "Choose on map", "Set on map")
@@ -344,7 +346,7 @@ object AddressUtil {
         val lat = Preferences.get(context, Preferences.KEY_LATITUDE)
         val lng = Preferences.get(context, Preferences.KEY_LONGITUDE)
         val fallback = if (!lat.isNullOrBlank() && lat != "0.0" && !lng.isNullOrBlank() && lng != "0.0") {
-            "($lat, $lng)"
+            context.getString(com.inride.client.R.string.selected_location)
         } else {
             sourceName // If all else fails, return the original label
         }
@@ -392,7 +394,7 @@ object AddressUtil {
         val lat = Preferences.get(context, Preferences.KEY_LATITUDE)
         val lng = Preferences.get(context, Preferences.KEY_LONGITUDE)
         val fallback = if (!lat.isNullOrBlank() && lat != "0.0" && !lng.isNullOrBlank() && lng != "0.0") {
-            "($lat, $lng)"
+            context.getString(com.inride.client.R.string.selected_location)
         } else {
             sourceName
         }

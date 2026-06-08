@@ -1167,9 +1167,12 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             }
         }
 
-        // 3. Clear pending-cancel Preference keys
+        // 3. Clear pending-cancel Preference keys and stale engagement
         com.inride.client.core.common.Preferences.save(
             this, com.inride.client.core.common.Preferences.KEY_PENDING_DRIVER_CANCEL, ""
+        )
+        com.inride.client.core.common.Preferences.save(
+            this, com.inride.client.core.common.Preferences.LAST_ENGAGEMENT_DATA, ""
         )
         
         // 4. Update UI to CANCELLED state
@@ -5331,7 +5334,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             activeRideMapHelper.updateDriverMarker(
                 lat = driverLat,
                 lng = driverLng,
-                iconUrl = state.driverInfo.carImageUrl,
+                iconUrl = state.driverInfo.markerIcon,
                 isSocketSource = state.etaSource == "SOCKET"
             )
 
@@ -8415,7 +8418,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         lifecycleScope.launch {
             if (selectedPlaceSetOnMap.isEmpty() && selectedLatSetOnMap != 0.0 && selectedLongSetOnMap != 0.0) {
                 logger.d("SetOnMap: Confirm - address empty, doing async geocode for lat=$selectedLatSetOnMap, lng=$selectedLongSetOnMap")
-                val fallbackAddr = "($selectedLatSetOnMap, $selectedLongSetOnMap)"
+                val fallbackAddr = getString(R.string.selected_location)
                 withContext(Dispatchers.Main) {
                     selectedPlaceSetOnMap = fallbackAddr
                     proceedWithPlacePickerConfirmation()

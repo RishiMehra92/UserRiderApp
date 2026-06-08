@@ -188,7 +188,9 @@ class ArrivingDriverViewModel @Inject constructor(
             // 1. Merge Driver & Vehicle Details
             val mergedDriverInfo = currentDriverInfo.copy(
                 driverId = engagement.driverId?.toString() ?: currentDriverInfo.driverId,
-                name = engagement.userName?.takeIf { it.isNotBlank() && it != "null" } ?: currentDriverInfo.name,
+                name = engagement.driverName?.takeIf { it.isNotBlank() && it != "null" } 
+                    ?: engagement.userName?.takeIf { it.isNotBlank() && it != "null" } 
+                    ?: currentDriverInfo.name,
                 phoneNumber = engagement.phoneNo?.takeIf { it.isNotBlank() && it != "null" } ?: currentDriverInfo.phoneNumber,
                 // Fallback: userImage (driver photo) -> driverImage -> current state
                 imageUrl = (engagement.userImage?.takeIf { it.isNotBlank() && it != "null" }
@@ -208,6 +210,7 @@ class ArrivingDriverViewModel @Inject constructor(
                 vehicleModel = engagement.vehicle_model?.takeIf { it.isNotBlank() && it != "null" } ?: currentDriverInfo.vehicleModel,
                 vehicleColor = engagement.vehicle_color?.takeIf { it.isNotBlank() && it != "null" } ?: currentDriverInfo.vehicleColor,
                 carImageUrl = engagement.driverCarImage?.takeIf { it.isNotBlank() && it != "null" } ?: currentDriverInfo.carImageUrl,
+                markerIcon = engagement.markerIcon?.takeIf { it.isNotBlank() && it != "null" } ?: currentDriverInfo.markerIcon,
                 plateStructure = engagement.plateStructure?.takeIf { 
                     PlateMapper.shouldShowStructuredPlate(it) 
                 } ?: currentDriverInfo.plateStructure
@@ -1700,6 +1703,10 @@ class ArrivingDriverViewModel @Inject constructor(
         reallocationOldEngagementId = engagementId
         stopCallbackTimer()
 
+        // Clear the old engagement data so that if the app is killed and restarted,
+        // it doesn't incorrectly flash the old driver's "Arriving" state.
+        repository.savePreference(Preferences.LAST_ENGAGEMENT_DATA, "")
+
         val parsedPickupLoc = if (pickupLat != null && pickupLng != null) LatLng(pickupLat, pickupLng) else null
         val parsedDropLoc = if (dropLat != null && dropLng != null) LatLng(dropLat, dropLng) else null
 
@@ -1949,7 +1956,7 @@ class ArrivingDriverViewModel @Inject constructor(
                 is org.json.JSONObject -> {
                     DriverInfo(
                         id = driverInfoObj.optInt("user_id", -1).takeIf { it != -1 },
-                        name = driverInfoObj.optString("user_name", ""),
+                        name = driverInfoObj.optString("driver_name").takeIf { it.isNotBlank() } ?: driverInfoObj.optString("user_name", ""),
                         userImage = driverInfoObj.optString("user_image", ""),
                         phoneNo = driverInfoObj.optString("phone_no", ""),
                         driverCarNo = driverInfoObj.optString("vehicle_no", "")
@@ -1958,7 +1965,7 @@ class ArrivingDriverViewModel @Inject constructor(
                 is Map<*, *> -> {
                     DriverInfo(
                         id = driverInfoObj["user_id"]?.toString()?.toIntOrNull(),
-                        name = driverInfoObj["user_name"]?.toString(),
+                        name = driverInfoObj["driver_name"]?.toString()?.takeIf { it.isNotBlank() } ?: driverInfoObj["user_name"]?.toString(),
                         userImage = driverInfoObj["user_image"]?.toString(),
                         phoneNo = driverInfoObj["phone_no"]?.toString(),
                         driverCarNo = driverInfoObj["vehicle_no"]?.toString()

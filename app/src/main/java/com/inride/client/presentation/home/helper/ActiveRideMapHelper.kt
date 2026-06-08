@@ -286,6 +286,7 @@ class ActiveRideMapHelper(private val activity: HomeActivity) {
         lastResolvedRouteKey = null
         lastLoadedIconUrl = null
         lastRorParams = null
+        lastRorDriverLoc = null
         inFlightRor1RouteKey = null
         inFlightRor2RouteKey = null
         resolvedRor1RouteKey = null
@@ -302,13 +303,28 @@ class ActiveRideMapHelper(private val activity: HomeActivity) {
         lastResolvedRouteKey = null
         inFlightRouteKey = null
         lastRorParams = null
+        lastRorDriverLoc = null
         inFlightRor1RouteKey = null
         inFlightRor2RouteKey = null
         resolvedRor1RouteKey = null
         resolvedRor2RouteKey = null
     }
 
+    private var lastRorDriverLoc: LatLng? = null
+
     fun updateRorPolylines(driverLoc: LatLng, activeTarget: LatLng, finalTarget: LatLng) {
+        if (lastRorDriverLoc != null) {
+            val distKm = Utils.distanceFrom_in_Km(
+                driverLoc.latitude, driverLoc.longitude,
+                lastRorDriverLoc!!.latitude, lastRorDriverLoc!!.longitude
+            )
+            // If the marker moved very little and polylines already exist, skip redrawing
+            if (distKm < 0.01 && activeRidePolyline != null && activeRidePolyline2 != null) {
+                return
+            }
+        }
+        lastRorDriverLoc = driverLoc
+
         val rorKey = "${driverLoc.latitude},${driverLoc.longitude}_${activeTarget.latitude},${activeTarget.longitude}_${finalTarget.latitude},${finalTarget.longitude}"
         if (rorKey == lastRorParams) {
             if (activeRidePolyline != null && activeRidePolyline2 != null) return

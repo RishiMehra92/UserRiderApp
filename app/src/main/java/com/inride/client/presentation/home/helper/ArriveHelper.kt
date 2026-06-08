@@ -166,8 +166,15 @@ class ArriveHelper {
         )
         val canvas = Canvas(bitmap)
         vectorDrawable.draw(canvas)
-        // Scale down the marker
-        val scale = MarkerHelper.MARKER_SCALE
+        
+        // Scale down the marker based on its resource ID
+        val scale = when (vectorResId) {
+            R.drawable.ic_source_no_driver, R.drawable.ic_destination_no_driver -> 
+                MarkerHelper.NO_DRIVER_MARKER_SCALE
+            else -> 
+                MarkerHelper.MARKER_SCALE
+        }
+        
         val scaledWidth = (bitmap.width * scale).toInt()
         val scaledHeight = (bitmap.height * scale).toInt()
         val scaledBitmap = Bitmap.createScaledBitmap(bitmap, scaledWidth, scaledHeight, true)

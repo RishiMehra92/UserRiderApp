@@ -808,5 +808,6 @@
     <string name="desitnation_hint">Enter destination</string>
     <string name="reallocation_timeout_desc">Unfortunately, we couldn’t find any Captain near you right now. Please try again.</string>
     <string name="retry">Retry</string>
+    <string name="selected_location">Selected Location</string>
 </resources>
 

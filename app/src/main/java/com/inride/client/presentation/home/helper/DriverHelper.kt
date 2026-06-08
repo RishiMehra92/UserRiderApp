@@ -314,6 +314,36 @@ class DriverHelper(private val activity: HomeActivity) {
             logger.d("openFindADriverScreen: final destinationSearchText='${activity.destinationSearchText}'")
         }
 
+        // --- RETRY GEOCODE IF PLACEHOLDER ---
+        // If the UI is displaying "Selected Location" or another placeholder because
+        // the initial async geocode failed or timed out, retry it in the background now.
+        if (AddressUtil.isPlaceHolderLabel(activity.destinationSearchText, activity)) {
+            logger.d("openFindADriverScreen: destination is placeholder '${activity.destinationSearchText}', retrying geocode")
+            AddressUtil.fetchAddress(activity.destinationLatitude, activity.destinationLongitude) { resolved ->
+                if (resolved.isNotBlank() && !AddressUtil.isPlaceHolderLabel(resolved, activity)) {
+                    activity.binding!!.includeFindDriver.textViewDestSearchNew!!.text = resolved
+                    activity.destinationSearchText = resolved
+                    Preferences.save(activity, Preferences.KEY_DESTINATION_NAME, resolved)
+                    Preferences.save(activity, "KEY_LAST_CONFIRMED_DESTINATION_NAME", resolved)
+                    activity.whereToState = activity.whereToState.copy(destinationText = resolved)
+                    activity.binding!!.includeHomeInitial.editTextSearchDestInitial.setText(resolved)
+                }
+            }
+        }
+
+        val currentSourceName = Preferences.get(activity, Preferences.KEY_SOURCE_NAME) ?: ""
+        if (AddressUtil.isPlaceHolderLabel(currentSourceName, activity)) {
+            logger.d("openFindADriverScreen: source is placeholder '$currentSourceName', retrying geocode")
+            AddressUtil.fetchAddress(activity.sourceLatitude, activity.sourceLongitude) { resolved ->
+                if (resolved.isNotBlank() && !AddressUtil.isPlaceHolderLabel(resolved, activity)) {
+                    Preferences.save(activity, Preferences.KEY_SOURCE_NAME, resolved)
+                    activity.whereToState = activity.whereToState.copy(sourceText = resolved)
+                    activity.binding!!.includeHomeInitial.editTextSearchInitial.setText(resolved)
+                }
+            }
+        }
+        // ------------------------------------
+
         // ─── Driver lookup caching safety checks ──────────────────────
         val now = System.currentTimeMillis()
         val isCacheFresh = (now - activity.driverLookupState.timestamp) < 15000 // 15s freshness window

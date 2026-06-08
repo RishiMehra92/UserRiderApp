@@ -150,6 +150,7 @@ data class DriverUiInfo(
     val vehicleModel: String = "",
     val vehicleColor: String = "",
     val carImageUrl: String = "",
+    val markerIcon: String = "",
     /** Structured plate from API — non-null with non-empty lists when plate_structure is present. */
     val plateStructure: com.inride.client.domain.models.LoginOtp.PlateStructure? = null
 )
