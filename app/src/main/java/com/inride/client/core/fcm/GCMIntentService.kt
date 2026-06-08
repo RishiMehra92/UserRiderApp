@@ -519,10 +519,12 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                             val cancelMsg = message1.ifBlank {
                                 this.getString(R.string.driver_cancelled_ride)
                             }
-
                             Preferences.save(this, Preferences.KEY_PENDING_DRIVER_CANCEL, "1")
                             Preferences.save(this, Preferences.KEY_PENDING_DRIVER_CANCEL_MSG, cancelMsg)
                             Preferences.save(this, Preferences.LAST_ENGAGEMENT_DATA, "")
+                            if (userReallocation != 1) {
+                                Preferences.save(this, Preferences.LAST_SESSION_DATA, "")
+                            }
                             if (engagementId.isNotEmpty()) {
                                 Preferences.save(this, NotificationConstant.KEY_DRIVER_CANCEL_ENGAGEMENT_ID, engagementId)
                             }

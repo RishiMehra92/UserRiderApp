@@ -104,7 +104,9 @@ fun PlacePickerOverlayScreen(
                          else R.drawable.drop_pick_marker
                 ),
                 contentDescription = "Marker",
-                modifier = Modifier.height(55.dp),
+                modifier = Modifier
+                    .width(34.dp)
+                    .height(55.dp),
                 contentScale = ContentScale.Fit
             )
             // Shadow dot below marker

@@ -171,6 +171,8 @@ class ArriveHelper {
         val scale = when (vectorResId) {
             R.drawable.ic_source_no_driver, R.drawable.ic_destination_no_driver -> 
                 MarkerHelper.NO_DRIVER_MARKER_SCALE
+            R.drawable.ic_setmap_source, R.drawable.ic_destination_pin, R.drawable.ic_bid_marker ->
+                MarkerHelper.PICKUP_DROP_MARKER_SCALE
             else -> 
                 MarkerHelper.MARKER_SCALE
         }

@@ -162,25 +162,14 @@ class PlacePickerActivity : BaseActivity(), OnMapReadyCallback {
             setViewTreeLifecycleOwner(this@PlacePickerActivity)
             setViewTreeSavedStateRegistryOwner(this@PlacePickerActivity)
         }.setContent {
-//            placePickerState.isVisible = true
-//            placePickerState.isLoading=false
-//            InRideTheme {
-//                PlacePickerOverlay(
-//                    state = placePickerState,
-//                    onBackClick = { finish() },
-//                    onMyLocationClick = {moveToCurrentLocation() },
-//                    onConfirmClick = { onConfirmDestination()  },
-//                    onNoRegionConfirmClick = {  }
-//                )
-                PlacePickerOverlayScreen(
-                    uiState = uiState,
-                    onBackClick = { finish() },
-                    onMyLocationClick = { moveToCurrentLocation() },
-                    onConfirmClick = {
-                        onConfirmDestination()
-                    }
-                )
-          //  }
+            PlacePickerOverlayScreen(
+                uiState = uiState,
+                onBackClick = { finish() },
+                onMyLocationClick = { moveToCurrentLocation() },
+                onConfirmClick = {
+                    onConfirmDestination()
+                }
+            )
         }
 
         // Map
