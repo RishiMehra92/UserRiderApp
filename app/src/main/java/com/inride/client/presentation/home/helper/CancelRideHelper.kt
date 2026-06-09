@@ -112,55 +112,23 @@ class CancelRideHelper(private val activity: Activity) {
             }
         }
         if (cancelCharge < 0) cancelCharge = 0.0
-        if (currency.isEmpty()) currency = "SAR"
-        if (fareThresholdMinutes < 0) fareThresholdMinutes = 0
-
-        // Determine threshold minutes:
-        //   Priority 1: fare_details.cancel_threshold_time (Int, most reliable)
-        //   Priority 2: cancel_ride_threshold_time only if it's a plain number string (e.g. "3")
-        //   Never use cancel_ride_threshold_time as a datetime base — it changes on every reconnect
-        val isThresholdNumber = !rawThreshold.matches(Regex("""\d{4}-\d{2}-\d{2}.*"""))
+               val isThresholdNumber = !rawThreshold.matches(Regex("""\d{4}-\d{2}-\d{2}.*"""))
         val thresholdMinutes: Int = when {
             fareThresholdMinutes > 0 -> fareThresholdMinutes
-            isThresholdNumber && rawThreshold.isNotEmpty() -> rawThreshold.toDoubleOrNull()?.toInt() ?: 0
-            else -> 0
+            isThresholdNumber && rawThreshold.isNotEmpty() -> rawThreshold.toDoubleOrNull()?.toInt() ?: 3
+            else -> 3
         }
 
-        // finalAcceptTimeStr = ride_accept_time (stable, fixed when driver accepted)
-        // This is the ONLY reliable base for the deadline — it does NOT change on socket reconnect
-        val finalAcceptTimeStr = rideAcceptTime
+        val acceptMs = if (rideAcceptTime.isNotBlank()) parseUtcMillisLocal(rideAcceptTime) else 0L
 
-        android.util.Log.d("CancelTimerDebug", "[computed] finalAcceptTimeStr = '$finalAcceptTimeStr'")
-        android.util.Log.d("CancelTimerDebug", "[computed] thresholdMinutes   = $thresholdMinutes")
-
-        // Compute deadline from fresh socket/REST data
-        val freshDeadlineMillis: Long = if (finalAcceptTimeStr.isNotBlank() && thresholdMinutes > 0) {
-            val ms = parseUtcMillisLocal(finalAcceptTimeStr)
-            if (ms > 0L) ms + (thresholdMinutes * 60_000L) else 0L
-        } else 0L
-
-        // Persist the deadline so it survives app kill and background.
-        // If a valid saved deadline already exists (still in future), keep using it —
-        // don't let a fresh socket event reset the 3-minute clock mid-ride.
-        val now = System.currentTimeMillis()
-        val savedDeadline = getSavedDeadlineMillis()
-        val deadlineMillis: Long = when {
-            savedDeadline > now -> {
-                // Already have a live deadline for this ride — keep it
-                android.util.Log.d("CancelTimerDebug", "[deadline] reusing saved=${savedDeadline} remaining=${(savedDeadline - now)/1000}s")
-                savedDeadline
-            }
-            freshDeadlineMillis > 0L -> {
-                // Computed from stable ride_accept_time — save and use
-                // If already expired (< 0 remaining), the timer will immediately show charge UI
-                saveDeadlineMillis(freshDeadlineMillis)
-                android.util.Log.d("CancelTimerDebug", "[deadline] using fresh=${freshDeadlineMillis} remaining=${(freshDeadlineMillis - now)/1000}s ${if (freshDeadlineMillis < now) "EXPIRED→chargeUI" else "active"}")
-                freshDeadlineMillis
-            }
-            else -> 0L
+        // Timer state is strictly calculated from accept_time + threshold
+        val deadlineMillis: Long = if (acceptMs > 0L) {
+            acceptMs + (thresholdMinutes * 60_000L)
+        } else {
+            0L
         }
 
-        android.util.Log.d("CancelTimerDebug", "[out] deadlineMillis = $deadlineMillis  remaining=${(deadlineMillis - now)/1000}s")
+        android.util.Log.d("CancelTimerDebug", "[out] deadlineMillis = $deadlineMillis  remaining=${(deadlineMillis - System.currentTimeMillis())/1000}s")
         android.util.Log.d("CancelTimerDebug", "[out] cancelCharge   = $cancelCharge")
         android.util.Log.d("CancelTimerDebug", "--- CancelRideHelper.show() END ---")
 
@@ -177,21 +145,9 @@ class CancelRideHelper(private val activity: Activity) {
         ensureOverlay()
     }
 
-    /** Call when the ride ends (cancel confirmed, ride completed) to clear the persisted deadline. */
+    /** Call when the ride ends (cancel confirmed, ride completed). */
     fun clearDeadline() {
-        activity.getSharedPreferences(PREFS_CANCEL_TIMER, android.content.Context.MODE_PRIVATE)
-            .edit().remove(KEY_DEADLINE_MILLIS).apply()
-    }
-
-    // ─── Deadline Persistence ────────────────────────────────────
-
-    private fun getSavedDeadlineMillis(): Long =
-        activity.getSharedPreferences(PREFS_CANCEL_TIMER, android.content.Context.MODE_PRIVATE)
-            .getLong(KEY_DEADLINE_MILLIS, 0L)
-
-    private fun saveDeadlineMillis(millis: Long) {
-        activity.getSharedPreferences(PREFS_CANCEL_TIMER, android.content.Context.MODE_PRIVATE)
-            .edit().putLong(KEY_DEADLINE_MILLIS, millis).apply()
+        // No longer using SharedPreferences
     }
 
     // ─── UTC datetime parser (mirrors CancelRideBottomSheet.parseUtcMillis) ──

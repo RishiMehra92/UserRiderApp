@@ -350,10 +350,7 @@ private fun buildChargeMessage(state: CancelRideSheetState): String {
     // Prefer server-supplied message string if present
     if (state.chargeMessage.isNotEmpty()) return state.chargeMessage
 
-    // Build from charge amount + currency + threshold minutes
-    val minutesPart = if (state.thresholdMinutes > 0)
-        " after ${state.thresholdMinutes} ${if (state.thresholdMinutes == 1) "minute" else "minutes"}"
-    else ""
+    val thresholdStr = if (state.thresholdMinutes > 0) "${state.thresholdMinutes}" else "3"
 
     return if (state.cancellationCharge > 0.0) {
         val base = stringResource(
@@ -361,11 +358,9 @@ private fun buildChargeMessage(state: CancelRideSheetState): String {
             state.cancellationCharge,
             state.currency
         )
-        // Append ", if you cancel after X minutes." when threshold info is available
-        if (minutesPart.isNotEmpty()) "$base, if you cancel$minutesPart." else "$base."
+        "$base. If you cancel after $thresholdStr minutes, cancellation fee charges will apply."
     } else {
-        // Fallback: no charge amount from server — show generic message with threshold
-        "Cancellation charges may apply if you cancel$minutesPart."
+        "If you cancel after $thresholdStr minutes, cancellation fee charges will apply."
     }
 }
 
