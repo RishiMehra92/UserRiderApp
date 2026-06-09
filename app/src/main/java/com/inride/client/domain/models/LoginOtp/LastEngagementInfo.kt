@@ -100,7 +100,7 @@ data class LastEngagementInfo(
     @SerializedName("encrypted") @Expose var encrypted: String? = null,
     @SerializedName("slot_matched") @Expose var slot_matched: Int? = null,
     @SerializedName("slot_hour") @Expose var slot_hour: Double? = null,
-    @SerializedName("ride_accept_time") @Expose var ride_accept_time: String? = null,
+    @SerializedName(value = "ride_accept_time", alternate = ["accept_time"]) @Expose var ride_accept_time: String? = null,
     @SerializedName("plate_number_ids") @Expose var plateNumberIds: String? = null,
     @SerializedName("plate_letter_ids") @Expose var plateLetterIds: String? = null,
     @SerializedName("plate_structure") @Expose var plateStructure: PlateStructure? = null,
@@ -109,5 +109,6 @@ data class LastEngagementInfo(
     @SerializedName("active_target_longitude") @Expose var activeTargetLongitude: Double? = null,
     @SerializedName("active_ride_status") @Expose var activeRideStatus: Int? = null,
     @SerializedName("cancel_ride_threshold_time") @Expose var cancelRideThresholdTime: String? = null,
+    @SerializedName("cancel_threshold_time") @Expose var cancelThresholdTime: Int? = null,
     @SerializedName("cancellation_charge") @Expose var cancellationCharge: Double? = null
 )

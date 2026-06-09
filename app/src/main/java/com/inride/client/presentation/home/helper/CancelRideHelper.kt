@@ -101,25 +101,25 @@ class CancelRideHelper(private val activity: Activity) {
 
                     if (rideAcceptTime.isEmpty()) rideAcceptTime = eng.ride_accept_time ?: ""
                     if (fareThresholdMinutes < 0) fareThresholdMinutes = eng.fareDetails?.cancelThresholdTime ?: 0
-                    // rawThreshold fallback only for plain-number case
-                    if (rawThreshold.isEmpty()) rawThreshold = eng.cancelRideThresholdTime?.trim() ?: ""
-                    if (cancelCharge < 0) cancelCharge = eng.cancellationCharge ?: 0.0
-                    if (currency.isEmpty()) currency = eng.currency ?: "SAR"
+                    android.util.Log.e("CancelTimerDebug", "Fallback ride_accept_time from Prefs: '$rideAcceptTime'")
                 }
-            } catch (e: Exception) {
-                android.util.Log.e("CancelTimerDebug", "prefs parse error: ${e.message}")
-                e.printStackTrace()
-            }
+            } catch (_: Exception) { }
         }
+
         if (cancelCharge < 0) cancelCharge = 0.0
-               val isThresholdNumber = !rawThreshold.matches(Regex("""\d{4}-\d{2}-\d{2}.*"""))
+        val isThresholdNumber = !rawThreshold.matches(Regex("""\d{4}-\d{2}-\d{2}.*"""))
         val thresholdMinutes: Int = when {
             fareThresholdMinutes > 0 -> fareThresholdMinutes
             isThresholdNumber && rawThreshold.isNotEmpty() -> rawThreshold.toDoubleOrNull()?.toInt() ?: 3
             else -> 3
         }
 
+        android.util.Log.e("CancelTimerDebug", "Final Resolved rideAcceptTime: '$rideAcceptTime'")
+        android.util.Log.e("CancelTimerDebug", "Final Resolved thresholdMinutes: $thresholdMinutes")
+
         val acceptMs = if (rideAcceptTime.isNotBlank()) parseUtcMillisLocal(rideAcceptTime) else 0L
+
+        android.util.Log.e("CancelTimerDebug", "Parsed acceptMs: $acceptMs")
 
         // Timer state is strictly calculated from accept_time + threshold
         val deadlineMillis: Long = if (acceptMs > 0L) {
@@ -128,9 +128,10 @@ class CancelRideHelper(private val activity: Activity) {
             0L
         }
 
-        android.util.Log.d("CancelTimerDebug", "[out] deadlineMillis = $deadlineMillis  remaining=${(deadlineMillis - System.currentTimeMillis())/1000}s")
-        android.util.Log.d("CancelTimerDebug", "[out] cancelCharge   = $cancelCharge")
-        android.util.Log.d("CancelTimerDebug", "--- CancelRideHelper.show() END ---")
+        val currentTime = System.currentTimeMillis()
+        android.util.Log.e("CancelTimerDebug", "Current System Time (Millis): $currentTime")
+        android.util.Log.e("CancelTimerDebug", "Computed deadlineMillis: $deadlineMillis")
+        android.util.Log.e("CancelTimerDebug", "Time Remaining: ${(deadlineMillis - currentTime)/1000} seconds")
 
         sheetState = CancelRideSheetState(
             isVisible = true,
@@ -153,18 +154,26 @@ class CancelRideHelper(private val activity: Activity) {
     // ─── UTC datetime parser (mirrors CancelRideBottomSheet.parseUtcMillis) ──
 
     private fun parseUtcMillisLocal(dateStr: String): Long {
+        if (dateStr.isBlank()) return 0L
+        
+        // Clean up microseconds/nanoseconds to milliseconds if present
+        // e.g., 2026-06-09T14:15:00.123456Z -> 2026-06-09T14:15:00.123Z
+        val cleanedDateStr = dateStr.replace(Regex("""\.(\d{3})\d+Z"""), ".$1Z")
+            .replace(Regex("""\.(\d{3})\d+([+-]\d{2}:\d{2})"""), ".$1$2")
+
         val utc = java.util.TimeZone.getTimeZone("UTC")
         val formats = listOf(
-            "yyyy-MM-dd HH:mm:ss",
             "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",
             "yyyy-MM-dd'T'HH:mm:ss'Z'",
+            "yyyy-MM-dd HH:mm:ss",
             "yyyy-MM-dd'T'HH:mm:ss.SSSXXX",
-            "yyyy-MM-dd'T'HH:mm:ssXXX"
+            "yyyy-MM-dd'T'HH:mm:ssXXX",
+            "yyyy-MM-dd'T'HH:mm:ss"
         )
         for (fmt in formats) {
             try {
                 val sdf = java.text.SimpleDateFormat(fmt, java.util.Locale.ENGLISH).apply { timeZone = utc }
-                val date = sdf.parse(dateStr)
+                val date = sdf.parse(cleanedDateStr)
                 if (date != null) return date.time
             } catch (_: Exception) { }
         }

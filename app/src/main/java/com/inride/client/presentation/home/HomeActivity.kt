@@ -5144,7 +5144,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                                 chargeMessage = chargeMessage,
                                 rideAcceptTimeOverride = eng?.ride_accept_time,
                                 thresholdTimeStrOverride = eng?.cancelRideThresholdTime?.trim(),
-                                fareThresholdMinutesOverride = eng?.fareDetails?.cancelThresholdTime,
+                                fareThresholdMinutesOverride = eng?.cancelThresholdTime ?: eng?.fareDetails?.cancelThresholdTime,
                                 cancelChargeOverride = eng?.cancellationCharge,
                                 currencyOverride = eng?.currency
                             )
