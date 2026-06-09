@@ -37,10 +37,13 @@ class MarkerHelper {
          * INCREASE this value (e.g., 1.0f, 1.5f) to make the markers larger,
          * or DECREASE (e.g., 0.5f, 0.25f) to make them smaller.
          */
-        const val MARKER_SCALE = 1.0f
+        const val MARKER_SCALE = 0.25f
+        
+        /** Scale factor specifically for Pickup/Drop markers */
+        const val PICKUP_DROP_MARKER_SCALE = 0.55f
         
         /** Scale factor specifically for No-driver / Busy markers */
-        const val NO_DRIVER_MARKER_SCALE = 0.7f
+        const val NO_DRIVER_MARKER_SCALE = 0.55f
         
         /** Scale factor for ETA timer markers */
         const val TIMER_MARKER_SCALE = 0.60f

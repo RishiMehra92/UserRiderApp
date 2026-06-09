@@ -695,8 +695,8 @@ class ActiveRideMapHelper(private val activity: HomeActivity) {
             
             // Get base dimensions from the vector to scale the PNG
             val baseDrawable = androidx.core.content.ContextCompat.getDrawable(activity, com.inride.client.R.drawable.ic_bid_marker)
-            val baseWidth = ((baseDrawable?.intrinsicWidth ?: 100) * com.inride.client.presentation.home.helper.MarkerHelper.MARKER_SCALE).toInt()
-            val baseHeight = ((baseDrawable?.intrinsicHeight ?: 100) * com.inride.client.presentation.home.helper.MarkerHelper.MARKER_SCALE).toInt()
+            val baseWidth = ((baseDrawable?.intrinsicWidth ?: 100) * com.inride.client.presentation.home.helper.MarkerHelper.PICKUP_DROP_MARKER_SCALE).toInt()
+            val baseHeight = ((baseDrawable?.intrinsicHeight ?: 100) * com.inride.client.presentation.home.helper.MarkerHelper.PICKUP_DROP_MARKER_SCALE).toInt()
 
             // --- MANUAL ADJUSTMENT ---
             // Adjust this multiplier if the round marker is too big or too small.

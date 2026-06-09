@@ -1174,6 +1174,9 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         com.inride.client.core.common.Preferences.save(
             this, com.inride.client.core.common.Preferences.LAST_ENGAGEMENT_DATA, ""
         )
+        com.inride.client.core.common.Preferences.save(
+            this, com.inride.client.core.common.Preferences.LAST_SESSION_DATA, ""
+        )
         
         // 4. Update UI to CANCELLED state
         runOnUiThread {

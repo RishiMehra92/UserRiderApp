@@ -303,6 +303,16 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
 
     override fun onResume() {
         super.onResume()
+        val lastSessionData = Preferences.get(this, Preferences.LAST_SESSION_DATA) ?: ""
+        if (lastSessionData.isEmpty() && !isFromFindDriver) {
+            logger.i("StartBidActivity: LAST_SESSION_DATA is empty in onResume. Redirecting to HomeActivity.")
+            val intent = Intent(this, com.inride.client.presentation.home.HomeActivity::class.java).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+            }
+            startActivity(intent)
+            finish()
+            return
+        }
         logger.i("DRIVER_REQUEST_TIMER: app_foreground - Resuming StartBidActivity")
         loadBiddingText()
         refreshFareValidation()
@@ -427,7 +437,20 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
             Preferences.save(this, Preferences.RIDE_TIME, driverEta ?: "")
 
             // Clear stale session and original data so it doesn't interfere with new ride
-            Preferences.save(this, Preferences.LAST_SESSION_DATA, "")
+            val fakeStatus = JSONObject().apply {
+                put("session_id", sessionId)
+                put("latitude", sourceLatitude)
+                put("longitude", sourceLongitude)
+                put("op_drop_latitude", destinationLatitude)
+                put("op_drop_longitude", destinationLongitude)
+                put("drop_location_address", destinationName)
+                put("pickup_location_address", sourceName)
+                put("currency", currency)
+                put("final_settled_fare", enteredAmount)
+                put("min_fare", minFare)
+                put("max_fare", maxFare)
+            }
+            Preferences.save(this, Preferences.LAST_SESSION_DATA, fakeStatus.toString())
             Preferences.save(this, Preferences.KEY_ORIGINAL_MIN_FARE, "0")
             Preferences.save(this, Preferences.KEY_ORIGINAL_MAX_FARE, "0")
             Preferences.save(this, Preferences.KEY_ORIGINAL_ENTERED_AMOUNT, "0")
@@ -988,6 +1011,7 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
             // Flag 7 — driver cancelled ride, return quickly to find-driver state on Home.
             if (flag == PushFlags.RIDE_REJECTED_BY_DRIVER.getOrdinal()) {
                 logger.w("SOCKET_REQUEST_DEBUG: Driver cancelled ride (flag=7). Redirecting to Home find-driver.")
+                Preferences.save(this, Preferences.LAST_SESSION_DATA, "")
                 val homeIntent = Intent(this, HomeActivity::class.java).apply {
                     putExtra("RideCancel", "Yes")
                     addFlags(

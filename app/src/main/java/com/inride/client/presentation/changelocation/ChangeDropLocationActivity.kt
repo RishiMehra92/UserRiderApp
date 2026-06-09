@@ -290,6 +290,7 @@ class ChangeDropLocationActivity : BaseActivity() {
             .setMapRawResourceStyle(R.raw.map_style)
             .setMapType(com.inride.client.presentation.placepicker.legacy.MapType.NORMAL)
             .setIsSource(0)
+            .setIsEditDestination(true)
             .build(this)
 
         @Suppress("DEPRECATION")
