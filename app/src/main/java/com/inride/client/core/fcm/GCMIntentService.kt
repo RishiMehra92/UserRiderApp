@@ -968,6 +968,12 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
         private const val DRIVER_CANCEL_DEDUP_WINDOW_MS = 12_000L // 12 seconds
         private val driverCancelDedupeMap = mutableMapOf<String, Long>()
 
+        // ─── Deduplication guard for ride-accept sound ────────────────────────
+        // Prevents double-play when multiple code paths (socket + API, background + foreground)
+        // both try to play the accept sound for the same event within 5 seconds.
+        private var lastRideStartSoundMs: Long = 0L
+        private const val RIDE_START_SOUND_DEDUP_WINDOW_MS = 5_000L
+
         @JvmStatic
         fun isDriverCancelDuplicate(engagementId: String, flag: Int): Boolean {
             val key = "${engagementId}_${flag}"
@@ -1140,6 +1146,16 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
 
         @JvmStatic
         fun playRideStart(context: Context) {
+            // Deduplicate: socket handler, API polling, and FCM can all trigger this
+            // within milliseconds of each other for the same event. Skip if already
+            // played within the last 5 seconds.
+            val now = System.currentTimeMillis()
+            if (now - lastRideStartSoundMs < RIDE_START_SOUND_DEDUP_WINDOW_MS) {
+                logger.d("playRideStart: skipped — already played ${now - lastRideStartSoundMs}ms ago")
+                return
+            }
+            lastRideStartSoundMs = now
+
             try {
                 stopRing()
                 val am = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager

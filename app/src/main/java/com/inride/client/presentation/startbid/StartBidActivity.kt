@@ -62,7 +62,10 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -109,6 +112,7 @@ import com.inride.client.presentation.startbid.ui.MoreOffersBottomSheet
 import com.inride.client.presentation.startbid.ui.MoreOffersUiState
 import com.inride.client.presentation.startbid.ui.MoreOffersCallbacks
 import com.inride.client.presentation.startbid.ui.AcceptButtonWithTimer
+import com.inride.client.presentation.home.ui.SmartStoryIconComponent
 
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationServices
@@ -1068,11 +1072,20 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
             // Flag 5 — ride accepted, Flag 72 — driver arrived, Flag 3 — ride started, or Flag 4 — ride ended
             if (flag == 5 || flag == 72 || flag == 3 || flag == 4) {
                 if (flag == 5 || flag == 3 || flag == 4) {
+                    // notificationForAcceptedRide posts a system notification and plays
+                    // the accept sound ONLY when the app is in the background (appMinimized=true).
+                    // For the foreground case, we play the sound directly below.
                     GCMIntentService.notificationForAcceptedRide(
                         this,
                         jObj.optString("title"),
                         jObj.optString("message")
                     )
+                }
+                // Play accept sound immediately when the app is in the foreground.
+                // If the app is minimized, notificationForAcceptedRide already handles it —
+                // do NOT add PlayRideStartSound to the intent or the sound will play twice.
+                if (flag == 5 && !com.inride.client.core.util.MyApplication.appMinimized) {
+                    GCMIntentService.playRideStart(this)
                 }
                 // When receiving flag 5 or 72 from the socket, the engagement is actively accepted/arrived,
                 // even if the status field is not explicitly included in the socket JSON payload.
@@ -1080,9 +1093,8 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
                 Preferences.save(this, Preferences.LAST_ENGAGEMENT_DATA, data.message ?: "")
                 val i = Intent(this, HomeActivity::class.java).apply {
                     putExtra("RestoreActiveRide", true)
-                    if (flag == 5) {
-                        putExtra("PlayRideStartSound", true)
-                    }
+                    // PlayRideStartSound intentionally omitted — sound is handled above
+                    // to prevent double-play when the app was in the background.
                     addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_NEW_TASK)
                 }
                 startActivity(i)
@@ -2260,6 +2272,12 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
                 )
             }
 
+            SmartStoryIconComponent(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(top = 60.dp, end = 16.dp)
+            )
+
             // ── "Looking for drivers" overlay (top bar + driver viewing strip + driver list) ──
             if (showDriverRequest) {
                 Column(
@@ -2638,48 +2656,81 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
         ModalBottomSheet(
             onDismissRequest = { showCancelConfirmDialog = false },
             sheetState = sheetState,
-            containerColor = InRideColors.White,
-            dragHandle = { androidx.compose.material3.BottomSheetDefaults.DragHandle() },
-            shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)
+            containerColor = Color.White,
+            shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
+            dragHandle = null,
+            scrimColor = Color(0x99000000)
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .wrapContentHeight()
+                    .navigationBarsPadding()
                     .padding(horizontal = 24.dp)
-
-                    .padding(bottom = 62.dp, top = 8.dp),
+                    .padding(top = 16.dp, bottom = 24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                PoppinsText(
-                    text = stringResource(R.string.are_you_sure),
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold
-                )
-                Spacer(modifier = Modifier.height(20.dp))
-
-                // Yes — cancel ride
-                PoppinsButton(
-                    text = stringResource(R.string.yes),
-                    onClick = {
-                        isCancelConfirmLoading = true
-                        callCancelRequest()
-                    },
-                    isLoading = isCancelConfirmLoading,
-                    backgroundColor = InRideColors.Red,
-                    cornerRadius = 12.dp
+                // Illustration
+                Image(
+                    painter = painterResource(R.drawable.cancel_ride),
+                    contentDescription = null,
+                    modifier = Modifier.size(160.dp)
                 )
 
                 Spacer(modifier = Modifier.height(12.dp))
 
-                // Back
-                PoppinsButton(
-                    text = stringResource(R.string.back),
-                    onClick = { showCancelConfirmDialog = false },
-                    backgroundColor = InRideColors.GreyLight2,
-                    textColor = InRideColors.Black,
-                    cornerRadius = 12.dp
+                PoppinsText(
+                    text = stringResource(R.string.cancel_your_ride),
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = InRideColors.Black,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth()
                 )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                PoppinsText(
+                    text = stringResource(R.string.cancelling),
+                    fontSize = 13.sp,
+                    color = Color(0xFF757575),
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 8.dp)
+                )
+
+                Spacer(modifier = Modifier.height(28.dp))
+
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    // "Cancel Ride" — red pill
+                    PoppinsButton(
+                        text = stringResource(R.string.cancel_ride),
+                        onClick = {
+                            isCancelConfirmLoading = true
+                            callCancelRequest()
+                        },
+                        isLoading = isCancelConfirmLoading,
+                        isEnabled = !isCancelConfirmLoading,
+                        backgroundColor = Color(0xFFC62828),
+                        textColor = Color.White,
+                        cornerRadius = 28.dp,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+                    // "No, keep my ride" — gray pill
+                    PoppinsButton(
+                        text = stringResource(R.string.no_keep_my_ride),
+                        onClick = { showCancelConfirmDialog = false },
+                        isEnabled = !isCancelConfirmLoading,
+                        backgroundColor = Color(0xFFF2F2F5),
+                        textColor = InRideColors.Black,
+                        cornerRadius = 28.dp,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
             }
         }
     }

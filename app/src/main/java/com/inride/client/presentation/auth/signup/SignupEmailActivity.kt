@@ -369,6 +369,23 @@ class SignupEmailActivity : BaseComposeActivity() {
             Preferences.save(this, Preferences.POPUP_URL, "")
         }
 
+        val inAppPopupData = data.inAppPopupData
+        if (inAppPopupData != null) {
+            val newSize = inAppPopupData.popupData?.size ?: 0
+            val rawPrevious = Preferences.get(this, Preferences.KEY_INAPP_POPUP_DATA)
+            val previousSize = try {
+                val prevObj = gson.fromJson(rawPrevious, com.inride.client.domain.models.verifyOTP.InAppPopupData::class.java)
+                prevObj?.popupData?.size ?: 0
+            } catch (e: Exception) { 0 }
+
+            if (newSize > previousSize) {
+                Preferences.save(this, "KEY_VIEWED_STORY_COUNT", "0")
+            }
+            Preferences.save(this, Preferences.KEY_INAPP_POPUP_DATA, gson.toJson(inAppPopupData))
+        } else {
+            Preferences.save(this, Preferences.KEY_INAPP_POPUP_DATA, "")
+        }
+
         // Navigate based on user status
         val isNewUser = data.is_new_user
         if (isNewUser != null && isNewUser) {
@@ -512,6 +529,23 @@ class SignupEmailActivity : BaseComposeActivity() {
 
         val json = gson.toJson(response)
         Preferences.save(this, Preferences.LOGIN_RESPONSE, json)
+
+        val inAppPopupData = data.inAppPopupData
+        if (inAppPopupData != null) {
+            val newSize = inAppPopupData.popupData?.size ?: 0
+            val rawPrevious = Preferences.get(this, Preferences.KEY_INAPP_POPUP_DATA)
+            val previousSize = try {
+                val prevObj = gson.fromJson(rawPrevious, com.inride.client.domain.models.verifyOTP.InAppPopupData::class.java)
+                prevObj?.popupData?.size ?: 0
+            } catch (e: Exception) { 0 }
+
+            if (newSize > previousSize) {
+                Preferences.save(this, "KEY_VIEWED_STORY_COUNT", "0")
+            }
+            Preferences.save(this, Preferences.KEY_INAPP_POPUP_DATA, gson.toJson(inAppPopupData))
+        } else {
+            Preferences.save(this, Preferences.KEY_INAPP_POPUP_DATA, "")
+        }
 
         val isNewUser = data.is_new_user
         if (isNewUser != null && isNewUser) {

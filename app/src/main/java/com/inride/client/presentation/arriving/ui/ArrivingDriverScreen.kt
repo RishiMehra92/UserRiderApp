@@ -48,6 +48,7 @@ import com.inride.client.presentation.arriving.model.RidePhase
 import com.inride.client.presentation.arriving.viewmodel.ArrivingDriverViewModel
 import com.inride.client.presentation.components.PoppinsText
 
+
 // Consistent scrim color used across all modal bottom sheets —
 // matches the dark overlay style visible when the system share sheet opens
 private val SheetScrimColor = Color(0x99000000)
@@ -262,6 +263,7 @@ fun ArrivingDriverScreenContent(
         ) {
             // Empty — native map renders underneath this Compose layer
         }
+
 
         // ── My location button — floats above bottom sheet, dynamic offset ──
         val sheetOffset = try { scaffoldState.bottomSheetState.requireOffset() } catch (e: Exception) { 0f }

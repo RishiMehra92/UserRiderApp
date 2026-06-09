@@ -101,7 +101,8 @@ class LookingForDriverActivity : BaseActivity(), OnMapReadyCallback {
                 if (uiState.showCancelDialog) {
                     CancelRideDialog(
                         onDismiss = { viewModel.dismissCancelDialog() },
-                        onConfirm = { viewModel.cancelRide(sessionId) }
+                        onConfirm = { viewModel.cancelRide(sessionId) },
+                        isLoading = uiState.isCancelLoading
                     )
                 }
             }

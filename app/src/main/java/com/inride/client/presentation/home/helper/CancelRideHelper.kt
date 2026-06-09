@@ -71,7 +71,12 @@ class CancelRideHelper(private val activity: Activity) {
                 ) as LastEngagementInfo
                 
                 acceptTimeStr = lastEngagementInfo.ride_accept_time ?: ""
-                thresholdMinutes = lastEngagementInfo.cancelRideThresholdTime?.toIntOrNull() ?: 0
+                // Parse as Double first to handle values like "2.0", "2.5" from API
+                thresholdMinutes = lastEngagementInfo.cancelRideThresholdTime
+                    ?.trim()
+                    ?.toDoubleOrNull()
+                    ?.toInt()
+                    ?: 0
                 cancelCharge = lastEngagementInfo.cancellationCharge ?: 0.0
                 currency = lastEngagementInfo.currency ?: "SAR"
             }

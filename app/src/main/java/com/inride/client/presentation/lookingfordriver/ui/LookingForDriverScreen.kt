@@ -1,24 +1,22 @@
 package com.inride.client.presentation.lookingfordriver.ui
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Divider
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -26,9 +24,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import com.inride.client.R
+import com.inride.client.presentation.components.PoppinsButton
+import com.inride.client.presentation.components.PoppinsText
+import com.inride.client.presentation.theme.InRideColors
 
 /**
  * Compose bottom sheet content for "Looking for Driver" state.
@@ -200,73 +199,96 @@ fun LookingForDriverBottomSheet(
 }
 
 /**
- * Cancel ride confirmation dialog.
+ * Cancel ride confirmation bottom sheet — matches the design in screenshot 2.
+ *
+ * Shows:
+ * - cancel_ride_new illustration
+ * - "Cancel your ride?" title
+ * - Subtitle warning
+ * - "Cancel Ride" (red) + "No, keep my ride" (gray) buttons
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CancelRideDialog(
     onDismiss: () -> Unit,
-    onConfirm: () -> Unit
+    onConfirm: () -> Unit,
+    isLoading: Boolean = false
 ) {
-    Dialog(
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+
+    ModalBottomSheet(
         onDismissRequest = onDismiss,
-        properties = DialogProperties(dismissOnBackPress = true, dismissOnClickOutside = true)
+        sheetState = sheetState,
+        containerColor = Color.White,
+        shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
+        dragHandle = null,
+        scrimColor = Color(0x99000000)
     ) {
-        Card(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
-            shape = RoundedCornerShape(12.dp),
-            elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
+                .navigationBarsPadding()
+                .padding(horizontal = 24.dp)
+                .padding(top = 16.dp, bottom = 24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            // Illustration
+            Image(
+                painter = painterResource(R.drawable.cancel_ride_new),
+                contentDescription = null,
+                modifier = Modifier.size(160.dp)
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            PoppinsText(
+                text = stringResource(R.string.cancel_your_ride),
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Bold,
+                color = InRideColors.Black,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            PoppinsText(
+                text = stringResource(R.string.cancelling_next_ride),
+                fontSize = 13.sp,
+                color = Color(0xFF757575),
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 8.dp)
+            )
+
+            Spacer(modifier = Modifier.height(28.dp))
+
             Column(
-                modifier = Modifier.padding(20.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Text(
-                    text = stringResource(R.string.cancel_request),
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 16.sp,
-                    color = Color.Black
+                // "Cancel Ride" — red
+                PoppinsButton(
+                    text = stringResource(R.string.cancel_ride),
+                    onClick = onConfirm,
+                    isEnabled = !isLoading,
+                    isLoading = isLoading,
+                    backgroundColor = Color(0xFFC62828),
+                    textColor = Color.White,
+                    cornerRadius = 28.dp,
+                    modifier = Modifier.fillMaxWidth()
                 )
-                Spacer(modifier = Modifier.height(12.dp))
-                Text(
-                    text = stringResource(R.string.do_you_really_want_to_cancel_the_ride),
-                    fontSize = 13.sp,
-                    color = Color(0xFF555555),
-                    textAlign = TextAlign.Center
+                // "No, keep my ride" — light gray
+                PoppinsButton(
+                    text = stringResource(R.string.no_keep_my_ride),
+                    onClick = onDismiss,
+                    isEnabled = !isLoading,
+                    backgroundColor = Color(0xFFF2F2F5),
+                    textColor = InRideColors.Black,
+                    cornerRadius = 28.dp,
+                    modifier = Modifier.fillMaxWidth()
                 )
-                Spacer(modifier = Modifier.height(20.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    // Back button
-                    OutlinedButton(
-                        onClick = onDismiss,
-                        modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(8.dp)
-                    ) {
-                        Text(
-                            text = stringResource(R.string.back),
-                            color = Color.Black
-                        )
-                    }
-                    // Confirm cancel button
-                    Button(
-                        onClick = onConfirm,
-                        modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(8.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFFE53935)
-                        )
-                    ) {
-                        Text(
-                            text = stringResource(R.string.cancel_request),
-                            color = Color.White,
-                            fontSize = 12.sp
-                        )
-                    }
-                }
             }
         }
     }

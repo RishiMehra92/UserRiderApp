@@ -183,6 +183,8 @@ import android.view.Gravity
 import com.inride.client.presentation.theme.InRideTheme
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.collectAsState
@@ -1184,7 +1186,6 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         }
     }
 
-    private var composeInAppStory: ComposeView? = null
     var inAppPopupState by mutableStateOf(InAppPopupUiState())
 
 
@@ -1415,6 +1416,19 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         root.setViewTreeSavedStateRegistryOwner(this)
         setContentView(root)
         logger.d("HomeTime: setContentView took ${System.currentTimeMillis() - homeStart}ms")
+
+        val storyComposeView = findViewById<androidx.compose.ui.platform.ComposeView>(R.id.story_icon_compose)
+        storyComposeView?.setContent {
+            com.inride.client.presentation.theme.InRideTheme {
+                val isEditDestinationVisible = editDestinationHelper.sheetState.isVisible
+                val extraTopPadding = if (isEditDestinationVisible) 0.dp else 0.dp
+                androidx.compose.foundation.layout.Box(
+                    modifier = androidx.compose.ui.Modifier.padding(top = extraTopPadding)
+                ) {
+                    com.inride.client.presentation.home.ui.SmartStoryIconComponent()
+                }
+            }
+        }
 
         // Phase 0: Immediate Ride State Restoration (Minimize "blue screen" duration)
         if (restoreRideOnCreate) {
@@ -2733,12 +2747,15 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
     }
 
     private fun parseAndShowInAppPopup() {
+        val popupJson = Preferences.get(mContext, Preferences.KEY_INAPP_POPUP_DATA)
+        if (popupJson.isNullOrEmpty()) {
+            return
+        }
+
         if (rideStateManager.isRideActive()) {
             logger.i("UI_DIAGNOSTIC: parseAndShowInAppPopup - Skipping popup, ride is active")
             return
         }
-        val popupJson = Preferences.get(mContext, Preferences.KEY_INAPP_POPUP_DATA)
-        if (popupJson.isNullOrEmpty()) return
 
         try {
             val gson = GsonBuilder().create()
@@ -2757,21 +2774,19 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 androidx.compose.ui.graphics.Color.Black
             }
 
-            // Parse story items from popup_data JSON string
+            // Parse story items from popupData list
             val storyItems = mutableListOf<StoryItem>()
-            val storyDataJson = popupData.popupData
-            if (!storyDataJson.isNullOrEmpty()) {
+            val stories = popupData.popupData
+            if (!stories.isNullOrEmpty()) {
                 try {
-                    val jsonArray = org.json.JSONArray(storyDataJson)
-                    for (i in 0 until jsonArray.length()) {
-                        val obj = jsonArray.getJSONObject(i)
-                        val storyType = obj.optString("story_type", "")
+                    for (story in stories) {
+                        val storyType = story.story_type ?: ""
                         when (storyType) {
                             "TEXT" -> {
                                 storyItems.add(
                                     StoryItem.TextItem(
-                                        title = obj.optString("title", ""),
-                                        titleAr = obj.optString("title_ar", "")
+                                        title = story.title ?: "",
+                                        titleAr = story.title_ar ?: ""
                                     )
                                 )
                             }
@@ -2779,9 +2794,9 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                             "LINK" -> {
                                 storyItems.add(
                                     StoryItem.LinkItem(
-                                        linkText = obj.optString("linkText", ""),
-                                        linkTextAr = obj.optString("linkText_ar", ""),
-                                        linkUrl = obj.optString("linkURL", "")
+                                        linkText = story.linkText ?: "",
+                                        linkTextAr = story.linkText_ar ?: "",
+                                        linkUrl = story.linkURL ?: ""
                                     )
                                 )
                             }
@@ -2846,7 +2861,6 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                     onBannerClick = {
                         inAppPopupState = inAppPopupState.copy(isStoryOpen = true)
                         removeInAppBanner()
-                        showInAppStoryViewer()
                     }
                 )
             }
@@ -2877,40 +2891,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         })
     }
 
-    /**
-     * Lazily creates and adds the story viewer ComposeView as a full-screen overlay.
-     */
-    private fun showInAppStoryViewer() {
-        // Remove previous story viewer if any
-        removeInAppStory()
 
-        composeInAppStory = ComposeView(this).apply {
-            setViewTreeLifecycleOwner(this@HomeActivity)
-            setViewTreeSavedStateRegistryOwner(this@HomeActivity)
-            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
-            id = View.generateViewId()
-        }
-
-        val mainContainer = (binding!!.root as? ViewGroup)?.getChildAt(0)
-        if (mainContainer is ViewGroup) {
-            val storyLp = ViewGroup.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.MATCH_PARENT
-            )
-            mainContainer.addView(composeInAppStory, storyLp)
-        }
-
-        composeInAppStory?.setContent {
-            InRideTheme {
-                InAppStoryViewer(
-                    state = inAppPopupState,
-                    onClose = {
-                        dismissInAppPopup()
-                    }
-                )
-            }
-        }
-    }
 
     /**
      * Remove the banner ComposeView from the view hierarchy entirely.
@@ -2922,15 +2903,6 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         composeInAppBanner = null
     }
 
-    /**
-     * Remove the story viewer ComposeView from the view hierarchy entirely.
-     */
-    private fun removeInAppStory() {
-        composeInAppStory?.let { story ->
-            (story.parent as? ViewGroup)?.removeView(story)
-        }
-        composeInAppStory = null
-    }
 
     /**
      * Dismiss the entire in-app popup (both banner and story), remove views,
@@ -2938,7 +2910,6 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
      */
     private fun dismissInAppPopup() {
         inAppPopupState = inAppPopupState.copy(isStoryOpen = false, isVisible = false)
-        removeInAppStory()
         removeInAppBanner()
         Preferences.save(mContext, Preferences.KEY_INAPP_POPUP_DATA, "")
     }
@@ -4752,7 +4723,6 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             logger.w("JOURNEY_LOG: setFindDriverPanelVisibility FORCE_HIDDEN - suppression active for state=${rideStateManager.currentPanel}")
             binding?.includeFindDriver?.relativeFindDriver?.visibility = View.GONE
             removeInAppBanner()
-            removeInAppStory()
             setCashbackVisibility(false)
             return
         }
@@ -4779,7 +4749,6 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             binding?.includeFindDriver?.composeChasingPromoBanner?.visibility = View.GONE
             binding?.includeHomeInitial?.composeHomeInitialChasingPromoBanner?.visibility = View.GONE
             removeInAppBanner()
-            removeInAppStory()
             updateBusyBannerPosition("CASHBACK_STRIP_FORCE_HIDDEN")
             updateWhereToCashbackLayout("CASHBACK_VISIBILITY_CHANGED")
             return
@@ -5164,6 +5133,18 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                         }
 
                         is com.inride.client.presentation.arriving.model.ArrivingUiEvent.ShowCancellationDialog -> {
+                            // Sync LAST_ENGAGEMENT_DATA with the ViewModel's latest engagement so
+                            // CancelRideHelper.show() reads the correct ride_accept_time and
+                            // cancel_ride_threshold_time for the free-cancellation countdown timer.
+                            // The socket message saved earlier may not contain these fields, but the
+                            // ViewModel's lastEngagementInfo (populated from REST polling) always does.
+                            arrivingViewModel.uiState.value.lastEngagementInfo?.let { eng ->
+                                Preferences.save(
+                                    this@HomeActivity,
+                                    Preferences.LAST_ENGAGEMENT_DATA,
+                                    Gson().toJson(eng)
+                                )
+                            }
                             val isRoR = arrivingViewModel.uiState.value.isRideOnRide
                             val chargeMessage = arrivingViewModel.uiState.value.cancellationCharge
                             cancelRideHelper?.show(isRoR, chargeMessage)

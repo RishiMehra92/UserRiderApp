@@ -1031,8 +1031,19 @@ class SplashScreenActivity : BaseComposeActivity() {
             batch[Preferences.POPUP_URL] = ""
         }
 
-        if (data.inAppPopupData != null) {
-            batch[Preferences.KEY_INAPP_POPUP_DATA] = gson.toJson(data.inAppPopupData)
+        val inAppPopupData = data.inAppPopupData
+        if (inAppPopupData != null) {
+            val newSize = inAppPopupData.popupData?.size ?: 0
+            val rawPrevious = Preferences.get(this, Preferences.KEY_INAPP_POPUP_DATA)
+            val previousSize = try {
+                val prevObj = gson.fromJson(rawPrevious, com.inride.client.domain.models.verifyOTP.InAppPopupData::class.java)
+                prevObj?.popupData?.size ?: 0
+            } catch (e: Exception) { 0 }
+
+            if (newSize > previousSize) {
+                Preferences.save(this, "KEY_VIEWED_STORY_COUNT", "0")
+            }
+            batch[Preferences.KEY_INAPP_POPUP_DATA] = gson.toJson(inAppPopupData)
         } else {
             batch[Preferences.KEY_INAPP_POPUP_DATA] = ""
         }

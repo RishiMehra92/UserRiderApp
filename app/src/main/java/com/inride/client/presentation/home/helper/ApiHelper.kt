@@ -4255,6 +4255,23 @@ class ApiHelper(private val activity: HomeActivity) {
                 batch[Preferences.IS_NEW_PROMO] = data.is_new_promo ?: 0
                 batch[Preferences.KEY_INVITE_MESSAGE] = data.invite_message ?: ""
                 
+                val inAppPopupData = data.inAppPopupData
+                if (inAppPopupData != null) {
+                    val newSize = inAppPopupData.popupData?.size ?: 0
+                    val rawPrevious = Preferences.get(activity.mContext, Preferences.KEY_INAPP_POPUP_DATA)
+                    val previousSize = try {
+                        val prevObj = gson.fromJson(rawPrevious, com.inride.client.domain.models.verifyOTP.InAppPopupData::class.java)
+                        prevObj?.popupData?.size ?: 0
+                    } catch (e: Exception) { 0 }
+
+                    if (newSize > previousSize) {
+                        Preferences.save(activity.mContext, "KEY_VIEWED_STORY_COUNT", "0")
+                    }
+                    batch[Preferences.KEY_INAPP_POPUP_DATA] = gson.toJson(inAppPopupData)
+                } else {
+                    batch[Preferences.KEY_INAPP_POPUP_DATA] = ""
+                }
+                
                 Preferences.saveBatch(activity.mContext, batch)
                 
                 // Update timestamps
@@ -4382,6 +4399,23 @@ class ApiHelper(private val activity: HomeActivity) {
                         batch[Preferences.USER_RATING] = ratingString
                         batch[Preferences.IS_NEW_PROMO] = data.is_new_promo ?: 0
                         batch[Preferences.KEY_INVITE_MESSAGE] = data.invite_message ?: ""
+                        
+                        val inAppPopupData = data.inAppPopupData
+                        if (inAppPopupData != null) {
+                            val newSize = inAppPopupData.popupData?.size ?: 0
+                            val rawPrevious = Preferences.get(context, Preferences.KEY_INAPP_POPUP_DATA)
+                            val previousSize = try {
+                                val prevObj = gson.fromJson(rawPrevious, com.inride.client.domain.models.verifyOTP.InAppPopupData::class.java)
+                                prevObj?.popupData?.size ?: 0
+                            } catch (e: Exception) { 0 }
+        
+                            if (newSize > previousSize) {
+                                Preferences.save(context, "KEY_VIEWED_STORY_COUNT", "0")
+                            }
+                            batch[Preferences.KEY_INAPP_POPUP_DATA] = gson.toJson(inAppPopupData)
+                        } else {
+                            batch[Preferences.KEY_INAPP_POPUP_DATA] = ""
+                        }
                         
                         Preferences.saveBatch(context, batch)
                         Preferences.save(context, ApiCacheManager.KEY_LOGIN_DATA_TIMESTAMP, System.currentTimeMillis().toString())
