@@ -817,5 +817,7 @@
     <string name="in_ride_story">In Ride Story</string>
     <string name="cancelling">Cancelling could delay your trip. Rebooking may not be faster.</string>
     <string name="expires_in">"Expires in "</string>
+
+
 </resources>
 

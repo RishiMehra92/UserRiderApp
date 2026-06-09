@@ -765,5 +765,23 @@
     <string name="set_location_on_map">تحديد الموقع على الخريطة</string>
     <string name="reallocation_timeout_desc">نأسف! لم نتمكن من العثور على أي كابتن قريب منك حالياً. يرجى المحاولة مرة أخرى.</string>
     <string name="retry">حاول ثانية</string>
+    <string name="cancel_your_ride">الغاء الرحلة؟</string>
+    <string name="no_keep_my_ride">لا ارغب بالإستمرار</string>
+    <string name="title_choose_reason">اختر السبب</string>
+    <string name="looking_for_another_driver">البحث عن كابتن آخر</string>
+    <string name="previous_driver_couldnt_confirm">لم يتمكن السائق السابق من تأكيد طلبك</string>
+
+    <string name="selected_location">الموقع المحدد</string>
+
+    <string name="cancelling_next_ride">سائقك في الطريق بالفعل. قد يؤدي الإلغاء الآن إلى انتظار أطول لرحلتك القادمة.</string>
+
+    <string name="cancellation_charge_of_will_be_applied">سيتم تطبيق رسوم إلغاء بقيمة %1$s %2$s</string>
+
+    <string name="in_ride_story">قصة الرحلة</string>
+
+    <string name="cancelling">قد يؤدي الإلغاء إلى تأخير رحلتك. قد لا تكون إعادة الحجز أسرع.</string>
+
+    <string name="expires_in">تنتهي خلال </string>
+
 </resources>
 

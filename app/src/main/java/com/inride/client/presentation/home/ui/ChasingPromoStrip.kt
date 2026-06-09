@@ -200,7 +200,6 @@ fun ChasingPromoStrip(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(bottom = 12.dp)
             .then(if (onClick != null) Modifier.clickable { onClick() } else Modifier)
     ) {
         // ─── Live Timer Display Row ───
@@ -285,7 +284,7 @@ fun ChasingPromoStrip(
                 .fillMaxWidth()
                 .shadow(elevation = 4.dp, shape = RoundedCornerShape(12.dp))
                 .background(color = navyBg, shape = RoundedCornerShape(12.dp))
-                .padding(vertical = 12.dp)
+                .padding(top = 12.dp, bottom = 28.dp) // Extended bottom padding to cover gaps under sheet corners
         ) {
             // Percentages Row (above progress dots)
             Row(
