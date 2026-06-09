@@ -82,17 +82,15 @@ class EditDestinationHelper(
             currentDropLat = dropLat,
             currentDropLng = dropLng
         )
-        // Hide the floating story icon — it will show inside the sheet header
-        storyIconView?.visibility = android.view.View.GONE
         ensureOverlay()
+        storyIconView?.visibility = android.view.View.GONE
         showKeyboard()
     }
 
     fun dismiss() {
         hideKeyboard()
-        sheetState = EditDestinationSheetState(isVisible = false)
-        // Show back the floating story icon
         storyIconView?.visibility = android.view.View.VISIBLE
+        sheetState = EditDestinationSheetState(isVisible = false)
     }
 
     // ─── Overlay Setup ───────────────────────────────────────────

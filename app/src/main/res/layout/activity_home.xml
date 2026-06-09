@@ -134,10 +134,11 @@
             android:id="@+id/story_icon_compose"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/_5sdp"
             android:layout_marginEnd="16dp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="@id/rr_blur_toolbar"
-            app:layout_constraintBottom_toBottomOf="@id/rr_blur_toolbar" />
+            app:layout_goneMarginTop="60dp" />
 
         <ScrollView
             android:id="@+id/scView"
