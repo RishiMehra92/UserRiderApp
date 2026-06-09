@@ -76,7 +76,7 @@ fun SmartStoryIconComponent(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     var popupState by remember { mutableStateOf<InAppPopupUiState?>(null) }
 
-    LaunchedEffect(Unit) {
+    fun refreshData() {
         val popupJson = Preferences.get(context, Preferences.KEY_INAPP_POPUP_DATA)
         if (!popupJson.isNullOrEmpty()) {
             try {
@@ -105,8 +105,32 @@ fun SmartStoryIconComponent(modifier: Modifier = Modifier) {
                         backgroundColor = bgColor,
                         storyItems = storyItems
                     )
+                } else {
+                    popupState = null
                 }
-            } catch (e: Exception) {}
+            } catch (e: Exception) {
+                popupState = null
+            }
+        } else {
+            popupState = null
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        refreshData()
+    }
+
+    // Listen for preference changes
+    androidx.compose.runtime.DisposableEffect(context) {
+        val prefs = context.getSharedPreferences("iMobilityPreference", android.content.Context.MODE_PRIVATE)
+        val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == Preferences.KEY_INAPP_POPUP_DATA) {
+                refreshData()
+            }
+        }
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+        onDispose {
+            prefs.unregisterOnSharedPreferenceChangeListener(listener)
         }
     }
 

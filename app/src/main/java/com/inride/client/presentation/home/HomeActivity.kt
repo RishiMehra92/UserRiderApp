@@ -1420,15 +1420,11 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         val storyComposeView = findViewById<androidx.compose.ui.platform.ComposeView>(R.id.story_icon_compose)
         storyComposeView?.setContent {
             com.inride.client.presentation.theme.InRideTheme {
-                val isEditDestinationVisible = editDestinationHelper.sheetState.isVisible
-                val extraTopPadding = if (isEditDestinationVisible) 0.dp else 0.dp
-                androidx.compose.foundation.layout.Box(
-                    modifier = androidx.compose.ui.Modifier.padding(top = extraTopPadding)
-                ) {
-                    com.inride.client.presentation.home.ui.SmartStoryIconComponent()
-                }
+                com.inride.client.presentation.home.ui.SmartStoryIconComponent()
             }
         }
+        // Give EditDestinationHelper a direct reference so it can hide/show the icon
+        editDestinationHelper.storyIconView = storyComposeView
 
         // Phase 0: Immediate Ride State Restoration (Minimize "blue screen" duration)
         if (restoreRideOnCreate) {

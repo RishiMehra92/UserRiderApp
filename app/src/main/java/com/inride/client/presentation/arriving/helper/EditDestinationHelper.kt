@@ -37,6 +37,11 @@ import com.inride.client.domain.models.verifyOTP.ReverseApiPriority
 import com.inride.client.presentation.arriving.ui.EditDestinationSheetContent
 import com.inride.client.presentation.changelocation.ChangeLocationSearchAdapter
 import com.inride.client.presentation.theme.InRideTheme
+import com.inride.client.presentation.home.ui.SmartStoryIconComponent
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.ui.unit.dp
 import org.json.JSONArray
 import org.json.JSONObject
 import retrofit2.Call
@@ -57,6 +62,8 @@ class EditDestinationHelper(
     private var lastEngagementInfo: LastEngagementInfo? = null
     private var lastUpdateParams: MutableMap<String, String>? = null
     private var currentEngagementId: String = ""
+    // Reference to the floating story icon in activity layout
+    var storyIconView: android.view.View? = null
 
     lateinit var searchAdapter: ChangeLocationSearchAdapter
 
@@ -75,6 +82,8 @@ class EditDestinationHelper(
             currentDropLat = dropLat,
             currentDropLng = dropLng
         )
+        // Hide the floating story icon — it will show inside the sheet header
+        storyIconView?.visibility = android.view.View.GONE
         ensureOverlay()
         showKeyboard()
     }
@@ -82,6 +91,8 @@ class EditDestinationHelper(
     fun dismiss() {
         hideKeyboard()
         sheetState = EditDestinationSheetState(isVisible = false)
+        // Show back the floating story icon
+        storyIconView?.visibility = android.view.View.VISIBLE
     }
 
     // ─── Overlay Setup ───────────────────────────────────────────

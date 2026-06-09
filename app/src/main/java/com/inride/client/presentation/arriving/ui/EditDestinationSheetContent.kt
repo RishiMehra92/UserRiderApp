@@ -26,6 +26,7 @@ import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.components.PoppinsText
 import com.inride.client.presentation.components.PoppinsTextField
 import com.inride.client.presentation.theme.noRippleClickable
+import com.inride.client.presentation.home.ui.SmartStoryIconComponent
 
 private val SheetScrimColor = Color(0x99000000)
 
@@ -95,7 +96,7 @@ fun EditDestinationSheetContent(
                     modifier = Modifier.weight(1f),
                     textAlign = TextAlign.Center
                 )
-                Spacer(modifier = Modifier.size(24.dp))
+                SmartStoryIconComponent(modifier = Modifier.padding(top = 10.dp))
             }
 
             Spacer(modifier = Modifier.height(14.dp))
