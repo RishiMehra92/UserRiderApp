@@ -14,7 +14,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.material3.Icon
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -97,7 +100,6 @@ fun ChasingPromoStrip(
     val navyBg = Color(0xFF0D1B3E)
     val activeGreen = Color(0xFFA6E22E)
     val inactiveColor = Color.White.copy(alpha = 0.25f)
-    val labelColor = Color.White
 
     var showTermsDialog by remember { mutableStateOf(false) }
 
@@ -198,223 +200,245 @@ fun ChasingPromoStrip(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .shadow(elevation = 4.dp, shape = RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp))
-            .background(color = navyBg, shape = RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp))
+            .padding(bottom = 12.dp)
             .then(if (onClick != null) Modifier.clickable { onClick() } else Modifier)
-            .padding(start = 16.dp, top = 14.dp, end = 16.dp, bottom = 42.dp)
     ) {
-        // ─── Live Timer Display ───
+        // ─── Live Timer Display Row ───
         if (timerStr.isNotEmpty()) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(bottom = 10.dp),
-                horizontalArrangement = Arrangement.Center,
+                    .padding(horizontal = 16.dp, vertical = 4.dp)
+                    .background(navyBg, CircleShape)
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                // Parse the timerStr: "Expires in XX day XX hrs XX min XX sec"
-                // Split by spaces to extract values: ["Expires", "in", "XX", "day", "XX", "hrs", "XX", "min", "XX", "sec"]
+                Image(
+                    painter = painterResource(R.drawable.ic_calendar),
+                    contentDescription = null,
+                   modifier = Modifier.size(16.dp)
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+                PoppinsText(
+                    text = stringResource(R.string.expires_in),
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = Color.White.copy(alpha = 0.9f)
+                )
+                
                 val parts = timerStr.split(" ")
                 if (parts.size >= 10) {
-                    PoppinsText(
-                        text = "Expires in ",
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = Color.White.copy(alpha = 0.8f)
-                    )
-                    
                     @Composable
                     fun TimerBox(value: String, label: String) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(end = 6.dp)) {
                             Box(
                                 modifier = Modifier
-                                    .background(Color.White, RoundedCornerShape(4.dp))
-                                    .padding(horizontal = 4.dp, vertical = 2.dp),
+                                    .background(
+                                        Color.White.copy(alpha = 0.2f),
+                                        RoundedCornerShape(100.dp)
+                                    )
+                                    .padding(horizontal = 4.dp, vertical = 1.dp),
                                 contentAlignment = Alignment.Center
                             ) {
                                 PoppinsText(
                                     text = value,
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = Color(0xFF0D1B3E)
+                                    color = Color.White
                                 )
                             }
+                            Spacer(modifier = Modifier.width(3.dp))
                             PoppinsText(
-                                text = " $label ",
+                                text = label.uppercase(),
                                 fontSize = 11.sp,
+                                fontWeight = FontWeight.Medium,
                                 color = Color.White
                             )
                         }
                     }
-
-                    TimerBox(parts[2], "day")
-                    TimerBox(parts[4], "hrs")
-                    TimerBox(parts[6], "min")
-                    TimerBox(parts[8], "sec")
-                } else {
-                    PoppinsText(
-                        text = timerStr,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = Color.White
-                    )
+                    TimerBox(parts[2], parts[3])
+                    TimerBox(parts[4], parts[5])
+                    TimerBox(parts[6], parts[7])
                 }
-            }
-        }
 
-        // ─── Row 1: Left Discount [Dot-Segment-Dot-Segment-Dot...] Right Target/Flag ───
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            // Left Discount Label
-            PoppinsText(
-                text = leftDiscountLabel,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Bold,
-                color = activeGreen
-            )
-
-            Spacer(modifier = Modifier.width(gap))
-
-            // Progress segmented row in the middle
-            Row(
-                modifier = Modifier.weight(1f),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                repeat(displayStepCount) { index ->
-                    val isDotActive = index < displayActiveSteps
-                    Box(
-                        modifier = Modifier
-                            .size(6.dp)
-                            .clip(CircleShape)
-                            .background(if (isDotActive) activeGreen else inactiveColor)
-                    )
-                    if (index < displayStepCount - 1) {
-                        val isSegmentActive = index + 1 < displayActiveSteps
-                        Spacer(modifier = Modifier.width(gap))
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(6.dp)
-                                .clip(RoundedCornerShape(3.dp))
-                                .background(if (isSegmentActive) activeGreen else inactiveColor)
-                        )
-                        Spacer(modifier = Modifier.width(gap))
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.width(gap))
-
-            // Right Target / Flag Label
-            PoppinsText(
-                text = rightLabel,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Bold,
-                color = if (rideCount >= fromRides) activeGreen else labelColor
-            )
-        }
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        // ─── Row 2: Icon + Title/Subtitle + Ride Status ───
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            // Promo Image/Icon
-            if (selectedPromotion.promoImage.isNotEmpty()) {
-                AsyncImage(
-                    model = ImageRequest.Builder(LocalContext.current)
-                        .data(selectedPromotion.promoImage)
-                        .crossfade(true)
-                        .build(),
-                    contentDescription = "Promo Image",
-                    modifier = Modifier
-                        .size(36.dp)
-                        .clip(CircleShape),
-                    contentScale = ContentScale.Crop
-                )
-            } else {
+                Spacer(modifier = Modifier.width(4.dp))
+                
+                // Thin rounded bar matching close-up screenshot
                 Box(
                     modifier = Modifier
-                        .size(36.dp)
-                        .background(Color.White.copy(alpha = 0.15f), CircleShape),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Image(
-                        painter = painterResource(R.drawable.discount_new),
-                        contentDescription = "Promo Icon",
-                        modifier = Modifier.size(20.dp)
-                    )
+                        .weight(1f)
+                        .height(4.dp)
+                        .clip(CircleShape)
+                        .background(
+                            brush = Brush.linearGradient(
+                                colors = listOf(Color.White.copy(alpha = 0.3f), Color.White)
+                            )
+                        )
+                )
+            }
+            Spacer(modifier = Modifier.height(6.dp))
+        }
+
+        // ─── Main Promo Content Card ───
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .shadow(elevation = 4.dp, shape = RoundedCornerShape(12.dp))
+                .background(color = navyBg, shape = RoundedCornerShape(12.dp))
+                .padding(vertical = 12.dp)
+        ) {
+            // Percentages Row (above progress dots)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                PoppinsText(
+                    text = leftDiscountLabel,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = activeGreen
+                )
+                PoppinsText(
+                    text = rightLabel,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White.copy(alpha = 0.6f)
+                )
+            }
+
+            Spacer(modifier = Modifier.height(6.dp))
+
+            // Progress Dots Row
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                    repeat(displayStepCount) { index ->
+                        val isDotActive = index < displayActiveSteps
+                        Box(
+                            modifier = Modifier
+                                .size(6.dp)
+                                .clip(CircleShape)
+                                .background(if (isDotActive) activeGreen else inactiveColor)
+                        )
+                        if (index < displayStepCount - 1) {
+                            val isSegmentActive = index + 1 < displayActiveSteps
+                            Spacer(modifier = Modifier.width(gap))
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(6.dp)
+                                    .clip(RoundedCornerShape(3.dp))
+                                    .background(if (isSegmentActive) activeGreen else inactiveColor)
+                            )
+                            Spacer(modifier = Modifier.width(gap))
+                        }
+                    }
                 }
             }
 
-            Spacer(modifier = Modifier.width(10.dp))
+            Spacer(modifier = Modifier.height(14.dp))
 
-            // Title & Subtitle
-            Column(modifier = Modifier.weight(1f)) {
-                PoppinsText(
-                    text = selectedPromotion.title,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                PoppinsText(
-                    text = selectedPromotion.subDesc,
-                    fontSize = 11.sp,
-                    color = Color.White.copy(alpha = 0.8f),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-
-            Spacer(modifier = Modifier.width(8.dp))
-
-            // Ride Status + Info Dialog Trigger
-            Column(horizontalAlignment = Alignment.End) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.clickable {
-                        if (selectedPromotion.termsNConds.isNotBlank()) {
-                            showTermsDialog = true
-                        }
-                    }
-                ) {
-                    val statusText = if (selectedPromotion.cashbackeyList.isNotEmpty()) {
-                        selectedPromotion.cashbackeyList[0].values ?: "${selectedPromotion.rideCount}/${selectedPromotion.fromRides}"
-                    } else {
-                        "${selectedPromotion.rideCount}/${selectedPromotion.fromRides}"
-                    }
-                    PoppinsText(
-                        text = statusText,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White
+            // Details Row
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                if (selectedPromotion.promoImage.isNotEmpty()) {
+                    AsyncImage(
+                        model = ImageRequest.Builder(LocalContext.current)
+                            .data(selectedPromotion.promoImage)
+                            .crossfade(true)
+                            .build(),
+                        contentDescription = "Promo Image",
+                        modifier = Modifier
+                            .size(42.dp)
+                            .clip(RoundedCornerShape(4.dp)),
+                        contentScale = ContentScale.Crop
                     )
-                    Spacer(modifier = Modifier.width(4.dp))
+                } else {
                     Box(
                         modifier = Modifier
-                            .size(18.dp)
-                            .background(Color.White.copy(alpha = 0.2f), CircleShape),
+                            .size(42.dp)
+                            .background(Color.White.copy(alpha = 0.15f), RoundedCornerShape(4.dp)),
                         contentAlignment = Alignment.Center
                     ) {
+                        Image(
+                            painter = painterResource(R.drawable.discount_new),
+                            contentDescription = "Promo Icon",
+                            modifier = Modifier.size(24.dp)
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.width(12.dp))
+
+                Column(modifier = Modifier.weight(1f)) {
+                    PoppinsText(
+                        text = selectedPromotion.title,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    PoppinsText(
+                        text = selectedPromotion.subDesc,
+                        fontSize = 12.sp,
+                        color = Color.White.copy(alpha = 0.8f),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+
+                Spacer(modifier = Modifier.width(8.dp))
+
+                Column(horizontalAlignment = Alignment.End) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.clickable {
+                            if (selectedPromotion.termsNConds.isNotBlank()) showTermsDialog = true
+                        }
+                    ) {
+                        val statusText = if (selectedPromotion.cashbackeyList.isNotEmpty()) {
+                            selectedPromotion.cashbackeyList[0].values ?: "${selectedPromotion.rideCount}/${selectedPromotion.fromRides}"
+                        } else {
+                            "${selectedPromotion.rideCount}/${selectedPromotion.fromRides}"
+                        }
                         PoppinsText(
-                            text = "i",
-                            fontSize = 11.sp,
+                            text = statusText,
+                            fontSize = 15.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color.White
                         )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Box(
+                            modifier = Modifier
+                                .size(18.dp)
+                                .background(Color.White.copy(alpha = 0.2f), CircleShape),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            PoppinsText(
+                                text = "i",
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.White
+                            )
+                        }
                     }
+                    PoppinsText(
+                        text = stringResource(R.string.ride_status),
+                        fontSize = 10.sp,
+                        color = Color.White.copy(alpha = 0.6f)
+                    )
                 }
-                PoppinsText(
-                    text = stringResource(R.string.ride_status),
-                    fontSize = 9.sp,
-                    color = Color.White.copy(alpha = 0.6f)
-                )
             }
         }
     }

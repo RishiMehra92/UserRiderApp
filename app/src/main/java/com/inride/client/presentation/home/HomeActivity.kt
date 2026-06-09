@@ -2815,7 +2815,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             )
 
             // Only now add the banner to the view hierarchy
-            showInAppBanner()
+        //    showInAppBanner()
         } catch (e: Exception) {
             logger.e("InAppPopup: Error parsing inApp_popup_data: ${e.message}")
         }

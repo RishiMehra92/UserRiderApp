@@ -96,7 +96,7 @@ fun EditDestinationSheetContent(
                     modifier = Modifier.weight(1f),
                     textAlign = TextAlign.Center
                 )
-                SmartStoryIconComponent(modifier = Modifier.padding(top = 10.dp))
+                SmartStoryIconComponent()
             }
 
             Spacer(modifier = Modifier.height(14.dp))

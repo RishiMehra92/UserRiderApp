@@ -184,7 +184,7 @@ class PromoHelper(private val activity: HomeActivity) {
         // --- Guard: all promo rides exhausted ---
         // If rides_taken >= max_per_user (and a limit exists), the user has used every promo ride.
         // Hide the strip so they don't see an "Apply Code" prompt they can't use.
-        if (maxPerUser > 0 && ridesTaken >= maxPerUser) {
+        if (maxPerUser in 1..ridesTaken) {
             android.util.Log.d("PROMO_UI", "promo_strip_hidden_exhausted: ridesTaken=$ridesTaken >= maxPerUser=$maxPerUser")
             hidePromoBanner()
             if (hasOutstanding) {
