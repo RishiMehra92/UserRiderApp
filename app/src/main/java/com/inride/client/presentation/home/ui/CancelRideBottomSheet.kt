@@ -186,29 +186,37 @@ private fun ConfirmationStep(
 
             if (acceptMillis > 0L) {
                 val targetMillis = acceptMillis + (state.thresholdMinutes * 60 * 1000L)
-                while (true) {
-                    val diff = targetMillis - System.currentTimeMillis()
-                    if (diff > 0) {
-                        isChargeActive = false
-                        val totalSecs = (diff / 1000).toInt()
-                        val m = totalSecs / 60
-                        val s = totalSecs % 60
-                        timerText = String.format("%d:%02d", m, s)
-                    } else {
-                        isChargeActive = true
-                        timerText = ""
-                        break
+                // If the window already expired before the sheet opened, activate charge immediately
+                val initialDiff = targetMillis - System.currentTimeMillis()
+                if (initialDiff <= 0) {
+                    isChargeActive = true
+                    timerText = ""
+                } else {
+                    while (true) {
+                        val diff = targetMillis - System.currentTimeMillis()
+                        if (diff > 0) {
+                            isChargeActive = false
+                            val totalSecs = (diff / 1000).toInt()
+                            val m = totalSecs / 60
+                            val s = totalSecs % 60
+                            timerText = String.format("%d:%02d", m, s)
+                        } else {
+                            isChargeActive = true
+                            timerText = ""
+                            break
+                        }
+                        delay(1000L)
                     }
-                    delay(1000L)
                 }
             } else {
-                // accept_time couldn't be parsed — fall back to charge flag
-                isChargeActive = state.cancellationCharge > 0.0 || state.chargeMessage.isNotEmpty()
+                // accept_time couldn't be parsed — don't auto-trigger charge
+                isChargeActive = false
                 timerText = ""
             }
         } else {
-            // No threshold configured — show charge warning if charge exists
-            isChargeActive = state.cancellationCharge > 0.0 || state.chargeMessage.isNotEmpty()
+            // No threshold data — don't auto-trigger charge warning
+            // Charge is only shown once the timer countdown expires
+            isChargeActive = false
             timerText = ""
         }
     }

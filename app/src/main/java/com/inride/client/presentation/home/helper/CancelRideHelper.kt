@@ -51,38 +51,60 @@ class CancelRideHelper(private val activity: Activity) {
 
     /**
      * Shows the cancel ride bottom sheet.
-     * Creates the ComposeView overlay lazily on first call.
+     *
+     * Prefer passing [acceptTimeOverride] and [thresholdMinutesOverride] directly from the
+     * ViewModel so the timer always gets the freshest data. Falls back to LAST_ENGAGEMENT_DATA
+     * prefs only for fields that are not explicitly provided.
      */
-    fun show(isROR: Boolean = false, chargeMessage: String = "") {
+    fun show(
+        isROR: Boolean = false,
+        chargeMessage: String = "",
+        acceptTimeOverride: String? = null,
+        thresholdMinutesOverride: Int? = null,
+        cancelChargeOverride: Double? = null,
+        currencyOverride: String? = null
+    ) {
         val reasons = loadCancelReasons()
-        
-        var acceptTimeStr = ""
-        var thresholdMinutes = 0
-        var cancelCharge = 0.0
-        var currency = "SAR"
-        
-        try {
-            val lastEngData = Preferences.get(activity, Preferences.LAST_ENGAGEMENT_DATA)
-            if (lastEngData.isNotEmpty()) {
-                val gson = GsonBuilder().create()
-                val lastEngagementInfo = gson.fromJson(
-                    lastEngData,
-                    object : TypeToken<LastEngagementInfo>() {}.type
-                ) as LastEngagementInfo
-                
-                acceptTimeStr = lastEngagementInfo.ride_accept_time ?: ""
-                // Parse as Double first to handle values like "2.0", "2.5" from API
-                thresholdMinutes = lastEngagementInfo.cancelRideThresholdTime
-                    ?.trim()
-                    ?.toDoubleOrNull()
-                    ?.toInt()
-                    ?: 0
-                cancelCharge = lastEngagementInfo.cancellationCharge ?: 0.0
-                currency = lastEngagementInfo.currency ?: "SAR"
+
+        // Start with caller-supplied values (from ViewModel — always freshest)
+        var acceptTimeStr = acceptTimeOverride ?: ""
+        var thresholdMinutes = thresholdMinutesOverride ?: -1  // -1 = not set
+        var cancelCharge = cancelChargeOverride ?: -1.0          // -1 = not set
+        var currency = currencyOverride ?: ""
+
+        // Fill any missing fields from prefs (socket/API data saved earlier)
+        if (acceptTimeStr.isEmpty() || thresholdMinutes < 0 || cancelCharge < 0 || currency.isEmpty()) {
+            try {
+                val lastEngData = Preferences.get(activity, Preferences.LAST_ENGAGEMENT_DATA)
+                if (lastEngData.isNotEmpty()) {
+                    val gson = GsonBuilder().create()
+                    val eng = gson.fromJson(
+                        lastEngData,
+                        object : TypeToken<LastEngagementInfo>() {}.type
+                    ) as LastEngagementInfo
+
+                    if (acceptTimeStr.isEmpty()) acceptTimeStr = eng.ride_accept_time ?: ""
+                    if (thresholdMinutes < 0) {
+                        thresholdMinutes = eng.cancelRideThresholdTime
+                            ?.trim()?.toDoubleOrNull()?.toInt() ?: 0
+                    }
+                    if (cancelCharge < 0) cancelCharge = eng.cancellationCharge ?: 0.0
+                    if (currency.isEmpty()) currency = eng.currency ?: "SAR"
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
             }
-        } catch (e: Exception) {
-            e.printStackTrace()
         }
+
+        // Normalise sentinel values
+        if (thresholdMinutes < 0) thresholdMinutes = 0
+        if (cancelCharge < 0) cancelCharge = 0.0
+        if (currency.isEmpty()) currency = "SAR"
+
+        logger.d(
+            "CancelSheet: acceptTime=$acceptTimeStr threshold=${thresholdMinutes}min " +
+                    "charge=$cancelCharge $currency isROR=$isROR"
+        )
 
         sheetState = CancelRideSheetState(
             isVisible = true,

@@ -112,7 +112,7 @@ import com.inride.client.presentation.startbid.ui.MoreOffersBottomSheet
 import com.inride.client.presentation.startbid.ui.MoreOffersUiState
 import com.inride.client.presentation.startbid.ui.MoreOffersCallbacks
 import com.inride.client.presentation.startbid.ui.AcceptButtonWithTimer
-import com.inride.client.presentation.home.ui.SmartStoryIconComponent
+
 
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationServices
@@ -2272,11 +2272,6 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
                 )
             }
 
-            SmartStoryIconComponent(
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(top = 60.dp, end = 16.dp)
-            )
 
             // ── "Looking for drivers" overlay (top bar + driver viewing strip + driver list) ──
             if (showDriverRequest) {

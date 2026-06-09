@@ -5133,21 +5133,22 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                         }
 
                         is com.inride.client.presentation.arriving.model.ArrivingUiEvent.ShowCancellationDialog -> {
-                            // Sync LAST_ENGAGEMENT_DATA with the ViewModel's latest engagement so
-                            // CancelRideHelper.show() reads the correct ride_accept_time and
-                            // cancel_ride_threshold_time for the free-cancellation countdown timer.
-                            // The socket message saved earlier may not contain these fields, but the
-                            // ViewModel's lastEngagementInfo (populated from REST polling) always does.
-                            arrivingViewModel.uiState.value.lastEngagementInfo?.let { eng ->
-                                Preferences.save(
-                                    this@HomeActivity,
-                                    Preferences.LAST_ENGAGEMENT_DATA,
-                                    Gson().toJson(eng)
-                                )
-                            }
+                            // Pass accept_time and threshold directly from the ViewModel's
+                            // lastEngagementInfo (always populated from REST polling, so always fresh).
+                            // CancelRideHelper will fall back to LAST_ENGAGEMENT_DATA prefs only for
+                            // fields the ViewModel didn't provide.
+                            val eng = arrivingViewModel.uiState.value.lastEngagementInfo
                             val isRoR = arrivingViewModel.uiState.value.isRideOnRide
                             val chargeMessage = arrivingViewModel.uiState.value.cancellationCharge
-                            cancelRideHelper?.show(isRoR, chargeMessage)
+                            cancelRideHelper?.show(
+                                isROR = isRoR,
+                                chargeMessage = chargeMessage,
+                                acceptTimeOverride = eng?.ride_accept_time,
+                                thresholdMinutesOverride = eng?.cancelRideThresholdTime
+                                    ?.trim()?.toDoubleOrNull()?.toInt(),
+                                cancelChargeOverride = eng?.cancellationCharge,
+                                currencyOverride = eng?.currency
+                            )
                         }
 
                         is com.inride.client.presentation.arriving.model.ArrivingUiEvent.RefreshLoginSession -> {
