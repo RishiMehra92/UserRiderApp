@@ -70,7 +70,10 @@ data class CancelRideSheetState(
     val errorMessage: String = "",
     val chargeMessage: String = "",
     val isROR: Boolean = false,
-    val acceptTimeStr: String = "",
+    // Absolute epoch-millis when the free-cancel window expires.
+    // Computed once in CancelRideHelper and persisted across kill/background — never reset by fresh socket events.
+    val deadlineMillis: Long = 0L,
+    // Free-cancel window length in minutes — used only for display in the charge message.
     val thresholdMinutes: Int = 0,
     val cancellationCharge: Double = 0.0,
     val currency: String = "SAR"
@@ -158,66 +161,41 @@ private fun ConfirmationStep(
     onBack: () -> Unit,
     onConfirm: () -> Unit
 ) {
-    // Timer state — stable keys so the coroutine only restarts when threshold data changes
-    var timerText by rememberSaveable(state.acceptTimeStr, state.thresholdMinutes) {
-        mutableStateOf("")
-    }
-    var isChargeActive by rememberSaveable(state.acceptTimeStr, state.thresholdMinutes) {
-        mutableStateOf(false)
-    }
+    // Keyed on deadlineMillis — persisted absolute timestamp, survives kill/background.
+    var timerText by rememberSaveable(state.deadlineMillis) { mutableStateOf("") }
+    var isChargeActive by rememberSaveable(state.deadlineMillis) { mutableStateOf(false) }
 
-    LaunchedEffect(state.acceptTimeStr, state.thresholdMinutes) {
-        android.util.Log.d(
-            "CancelTimer",
-            "accept_time=${state.acceptTimeStr} threshold=${state.thresholdMinutes}min " +
-                    "charge=${state.cancellationCharge} ${state.currency}"
-        )
-
-        val hasThresholdData = state.thresholdMinutes > 0 && state.acceptTimeStr.isNotBlank()
-
-        if (hasThresholdData) {
-            val sdf = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.ENGLISH)
-            val acceptMillis = try {
-                sdf.parse(state.acceptTimeStr)?.time ?: 0L
-            } catch (e: Exception) {
-                android.util.Log.e("CancelTimer", "Failed to parse accept_time: ${state.acceptTimeStr}", e)
-                0L
-            }
-
-            if (acceptMillis > 0L) {
-                val targetMillis = acceptMillis + (state.thresholdMinutes * 60 * 1000L)
-                // If the window already expired before the sheet opened, activate charge immediately
-                val initialDiff = targetMillis - System.currentTimeMillis()
-                if (initialDiff <= 0) {
-                    isChargeActive = true
-                    timerText = ""
-                } else {
-                    while (true) {
-                        val diff = targetMillis - System.currentTimeMillis()
-                        if (diff > 0) {
-                            isChargeActive = false
-                            val totalSecs = (diff / 1000).toInt()
-                            val m = totalSecs / 60
-                            val s = totalSecs % 60
-                            timerText = String.format("%d:%02d", m, s)
-                        } else {
-                            isChargeActive = true
-                            timerText = ""
-                            break
-                        }
-                        delay(1000L)
-                    }
-                }
-            } else {
-                // accept_time couldn't be parsed — don't auto-trigger charge
-                isChargeActive = false
-                timerText = ""
-            }
-        } else {
-            // No threshold data — don't auto-trigger charge warning
-            // Charge is only shown once the timer countdown expires
-            isChargeActive = false
+    LaunchedEffect(state.deadlineMillis) {
+        val deadline = state.deadlineMillis
+        if (deadline <= 0L) {
+            // No deadline data — if server sent a charge, warn the user immediately.
+            // Otherwise show nothing (no timer, no charge warning).
+            isChargeActive = state.cancellationCharge > 0.0 || state.thresholdMinutes > 0
             timerText = ""
+            return@LaunchedEffect
+        }
+
+        if (deadline <= System.currentTimeMillis()) {
+            android.util.Log.d("CancelTimer", "Window already expired — showing charge UI")
+            isChargeActive = true
+            timerText = ""
+            return@LaunchedEffect
+        }
+
+        // Count down until expiry
+        while (true) {
+            val diff = deadline - System.currentTimeMillis()
+            if (diff > 0) {
+                isChargeActive = false
+                val secs = (diff / 1000).toInt()
+                timerText = String.format("%d:%02d", secs / 60, secs % 60)
+            } else {
+                android.util.Log.d("CancelTimer", "Timer expired — switching to charge UI")
+                isChargeActive = true
+                timerText = ""
+                break
+            }
+            delay(1000L)
         }
     }
 
@@ -262,17 +240,11 @@ private fun ConfirmationStep(
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        // ── Chargeable warning card (shown after free window expires) ─
-        if (isChargeActive) {
-            val chargeMsg = buildChargeMessage(state)
-            if (chargeMsg.isNotEmpty()) {
-                CancellationChargeWarning(message = chargeMsg)
-                Spacer(modifier = Modifier.height(12.dp))
-            }
-        }
-
+        // Subtitle: charge message after timer expires, normal message otherwise
+        val subtitleText = if (isChargeActive) buildChargeMessage(state)
+                           else stringResource(R.string.cancelling_next_ride)
         PoppinsText(
-            text = stringResource(R.string.cancelling_next_ride),
+            text = subtitleText,
             fontSize = 13.sp,
             color = Color(0xFF757575),
             textAlign = TextAlign.Center,
@@ -375,15 +347,58 @@ private fun CancellationChargeWarning(message: String) {
 
 @Composable
 private fun buildChargeMessage(state: CancelRideSheetState): String {
-    return when {
-        state.cancellationCharge > 0.0 -> stringResource(
+    // Prefer server-supplied message string if present
+    if (state.chargeMessage.isNotEmpty()) return state.chargeMessage
+
+    // Build from charge amount + currency + threshold minutes
+    val minutesPart = if (state.thresholdMinutes > 0)
+        " after ${state.thresholdMinutes} ${if (state.thresholdMinutes == 1) "minute" else "minutes"}"
+    else ""
+
+    return if (state.cancellationCharge > 0.0) {
+        val base = stringResource(
             R.string.cancellation_charge_of_will_be_applied,
             state.cancellationCharge,
             state.currency
         )
-        state.chargeMessage.isNotEmpty() -> state.chargeMessage
-        else -> ""
+        // Append ", if you cancel after X minutes." when threshold info is available
+        if (minutesPart.isNotEmpty()) "$base, if you cancel$minutesPart." else "$base."
+    } else {
+        // Fallback: no charge amount from server — show generic message with threshold
+        "Cancellation charges may apply if you cancel$minutesPart."
     }
+}
+
+/**
+ * Parses a UTC datetime string to epoch millis.
+ *
+ * Handles both formats the server may send:
+ *  - Socket deadline:  "2026-06-09 10:37:25"          (yyyy-MM-dd HH:mm:ss)
+ *  - REST accept_time: "2026-06-09T10:43:41.074Z"     (ISO-8601 with ms)
+ *  - REST accept_time: "2026-06-09T10:43:41Z"         (ISO-8601 without ms)
+ *
+ * Returns 0L if the string cannot be parsed by any known format.
+ */
+private fun parseUtcMillis(dateStr: String): Long {
+    val utc = java.util.TimeZone.getTimeZone("UTC")
+    val formats = listOf(
+        "yyyy-MM-dd HH:mm:ss",
+        "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",
+        "yyyy-MM-dd'T'HH:mm:ss'Z'",
+        "yyyy-MM-dd'T'HH:mm:ss.SSSXXX",
+        "yyyy-MM-dd'T'HH:mm:ssXXX"
+    )
+    for (fmt in formats) {
+        try {
+            val sdf = java.text.SimpleDateFormat(fmt, java.util.Locale.ENGLISH).apply {
+                timeZone = utc
+            }
+            val date = sdf.parse(dateStr)
+            if (date != null) return date.time
+        } catch (_: Exception) { /* try next format */ }
+    }
+    android.util.Log.e("CancelTimer", "parseUtcMillis: no format matched for '$dateStr'")
+    return 0L
 }
 
 // ─── Step 2: Reason Selection ────────────────────────────────────

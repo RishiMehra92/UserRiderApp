@@ -802,12 +802,13 @@
     <string name="stcNote">ملاحظة: تأكد من صحة الرقم الذي أدخلته. بمجرد اكتمال التحويل، لا يمكننا تحمل المسؤولية عن أي أخطاء.</string>
     <string name="sar">SAR</string>
     <string name="your_wallet_balance_is_low">Your wallet balance is low</string>
-    <string name="title_choose_reason">Choose reason</string>
-    <string name="looking_for_another_driver">Looking for another driver</string>
-    <string name="previous_driver_couldnt_confirm">The previous driver couldn\'t confirm your order</string>
+
     <string name="desitnation_hint">Enter destination</string>
     <string name="reallocation_timeout_desc">Unfortunately, we couldn’t find any Captain near you right now. Please try again.</string>
     <string name="retry">Retry</string>
+    <string name="title_choose_reason">Choose reason</string>
+    <string name="looking_for_another_driver">Looking for another driver</string>
+    <string name="previous_driver_couldnt_confirm">The previous driver couldn\'t confirm your order</string>
     <string name="selected_location">Selected Location</string>
     <string name="cancel_your_ride">Cancel your ride?</string>
     <string name="cancelling_next_ride">Your driver is already on the way. Cancelling now may mean a longer wait for your next ride.</string>

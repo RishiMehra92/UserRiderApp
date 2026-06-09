@@ -31,6 +31,9 @@ import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
 
+private const val PREFS_CANCEL_TIMER = "cancel_timer_prefs"
+private const val KEY_DEADLINE_MILLIS = "cancel_deadline_millis"
+
 /**
  * Self-contained cancel ride helper that works from any Activity.
  * Manages its own Compose state and overlay — just call [show].
@@ -52,71 +55,164 @@ class CancelRideHelper(private val activity: Activity) {
     /**
      * Shows the cancel ride bottom sheet.
      *
-     * Prefer passing [acceptTimeOverride] and [thresholdMinutesOverride] directly from the
-     * ViewModel so the timer always gets the freshest data. Falls back to LAST_ENGAGEMENT_DATA
-     * prefs only for fields that are not explicitly provided.
+     * Deadline = ride_accept_time + fare_details.cancel_threshold_time (minutes)
+     *
+     * ride_accept_time is the stable, immutable field — it never changes after driver accepts.
+     * cancel_ride_threshold_time is UNRELIABLE as a base — the socket resends it as current
+     * time on every reconnect, which would reset the timer after an app kill.
+     *
+     * Falls back to LAST_ENGAGEMENT_DATA prefs for any fields not explicitly provided.
      */
     fun show(
         isROR: Boolean = false,
         chargeMessage: String = "",
-        acceptTimeOverride: String? = null,
-        thresholdMinutesOverride: Int? = null,
+        rideAcceptTimeOverride: String? = null,         // ride_accept_time (stable, immutable accept time)
+        thresholdTimeStrOverride: String? = null,       // cancel_ride_threshold_time — only used if it's a plain number (minutes)
+        fareThresholdMinutesOverride: Int? = null,      // fare_details.cancel_threshold_time (Int minutes)
         cancelChargeOverride: Double? = null,
         currencyOverride: String? = null
     ) {
         val reasons = loadCancelReasons()
 
-        // Start with caller-supplied values (from ViewModel — always freshest)
-        var acceptTimeStr = acceptTimeOverride ?: ""
-        var thresholdMinutes = thresholdMinutesOverride ?: -1  // -1 = not set
-        var cancelCharge = cancelChargeOverride ?: -1.0          // -1 = not set
-        var currency = currencyOverride ?: ""
+        var rideAcceptTime       = rideAcceptTimeOverride ?: ""
+        var rawThreshold         = thresholdTimeStrOverride ?: ""
+        var fareThresholdMinutes = fareThresholdMinutesOverride ?: -1
+        var cancelCharge         = cancelChargeOverride ?: -1.0
+        var currency             = currencyOverride ?: ""
 
-        // Fill any missing fields from prefs (socket/API data saved earlier)
-        if (acceptTimeStr.isEmpty() || thresholdMinutes < 0 || cancelCharge < 0 || currency.isEmpty()) {
+        android.util.Log.d("CancelTimerDebug", "--- CancelRideHelper.show() START ---")
+        android.util.Log.d("CancelTimerDebug", "[in] rideAcceptTime       = '$rideAcceptTime'")
+        android.util.Log.d("CancelTimerDebug", "[in] rawThreshold         = '$rawThreshold'")
+        android.util.Log.d("CancelTimerDebug", "[in] fareThresholdMinutes = $fareThresholdMinutes")
+
+        // Fill missing fields from prefs
+        if (rideAcceptTime.isEmpty() || fareThresholdMinutes < 0 || cancelCharge < 0 || currency.isEmpty()) {
             try {
                 val lastEngData = Preferences.get(activity, Preferences.LAST_ENGAGEMENT_DATA)
                 if (lastEngData.isNotEmpty()) {
-                    val gson = GsonBuilder().create()
-                    val eng = gson.fromJson(
+                    val eng = GsonBuilder().create().fromJson(
                         lastEngData,
                         object : TypeToken<LastEngagementInfo>() {}.type
                     ) as LastEngagementInfo
 
-                    if (acceptTimeStr.isEmpty()) acceptTimeStr = eng.ride_accept_time ?: ""
-                    if (thresholdMinutes < 0) {
-                        thresholdMinutes = eng.cancelRideThresholdTime
-                            ?.trim()?.toDoubleOrNull()?.toInt() ?: 0
-                    }
+                    android.util.Log.d("CancelTimerDebug", "[prefs] ride_accept_time            = '${eng.ride_accept_time}'")
+                    android.util.Log.d("CancelTimerDebug", "[prefs] fareDetails.cancelThreshold = ${eng.fareDetails?.cancelThresholdTime}")
+                    android.util.Log.d("CancelTimerDebug", "[prefs] cancellationCharge          = ${eng.cancellationCharge}")
+
+                    if (rideAcceptTime.isEmpty()) rideAcceptTime = eng.ride_accept_time ?: ""
+                    if (fareThresholdMinutes < 0) fareThresholdMinutes = eng.fareDetails?.cancelThresholdTime ?: 0
+                    // rawThreshold fallback only for plain-number case
+                    if (rawThreshold.isEmpty()) rawThreshold = eng.cancelRideThresholdTime?.trim() ?: ""
                     if (cancelCharge < 0) cancelCharge = eng.cancellationCharge ?: 0.0
                     if (currency.isEmpty()) currency = eng.currency ?: "SAR"
                 }
             } catch (e: Exception) {
+                android.util.Log.e("CancelTimerDebug", "prefs parse error: ${e.message}")
                 e.printStackTrace()
             }
         }
-
-        // Normalise sentinel values
-        if (thresholdMinutes < 0) thresholdMinutes = 0
         if (cancelCharge < 0) cancelCharge = 0.0
         if (currency.isEmpty()) currency = "SAR"
+        if (fareThresholdMinutes < 0) fareThresholdMinutes = 0
 
-        logger.d(
-            "CancelSheet: acceptTime=$acceptTimeStr threshold=${thresholdMinutes}min " +
-                    "charge=$cancelCharge $currency isROR=$isROR"
-        )
+        // Determine threshold minutes:
+        //   Priority 1: fare_details.cancel_threshold_time (Int, most reliable)
+        //   Priority 2: cancel_ride_threshold_time only if it's a plain number string (e.g. "3")
+        //   Never use cancel_ride_threshold_time as a datetime base — it changes on every reconnect
+        val isThresholdNumber = !rawThreshold.matches(Regex("""\d{4}-\d{2}-\d{2}.*"""))
+        val thresholdMinutes: Int = when {
+            fareThresholdMinutes > 0 -> fareThresholdMinutes
+            isThresholdNumber && rawThreshold.isNotEmpty() -> rawThreshold.toDoubleOrNull()?.toInt() ?: 0
+            else -> 0
+        }
+
+        // finalAcceptTimeStr = ride_accept_time (stable, fixed when driver accepted)
+        // This is the ONLY reliable base for the deadline — it does NOT change on socket reconnect
+        val finalAcceptTimeStr = rideAcceptTime
+
+        android.util.Log.d("CancelTimerDebug", "[computed] finalAcceptTimeStr = '$finalAcceptTimeStr'")
+        android.util.Log.d("CancelTimerDebug", "[computed] thresholdMinutes   = $thresholdMinutes")
+
+        // Compute deadline from fresh socket/REST data
+        val freshDeadlineMillis: Long = if (finalAcceptTimeStr.isNotBlank() && thresholdMinutes > 0) {
+            val ms = parseUtcMillisLocal(finalAcceptTimeStr)
+            if (ms > 0L) ms + (thresholdMinutes * 60_000L) else 0L
+        } else 0L
+
+        // Persist the deadline so it survives app kill and background.
+        // If a valid saved deadline already exists (still in future), keep using it —
+        // don't let a fresh socket event reset the 3-minute clock mid-ride.
+        val now = System.currentTimeMillis()
+        val savedDeadline = getSavedDeadlineMillis()
+        val deadlineMillis: Long = when {
+            savedDeadline > now -> {
+                // Already have a live deadline for this ride — keep it
+                android.util.Log.d("CancelTimerDebug", "[deadline] reusing saved=${savedDeadline} remaining=${(savedDeadline - now)/1000}s")
+                savedDeadline
+            }
+            freshDeadlineMillis > 0L -> {
+                // Computed from stable ride_accept_time — save and use
+                // If already expired (< 0 remaining), the timer will immediately show charge UI
+                saveDeadlineMillis(freshDeadlineMillis)
+                android.util.Log.d("CancelTimerDebug", "[deadline] using fresh=${freshDeadlineMillis} remaining=${(freshDeadlineMillis - now)/1000}s ${if (freshDeadlineMillis < now) "EXPIRED→chargeUI" else "active"}")
+                freshDeadlineMillis
+            }
+            else -> 0L
+        }
+
+        android.util.Log.d("CancelTimerDebug", "[out] deadlineMillis = $deadlineMillis  remaining=${(deadlineMillis - now)/1000}s")
+        android.util.Log.d("CancelTimerDebug", "[out] cancelCharge   = $cancelCharge")
+        android.util.Log.d("CancelTimerDebug", "--- CancelRideHelper.show() END ---")
 
         sheetState = CancelRideSheetState(
             isVisible = true,
             reasons = reasons,
             isROR = isROR,
             chargeMessage = chargeMessage,
-            acceptTimeStr = acceptTimeStr,
+            deadlineMillis = deadlineMillis,
             thresholdMinutes = thresholdMinutes,
             cancellationCharge = cancelCharge,
             currency = currency
         )
         ensureOverlay()
+    }
+
+    /** Call when the ride ends (cancel confirmed, ride completed) to clear the persisted deadline. */
+    fun clearDeadline() {
+        activity.getSharedPreferences(PREFS_CANCEL_TIMER, android.content.Context.MODE_PRIVATE)
+            .edit().remove(KEY_DEADLINE_MILLIS).apply()
+    }
+
+    // ─── Deadline Persistence ────────────────────────────────────
+
+    private fun getSavedDeadlineMillis(): Long =
+        activity.getSharedPreferences(PREFS_CANCEL_TIMER, android.content.Context.MODE_PRIVATE)
+            .getLong(KEY_DEADLINE_MILLIS, 0L)
+
+    private fun saveDeadlineMillis(millis: Long) {
+        activity.getSharedPreferences(PREFS_CANCEL_TIMER, android.content.Context.MODE_PRIVATE)
+            .edit().putLong(KEY_DEADLINE_MILLIS, millis).apply()
+    }
+
+    // ─── UTC datetime parser (mirrors CancelRideBottomSheet.parseUtcMillis) ──
+
+    private fun parseUtcMillisLocal(dateStr: String): Long {
+        val utc = java.util.TimeZone.getTimeZone("UTC")
+        val formats = listOf(
+            "yyyy-MM-dd HH:mm:ss",
+            "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",
+            "yyyy-MM-dd'T'HH:mm:ss'Z'",
+            "yyyy-MM-dd'T'HH:mm:ss.SSSXXX",
+            "yyyy-MM-dd'T'HH:mm:ssXXX"
+        )
+        for (fmt in formats) {
+            try {
+                val sdf = java.text.SimpleDateFormat(fmt, java.util.Locale.ENGLISH).apply { timeZone = utc }
+                val date = sdf.parse(dateStr)
+                if (date != null) return date.time
+            } catch (_: Exception) { }
+        }
+        return 0L
     }
 
     /** Dismisses the cancel ride bottom sheet. */
@@ -265,6 +361,7 @@ class CancelRideHelper(private val activity: Activity) {
                                 )
                             }
                             ApiResponseFlags.RIDE_CANCELLED_BY_CUSTOMER.getOrdinal() == flag -> {
+                                clearDeadline()
                                 dismiss()
                                 if (activity is HomeActivity) {
                                     // Stop get-driver-eta polling (Timer + coroutine) before
@@ -301,6 +398,7 @@ class CancelRideHelper(private val activity: Activity) {
                                 )
                             }
                             else -> {
+                                clearDeadline()
                                 dismiss()
                                 if (activity is HomeActivity) {
                                     // Stop get-driver-eta polling before transitioning (fallback path).

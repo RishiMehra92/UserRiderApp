@@ -5133,19 +5133,22 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                         }
 
                         is com.inride.client.presentation.arriving.model.ArrivingUiEvent.ShowCancellationDialog -> {
-                            // Pass accept_time and threshold directly from the ViewModel's
-                            // lastEngagementInfo (always populated from REST polling, so always fresh).
-                            // CancelRideHelper will fall back to LAST_ENGAGEMENT_DATA prefs only for
-                            // fields the ViewModel didn't provide.
                             val eng = arrivingViewModel.uiState.value.lastEngagementInfo
                             val isRoR = arrivingViewModel.uiState.value.isRideOnRide
                             val chargeMessage = arrivingViewModel.uiState.value.cancellationCharge
+
+                            android.util.Log.d("CancelTimerDebug", "=== ShowCancellationDialog ===")
+                            android.util.Log.d("CancelTimerDebug", "ride_accept_time            = '${eng?.ride_accept_time}'")
+                            android.util.Log.d("CancelTimerDebug", "cancelRideThresholdTime     = '${eng?.cancelRideThresholdTime}'")
+                            android.util.Log.d("CancelTimerDebug", "fareDetails.cancelThreshold = ${eng?.fareDetails?.cancelThresholdTime}")
+                            android.util.Log.d("CancelTimerDebug", "cancellationCharge          = ${eng?.cancellationCharge}")
+
                             cancelRideHelper?.show(
                                 isROR = isRoR,
                                 chargeMessage = chargeMessage,
-                                acceptTimeOverride = eng?.ride_accept_time,
-                                thresholdMinutesOverride = eng?.cancelRideThresholdTime
-                                    ?.trim()?.toDoubleOrNull()?.toInt(),
+                                rideAcceptTimeOverride = eng?.ride_accept_time,
+                                thresholdTimeStrOverride = eng?.cancelRideThresholdTime?.trim(),
+                                fareThresholdMinutesOverride = eng?.fareDetails?.cancelThresholdTime,
                                 cancelChargeOverride = eng?.cancellationCharge,
                                 currencyOverride = eng?.currency
                             )
