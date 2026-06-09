@@ -64,7 +64,11 @@ data class CancelRideSheetState(
     val isLoading: Boolean = false,
     val errorMessage: String = "",
     val chargeMessage: String = "",
-    val isROR: Boolean = false
+    val isROR: Boolean = false,
+    val acceptTimeStr: String = "",
+    val thresholdMinutes: Int = 0,
+    val cancellationCharge: Double = 0.0,
+    val currency: String = "SAR"
 )
 
 
@@ -102,7 +106,7 @@ fun CancelRideBottomSheet(
         ) { currentStep ->
             when (currentStep) {
                 0 -> ConfirmationStep(
-                    chargeMessage = state.chargeMessage,
+                    state = state,
                     onBack = onDismiss,
                     onConfirm = { step = 1 }
                 )
@@ -145,46 +149,112 @@ fun CancelRideBottomSheet(
 
 @Composable
 private fun ConfirmationStep(
-    chargeMessage: String,
+    state: CancelRideSheetState,
     onBack: () -> Unit,
     onConfirm: () -> Unit
 ) {
+    var timerText by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf("") }
+    var isChargeActive by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+
+    androidx.compose.runtime.LaunchedEffect(state.acceptTimeStr, state.thresholdMinutes) {
+        android.util.Log.e("CancelRideTimer", "accept_time: ${state.acceptTimeStr}, cancel_threshold_time: ${state.thresholdMinutes} mins, cancellation_charge: ${state.cancellationCharge}")
+        if (state.thresholdMinutes > 0 && state.acceptTimeStr.isNotBlank()) {
+            val sdf = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.ENGLISH)
+            val acceptMillis = try { sdf.parse(state.acceptTimeStr)?.time ?: 0L } catch (e: Exception) { 0L }
+            android.util.Log.e("CancelRideTimer", "acceptMillis: $acceptMillis, currentTimeMillis: ${System.currentTimeMillis()}")
+            
+            if (acceptMillis > 0L) {
+                while (true) {
+                    val now = System.currentTimeMillis()
+                    val targetMillis = acceptMillis + (state.thresholdMinutes * 60 * 1000L)
+                    val diff = targetMillis - now
+                    android.util.Log.e("CancelRideTimer", "Tick -> diff: $diff ms")
+                    
+                    if (diff > 0) {
+                        isChargeActive = false
+                        val secs = (diff / 1000).toInt()
+                        val m = secs / 60
+                        val s = secs % 60
+                        timerText = String.format("Free cancellation %d:%02d", m, s)
+                    } else {
+                        isChargeActive = true
+                        timerText = ""
+                        break
+                    }
+                    kotlinx.coroutines.delay(1000L)
+                }
+            } else {
+                 isChargeActive = state.cancellationCharge > 0.0 || state.chargeMessage.isNotEmpty()
+            }
+        } else {
+            isChargeActive = state.cancellationCharge > 0.0 || state.chargeMessage.isNotEmpty()
+        }
+    }
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .navigationBarsPadding()
-            .padding(horizontal = 20.dp)
-            .padding(top = 24.dp, bottom = 32.dp),
+            .padding(horizontal = 24.dp)
+            .padding(top = 16.dp, bottom = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // Cancel icon
-        Icon(
-            painter = painterResource(R.drawable.ic_ride_cancel),
+        // Avatar Image
+        androidx.compose.foundation.Image(
+            painter = painterResource(R.drawable.cancel_ride),
             contentDescription = null,
-            tint = Color.Unspecified,
-            modifier = Modifier.size(48.dp)
+            modifier = Modifier.size(160.dp)
         )
 
         Spacer(modifier = Modifier.height(16.dp))
 
         PoppinsText(
-            text = stringResource(R.string.do_you_really_want_to_cancel_the_ride),
-            fontSize = 16.sp,
-            fontWeight = FontWeight.SemiBold,
+            text = stringResource(R.string.cancel_your_ride),
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Bold,
             color = InRideColors.Black,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth()
         )
 
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(12.dp))
 
-        // Subtitle / charge warning
-        val subtitle = chargeMessage.ifEmpty {
-            stringResource(R.string.you_might_have_to_wait_longer_if_you_cancel)
+        if (timerText.isNotEmpty() && !isChargeActive) {
+            PoppinsText(
+                text = timerText,
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color(0xFFE53935),
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth()
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+        } else if (isChargeActive) {
+            val chargeMsg = if (state.cancellationCharge > 0.0) {
+                stringResource(
+                    R.string.cancellation_charge_of_will_be_applied,
+                    state.cancellationCharge,
+                    state.currency
+                )
+            } else {
+                state.chargeMessage
+            }
+            if (chargeMsg.isNotEmpty()) {
+                PoppinsText(
+                    text = chargeMsg,
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color(0xFFE53935),
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+            }
         }
+
         PoppinsText(
-            text = subtitle,
-            fontSize = 13.sp,
+            text = stringResource(R.string.cancelling_next_ride),
+            fontSize = 14.sp,
             color = Color(0xFF6B6B6B),
             textAlign = TextAlign.Center,
             modifier = Modifier
@@ -192,32 +262,31 @@ private fun ConfirmationStep(
                 .padding(horizontal = 10.dp)
         )
 
-        Spacer(modifier = Modifier.height(28.dp))
+        Spacer(modifier = Modifier.height(32.dp))
 
-        // Buttons: Back | Confirm
-        Row(
+        // Buttons: vertically stacked
+        Column(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // Back button (outlined)
+            // Confirm Cancel button (red)
             PoppinsButton(
-                text = stringResource(R.string.back),
-                onClick = onBack,
-                backgroundColor = Color.White,
-                textColor = InRideColors.Black,
-                borderColor = Color(0xFFE0E0E0),
-                cornerRadius = 24.dp,
-                modifier = Modifier.weight(1f)
+                text = stringResource(R.string.cancel_ride),
+                onClick = onConfirm,
+                backgroundColor = Color(0xFFC62828),
+                textColor = Color.White,
+                cornerRadius = 28.dp,
+                modifier = Modifier.fillMaxWidth()
             )
 
-            // Confirm button (red)
+            // Back button (gray)
             PoppinsButton(
-                text = stringResource(R.string.confirm),
-                onClick = onConfirm,
-                backgroundColor = Color(0xFFE53935),
-                textColor = Color.White,
-                cornerRadius = 24.dp,
-                modifier = Modifier.weight(1f)
+                text = stringResource(R.string.no_keep_my_ride),
+                onClick = onBack,
+                backgroundColor = Color(0xFFF2F2F5),
+                textColor = InRideColors.Black,
+                cornerRadius = 28.dp,
+                modifier = Modifier.fillMaxWidth()
             )
         }
     }
@@ -289,9 +358,9 @@ private fun ReasonSelectionStep(
             }
 
             // "Others" item with arrow instead of radio
-            item {
-                OthersItem(onClick = onOthersClick)
-            }
+//            item {
+//                OthersItem(onClick = onOthersClick)
+//            }
         }
 
         // Error message

@@ -107,5 +107,7 @@ data class LastEngagementInfo(
     @SerializedName("is_ror") @Expose var isRor: Int? = null,
     @SerializedName("active_target_latitude") @Expose var activeTargetLatitude: Double? = null,
     @SerializedName("active_target_longitude") @Expose var activeTargetLongitude: Double? = null,
-    @SerializedName("active_ride_status") @Expose var activeRideStatus: Int? = null
+    @SerializedName("active_ride_status") @Expose var activeRideStatus: Int? = null,
+    @SerializedName("cancel_ride_threshold_time") @Expose var cancelRideThresholdTime: String? = null,
+    @SerializedName("cancellation_charge") @Expose var cancellationCharge: Double? = null
 )

@@ -203,7 +203,7 @@
                 android:layout_height="wrap_content"
                 android:layout_gravity="top"
                 android:orientation="vertical"
-                android:translationY="11dp"
+                android:translationY="20dp"
                 app:layout_anchor="@+id/slidingLayoutConfirm"
                 app:layout_anchorGravity="top">
 

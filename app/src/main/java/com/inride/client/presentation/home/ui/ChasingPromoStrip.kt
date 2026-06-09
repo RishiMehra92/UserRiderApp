@@ -201,7 +201,7 @@ fun ChasingPromoStrip(
             .shadow(elevation = 4.dp, shape = RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp))
             .background(color = navyBg, shape = RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp))
             .then(if (onClick != null) Modifier.clickable { onClick() } else Modifier)
-            .padding(start = 16.dp, top = 14.dp, end = 16.dp, bottom = 22.dp)
+            .padding(start = 16.dp, top = 14.dp, end = 16.dp, bottom = 42.dp)
     ) {
         // ─── Live Timer Display ───
         if (timerStr.isNotEmpty()) {

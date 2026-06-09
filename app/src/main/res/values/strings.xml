@@ -809,5 +809,9 @@
     <string name="reallocation_timeout_desc">Unfortunately, we couldn’t find any Captain near you right now. Please try again.</string>
     <string name="retry">Retry</string>
     <string name="selected_location">Selected Location</string>
+    <string name="cancel_your_ride">Cancel your ride?</string>
+    <string name="cancelling_next_ride">Your driver is already on the way. Cancelling now may mean a longer wait for your next ride.</string>
+    <string name="no_keep_my_ride">No, keep my ride</string>
+    <string name="cancellation_charge_of_will_be_applied">Cancellation charge of %1$s %2$s will be applied</string>
 </resources>
 

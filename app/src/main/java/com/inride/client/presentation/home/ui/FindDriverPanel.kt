@@ -241,7 +241,7 @@ fun PromoBanner(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 24.dp),
+                    .padding(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 44.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 // Promo image (restored to before title and desc)

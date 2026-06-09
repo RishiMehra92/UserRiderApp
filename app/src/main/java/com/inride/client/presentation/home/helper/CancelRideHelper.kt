@@ -55,11 +55,39 @@ class CancelRideHelper(private val activity: Activity) {
      */
     fun show(isROR: Boolean = false, chargeMessage: String = "") {
         val reasons = loadCancelReasons()
+        
+        var acceptTimeStr = ""
+        var thresholdMinutes = 0
+        var cancelCharge = 0.0
+        var currency = "SAR"
+        
+        try {
+            val lastEngData = Preferences.get(activity, Preferences.LAST_ENGAGEMENT_DATA)
+            if (lastEngData.isNotEmpty()) {
+                val gson = GsonBuilder().create()
+                val lastEngagementInfo = gson.fromJson(
+                    lastEngData,
+                    object : TypeToken<LastEngagementInfo>() {}.type
+                ) as LastEngagementInfo
+                
+                acceptTimeStr = lastEngagementInfo.ride_accept_time ?: ""
+                thresholdMinutes = lastEngagementInfo.cancelRideThresholdTime?.toIntOrNull() ?: 0
+                cancelCharge = lastEngagementInfo.cancellationCharge ?: 0.0
+                currency = lastEngagementInfo.currency ?: "SAR"
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+
         sheetState = CancelRideSheetState(
             isVisible = true,
             reasons = reasons,
             isROR = isROR,
-            chargeMessage = chargeMessage
+            chargeMessage = chargeMessage,
+            acceptTimeStr = acceptTimeStr,
+            thresholdMinutes = thresholdMinutes,
+            cancellationCharge = cancelCharge,
+            currency = currency
         )
         ensureOverlay()
     }

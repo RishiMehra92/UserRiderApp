@@ -435,8 +435,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:elevation="@dimen/_9sdp"
-        android:translationY="0dp"
+        android:elevation="0dp"
+        android:translationY="20dp"
         android:layout_gravity="top"
         app:layout_anchor="@+id/slidingLayoutInital"
         app:layout_anchorGravity="top">
