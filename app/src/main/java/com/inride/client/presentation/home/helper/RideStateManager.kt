@@ -90,6 +90,8 @@ class RideStateManager(private val activity: HomeActivity) {
                 activity.binding?.includeHomeInitial?.slidingLayoutInital?.visibility = View.GONE
                 activity.setFindDriverPanelVisibility(false)
                 activity.binding?.composeRidePanel?.visibility = View.VISIBLE
+                activity.binding?.rrBlurToolbar?.visibility = View.GONE
+                activity.binding?.menuImgView?.visibility = View.GONE
                 activity.mMap?.isMyLocationEnabled = false
                 activity.updateNativeRecenterVisibility(false)
                 activity.updateHamburgerVisibilityForCurrentScreen()

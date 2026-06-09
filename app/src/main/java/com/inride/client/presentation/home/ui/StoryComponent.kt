@@ -138,7 +138,6 @@ fun StoryIconComponent(
     ) {
         Box(
             modifier = Modifier
-                .padding(top = 10.dp)
                 .size(43.dp)
                 .clip(CircleShape)
                 .border(
