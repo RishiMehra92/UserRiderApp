@@ -41,6 +41,7 @@ class RideStateManager(private val activity: HomeActivity) {
 
         when (panel) {
             HomeRidePanel.IDLE -> {
+                activity.arrivingViewModel.stopCallbackTimer()
                 // Show WhereTo panel
                 activity.binding?.txtMainHeading?.visibility = View.VISIBLE
                 activity.binding?.includeHomeInitial?.whereToLayout?.visibility = View.VISIBLE
@@ -59,6 +60,7 @@ class RideStateManager(private val activity: HomeActivity) {
             }
 
             HomeRidePanel.FIND_DRIVER -> {
+                activity.arrivingViewModel.stopCallbackTimer()
                 activity.binding?.includeHomeInitial?.whereToLayout?.visibility = View.GONE
                 activity.binding?.includeHomeInitial?.slidingLayoutInital?.visibility = View.GONE
                 activity.binding?.includeFindDriver?.relativeFindDriver?.visibility = View.VISIBLE
@@ -97,6 +99,7 @@ class RideStateManager(private val activity: HomeActivity) {
                 activity.updateHamburgerVisibilityForCurrentScreen()
             }
             HomeRidePanel.CANCELLED -> {
+                activity.arrivingViewModel.stopCallbackTimer()
                 // Clear active ride map data and return to Find Driver screen (rebooking flow)
                 activity.activeRideMapHelper.clearActiveRideMapData()
                 activity.openFindADriverScreen("RIDE_CANCEL_SOCKET")

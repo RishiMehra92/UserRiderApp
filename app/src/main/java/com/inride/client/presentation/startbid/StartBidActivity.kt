@@ -1984,6 +1984,7 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
             val intent = Intent(this, RatingScreenActivity::class.java)
             intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_NEW_TASK)
             startActivity(intent)
+            finish()
             return
         }
 

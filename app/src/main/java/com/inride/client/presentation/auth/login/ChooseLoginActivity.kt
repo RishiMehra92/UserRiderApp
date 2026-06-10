@@ -80,14 +80,22 @@ class ChooseLoginActivity : BaseComposeActivity() {
                     isGoogleSignInLoading = isGoogleSignInLoading,
                     onPhoneClick = {
                         if (hasLocationPermission()) {
-                            startActivity(Intent(this, LoginMobileActivity::class.java))
+                            if (isLocationEnabled()) {
+                                startActivity(Intent(this, LoginMobileActivity::class.java))
+                            } else {
+                                displayLocationSettingsRequest()
+                            }
                         } else {
                             dialogState = ChooseLoginDialogState.LocationPermission
                         }
                     },
                     onGoogleSignIn = {
                         if (hasLocationPermission()) {
-                            launchGoogleSignIn()
+                            if (isLocationEnabled()) {
+                                launchGoogleSignIn()
+                            } else {
+                                displayLocationSettingsRequest()
+                            }
                         } else {
                             dialogState = ChooseLoginDialogState.LocationPermission
                         }
@@ -239,6 +247,49 @@ class ChooseLoginActivity : BaseComposeActivity() {
             this, Manifest.permission.ACCESS_COARSE_LOCATION
         ) == PackageManager.PERMISSION_GRANTED
         return fine || coarse
+    }
+
+    private fun isLocationEnabled(): Boolean {
+        val locationManager = getSystemService(android.content.Context.LOCATION_SERVICE) as android.location.LocationManager
+        return locationManager.isProviderEnabled(android.location.LocationManager.GPS_PROVIDER) ||
+               locationManager.isProviderEnabled(android.location.LocationManager.NETWORK_PROVIDER)
+    }
+
+    @Suppress("DEPRECATION")
+    private fun displayLocationSettingsRequest() {
+        val googleApiClient = com.google.android.gms.common.api.GoogleApiClient.Builder(this)
+            .addApi(com.google.android.gms.location.LocationServices.API).build()
+        googleApiClient.connect()
+
+        val locationRequest = com.google.android.gms.location.LocationRequest.create().apply {
+            priority = com.google.android.gms.location.LocationRequest.PRIORITY_HIGH_ACCURACY
+            interval = 10000
+            fastestInterval = 5000
+        }
+
+        val builder = com.google.android.gms.location.LocationSettingsRequest.Builder()
+            .addLocationRequest(locationRequest)
+            .setAlwaysShow(true)
+
+        val result = com.google.android.gms.location.LocationServices.SettingsApi.checkLocationSettings(googleApiClient, builder.build())
+        result.setResultCallback { settingsResult ->
+            val status = settingsResult.status
+            when (status.statusCode) {
+                com.google.android.gms.location.LocationSettingsStatusCodes.SUCCESS -> {
+                    logger.i("All location settings satisfied.")
+                }
+                com.google.android.gms.location.LocationSettingsStatusCodes.RESOLUTION_REQUIRED -> {
+                    try {
+                        status.startResolutionForResult(this@ChooseLoginActivity, 101)
+                    } catch (e: android.content.IntentSender.SendIntentException) {
+                        logger.i("PendingIntent unable to execute request.")
+                    }
+                }
+                com.google.android.gms.location.LocationSettingsStatusCodes.SETTINGS_CHANGE_UNAVAILABLE -> {
+                    logger.i("Location settings inadequate, cannot be fixed here.")
+                }
+            }
+        }
     }
 
     // -----------------------------------------------------------

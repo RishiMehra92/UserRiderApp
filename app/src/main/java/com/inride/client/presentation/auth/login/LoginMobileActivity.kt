@@ -325,7 +325,16 @@ class LoginMobileActivity : BaseComposeActivity() {
     // LOGIN BUTTON / VALIDATION
     // ─────────────────────────────────────────────────────────
 
+    private fun isLocationEnabled(): Boolean {
+        return locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER) ||
+               locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)
+    }
+
     private fun onLoginButtonClicked() {
+        if (!isLocationEnabled()) {
+            displayLocationSettingsRequest()
+            return
+        }
         Utils.hideSoftKeyboard(this, window.decorView)
 
         val mobNumber = uiState.phoneNumber

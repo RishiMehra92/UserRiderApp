@@ -1216,6 +1216,7 @@ class ArrivingDriverViewModel @Inject constructor(
                                     val lastRideJson = gson.toJson(userStatus.lastRide)
                                     repository.savePreference(Preferences.LAST_RIDE_DATA, lastRideJson)
                                     repository.savePreference(Preferences.LAST_ENGAGEMENT_DATA, "")
+                                    repository.savePreference(Preferences.LAST_SESSION_DATA, "")
                                     stopEtaPolling()
                                     stopCallbackTimer()
                                     _uiEvents.emit(ArrivingUiEvent.NavigateToRating(lastRideJson))
@@ -1288,6 +1289,7 @@ class ArrivingDriverViewModel @Inject constructor(
                         val lastRideJson = gson.toJson(userStatus.lastRide)
                         repository.savePreference(Preferences.LAST_RIDE_DATA, lastRideJson)
                         repository.savePreference(Preferences.LAST_ENGAGEMENT_DATA, "")
+                        repository.savePreference(Preferences.LAST_SESSION_DATA, "")
                         stopEtaPolling()
                         stopCallbackTimer()
                         _uiEvents.emit(ArrivingUiEvent.NavigateToRating(lastRideJson))
@@ -1295,6 +1297,7 @@ class ArrivingDriverViewModel @Inject constructor(
                     else -> {
                         // No active ride → go home
                         repository.savePreference(Preferences.LAST_ENGAGEMENT_DATA, "")
+                        repository.savePreference(Preferences.LAST_SESSION_DATA, "")
                         stopEtaPolling()
                         stopCallbackTimer()
                         _uiEvents.emit(ArrivingUiEvent.NavigateToHome())
@@ -1342,12 +1345,14 @@ class ArrivingDriverViewModel @Inject constructor(
                         val json = gson.toJson(lastRide)
                         repository.savePreference(Preferences.LAST_RIDE_DATA, json)
                         repository.savePreference(Preferences.LAST_ENGAGEMENT_DATA, "")
+                        repository.savePreference(Preferences.LAST_SESSION_DATA, "")
                         stopEtaPolling()
                         _uiEvents.emit(ArrivingUiEvent.NavigateToRating(json))
                     } else {
                         // Fallback to session refresh if parsing fails
                         Log.w(TAG, "Failed to parse LastRide from socket map. Falling back to refreshSession.")
                         repository.savePreference(Preferences.LAST_ENGAGEMENT_DATA, "")
+                        repository.savePreference(Preferences.LAST_SESSION_DATA, "")
                         refreshSession()
                     }
                 }
@@ -1706,6 +1711,7 @@ class ArrivingDriverViewModel @Inject constructor(
         // Clear the old engagement data so that if the app is killed and restarted,
         // it doesn't incorrectly flash the old driver's "Arriving" state.
         repository.savePreference(Preferences.LAST_ENGAGEMENT_DATA, "")
+        repository.savePreference(Preferences.LAST_SESSION_DATA, "")
 
         val parsedPickupLoc = if (pickupLat != null && pickupLng != null) LatLng(pickupLat, pickupLng) else null
         val parsedDropLoc = if (dropLat != null && dropLng != null) LatLng(dropLat, dropLng) else null
@@ -1918,6 +1924,7 @@ class ArrivingDriverViewModel @Inject constructor(
             result.onSuccess {
                 // Clear engagement data
                 repository.savePreference(Preferences.LAST_ENGAGEMENT_DATA, "")
+                repository.savePreference(Preferences.LAST_SESSION_DATA, "")
                 repository.savePreference(Preferences.LAST_RIDE_DATA, "")
                 reallocationTimerJob?.cancel()
                 reallocationTimerJob = null
@@ -1927,6 +1934,7 @@ class ArrivingDriverViewModel @Inject constructor(
             }.onFailure { e ->
                 logger.e("cancelMyBidForReallocation failed: ${e.message}")
                 repository.savePreference(Preferences.LAST_ENGAGEMENT_DATA, "")
+                repository.savePreference(Preferences.LAST_SESSION_DATA, "")
                 repository.savePreference(Preferences.LAST_RIDE_DATA, "")
                 reallocationTimerJob?.cancel()
                 reallocationTimerJob = null
