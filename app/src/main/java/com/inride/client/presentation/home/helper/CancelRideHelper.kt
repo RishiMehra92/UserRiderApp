@@ -139,14 +139,71 @@ class CancelRideHelper(private val activity: Activity) {
                 acceptMs -= 10800000L
             }
         }
+        
+        var engagementId = 0
+        try {
+            val lastEngData = Preferences.get(activity, Preferences.LAST_ENGAGEMENT_DATA)
+            if (lastEngData.isNotEmpty()) {
+                val eng = GsonBuilder().create().fromJson(
+                    lastEngData,
+                    object : TypeToken<LastEngagementInfo>() {}.type
+                ) as LastEngagementInfo
+                engagementId = eng.engagementId ?: 0
+            }
+        } catch (_: Exception) {}
 
         android.util.Log.e("CancelTimerDebug", "Parsed acceptMs (corrected): $acceptMs")
 
-        // Timer state is strictly calculated from accept_time + threshold
-        val deadlineMillis: Long = if (acceptMs > 0L) {
+        var freshDeadlineMillis: Long = if (acceptMs > 0L) {
             acceptMs + (thresholdMinutes * 60_000L)
         } else {
             0L
+        }
+
+        // Bulletproof clamp: The timer can NEVER exceed thresholdMinutes from now.
+        // If it does, it's due to a backend timezone error. Clamp it to max allowed window.
+        val maxAllowedDeadline = currentTime + (thresholdMinutes * 60_000L) + 60_000L
+        if (freshDeadlineMillis > maxAllowedDeadline) {
+            android.util.Log.e("CancelTimerDebug", "freshDeadline exceeds threshold! Clamping.")
+            freshDeadlineMillis = currentTime + (thresholdMinutes * 60_000L)
+        }
+
+        // Persist the deadline so it survives app kill, background, and partial socket updates.
+        val prefs = activity.getSharedPreferences("CancelTimerPrefs", android.content.Context.MODE_PRIVATE)
+        val savedDeadline = prefs.getLong("KEY_DEADLINE_MILLIS", 0L)
+        val savedEngId = prefs.getInt("KEY_ENGAGEMENT_ID", 0)
+        
+        val isSameRide = (engagementId > 0 && engagementId == savedEngId)
+            
+        val deadlineMillis: Long = when {
+            freshDeadlineMillis > 0L && (!isSameRide || savedDeadline == 0L || Math.abs(freshDeadlineMillis - savedDeadline) > 60_000L) -> {
+                // Computed from stable ride_accept_time.
+                // If it differs significantly from saved, it's a new ride or updated config — save and use it.
+                prefs.edit()
+                    .putLong("KEY_DEADLINE_MILLIS", freshDeadlineMillis)
+                    .putInt("KEY_ENGAGEMENT_ID", engagementId)
+                    .apply()
+                freshDeadlineMillis
+            }
+            isSameRide && savedDeadline > 0L && savedDeadline <= maxAllowedDeadline -> {
+                // We have a valid saved deadline for THIS specific ride (could be active or already expired) — keep using it
+                savedDeadline
+            }
+            freshDeadlineMillis > 0L -> {
+                // Small drift, just use fresh without re-saving
+                freshDeadlineMillis
+            }
+            else -> {
+                // Fallback if absolutely nothing is available (first time opening and ride_accept_time is missing)
+                if (thresholdMinutes > 0) {
+                    val fallback = currentTime + (thresholdMinutes * 60_000L)
+                    prefs.edit()
+                        .putLong("KEY_DEADLINE_MILLIS", fallback)
+                        .putInt("KEY_ENGAGEMENT_ID", engagementId)
+                        .apply()
+                    fallback
+                } else 0L
+            }
         }
 
         android.util.Log.e("CancelTimerDebug", "Current System Time (Millis): $currentTime")
@@ -168,35 +225,92 @@ class CancelRideHelper(private val activity: Activity) {
 
     /** Call when the ride ends (cancel confirmed, ride completed). */
     fun clearDeadline() {
-        // No longer using SharedPreferences
+        activity.getSharedPreferences("CancelTimerPrefs", android.content.Context.MODE_PRIVATE)
+            .edit().remove("KEY_DEADLINE_MILLIS").apply()
     }
 
     // ─── UTC datetime parser (mirrors CancelRideBottomSheet.parseUtcMillis) ──
 
     private fun parseUtcMillisLocal(dateStr: String): Long {
         if (dateStr.isBlank()) return 0L
-        
-        // Clean up microseconds/nanoseconds to milliseconds if present
-        // e.g., 2026-06-09T14:15:00.123456Z -> 2026-06-09T14:15:00.123Z
-        val cleanedDateStr = dateStr.replace(Regex("""\.(\d{3})\d+Z"""), ".$1Z")
-            .replace(Regex("""\.(\d{3})\d+([+-]\d{2}:\d{2})"""), ".$1$2")
 
-        val utc = java.util.TimeZone.getTimeZone("UTC")
-        val formats = listOf(
-            "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",
-            "yyyy-MM-dd'T'HH:mm:ss'Z'",
-            "yyyy-MM-dd HH:mm:ss",
-            "yyyy-MM-dd'T'HH:mm:ss.SSSXXX",
-            "yyyy-MM-dd'T'HH:mm:ssXXX",
-            "yyyy-MM-dd'T'HH:mm:ss"
-        )
-        for (fmt in formats) {
-            try {
-                val sdf = java.text.SimpleDateFormat(fmt, java.util.Locale.ENGLISH).apply { timeZone = utc }
-                val date = sdf.parse(cleanedDateStr)
-                if (date != null) return date.time
-            } catch (_: Exception) { }
+        try {
+
+            // LOCAL FORMATS
+            val localFormats = listOf(
+                "yyyy-MM-dd hh:mm:ss a",
+                "yyyy-MM-dd HH:mm:ss"
+            )
+
+            for (fmt in localFormats) {
+                try {
+                    val sdf = java.text.SimpleDateFormat(
+                        fmt,
+                        java.util.Locale.ENGLISH
+                    ).apply {
+                        timeZone = java.util.TimeZone.getDefault()
+                        isLenient = false
+                    }
+
+                    val date = sdf.parse(dateStr)
+                    if (date != null) {
+                        android.util.Log.e(
+                            "CancelTimerDebug",
+                            "Parsed LOCAL [$fmt] => ${date.time}"
+                        )
+                        return date.time
+                    }
+                } catch (_: Exception) {
+                }
+            }
+
+            // UTC FORMATS
+            val cleanedDateStr = dateStr
+                .replace(Regex("""\.(\d{3})\d+Z"""), ".$1Z")
+                .replace(Regex("""\.(\d{3})\d+([+-]\d{2}:\d{2})"""), ".$1$2")
+
+            val utcFormats = listOf(
+                "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",
+                "yyyy-MM-dd'T'HH:mm:ss'Z'",
+                "yyyy-MM-dd'T'HH:mm:ss.SSSXXX",
+                "yyyy-MM-dd'T'HH:mm:ssXXX",
+                "yyyy-MM-dd'T'HH:mm:ss"
+            )
+
+            for (fmt in utcFormats) {
+                try {
+                    val sdf = java.text.SimpleDateFormat(
+                        fmt,
+                        java.util.Locale.ENGLISH
+                    ).apply {
+                        timeZone = java.util.TimeZone.getTimeZone("UTC")
+                        isLenient = false
+                    }
+
+                    val date = sdf.parse(cleanedDateStr)
+                    if (date != null) {
+                        android.util.Log.e(
+                            "CancelTimerDebug",
+                            "Parsed UTC [$fmt] => ${date.time}"
+                        )
+                        return date.time
+                    }
+                } catch (_: Exception) {
+                }
+            }
+
+        } catch (e: Exception) {
+            android.util.Log.e(
+                "CancelTimerDebug",
+                "parseUtcMillisLocal error = ${e.message}"
+            )
         }
+
+        android.util.Log.e(
+            "CancelTimerDebug",
+            "Failed to parse date = '$dateStr'"
+        )
+
         return 0L
     }
 
