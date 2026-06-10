@@ -165,35 +165,35 @@ fun ChasingPromoStrip(
         )
     }
 
-    if (showTermsDialog && selectedPromotion.termsNConds.isNotBlank()) {
-        AlertDialog(
-            onDismissRequest = { showTermsDialog = false },
-            title = {
-                PoppinsText(
-                    text = stringResource(R.string.terms_conditions_new),
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 16.sp,
-                    color = InRideColors.Black
-                )
-            },
-            text = {
-                PoppinsText(
-                    text = selectedPromotion.termsNConds,
-                    fontSize = 14.sp,
-                    color = InRideColors.GreyText
-                )
-            },
-            confirmButton = {
-                TextButton(onClick = { showTermsDialog = false }) {
-                    PoppinsText(
-                        text = stringResource(R.string.ok),
-                        fontWeight = FontWeight.Bold,
-                        color = InRideColors.DarkBlue
-                    )
-                }
-            }
-        )
-    }
+//    if (showTermsDialog && selectedPromotion.termsNConds.isNotBlank()) {
+//        AlertDialog(
+//            onDismissRequest = { showTermsDialog = false },
+//            title = {
+//                PoppinsText(
+//                    text = stringResource(R.string.terms_conditions_new),
+//                    fontWeight = FontWeight.Bold,
+//                    fontSize = 16.sp,
+//                    color = InRideColors.Black
+//                )
+//            },
+//            text = {
+//                PoppinsText(
+//                    text = selectedPromotion.termsNConds,
+//                    fontSize = 14.sp,
+//                    color = InRideColors.GreyText
+//                )
+//            },
+//            confirmButton = {
+//                TextButton(onClick = { showTermsDialog = false }) {
+//                    PoppinsText(
+//                        text = stringResource(R.string.ok),
+//                        fontWeight = FontWeight.Bold,
+//                        color = InRideColors.DarkBlue
+//                    )
+//                }
+//            }
+//        )
+//    }
 
     val timerStr by com.inride.client.presentation.home.helper.ChasingPromotionManager.remainingTimeStr.collectAsState()
 
@@ -286,36 +286,24 @@ fun ChasingPromoStrip(
                 .background(color = navyBg, shape = RoundedCornerShape(12.dp))
                 .padding(top = 12.dp, bottom = 28.dp) // Extended bottom padding to cover gaps under sheet corners
         ) {
-            // Percentages Row (above progress dots)
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                PoppinsText(
-                    text = leftDiscountLabel,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = activeGreen
-                )
-                PoppinsText(
-                    text = rightLabel,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White.copy(alpha = 0.6f)
-                )
-            }
-
-            Spacer(modifier = Modifier.height(6.dp))
-
-            // Progress Dots Row
+            // Progress Row: [15%] ●━━●━━●━━● [20%] — labels inline at start/end of progress bar
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                // Left discount label
+                PoppinsText(
+                    text = leftDiscountLabel,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = activeGreen
+                )
+
+                Spacer(modifier = Modifier.width(8.dp))
+
+                // Progress dots + segments
                 Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
                     repeat(displayStepCount) { index ->
                         val isDotActive = index < displayActiveSteps
@@ -339,6 +327,16 @@ fun ChasingPromoStrip(
                         }
                     }
                 }
+
+                Spacer(modifier = Modifier.width(8.dp))
+
+                // Right label (next tier % or 🏁)
+                PoppinsText(
+                    text = rightLabel,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White.copy(alpha = 0.6f)
+                )
             }
 
             Spacer(modifier = Modifier.height(14.dp))
@@ -382,10 +380,10 @@ fun ChasingPromoStrip(
                 Column(modifier = Modifier.weight(1f)) {
                     PoppinsText(
                         text = selectedPromotion.title,
-                        fontSize = 15.sp,
+                        fontSize = 14.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color.White,
-                        maxLines = 1,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
                     PoppinsText(

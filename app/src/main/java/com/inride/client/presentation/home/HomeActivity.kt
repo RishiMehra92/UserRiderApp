@@ -2,6 +2,7 @@ package com.inride.client.presentation.home
 
 import android.Manifest
 import android.Manifest.permission
+import android.annotation.SuppressLint
 import android.app.Dialog
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -1021,6 +1022,12 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             }
         }
 
+        // Clear the ride notification from the tray when the user taps it and opens the app.
+        // This prevents stale "Arriving" / "Ride Started" notifications lingering after the
+        // ride has already progressed to the next state.
+        val notifFlag = intent.getIntExtra("notification_flag", -1)
+        clearRideNotificationForFlag(notifFlag)
+
         // DRIVER_REQUEST_TIMER: Handle notification-based deep links (e.g. Fare Update flag 304)
         handleNotificationIntent(intent)
     }
@@ -1343,6 +1350,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
     var driverLookupState = DriverLookupState()
     var shouldRestoreRide: Boolean = false
 
+    @SuppressLint("WrongConstant")
     override fun onCreate(savedInstanceState: Bundle?) {
         logger.i("UI_DIAGNOSTIC: HomeActivity.onCreate started")
         val homeStart = System.currentTimeMillis()
@@ -2239,7 +2247,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         logger.d("HomeTime: before Compose setup took ${System.currentTimeMillis() - homeStart}ms")
         setupComposeHomeContent()
         setupComposeRidePanel()
-        setupInAppPopup()
+        //setupInAppPopup()
 
         if (BuildConfig.DEBUG) {
             socketDebugOverlay = SocketDebugOverlay(this)
@@ -2276,6 +2284,43 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
 
         // DRIVER_REQUEST_TIMER: Handle notification-based deep links on fresh start (e.g. Fare Update flag 304)
         handleNotificationIntent(intent)
+    }
+
+    /**
+     * Clears the ride-state notification from the system tray when the user taps it
+     * (so it doesn't stay visible after being actioned) OR when a superseding state
+     * notification replaces the previous one.
+     *
+     * Notification ID map:
+     *   2090 — all ride-state notifications (ACCEPTED / ARRIVING / STARTED)
+     *   RATING_NOTIFICATION_ID (1001) — RIDE_ENDED
+     *   DRIVER_CANCEL_NOTIFICATION_ID (3007) — driver cancelled
+     */
+    fun clearRideNotificationForFlag(flag: Int) {
+        val nm = getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
+        when (flag) {
+            com.inride.client.core.common.PushFlags.RIDE_ACCEPTED.getOrdinal(),
+            com.inride.client.core.common.PushFlags.DRIVER_ARRIVED.getOrdinal(),
+            com.inride.client.core.common.PushFlags.RIDE_STARTED.getOrdinal(),
+            com.inride.client.core.common.PushFlags.ACCEPTED_RIDE_OF_RIDE.getOrdinal() -> {
+                // Clear both the generic ride notification AND any leftover rating notif
+                nm.cancel(2090)
+                nm.cancel(com.inride.client.core.fcm.NotificationConstant.RATING_NOTIFICATION_ID)
+            }
+            com.inride.client.core.common.PushFlags.RIDE_ENDED.getOrdinal() -> {
+                // Clear generic ride notification, rating notification stays until rating is submitted
+                nm.cancel(2090)
+            }
+            com.inride.client.core.common.PushFlags.RIDE_REJECTED_BY_DRIVER.getOrdinal(),
+            com.inride.client.core.common.PushFlags.CHANGE_STATE.getOrdinal() -> {
+                nm.cancel(2090)
+                nm.cancel(com.inride.client.core.fcm.NotificationConstant.DRIVER_CANCEL_NOTIFICATION_ID)
+            }
+            -1 -> {
+                // Flag not set — clear the common ride notification defensively
+                nm.cancel(2090)
+            }
+        }
     }
 
     private fun handleNotificationIntent(intent: Intent?) {
@@ -2738,88 +2783,6 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
      * when data exists — never pre-added to the hierarchy so they
      * cannot intercept touches or interfere with other views.
      */
-    private fun setupInAppPopup() {
-        parseAndShowInAppPopup()
-    }
-
-    private fun parseAndShowInAppPopup() {
-        val popupJson = Preferences.get(mContext, Preferences.KEY_INAPP_POPUP_DATA)
-        if (popupJson.isNullOrEmpty()) {
-            return
-        }
-
-        if (rideStateManager.isRideActive()) {
-            logger.i("UI_DIAGNOSTIC: parseAndShowInAppPopup - Skipping popup, ride is active")
-            return
-        }
-
-        try {
-            val gson = GsonBuilder().create()
-            val popupData = gson.fromJson<com.inride.client.domain.models.verifyOTP.InAppPopupData>(
-                popupJson,
-                com.inride.client.domain.models.verifyOTP.InAppPopupData::class.java
-            )
-                ?: return
-
-            // Parse background color
-            val bgColor = try {
-                val colorStr = popupData.popupColorCode ?: "#000000"
-                val colorInt = android.graphics.Color.parseColor(colorStr)
-                androidx.compose.ui.graphics.Color(colorInt)
-            } catch (_: Exception) {
-                androidx.compose.ui.graphics.Color.Black
-            }
-
-            // Parse story items from popupData list
-            val storyItems = mutableListOf<StoryItem>()
-            val stories = popupData.popupData
-            if (!stories.isNullOrEmpty()) {
-                try {
-                    for (story in stories) {
-                        val storyType = story.story_type ?: ""
-                        when (storyType) {
-                            "TEXT" -> {
-                                storyItems.add(
-                                    StoryItem.TextItem(
-                                        title = story.title ?: "",
-                                        titleAr = story.title_ar ?: ""
-                                    )
-                                )
-                            }
-
-                            "LINK" -> {
-                                storyItems.add(
-                                    StoryItem.LinkItem(
-                                        linkText = story.linkText ?: "",
-                                        linkTextAr = story.linkText_ar ?: "",
-                                        linkUrl = story.linkURL ?: ""
-                                    )
-                                )
-                            }
-                        }
-                    }
-                } catch (e: Exception) {
-                    logger.e("InAppPopup: Error parsing story data: ${e.message}")
-                }
-            }
-
-            inAppPopupState = InAppPopupUiState(
-                isVisible = true,
-                isStoryOpen = false,
-                popupType = popupData.popupType ?: "",
-                backgroundColor = bgColor,
-                title = popupData.title ?: "",
-                descriptionEn = popupData.popupDescriptionEn ?: "",
-                descriptionAr = popupData.popupDescriptionAr ?: "",
-                storyItems = storyItems
-            )
-
-            // Only now add the banner to the view hierarchy
-        //    showInAppBanner()
-        } catch (e: Exception) {
-            logger.e("InAppPopup: Error parsing inApp_popup_data: ${e.message}")
-        }
-    }
 
     /**
      * Lazily creates and adds the banner ComposeView into the CoordinatorLayout,
@@ -5134,17 +5097,18 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                             val chargeMessage = arrivingViewModel.uiState.value.cancellationCharge
 
                             android.util.Log.d("CancelTimerDebug", "=== ShowCancellationDialog ===")
-                            android.util.Log.d("CancelTimerDebug", "ride_accept_time            = '${eng?.ride_accept_time}'")
-                            android.util.Log.d("CancelTimerDebug", "cancelRideThresholdTime     = '${eng?.cancelRideThresholdTime}'")
-                            android.util.Log.d("CancelTimerDebug", "fareDetails.cancelThreshold = ${eng?.fareDetails?.cancelThresholdTime}")
-                            android.util.Log.d("CancelTimerDebug", "cancellationCharge          = ${eng?.cancellationCharge}")
+                            android.util.Log.d("CancelTimerDebug", "ride_accept_time       = '${eng?.ride_accept_time}'")
+                            android.util.Log.d("CancelTimerDebug", "cancel_threshold_time  = ${eng?.cancelThresholdTime ?: eng?.fareDetails?.cancelThresholdTime}")
+                            android.util.Log.d("CancelTimerDebug", "cancellationCharge     = ${eng?.cancellationCharge}")
 
                             cancelRideHelper?.show(
                                 isROR = isRoR,
                                 chargeMessage = chargeMessage,
                                 rideAcceptTimeOverride = eng?.ride_accept_time,
-                                thresholdTimeStrOverride = eng?.cancelRideThresholdTime?.trim(),
-                                fareThresholdMinutesOverride = eng?.cancelThresholdTime ?: eng?.fareDetails?.cancelThresholdTime,
+                                // cancel_ride_threshold_time is intentionally excluded — unreliable.
+                                // Only cancel_threshold_time (Int minutes) is the source of truth.
+                                fareThresholdMinutesOverride = eng?.cancelThresholdTime
+                                    ?: eng?.fareDetails?.cancelThresholdTime,
                                 cancelChargeOverride = eng?.cancellationCharge,
                                 currencyOverride = eng?.currency
                             )
@@ -8371,6 +8335,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         )
     }
 
+    @RequiresPermission(allOf = [permission.ACCESS_FINE_LOCATION, permission.ACCESS_COARSE_LOCATION])
     private fun onPlacePickerConfirmClick() {
         // Hide compose overlay and clear place text
         placePickerState.isVisible = false

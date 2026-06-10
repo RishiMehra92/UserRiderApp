@@ -2717,7 +2717,7 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
 
                     // "No, keep my ride" — gray pill
                     PoppinsButton(
-                        text = stringResource(R.string.no_keep_my_ride),
+                        text = stringResource(R.string.keep_seaerching),
                         onClick = { showCancelConfirmDialog = false },
                         isEnabled = !isCancelConfirmLoading,
                         backgroundColor = Color(0xFFF2F2F5),

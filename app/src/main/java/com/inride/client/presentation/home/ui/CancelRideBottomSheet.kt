@@ -188,7 +188,7 @@ private fun ConfirmationStep(
             if (diff > 0) {
                 isChargeActive = false
                 val secs = (diff / 1000).toInt()
-                timerText = String.format("%d:%02d", secs / 60, secs % 60)
+                timerText = String.format("%02d:%02d", secs / 60, secs % 60)
             } else {
                 android.util.Log.d("CancelTimer", "Timer expired — switching to charge UI")
                 isChargeActive = true

@@ -782,6 +782,7 @@
     <string name="cancelling">قد يؤدي الإلغاء إلى تأخير رحلتك. قد لا تكون إعادة الحجز أسرع.</string>
 
     <string name="expires_in">تنتهي خلال </string>
+    <string name="keep_seaerching">"استمر بالبحث"</string>
 
 </resources>
 
