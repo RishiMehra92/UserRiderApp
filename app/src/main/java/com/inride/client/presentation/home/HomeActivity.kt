@@ -2413,9 +2413,9 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                         )
                     },
                     onUpdateCurrentLocation = {
-                        val density = resources.displayMetrics.density
-                        val bottomPaddingPx = (230 * density).toInt()
-                        mMap?.setPadding(0, 0, 0, bottomPaddingPx)
+                        // Use 0 padding so the map camera center perfectly matches the absolute screen center
+                        // where the PlacePicker pin is drawn, and the native Google logo is covered by the bottom sheet.
+                        mMap?.setPadding(0, 0, 0, 0)
                         currentEditFocus = false
                         isRidePlacePickerSession = true
                         showComposeWhereToSheet(false)
