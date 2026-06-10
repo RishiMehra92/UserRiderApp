@@ -419,6 +419,9 @@ fun ChasingPromoStrip(
                         Box(
                             modifier = Modifier
                                 .size(18.dp)
+                                .clickable{
+                                    onClick?.invoke()
+                                }
                                 .background(Color.White.copy(alpha = 0.2f), CircleShape),
                             contentAlignment = Alignment.Center
                         ) {

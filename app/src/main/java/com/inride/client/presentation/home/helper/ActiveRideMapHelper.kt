@@ -718,16 +718,16 @@ class ActiveRideMapHelper(private val activity: HomeActivity) {
             )
         }
 
-        // 2. Drop Marker (ic_bid_marker.xml)
+        // 2. Drop Marker (ic_destination_no_driver.xml)
         if (drop != null && (drop.latitude != 0.0 || drop.longitude != 0.0)) {
             dropMarker?.remove()
-            val dropIcon = com.inride.client.presentation.home.helper.ArriveHelper().bitmapDescriptorFromVector(activity, com.inride.client.R.drawable.ic_bid_marker)
+            val dropIcon = com.inride.client.presentation.home.helper.ArriveHelper().bitmapDescriptorFromVector(activity, com.inride.client.R.drawable.ic_destination_no_driver)
             dropMarker = map.addMarker(
                 com.google.android.gms.maps.model.MarkerOptions()
                     .position(drop)
                     .zIndex(99f)
                     .icon(dropIcon)
-                    .anchor(0.5f, 0.5f)
+                    .anchor(0.5f, 1.0f)
             )
         }
     }
@@ -743,12 +743,12 @@ class ActiveRideMapHelper(private val activity: HomeActivity) {
         val map = activity.mMap ?: return
 
         if (dropMarker == null) {
-            val dropIcon = com.inride.client.presentation.home.helper.ArriveHelper().bitmapDescriptorFromVector(activity, R.drawable.ic_destination_pin)
+            val dropIcon = com.inride.client.presentation.home.helper.ArriveHelper().bitmapDescriptorFromVector(activity, R.drawable.ic_destination_no_driver)
             dropMarker = map.addMarker(
                 MarkerOptions()
                     .position(location)
                     .icon(dropIcon)
-                    .anchor(0.5f, 0.5f)
+                    .anchor(0.5f, 1.0f)
             )
             android.util.Log.d("MAP_MARKER_TRACE", "ADD markerType=active_drop method=updateDropMarker lat=${location.latitude} lng=${location.longitude} marker=${dropMarker?.hashCode()}")
         } else {

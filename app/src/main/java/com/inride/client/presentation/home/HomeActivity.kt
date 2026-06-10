@@ -5300,7 +5300,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             // Draw marker for active target (pickupMarker is reused for target, dropMarker for dropLocation)
             activeRideMapHelper.updatePickupMarker(
                 location = state.activeTargetLocation,
-                etaText = state.etaMinutes
+                etaText = null
             )
             activeRideMapHelper.updateDropMarker(
                 location = state.dropLocation
@@ -5570,6 +5570,10 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                             val currency = body.currency
                             val paymentDesc = body.payment_description
                             val warning = body.customer_ride_warning
+                            android.util.Log.d("ROR_TIMER_DEBUG", "HomeActivity ROR: sessionRequestTime=${body.sessionRequestTime}, sessionTimer=${body.sessionTimer} from backend.")
+                            runOnUiThread {
+                                android.widget.Toast.makeText(this@HomeActivity, "Backend: reqTime=${body.sessionRequestTime}, timer=${body.sessionTimer}", android.widget.Toast.LENGTH_LONG).show()
+                            }
                             val timerDuration = body.sessionRequestTime ?: body.sessionTimer ?: 30
                             val sessionId = body.sessionId?.toString() ?: ""
                             val engagementId = engagementInfo?.firstOrNull()?.engagementId?.toString() ?: body.sessionId?.toString() ?: ""
@@ -5610,6 +5614,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                             val currency = body.currency
                             val paymentDesc = body.payment_description
                             val warning = body.customer_ride_warning
+                            android.util.Log.d("ROR_TIMER_DEBUG", "HomeActivity ROR Timeout: sessionRequestTime=${body.sessionRequestTime}, sessionTimer=${body.sessionTimer} from backend.")
                             val timerDuration = body.sessionRequestTime ?: body.sessionTimer ?: 30
                             val sessionId = body.sessionId?.toString() ?: ""
                             val engagementId = engagementInfo?.firstOrNull()?.engagementId?.toString() ?: body.sessionId?.toString() ?: ""

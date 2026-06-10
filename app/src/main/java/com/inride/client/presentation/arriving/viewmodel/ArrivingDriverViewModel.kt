@@ -256,9 +256,10 @@ class ArrivingDriverViewModel @Inject constructor(
                 // Only treat this as an active ROR when the server actually sent valid
                 // active-target coordinates. If the coordinates are missing it means the
                 // driver has already finished the previous ride and the ROR phase is over.
-                isRideOnRideActive = (status == 20 || (engagement.isRor ?: 0) == 1)
+                // However, if status is explicitly 20 (ROR_ACCEPTED), we are definitely in ROR mode.
+                isRideOnRideActive = status == 20 || ((engagement.isRor ?: 0) == 1
                     && engagement.activeTargetLatitude != null
-                    && engagement.activeTargetLongitude != null,
+                    && engagement.activeTargetLongitude != null),
                 lastEngagementInfo = engagement,
 
                 // Only update ETA from engagement if it's a real value,
@@ -813,6 +814,15 @@ class ArrivingDriverViewModel @Inject constructor(
             android.util.Log.d("ETA_API", "Parsed DRIVER lat=$driverLat lng=$driverLng (from start_lat/start_lng)")
             android.util.Log.d("ETA_API", "Customer loc lat=${data.getNullableDouble("latitude")} lng=${data.getNullableDouble("longitude")}")
             val status = data.getNullableInt("status")
+            val isRorVal = data.getNullableInt("is_ror") ?: 0
+            val sessionReqTimeRaw = data.getNullableInt("session_request_time")
+            
+            if (isRorVal == 1 || _uiState.value.isReallocating) {
+                android.util.Log.d("ROR_TIMER_DEBUG", "Backend payload: session_request_time=$sessionReqTimeRaw, session_timer=${data.getNullableInt("session_timer")}, is_ror=$isRorVal")
+                viewModelScope.launch {
+                    _uiEvents.emit(ArrivingUiEvent.ShowToast("Backend: session_request_time=$sessionReqTimeRaw, session_timer=${data.getNullableInt("session_timer")}"))
+                }
+            }
             
             if (_uiState.value.isReallocating) {
                 if (uRealloc == 0 || (status != null && status != 0 && status != 20)) { // Assuming 0 is finding, 20 is ROR... wait, if status is 14 (accepted) or 1
@@ -858,7 +868,7 @@ class ArrivingDriverViewModel @Inject constructor(
             val updatedEtaMinutes = rideTimeMinutes.toString()
             val updatedEtaLabel = getLocalizedEtaLabel(_uiState.value.ridePhase, rideTimeMinutes)
 
-            val isRorVal = data.getNullableInt("is_ror") ?: 0
+            // isRorVal already declared earlier for the log
             val activeTargetLat = data.getNullableDouble("active_target_latitude")
             val activeTargetLng = data.getNullableDouble("active_target_longitude")
             val activeRideStatusVal = data.getNullableInt("active_ride_status") ?: 0
@@ -884,13 +894,14 @@ class ArrivingDriverViewModel @Inject constructor(
                 val newStatus = status ?: baseCopied.currentStatus
                 // Coordinates present = driver is still finishing prev ride (ROR active).
                 // Coordinates absent  = prev ride done, revert to normal single-polyline mode.
+                // However, if newStatus is explicitly 20 (ROR_ACCEPTED), we are definitely in ROR mode.
                 val hasActiveTarget = activeTargetLat != null && activeTargetLng != null
                 baseCopied.copy(
                     isRor = isRorVal,
                     activeTargetLocation = activeTargetLoc,
                     activeRideStatus = activeRideStatusVal,
-                    isRideOnRideActive = hasActiveTarget && (isRorVal == 1 || newStatus == 20),
-                    showDriverFinishingBanner = hasActiveTarget && (isRorVal == 1 || newStatus == 20)
+                    isRideOnRideActive = newStatus == 20 || (hasActiveTarget && isRorVal == 1),
+                    showDriverFinishingBanner = newStatus == 20 || (hasActiveTarget && isRorVal == 1)
                 )
             }
 
@@ -1231,6 +1242,7 @@ class ArrivingDriverViewModel @Inject constructor(
                     }
                     userStatus != null && (userStatus.rebooked_after_cancel ?: 0) == 1 && userStatus.flag == 105 -> {
                         logger.d("handleLoginResponse: Reallocation active (flag=105, sessionStarted=${userStatus.sessionStarted}, rebooked_after_cancel=1). Starting reallocation.")
+                        logger.d("ROR_TIMER_DEBUG: sessionRequestTime=${userStatus.sessionRequestTime}, sessionTimer=${userStatus.sessionTimer} from backend.")
                         val timerDuration = userStatus.sessionRequestTime ?: userStatus.sessionTimer ?: 30
                         startReallocation(
                             engagementId = userStatus.lastEngagementInfo?.firstOrNull()?.engagementId?.toString() ?: userStatus.sessionId?.toString() ?: "",
