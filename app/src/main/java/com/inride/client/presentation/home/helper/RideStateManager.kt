@@ -38,6 +38,7 @@ class RideStateManager(private val activity: HomeActivity) {
             return
         }
         currentPanel = panel
+        activity.updateStoryIconPadding(panel)
 
         when (panel) {
             HomeRidePanel.IDLE -> {

@@ -83,13 +83,19 @@ class EditDestinationHelper(
             currentDropLng = dropLng
         )
         ensureOverlay()
-        storyIconView?.visibility = android.view.View.GONE
+        
+        val density = activity.resources.displayMetrics.density
+        storyIconView?.animate()?.translationY(45f * density)?.setDuration(300)?.start()
+        
         showKeyboard()
     }
 
     fun dismiss() {
         hideKeyboard()
-        storyIconView?.visibility = android.view.View.VISIBLE
+        
+        val density = activity.resources.displayMetrics.density
+        storyIconView?.animate()?.translationY(0f)?.setDuration(300)?.start()
+        
         sheetState = EditDestinationSheetState(isVisible = false)
     }
 

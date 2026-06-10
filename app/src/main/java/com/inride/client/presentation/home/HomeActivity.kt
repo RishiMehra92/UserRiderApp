@@ -473,6 +473,20 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         binding?.menuImgViewForNoInternet?.isEnabled = shouldShow && !isSuppressed
     }
 
+    fun updateStoryIconPadding(panel: com.inride.client.presentation.home.helper.HomeRidePanel) {
+        val storyComposeView = findViewById<androidx.compose.ui.platform.ComposeView>(R.id.story_icon_compose)
+        val lp = storyComposeView?.layoutParams as? androidx.constraintlayout.widget.ConstraintLayout.LayoutParams
+        if (lp != null) {
+            val density = resources.displayMetrics.density
+            if (panel == com.inride.client.presentation.home.helper.HomeRidePanel.ARRIVING || panel == com.inride.client.presentation.home.helper.HomeRidePanel.ARRIVED || panel == com.inride.client.presentation.home.helper.HomeRidePanel.STARTED) {
+                lp.goneTopMargin = (35 * density).toInt()
+            } else {
+                lp.goneTopMargin = (60 * density).toInt()
+            }
+            storyComposeView.layoutParams = lp
+        }
+    }
+
     fun updatePickupManualSelection(isManual: Boolean) {
         isPickupManuallySelected = isManual
         Preferences.save(mContext, Preferences.KEY_SOURCE_IS_CUSTOM, isManual.toString())
