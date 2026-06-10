@@ -104,14 +104,17 @@ fun ChasingPromoStrip(
     var showTermsDialog by remember { mutableStateOf(false) }
 
     // Left Discount label format
-    val leftDiscountVal = if (selectedPromotion.discount != 0) selectedPromotion.discount else selectedPromotion.discountMaximum
-    val leftDiscountLabel = if (selectedPromotion.promoType == 1) "$leftDiscountVal%" else "$leftDiscountVal"
+    val leftDiscountVal =
+        if (selectedPromotion.discount != 0) selectedPromotion.discount else selectedPromotion.discountMaximum
+    val leftDiscountLabel =
+        if (selectedPromotion.promoType == 1) "$leftDiscountVal%" else "$leftDiscountVal"
 
     // Right side target/flag format
     val rightLabel = if (showEndFlag) {
         "🏁"
     } else if (nextPromotion != null) {
-        val rightDiscountVal = if (nextPromotion.discount != 0) nextPromotion.discount else nextPromotion.discountMaximum
+        val rightDiscountVal =
+            if (nextPromotion.discount != 0) nextPromotion.discount else nextPromotion.discountMaximum
         if (nextPromotion.promoType == 1) "$rightDiscountVal%" else "$rightDiscountVal"
     } else {
         ""
@@ -133,7 +136,8 @@ fun ChasingPromoStrip(
     val displayStepCount = if (stepCount > maxDisplaySteps) maxDisplaySteps else stepCount
     val gap = if (displayStepCount > 6) 4.dp else 6.dp
     val displayActiveSteps = if (stepCount > maxDisplaySteps) {
-        ((activeSteps.toFloat() / stepCount.toFloat()) * maxDisplaySteps).toInt().coerceIn(1, maxDisplaySteps)
+        ((activeSteps.toFloat() / stepCount.toFloat()) * maxDisplaySteps).toInt()
+            .coerceIn(1, maxDisplaySteps)
     } else {
         activeSteps
     }
@@ -143,25 +147,25 @@ fun ChasingPromoStrip(
         Log.d(
             "CHASING_PROMO_PROGRESS_UI",
             "selected_discount=$leftDiscountLabel\n" +
-            "next_discount=$rightLabel\n" +
-            "to_rides=$toRides\n" +
-            "from_rides=$fromRides\n" +
-            "ride_count=$rideCount\n" +
-            "step_count=$stepCount\n" +
-            "active_steps=$activeSteps\n" +
-            "calculation=RANGE_BASED\n" +
-            "render_style=DOT_SEGMENT_DOT"
+                    "next_discount=$rightLabel\n" +
+                    "to_rides=$toRides\n" +
+                    "from_rides=$fromRides\n" +
+                    "ride_count=$rideCount\n" +
+                    "step_count=$stepCount\n" +
+                    "active_steps=$activeSteps\n" +
+                    "calculation=RANGE_BASED\n" +
+                    "render_style=DOT_SEGMENT_DOT"
         )
         Log.d(
             "CHASING_PROMO_PROGRESS_SPACING",
             "source=$source\n" +
-            "step_count=$stepCount\n" +
-            "active_steps=$activeSteps\n" +
-            "dot_size_dp=6\n" +
-            "segment_height_dp=6\n" +
-            "dot_segment_gap_dp=${if (stepCount > 8) 4 else 6}\n" +
-            "segment_weighted=true\n" +
-            "ios_spacing_matched=true"
+                    "step_count=$stepCount\n" +
+                    "active_steps=$activeSteps\n" +
+                    "dot_size_dp=6\n" +
+                    "segment_height_dp=6\n" +
+                    "dot_segment_gap_dp=${if (stepCount > 8) 4 else 6}\n" +
+                    "segment_weighted=true\n" +
+                    "ios_spacing_matched=true"
         )
     }
 
@@ -215,7 +219,7 @@ fun ChasingPromoStrip(
                 Image(
                     painter = painterResource(R.drawable.ic_calendar),
                     contentDescription = null,
-                   modifier = Modifier.size(16.dp)
+                    modifier = Modifier.size(16.dp)
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 PoppinsText(
@@ -224,12 +228,15 @@ fun ChasingPromoStrip(
                     fontWeight = FontWeight.Medium,
                     color = Color.White.copy(alpha = 0.9f)
                 )
-                
+
                 val parts = timerStr.split(" ")
                 if (parts.size >= 10) {
                     @Composable
                     fun TimerBox(value: String, label: String) {
-                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(end = 6.dp)) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.padding(end = 6.dp)
+                        ) {
                             Box(
                                 modifier = Modifier
                                     .background(
@@ -261,7 +268,7 @@ fun ChasingPromoStrip(
                 }
 
                 Spacer(modifier = Modifier.width(4.dp))
-                
+
                 // Thin rounded bar matching close-up screenshot
                 Box(
                     modifier = Modifier
@@ -284,7 +291,10 @@ fun ChasingPromoStrip(
                 .fillMaxWidth()
                 .shadow(elevation = 4.dp, shape = RoundedCornerShape(12.dp))
                 .background(color = navyBg, shape = RoundedCornerShape(12.dp))
-                .padding(top = 12.dp, bottom = 28.dp) // Extended bottom padding to cover gaps under sheet corners
+                .padding(
+                    top = 12.dp,
+                    bottom = 28.dp
+                ) // Extended bottom padding to cover gaps under sheet corners
         ) {
             // Progress Row: [15%] ●━━●━━●━━● [20%] — labels inline at start/end of progress bar
             Row(
@@ -304,7 +314,10 @@ fun ChasingPromoStrip(
                 Spacer(modifier = Modifier.width(8.dp))
 
                 // Progress dots + segments
-                Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    modifier = Modifier.weight(1f),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
                     repeat(displayStepCount) { index ->
                         val isDotActive = index < displayActiveSteps
                         Box(
@@ -405,7 +418,8 @@ fun ChasingPromoStrip(
                         }
                     ) {
                         val statusText = if (selectedPromotion.cashbackeyList.isNotEmpty()) {
-                            selectedPromotion.cashbackeyList[0].values ?: "${selectedPromotion.rideCount}/${selectedPromotion.fromRides}"
+                            selectedPromotion.cashbackeyList[0].values
+                                ?: "${selectedPromotion.rideCount}/${selectedPromotion.fromRides}"
                         } else {
                             "${selectedPromotion.rideCount}/${selectedPromotion.fromRides}"
                         }
@@ -419,7 +433,7 @@ fun ChasingPromoStrip(
                         Box(
                             modifier = Modifier
                                 .size(18.dp)
-                                .clickable{
+                                .clickable {
                                     onClick?.invoke()
                                 }
                                 .background(Color.White.copy(alpha = 0.2f), CircleShape),
