@@ -506,6 +506,24 @@ class OTPConfirmScreen : BaseComposeActivity() {
                     editor.putString(Preferences.GOTO_URL, "")
                     editor.putString(Preferences.POPUP_URL, "")
                 }
+                
+                val inAppPopupData = data.inAppPopupData
+                if (inAppPopupData != null) {
+                    val newSize = inAppPopupData.popupData?.size ?: 0
+                    val rawPrevious = Preferences.get(this@OTPConfirmScreen, Preferences.KEY_INAPP_POPUP_DATA)
+                    val previousSize = try {
+                        val prevObj = gson.fromJson(rawPrevious, com.inride.client.domain.models.verifyOTP.InAppPopupData::class.java)
+                        prevObj?.popupData?.size ?: 0
+                    } catch (e: Exception) { 0 }
+
+                    if (newSize > previousSize) {
+                        editor.putString("KEY_VIEWED_STORY_COUNT", "0")
+                    }
+                    editor.putString(Preferences.KEY_INAPP_POPUP_DATA, gson.toJson(inAppPopupData))
+                } else {
+                    editor.putString(Preferences.KEY_INAPP_POPUP_DATA, "")
+                }
+                
                 editor.putString(Preferences.LAST_RIDE_DATA, "")
 
                 // apply() is non-blocking: all values are available in-memory immediately

@@ -623,7 +623,7 @@ fun StoryTextContent(
             .fillMaxSize()
             .background(Color(0xFF1A1A2E))
             // Push content below the top bar (progress + title + close)
-            .padding(top = 120.dp),
+            .padding(top = 100.dp),
         contentAlignment = Alignment.Center
     ) {
         Column(

@@ -174,8 +174,6 @@ import com.inride.client.presentation.home.ui.NotificationPermissionDialog
 import com.inride.client.presentation.home.ui.OutstandingBalanceDialog
 import com.inride.client.presentation.home.ui.BottomPaymentBar
 import com.inride.client.presentation.home.ui.PaymentUiState
-import com.inride.client.presentation.home.ui.InAppStoryViewer
-import com.inride.client.presentation.home.ui.StoryItem
 import com.inride.client.presentation.home.ui.SearchResultItem
 import com.inride.client.presentation.home.ui.RegionDetailBottomSheet
 import com.inride.client.presentation.home.ui.PlacePickerOverlay
@@ -184,8 +182,6 @@ import android.view.Gravity
 import com.inride.client.presentation.theme.InRideTheme
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
-import androidx.compose.foundation.layout.padding
-import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.collectAsState
