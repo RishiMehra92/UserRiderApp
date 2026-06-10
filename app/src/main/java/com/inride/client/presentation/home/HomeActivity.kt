@@ -1099,6 +1099,9 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             clearDriverMarkers()
             clearHomeDriverMarkersOnly()
             
+            // Hide cancel bottom sheet if open
+            cancelRideHelper.dismiss()
+            
             // Set panel to ARRIVING and start reallocation in ViewModel
             rideStateManager.setPanel(com.inride.client.presentation.home.helper.HomeRidePanel.ARRIVING)
             arrivingViewModel.startReallocation(
@@ -1189,6 +1192,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         
         // 4. Update UI to CANCELLED state
         runOnUiThread {
+            cancelRideHelper.dismiss()
             rideStateManager.setPanel(com.inride.client.presentation.home.helper.HomeRidePanel.CANCELLED)
         }
     }
