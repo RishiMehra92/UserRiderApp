@@ -76,26 +76,47 @@ import kotlinx.coroutines.launch
 //  Entry-point composable — reads data from SharedPreferences and shows icon
 // ─────────────────────────────────────────────────────────────────────────────
 @Composable
-fun SmartStoryIconComponent(modifier: Modifier = Modifier) {
+fun rememberStoryData(): Pair<List<StoriesData>, Boolean> {
     val context = LocalContext.current
     var stories by remember { mutableStateOf<List<StoriesData>>(emptyList()) }
     var isArabic by remember { mutableStateOf(false) }
 
-    LaunchedEffect(Unit) {
-        val popupJson = Preferences.get(context, Preferences.KEY_INAPP_POPUP_DATA)
-        if (!popupJson.isNullOrEmpty()) {
-            try {
-                val gson = GsonBuilder().create()
-                val popupData = gson.fromJson(popupJson, InAppPopupData::class.java)
-                val loaded = popupData?.popupData
-                if (!loaded.isNullOrEmpty()) {
-                    stories = loaded
+    DisposableEffect(context) {
+        val prefs = context.getSharedPreferences("iMobilityPreference", android.content.Context.MODE_PRIVATE)
+        val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == Preferences.KEY_INAPP_POPUP_DATA || key == Preferences.KEY_LANGUAGE) {
+                val popupJson = Preferences.get(context, Preferences.KEY_INAPP_POPUP_DATA)
+                if (!popupJson.isNullOrEmpty()) {
+                    try {
+                        val gson = GsonBuilder().create()
+                        val popupData = gson.fromJson(popupJson, InAppPopupData::class.java)
+                        val loaded = popupData?.popupData
+                        stories = if (!loaded.isNullOrEmpty()) loaded else emptyList()
+                    } catch (_: Exception) {
+                        stories = emptyList()
+                    }
+                } else {
+                    stories = emptyList()
                 }
-            } catch (_: Exception) {}
+                isArabic = Preferences.get(context, Preferences.KEY_LANGUAGE).equals("ar", ignoreCase = true)
+            }
         }
-        isArabic = Preferences.get(context, Preferences.KEY_LANGUAGE)
-            .equals("ar", ignoreCase = true)
+        
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+        // Force initial load
+        listener.onSharedPreferenceChanged(prefs, Preferences.KEY_INAPP_POPUP_DATA)
+        
+        onDispose {
+            prefs.unregisterOnSharedPreferenceChangeListener(listener)
+        }
     }
+    
+    return Pair(stories, isArabic)
+}
+
+@Composable
+fun SmartStoryIconComponent(modifier: Modifier = Modifier) {
+    val (stories, isArabic) = rememberStoryData()
 
     if (stories.isNotEmpty()) {
         Box(modifier = modifier) {
@@ -730,25 +751,7 @@ class SwipeCircleShape(private val fraction: Float) : Shape {
 @Composable
 fun StoryIconComponent(state: InAppPopupUiState) {
     // Forward to new implementation using raw StoriesData list
-    val context = LocalContext.current
-    var stories by remember { mutableStateOf<List<StoriesData>>(emptyList()) }
-    var isArabic by remember { mutableStateOf(false) }
-
-    LaunchedEffect(Unit) {
-        val popupJson = Preferences.get(context, Preferences.KEY_INAPP_POPUP_DATA)
-        if (!popupJson.isNullOrEmpty()) {
-            try {
-                val gson = GsonBuilder().create()
-                val popupData = gson.fromJson(popupJson, InAppPopupData::class.java)
-                val loaded = popupData?.popupData
-                if (!loaded.isNullOrEmpty()) {
-                    stories = loaded
-                }
-            } catch (_: Exception) {}
-        }
-        isArabic = Preferences.get(context, Preferences.KEY_LANGUAGE)
-            .equals("ar", ignoreCase = true)
-    }
+    val (stories, isArabic) = rememberStoryData()
 
     if (stories.isNotEmpty()) {
         StoryIconButton(stories = stories, isArabic = isArabic)
@@ -766,25 +769,7 @@ fun InAppStoryViewer(
 ) {
     if (!state.isStoryOpen) return
 
-    val context = LocalContext.current
-    var stories by remember { mutableStateOf<List<StoriesData>>(emptyList()) }
-    var isArabic by remember { mutableStateOf(false) }
-
-    LaunchedEffect(Unit) {
-        val popupJson = Preferences.get(context, Preferences.KEY_INAPP_POPUP_DATA)
-        if (!popupJson.isNullOrEmpty()) {
-            try {
-                val gson = GsonBuilder().create()
-                val popupData = gson.fromJson(popupJson, InAppPopupData::class.java)
-                val loaded = popupData?.popupData
-                if (!loaded.isNullOrEmpty()) {
-                    stories = loaded
-                }
-            } catch (_: Exception) {}
-        }
-        isArabic = Preferences.get(context, Preferences.KEY_LANGUAGE)
-            .equals("ar", ignoreCase = true)
-    }
+    val (stories, isArabic) = rememberStoryData()
 
     if (stories.isNotEmpty()) {
         StoriesScreen(

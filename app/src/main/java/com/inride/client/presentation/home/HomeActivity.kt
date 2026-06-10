@@ -2399,7 +2399,9 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                         )
                     },
                     onUpdateCurrentLocation = {
-                        mMap?.setPadding(0, 0, 0, 0)
+                        val density = resources.displayMetrics.density
+                        val bottomPaddingPx = (230 * density).toInt()
+                        mMap?.setPadding(0, 0, 0, bottomPaddingPx)
                         currentEditFocus = false
                         isRidePlacePickerSession = true
                         showComposeWhereToSheet(false)
@@ -5014,35 +5016,68 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                     when (event) {
                         is com.inride.client.presentation.arriving.model.ArrivingUiEvent.NavigateToHome -> {
                             if (event.type == "RIDE_CANCEL_SILENT") {
-                                val state = arrivingViewModel.uiState.value
-                                state.pickupLocation?.let { latLng ->
-                                    selectedSourceLocation = com.inride.client.domain.models.LocationModel(
-                                        address = state.pickupAddress ?: Preferences.get(mContext, Preferences.KEY_SOURCE_NAME) ?: "",
-                                        lat = latLng.latitude,
-                                        lng = latLng.longitude,
-                                        source = com.inride.client.domain.models.LocationSource.SEARCH
-                                    )
-                                    Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, latLng.latitude.toString())
-                                    Preferences.save(mContext, Preferences.KEY_SOURCE_LONG, latLng.longitude.toString())
-                                }
-                                if (!state.pickupAddress.isNullOrBlank()) {
-                                    Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, state.pickupAddress!!)
-                                }
-                                state.dropLocation?.let { latLng ->
-                                    selectedDestinationLocation = com.inride.client.domain.models.LocationModel(
-                                        address = state.dropAddress ?: Preferences.get(mContext, Preferences.KEY_DESTINATION_NAME) ?: "",
-                                        lat = latLng.latitude,
-                                        lng = latLng.longitude,
-                                        source = com.inride.client.domain.models.LocationSource.SEARCH
-                                    )
-                                    Preferences.save(mContext, Preferences.KEY_DESTINATION_LAT, latLng.latitude.toString())
-                                    Preferences.save(mContext, Preferences.KEY_DESTINATION_LONG, latLng.longitude.toString())
-                                }
-                                if (!state.dropAddress.isNullOrBlank()) {
-                                    Preferences.save(mContext, Preferences.KEY_DESTINATION_NAME, state.dropAddress!!)
-                                }
                                 activeRideMapHelper.clearActiveRideMapData()
-                                openFindADriverScreen("RIDE_CANCEL_SILENT")
+                                
+                                mMap?.clear()
+                                homeDriverMarkers.clear()
+                                markersCurrentLocation.clear()
+                                
+                                // Clean up all customer markers and path
+                                markersCustomers.forEach { it.remove() }
+                                markersCustomers.clear()
+                                pathToDropLocationPolyline?.remove()
+                                pathToDropLocationPolyline = null
+                                
+                                // Reset to Home Initial panel
+                                rideStateManager.setPanel(com.inride.client.presentation.home.helper.HomeRidePanel.IDLE)
+                                binding?.includeFindDriver?.relativeFindDriver?.visibility = android.view.View.GONE
+                                
+                                // Render initial Where To UI
+                                com.inride.client.presentation.home.helper.WhereToHelper().whereToInitialScreen(
+                                    this@HomeActivity,
+                                    fromDriver,
+                                    appliedPromo,
+                                    binding,
+                                    pathToDropLocationPolyline,
+                                    mMap,
+                                    markersCustomers,
+                                    mContext,
+                                    currentLatitude,
+                                    currentLongitude,
+                                    cameraAnimDurationMs = 0,
+                                    showToolbar = false
+                                )
+                                
+                                HomeActivity.behaviorInitial?.isHideable = false
+                                HomeActivity.behaviorInitial?.setState(com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_COLLAPSED)
+                                
+                                // Clear destination search state
+                                destinationSearchText = ""
+                                searchHelper.resetState()
+                                whereToState = whereToState.copy(
+                                    destinationText = "",
+                                    isSearching = false,
+                                    sourceSearchResults = emptyList(),
+                                    destinationSearchResults = emptyList(),
+                                    sourceHasTyped = false,
+                                    destinationHasTyped = false,
+                                    isStartSearchActive = false,
+                                    isDestinationSearchActive = false,
+                                    isStartSearchInProgress = false,
+                                    isDestinationSearchInProgress = false
+                                )
+                                
+                                com.inride.client.core.common.Preferences.save(mContext, com.inride.client.core.common.Preferences.KEY_DESTINATION_NAME, "")
+                                com.inride.client.core.common.Preferences.save(mContext, com.inride.client.core.common.Preferences.KEY_DESTINATION_LAT, "0.0")
+                                com.inride.client.core.common.Preferences.save(mContext, com.inride.client.core.common.Preferences.KEY_DESTINATION_LONG, "0.0")
+                                
+                                // Post-delay to ensure UI layout happens before centering
+                                android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                                    showCurrentLocationAndCenter()
+                                    binding?.rrBlurToolbar?.visibility = android.view.View.VISIBLE
+                                    updateHamburgerVisibilityForCurrentScreen()
+                                    forceComposeReLayout()
+                                }, 100)
                             } else {
                                 rideStateManager.setPanel(com.inride.client.presentation.home.helper.HomeRidePanel.CANCELLED)
                             }

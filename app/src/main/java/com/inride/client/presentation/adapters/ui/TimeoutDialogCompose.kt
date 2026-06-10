@@ -21,10 +21,14 @@ import com.inride.client.presentation.components.PoppinsText
 import androidx.compose.ui.res.stringResource
 import com.inride.client.R
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.draw.clip
 
 /**
@@ -37,6 +41,8 @@ fun TimeoutDialog(
     onRetry: (() -> Unit)? = null,
     onConfirm: () -> Unit = {}
 ) {
+    var isClicked by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -87,7 +93,12 @@ fun TimeoutDialog(
                             color = androidx.compose.ui.graphics.Color(0xFFF3F4F6),
                             shape = RoundedCornerShape(16.dp)
                         )
-                        .clickable { onRetry() },
+                        .clickable(enabled = !isClicked) {
+                            if (!isClicked) {
+                                isClicked = true
+                                onRetry()
+                            }
+                        },
                     contentAlignment = Alignment.Center
                 ) {
                     PoppinsText(
@@ -109,7 +120,12 @@ fun TimeoutDialog(
                             color = InRideColors.DarkBlue, // or a suitable dark theme color
                             shape = RoundedCornerShape(16.dp)
                         )
-                        .clickable { onConfirm() },
+                        .clickable(enabled = !isClicked) {
+                            if (!isClicked) {
+                                isClicked = true
+                                onConfirm()
+                            }
+                        },
                     contentAlignment = Alignment.Center
                 ) {
                     PoppinsText(
@@ -131,7 +147,12 @@ fun TimeoutDialog(
                         color = InRideColors.RedNew,
                         shape = RoundedCornerShape(8.dp)
                     )
-                    .clickable { onConfirm() }
+                    .clickable(enabled = !isClicked) {
+                        if (!isClicked) {
+                            isClicked = true
+                            onConfirm()
+                        }
+                    }
                     .padding(horizontal = 25.dp, vertical = 5.dp),
                 contentAlignment = Alignment.Center
             ) {

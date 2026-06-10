@@ -152,6 +152,9 @@ class DriverHelper(private val activity: HomeActivity) {
         activity.binding!!.includeFindDriver.shimmerViewContainerCarList?.startShimmer()
         activity.shimmer_view_dialogFindDriverConfirm?.visibility = View.VISIBLE
 
+        // Prevent clicking Order Now/Select Economy before the region check API completes
+        activity.binding!!.includeFindDriver.buttonConfirmRequest.visibility = View.GONE
+
         if (isFrom.equals("BOOK_AGAIN", ignoreCase = true)) {
             // Priority: Intent pickup > Current GPS
             val intentSrcLat = activity.intent.getDoubleExtra("pickupLatitude", 0.0)

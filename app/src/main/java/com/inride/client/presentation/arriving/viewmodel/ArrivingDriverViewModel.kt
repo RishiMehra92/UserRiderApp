@@ -1828,6 +1828,9 @@ class ArrivingDriverViewModel @Inject constructor(
     }
 
     fun retryReallocation() {
+        if (!_uiState.value.showReallocationTimeoutDialog) return
+        _uiState.update { it.copy(showReallocationTimeoutDialog = false) }
+
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
             
@@ -1890,7 +1893,6 @@ class ArrivingDriverViewModel @Inject constructor(
                 
                 _uiState.update { it.copy(
                     isLoading = false,
-                    showReallocationTimeoutDialog = false,
                     isReallocating = true,
                     ridePhase = RidePhase.REALLOCATING,
                     sessionId = newSessionId
@@ -1935,7 +1937,9 @@ class ArrivingDriverViewModel @Inject constructor(
     }
 
     fun dismissReallocationTimeoutDialog() {
+        if (!_uiState.value.showReallocationTimeoutDialog) return
         _uiState.update { it.copy(showReallocationTimeoutDialog = false) }
+        
         viewModelScope.launch {
             _uiEvents.emit(ArrivingUiEvent.NavigateToHome("RIDE_CANCEL_SILENT"))
         }

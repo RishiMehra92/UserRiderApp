@@ -88,12 +88,12 @@ fun PlacePickerOverlayScreen(
         }
 
         // ── Center Marker Pin ───────────────────────────────
-        // We apply bottom padding (42% of screen height) to match the Google Map's padding.
+        // We apply bottom padding (230.dp) to match the Google Map's padding.
         // This ensures the marker stays at the logical center of the map.
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(bottom = screenHeightDp * 0.42f) // Match Map padding
+                .padding(bottom = 230.dp) // Match Map padding
                 .align(Alignment.Center),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
@@ -134,7 +134,7 @@ fun PlacePickerOverlayScreen(
             painter = painterResource(R.drawable.move_current_location),
             contentDescription = "My Location",
             modifier = Modifier
-                .padding(end = 18.dp, bottom = 140.dp)
+                .padding(end = 18.dp, bottom = 220.dp)
                 .size(44.dp)
                 .shadow(4.dp, CircleShape)
                 .clip(CircleShape)

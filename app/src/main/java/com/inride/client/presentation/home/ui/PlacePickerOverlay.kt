@@ -99,7 +99,9 @@ class PlacePickerState {
 
         // ── Center marker image ──
         Column(
-            modifier = Modifier.align(Alignment.Center),
+            modifier = Modifier
+                .align(Alignment.Center)
+                .padding(bottom = 230.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Image(

@@ -379,10 +379,10 @@ class PlacePickerActivity : BaseActivity(), OnMapReadyCallback {
         map.uiSettings.isCompassEnabled = false
         map.uiSettings.isRotateGesturesEnabled = false
 
-        // Bottom padding — same 42% of screen height as HomeActivity
-        val screenHeight = resources.displayMetrics.heightPixels
-        val padding = (screenHeight / 100.0f).toInt() * 42
-        map.setPadding(0, 0, 0, padding)
+        // Bottom padding — fixed to 230dp to match bottom panel height
+        val density = resources.displayMetrics.density
+        val paddingPx = (230 * density).toInt()
+        map.setPadding(0, 0, 0, paddingPx)
 
         // ── Map style — same as HomeActivity (R.raw.map_style) ──
         if (mapRawResourceStyleRes != -1) {
