@@ -159,7 +159,7 @@ class ActiveRideMapHelper(private val activity: HomeActivity) {
         private const val SNAP_THRESHOLD_METERS = 500.0
 
         /** After a manual map gesture, suppress automatic recentering for this long. */
-        private const val GESTURE_RECENTER_COOLDOWN_MS = 5_000L
+        private const val GESTURE_RECENTER_COOLDOWN_MS = 30_000L
     }
 
     /**

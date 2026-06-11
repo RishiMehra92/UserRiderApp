@@ -101,6 +101,23 @@ class MapHelper(val activity: HomeActivity) {
     private val findDriverCameraHandler = Handler(android.os.Looper.getMainLooper())
     private var findDriverCameraRunnable: Runnable? = null
 
+    // 30-second inactivity timer and gesture tracking for auto-recenter
+    private val autoRecenterHandler = Handler(android.os.Looper.getMainLooper())
+    private var autoRecenterRunnable: Runnable? = null
+    private var lastUserGestureTimeMs: Long = 0L
+
+    fun onUserGesture() {
+        lastUserGestureTimeMs = System.currentTimeMillis()
+    }
+
+    fun isGestureCooldownActive(): Boolean {
+        return System.currentTimeMillis() - lastUserGestureTimeMs < 30_000L
+    }
+
+    fun resetGestureCooldown() {
+        lastUserGestureTimeMs = 0L
+    }
+
     companion object {
         /** Radius (metres) for the "Update Current Location" geofence circle. */
         const val GEOFENCE_RADIUS_METERS = 120.0
@@ -142,6 +159,11 @@ class MapHelper(val activity: HomeActivity) {
         durationMS: Int = 150,
         isImmediate: Boolean = false
     ) {
+        if (reason != "AutoRecenterInactivity" && reason != "Manual" && reason != "InitialSetup" && isGestureCooldownActive()) {
+            logger.d("MapCameraUpdate: skipped due to active gesture cooldown (30s) reason=$reason")
+            return
+        }
+
         val map = activity.mMap ?: return
         val binding = activity.binding ?: return
         val include = binding.includeFindDriver
@@ -1163,10 +1185,21 @@ class MapHelper(val activity: HomeActivity) {
             activity.mMap!!.isMyLocationEnabled = false
         }
 
-        // Detect user-initiated map gestures so ActiveRideMapHelper can suppress auto-recentering
-        // for 5 seconds, letting the user freely inspect the map without being snapped back.
+        // Detect user-initiated map gestures to suppress auto-recentering for 30 seconds
         activity.mMap!!.setOnCameraMoveStartedListener { reason ->
             if (reason == com.google.android.gms.maps.GoogleMap.OnCameraMoveStartedListener.REASON_GESTURE) {
+                // Cancel any existing recenter timer
+                autoRecenterRunnable?.let { autoRecenterHandler.removeCallbacks(it) }
+                
+                onUserGesture()
+                
+                // Start a new 30-second countdown
+                val newRunnable = Runnable {
+                    activity.triggerMapRecenter("AutoRecenterInactivity")
+                }
+                autoRecenterRunnable = newRunnable
+                autoRecenterHandler.postDelayed(newRunnable, 30_000L)
+
                 if (activity.isSingleMapRidePanelActive()) {
                     activity.activeRideMapHelper.onUserGesture()
                 }
