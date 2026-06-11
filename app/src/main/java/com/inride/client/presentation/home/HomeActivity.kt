@@ -2753,6 +2753,31 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             val _version = whereToVersion  // observe version changes
             // Cache callbacks to avoid creating new instances on every recomposition
             val callbacks = remember { createWhereToCallbacks() }
+            val density = androidx.compose.ui.platform.LocalDensity.current
+            
+            androidx.compose.runtime.LaunchedEffect(whereToState.tabs, whereToState.isLoading) {
+                val hasTabs = whereToState.tabs.isNotEmpty()
+                val isLoading = whereToState.isLoading
+                
+                val newPeekHeight = if (!hasTabs && !isLoading) {
+                    (85 * density.density).toInt()
+                } else {
+                    (302 * density.density).toInt()
+                }
+                
+                if (behaviorInitial?.peekHeight != newPeekHeight) {
+                    behaviorInitial?.peekHeight = newPeekHeight
+                    
+                    composeInAppBanner?.let { banner ->
+                        val lp = banner.layoutParams as? androidx.coordinatorlayout.widget.CoordinatorLayout.LayoutParams
+                        if (lp != null) {
+                            lp.bottomMargin = newPeekHeight
+                            banner.layoutParams = lp
+                        }
+                    }
+                }
+            }
+
             InRideTheme {
                 WhereToCard(
                     state = whereToState,
@@ -3197,18 +3222,17 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 destinationLongitude = 0.0
             },
             onSwapClick = {
-                // 1. Capture current values in temp variables (Before Swap)
-                val tempSrcName = whereToState.sourceText
-                val tempDstName = whereToState.destinationText
-
-                val tempSrcLat = Preferences.get(mContext, Preferences.KEY_SOURCE_LAT) ?: "0.0"
-                val tempSrcLng = Preferences.get(mContext, Preferences.KEY_SOURCE_LONG) ?: "0.0"
-                val tempDstLat = Preferences.get(mContext, Preferences.KEY_DESTINATION_LAT) ?: "0.0"
-                val tempDstLng =
-                    Preferences.get(mContext, Preferences.KEY_DESTINATION_LONG) ?: "0.0"
-
                 val tempSrcModel = selectedSourceLocation
                 val tempDstModel = selectedDestinationLocation
+
+                // 1. Capture current values in temp variables (Before Swap)
+                val tempSrcName = tempSrcModel?.address?.takeIf { it.isNotBlank() } ?: whereToState.sourceText
+                val tempDstName = tempDstModel?.address?.takeIf { it.isNotBlank() } ?: whereToState.destinationText
+
+                val tempSrcLat = tempSrcModel?.lat?.toString() ?: Preferences.get(mContext, Preferences.KEY_SOURCE_LAT) ?: "0.0"
+                val tempSrcLng = tempSrcModel?.lng?.toString() ?: Preferences.get(mContext, Preferences.KEY_SOURCE_LONG) ?: "0.0"
+                val tempDstLat = tempDstModel?.lat?.toString() ?: Preferences.get(mContext, Preferences.KEY_DESTINATION_LAT) ?: "0.0"
+                val tempDstLng = tempDstModel?.lng?.toString() ?: Preferences.get(mContext, Preferences.KEY_DESTINATION_LONG) ?: "0.0"
 
                 logger.d("ADDRESS_SWAP_BEFORE: src='$tempSrcName' ($tempSrcLat,$tempSrcLng), dst='$tempDstName' ($tempDstLat,$tempDstLng)")
 

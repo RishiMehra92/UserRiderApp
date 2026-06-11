@@ -259,7 +259,7 @@ fun WhereToCard(
 
     Box(
         modifier = modifier
-            .fillMaxSize()
+            .fillMaxWidth()
             .shadow(
                 elevation = 8.dp,
                 shape = RoundedCornerShape(topStart = cornerRadius.dp, topEnd = cornerRadius.dp)
@@ -269,7 +269,7 @@ fun WhereToCard(
                 RoundedCornerShape(topStart = cornerRadius.dp, topEnd = cornerRadius.dp)
             )
     ) {
-        Column(modifier = Modifier.fillMaxSize()) {
+        Column(modifier = Modifier.fillMaxWidth()) {
             Layout(
                 content = {
                     // Index 0: Collapsed Header
@@ -382,7 +382,6 @@ fun WhereToCard(
                         ShimmerPlaceholder(modifier = Modifier.fillMaxWidth())
                     } else {
                         // Showing nothing if not loading and no tabs
-                        Spacer(modifier = Modifier.fillMaxWidth().height(100.dp))
                     }
                 }
             }
@@ -1137,7 +1136,7 @@ fun HomeTabSection(
     val animScope = androidx.compose.runtime.rememberCoroutineScope()
 
     Column(modifier = modifier.fillMaxWidth().fillMaxSize()) {
-        if (tabs.size > 1) {
+        if (tabs.isNotEmpty()) {
             ScrollableTabRow(
                 selectedTabIndex = currentTabIndex.coerceIn(0, tabs.size - 1),
                 containerColor = Color.White,

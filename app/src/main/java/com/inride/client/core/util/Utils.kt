@@ -740,7 +740,7 @@ object Utils {
                 }
                 override fun onFailure(call: retrofit2.Call<com.google.gson.JsonObject>, t: Throwable) {
                     t.printStackTrace()
-                    Toast.makeText(context, context.getString(com.inride.client.R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show()
+                   // Toast.makeText(context, context.getString(com.inride.client.R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show()
                 }
             })
         } catch (e: Exception) {

@@ -819,8 +819,7 @@
     <string name="cancelling">Cancelling could delay your trip. Rebooking may not be faster.</string>
     <string name="expires_in">"Expires in "</string>
     <string name="keep_seaerching">"Keep Searching"</string>
-    <string name="try_again_later">We are unable to process your request at this time. Please try again later.</string>
-
+ 
 
 </resources>
 

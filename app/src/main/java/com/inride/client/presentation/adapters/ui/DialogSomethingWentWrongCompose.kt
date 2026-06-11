@@ -57,7 +57,7 @@ fun DialogSomethingWentWrongCompose(
 
         // Message
         PoppinsText(
-            text = message ?: stringResource(R.string.try_again_later),
+            text = message ?: stringResource(R.string.we_are_unable_to_process_your_request),
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 20.dp, vertical = 20.dp),
