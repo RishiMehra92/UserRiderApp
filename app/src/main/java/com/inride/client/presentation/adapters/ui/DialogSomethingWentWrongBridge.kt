@@ -57,7 +57,10 @@ object DialogSomethingWentWrongBridge {
                     DialogSomethingWentWrongCompose(
                         title = title,
                         message = description,
-                        onCloseClick = {
+                        onCancelClick = {
+                            dialog.dismiss()
+                        },
+                        onTryAgainClick = {
                             onCloseClick()
                             dialog.dismiss()
                         }

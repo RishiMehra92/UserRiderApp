@@ -3227,9 +3227,9 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                     AddressUtil.getCurrentLocationDisplayAddress(mContext, currentLocLabel)
 
                 val isNewSrcCurrentLoc =
-                    newSrcName.isEmpty() || newSrcName == currentLocLabel || newSrcName == currentLocGeocoded
+                    newSrcName == currentLocLabel || newSrcName == currentLocGeocoded
                 val isNewDstCurrentLoc =
-                    newDstName.isEmpty() || newDstName == currentLocLabel || newDstName == currentLocGeocoded
+                    newDstName == currentLocLabel || newDstName == currentLocGeocoded
 
                 // 3. Ensure complete Model Swap (with fallbacks for Current Location)
                 val newSrcModel = if (tempDstModel == null && isNewSrcCurrentLoc) {
@@ -5571,9 +5571,6 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                             val paymentDesc = body.payment_description
                             val warning = body.customer_ride_warning
                             android.util.Log.d("ROR_TIMER_DEBUG", "HomeActivity ROR: sessionRequestTime=${body.sessionRequestTime}, sessionTimer=${body.sessionTimer} from backend.")
-                            runOnUiThread {
-                                android.widget.Toast.makeText(this@HomeActivity, "Backend: reqTime=${body.sessionRequestTime}, timer=${body.sessionTimer}", android.widget.Toast.LENGTH_LONG).show()
-                            }
                             val timerDuration = body.sessionRequestTime ?: body.sessionTimer ?: 30
                             val sessionId = body.sessionId?.toString() ?: ""
                             val engagementId = engagementInfo?.firstOrNull()?.engagementId?.toString() ?: body.sessionId?.toString() ?: ""

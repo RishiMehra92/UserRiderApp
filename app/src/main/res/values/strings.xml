@@ -243,6 +243,7 @@
     <string name="back">Back</string>
     <string name="chat_with_us">Chat With Us</string>
     <string name="something_went_wrong">Something went wrong</string>
+    <string name="inride_customer">InRide</string>
     <string name="resend_code_in">Resend Code in %s</string>
     <string name="call_me_in">Call Me in %s</string>
     <string name="call_me">Call Me</string>
@@ -818,9 +819,7 @@
     <string name="cancelling">Cancelling could delay your trip. Rebooking may not be faster.</string>
     <string name="expires_in">"Expires in "</string>
     <string name="keep_seaerching">"Keep Searching"</string>
-
-
-
+    <string name="try_again_later">We are unable to process your request at this time. Please try again later.</string>
 
 
 </resources>

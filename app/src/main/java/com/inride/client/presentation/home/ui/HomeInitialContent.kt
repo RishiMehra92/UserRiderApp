@@ -693,6 +693,12 @@ private fun SearchInputRow(
     // IMPORTANT: Only overwrite local state if it's a significant change NOT caused by typing
     // (e.g. address swap, picking from map, or initial load). This prevents character drops
     // on devices with slightly slower state cycles (like some Motorola/OEM models).
+    LaunchedEffect(isProgrammaticUpdate) {
+        if (isProgrammaticUpdate) {
+            userHasTyped = false
+        }
+    }
+
     LaunchedEffect(text) {
         if (textFieldValue.text != text) {
             // If the difference is just a trailing character we might have already captured locally,
