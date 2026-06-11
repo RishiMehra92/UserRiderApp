@@ -829,6 +829,8 @@ class ArrivingDriverViewModel @Inject constructor(
                     logger.d("parseEtaResponse: New driver assigned or reallocation ended (uRealloc=$uRealloc, status=$status). Stopping reallocation timer.")
                     _uiState.update { it.copy(isReallocating = false) }
                     reallocationTimerJob?.cancel()
+                    // Clear persisted expiry — reallocation is over
+                    repository.savePreference(Preferences.KEY_REALLOCATION_EXPIRY_MS, "0")
                 } else if (sessionTimer > 0) {
                     // Update the dynamic timer duration from the backend
                     reallocationTimerDuration = sessionTimer
@@ -1244,6 +1246,38 @@ class ArrivingDriverViewModel @Inject constructor(
                         logger.d("handleLoginResponse: Reallocation active (flag=105, sessionStarted=${userStatus.sessionStarted}, rebooked_after_cancel=1). Starting reallocation.")
                         logger.d("ROR_TIMER_DEBUG: sessionRequestTime=${userStatus.sessionRequestTime}, sessionTimer=${userStatus.sessionTimer} from backend.")
                         val timerDuration = userStatus.sessionRequestTime ?: userStatus.sessionTimer ?: 30
+
+                        // ── Wall-clock restoration ─────────────────────────────────────────
+                        // If we stored an expiry timestamp when the original cancellation happened
+                        // (startReallocation with rebookedAfterCancel=true), use it to compute the
+                        // true remaining time instead of trusting the backend's sessionStarted which
+                        // may be stale or missing after an app kill.
+                        val storedExpiryMs = repository.getPreference(Preferences.KEY_REALLOCATION_EXPIRY_MS)
+                            .toLongOrNull()?.takeIf { it > 0L }
+                        val storedDurationSec = repository.getPreference(Preferences.KEY_REALLOCATION_DURATION_SEC)
+                            .toIntOrNull()?.takeIf { it > 0 }
+
+                        val (effectiveDuration, effectiveSessionStarted, showTimeoutNow) = when {
+                            storedExpiryMs != null -> {
+                                val remainingSec = ((storedExpiryMs - System.currentTimeMillis()) / 1000L).toInt()
+                                val dur = storedDurationSec ?: timerDuration
+                                logger.d("handleLoginResponse: wall-clock restore — storedExpiry=$storedExpiryMs remaining=$remainingSec dur=$dur")
+                                if (remainingSec <= 0) {
+                                    // Timer already expired while app was killed/backgrounded
+                                    logger.w("handleLoginResponse: timer expired while app was dead (remaining=$remainingSec). Showing timeout immediately.")
+                                    Triple(dur, dur, true)       // showTimeoutNow = true
+                                } else {
+                                    val elapsedSec = (dur - remainingSec).coerceAtLeast(0)
+                                    Triple(dur, elapsedSec, false)
+                                }
+                            }
+                            else -> {
+                                // No stored expiry — first restoration after cancel (expiry not yet persisted)
+                                // Use backend's sessionStarted as the elapsed value.
+                                Triple(timerDuration, userStatus.sessionStarted ?: 0, false)
+                            }
+                        }
+
                         startReallocation(
                             engagementId = userStatus.lastEngagementInfo?.firstOrNull()?.engagementId?.toString() ?: userStatus.sessionId?.toString() ?: "",
                             pickupAddress = userStatus.pickupLocationAddress,
@@ -1256,10 +1290,10 @@ class ArrivingDriverViewModel @Inject constructor(
                             currency = userStatus.currency,
                             paymentDesc = userStatus.payment_description,
                             warning = userStatus.customer_ride_warning,
-                            timerDuration = timerDuration,
+                            timerDuration = effectiveDuration,
                             sessionId = userStatus.sessionId?.toString(),
-                            showTimeoutImmediately = false,
-                            sessionStarted = userStatus.sessionStarted,
+                            showTimeoutImmediately = showTimeoutNow,
+                            sessionStarted = effectiveSessionStarted,
                             rebookedAfterCancel = true
                         )
                     }
@@ -1597,6 +1631,9 @@ class ArrivingDriverViewModel @Inject constructor(
         repository.savePreference(Preferences.LAST_ENGAGEMENT_DATA, "")
         repository.savePreference(Preferences.LAST_SESSION_DATA, "")
         repository.savePreference(Preferences.KEY_EMERGENCY, "0")
+        // Clear persisted reallocation expiry so a stale value can't restore a dead timer
+        repository.savePreference(Preferences.KEY_REALLOCATION_EXPIRY_MS, "0")
+        repository.savePreference(Preferences.KEY_REALLOCATION_DURATION_SEC, "0")
         _uiState.update { ArrivingUiState() }
     }
 
@@ -1771,6 +1808,8 @@ class ArrivingDriverViewModel @Inject constructor(
 
         if (showTimeoutImmediately || (isRebookedFlow && sessionStarted != null && sessionStarted >= timerSec)) {
             reallocationTimerJob?.cancel()
+            // Wipe stored expiry — no active timer
+            repository.savePreference(Preferences.KEY_REALLOCATION_EXPIRY_MS, "0")
             _uiState.update { it.copy(
                 showReallocationTimeoutDialog = true,
                 isLoading = false,
@@ -1785,6 +1824,17 @@ class ArrivingDriverViewModel @Inject constructor(
         // The subsequent API call will sync the real value and restart the timer if needed.
         val effectiveSessionStarted = sessionStarted ?: 0
 
+        // ── Persist wall-clock expiry so the timer survives app kill / background ──────────
+        // expiryMs = now + remaining seconds = now + (duration - already-elapsed)
+        // We write this BEFORE starting the in-process timer so that on any subsequent
+        // process death the stored value is already available for restoration.
+        if (isRebookedFlow) {
+            val expiryMs = System.currentTimeMillis() + (timerSec.toLong() - effectiveSessionStarted.toLong()) * 1000L
+            repository.savePreference(Preferences.KEY_REALLOCATION_EXPIRY_MS, expiryMs.toString())
+            repository.savePreference(Preferences.KEY_REALLOCATION_DURATION_SEC, timerSec.toString())
+            logger.d("startReallocation: persisted expiry=$expiryMs (duration=$timerSec, elapsed=$effectiveSessionStarted)")
+        }
+
         // Start countdown timer
         startReallocationTimer(timerSec, effectiveSessionStarted, isRebookedFlow)
     }
@@ -1795,6 +1845,49 @@ class ArrivingDriverViewModel @Inject constructor(
             val intervalMs = 1000L
 
             if (isRebookedFlow) {
+                // ── Wall-clock anchored countdown ──────────────────────────────────────────
+                // Read the absolute expiry time we persisted in startReallocation().
+                // This means even if the app is killed and relaunched mid-countdown the timer
+                // continues from the correct remaining value instead of restarting.
+                val expiryMs = repository.getPreference(Preferences.KEY_REALLOCATION_EXPIRY_MS)
+                    .toLongOrNull()?.takeIf { it > 0L }
+
+                if (expiryMs != null) {
+                    logger.d("startReallocationTimer: wall-clock mode, expiryMs=$expiryMs duration=$duration")
+                    while (isActive) {
+                        val remaining = ((expiryMs - System.currentTimeMillis()) / 1000L)
+                            .toInt().coerceAtLeast(0)
+                        _uiState.update { state ->
+                            state.copy(
+                                reallocationTimerSeconds = remaining,
+                                reallocationProgress = (((duration - remaining).toFloat() / duration.toFloat()) * 100f)
+                                    .toInt().coerceIn(0, 100)
+                            )
+                        }
+                        if (remaining <= 0) break
+                        delay(intervalMs)
+                    }
+
+                    if (isActive) {
+                        logger.w("startReallocationTimer: wall-clock timer expired (duration=$duration)")
+                        if (_uiState.value.isReallocating) {
+                            // Wipe stored expiry — timer has run to completion
+                            repository.savePreference(Preferences.KEY_REALLOCATION_EXPIRY_MS, "0")
+                            _uiState.update { state ->
+                                state.copy(
+                                    reallocationTimerSeconds = 0,
+                                    reallocationProgress = 100,
+                                    showReallocationTimeoutDialog = true,
+                                    isLoading = false
+                                )
+                            }
+                        }
+                    }
+                    return@launch
+                }
+
+                // ── Fallback: no persisted expiry (should not occur in normal flow) ────────
+                logger.w("startReallocationTimer: no stored expiry, falling back to in-memory counter")
                 var elapsed = sessionStarted ?: 0
                 while (isActive && elapsed < duration) {
                     _uiState.update { state ->
@@ -1806,9 +1899,8 @@ class ArrivingDriverViewModel @Inject constructor(
                     delay(intervalMs)
                     elapsed++
                 }
-
                 if (isActive && elapsed >= duration) {
-                    logger.w("startReallocationTimer: Rebooked after cancel timer expired (elapsed=$elapsed >= duration=$duration)")
+                    logger.w("startReallocationTimer: fallback timer expired (elapsed=$elapsed >= duration=$duration)")
                     if (_uiState.value.isReallocating) {
                         _uiState.update { state ->
                             state.copy(
@@ -1821,6 +1913,7 @@ class ArrivingDriverViewModel @Inject constructor(
                     }
                 }
             } else {
+                // ── Non-rebooked flow: simple in-memory countdown ──────────────────────────
                 var timeLeft = duration
                 while (isActive && timeLeft > 0) {
                     _uiState.update { state ->
@@ -1832,7 +1925,6 @@ class ArrivingDriverViewModel @Inject constructor(
                     delay(intervalMs)
                     timeLeft--
                 }
-
                 if (isActive && timeLeft <= 0) {
                     logger.w("startReallocationTimer: Timer expired, calling cancelMyBidForReallocation")
                     if (_uiState.value.isReallocating) {
@@ -1918,7 +2010,13 @@ class ArrivingDriverViewModel @Inject constructor(
                 
                 val timerPref = repository.getPreference(Preferences.SESSION_TIMER)
                 val timerSec = timerPref.toIntOrNull() ?: reallocationTimerDuration
-                
+
+                // Persist a fresh wall-clock expiry for the retry session
+                val retryExpiryMs = System.currentTimeMillis() + timerSec.toLong() * 1000L
+                repository.savePreference(Preferences.KEY_REALLOCATION_EXPIRY_MS, retryExpiryMs.toString())
+                repository.savePreference(Preferences.KEY_REALLOCATION_DURATION_SEC, timerSec.toString())
+                logger.d("retryReallocation: persisted fresh expiry=$retryExpiryMs duration=$timerSec")
+
                 startReallocationTimer(timerSec, sessionStarted = 0, isRebookedFlow = true)
                 
             }.onFailure { e ->

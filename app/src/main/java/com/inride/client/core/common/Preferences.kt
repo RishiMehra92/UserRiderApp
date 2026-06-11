@@ -151,6 +151,13 @@ object Preferences {
     @JvmField var KEY_PENDING_DRIVER_CANCEL = "KEY_PENDING_DRIVER_CANCEL"
     @JvmField var KEY_PENDING_DRIVER_CANCEL_MSG = "KEY_PENDING_DRIVER_CANCEL_MSG"
 
+    // Reallocation timer persistence — survives app kill / background.
+    // KEY_REALLOCATION_EXPIRY_MS : absolute epoch-ms when the countdown expires.
+    // KEY_REALLOCATION_DURATION_SEC : original timer length in seconds (for progress bar).
+    // remaining = ((KEY_REALLOCATION_EXPIRY_MS - System.currentTimeMillis()) / 1000).toInt()
+    @JvmField var KEY_REALLOCATION_EXPIRY_MS = "KEY_REALLOCATION_EXPIRY_MS"
+    @JvmField var KEY_REALLOCATION_DURATION_SEC = "KEY_REALLOCATION_DURATION_SEC"
+
     @JvmStatic
     fun save(context: Context, key: String, value: String) {
         if (key == KEY_LANGUAGE) {
