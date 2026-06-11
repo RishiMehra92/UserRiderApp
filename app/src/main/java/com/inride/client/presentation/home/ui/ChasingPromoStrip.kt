@@ -1,6 +1,11 @@
 package com.inride.client.presentation.home.ui
 
 import android.util.Log
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -10,6 +15,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
+import kotlinx.coroutines.delay
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -32,6 +38,7 @@ import com.inride.client.R
 import com.inride.client.domain.models.verifyOTP.ChasingPromotion
 import com.inride.client.presentation.components.PoppinsText
 import com.inride.client.presentation.theme.InRideColors
+import com.inride.client.presentation.theme.noRippleClickable
 
 object ChasingPromoSelector {
     data class Result(
@@ -201,88 +208,118 @@ fun ChasingPromoStrip(
 
     val timerStr by com.inride.client.presentation.home.helper.ChasingPromotionManager.remainingTimeStr.collectAsState()
 
+    // ── Sequenced strip animation ──────────────────────────────────────────────
+    // Timeline (all times from app launch):
+    //   ~150ms  setupChasingPromoBannerCompose() runs → this composable is created
+    //   ~300ms  animateWhereToBottomSheet() fires (deferred) — sheet slides up
+    //   ~400ms  sheet movement starts (100ms start delay)
+    //   ~750ms  sheet fully settled at peek height
+    //   ~666ms  delay(500) fires → stripVisible = true → strip slides in
+    // The strip starts animating ~84ms before the sheet finishes settling, giving
+    // a natural "sliding up from behind the sheet" layered entrance effect.
+    var stripVisible by remember { mutableStateOf(false) }
+    LaunchedEffect(timerStr) {
+        if (timerStr.isNotEmpty()) {
+            delay(500L)
+            stripVisible = true
+        } else {
+            stripVisible = false
+        }
+    }
+
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .then(if (onClick != null) Modifier.clickable { onClick() } else Modifier)
+            .then(if (onClick != null) Modifier.noRippleClickable() { onClick() } else Modifier)
     ) {
-        // ─── Live Timer Display Row ───
-        if (timerStr.isNotEmpty()) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 4.dp)
-                    .background(navyBg, CircleShape)
-                    .padding(horizontal = 12.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Image(
-                    painter = painterResource(R.drawable.ic_calendar),
-                    contentDescription = null,
-                    modifier = Modifier.size(16.dp)
-                )
-                Spacer(modifier = Modifier.width(6.dp))
-                PoppinsText(
-                    text = stringResource(R.string.expires_in),
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = Color.White.copy(alpha = 0.9f)
-                )
+        // ─── Live Timer Display Row — slides in after where-to sheet is settled ───
+        AnimatedVisibility(
+            visible = stripVisible,
+            enter = slideInVertically(
+                initialOffsetY = { fullHeight -> fullHeight },
+                animationSpec = tween(durationMillis = 400, easing = FastOutSlowInEasing)
+            ),
+            exit = slideOutVertically(
+                targetOffsetY = { fullHeight -> fullHeight },
+                animationSpec = tween(durationMillis = 300)
+            )
+        ) {
+            Column {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 4.dp)
+                        .background(navyBg, CircleShape)
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Image(
+                        painter = painterResource(R.drawable.ic_calendar),
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    PoppinsText(
+                        text = stringResource(R.string.expires_in),
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = Color.White.copy(alpha = 0.9f)
+                    )
 
-                val parts = timerStr.split(" ")
-                if (parts.size >= 10) {
-                    @Composable
-                    fun TimerBox(value: String, label: String) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.padding(end = 6.dp)
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .background(
-                                        Color.White.copy(alpha = 0.2f),
-                                        RoundedCornerShape(100.dp)
-                                    )
-                                    .padding(horizontal = 4.dp, vertical = 1.dp),
-                                contentAlignment = Alignment.Center
+                    val parts = timerStr.split(" ")
+                    if (parts.size >= 10) {
+                        @Composable
+                        fun TimerBox(value: String, label: String) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.padding(end = 6.dp)
                             ) {
+                                Box(
+                                    modifier = Modifier
+                                        .background(
+                                            Color.White.copy(alpha = 0.2f),
+                                            RoundedCornerShape(100.dp)
+                                        )
+                                        .padding(horizontal = 4.dp, vertical = 1.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    PoppinsText(
+                                        text = value,
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = Color.White
+                                    )
+                                }
+                                Spacer(modifier = Modifier.width(3.dp))
                                 PoppinsText(
-                                    text = value,
+                                    text = label.uppercase(),
                                     fontSize = 11.sp,
-                                    fontWeight = FontWeight.Bold,
+                                    fontWeight = FontWeight.Medium,
                                     color = Color.White
                                 )
                             }
-                            Spacer(modifier = Modifier.width(3.dp))
-                            PoppinsText(
-                                text = label.uppercase(),
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Medium,
-                                color = Color.White
-                            )
                         }
+                        TimerBox(parts[2], parts[3])
+                        TimerBox(parts[4], parts[5])
+                        TimerBox(parts[6], parts[7])
                     }
-                    TimerBox(parts[2], parts[3])
-                    TimerBox(parts[4], parts[5])
-                    TimerBox(parts[6], parts[7])
-                }
 
-                Spacer(modifier = Modifier.width(4.dp))
+                    Spacer(modifier = Modifier.width(4.dp))
 
-                // Thin rounded bar matching close-up screenshot
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(4.dp)
-                        .clip(CircleShape)
-                        .background(
-                            brush = Brush.linearGradient(
-                                colors = listOf(Color.White.copy(alpha = 0.3f), Color.White)
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(4.dp)
+                            .clip(CircleShape)
+                            .background(
+                                brush = Brush.linearGradient(
+                                    colors = listOf(Color.White.copy(alpha = 0.3f), Color.White)
+                                )
                             )
-                        )
-                )
+                    )
+                }
+                Spacer(modifier = Modifier.height(6.dp))
             }
-            Spacer(modifier = Modifier.height(6.dp))
         }
 
         // ─── Main Promo Content Card ───
@@ -433,7 +470,7 @@ fun ChasingPromoStrip(
                         Box(
                             modifier = Modifier
                                 .size(18.dp)
-                                .clickable {
+                                .noRippleClickable() {
                                     onClick?.invoke()
                                 }
                                 .background(Color.White.copy(alpha = 0.2f), CircleShape),
@@ -449,8 +486,9 @@ fun ChasingPromoStrip(
                     }
                     PoppinsText(
                         text = stringResource(R.string.ride_status),
-                        fontSize = 10.sp,
-                        color = Color.White.copy(alpha = 0.6f)
+                        fontSize = 12.sp,
+                        color = Color.White.copy(alpha = 0.8f),
+
                     )
                 }
             }

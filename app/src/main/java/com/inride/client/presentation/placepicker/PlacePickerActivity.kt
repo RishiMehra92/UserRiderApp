@@ -245,6 +245,8 @@ class PlacePickerActivity : BaseActivity(), OnMapReadyCallback {
         initLat = latitude
         initLng = longitude
         activityLogger.d("getIntentData: isSavedLocation=$isSavedLocation, isSource=$isSource, addressId=$addressId, addressType=$addressType, customTitle=$customTitle")
+        
+        uiState = uiState.copy(isSourceType = isSource)
     }
 
     // ─────────────────────────────────────────────────────────────
@@ -270,8 +272,13 @@ class PlacePickerActivity : BaseActivity(), OnMapReadyCallback {
     private fun onConfirmDestination() {
         activityLogger.d("onConfirmDestination: lat=$latitude, lng=$longitude, fullAddress='$fullAddress', isSavedLocation=$isSavedLocation, isSource=$isSource")
 
-        if (isSource == 1 && uiState.isOutOfRange) {
+        if ((isSource == 1 || isEditDestination) && uiState.isOutOfRange) {
             Toast.makeText(this, uiState.outOfRangeMessage, Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        if (uiState.isRegionUnavailable) {
+            Toast.makeText(this, getString(R.string.bee_not_available), Toast.LENGTH_SHORT).show()
             return
         }
 
@@ -401,7 +408,7 @@ class PlacePickerActivity : BaseActivity(), OnMapReadyCallback {
             else -> GoogleMap.MAP_TYPE_NORMAL
         }
 
-        if (isSource == 1) {
+        if (isSource == 1 || isEditDestination) {
             radiusCircle = map.addCircle(
                 CircleOptions()
                     .center(LatLng(initLat, initLng))
@@ -435,7 +442,7 @@ class PlacePickerActivity : BaseActivity(), OnMapReadyCallback {
             longitude = latLng.longitude
 
             // Show loading while fetching address
-            val isOutOfRange = if (isSource == 1) {
+            val isOutOfRange = if (isSource == 1 || isEditDestination) {
                 val results = FloatArray(1)
                 Location.distanceBetween(initLat, initLng, latitude, longitude, results)
                 results[0] > RADIUS_LIMIT

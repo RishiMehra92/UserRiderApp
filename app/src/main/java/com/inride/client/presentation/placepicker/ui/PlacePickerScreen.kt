@@ -55,7 +55,8 @@ data class PlacePickerUiState(
     val regionSubtext: String = "",
     val regionButtonText: String = "",
     val isOutOfRange: Boolean = false,
-    val outOfRangeMessage: String = "Location must be within 120m"
+    val outOfRangeMessage: String = "Location must be within 120m",
+    val isSourceType: Int = 0
 )
 
 // ─── Main Overlay ────────────────────────────────────────────────
@@ -98,10 +99,12 @@ fun PlacePickerOverlayScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
+            val isErrorState = uiState.isOutOfRange || uiState.isRegionUnavailable
+            val errorIcon = if (uiState.isSourceType == 1) R.drawable.ic_source_no_driver else R.drawable.ic_destination_no_driver
+            
             Image(
                 painter = painterResource(
-                    id = if (uiState.isOutOfRange) R.drawable.ic_source_no_driver 
-                         else R.drawable.drop_pick_marker
+                    id = if (isErrorState) errorIcon else R.drawable.drop_pick_marker
                 ),
                 contentDescription = "Marker",
                 modifier = Modifier
@@ -110,7 +113,7 @@ fun PlacePickerOverlayScreen(
                 contentScale = ContentScale.Fit
             )
             // Shadow dot below marker
-            if (!uiState.isOutOfRange)
+            if (!isErrorState)
             Image(
                 painter = painterResource(id = R.drawable.ic_shadow_dot),
                 contentDescription = null,
@@ -307,6 +310,7 @@ private fun RegionUnavailableContent(
     PoppinsButton(
         text = buttonText,
         onClick = onConfirmClick,
+        isEnabled = false,
         modifier = Modifier.fillMaxWidth()
     )
 }

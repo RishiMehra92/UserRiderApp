@@ -1730,10 +1730,6 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         }
 
 
-        // Bottom sheet slide-up animation (suppressed for active-ride or ride-cancel to prevent UI flickering)
-        if (isRideCancelByUser.isNullOrEmpty() && rideStateManager.currentPanel == com.inride.client.presentation.home.helper.HomeRidePanel.IDLE) {
-            animateWhereToBottomSheet()
-        }
         // Shimmer deferred to avoid lag during startup animation
         lifecycleScope.launch {
             delay(500)
@@ -1780,6 +1776,9 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             delay(150)
             setupDestSearchBarCompose()
             setupRideOptionsCompose()
+            // Chasing promo banner is now safe to set up alongside other 150ms Compose views.
+            // The double-animation was fixed by deferring animateWhereToBottomSheet() to 300ms
+            // (after Compose layout stabilises), so we no longer need a separate 600ms delay here.
             setupChasingPromoBannerCompose()
             setupPromoBannerCompose()
             setupOutstandingTopBannerCompose()
@@ -2250,10 +2249,13 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         // Handle Book Again on creation (Already handled early in onCreate for UI state sync)
         val isFromBookAgain = intent.getBooleanExtra("isFromBookAgain", false)
 
-        // Show whereToLayout after all view setup completes.
-        // If we are already in FindDriver mode (e.g. from BOOK_AGAIN), keep it hidden.
+        // Keep whereToLayout invisible until the entrance animation is ready to fire.
+        // Setting VISIBLE here caused a one-frame flash (sheet visible at position 0)
+        // before the OnGlobalLayoutListener pushed it off-screen — appearing as a
+        // second slide-up. INVISIBLE keeps layout space so CoordinatorLayout positions
+        // children correctly; animateWhereToBottomSheet() will set VISIBLE when ready.
         if (!isFromDriver && !isFromBookAgain && !intent.hasExtra("pickupLatitude")) {
-            binding!!.includeHomeInitial.whereToLayout.visibility = View.VISIBLE
+            binding!!.includeHomeInitial.whereToLayout.visibility = View.INVISIBLE
         } else {
             binding!!.includeHomeInitial.whereToLayout.visibility = View.GONE
         }
@@ -2261,6 +2263,20 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         logger.d("HomeTime: before Compose setup took ${System.currentTimeMillis() - homeStart}ms")
         setupComposeHomeContent()
         setupComposeRidePanel()
+
+        // Defer entrance animation until AFTER Compose has completed its first layout pass.
+        // animateWhereToBottomSheet() was previously called early (before setupComposeHomeContent),
+        // causing two issues:
+        //   1. behaviorInitial.peekHeight changed by LaunchedEffect inside composeHomeInitial,
+        //      repositioning the sheet mid-animation → visible double-animation.
+        //   2. The VISIBLE override at line above reset INVISIBLE, causing a one-frame flash.
+        // 300ms gives Compose two full layout passes to stabilise before the sheet slides in.
+        lifecycleScope.launch {
+            delay(300)
+            if (isRideCancelByUser.isNullOrEmpty()) {
+                animateWhereToBottomSheet()
+            }
+        }
         //setupInAppPopup()
 
         if (BuildConfig.DEBUG) {
@@ -4314,8 +4330,12 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
 
         // Filter out existing "Saved" or "Recent" tabs from city_address to avoid duplicates
         val filteredCityTabs = (homeTabListModel?.filterNotNull() ?: emptyList()).filter { datum ->
-            !datum.typeName.equals("Saved", ignoreCase = true) &&
-                    !datum.typeName.equals("Recent", ignoreCase = true)
+            val typeName = datum.typeName?.trim() ?: ""
+            !typeName.equals("Saved", ignoreCase = true) &&
+                    !typeName.equals("Recent", ignoreCase = true) &&
+                    !typeName.equals(getString(R.string.saved), ignoreCase = true) &&
+                    !typeName.equals(getString(R.string.recent), ignoreCase = true) &&
+                    datum.typeId != -1 && datum.typeId != -2
         }
 
         val tabs = mutableListOf<Datum>()
@@ -4371,7 +4391,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
 
                     if (recentArray.isNotEmpty()) {
                         val recentDatum = Datum().apply {
-                            typeName = "Recent"
+                            typeName = getString(R.string.recent)
                             typeId = -1
                             list = recentArray.map { model ->
                                 com.inride.client.domain.models.hometab.List().apply {
@@ -7878,40 +7898,40 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
 
     /**
      * Animates the "Where To" bottom sheet sliding up from below the screen.
-     * Starts off-screen, then slides up after a short delay for a polished entrance.
+     * Called with a 300ms delay so Compose has already completed its initial layout pass
+     * (including any peekHeight changes from LaunchedEffect inside composeHomeInitial).
+     * whereToLayout.visibility is INVISIBLE when this is called; we push it off-screen
+     * then set VISIBLE before the animation so there is no visible flash.
      */
     private fun animateWhereToBottomSheet() {
-        // UI_FIX: Do not animate home UI if we are already in Find Driver or Active Ride mode
+        // Do not animate if we are already in Find Driver or Active Ride mode
         if (isFromDriver || rideStateManager.currentPanel != com.inride.client.presentation.home.helper.HomeRidePanel.IDLE) {
             logger.i("UI_FIX: Skipping animateWhereToBottomSheet - not in IDLE state")
             return
         }
 
         val whereToLayout = binding?.includeHomeInitial?.whereToLayout ?: return
-        // Hide immediately before first layout draw — INVISIBLE keeps layout space
-        whereToLayout.visibility = android.view.View.INVISIBLE
-        // After layout is measured, push off-screen then animate up
-        whereToLayout.viewTreeObserver.addOnGlobalLayoutListener(object :
-            android.view.ViewTreeObserver.OnGlobalLayoutListener {
-            override fun onGlobalLayout() {
-                whereToLayout.viewTreeObserver.removeOnGlobalLayoutListener(this)
-                // Push fully below the screen
-                whereToLayout.translationY = whereToLayout.height.toFloat()
-                // Now make visible (won't flash — it's off-screen due to translationY)
-                whereToLayout.visibility = android.view.View.VISIBLE
-                // Slide up smoothly, then reveal the current location button
-                whereToLayout.animate()
-                    .translationY(0f)
-                    .setDuration(350)
-                    .setStartDelay(100)
-                    .setInterpolator(android.view.animation.DecelerateInterpolator(1.5f))
-                    .withEndAction {
-                        // Show current location button only after sheet is fully visible
-                        updateNativeRecenterVisibility(true)
-                    }
-                    .start()
+
+        // Called at 300ms — view is already measured. Use height directly; no layout listener needed.
+        val h = whereToLayout.height
+        if (h == 0) {
+            // Extremely unlikely at 300ms, but guard against it.
+            logger.w("animateWhereToBottomSheet: height==0, skipping")
+            return
+        }
+
+        // Push off-screen, then reveal and slide up in one smooth motion.
+        whereToLayout.translationY = h.toFloat()
+        whereToLayout.visibility = android.view.View.VISIBLE
+        whereToLayout.animate()
+            .translationY(0f)
+            .setDuration(350)
+            .setStartDelay(100)
+            .setInterpolator(android.view.animation.DecelerateInterpolator(1.5f))
+            .withEndAction {
+                updateNativeRecenterVisibility(true)
             }
-        })
+            .start()
     }
 
     fun setupDestSearchBarCompose() {
