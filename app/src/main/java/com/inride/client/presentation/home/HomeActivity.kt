@@ -1182,14 +1182,15 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
     ) {
         val logTag = "CUSTOMER_RIDE_CANCEL_FLOW"
         val dedupeKey = engagementId.ifEmpty { "unknown" }
-        
-        // Apply dedup guard (shared with GCMIntentService for cross-thread coverage)
-        val isDuplicate = com.inride.client.core.fcm.GCMIntentService.isDriverCancelDuplicate(
-            dedupeKey,
-            flag
-        )
+
+        // Use Activity-local dedup — NOT GCMIntentService.isDriverCancelDuplicate.
+        // GCMIntentService sets its own dedup timestamp when it processes the FCM push in the
+        // background thread. If we shared that map here, the timestamp would already be set by
+        // the time onEvent(FCMEvent) runs on the main thread, causing startReallocation to be
+        // skipped entirely and the Reallocating UI (with its cancel button) to never appear.
+        val isDuplicate = isLocalCancelDuplicate(dedupeKey, flag)
         if (isDuplicate) {
-            logger.d("$logTag: duplicate_ignored=true, source=$source, engagement_id=$engagementId")
+            logger.d("$logTag: duplicate_ignored=true (local dedup), source=$source, engagement_id=$engagementId")
             return
         }
         
@@ -9315,5 +9316,23 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         private const val ALL_PERMISSIONS_RESULT = 101
         var behaviorInitial: BottomSheetBehavior<*>? = null
         var whereToKeyboardMode: WhereToKeyboardMode? = null
+
+        // Local dedup for handleDriverCancelledRide — intentionally separate from
+        // GCMIntentService.driverCancelDedupeMap so that GCMIntentService processing the FCM
+        // push never pre-marks the key and blocks HomeActivity from calling startReallocation.
+        private val localCancelDedupeMap = mutableMapOf<String, Long>()
+        private const val LOCAL_CANCEL_DEDUP_WINDOW_MS = 8_000L
+
+        fun isLocalCancelDuplicate(engagementId: String, flag: Int): Boolean {
+            val key = "$engagementId:$flag"
+            val now = System.currentTimeMillis()
+            val last = localCancelDedupeMap[key] ?: 0L
+            return if (now - last < LOCAL_CANCEL_DEDUP_WINDOW_MS) {
+                true
+            } else {
+                localCancelDedupeMap[key] = now
+                false
+            }
+        }
     }
 }

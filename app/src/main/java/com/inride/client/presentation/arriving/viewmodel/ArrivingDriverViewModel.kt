@@ -295,7 +295,7 @@ class ArrivingDriverViewModel @Inject constructor(
                 dropAddress = resolvedDrop.ifBlank { state.dropAddress },
                 shareEncryptedId = engagement.encrypted?.takeIf { it.isNotBlank() && it != "null" } ?: state.shareEncryptedId,
 
-                canCancel = status == 1 || status == 14 || status == 20,
+                canCancel = status == 1 || status == 14 || status == 20 || phase == RidePhase.REALLOCATING || state.isReallocating,
                 isLoading = false,
 
                 companyInfo = if (engagement.driverFleet != null &&

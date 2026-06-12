@@ -1115,6 +1115,7 @@ fun ReallocatingDriverCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
                 .padding(16.dp)
         ) {
             // Looking for driver card

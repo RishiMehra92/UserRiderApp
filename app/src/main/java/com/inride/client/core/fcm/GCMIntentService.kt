@@ -531,25 +531,31 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                                 Preferences.save(this, NotificationConstant.KEY_DRIVER_CANCEL_ENGAGEMENT_ID, engagementId)
                             }
 
-                            val isDuplicate = isDriverCancelDuplicate(engagementId.ifEmpty { "unknown" }, flag)
-                            if (isDuplicate) {
-                                android.util.Log.d(logTag,
-                                    "flag=$flag\nsource=PUSH\n" +
-                                    "engagement_id=$engagementId\nmessage=$cancelMsg\n" +
-                                    "duplicate_ignored=true"
-                                )
-                            } else if (isAppInForeground) {
-                                // App is foreground — HomeActivity's onEvent(FCMEvent) already plays
-                                // the cancel sound via handleDriverCancelledRide. Show heads-up
-                                // notification but skip sound to prevent double ringtone.
+                            if (isAppInForeground) {
+                                // App is foreground — HomeActivity's onEvent(FCMEvent) handles the
+                                // full UI flow (startReallocation, sound). We must NOT call
+                                // isDriverCancelDuplicate here because that shared map would mark
+                                // this engagement as "seen" and block HomeActivity's dedup check,
+                                // preventing startReallocation from ever being called.
+                                // Just show a silent heads-up notification so the user sees it.
                                 android.util.Log.d(logTag,
                                     "flag=$flag\nsource=PUSH\napp_state=FOREGROUND\n" +
                                     "engagement_id=$engagementId\n" +
-                                    "notification=shown, sound=skipped (HomeActivity handles sound)"
+                                    "notification=shown, sound=skipped, dedup=skipped (HomeActivity owns this)"
                                 )
                                 notificationForDriverCancelledRide(this, cancelMsg, engagementId, flag, playSound = false)
                             } else {
-                                notificationForDriverCancelledRide(this, cancelMsg, engagementId, flag)
+                                // Background/killed — GCMIntentService owns sound + notification.
+                                val isDuplicate = isDriverCancelDuplicate(engagementId.ifEmpty { "unknown" }, flag)
+                                if (isDuplicate) {
+                                    android.util.Log.d(logTag,
+                                        "flag=$flag\nsource=PUSH\napp_state=BACKGROUND\n" +
+                                        "engagement_id=$engagementId\nmessage=$cancelMsg\n" +
+                                        "duplicate_ignored=true"
+                                    )
+                                } else {
+                                    notificationForDriverCancelledRide(this, cancelMsg, engagementId, flag)
+                                }
                             }
                         }
                         PushFlags.WAITING_STARTED.getOrdinal(),
