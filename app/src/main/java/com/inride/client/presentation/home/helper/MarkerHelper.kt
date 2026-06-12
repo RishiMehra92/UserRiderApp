@@ -344,11 +344,11 @@ class MarkerHelper {
         val destLoc = LatLng(destinationLatitude, destinationLongitude)
         var timeToReachCustomer = 0
         var timeToReachDestination = 0
-        if (regions != null && regions.size > 0) {
+        if (regions != null && regions.isNotEmpty()) {
             for (i in regions.indices) {
                 if (i == pos) {
-                    timeToReachCustomer = regions.get(i)?.nearestDriverEta ?: 0
-                    timeToReachDestination = regions.get(i)?.rideTime ?: 0
+                    timeToReachCustomer = regions[i]?.nearestDriverEta ?: 0
+                    (regions.get(i)?.rideTime ?: 0).also { timeToReachDestination = it }
                     break
                 }
             }

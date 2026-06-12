@@ -1242,8 +1242,8 @@ class ArrivingDriverViewModel @Inject constructor(
                             }
                         }
                     }
-                    userStatus != null && (userStatus.rebooked_after_cancel ?: 0) == 1 && userStatus.flag == 105 -> {
-                        logger.d("handleLoginResponse: Reallocation active (flag=105, sessionStarted=${userStatus.sessionStarted}, rebooked_after_cancel=1). Starting reallocation.")
+                    userStatus != null && ((userStatus.rebooked_after_cancel ?: 0) == 1 || (userStatus.userReallocation ?: 0) == 1) && userStatus.flag == 105 -> {
+                        logger.d("handleLoginResponse: Reallocation active (flag=105, sessionStarted=${userStatus.sessionStarted}, rebooked_after_cancel=1 or user_reallocation=1). Starting reallocation.")
                         logger.d("ROR_TIMER_DEBUG: sessionRequestTime=${userStatus.sessionRequestTime}, sessionTimer=${userStatus.sessionTimer} from backend.")
                         val timerDuration = userStatus.sessionRequestTime ?: userStatus.sessionTimer ?: 30
 
@@ -1297,7 +1297,7 @@ class ArrivingDriverViewModel @Inject constructor(
                             rebookedAfterCancel = true
                         )
                     }
-                    userStatus != null && (userStatus.rebooked_after_cancel ?: 0) == 1 && userStatus.flag == 402 -> {
+                    userStatus != null && ((userStatus.rebooked_after_cancel ?: 0) == 1 || (userStatus.userReallocation ?: 0) == 1) && userStatus.flag == 402 -> {
                         logger.d("handleLoginResponse: Reallocation timeout (flag=402, rebooked_after_cancel=1). Showing timeout dialog immediately.")
                         val timerDuration = userStatus.sessionRequestTime ?: userStatus.sessionTimer ?: 30
                         startReallocation(

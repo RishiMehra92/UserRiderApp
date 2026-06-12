@@ -24,11 +24,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.style.TextAlign
   import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
  import androidx.compose.ui.text.font.FontWeight
- import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.inride.client.R
 import com.inride.client.presentation.components.CurrencyAmountInput
@@ -39,6 +41,7 @@ import com.inride.client.presentation.components.PoppinsText
 import com.inride.client.presentation.theme.rememberAutoFocusRequester
 import com.inride.client.presentation.components.CountryState
 import com.inride.client.presentation.components.InRideToolbar
+import java.util.Locale
 
 // ─────────────────────────────────────────────────────────────
 // UI State
@@ -110,8 +113,13 @@ fun RechargeWalletScreen(
                         .padding(top = 20.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
+                    val isArabic = Locale.getDefault().language == "ar"
+
                     // Currency + Amount centered as a single unit
-                    Box(modifier = Modifier.padding(start = 150.dp)) {
+                    Box(modifier = Modifier.padding(
+                        start =  150.dp  ,
+                        end = if (isArabic) 150.dp else 0.dp
+                    )) {
                         CurrencyAmountInput(
                             amount = uiState.amountText,
                             currency = uiState.currency,

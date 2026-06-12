@@ -1017,6 +1017,7 @@ private fun ActionRow(
 @Composable
 fun LookingForDriverCard(
     progress: Int,
+    onCancelRide: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -1148,7 +1149,7 @@ fun ReallocatingDriverCard(
                         .fillMaxWidth()
                         .height(4.dp)
                         .clip(RoundedCornerShape(2.dp)),
-                    color = Color(0xFF1E204A),
+                    color = InRideColors.DarkBlue,
                     trackColor = Color(0xFFF2F2F2)
                 )
 

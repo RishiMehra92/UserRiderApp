@@ -550,10 +550,7 @@ class MapHelper(val activity: HomeActivity) {
             activity.currentLongitude = Preferences.get(activity.mContext, Preferences.KEY_LONGITUDE).toDouble()
         }
 
-        val currentLocation = LatLng(activity.currentLatitude, activity.currentLongitude)
-
-        // Always show confirm labels immediately — geocode will refine later
-        val isSource = activity.currentEditFocus
+        val isSource = !activity.currentEditFocus
         val savedName: String = if (isSource) {
             Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME) ?: ""
         } else {
@@ -579,15 +576,28 @@ class MapHelper(val activity: HomeActivity) {
         // Skip the first onCameraIdle geocode since we trigger one manually below
         activity.placePickerState.skipInitialShimmer = true
 
+        // Use the existing selected coordinate if available, otherwise fallback to GPS
+        val mapLat = if (isSource) {
+            if (activity.sourceLatitude != 0.0) activity.sourceLatitude else activity.currentLatitude
+        } else {
+            if (activity.destinationLatitude != 0.0) activity.destinationLatitude else activity.currentLatitude
+        }
+        val mapLng = if (isSource) {
+            if (activity.sourceLongitude != 0.0) activity.sourceLongitude else activity.currentLongitude
+        } else {
+            if (activity.destinationLongitude != 0.0) activity.destinationLongitude else activity.currentLongitude
+        }
+        val mapTargetLocation = LatLng(mapLat, mapLng)
+
         // Reset stale name so confirm won't send the previous session's address
         activity.selectedPlaceSetOnMap = ""
-        activity.selectedLatSetOnMap = currentLocation.latitude
-        activity.selectedLongSetOnMap = currentLocation.longitude
+        activity.selectedLatSetOnMap = mapTargetLocation.latitude
+        activity.selectedLongSetOnMap = mapTargetLocation.longitude
 
         if (isSource) {
-            activity.mMap!!.moveCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 17.0f))
+            activity.mMap!!.moveCamera(CameraUpdateFactory.newLatLngZoom(mapTargetLocation, 17.0f))
         } else {
-            activity.mMap!!.moveCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 15.0f))
+            activity.mMap!!.moveCamera(CameraUpdateFactory.newLatLngZoom(mapTargetLocation, 15.0f))
         }
 
         // ALWAYS trigger a fresh geocode — even if savedName exists from a previous pick.
@@ -610,7 +620,7 @@ class MapHelper(val activity: HomeActivity) {
         activity.manageState = ApiResponseFlags.OPEN_PLACE_SOURCE
 
         Utils.hideKeyboard(activity)
-        activity.currentEditFocus = true
+        activity.currentEditFocus = false
         openPlacePicker()
     }
 
@@ -628,7 +638,7 @@ class MapHelper(val activity: HomeActivity) {
         activity.binding!!.rrBlurToolbar.visibility = View.GONE
         activity.manageState = ApiResponseFlags.OPEN_PLACE_DEST
         Utils.hideKeyboard(activity)
-        activity.currentEditFocus = false
+        activity.currentEditFocus = true
         openPlacePicker()
     }
 

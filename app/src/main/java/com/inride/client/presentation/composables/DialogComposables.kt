@@ -71,28 +71,28 @@ fun TimeoutDialogContent(
             .padding(10.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text(
+        PoppinsText(
             text = stringResource(R.string.oops),
             color = Color.Black,
             fontSize = 16.sp,
-            fontFamily = poppinsMedium,
+            fontWeight = FontWeight.Medium,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth()
         )
         Spacer(Modifier.height(10.dp))
-        Text(
+        PoppinsText(
             text = stringResource(R.string.no_driver_nearby_try_again),
             color = colorResource(R.color.blackupdated),
             fontSize = 14.sp,
-            fontFamily = poppinsRegular,
+
             textAlign = TextAlign.Center
         )
         Spacer(Modifier.height(10.dp))
-        Text(
+        PoppinsText(
             text = stringResource(R.string.ok),
             color = Color.White,
             fontSize = 15.sp,
-            fontFamily = poppinsBold,
+            fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
             modifier = Modifier
                 .fillMaxWidth()
@@ -121,20 +121,20 @@ fun DeleteAddressDialogContent(
             .padding(27.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text(
+        PoppinsText(
             text = stringResource(R.string.delete_address),
             color = Color.Black,
             fontSize = 15.sp,
-            fontFamily = poppinsBold,
+            fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth()
         )
         Spacer(Modifier.height(15.dp))
-        Text(
+        PoppinsText(
             text = stringResource(R.string.address_delete_confirm_message),
             color = Color.Black,
             fontSize = 14.sp,
-            fontFamily = poppinsMedium,
+            fontWeight = FontWeight.Medium,
             textAlign = TextAlign.Center
         )
         Spacer(Modifier.height(20.dp))
@@ -142,11 +142,11 @@ fun DeleteAddressDialogContent(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.Center
         ) {
-            Text(
+            PoppinsText(
                 text = stringResource(R.string.no),
                 color = colorResource(R.color.blackupdated),
                 fontSize = 14.sp,
-                fontFamily = poppinsBold,
+                fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center,
                 modifier = Modifier
                     .weight(1f)
@@ -157,11 +157,11 @@ fun DeleteAddressDialogContent(
                     .clickable(onClick = onNoClick)
                     .wrapContentHeight(Alignment.CenterVertically)
             )
-            Text(
+            PoppinsText(
                 text = stringResource(R.string.yes),
                 color = Color.White,
                 fontSize = 14.sp,
-                fontFamily = poppinsBold,
+                fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center,
                 modifier = Modifier
                     .weight(1f)
@@ -198,11 +198,11 @@ fun FareRequestDialogContent(
                 .padding(8.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(
+            PoppinsText(
                 text = message,
                 color = colorResource(R.color.text_color),
                 fontSize = 14.sp,
-                fontFamily = poppinsRegular,
+
                 textAlign = TextAlign.Center,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -215,11 +215,11 @@ fun FareRequestDialogContent(
                     .padding(horizontal = 10.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
+                PoppinsText(
                     text = stringResource(R.string.declined),
                     color = Color.Black,
                     fontSize = 15.sp,
-                    fontFamily = poppinsSemiBold,
+                    fontWeight = FontWeight.SemiBold,
                     textAlign = TextAlign.Center,
                     modifier = Modifier
                         .weight(1f)

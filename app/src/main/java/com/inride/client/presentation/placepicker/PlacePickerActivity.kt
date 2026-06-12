@@ -147,7 +147,7 @@ class PlacePickerActivity : BaseActivity(), OnMapReadyCallback {
             isEditDestination -> getString(R.string.cnf_drop)
             isSource == 1 -> getString(R.string.confirm_location)
             isSource == 2 -> getString(R.string.confirm_destination)
-            isSavedLocation -> getString(R.string.saved_location)
+            isSavedLocation -> getString(R.string.save_location)
             else -> getString(R.string.confirm_location)
         }
         val panelTitle = when {
@@ -678,7 +678,7 @@ class PlacePickerActivity : BaseActivity(), OnMapReadyCallback {
                     val regionBtnText = when (isSource) {
                         1 -> getString(R.string.confirm_location)
                         2 -> getString(R.string.confirm_destination)
-                        else -> getString(R.string.saved_location)
+                        else -> getString(R.string.save_location)
                     }
                     uiState = uiState.copy(
                         isLoading = false,
@@ -694,7 +694,7 @@ class PlacePickerActivity : BaseActivity(), OnMapReadyCallback {
                     val regionBtnText = when (isSource) {
                         1 -> getString(R.string.confirm_location)
                         2 -> getString(R.string.confirm_destination)
-                        else -> getString(R.string.saved_location)
+                        else -> getString(R.string.save_location)
                     }
                     uiState = uiState.copy(
                         isLoading = false,

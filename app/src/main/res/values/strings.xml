@@ -198,6 +198,7 @@
     <string name="recent_locations">Recent</string>
     <string name="saved_locations">Saved Location</string>
     <string name="saved_location">Save Location</string>
+    <string name="save_location">Save</string>
     <string name="add_location">Add Location</string>
 
     <string name="side_menu">Side menu</string>
@@ -733,7 +734,8 @@
     <string name="expand">Expand</string>
     <string name="matching_nearby_drivers">Matching nearby drivers...</string>
     <string name="viewing_your_request">%1$d %2$s viewing your request</string>
-    <string name="max">Max</string>
+    <string name="viewing_your_request_single">%1$d Driver viewing your request</string>
+     <string name="max">Max</string>
     <string name="drivers">drivers</string>
     <string name="arrived_for_pickup">Arrived for pickup</string>
     <string name="download">Download</string>
@@ -819,7 +821,13 @@
     <string name="cancelling">Cancelling could delay your trip. Rebooking may not be faster.</string>
     <string name="expires_in">"Expires in "</string>
     <string name="keep_seaerching">"Keep Searching"</string>
- 
+    <string name="expires_in_day_hrs_min_sec">Expires in %1$s day %2$s hrs %3$s min %4$s sec</string>
+    <string name="free_cancellation">Free Cancellation  %1$s</string>
+    <string name="if_you_cancel_after_minutes_cancellation_fee_charges_will_apply">%1$s. If you cancel after %2$s minutes, cancellation fee charges will apply.</string>
+    <string name="if_you_cancel_after_min">If you cancel after %1$s minutes, cancellation fee charges will apply.</string>
+    <string name="unfortunately_inride_is_currently_unavailable">Unfortunately InRide is currently unavailable</string>
+    <string name="expired">Expired</string>
+
 
 </resources>
 

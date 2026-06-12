@@ -217,14 +217,25 @@ fun DriverViewingStrip(
             verticalAlignment = Alignment.CenterVertically
         ) {
             // Text: "Matching nearby drivers..." or "X drivers viewing your request"
+
             PoppinsText(
                 text = if (isMatchingNearby) {
                     stringResource(R.string.matching_nearby_drivers)
                 } else {
-                    stringResource(
-                        R.string.viewing_your_request,
+//                    stringResource(
+//                        R.string.viewing_your_request,
+//                        viewingCount,
+//                        if (viewingCount == 1) stringResource(R.string.driver) else stringResource(R.string.drivers)
+//                    )
+                    if (viewingCount == 1)    stringResource(
+                        R.string.viewing_your_request_single,
                         viewingCount,
-                        if (viewingCount == 1) stringResource(R.string.driver) else stringResource(R.string.drivers)
+                           //stringResource(R.string.driver
+                         //  )
+                    )else stringResource(
+                            R.string.viewing_your_request,
+                    viewingCount,
+                    stringResource(R.string.drivers)
                     )
                 },
                 fontSize = 14.sp,

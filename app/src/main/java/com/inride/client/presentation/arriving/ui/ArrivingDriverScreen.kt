@@ -232,6 +232,7 @@ fun ArrivingDriverScreenContent(
                         RidePhase.WAITING_SESSION -> {
                             LookingForDriverCard(
                                 progress = state.lookingProgress,
+                                onCancelRide = onCancelRide,
                                 modifier = Modifier.fillMaxWidth()
                             )
                         }

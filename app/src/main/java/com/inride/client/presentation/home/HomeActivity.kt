@@ -2601,25 +2601,15 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         composeUniversalDialog.setContent {
             InRideTheme {
                 if (showOutstandingBalanceDialog) {
-                    val rawBalance = try {
-                        Preferences.get(mContext, Preferences.WALLET_BALANCE)
-                    } catch (e: Exception) {
-                        "0"
-                    }
+                    val balanceFloat = Preferences.getDouble(mContext, Preferences.WALLET_BALANCE)
+                    val rawBalance = kotlin.math.abs(balanceFloat).toInt().toString()
                     OutstandingBalanceDialog(
                         amount = rawBalance,
                         currency = mCurrency ?: "",
                         onPayNow = {
                             showOutstandingBalanceDialog = false
-                            val rawBalance = try {
-                                Preferences.get(mContext, Preferences.WALLET_BALANCE)
-                            } catch (e: Exception) {
-                                "0"
-                            }
-                            val numericBalance =
-                                rawBalance.replace("-", "").replace(mCurrency ?: "", "").trim()
                             val intent = Intent(mContext, RechargeWalletActivity::class.java)
-                            intent.putExtra("amountAdd", numericBalance)
+                            intent.putExtra("amountAdd", rawBalance)
                             intent.putExtra("isRequiredAmountFlow", true)
                             startActivity(intent)
                         },
@@ -3650,15 +3640,16 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
 
         val latitude = item.latitude ?: 0.0
         val longitude = item.longitude ?: 0.0
-        val actualAddress =
-            if (!item.addressName.isNullOrBlank()) item.addressName!! else (item.addressDes ?: "")
+        
+        val uiDisplayName = if (!item.addressName.isNullOrBlank()) item.addressName!! else (item.addressDes ?: "")
+        val apiAddress = if (!item.addressDes.isNullOrBlank()) item.addressDes!! else (item.addressName ?: "")
 
-        logger.d("RECENT_LOCATION_SELECTED_BEFORE: clicked='$actualAddress', activeField='${if (currentEditFocus) "DESTINATION" else "SOURCE"}', source='${whereToState.sourceText}', destination='${whereToState.destinationText}'")
+        logger.d("RECENT_LOCATION_SELECTED_BEFORE: clickedUi='$uiDisplayName', clickedApi='$apiAddress', activeField='${if (currentEditFocus) "DESTINATION" else "SOURCE"}', source='${whereToState.sourceText}', destination='${whereToState.destinationText}'")
 
         if (currentEditFocus) {
             // Destination update
             val location = com.inride.client.domain.models.LocationModel(
-                address = actualAddress,
+                address = uiDisplayName,
                 lat = latitude,
                 lng = longitude,
                 source = if (tabName == "Saved") com.inride.client.domain.models.LocationSource.SAVED else com.inride.client.domain.models.LocationSource.HISTORY
@@ -3673,12 +3664,15 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
 
             Preferences.save(mContext, Preferences.KEY_DESTINATION_LAT, latitude.toString())
             Preferences.save(mContext, Preferences.KEY_DESTINATION_LONG, longitude.toString())
-            AddressUtil.syncDestinationAddress(mContext, actualAddress)
-            Preferences.save(mContext, "KEY_LAST_CONFIRMED_DESTINATION_NAME", actualAddress)
+            
+            // Sync destination saves to both NAME and NAME_DISPLAY. We will override NAME_DISPLAY immediately after.
+            AddressUtil.syncDestinationAddress(mContext, apiAddress)
+            Preferences.save(mContext, Preferences.KEY_DESTINATION_NAME_DISPLAY, uiDisplayName)
+            Preferences.save(mContext, "KEY_LAST_CONFIRMED_DESTINATION_NAME", apiAddress)
 
-            val fullAddress = if (!item.addressDes.isNullOrBlank()) "${item.addressName}, ${item.addressDes}" else actualAddress
+            val fullAddress = if (!item.addressDes.isNullOrBlank()) "${item.addressName}, ${item.addressDes}" else apiAddress
             Preferences.save(mContext, Preferences.KEY_DESTINATION_SOURCE, "SEARCH_RESULT")
-            Preferences.save(mContext, Preferences.KEY_SELECTED_DEST_DISPLAY_NAME, item.addressName ?: actualAddress)
+            Preferences.save(mContext, Preferences.KEY_SELECTED_DEST_DISPLAY_NAME, uiDisplayName)
             Preferences.save(mContext, Preferences.KEY_SELECTED_DEST_FULL_ADDRESS, fullAddress)
             Preferences.save(mContext, Preferences.KEY_SELECTED_DEST_LAT, latitude.toString())
             Preferences.save(mContext, Preferences.KEY_SELECTED_DEST_LNG, longitude.toString())
@@ -3686,7 +3680,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             android.util.Log.d(
                 "DESTINATION_SELECTION_FLOW",
                 "source=SEARCH_RESULT\n" +
-                "place_name=${item.addressName ?: actualAddress}\n" +
+                "place_name=$uiDisplayName\n" +
                 "selected_destination_address=$fullAddress\n" +
                 "lat=$latitude\n" +
                 "lng=$longitude\n" +
@@ -3694,13 +3688,13 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             )
 
             whereToState = whereToState.copy(
-                destinationText = actualAddress,
+                destinationText = uiDisplayName,
                 isStartSearchActive = false,
                 isDestinationSearchActive = false,
                 sourceSearchResults = emptyList(),
                 destinationSearchResults = emptyList()
             )
-            binding?.includeHomeInitial?.editTextSearchDestInitial?.setText(actualAddress)
+            binding?.includeHomeInitial?.editTextSearchDestInitial?.setText(uiDisplayName)
 
             // Verify if source was corrupted
             if (previousSource != null && selectedSourceLocation != previousSource) {
@@ -3720,7 +3714,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         } else {
             // Source focus
             val location = com.inride.client.domain.models.LocationModel(
-                address = actualAddress,
+                address = uiDisplayName,
                 lat = latitude,
                 lng = longitude,
                 source = if (tabName == "Saved") com.inride.client.domain.models.LocationSource.SAVED else com.inride.client.domain.models.LocationSource.HISTORY
@@ -3731,17 +3725,25 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
 
             Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, latitude.toString())
             Preferences.save(mContext, Preferences.KEY_SOURCE_LONG, longitude.toString())
-            AddressUtil.syncPickupAddress(mContext, actualAddress)
+            
+            // For source, we only have KEY_SOURCE_NAME. Let's save the uiDisplayName so the UI looks nice.
+            // The API will receive uiDisplayName if we do this. But wait, if we want the backend to get the real address,
+            // we probably need a KEY_SOURCE_NAME_DISPLAY too, or we accept that pickup address shows as "H" in API.
+            // Since the bug specifically mentions drop destination, we will use apiAddress for the source API for now, 
+            // but wait, if we use apiAddress, the text field will show the full address instead of "H".
+            // Let's use uiDisplayName for UI, and we'll save apiAddress to KEY_SOURCE_NAME.
+            AddressUtil.syncPickupAddress(mContext, apiAddress)
             updatePickupManualSelection(true)
 
             whereToState = whereToState.copy(
-                sourceText = actualAddress,
+                sourceText = uiDisplayName,
                 isStartSearchActive = false,
                 isDestinationSearchActive = false,
                 sourceSearchResults = emptyList(),
                 destinationSearchResults = emptyList()
             )
-            binding?.includeHomeInitial?.editTextSearchInitial?.setText(actualAddress)
+            binding?.includeHomeInitial?.editTextSearchInitial?.setText(uiDisplayName)
+
 
             // After picking source, move focus to destination
             currentEditFocus = true

@@ -24,11 +24,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.inride.client.R
@@ -39,6 +41,7 @@ import com.inride.client.presentation.components.PoppinsButton
 import com.inride.client.presentation.components.PoppinsText
 import com.inride.client.presentation.theme.rememberAutoFocusRequester
 import com.inride.client.presentation.theme.noRippleClickable
+import java.util.Locale
 
 data class RequestPayoutUiState(
     val amount: String = "",
@@ -88,21 +91,29 @@ fun RequestPayoutScreen(
             Spacer(modifier = Modifier.height(25.dp))
 
             // Currency + Amount input row
-            CurrencyAmountInput(
-                amount = uiState.amount,
-                currency = uiState.currency,
-                onAmountChange = onAmountChange,
-                modifier = Modifier.fillMaxWidth(),
-                currencyFontSize = 40.sp,
-                placeholder = "0",
-                currencyTopPadding = 0.dp,
-                onDone = {
-                    focusManager.clearFocus()
-                    onNextClick()
-                },
-                focusRequester = focusRequester
+            val isArabic = Locale.getDefault().language == "ar"
 
-            )
+            // Currency + Amount centered as a single unit
+            Box(modifier = Modifier.padding(
+                start =  150.dp, //else 0.dp,
+                end = if (isArabic) 150.dp else 0.dp
+            )) {
+                CurrencyAmountInput(
+                    amount = uiState.amount,
+                    currency = uiState.currency,
+                    onAmountChange = onAmountChange,
+                    modifier = Modifier.fillMaxWidth(),
+                    currencyFontSize = 40.sp,
+                    placeholder = "0",
+                    currencyTopPadding = 0.dp,
+                    onDone = {
+                        focusManager.clearFocus()
+                        onNextClick()
+                    },
+                    focusRequester = focusRequester
+
+                )
+            }
 
             Spacer(modifier = Modifier.height(10.dp))
 

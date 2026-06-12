@@ -275,21 +275,21 @@ class HomeTabAdapter(
                     is EditLocationSearchPickupPlaceActivity -> Utils.hideKeyboard(context)
                 }
 
+                val uiDisplayName = if (!item.addressName.isNullOrBlank()) item.addressName!! else (item.addressDes ?: "")
+                val apiAddress = if (!item.addressDes.isNullOrBlank()) item.addressDes!! else (item.addressName ?: "")
+
                 if (selectedCursor == "DESTINATION") {
                     Preferences.save(context, Preferences.KEY_DESTINATION_LAT, "${item.latitude}")
                     Preferences.save(context, Preferences.KEY_DESTINATION_LONG, "${item.longitude}")
-                    // Use actual address (addressDes) for the API, fall back to addressName
-                    val actualAddress = if (!item.addressDes.isNullOrBlank()) item.addressDes!! else item.addressName ?: ""
-                    Preferences.save(context, Preferences.KEY_DESTINATION_NAME, actualAddress)
-                    Preferences.save(context, Preferences.KEY_DESTINATION_NAME_DISPLAY, actualAddress)
+                    Preferences.save(context, Preferences.KEY_DESTINATION_NAME, apiAddress)
+                    Preferences.save(context, Preferences.KEY_DESTINATION_NAME_DISPLAY, uiDisplayName)
                     (context as HomeActivity).openFindADriverScreen("HOMEADAPTER")
                 } else {
-                    val sourceAddress = if (!item.addressDes.isNullOrBlank()) item.addressDes!! else item.addressName ?: ""
                     Preferences.save(context, Preferences.KEY_SOURCE_LAT, "${item.latitude}")
                     Preferences.save(context, Preferences.KEY_SOURCE_LONG, "${item.longitude}")
                     Preferences.save(context, Preferences.SELECTED_PLACE, "PLACE_CLICK")
-                    Preferences.saveInt(context, Preferences.SELECTED_PLACE_LENGTH, sourceAddress.length)
-                    (context as HomeActivity).setSourceTextFromAdapter(sourceAddress, "source")
+                    Preferences.saveInt(context, Preferences.SELECTED_PLACE_LENGTH, uiDisplayName.length)
+                    (context as HomeActivity).setSourceTextFromAdapter(uiDisplayName, "source")
                 }
             }
         }

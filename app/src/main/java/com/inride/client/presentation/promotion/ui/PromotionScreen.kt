@@ -253,7 +253,7 @@ private fun PromotionCard(
             }
             if (item.isExpired) {
                 PoppinsText(
-                    text = "Expired",
+                    text = stringResource(R.string.expired),
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 12.sp,
                     color = Color(0xFFE53935)   // Material Red 600

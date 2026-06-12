@@ -23,11 +23,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -41,6 +43,7 @@ import com.inride.client.presentation.components.PoppinsButton
 import com.inride.client.presentation.components.PoppinsText
 import com.inride.client.presentation.theme.rememberAutoFocusRequester
 import com.inride.client.presentation.theme.noRippleClickable
+import java.util.Locale
 
 data class SendCreditUiState(
     val amountText: String = "",
@@ -115,17 +118,24 @@ fun SendCreditScreen(
                     Spacer(modifier = Modifier.height(10.dp))
 
                     // Currency + Amount input
-                    CurrencyAmountInput(
-                        amount = uiState.amountText,
-                        currency = uiState.currency,
-                        onAmountChange = { newValue -> onAmountChange(newValue) },
-                        maxLength = 3,
-                        currencyFontSize = 40.sp,
-                        placeholder = "0",
-                        currencyTopPadding = 0.dp,
-                        focusRequester = focusRequester,
-                        modifier = Modifier.padding(start = 50.dp)
-                    )
+                    val isArabic = Locale.getDefault().language == "ar"
+                    // Currency + Amount centered as a single unit
+                    Box(modifier = Modifier.padding(
+                        start =  150.dp  ,
+                        end = if (isArabic) 150.dp else 0.dp
+                    )) {
+                        CurrencyAmountInput(
+                            amount = uiState.amountText,
+                            currency = uiState.currency,
+                            onAmountChange = { newValue -> onAmountChange(newValue) },
+                            maxLength = 3,
+                            currencyFontSize = 40.sp,
+                            placeholder = "0",
+                            currencyTopPadding = 0.dp,
+                            focusRequester = focusRequester,
+
+                        )
+                    }
 
                     Spacer(modifier = Modifier.height(10.dp))
 

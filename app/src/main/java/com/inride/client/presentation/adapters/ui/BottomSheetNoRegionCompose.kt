@@ -15,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -75,7 +76,7 @@ class BottomSheetNoRegionCompose(
 
             // Main message
             PoppinsText(
-                text = "Unfortunately InRide is currently unavailable",
+                text = stringResource(R.string.unfortunately_inride_is_currently_unavailable),
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(15.dp, 10.dp),

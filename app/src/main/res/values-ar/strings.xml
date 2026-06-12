@@ -30,7 +30,7 @@
     <string name="start_ur_convo">ابدأ محادثتك مع </string>
     <string name="cancel">الغاء</string>
 
-    <string name="invite_friends">دعوة الأصدقاء</string>
+    <string name="invite_friends">مشاركة</string>
 
     <string name="contact_driver">التواصل مع الكابتن</string>
 
@@ -40,7 +40,7 @@
 
     <string name="cancel_request">إلغاء الطلب</string>
 
-    <string name="cancel_ride">الغاء الرحلة</string>
+    <string name="cancel_ride">الغاء</string>
 
     <string name="ibannumber">آيبان</string>
     <string name="account_name">اسم الحساب</string>
@@ -137,7 +137,7 @@
     <string name="send">إرسال</string>
     <string name="send_invites">إرسال دعوات</string>
 
-    <string name="driver">كباتن</string>
+    <string name="driver">كابتن</string>
 
     <string name="notifications">الاشعارات</string>
 
@@ -366,7 +366,7 @@
     <string name="language">اللغة</string>
     <string name="verify_email_message">سيتم إرسال رابط لتحقق من بريدك الإلكتروني</string>
     <string name="verify_email">تحقق</string>
-    <string name="cars_busy">السيارات مشغولة الآن</string>
+    <string name="cars_busy">الفئة مشغولة</string>
     <string name="wallet_balance">رصيد المحفظة</string>
     <string name="see_transactions">سجل المعاملات</string>
     <string name="payment_methods">طرق الدفع</string>
@@ -559,7 +559,7 @@
     <string name="no_address">عنوان غير صالح</string>
     <string name="no_current_notification_new">ترقب آخر التحديثات</string>
     <string name="no_location_found">لم يتم العثور على موقع</string>
-    <string name="oops">عفوًا!</string>
+    <string name="oops">نأسف</string>
     <string name="operator_token">249469694e7e17f335cf23e203dd64ba</string>
     <string name="payment_button_callback_scheme">paymentbutton</string>
     <string name="payment_method">طرق الدفع</string>
@@ -653,8 +653,9 @@
     <string name="offer_too_low_error">يجب أن يكون العرض أعلى من %1$s %2$s</string>
     <string name="no_banks_available">لا توجد بنوك متاحة</string>
     <string name="sign_in_again">تسجيل الدخول مرة أخرى</string>
-    <string name="matching_nearby_drivers">مطابقة السائقين القريبين...</string>
+    <string name="matching_nearby_drivers">جاري العثور على أقرب كابتن...</string>
     <string name="viewing_your_request">%1$d %2$s قريبين منك الآن</string>
+    <string name="viewing_your_request_single">كابتن  قريب منك الآن</string>
     <string name="drivers">كباتن</string>
 
     <string name="max">حد اﻷعلى</string>
@@ -763,17 +764,17 @@
     <string name="sar">ر.س</string>
     <string name="unable_to_connect_server">غير قادر على الاتصال بالخادم</string>
     <string name="set_location_on_map">تحديد الموقع على الخريطة</string>
-    <string name="reallocation_timeout_desc">نأسف! لم نتمكن من العثور على أي كابتن قريب منك حالياً. يرجى المحاولة مرة أخرى.</string>
+    <string name="reallocation_timeout_desc">لم نتمكن من العثور على أي كابتن قريب منك حاليا، يرجى المحاولة مرة أخرى</string>
     <string name="retry">حاول ثانية</string>
-    <string name="cancel_your_ride">الغاء الرحلة؟</string>
+    <string name="cancel_your_ride">الغاء الطلب</string>
     <string name="no_keep_my_ride">لا ارغب بالإستمرار</string>
     <string name="title_choose_reason">اختر السبب</string>
     <string name="looking_for_another_driver">البحث عن كابتن آخر</string>
-    <string name="previous_driver_couldnt_confirm">لم يتمكن السائق السابق من تأكيد طلبك</string>
+    <string name="previous_driver_couldnt_confirm">لم يتمكن الكابتن السابق من تأكيد طلبك</string>
 
     <string name="selected_location">الموقع المحدد</string>
 
-    <string name="cancelling_next_ride">سائقك في الطريق بالفعل. قد يؤدي الإلغاء الآن إلى انتظار أطول لرحلتك القادمة.</string>
+    <string name="cancelling_next_ride">الكابتن في طريقه إليك، قد يؤدي إلغاء الرحلة إلى انتظار أطول لرحلتك القادمة</string>
 
     <string name="cancellation_charge_of_will_be_applied">سيتم تطبيق رسوم إلغاء بقيمة %1$s %2$s</string>
 
@@ -783,6 +784,13 @@
 
     <string name="expires_in">تنتهي خلال </string>
     <string name="keep_seaerching">"استمر بالبحث"</string>
-
+    <string name="expires_in_day_hrs_min_sec">تنتهي خلال %1$s ي %2$s س %3$s د %4$s ث</string>
+    <string name="free_cancellation">الغاء مجاني</string>
+    <string name="if_you_cancel_after_minutes_cancellation_fee_charges_will_apply">%1$s\nإذا تم الإلغاء بعد %2$s د</string>
+    <string name="if_you_cancel_after_min">إذا تم الإلغاء بعد %1$s د</string>
+    <string name="expired">منتهي</string>
+    <string name="unfortunately_inride_is_currently_unavailable">نأسف InRide  غير متاح حاليا</string>
+    <string name="save_location">حفظ</string>
 </resources>
+
 

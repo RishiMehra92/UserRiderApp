@@ -210,7 +210,7 @@ private fun ConfirmationStep(
         // ── Free cancellation countdown — top of sheet, red bold ─────
         if (timerText.isNotEmpty() && !isChargeActive) {
             PoppinsText(
-                text = "Free Cancellation  $timerText",
+                text = stringResource(R.string.free_cancellation, timerText),
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
                 color = Color(0xFFC62828),
@@ -358,9 +358,13 @@ private fun buildChargeMessage(state: CancelRideSheetState): String {
             state.cancellationCharge,
             state.currency
         )
-        "$base. If you cancel after $thresholdStr minutes, cancellation fee charges will apply."
+        stringResource(
+            R.string.if_you_cancel_after_minutes_cancellation_fee_charges_will_apply,
+            base,
+            thresholdStr
+        )
     } else {
-        "If you cancel after $thresholdStr minutes, cancellation fee charges will apply."
+        stringResource(R.string.if_you_cancel_after_min, thresholdStr)
     }
 }
 

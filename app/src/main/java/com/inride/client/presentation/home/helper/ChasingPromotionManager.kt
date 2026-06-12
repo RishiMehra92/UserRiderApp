@@ -3,6 +3,7 @@ package com.inride.client.presentation.home.helper
 import android.content.Context
 import com.google.gson.GsonBuilder
 import com.google.gson.reflect.TypeToken
+import com.inride.client.R
 import com.inride.client.core.common.Preferences
 import com.inride.client.domain.models.verifyOTP.ChasingPromotion
 import com.inride.client.presentation.home.ui.ChasingPromoBannerUiState
@@ -134,7 +135,7 @@ object ChasingPromotionManager {
                     break
                 }
 
-                _remainingTimeStr.value = formatRemainingTime(remainingMillis)
+                _remainingTimeStr.value = formatRemainingTime(remainingMillis,context)
                 delay(1000)
             }
         }
@@ -145,7 +146,7 @@ object ChasingPromotionManager {
         countdownJob = null
     }
 
-    private fun formatRemainingTime(remainingMillis: Long): String {
+    private fun formatRemainingTime(remainingMillis: Long, context: Context): String {
         val seconds = (remainingMillis / 1000) % 60
         val minutes = (remainingMillis / (1000 * 60)) % 60
         val hours = (remainingMillis / (1000 * 60 * 60)) % 24
@@ -156,7 +157,13 @@ object ChasingPromotionManager {
         val minutesStr = if (minutes < 10) "0$minutes" else "$minutes"
         val secondsStr = if (seconds < 10) "0$seconds" else "$seconds"
 
-        return "Expires in $daysStr day $hoursStr hrs $minutesStr min $secondsStr sec"
+        return context.getString(
+            R.string.expires_in_day_hrs_min_sec,
+            daysStr,
+            hoursStr,
+            minutesStr,
+            secondsStr
+        )
     }
 
     private fun markPromotionExpired(context: Context) {
