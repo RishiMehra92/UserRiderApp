@@ -298,6 +298,92 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
     var singleClickScheduleRIde: Boolean = true
     var pastLatLngRide: LatLng? = null
     var newLatLngRide: LatLng? = null
+
+    // ── Ripple animation (native Circle-based) ──
+    private val rippleCircles = mutableListOf<com.google.android.gms.maps.model.Circle>()
+    private val rippleAnimators = mutableListOf<android.animation.ValueAnimator>()
+    private var rippleCustomerMarker: com.google.android.gms.maps.model.Marker? = null
+
+    private fun rippleRadiusForCurrentZoom(): Double {
+        val zoom = mMap?.cameraPosition?.zoom ?: 16f
+        val lat = Math.toRadians(currentLatitude)
+        // metres-per-pixel at this zoom & latitude
+        val metersPerPx = 156543.03392 * kotlin.math.cos(lat) / Math.pow(2.0, zoom.toDouble())
+        val screenWidth = resources.displayMetrics.widthPixels
+        return metersPerPx * screenWidth * 0.35   // 35 % of visible width
+    }
+
+    private fun createRipple(lat: Double, lng: Double) {
+        try {
+            stopMapRippleAnimation()
+
+            val map = mMap ?: return
+            
+            // Clear map to remove existing polylines and other markers
+            map.clear()
+            pathToDropLocationPolyline = null
+            
+            val currentLocation = com.google.android.gms.maps.model.LatLng(lat, lng)
+            
+            // Center the map camera to the pickup location
+            map.animateCamera(com.google.android.gms.maps.CameraUpdateFactory.newLatLngZoom(currentLocation, 16f))
+
+            // Add the same marker as StartBidActivity
+            rippleCustomerMarker = map.addMarker(
+                com.google.android.gms.maps.model.MarkerOptions()
+                    .title(getString(R.string.pickup_location))
+                    .position(currentLocation)
+                    .zIndex(2.0f)
+                    .icon(com.inride.client.presentation.home.helper.ArriveHelper().bitmapDescriptorFromVector(this, R.drawable.ic_bid_marker))
+            )
+            
+            val baseColor = androidx.core.content.ContextCompat.getColor(this, R.color.light_blue)
+
+            for (i in 0 until 3) {
+                val circle = map.addCircle(
+                    com.google.android.gms.maps.model.CircleOptions()
+                        .center(currentLocation)
+                        .radius(0.0)
+                        .fillColor(androidx.core.graphics.ColorUtils.setAlphaComponent(baseColor, 40))
+                        .strokeColor(androidx.core.graphics.ColorUtils.setAlphaComponent(baseColor, 60))
+                        .strokeWidth(2f)
+                )
+                rippleCircles.add(circle)
+
+                val animator = android.animation.ValueAnimator.ofFloat(0f, 1f).apply {
+                    duration = 3500L
+                    startDelay = (i * 3500L / 3)
+                    repeatCount = android.animation.ValueAnimator.INFINITE
+                    repeatMode = android.animation.ValueAnimator.RESTART
+                    addUpdateListener { anim ->
+                        val fraction = anim.animatedFraction
+                        val maxRadius = rippleRadiusForCurrentZoom()
+                        circle.radius = maxRadius * fraction
+                        val alpha = ((1f - fraction) * 40).toInt().coerceIn(0, 255)
+                        val strokeAlpha = ((1f - fraction) * 60).toInt().coerceIn(0, 255)
+                        circle.fillColor = androidx.core.graphics.ColorUtils.setAlphaComponent(baseColor, alpha)
+                        circle.strokeColor = androidx.core.graphics.ColorUtils.setAlphaComponent(baseColor, strokeAlpha)
+                    }
+                    start()
+                }
+                rippleAnimators.add(animator)
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+    }
+
+    fun stopMapRippleAnimation() {
+        try {
+            rippleAnimators.forEach { it.cancel() }
+            rippleAnimators.clear()
+            rippleCircles.forEach { it.remove() }
+            rippleCircles.clear()
+            rippleCustomerMarker?.remove()
+            rippleCustomerMarker = null
+        } catch (_: Exception) {
+        }
+    }
     var builder: LatLngBounds.Builder? = null
     var navigationMenu: Menu? = null
     var scheduleDateTime: String by mutableStateOf("")
@@ -539,7 +625,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         // 4. Restore selectedSourceLocation object for API Helper (Only if memory is empty)
         val memSrcName = selectedSourceLocation?.address ?: ""
         if (memSrcName.isEmpty() || AddressUtil.isPlaceHolderLabel(memSrcName, context)) {
-            val srcName = Preferences.get(context, Preferences.KEY_SOURCE_NAME) ?: ""
+            val srcName = Preferences.get(context, Preferences.KEY_SOURCE_NAME)
             if (srcName.isNotEmpty() && !AddressUtil.isPlaceHolderLabel(
                     srcName,
                     context
@@ -558,7 +644,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         // 5. Restore selectedDestinationLocation object for API Helper (Only if memory is empty)
         val memDestName = selectedDestinationLocation?.address ?: ""
         if (memDestName.isEmpty() || AddressUtil.isPlaceHolderLabel(memDestName, context)) {
-            val destName = Preferences.get(context, Preferences.KEY_DESTINATION_NAME) ?: ""
+            val destName = Preferences.get(context, Preferences.KEY_DESTINATION_NAME)
             if (destName.isNotEmpty() && !AddressUtil.isPlaceHolderLabel(
                     destName,
                     context
@@ -1018,7 +1104,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
 
         val restoreRideFromIntent = intent.getBooleanExtra("RestoreActiveRide", false)
         val engagementJsonFromIntent =
-            Preferences.get(mContext, Preferences.LAST_ENGAGEMENT_DATA) ?: ""
+            Preferences.get(mContext, Preferences.LAST_ENGAGEMENT_DATA)
         if (restoreRideFromIntent && engagementJsonFromIntent.isNotEmpty()) {
             try {
                 val lastEngagementInfo = com.google.gson.Gson().fromJson(
@@ -1097,6 +1183,16 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         val logTag = "CUSTOMER_RIDE_CANCEL_FLOW"
         val dedupeKey = engagementId.ifEmpty { "unknown" }
         
+        // Apply dedup guard (shared with GCMIntentService for cross-thread coverage)
+        val isDuplicate = com.inride.client.core.fcm.GCMIntentService.isDriverCancelDuplicate(
+            dedupeKey,
+            flag
+        )
+        if (isDuplicate) {
+            logger.d("$logTag: duplicate_ignored=true, source=$source, engagement_id=$engagementId")
+            return
+        }
+        
         if (userReallocation == 1) {
             // Disconnect old socket
             MyApplication.REF_SMART_APPLICATION?.getSocketRequestManager()?.disconnectSocket()
@@ -1111,9 +1207,25 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             
             // Hide cancel bottom sheet if open
             cancelRideHelper.dismiss()
+
+            val cancelMsg = message.ifBlank { getString(R.string.driver_cancelled_ride) }
+            
+            // Always show the system tray notification and play sound (even in foreground)
+            // Skip if the user literally just tapped the notification to open the app
+            if (source != "NOTIFICATION_TAP") {
+                com.inride.client.core.fcm.GCMIntentService.notificationForDriverCancelledRide(
+                    this, cancelMsg, engagementId, flag
+                )
+            }
             
             // Set panel to ARRIVING and start reallocation in ViewModel
             rideStateManager.setPanel(com.inride.client.presentation.home.helper.HomeRidePanel.ARRIVING)
+            
+            // Start ripple animation for reallocation at the pickup location
+            val pLat = pickupLat ?: arrivingViewModel.uiState.value.pickupLocation?.latitude ?: currentLatitude
+            val pLng = pickupLng ?: arrivingViewModel.uiState.value.pickupLocation?.longitude ?: currentLongitude
+            createRipple(pLat, pLng)
+
             arrivingViewModel.startReallocation(
                 engagementId = engagementId,
                 pickupAddress = pickupAddress,
@@ -1141,15 +1253,6 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             return
         }
 
-        // Apply dedup guard (shared with GCMIntentService for cross-thread coverage)
-        val isDuplicate = com.inride.client.core.fcm.GCMIntentService.isDriverCancelDuplicate(
-            dedupeKey,
-            com.inride.client.core.common.PushFlags.RIDE_REJECTED_BY_DRIVER.getOrdinal()
-        )
-        if (isDuplicate) {
-            logger.d("$logTag: duplicate_ignored=true, source=$source, engagement_id=$engagementId")
-            return
-        }
 
         logger.w(
             "$logTag: flag=${com.inride.client.core.common.PushFlags.RIDE_REJECTED_BY_DRIVER.value}\n" +
@@ -1161,23 +1264,16 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         )
 
         val cancelMsg = message.ifBlank { getString(R.string.driver_cancelled_ride) }
+        
+        // Stop any reallocation ripple animation when the ride is fully cancelled without reallocation
+        stopMapRippleAnimation()
 
-        if (com.inride.client.core.util.MyApplication.appMinimized) {
-            // App is in background/killed. Post a system tray notification instead of in-app UI.
+        if (source != "NOTIFICATION_TAP") {
             com.inride.client.core.fcm.GCMIntentService.notificationForDriverCancelledRide(
                 this, cancelMsg, engagementId, flag
             )
-        } else {
-            // 1. Play cancel_ride.mp3 (MediaPlayer, foreground, full volume)
-            //    Skip for NOTIFICATION_TAP — the FCM notification already played sound.
-            if (source != "NOTIFICATION_TAP") {
-                try {
-                    com.inride.client.core.fcm.GCMIntentService.playDriverCancelSound(this)
-                    logger.i("CUSTOMER_RIDE_CANCEL_SOUND: source=FOREGROUND, sound_file=cancel_ride.mp3, triggered=true")
-                } catch (e: Exception) {
-                    logger.e("CUSTOMER_RIDE_CANCEL_SOUND: playDriverCancelSound error", e)
-                }
-            }
+            logger.i("CUSTOMER_RIDE_CANCEL_SOUND: source=FOREGROUND, sound_file=cancel_ride.mp3, triggered=true via notification helper")
+        }
 
             // 2. Show cancellation message as a red Toast (shown in foreground)
             try {
@@ -1187,7 +1283,6 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             } catch (e: Exception) {
                 logger.e("$logTag: Toast error", e)
             }
-        }
 
         // 3. Clear pending-cancel Preference keys and stale engagement
         com.inride.client.core.common.Preferences.save(
@@ -2401,18 +2496,9 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                     onCancelRide = { arrivingViewModel.requestCancelRide() },
                     onChat = { arrivingViewModel.onChatClicked() },
                     onWhatsApp = {
-                        val whatsappNumber = com.inride.client.core.common.Preferences.get(
-                            mContext,
-                            com.inride.client.core.common.Preferences.Support_Chat
-                        ) ?: ""
-                        if (whatsappNumber.isNotBlank()) {
-                            openWhatsApp(whatsappNumber)
-                        } else {
-                            Toast.makeText(
-                                mContext,
-                                getString(R.string.whatsapp_support_not_available),
-                                Toast.LENGTH_SHORT
-                            ).show()
+                        val driverPhone = arrivingState.driverInfo.phoneNumber
+                        if (driverPhone.isNotBlank()) {
+                            openWhatsApp(driverPhone)
                         }
                     },
                     onShareRide = { arrivingViewModel.onShareRideClicked() },
@@ -5163,9 +5249,18 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                                 putExtra("customerName", info?.userName.orEmpty())
                                 putExtra("DriverID", info?.driverId?.toString().orEmpty())
                                 putExtra("userImage", info?.userImage ?: driverInfo.imageUrl)
+                                val brandInfo = buildString {
+                                    if (driverInfo.vehicleBrand.isNotBlank()) append(driverInfo.vehicleBrand)
+                                    if (driverInfo.vehicleModel.isNotBlank()) {
+                                        if (isNotBlank()) append(" ")
+                                        append(driverInfo.vehicleModel)
+                                    }
+                                }
+                                val carName = if (brandInfo.isNotBlank()) brandInfo else info?.vehicleName.orEmpty()
+                                
                                 putExtra(
                                     "vehicle_detail",
-                                    "${info?.vehicleName.orEmpty()}.${driverInfo.vehiclePlate}"
+                                    if (driverInfo.vehiclePlate.isNotBlank()) "$carName · ${driverInfo.vehiclePlate}" else carName
                                 )
                             }
                             startActivity(intent)
@@ -5294,22 +5389,14 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         }
 
         if (state.isReallocating) {
-            logger.d("RideMapRender: Reallocating mode active. Drawing route between pickup and drop.")
+            logger.d("RideMapRender: Reallocating mode active. Keeping map clean for ripple animation.")
             activeRideMapHelper.removeDriverMarker()
-            activeRideMapHelper.updateReallocationMarkers(state.pickupLocation, state.dropLocation)
-            
-            if (state.pickupLocation != null && state.dropLocation != null) {
-                activeRideMapHelper.updateRidePolyline(state.pickupLocation, state.dropLocation)
-            }
-            
-            if (recenter) {
-                activeRideMapHelper.fitBoundsForActiveRide(
-                    driverLocation = null,
-                    pickupLocation = state.pickupLocation,
-                    dropLocation = state.dropLocation,
-                    status = 2 // using status=2 to ensure bounds include both pickup and drop in helper
-                )
-            }
+            activeRideMapHelper.removePickupMarker()
+            activeRideMapHelper.removeDropMarker()
+            activeRideMapHelper.removeActiveRidePolyline()
+            pathToDropLocationPolyline?.remove()
+            pathToDropLocationPolyline = null
+            // Camera is managed by createRipple(). Do not fit bounds.
             return
         }
 
@@ -6754,6 +6841,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
     }
 
     override fun onDestroy() {
+        stopMapRippleAnimation()
         cameraDebounceHandler.removeCallbacks(cameraDebounceRunnable)
         super.onDestroy()
         // Unregister EventBus here (paired with onCreate) to guarantee exactly one

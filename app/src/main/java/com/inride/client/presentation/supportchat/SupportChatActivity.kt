@@ -114,6 +114,8 @@ class SupportChatActivity : BaseComposeActivity(),
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         changeLang()
+        
+        androidx.core.view.WindowCompat.setDecorFitsSystemWindows(window, false)
 
         extractIntentData()
         setupSocketCallbacks()

@@ -660,7 +660,9 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
         } else if (activeBid.isNotEmpty()) {
             for (bid in activeBid) {
                 try {
-                    val jObj = JSONObject(bid.notificationLog ?: continue)
+                    val logStr = bid.notificationLog?.trim() ?: continue
+                    if (!logStr.startsWith("{")) continue
+                    val jObj = JSONObject(logStr)
                     if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 301) {
                         val driver = parseDriverFromJson(jObj)
                         if (driverList.none { it.driverID == driver.driverID }) {

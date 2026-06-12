@@ -18,6 +18,7 @@ import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
 import android.text.TextUtils
+import android.util.Log
 import com.inride.client.core.util.AppLogger
 import android.widget.Toast
 import androidx.core.app.NotificationCompat
@@ -306,6 +307,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                     PushFlags.REQUESTED_MOENY.getOrdinal() -> Intent(context, com.inride.client.presentation.wallet.PayoutHistoryActivity::class.java)
                     PushFlags.RECEIVED_MOENY.getOrdinal() -> Intent(context, WalletBalanceActivity::class.java)
                     PushFlags.Nitifi.getOrdinal() -> Intent(context, NotificationCenterActivity::class.java)
+                    329 -> Intent(context, HomeActivity::class.java)
                     else -> Intent(context, com.inride.client.presentation.auth.splash.SplashScreenActivity::class.java)
                 }
             } else {
@@ -532,16 +534,27 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                             val isDuplicate = isDriverCancelDuplicate(engagementId.ifEmpty { "unknown" }, flag)
                             if (isDuplicate) {
                                 android.util.Log.d(logTag,
-                                    "flag=$flag\nsource=PUSH\napp_state=BACKGROUND/KILLED\n" +
+                                    "flag=$flag\nsource=PUSH\n" +
                                     "engagement_id=$engagementId\nmessage=$cancelMsg\n" +
                                     "duplicate_ignored=true"
                                 )
+                            } else if (isAppInForeground) {
+                                // App is foreground — HomeActivity's onEvent(FCMEvent) already plays
+                                // the cancel sound via handleDriverCancelledRide. Show heads-up
+                                // notification but skip sound to prevent double ringtone.
+                                android.util.Log.d(logTag,
+                                    "flag=$flag\nsource=PUSH\napp_state=FOREGROUND\n" +
+                                    "engagement_id=$engagementId\n" +
+                                    "notification=shown, sound=skipped (HomeActivity handles sound)"
+                                )
+                                notificationForDriverCancelledRide(this, cancelMsg, engagementId, flag, playSound = false)
                             } else {
                                 notificationForDriverCancelledRide(this, cancelMsg, engagementId, flag)
                             }
                         }
                         PushFlags.WAITING_STARTED.getOrdinal(),
-                        PushFlags.WAITING_ENDED.getOrdinal() -> {
+                        PushFlags.WAITING_ENDED.getOrdinal(),
+                        329 -> {
                             val msg = jObj.getString("message")
                             notificationManager(this, title, msg, playSound, flag)
                         }
@@ -975,6 +988,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
         private const val RIDE_START_SOUND_DEDUP_WINDOW_MS = 5_000L
 
         @JvmStatic
+        @Synchronized
         fun isDriverCancelDuplicate(engagementId: String, flag: Int): Boolean {
             val key = "${engagementId}_${flag}"
             val last = driverCancelDedupeMap[key] ?: 0L
@@ -988,11 +1002,13 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
         }
 
         @JvmStatic
-        fun notificationForDriverCancelledRide(context: Context, message: String, engagementId: String, flag: Int = 0) {
+        fun notificationForDriverCancelledRide(context: Context, message: String, engagementId: String, flag: Int = 0, playSound: Boolean = true) {
             try {
-                playDriverCancelSound(context)
+                if (playSound) playDriverCancelSound(context)
                 val notifManager = getNotificationManager(context, NotificationConstant.NOTIF_CHANNEL_RIDE_CANCELLED)
                 val whenTime = System.currentTimeMillis()
+
+                val isAppForeground = !MyApplication.appMinimized
 
                 val notificationIntent: Intent = if (Preferences.get(context, Preferences.ACCESS_TOKEN).isNotEmpty()) {
                     Intent(context, HomeActivity::class.java).apply {
@@ -1027,8 +1043,22 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                     .setWhen(whenTime)
                     .setLargeIcon(BitmapFactory.decodeResource(context.resources, R.mipmap.ic_launcher))
                     .setSmallIcon(R.mipmap.new_notification_ic)
-                    .setContentIntent(pendingIntent)
                     .setPriority(NotificationCompat.PRIORITY_HIGH)
+
+                // If app is foreground and flag is 328, clicking the heads-up notification should be a no-op 
+                // to prevent restarting HomeActivity while the ripple is playing.
+                if (flag == 328 && isAppForeground) {
+                    val dummyIntent = Intent()
+                    val dummyPendingIntent = PendingIntent.getBroadcast(
+                        context, 
+                        NotificationConstant.DRIVER_CANCEL_NOTIFICATION_ID, 
+                        dummyIntent, 
+                        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+                    )
+                    builder.setContentIntent(dummyPendingIntent)
+                } else {
+                    builder.setContentIntent(pendingIntent)
+                }
 
                 if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
                     builder.setSound(cancelSoundUri)
@@ -1043,39 +1073,35 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
         }
 
         @JvmStatic
+        @Synchronized
         fun playDriverCancelSound(context: Context) {
+
+            Log.e(
+                "DriverCancelSound",
+                "playDriverCancelSound called at ${System.currentTimeMillis()}"
+            )
+
+            if (mediaPlayer?.isPlaying == true) {
+                Log.e("DriverCancelSound", "Already playing, skipping")
+                return
+            }
+
             try {
                 stopRing()
-                val am = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
-                am.setStreamVolume(
-                    AudioManager.STREAM_NOTIFICATION,
-                    am.getStreamMaxVolume(AudioManager.STREAM_NOTIFICATION),
-                    0
-                )
+
                 mediaPlayer = MediaPlayer.create(context, R.raw.cancel_ride)
                 mediaPlayer?.isLooping = false
 
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                    val attrs = AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_NOTIFICATION_EVENT)
-                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                        .setLegacyStreamType(AudioManager.STREAM_NOTIFICATION)
-                        .build()
-                    mediaPlayer?.setAudioAttributes(attrs)
-                } else {
-                    @Suppress("DEPRECATION")
-                    mediaPlayer?.setAudioStreamType(AudioManager.STREAM_NOTIFICATION)
-                }
-
-                mediaPlayer?.setOnCompletionListener { _mp ->
+                mediaPlayer?.setOnCompletionListener {
                     try {
-                        _mp.stop(); _mp.reset(); _mp.release()
-                        if (mediaPlayer == _mp) mediaPlayer = null
-                    } catch (e: Exception) {
-                        e.printStackTrace()
+                        it.release()
+                        mediaPlayer = null
+                    } catch (_: Exception) {
                     }
                 }
+
                 mediaPlayer?.start()
+
             } catch (e: Exception) {
                 e.printStackTrace()
             }
@@ -1131,6 +1157,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
         }
 
         @JvmStatic
+        @Synchronized
         fun stopRing() {
             try {
                 if (mediaPlayer != null && mediaPlayer!!.isPlaying) {

@@ -210,29 +210,27 @@ private fun ArrivingInfoCard(state: ArrivingUiState) {
 
                 Spacer(modifier = Modifier.height(6.dp))
 
-                if (state.driverInfo.vehicleBrand.isNotBlank() || state.driverInfo.vehicleModel.isNotBlank() || state.isLoading) {
+                if (state.driverInfo.vehicleBrand.isNotBlank() || state.driverInfo.vehicleModel.isNotBlank() || state.driverInfo.vehicleColor.isNotBlank() || state.isLoading) {
                     PoppinsText(
                         text = buildString {
-                            append(stringResource(R.string.vehicle_label))
-                            if (state.driverInfo.vehicleBrand.isNotBlank()) append(state.driverInfo.vehicleBrand)
-                            if (state.driverInfo.vehicleModel.isNotBlank()) {
-                                if (state.driverInfo.vehicleBrand.isNotBlank()) append(" ")
-                                append(state.driverInfo.vehicleModel)
+                            val brandInfo = buildString {
+                                if (state.driverInfo.vehicleBrand.isNotBlank()) append(state.driverInfo.vehicleBrand)
+                                if (state.driverInfo.vehicleModel.isNotBlank()) {
+                                    if (isNotBlank()) append(" ")
+                                    append(state.driverInfo.vehicleModel)
+                                }
+                                if (state.isLoading && state.driverInfo.vehicleBrand.isBlank()) append("BMW Series i")
                             }
-                            if (state.isLoading && state.driverInfo.vehicleBrand.isBlank()) append("BMW Series i") 
+                            append(brandInfo)
+                            
+                            val colorInfo = if (state.isLoading && state.driverInfo.vehicleColor.isBlank()) "Beige" else state.driverInfo.vehicleColor
+                            if (colorInfo.isNotBlank()) {
+                                if (brandInfo.isNotBlank()) append(" · ")
+                                append(colorInfo)
+                            }
                         },
-                        fontWeight = FontWeight.Medium,
+                        fontWeight = FontWeight.Bold,
                         fontSize = 13.sp,
-                        color = InRideColors.Black
-                    )
-                    Spacer(modifier = Modifier.height(3.dp))
-                }
-
-                if (state.driverInfo.vehicleColor.isNotBlank() || state.isLoading) {
-                    PoppinsText(
-                        text = "${stringResource(R.string.color_label)}${state.driverInfo.vehicleColor.ifBlank { "Black" }}",
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Medium,
                         color = InRideColors.Black
                     )
                 }
@@ -1162,7 +1160,7 @@ fun ReallocatingDriverCard(
                     contentAlignment = Alignment.Center
                 ) {
                     Image(
-                        painter = painterResource(R.drawable.ic_driver),
+                        painter = painterResource(R.drawable.ic_looking_driver),
                         contentDescription = null,
                         modifier = Modifier.size(56.dp)
                     )

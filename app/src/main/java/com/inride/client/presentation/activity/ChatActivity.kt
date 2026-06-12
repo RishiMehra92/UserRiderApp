@@ -47,6 +47,9 @@ class ChatActivity : BaseActivity() {
         // Fix: Theme.Bee has android:windowBackground = dark_blue.
         // Override it to white so no dark flash/bleed during activity load or transitions.
         window.setBackgroundDrawableResource(android.R.color.white)
+        
+        // Enable edge-to-edge for Compose so insets (status bar, nav bar, IME) work correctly
+        androidx.core.view.WindowCompat.setDecorFitsSystemWindows(window, false)
 
         // Read intent extras
         engagementId = intent.getStringExtra("engagementId").orEmpty()
