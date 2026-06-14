@@ -158,6 +158,12 @@ object Preferences {
     @JvmField var KEY_REALLOCATION_EXPIRY_MS = "KEY_REALLOCATION_EXPIRY_MS"
     @JvmField var KEY_REALLOCATION_DURATION_SEC = "KEY_REALLOCATION_DURATION_SEC"
 
+    // Looking-for-driver timer persistence (WAITING_SESSION state) — survives app kill.
+    // KEY_LOOKING_EXPIRY_MS : absolute epoch-ms when the sessionRequestTime countdown expires.
+    // KEY_LOOKING_DURATION_SEC : sessionRequestTime value in seconds (for progress bar fraction).
+    @JvmField var KEY_LOOKING_EXPIRY_MS = "KEY_LOOKING_EXPIRY_MS"
+    @JvmField var KEY_LOOKING_DURATION_SEC = "KEY_LOOKING_DURATION_SEC"
+
     @JvmStatic
     fun save(context: Context, key: String, value: String) {
         if (key == KEY_LANGUAGE) {

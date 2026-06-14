@@ -2968,6 +2968,33 @@ class ApiHelper(private val activity: HomeActivity) {
                             }
                         }
 
+                        // ── Non-reallocation WAITING_SESSION handling ──────────────────────────
+                        // Flags 105/402/131 that are NOT part of a rebookedAfterCancel reallocation
+                        // must update the arriving ViewModel directly. The old Activity-based code
+                        // below does not handle these correctly (105 falls through silently,
+                        // 402 navigates to Home, 131 does nothing).
+                        if (rebookedAfterCancel != 1) {
+                            when (flag) {
+                                105, 402 -> {
+                                    val duration = body.sessionRequestTime ?: body.sessionTimer ?: 0
+                                    val elapsed = body.sessionStarted ?: 0
+                                    logger.i("LOOKING_TIMER ApiHelper: flag=$flag → WAITING_SESSION. duration=$duration elapsed=$elapsed")
+                                    activity.arrivingViewModel.updateWaitingSession(
+                                        sessionId = body.sessionId?.toString() ?: "",
+                                        duration = duration,
+                                        elapsed = elapsed
+                                    )
+                                    return
+                                }
+                                131 -> {
+                                    logger.w("LOOKING_TIMER ApiHelper: flag=131 → no driver found")
+                                    Preferences.save(activity.mContext, Preferences.LAST_SESSION_DATA, "")
+                                    activity.arrivingViewModel.onLookingTimedOut()
+                                    return
+                                }
+                            }
+                        }
+
                         if (ApiResponseFlags.ENGAGEMENT_DATA.getOrdinal() == response.body()!!.flag || response.body()!!.flag == 402 || response.body()!!.flag == 328) {
                             val gson = Gson()
                             gson.toJson(response.body())

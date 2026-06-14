@@ -15,6 +15,7 @@ data class LastEngagementInfo(
     @SerializedName("vehicle_type") @Expose var vehicleType: Int? = null,
     @SerializedName(value = "ride_accept_time", alternate = ["accept_time"]) @Expose var ride_accept_time: String? = null,
     @SerializedName("sub_region_id") @Expose var subRegionId: Int? = null,
+    @SerializedName("rebooked_after_cancel") @Expose var rebooked_after_cancel: Int? = 0,
     @SerializedName("ride_type") @Expose var rideType: Int? = null,
     @SerializedName("city") @Expose var city: Int? = null,
     @SerializedName("pickup_latitude") @Expose var pickupLatitude: Double? = null,

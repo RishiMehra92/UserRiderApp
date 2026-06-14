@@ -1241,7 +1241,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 warning = warning,
                 timerDuration = timerDuration,
                 sessionId = sessionId,
-                showTimeoutImmediately = showTimeoutImmediately,
+                showTimeoutImmediately = showTimeoutImmediately || (flag == 402),
                 sessionStarted = sessionStarted,
                 rebookedAfterCancel = rebookedAfterCancel
             )
@@ -1558,6 +1558,45 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                     rideStateManager.restoreFromEngagement(lastEngagementInfo.status)
                 } catch (e: Exception) {
                     logger.e("Failed to fast restore engagement data", e)
+                }
+            } else {
+                val sessionJsonOnCreate = Preferences.get(mContext, Preferences.LAST_SESSION_DATA) ?: ""
+                if (sessionJsonOnCreate.isNotEmpty()) {
+                    try {
+                        val sessionData = com.google.gson.Gson().fromJson(
+                            sessionJsonOnCreate,
+                            com.inride.client.domain.models.verifyOTP.UserCurrentStatus::class.java
+                        )
+                        if (sessionData.rebooked_after_cancel == 1 && (sessionData.flag == 105 || sessionData.flag == 402)) {
+                            logger.i("UI_DIAGNOSTIC: Restoring reallocation from session data")
+                            rideStateManager.setPanel(com.inride.client.presentation.home.helper.HomeRidePanel.ARRIVING)
+                            
+                            val sessionStarted = sessionData.sessionStarted ?: 0
+                            val lastEngagement = sessionData.lastEngagementInfo?.firstOrNull()
+                            val engagementId = lastEngagement?.engagementId?.toString() ?: sessionData.sessionId?.toString() ?: ""
+                            
+                            arrivingViewModel.startReallocation(
+                                engagementId = engagementId,
+                                pickupAddress = sessionData.pickupLocationAddress,
+                                dropAddress = sessionData.dropLocationAddress,
+                                pickupLat = sessionData.pickupLatitude,
+                                pickupLng = sessionData.pickupLongitude,
+                                dropLat = sessionData.opDropLatitude,
+                                dropLng = sessionData.opDropLongitude,
+                                fare = sessionData.finalSettledFare,
+                                currency = sessionData.currency,
+                                paymentDesc = sessionData.payment_description,
+                                warning = sessionData.customer_ride_warning,
+                                timerDuration = sessionData.sessionRequestTime ?: sessionData.sessionTimer ?: 60,
+                                sessionId = sessionData.sessionId?.toString(),
+                                showTimeoutImmediately = (sessionData.flag == 402),
+                                sessionStarted = sessionStarted,
+                                rebookedAfterCancel = true
+                            )
+                        }
+                    } catch (e: Exception) {
+                        logger.e("Failed to fast restore session data", e)
+                    }
                 }
             }
         }
@@ -5693,7 +5732,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                     val sessionStarted = body.sessionStarted ?: 0
                     
                     if (rebookedAfterCancel == 1) {
-                        if (flag == 105) {
+                        if (flag == 105 || flag == 402) {
                             val pickupAddress = body.pickupLocationAddress
                             val dropAddress = body.dropLocationAddress
                             val pickupLat = body.pickupLatitude
@@ -5705,11 +5744,11 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                             val paymentDesc = body.payment_description
                             val warning = body.customer_ride_warning
                             android.util.Log.d("ROR_TIMER_DEBUG", "HomeActivity ROR: sessionRequestTime=${body.sessionRequestTime}, sessionTimer=${body.sessionTimer} from backend.")
-                            val timerDuration = body.sessionRequestTime ?: body.sessionTimer ?: 30
+                            val timerDuration = body.sessionRequestTime ?: body.sessionTimer ?: 60
                             val sessionId = body.sessionId?.toString() ?: ""
                             val engagementId = engagementInfo?.firstOrNull()?.engagementId?.toString() ?: body.sessionId?.toString() ?: ""
                             
-                            android.util.Log.d("HomeActivity", "RIDE_REALLOCATION_LOG rideStatusState: Reallocation active (flag=105, sessionStarted=$sessionStarted, rebookedAfterCancel=1) with engagementId=$engagementId")
+                            android.util.Log.d("HomeActivity", "RIDE_REALLOCATION_LOG rideStatusState: Reallocation active (flag=$flag, sessionStarted=$sessionStarted, rebookedAfterCancel=1) with engagementId=$engagementId")
                             handleDriverCancelledRide(
                                 message = "Looking for driver...",
                                 engagementId = engagementId,
@@ -5728,48 +5767,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                                 warning = warning,
                                 timerDuration = timerDuration,
                                 sessionId = sessionId,
-                                showTimeoutImmediately = false,
-                                sessionStarted = sessionStarted,
-                                rebookedAfterCancel = true
-                            )
-                            return@collect
-                        }
-                        if (flag == 402) {
-                            val pickupAddress = body.pickupLocationAddress
-                            val dropAddress = body.dropLocationAddress
-                            val pickupLat = body.pickupLatitude
-                            val pickupLng = body.pickupLongitude
-                            val dropLat = body.opDropLatitude
-                            val dropLng = body.opDropLongitude
-                            val fare = body.finalSettledFare
-                            val currency = body.currency
-                            val paymentDesc = body.payment_description
-                            val warning = body.customer_ride_warning
-                            android.util.Log.d("ROR_TIMER_DEBUG", "HomeActivity ROR Timeout: sessionRequestTime=${body.sessionRequestTime}, sessionTimer=${body.sessionTimer} from backend.")
-                            val timerDuration = body.sessionRequestTime ?: body.sessionTimer ?: 30
-                            val sessionId = body.sessionId?.toString() ?: ""
-                            val engagementId = engagementInfo?.firstOrNull()?.engagementId?.toString() ?: body.sessionId?.toString() ?: ""
-                            
-                            android.util.Log.d("HomeActivity", "RIDE_REALLOCATION_LOG rideStatusState: Reallocation timeout (flag=402, rebookedAfterCancel=1) with engagementId=$engagementId")
-                            handleDriverCancelledRide(
-                                message = "Timeout",
-                                engagementId = engagementId,
-                                source = "RIDE_STATUS_STATE_COLLECT",
-                                userReallocation = 1,
-                                flag = flag,
-                                pickupAddress = pickupAddress,
-                                dropAddress = dropAddress,
-                                pickupLat = pickupLat,
-                                pickupLng = pickupLng,
-                                dropLat = dropLat,
-                                dropLng = dropLng,
-                                fare = fare,
-                                currency = currency,
-                                paymentDesc = paymentDesc,
-                                warning = warning,
-                                timerDuration = timerDuration,
-                                sessionId = sessionId,
-                                showTimeoutImmediately = true,
+                                showTimeoutImmediately = (flag == 402),
                                 sessionStarted = sessionStarted,
                                 rebookedAfterCancel = true
                             )

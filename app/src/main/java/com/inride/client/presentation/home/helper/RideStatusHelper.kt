@@ -106,6 +106,29 @@ class RideStatusHelper(private val activity: HomeActivity) {
             }
         }
 
+        // ── Non-reallocation WAITING_SESSION handling ──────────────────────────
+        if (rebookedAfterCancel != 1) {
+            when (mDataResponse.flag) {
+                105, 402 -> {
+                    val duration = mDataResponse.sessionRequestTime ?: mDataResponse.sessionTimer ?: 0
+                    val elapsed = mDataResponse.sessionStarted ?: 0
+                    android.util.Log.i("LOOKING_TIMER", "RideStatusHelper: flag=${mDataResponse.flag} → WAITING_SESSION. duration=$duration elapsed=$elapsed")
+                    activity.arrivingViewModel.updateWaitingSession(
+                        sessionId = mDataResponse.sessionId?.toString() ?: "",
+                        duration = duration,
+                        elapsed = elapsed
+                    )
+                    return
+                }
+                131 -> {
+                    android.util.Log.w("LOOKING_TIMER", "RideStatusHelper: flag=131 → no driver found")
+                    Preferences.save(activity.mContext, Preferences.LAST_SESSION_DATA, "")
+                    activity.arrivingViewModel.onLookingTimedOut()
+                    return
+                }
+            }
+        }
+
         if (ApiResponseFlags.ENGAGEMENT_DATA.getOrdinal() == mDataResponse.flag || mDataResponse.flag == 402) {
             val gson = Gson()
             Preferences.save(activity.mContext, Preferences.LAST_RIDE_DATA, "")

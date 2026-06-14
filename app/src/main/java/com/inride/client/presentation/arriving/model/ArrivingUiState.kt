@@ -91,8 +91,11 @@ data class ArrivingUiState(
     val customerWarning: String = "",
     val showCustomerWarning: Boolean = false,
 
-    // Looking for driver (session state)
-    val lookingProgress: Int = 45,
+    // Looking-for-driver countdown timer (WAITING_SESSION state).
+    // Driven by sessionRequestTime from backend; persisted across app kills.
+    val lookingTimerSeconds: Int = 0,       // remaining seconds (counts down to 0)
+    val lookingTotalSeconds: Int = 0,       // sessionRequestTime (used for progress fraction)
+    val lookingProgress: Float = 0f,        // 0f..1f for LinearProgressIndicator
 
     // ROR (Ride on Ride) banner
     val showDriverFinishingBanner: Boolean = false,
@@ -126,6 +129,9 @@ data class ArrivingUiState(
 
     // Callback timer
     val callbackTimerSeconds: Int = 0,
+
+    // Looking-for-driver timeout dialog (flag 131 or natural timer expiry)
+    val showLookingTimeoutDialog: Boolean = false,
 
     // Reallocation state
     val isReallocating: Boolean = false,

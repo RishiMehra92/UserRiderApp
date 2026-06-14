@@ -1016,7 +1016,9 @@ private fun ActionRow(
 
 @Composable
 fun LookingForDriverCard(
-    progress: Int,
+    timerSeconds: Int = 0,        // remaining countdown seconds (0 = no timer data yet)
+    timerProgress: Float = 0f,    // 0f..1f fraction for progress bar
+    totalSeconds: Int = 0,        // sessionRequestTime (for display only)
     onCancelRide: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -1055,12 +1057,28 @@ fun LookingForDriverCard(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            PoppinsText(
-                text = stringResource(R.string.looking_for_driver),
-                fontSize = 14.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = Color.Black
-            )
+            // Title row: "Looking for driver" + countdown on the right
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                PoppinsText(
+                    text = stringResource(R.string.looking_for_driver),
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = Color.Black
+                )
+                // Show countdown only when we have a real timer value
+                if (totalSeconds > 0) {
+                    PoppinsText(
+                        text = "${timerSeconds}s",
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = if (timerSeconds <= 10) InRideColors.Red else InRideColors.Green
+                    )
+                }
+            }
 
             Spacer(modifier = Modifier.height(4.dp))
 
@@ -1072,15 +1090,28 @@ fun LookingForDriverCard(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            LinearProgressIndicator(
-                progress = progress / 100f,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(6.dp)
-                    .clip(RoundedCornerShape(3.dp)),
-                color = InRideColors.Green,
-                trackColor = InRideColors.DarkBlue
-            )
+            // Determinate when we have sessionRequestTime from backend; indeterminate as fallback.
+            if (totalSeconds > 0) {
+                LinearProgressIndicator(
+                    progress = timerProgress,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(6.dp)
+                        .clip(RoundedCornerShape(3.dp)),
+                    color = if (timerSeconds <= 10) InRideColors.Red else InRideColors.Green,
+                    trackColor = InRideColors.DarkBlue
+                )
+            } else {
+                // Indeterminate fallback when no sessionRequestTime was provided
+                LinearProgressIndicator(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(6.dp)
+                        .clip(RoundedCornerShape(3.dp)),
+                    color = InRideColors.Green,
+                    trackColor = InRideColors.DarkBlue
+                )
+            }
 
             Spacer(modifier = Modifier.height(16.dp))
         }

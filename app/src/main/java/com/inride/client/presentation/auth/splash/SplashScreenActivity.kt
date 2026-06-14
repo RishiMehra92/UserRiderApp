@@ -1104,7 +1104,8 @@ class SplashScreenActivity : BaseComposeActivity() {
             userStatus != null && (userStatus.flag == 402 || userStatus.flag == 105) -> {
                 Preferences.save(this, Preferences.LAST_SESSION_DATA, gson.toJson(userStatus))
 
-                if (userStatus.rebooked_after_cancel ?: 0 == 1) {
+                val rebookedAfterCancel = userStatus.rebooked_after_cancel ?: userStatus.lastEngagementInfo?.firstOrNull()?.rebooked_after_cancel ?: 0
+                if (rebookedAfterCancel == 1) {
                     if (isNavigating) return
                     isNavigating = true
                     navigateWhenReady {

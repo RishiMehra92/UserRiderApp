@@ -106,6 +106,8 @@ fun ArrivingDriverScreen(
         onConfirmReallocationTimeout = { viewModel.dismissReallocationTimeoutDialog() },
         onDismissReallocationCancel = { viewModel.dismissReallocationCancelConfirm() },
         onConfirmReallocationCancel = { viewModel.confirmReallocationCancel() },
+        onRetryLooking = { viewModel.retryLooking() },
+        onDismissLooking = { viewModel.dismissLookingTimeoutDialog() },
         onBottomSheetHeightChanged = onBottomSheetHeightChanged,
         modifier = modifier
     )
@@ -138,6 +140,8 @@ fun ArrivingDriverScreenContent(
     onConfirmReallocationTimeout: () -> Unit,
     onDismissReallocationCancel: () -> Unit,
     onConfirmReallocationCancel: () -> Unit,
+    onRetryLooking: () -> Unit,
+    onDismissLooking: () -> Unit,
     onBottomSheetHeightChanged: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -231,7 +235,9 @@ fun ArrivingDriverScreenContent(
                     when (state.ridePhase) {
                         RidePhase.WAITING_SESSION -> {
                             LookingForDriverCard(
-                                progress = state.lookingProgress,
+                                timerSeconds = state.lookingTimerSeconds,
+                                timerProgress = state.lookingProgress,
+                                totalSeconds = state.lookingTotalSeconds,
                                 onCancelRide = onCancelRide,
                                 modifier = Modifier.fillMaxWidth()
                             )
@@ -363,6 +369,19 @@ fun ArrivingDriverScreenContent(
                     message = stringResource(R.string.reallocation_timeout_desc),
                     onRetry = onRetryReallocationTimeout,
                     onConfirm = onConfirmReallocationTimeout
+                )
+            }
+        }
+
+        // ── Looking Timeout Dialog (flag 131 / natural timer expiry) ──
+        if (state.showLookingTimeoutDialog) {
+            androidx.compose.ui.window.Dialog(
+                onDismissRequest = { /* No-op, force click on button */ }
+            ) {
+                com.inride.client.presentation.adapters.ui.TimeoutDialog(
+                    message = stringResource(R.string.no_driver_nearby_try_again),
+                    onRetry = onRetryLooking,
+                    onConfirm = onDismissLooking
                 )
             }
         }
