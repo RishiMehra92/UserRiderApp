@@ -294,6 +294,28 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
     // ════════════════════════════════════════════════════════════════
     // Lifecycle & EventBus
     // ════════════════════════════════════════════════════════════════
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        val fromStartBid = intent.getBooleanExtra("fromStartBid", false)
+        if (fromStartBid) {
+            parseActiveBidsFromIntent()
+            if (driverList.isNotEmpty()) {
+                if (!showDriverRequest) {
+                    showDriverRequest = true
+                    showFarePanel = false
+                    startDriverCountdownTimer()
+                } else {
+                    visibleDriverCount = driverList.size
+                }
+            }
+
+            if (sourceLatitude == 0.0) {
+                callApiLoginAccessToken()
+            }
+        }
+    }
+
     override fun onStart() {
         super.onStart()
         if (!EventBus.getDefault().isRegistered(this)) {
@@ -657,7 +679,9 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
             } catch (e: Exception) {
                 logger.e("Parse messageJson error", e)
             }
-        } else if (activeBid.isNotEmpty()) {
+        }
+        
+        if (activeBid.isNotEmpty()) {
             for (bid in activeBid) {
                 try {
                     val logStr = bid.notificationLog?.trim() ?: continue
@@ -1152,6 +1176,50 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
             }
         } catch (e: Exception) {
             logger.e("onEvent map error", e)
+        }
+    }
+
+    @Subscribe(threadMode = ThreadMode.MAIN)
+    fun onEvent(event: com.inride.client.core.fcm.FCMEvent) {
+        logger.d("onEvent FCMEvent data: ${event.data}")
+        try {
+            val message = event.data[KEY_MESSAGE]?.toString() ?: return
+            val jObj = JSONObject(message)
+            if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 301) {
+                GCMIntentService.startRing(this, 1)
+                // Hide Cancel Dialog if a new driver offer comes in
+                showCancelConfirmDialog = false
+
+                val driverId = jObj.optInt("driver_id", -1)
+                val alreadyExists = driverList.any { it.driverID == driverId.toLong() }
+                if (!alreadyExists) {
+                    val driver = parseDriverFromJson(jObj)
+                    driverList.add(driver)
+                    hasActiveDriverRequests = true
+                    stopMainRequestTimer()
+
+                    // Update viewing avatars from real driver data
+                    val driverImg = jObj.optString("driver_image", "")
+                    val driverName = jObj.optString("driver_name", "Driver")
+                    if (!viewingAvatars.any { it.name == driverName && it.imageUrl == driverImg }) {
+                        viewingAvatars.add(ViewingDriverAvatar(driverImg, driverName))
+                    }
+                    viewingDriverCount = viewingAvatars.size.coerceAtMost(10)
+
+                    if (!showDriverRequest) {
+                        showDriverRequest = true
+                        showFarePanel = false
+                        startDriverCountdownTimer()
+                    } else {
+                        // Reveal new driver after a short delay
+                        Handler(Looper.getMainLooper()).postDelayed({
+                            visibleDriverCount = driverList.size
+                        }, 1500)
+                    }
+                }
+            }
+        } catch (e: Exception) {
+            logger.e("onEvent FCMEvent error", e)
         }
     }
 
@@ -1851,8 +1919,22 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
         // Update active bids if available
         if (response.activeBids?.isNotEmpty() == true) {
             activeBid = ArrayList(response.activeBids!!)
-            driverList.clear() // Refresh the view list from authoritative source of truth
+            // We NO LONGER clear driverList here! 
+            // Clearing it causes flickering or hides the dialog if activeBids notificationLog is empty or delayed.
             parseActiveBidsFromIntent() // Re-parse to populate driverList
+            
+            // If we have active bids, ensure the correct UI state is set
+            runOnUiThread {
+                if (driverList.isNotEmpty()) {
+                    if (!showDriverRequest) {
+                        showDriverRequest = true
+                        showFarePanel = false
+                        startDriverCountdownTimer()
+                    } else {
+                        visibleDriverCount = driverList.size
+                    }
+                }
+            }
         }
 
         // If coordinates were recovered, move camera and start animations
@@ -1861,13 +1943,6 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
                 resetMapToInitialZoom()
                 stopMapRippleAnimation()
                 createRipple(rippleRadiusForCurrentZoom())
-
-                // If we have active bids, ensure the correct UI state is set
-                if (activeBid.isNotEmpty()) {
-                    showDriverRequest = true
-                    showFarePanel = false
-                    startDriverCountdownTimer()
-                }
             }
         }
 
