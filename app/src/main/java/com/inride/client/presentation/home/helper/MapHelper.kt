@@ -630,10 +630,24 @@ class MapHelper(val activity: HomeActivity) {
             activity.sourceLatitude = firstResult.lat
             activity.sourceLongitude = firstResult.lng
             logger.d("setOnMapSourceClick: seeding from autocomplete '${firstResult.primaryText}' (${firstResult.lat},${firstResult.lng})")
+        } else if (activity.whereToState.sourceText.trim().isNotEmpty() && !activity.whereToState.isPickupUsingCurrentLocation) {
+            if (activity.sourceLatitude == 0.0 || activity.sourceLongitude == 0.0) {
+                try {
+                    val geocoder = android.location.Geocoder(activity, java.util.Locale.getDefault())
+                    val addresses = geocoder.getFromLocationName(activity.whereToState.sourceText.trim(), 1)
+                    if (!addresses.isNullOrEmpty()) {
+                        activity.sourceLatitude = addresses[0].latitude
+                        activity.sourceLongitude = addresses[0].longitude
+                        logger.d("setOnMapSourceClick: geocoded sourceText to (${activity.sourceLatitude},${activity.sourceLongitude})")
+                    }
+                } catch (e: Exception) {
+                    logger.e("setOnMapSourceClick: Geocoding failed", e)
+                }
+            }
         } else {
             activity.sourceLatitude = 0.0
             activity.sourceLongitude = 0.0
-            logger.d("setOnMapSourceClick: no search result, resetting source to current location")
+            logger.d("setOnMapSourceClick: query empty or using current location, resetting source to current location")
         }
 
         openPlacePicker()
@@ -663,10 +677,24 @@ class MapHelper(val activity: HomeActivity) {
             activity.destinationLatitude = firstResult.lat
             activity.destinationLongitude = firstResult.lng
             logger.d("setOnMapDestinationClick: seeding from autocomplete '${firstResult.primaryText}' (${firstResult.lat},${firstResult.lng})")
+        } else if (activity.whereToState.destinationText.trim().isNotEmpty()) {
+            if (activity.destinationLatitude == 0.0 || activity.destinationLongitude == 0.0) {
+                try {
+                    val geocoder = android.location.Geocoder(activity, java.util.Locale.getDefault())
+                    val addresses = geocoder.getFromLocationName(activity.whereToState.destinationText.trim(), 1)
+                    if (!addresses.isNullOrEmpty()) {
+                        activity.destinationLatitude = addresses[0].latitude
+                        activity.destinationLongitude = addresses[0].longitude
+                        logger.d("setOnMapDestinationClick: geocoded destinationText to (${activity.destinationLatitude},${activity.destinationLongitude})")
+                    }
+                } catch (e: Exception) {
+                    logger.e("setOnMapDestinationClick: Geocoding failed", e)
+                }
+            }
         } else {
             activity.destinationLatitude = 0.0
             activity.destinationLongitude = 0.0
-            logger.d("setOnMapDestinationClick: no search result, resetting destination to use current location")
+            logger.d("setOnMapDestinationClick: query empty, resetting destination to use current location")
         }
 
         openPlacePicker()
