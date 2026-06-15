@@ -5733,6 +5733,17 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                     
                     if (rebookedAfterCancel == 1) {
                         if (flag == 105 || flag == 402) {
+                            // If reallocation is already active (timer running, UI showing),
+                            // skip calling handleDriverCancelledRide again — doing so on every
+                            // poll (every 3s) resets the timer and replays the cancel sound.
+                            // The ViewModel's own startReallocationPolling loop already handles
+                            // ongoing reallocation updates via handleLoginResponse with proper
+                            // idempotency guards.
+                            if (arrivingViewModel.uiState.value.isReallocating) {
+                                android.util.Log.d("HomeActivity", "RIDE_REALLOCATION_LOG rideStatusState: already reallocating, skipping handleDriverCancelledRide (flag=$flag)")
+                                return@collect
+                            }
+
                             val pickupAddress = body.pickupLocationAddress
                             val dropAddress = body.dropLocationAddress
                             val pickupLat = body.pickupLatitude
@@ -5747,7 +5758,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                             val timerDuration = body.sessionRequestTime ?: body.sessionTimer ?: 60
                             val sessionId = body.sessionId?.toString() ?: ""
                             val engagementId = engagementInfo?.firstOrNull()?.engagementId?.toString() ?: body.sessionId?.toString() ?: ""
-                            
+
                             android.util.Log.d("HomeActivity", "RIDE_REALLOCATION_LOG rideStatusState: Reallocation active (flag=$flag, sessionStarted=$sessionStarted, rebookedAfterCancel=1) with engagementId=$engagementId")
                             handleDriverCancelledRide(
                                 message = "Looking for driver...",
@@ -8507,7 +8518,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
     }
 
     private fun onPlacePickerMyLocationClick() {
-        if (Preferences.get(mContext, Preferences.KEY_LATITUDE) != "") {
+        if (currentLatitude == 0.0 && Preferences.get(mContext, Preferences.KEY_LATITUDE) != "") {
             currentLatitude = Preferences.get(mContext, Preferences.KEY_LATITUDE).toDouble()
             currentLongitude = Preferences.get(mContext, Preferences.KEY_LONGITUDE).toDouble()
         }

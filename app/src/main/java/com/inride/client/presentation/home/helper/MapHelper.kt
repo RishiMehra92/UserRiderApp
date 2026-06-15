@@ -515,7 +515,8 @@ class MapHelper(val activity: HomeActivity) {
 
     fun openPlacePicker() {
         activity.showLocation(false)
-        // Enable blue dot in Set on map (Requirement) with permission safety check
+        // Blue dot logic:
+        // Always show the blue dot so the user can orient themselves, even for destination.
         if (ActivityCompat.checkSelfPermission(activity, android.Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
             activity.mMap?.isMyLocationEnabled = true
         }
@@ -545,7 +546,7 @@ class MapHelper(val activity: HomeActivity) {
         activity.placePickerState.isNoRegion = false
         activity.binding!!.composePlacePicker.visibility = View.VISIBLE
 
-        if (Preferences.get(activity.mContext, Preferences.KEY_LATITUDE) != "") {
+        if (activity.currentLatitude == 0.0 && Preferences.get(activity.mContext, Preferences.KEY_LATITUDE) != "") {
             activity.currentLatitude = Preferences.get(activity.mContext, Preferences.KEY_LATITUDE).toDouble()
             activity.currentLongitude = Preferences.get(activity.mContext, Preferences.KEY_LONGITUDE).toDouble()
         }
@@ -607,7 +608,8 @@ class MapHelper(val activity: HomeActivity) {
 
     fun setOnMapSourceClick() {
         logger.d("MapPadding: 4")
-        activity.mMap!!.setPadding(0, 0, 0, 0)
+        val bottomPaddingPx = Utils.dpToPx(activity, 230)
+        activity.mMap!!.setPadding(0, 0, 0, bottomPaddingPx)
 
         if (activity.pathToDropLocationPolyline != null) {
             activity.pathToDropLocationPolyline!!.remove()
@@ -621,12 +623,26 @@ class MapHelper(val activity: HomeActivity) {
 
         Utils.hideKeyboard(activity)
         activity.currentEditFocus = false
+
+        // Always prefer active autocomplete results over potentially stale sourceLatitude.
+        val firstResult = activity.whereToState.sourceSearchResults.firstOrNull()
+        if (firstResult != null && firstResult.lat != 0.0 && firstResult.lng != 0.0) {
+            activity.sourceLatitude = firstResult.lat
+            activity.sourceLongitude = firstResult.lng
+            logger.d("setOnMapSourceClick: seeding from autocomplete '${firstResult.primaryText}' (${firstResult.lat},${firstResult.lng})")
+        } else {
+            activity.sourceLatitude = 0.0
+            activity.sourceLongitude = 0.0
+            logger.d("setOnMapSourceClick: no search result, resetting source to current location")
+        }
+
         openPlacePicker()
     }
 
     fun setOnMapDestinationClick() {
         logger.d("MapPadding: 5")
-        activity.mMap!!.setPadding(0, 0, 0, 0)
+        val bottomPaddingPx = Utils.dpToPx(activity, 230)
+        activity.mMap!!.setPadding(0, 0, 0, bottomPaddingPx)
 
         if (activity.pathToDropLocationPolyline != null) {
             activity.pathToDropLocationPolyline!!.remove()
@@ -639,6 +655,20 @@ class MapHelper(val activity: HomeActivity) {
         activity.manageState = ApiResponseFlags.OPEN_PLACE_DEST
         Utils.hideKeyboard(activity)
         activity.currentEditFocus = true
+
+        // Always prefer active autocomplete results over potentially stale destinationLatitude.
+        // Stale coords from a previous session can be 2-3km off the typed address.
+        val firstResult = activity.whereToState.destinationSearchResults.firstOrNull()
+        if (firstResult != null && firstResult.lat != 0.0 && firstResult.lng != 0.0) {
+            activity.destinationLatitude = firstResult.lat
+            activity.destinationLongitude = firstResult.lng
+            logger.d("setOnMapDestinationClick: seeding from autocomplete '${firstResult.primaryText}' (${firstResult.lat},${firstResult.lng})")
+        } else {
+            activity.destinationLatitude = 0.0
+            activity.destinationLongitude = 0.0
+            logger.d("setOnMapDestinationClick: no search result, resetting destination to use current location")
+        }
+
         openPlacePicker()
     }
 
