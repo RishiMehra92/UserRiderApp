@@ -208,7 +208,6 @@ import com.inride.client.core.base.BaseResult
 import com.inride.client.core.util.AddressUtil
 import com.inride.client.core.util.Utils
 import com.inride.client.data.cache.ApiCacheManager
-import com.inride.client.presentation.addplace.AddPlaceActivity
 import com.inride.client.presentation.auth.account.AccountActivity
 import com.inride.client.core.util.setOnSingleClickListener
 import com.inride.client.core.util.setSafeOnClickListener
@@ -3812,6 +3811,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             val lat = item.latitude ?: 0.0
             val lng = item.longitude ?: 0.0
 
+            Log.d("fullAddress== ","$fullAddress")
             if (lat != 0.0 && lng != 0.0) {
                 searchHelper.openAddPlaceActivityNew(lat, lng, fullAddress)
             } else {

@@ -126,11 +126,13 @@ class SearchHelper(private val activity: HomeActivity) {
     }
 
     fun openAddPlaceActivityNew(lat: Double, lng: Double, fullAddress: String) {
-        logger.d("openAddPlaceActivityNew: lat=$lat, lng=$lng")
+        logger.d("openAddPlaceActivityNew: lat=$lat, lng=$lng, fullAddress=$fullAddress")
         val intent = Intent(activity, AddPlaceActivity::class.java)
         intent.putExtra("latitude", lat)
         intent.putExtra("longitude", lng)
-        intent.putExtra("address", fullAddress)
+        intent.putExtra("fulladdress", fullAddress)
+        intent.putExtra("isSavedLocation", true)
+        intent.putExtra("isSavedLocation", true)
         activity.startActivity(intent)
     }
 }

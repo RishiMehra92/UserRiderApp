@@ -2,6 +2,7 @@ package com.inride.client.presentation.adapters
 
 import android.app.AlertDialog
 import android.content.Context
+import android.content.Intent
 import com.inride.client.presentation.schedule.ScheduleSearchPickupPlaceActivity
 import android.util.Log
 import android.widget.Toast
@@ -45,6 +46,7 @@ import com.inride.client.core.util.Utils
 import com.inride.client.data.remote.request.RequestDeleteAddress
 import com.inride.client.domain.models.fetchaddress.Recent
 import com.inride.client.domain.models.settingModel.DefaultCity
+import com.inride.client.presentation.addplace.AddPlaceActivity
 import com.inride.client.presentation.changelocation.EditLocationSearchPickupPlaceActivity
 import com.inride.client.presentation.home.HomeActivity
 import com.inride.client.presentation.theme.InRideColors
@@ -143,20 +145,18 @@ private fun RecentPlaceItem(
                     if (isFavorite.value) {
                         deletePlace(place, context, onPlaceUpdated)
                     } else {
-                        // Not saved — save immediately instead of opening AddPlaceActivity
-                        val params = HashMap<String, String>().apply {
-                            put("google_place_id", "google_place_id")
-                            put("address", place.addr ?: "")
-                            put("instructions", place.instr ?: "")
-                            put("latitude", place.lat.toString())
-                            put("longitude", place.lng.toString())
-                            put("type", "SAVED")
-                            put("access_token", com.inride.client.core.common.Preferences.get(context, com.inride.client.core.common.Preferences.ACCESS_TOKEN) ?: "")
-                            com.inride.client.core.util.HomeUtil().putDefaultParams(this)
+                        // Not saved — open AddPlaceActivity to let the user save it with a title
+                        val fullAddress = if (!place.instr.isNullOrEmpty()) place.instr else (place.addr ?: "")
+                        val latD = place.lat ?: 0.0
+                        val lngD = place.lng ?: 0.0
+                        Log.d("fullAddress==","$fullAddress")
+                        val saveIntent = Intent(context, AddPlaceActivity::class.java).apply {
+                            putExtra("latitude", latD)
+                            putExtra("longitude", lngD)
+                            putExtra("fulladdress", fullAddress)
+                            putExtra("isSavedLocation", true)
                         }
-                        Utils.saveAddress(context, params) {
-                            onPlaceUpdated()
-                        }
+                        context.startActivity(saveIntent)
                     }
                 },
                 modifier = Modifier.size(40.dp)

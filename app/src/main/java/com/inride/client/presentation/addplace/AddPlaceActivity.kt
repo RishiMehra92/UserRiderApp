@@ -108,7 +108,7 @@ class AddPlaceActivity : BaseComposeActivity() {
             addressName = addressName,
             addressId = addressId,
             isSavedLocation = isSavedLoc,
-            labelText = addressType
+            labelText = if (addressType.isNotEmpty()) addressType else addressName
         )
     }
 
