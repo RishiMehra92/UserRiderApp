@@ -98,36 +98,48 @@ class PlacePickerState {
         }
 
         // ── Center marker image ──
-        Column(
+        // Box fills the screen minus the 230dp bottom panel, so its centre
+        // matches the Google Map's camera target (which has 230dp bottom padding).
+        // The inner Column is shifted up 22dp so the pin TIP (bottom of the
+        // 55dp image) — not the image centre — lands exactly on that point.
+        // Math: column = 55dp (pin) + 11dp (shadow) = 66dp; centred → tip at
+        //       centre + 22dp; offset(y = -22dp) → tip = centre ✓
+        Box(
             modifier = Modifier
-                .align(Alignment.Center)
-                .padding(bottom = 230.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+                .fillMaxSize()
+                .padding(bottom = 230.dp)
+                .align(Alignment.Center),
+            contentAlignment = Alignment.Center
         ) {
-            Image(
-                painter = painterResource(
-                    id = if (!state.isConfirmEnabled) {
-                        R.drawable.ic_source_no_driver 
-                    } else if (state.isSource) {
-                        R.drawable.place_picker_marker
-                    } else {
-                        R.drawable.drop_pick_marker
-                    }
-                ),
-                contentDescription = "Marker",
-                modifier = Modifier.height(55.dp),
-                contentScale = ContentScale.Fit
-            )
-            // Shadow dot below marker
-            if (state.isConfirmEnabled) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.offset(y = (-22).dp)
+            ) {
                 Image(
-                    painter = painterResource(id = R.drawable.ic_shadow_dot),
-                    contentDescription = null,
-                    modifier = Modifier
-                        .width(8.dp)
-                        .height(11.dp)
-                        .offset(y = (-8).dp)
+                    painter = painterResource(
+                        id = if (!state.isConfirmEnabled) {
+                            R.drawable.ic_source_no_driver
+                        } else if (state.isSource) {
+                            R.drawable.place_picker_marker
+                        } else {
+                            R.drawable.drop_pick_marker
+                        }
+                    ),
+                    contentDescription = "Marker",
+                    modifier = Modifier.height(55.dp),
+                    contentScale = ContentScale.Fit
                 )
+                // Shadow dot at pin base (ground contact point)
+                if (state.isConfirmEnabled) {
+                    Image(
+                        painter = painterResource(id = R.drawable.ic_shadow_dot),
+                        contentDescription = null,
+                        modifier = Modifier
+                            .width(8.dp)
+                            .height(11.dp)
+                            .offset(y = (-8).dp)
+                    )
+                }
             }
         }
 

@@ -8,7 +8,6 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -89,39 +88,49 @@ fun PlacePickerOverlayScreen(
         }
 
         // ── Center Marker Pin ───────────────────────────────
-        // We apply bottom padding (230.dp) to match the Google Map's padding.
-        // This ensures the marker stays at the logical center of the map.
-        Column(
+        // The Box fills the screen minus the 230dp bottom panel, so its center
+        // matches the Google Map's camera target exactly.
+        // The inner Column is shifted up by 22dp so the pin TIP (bottom of the
+        // 55dp image) — not the image center — lands on the camera target.
+        // Derivation: Column height = 55 (pin) + 11 (shadow) = 66dp.
+        //   Box centers column → pin bottom = map_center + 22dp.
+        //   offset(y = -22dp) → pin bottom = map_center ✓
+        Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(bottom = 230.dp) // Match Map padding
+                .padding(bottom = 230.dp)
                 .align(Alignment.Center),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+            contentAlignment = Alignment.Center
         ) {
             val isErrorState = uiState.isOutOfRange || uiState.isRegionUnavailable
             val errorIcon = if (uiState.isSourceType == 1) R.drawable.ic_source_no_driver else R.drawable.ic_destination_no_driver
-            
-            Image(
-                painter = painterResource(
-                    id = if (isErrorState) errorIcon else R.drawable.drop_pick_marker
-                ),
-                contentDescription = "Marker",
-                modifier = Modifier
-                    .width(34.dp)
-                    .height(55.dp),
-                contentScale = ContentScale.Fit
-            )
-            // Shadow dot below marker
-            if (!isErrorState)
-            Image(
-                painter = painterResource(id = R.drawable.ic_shadow_dot),
-                contentDescription = null,
-                modifier = Modifier
-                    .width(8.dp)
-                    .height(11.dp)
-                    .offset(y = (-8).dp)
-            )
+
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                // Shift up so pin tip (bottom) aligns with map camera center
+                modifier = Modifier.offset(y = (-22).dp)
+            ) {
+                Image(
+                    painter = painterResource(
+                        id = if (isErrorState) errorIcon else R.drawable.drop_pick_marker
+                    ),
+                    contentDescription = "Marker",
+                    modifier = Modifier
+                        .width(34.dp)
+                        .height(55.dp),
+                    contentScale = ContentScale.Fit
+                )
+                // Shadow dot at pin base (ground contact point)
+                if (!isErrorState)
+                Image(
+                    painter = painterResource(id = R.drawable.ic_shadow_dot),
+                    contentDescription = null,
+                    modifier = Modifier
+                        .width(8.dp)
+                        .height(11.dp)
+                        .offset(y = (-8).dp)
+                )
+            }
         }
 //        Image(
 //            painter = painterResource(R.drawable.place_picker_marker),

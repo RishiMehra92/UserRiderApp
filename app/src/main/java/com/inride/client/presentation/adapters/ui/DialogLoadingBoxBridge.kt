@@ -5,6 +5,9 @@ import android.content.Context
 import android.view.WindowManager
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.lifecycle.setViewTreeLifecycleOwner
+import androidx.lifecycle.setViewTreeViewModelStoreOwner
+import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.inride.client.presentation.theme.InRideTheme
 
 object DialogLoadingBoxBridge {
@@ -23,6 +26,17 @@ object DialogLoadingBoxBridge {
         val composeView = ComposeView(context).apply {
             setBackgroundColor(android.graphics.Color.TRANSPARENT)
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
+            
+            if (context is androidx.lifecycle.LifecycleOwner) {
+                this.setViewTreeLifecycleOwner(context)
+            }
+            if (context is androidx.lifecycle.ViewModelStoreOwner) {
+                this.setViewTreeViewModelStoreOwner(context)
+            }
+            if (context is androidx.savedstate.SavedStateRegistryOwner) {
+                this.setViewTreeSavedStateRegistryOwner(context)
+            }
+            
             setContent {
                 InRideTheme {
                     DialogLoadingBoxCompose()

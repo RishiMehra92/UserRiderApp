@@ -427,6 +427,14 @@ class PlacePickerActivity : BaseActivity(), OnMapReadyCallback {
         val currentLatitude = Preferences.get(this, Preferences.KEY_LATITUDE).toDoubleOrNull() ?: 0.0
         val currentLongitude = Preferences.get(this, Preferences.KEY_LONGITUDE).toDoubleOrNull() ?: 0.0
 
+        // If no coordinates were passed (or they are 0.0), default to current device location
+        if (latitude == 0.0 || longitude == 0.0) {
+            latitude = currentLatitude
+            longitude = currentLongitude
+            initLat = currentLatitude
+            initLng = currentLongitude
+        }
+
         object : MapStateListener(map, mapTouchFragment!!, this@PlacePickerActivity) {
             override fun onMapTouched() {}
             override fun onMapReleased() {}
