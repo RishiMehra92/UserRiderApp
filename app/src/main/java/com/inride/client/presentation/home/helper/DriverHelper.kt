@@ -47,6 +47,14 @@ class DriverHelper(private val activity: HomeActivity) {
         logger.i("JOURNEY_LOG: DriverHelper.openFindADriverScreen(isFrom='$isFrom') started")
         val lastConfirmedDestinationKey = "KEY_LAST_CONFIRMED_DESTINATION_NAME"
 
+        val currentDestName = Preferences.get(activity, Preferences.KEY_DESTINATION_NAME) ?: ""
+        val currentDestLat = Preferences.get(activity, Preferences.KEY_DESTINATION_LAT) ?: "0.0"
+        val currentDestLng = Preferences.get(activity, Preferences.KEY_DESTINATION_LONG) ?: "0.0"
+        android.util.Log.d(
+            "MAP_DEST_DEBUG",
+            "find_driver_opened_with_destination - destination_name: $currentDestName, lat: $currentDestLat, lng: $currentDestLng, source: $isFrom"
+        )
+
         activity.binding!!.includeFindDriver.relPromoCodeView.visibility = View.GONE
         if (isFrom.equals("RIDE_CANCEL", ignoreCase = true)) {
             activity.isRideCancelByUser = "Yes"

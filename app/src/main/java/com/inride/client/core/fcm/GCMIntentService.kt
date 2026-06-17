@@ -515,6 +515,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                             val logTag = "CUSTOMER_RIDE_CANCEL_FLOW"
                             val engagementId = jObj.optString("engagement_id", "")
                             val userReallocation = jObj.optInt("user_reallocation", 0)
+                            val rebookedAfterCancel = jObj.optInt("rebooked_after_cancel", 0)
                             
                             // Reallocation (Flag 20 / 402) will be handled by HomeActivity's handleDriverCancelledRide
                             // We just let this flow through as a normal cancel so it triggers the EventBus/Notification.
@@ -524,7 +525,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                             Preferences.save(this, Preferences.KEY_PENDING_DRIVER_CANCEL, "1")
                             Preferences.save(this, Preferences.KEY_PENDING_DRIVER_CANCEL_MSG, cancelMsg)
                             Preferences.save(this, Preferences.LAST_ENGAGEMENT_DATA, "")
-                            if (userReallocation != 1) {
+                            if (userReallocation != 1 && rebookedAfterCancel != 1) {
                                 Preferences.save(this, Preferences.LAST_SESSION_DATA, "")
                             }
                             if (engagementId.isNotEmpty()) {
@@ -543,7 +544,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                                     "engagement_id=$engagementId\n" +
                                     "notification=shown, sound=skipped, dedup=skipped (HomeActivity owns this)"
                                 )
-                                notificationForDriverCancelledRide(this, cancelMsg, engagementId, flag, playSound = false)
+                                notificationForDriverCancelledRide(this, cancelMsg, engagementId, flag, playSound = false, isReallocation = (flag == 328 || userReallocation == 1 || rebookedAfterCancel == 1))
                             } else {
                                 // Background/killed — GCMIntentService owns sound + notification.
                                 val isDuplicate = isDriverCancelDuplicate(engagementId.ifEmpty { "unknown" }, flag)
@@ -554,7 +555,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                                         "duplicate_ignored=true"
                                     )
                                 } else {
-                                    notificationForDriverCancelledRide(this, cancelMsg, engagementId, flag)
+                                    notificationForDriverCancelledRide(this, cancelMsg, engagementId, flag, isReallocation = (flag == 328 || userReallocation == 1 || rebookedAfterCancel == 1))
                                 }
                             }
                         }
@@ -604,6 +605,30 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                         PushFlags.START_OUTGOING.getOrdinal() -> {
                             // SIP removed — outgoing call push no longer handled
                             logger.d("START_OUTGOING push received but SIP is disabled")
+                        }
+                        PushFlags.INCOMING_CALL_WEBRTC.getOrdinal() -> {
+                            // WebRTC incoming call push (flag 330)
+                            try {
+                                val engagementId = jObj.optString("engagement_id", "")
+                                val callerId     = jObj.optString("caller_id", "")
+                                val callerName   = jObj.optString("caller_name", "Driver")
+                                val callerRole   = jObj.optString("caller_role", "driver")
+                                val callerImage  = jObj.optString("caller_image", "")
+                                logger.d("INCOMING_CALL_WEBRTC eng=$engagementId caller=$callerName")
+                                launchCallActivityFromPush(this, engagementId, callerId, callerName, callerRole, callerImage)
+                            } catch (e: Exception) {
+                                e.printStackTrace()
+                            }
+                        }
+                        PushFlags.CALL_MISSED_PUSH.getOrdinal() -> {
+                            // Missed call notification (flag 331)
+                            try {
+                                val callerName = jObj.optString("caller_name", "Driver")
+                                val missedMsg  = "$callerName called you"
+                                displayNotification(this, title.ifEmpty { "Missed Call" }, missedMsg, playSound, flag)
+                            } catch (e: Exception) {
+                                e.printStackTrace()
+                            }
                         }
                         PushFlags.WALLET_BALANCE_UPDATE.getOrdinal() -> {
                             val msg = jObj.getString("message")
@@ -785,6 +810,53 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             notificationManager.notify(9001, builder.build())
         } catch (e: Exception) {
             e.printStackTrace()
+        }
+    }
+
+    /**
+     * Launches CallActivity from an FCM push (flag 330 — WebRTC incoming call).
+     * Shows a heads-up notification so the user can accept/decline from the lock screen,
+     * and directly opens CallActivity when the app is in the foreground.
+     */
+    private fun launchCallActivityFromPush(
+        context: Context,
+        engagementId: String,
+        callerId: String,
+        callerName: String,
+        callerRole: String,
+        callerImage: String
+    ) {
+        val callIntent = Intent(context, CallActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            putExtra(CallActivity.EXTRA_ENGAGEMENT_ID, engagementId)
+            putExtra(CallActivity.EXTRA_CALLER_ID,     callerId)
+            putExtra(CallActivity.EXTRA_CALLER_NAME,   callerName)
+            putExtra(CallActivity.EXTRA_CALLER_ROLE,   callerRole)
+            putExtra(CallActivity.EXTRA_CALLER_IMAGE,  callerImage)
+            putExtra(CallActivity.EXTRA_IS_INCOMING,   true)
+        }
+
+        if (MyApplication.appMinimized) {
+            // App is in background — show full-screen / heads-up notification
+            val notificationManager = getNotificationManager(context, NOTIF_CHANNEL_DEFAULT)
+            val fullScreenIntent = PendingIntent.getActivity(
+                context, 9001, callIntent,
+                PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+            )
+            val builder = NotificationCompat.Builder(context, NOTIF_CHANNEL_DEFAULT)
+                .setSmallIcon(R.mipmap.new_notification_ic)
+                .setContentTitle("$callerName Calling…")
+                .setContentText("Incoming call")
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setCategory(NotificationCompat.CATEGORY_CALL)
+                .setAutoCancel(true)
+                .setFullScreenIntent(fullScreenIntent, true)
+                .setOngoing(true)
+            setPlaySound(builder, 1, true)
+            notificationManager.notify(9001, builder.build())
+        } else {
+            // App is in foreground — launch CallActivity directly
+            context.startActivity(callIntent)
         }
     }
 
@@ -1008,8 +1080,12 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
         }
 
         @JvmStatic
-        fun notificationForDriverCancelledRide(context: Context, message: String, engagementId: String, flag: Int = 0, playSound: Boolean = true) {
+        fun notificationForDriverCancelledRide(context: Context, message: String, engagementId: String, flag: Int = 0, playSound: Boolean = true, isReallocation: Boolean = false) {
             try {
+                if (message.contains("Looking for driver", ignoreCase = true)) {
+                    Log.d("DRIVER_CANCEL_FLOW", "Suppressing notification and sound for reallocation: $message")
+                    return
+                }
                 if (playSound) playDriverCancelSound(context)
                 val notifManager = getNotificationManager(context, NotificationConstant.NOTIF_CHANNEL_RIDE_CANCELLED)
                 val whenTime = System.currentTimeMillis()
@@ -1022,7 +1098,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                         putExtra("RideCancelSource", "DRIVER_CANCEL_PUSH")
                         putExtra("driver_cancel_message", message)
                         putExtra("driver_cancel_engagement_id", engagementId)
-                        putExtra("is_reallocation_push", flag == 328)
+                        putExtra("is_reallocation_push", isReallocation)
                     }
                 } else {
                     Intent(context, ChooseLoginActivity::class.java)
@@ -1033,7 +1109,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                     context,
                     NotificationConstant.DRIVER_CANCEL_NOTIFICATION_ID,
                     notificationIntent,
-                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_CANCEL_CURRENT
                 )
 
                 val cancelSoundUri = Uri.parse(

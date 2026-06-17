@@ -2884,9 +2884,10 @@ class ApiHelper(private val activity: HomeActivity) {
                         val engagementInfo = body.lastEngagementInfo
                         val rebookedAfterCancel = body.rebooked_after_cancel ?: engagementInfo?.firstOrNull()?.rebooked_after_cancel ?: 0
                         val sessionStarted = body.sessionStarted ?: 0
+                        val isPushSayingReallocation = activity.pendingRideCancelIntent?.getBooleanExtra("is_reallocation_push", false) == true
                         
-                        if (rebookedAfterCancel == 1) {
-                            if (flag == 105) {
+                        if (rebookedAfterCancel == 1 || isPushSayingReallocation) {
+                            if (flag != 402) {
                                 val pickupAddress = body.pickupLocationAddress
                                 val dropAddress = body.dropLocationAddress
                                 val pickupLat = body.pickupLatitude
@@ -2901,13 +2902,13 @@ class ApiHelper(private val activity: HomeActivity) {
                                 val sessionId = body.sessionId?.toString() ?: ""
                                 val engagementId = engagementInfo?.firstOrNull()?.engagementId?.toString() ?: body.sessionId?.toString() ?: ""
                                 
-                                logger.d("RIDE_REALLOCATION_LOG ApiHelper: Reallocation active (flag=105, sessionStarted=$sessionStarted, rebookedAfterCancel=1) with engagementId=$engagementId")
+                                logger.d("RIDE_REALLOCATION_LOG ApiHelper: Reallocation active (flag=$flag, sessionStarted=$sessionStarted, rebookedAfterCancel=1) with engagementId=$engagementId")
                                 activity.handleDriverCancelledRide(
                                     message = "Looking for driver...",
                                     engagementId = engagementId,
                                     source = "API_HELPER",
                                     userReallocation = 1,
-                                    flag = flag,
+                                    flag = 105, // Force flag to 105 so UI treats it as an active search
                                     pickupAddress = pickupAddress,
                                     dropAddress = dropAddress,
                                     pickupLat = pickupLat,
@@ -2966,6 +2967,12 @@ class ApiHelper(private val activity: HomeActivity) {
                                 )
                                 return
                             }
+                        }
+
+                        if (activity.isRideCancelByUser == "Yes" && !isPushSayingReallocation) {
+                            logger.w("RideCancelLaunch: API returned flag=$flag, rebookedAfterCancel=$rebookedAfterCancel. Falling back to normal cancel UI.")
+                            activity.fallbackToNormalRideCancel()
+                            return
                         }
 
                         // ── Non-reallocation WAITING_SESSION handling ──────────────────────────
@@ -3657,9 +3664,18 @@ class ApiHelper(private val activity: HomeActivity) {
                     }
                 }
                 params["ride_distance"] = mRegionObj.rideDistance.toString() + ""
-                params["pickup_location_address"] = safePickupAddress()
-                val shortSrc = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME_SHORT) ?: ""
-                params["short_picup_address"] = if (shortSrc.isEmpty()) safePickupAddress() else shortSrc
+                val sourceSource = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_SOURCE)
+                if (sourceSource == "SEARCH_RESULT") {
+                    val fullAddr = Preferences.get(activity.mContext, Preferences.KEY_SELECTED_SOURCE_FULL_ADDRESS)
+                    params["pickup_location_address"] = fullAddr.ifEmpty { safePickupAddress() }
+                    
+                    val dispName = Preferences.get(activity.mContext, Preferences.KEY_SELECTED_SOURCE_DISPLAY_NAME)
+                    params["short_picup_address"] = dispName.ifEmpty { params["pickup_location_address"] ?: "" }
+                } else {
+                    params["pickup_location_address"] = safePickupAddress()
+                    val shortSrc = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME_SHORT) ?: ""
+                    params["short_picup_address"] = if (shortSrc.isEmpty()) safePickupAddress() else shortSrc
+                }
 
                 if (activity.appliedPromo != 0) {
                     params["promo_to_apply"] = activity.appliedPromo.toString() + ""
@@ -3749,7 +3765,7 @@ class ApiHelper(private val activity: HomeActivity) {
                                 i.putExtra("ride_distance", mRegionObj.rideDistance.toString() + "")
                                 i.putExtra("latitude", activity.sourceLatitude)
                                 i.putExtra("op_drop_latitude", activity.destinationLatitude)
-                                i.putExtra("pickup_location_address", safePickupAddress())
+                                i.putExtra("pickup_location_address", params["pickup_location_address"])
                                 i.putExtra("ride_time", mRegionObj.rideTime.toString() + "")
                                 i.putExtra("driver_eta_time", mRegionObj.nearestDriverEta.toString() + "")
                                 i.putExtra("op_drop_longitude", activity.destinationLongitude)
@@ -3863,8 +3879,18 @@ class ApiHelper(private val activity: HomeActivity) {
                 params["slot_matched"] = mRegionObj.selected_slot_matched.toString() + ""
                 params["slot_hour"] = mRegionObj.slot_hour + ""
 
-                val shortSrc = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME_SHORT) ?: ""
-                params["short_picup_address"] = if (shortSrc.isEmpty()) safePickupAddress() else shortSrc
+                val sourceSource = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_SOURCE)
+                if (sourceSource == "SEARCH_RESULT") {
+                    val fullAddr = Preferences.get(activity.mContext, Preferences.KEY_SELECTED_SOURCE_FULL_ADDRESS)
+                    params["pickup_location_address"] = fullAddr.ifEmpty { safePickupAddress() }
+                    
+                    val dispName = Preferences.get(activity.mContext, Preferences.KEY_SELECTED_SOURCE_DISPLAY_NAME)
+                    params["short_picup_address"] = dispName.ifEmpty { params["pickup_location_address"] ?: "" }
+                } else {
+                    params["pickup_location_address"] = safePickupAddress()
+                    val shortSrc = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME_SHORT) ?: ""
+                    params["short_picup_address"] = if (shortSrc.isEmpty()) safePickupAddress() else shortSrc
+                }
 
                 if (!putCoordinatePairOrAbort(
                         params,
@@ -3936,7 +3962,7 @@ class ApiHelper(private val activity: HomeActivity) {
                                 i.putExtra("ride_distance", mRegionObj.rideDistance.toString() + "")
                                 i.putExtra("latitude", activity.sourceLatitude)
                                 i.putExtra("op_drop_latitude", activity.destinationLatitude)
-                                i.putExtra("pickup_location_address", safePickupAddress())
+                                i.putExtra("pickup_location_address", params["pickup_location_address"])
                                 i.putExtra("ride_time", mRegionObj.rideTime.toString() + "")
                                 i.putExtra("driver_eta_time", mRegionObj.nearestDriverEta.toString() + "")
                                 i.putExtra("op_drop_longitude", activity.destinationLongitude)

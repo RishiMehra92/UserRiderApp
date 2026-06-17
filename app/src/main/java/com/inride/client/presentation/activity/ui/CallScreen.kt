@@ -37,8 +37,11 @@ private val poppinsSemiBold = FontFamily(Font(R.font.poppins_semibold))
 // ── UI State ──
 
 data class CallUiState(
+    val engagementId: String = "",
+    val callerId: String = "",
     val callerName: String = "",
     val callerImage: String? = null,
+    val callerRole: String = "driver",
     val statusText: String = "Connecting...",
     val isSpeakerOn: Boolean = false,
     val isMuted: Boolean = false,

@@ -294,7 +294,12 @@ object AddressUtil {
      * If only coordinates are available, it triggers a synchronous geocode to resolve them.
      */
     fun getActualPickupAddress(context: android.content.Context): String {
+        val sourceSource = Preferences.get(context, Preferences.KEY_SOURCE_SOURCE) ?: ""
         val sourceName = Preferences.get(context, "KEY_SOURCE_NAME") ?: ""
+        
+        if (sourceSource == "SEARCH_RESULT" && sourceName.isNotEmpty()) {
+            return sourceName
+        }
         val geocodedPlace = Preferences.get(context, Preferences.KEY_CURRENT_LOCATION) ?: ""
         
         var resolved = if (isPlaceHolderLabel(sourceName, context)) {

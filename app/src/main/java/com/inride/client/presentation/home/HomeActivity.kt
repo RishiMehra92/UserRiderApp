@@ -753,6 +753,8 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
     // Uses a coroutine job instead of Handler/Runnable so it auto-cancels on destroy
     // with no risk of leaking the activity or accumulating runnables.
     private var busyStateSnapshot: MutableMap<Int?, Boolean> = mutableMapOf()
+    private var mapUpdateJob: kotlinx.coroutines.Job? = null
+    var pendingRideCancelIntent: Intent? = null
     private var etaStateSnapshot: MutableMap<Int?, Int?> = mutableMapOf()
     private var markerWatcherJob: kotlinx.coroutines.Job? = null
 
@@ -1068,17 +1070,21 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
 
         // Handle Ride Cancel from StartBidActivity or Notifications
         val rideCancel = intent.getStringExtra("RideCancel")
+        logger.w("RideCancelLaunch: onCreate received intent with RideCancel=$rideCancel, is_reallocation_push=${intent.getBooleanExtra("is_reallocation_push", false)}")
+        
         if (!rideCancel.isNullOrEmpty() || intent.getBooleanExtra("is_reallocation_push", false)) {
             isRideCancelByUser = rideCancel
-            if (intent.getBooleanExtra("is_reallocation_push", false)) {
-                MyApplication.REF_SMART_APPLICATION?.getSocketRequestManager()?.disconnectSocket()
-                activeRideMapHelper.clearActiveRideMapData()
-                clearDriverMarkers()
-                clearHomeDriverMarkersOnly()
-                apiHelper.callApiLoginAccessToken()
-            } else {
-                handleRideCancelIntent(intent)
-            }
+            
+            // ALWAYS call API to get source of truth. The push payload is often missing rebooked_after_cancel!
+            MyApplication.REF_SMART_APPLICATION?.getSocketRequestManager()?.disconnectSocket()
+            activeRideMapHelper.clearActiveRideMapData()
+            clearDriverMarkers()
+            clearHomeDriverMarkersOnly()
+            
+            // Store the original intent so ApiHelper can pass it to handleRideCancelIntent if it's a normal cancel
+            pendingRideCancelIntent = intent
+            
+            apiHelper.callApiLoginAccessToken()
         }
 
         // Handle Book Again
@@ -1157,6 +1163,23 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         logger.w("RideCancelRestore: navigation target=FindDriverScreen (immediate)")
         openFindADriverScreen("RIDE_CANCEL")
     }
+
+    fun fallbackToNormalRideCancel() {
+        logger.w("RideCancelLaunch: API confirmed normal cancel (no reallocation). Executing handleRideCancelIntent fallback.")
+        val intentToUse = pendingRideCancelIntent ?: Intent().apply {
+            putExtra("RideCancel", "Yes")
+            putExtra("RideCancelSource", "API_FALLBACK")
+        }
+        handleRideCancelIntent(intentToUse)
+        
+        // Also animate Where To if it hasn't been done
+        lifecycleScope.launch {
+            kotlinx.coroutines.delay(300)
+            if (isRideCancelByUser.isNullOrEmpty()) {
+                animateWhereToBottomSheet()
+            }
+        }
+    }
     fun handleDriverCancelledRide(
         message: String,
         engagementId: String,
@@ -1190,6 +1213,31 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         val isDuplicate = isLocalCancelDuplicate(dedupeKey, flag)
         if (isDuplicate) {
             logger.d("$logTag: duplicate_ignored=true (local dedup), source=$source, engagement_id=$engagementId")
+            
+            // If the duplicate comes from the API refresh, it will contain the REAL timerDuration and sessionStarted.
+            // We should pass this to startReallocation so it can correct the fallback timer (e.g. 30s -> 60s)
+            // without re-triggering the UI side effects like recreating the map ripple.
+            if (source == "RIDE_STATUS_STATE_COLLECT" && timerDuration != null) {
+                logger.d("$logTag: Duplicate but has real timer data from API. Bypassing dedup to update timer.")
+                arrivingViewModel.startReallocation(
+                    engagementId = engagementId,
+                    pickupAddress = pickupAddress,
+                    dropAddress = dropAddress,
+                    pickupLat = pickupLat,
+                    pickupLng = pickupLng,
+                    dropLat = dropLat,
+                    dropLng = dropLng,
+                    fare = fare,
+                    currency = currency,
+                    paymentDesc = paymentDesc,
+                    warning = warning,
+                    timerDuration = timerDuration,
+                    sessionId = sessionId,
+                    showTimeoutImmediately = showTimeoutImmediately || (flag == 402),
+                    sessionStarted = sessionStarted,
+                    rebookedAfterCancel = rebookedAfterCancel
+                )
+            }
             return
         }
         
@@ -1849,10 +1897,12 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
 
         topBehaviour = TopSheetBehavior.from<View>(topBarAnimation!!)
 
+        val isRideCancelIntent = !intent.getStringExtra("RideCancel").isNullOrEmpty() || intent.getBooleanExtra("is_reallocation_push", false)
+
         if (Preferences.get(
                 mContext,
                 Preferences.LAST_SESSION_DATA
-            ) != "" && !restoreRideOnCreate
+            ) != "" && !restoreRideOnCreate && !isRideCancelIntent
         ) {
             val i = Intent(mContext, StartBidActivity::class.java)
             startActivity(i)
@@ -2191,6 +2241,13 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         }
 
         binding!!.includeFindDriver.imgDestinationRight.setSafeOnClickListener {
+            val currentDestName = Preferences.get(mContext, Preferences.KEY_DESTINATION_NAME) ?: ""
+            val currentDestLat = Preferences.get(mContext, Preferences.KEY_DESTINATION_LAT) ?: "0.0"
+            val currentDestLng = Preferences.get(mContext, Preferences.KEY_DESTINATION_LONG) ?: "0.0"
+            android.util.Log.d(
+                "MAP_DEST_DEBUG",
+                "edit_clicked - current_destination_name: $currentDestName, current_destination_lat: $currentDestLat, current_destination_lng: $currentDestLng"
+            )
             logger.d("EDIT_ROUTE_STATE_ON_EDIT_CLICK: isEditRouteFlow=$isEditRouteFlow, cameFromFindDriver=$cameFromFindDriver, currentScreen=${rideStateManager.currentPanel}, sourceName='${selectedSourceLocation?.address}', destinationName='${selectedDestinationLocation?.address}'")
             logger.d("EDIT_ROUTE_CLICKED: transitioning from Find Driver to Set Destination")
             isEditRouteFlow = true
@@ -2368,16 +2425,17 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
 
         llRideCancelledStatus = binding!!.includeFindDriver.relativeFindDriver
         //Ride Cancel — go straight to vehicle listing so user can rebook quickly
-        if ((isRideCancelByUser != null && !isRideCancelByUser.equals("", ignoreCase = true)) || intent.getBooleanExtra("is_reallocation_push", false)) {
-            if (intent.getBooleanExtra("is_reallocation_push", false)) {
-                MyApplication.REF_SMART_APPLICATION?.getSocketRequestManager()?.disconnectSocket()
-                activeRideMapHelper.clearActiveRideMapData()
-                clearDriverMarkers()
-                clearHomeDriverMarkersOnly()
-                apiHelper.callApiLoginAccessToken()
-            } else {
-                handleRideCancelIntent(intent)
-            }
+        if (!isRideCancelByUser.isNullOrEmpty() || intent.getBooleanExtra("is_reallocation_push", false)) {
+            // ALWAYS call API to get source of truth. The push payload is often missing rebooked_after_cancel!
+            MyApplication.REF_SMART_APPLICATION?.getSocketRequestManager()?.disconnectSocket()
+            activeRideMapHelper.clearActiveRideMapData()
+            clearDriverMarkers()
+            clearHomeDriverMarkersOnly()
+            
+            // Store the original intent so ApiHelper can pass it to handleRideCancelIntent if it's a normal cancel
+            pendingRideCancelIntent = intent
+            
+            apiHelper.callApiLoginAccessToken()
         }
 
         // Handle Book Again on creation (Already handled early in onCreate for UI state sync)
@@ -2554,9 +2612,10 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                         )
                     },
                     onUpdateCurrentLocation = {
-                        // Use 0 padding so the map camera center perfectly matches the absolute screen center
-                        // where the PlacePicker pin is drawn, and the native Google logo is covered by the bottom sheet.
-                        mMap?.setPadding(0, 0, 0, 0)
+                        // Calculate padding for bottom sheet to align pin with map target
+                        val density = resources.displayMetrics.density
+                        val paddingPx = (230 * density).toInt()
+                        mMap?.setPadding(0, 0, 0, paddingPx)
                         currentEditFocus = false
                         isRidePlacePickerSession = true
                         showComposeWhereToSheet(false)
@@ -2576,8 +2635,8 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                         binding?.composePlacePicker?.visibility = View.VISIBLE
 
                         val currentPickup = LatLng(
-                            arrivingState.pickupLocation?.latitude ?: currentLatitude,
-                            arrivingState.pickupLocation?.longitude ?: currentLongitude
+                            arrivingState.initialPickupLocation?.latitude ?: arrivingState.pickupLocation?.latitude ?: currentLatitude,
+                            arrivingState.initialPickupLocation?.longitude ?: arrivingState.pickupLocation?.longitude ?: currentLongitude
                         )
                         mMap?.moveCamera(CameraUpdateFactory.newLatLngZoom(currentPickup, 17f))
 
@@ -2592,6 +2651,25 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                                 .fillColor(android.graphics.Color.parseColor("#261976D2"))      // 15% opaque blue fill
                                 .strokeWidth(3f)
                         )
+
+                        // Immediately validate the initial confirm-enabled state against the
+                        // current camera position. The camera was just moved to currentPickup,
+                        // so distance ≈ 0 and the button should always be enabled at open time.
+                        // This prevents stale isConfirmEnabled=false from a previous session
+                        // from leaking into the new session (belt-and-suspenders safety check).
+                        val camTarget = mMap?.cameraPosition?.target
+                        if (camTarget != null) {
+                            val initialDist = com.google.maps.android.SphericalUtil.computeDistanceBetween(currentPickup, camTarget)
+                            placePickerState.isConfirmEnabled = initialDist <= com.inride.client.presentation.home.helper.MapHelper.GEOFENCE_RADIUS_METERS
+                            android.util.Log.d(
+                                "GEOFENCE",
+                                "initial_geofence_check: dist=${initialDist.toInt()}m, enabled=${placePickerState.isConfirmEnabled}"
+                            )
+                        } else {
+                            // Camera not ready — default to enabled since marker starts at center
+                            placePickerState.isConfirmEnabled = true
+                        }
+
                         android.util.Log.d(
                             "GEOFENCE",
                             "geofence_circle_drawn: center=$currentPickup radius=${com.inride.client.presentation.home.helper.MapHelper.GEOFENCE_RADIUS_METERS}m"
@@ -2733,8 +2811,8 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             mMap?.isMyLocationEnabled = true
         }
 
-        // 7. Reset coordinates and preferences if in IDLE state
-        if (rideStateManager.currentPanel == HomeRidePanel.IDLE) {
+        // 7. Reset coordinates and preferences if in IDLE state (but not if editing the current route)
+        if (rideStateManager.currentPanel == HomeRidePanel.IDLE && !isEditRouteFlow && !cameFromFindDriver) {
             destinationLatitude = 0.0
             destinationLongitude = 0.0
 
@@ -3709,7 +3787,18 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             Preferences.save(mContext, Preferences.KEY_DESTINATION_NAME_DISPLAY, uiDisplayName)
             Preferences.save(mContext, "KEY_LAST_CONFIRMED_DESTINATION_NAME", apiAddress)
 
-            val fullAddress = if (!item.addressDes.isNullOrBlank()) "${item.addressName}, ${item.addressDes}" else apiAddress
+            android.util.Log.d(
+                "MAP_DEST_DEBUG",
+                "home_recent_selected - destination_name: $uiDisplayName, lat: $latitude, lng: $longitude"
+            )
+
+            val fullAddress = if (tabName == "Saved") {
+                apiAddress
+            } else if (!item.addressDes.isNullOrBlank()) {
+                "${item.addressName}, ${item.addressDes}"
+            } else {
+                apiAddress
+            }
             Preferences.save(mContext, Preferences.KEY_DESTINATION_SOURCE, "SEARCH_RESULT")
             Preferences.save(mContext, Preferences.KEY_SELECTED_DEST_DISPLAY_NAME, uiDisplayName)
             Preferences.save(mContext, Preferences.KEY_SELECTED_DEST_FULL_ADDRESS, fullAddress)
@@ -3765,6 +3854,17 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, latitude.toString())
             Preferences.save(mContext, Preferences.KEY_SOURCE_LONG, longitude.toString())
             
+            val fullAddress = if (tabName == "Saved") {
+                apiAddress
+            } else if (!item.addressDes.isNullOrBlank()) {
+                "${item.addressName}, ${item.addressDes}"
+            } else {
+                apiAddress
+            }
+            Preferences.save(mContext, Preferences.KEY_SOURCE_SOURCE, "SEARCH_RESULT")
+            Preferences.save(mContext, Preferences.KEY_SELECTED_SOURCE_DISPLAY_NAME, uiDisplayName)
+            Preferences.save(mContext, Preferences.KEY_SELECTED_SOURCE_FULL_ADDRESS, fullAddress)
+
             // For source, we only have KEY_SOURCE_NAME. Let's save the uiDisplayName so the UI looks nice.
             // The API will receive uiDisplayName if we do this. But wait, if we want the backend to get the real address,
             // we probably need a KEY_SOURCE_NAME_DISPLAY too, or we accept that pickup address shows as "H" in API.
@@ -4142,6 +4242,10 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             if (isSourceSelection) {
                 selectedSourceLocation = location
                 // Sync across all pickup keys (CURRENT_LOCATION, SHORT, etc.) to prevent stale API values
+                val fullAddress = if (result.secondaryText.isNotBlank()) "${result.primaryText}, ${result.secondaryText}" else result.primaryText
+                Preferences.save(mContext, Preferences.KEY_SOURCE_SOURCE, "SEARCH_RESULT")
+                Preferences.save(mContext, Preferences.KEY_SELECTED_SOURCE_DISPLAY_NAME, result.primaryText)
+                Preferences.save(mContext, Preferences.KEY_SELECTED_SOURCE_FULL_ADDRESS, fullAddress)
                 AddressUtil.syncPickupAddress(mContext, addressForApi)
                 updatePickupManualSelection(true)
                 Preferences.save(mContext, Preferences.SELECTED_PLACE, "PLACE_CLICK")
@@ -4205,6 +4309,10 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
 
             if (isSourceSelection) {
                 selectedSourceLocation = location
+                val fullAddress = if (result.secondaryText.isNotBlank()) "${result.primaryText}, ${result.secondaryText}" else result.primaryText
+                Preferences.save(mContext, Preferences.KEY_SOURCE_SOURCE, "SEARCH_RESULT")
+                Preferences.save(mContext, Preferences.KEY_SELECTED_SOURCE_DISPLAY_NAME, result.primaryText)
+                Preferences.save(mContext, Preferences.KEY_SELECTED_SOURCE_FULL_ADDRESS, fullAddress)
                 Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, addressName)
                 Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, result.lat.toString())
                 Preferences.save(mContext, Preferences.KEY_SOURCE_LONG, result.lng.toString())
@@ -4797,6 +4905,14 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         }
 
         logger.d("JOURNEY_LOG: openFindADriverScreen continuing (isRideActive=false or isCancellation)")
+
+        // Disable confirm buttons by default until region/fare API responds
+        binding!!.includeFindDriver.buttonConfirmRequest.isClickable = false
+        binding!!.includeFindDriver.buttonConfirmRequest.isEnabled = false
+        binding!!.includeFindDriver.buttonConfirmRequest.alpha = 0.5f
+        binding!!.includeFindDriver.buttonConfirmSchedule.isClickable = false
+        binding!!.includeFindDriver.buttonConfirmSchedule.isEnabled = false
+        binding!!.includeFindDriver.buttonConfirmSchedule.alpha = 0.5f
 
         // Save current destination to Recent search (local + backend)
         val destName = Preferences.get(mContext, Preferences.KEY_DESTINATION_NAME) ?: ""
@@ -5509,16 +5625,26 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             )
 
             if (isRorRide) {
-                val polylineSrc = activeRideMapHelper.getDriverMarkerPosition()
-                    ?: com.google.android.gms.maps.model.LatLng(driverLat, driverLng)
-                // Clear single polyline cache/rendering first by passing null to updateRidePolyline
-                activeRideMapHelper.removeActiveRidePolyline()
-                activeRideMapHelper.updateRorPolylines(
-                    driverLoc = polylineSrc,
-                    activeTarget = state.activeTargetLocation!!,
-                    finalTarget = state.dropLocation!!
-                )
+                // Draw 2 distinct polylines for ROR ride:
+                // 1. Driver -> First Customer Drop (activeTargetLocation)
+                // 2. Pickup -> Drop
+                val activeTarget = state.activeTargetLocation
+                if (activeTarget != null && state.pickupLocation != null && state.dropLocation != null) {
+                    val driverStartLoc = activeRideMapHelper.getDriverMarkerPosition()
+                        ?: com.google.android.gms.maps.model.LatLng(driverLat, driverLng)
+                        
+                    logger.d("ROR_POLYLINE: HomeActivity triggering updateRorPolylines")
+                    activeRideMapHelper.updateRorPolylines(
+                        src1 = driverStartLoc,
+                        dst1 = activeTarget,
+                        src2 = state.pickupLocation,
+                        dst2 = state.dropLocation
+                    )
+                } else {
+                    logger.d("ROR_POLYLINE: Skipping updateRorPolylines. activeTarget=$activeTarget, pickup=${state.pickupLocation}, drop=${state.dropLocation}")
+                }
             } else {
+                logger.d("ROR_POLYLINE: isRorRide is FALSE! status=${state.currentStatus}, isRor=${state.isRor}, activeTarget=${state.activeTargetLocation}, drop=${state.dropLocation}")
                 if (targetLocation != null) {
                     // Use the marker's current animated position as the polyline source so the
                     // route line always originates from where the car icon is visually shown on
@@ -6297,6 +6423,11 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 Preferences.get(mContext, Preferences.KEY_LONGITUDE).toDouble()
             )
             val fullAddress = data.getStringExtra("fullAddress")
+
+            android.util.Log.d(
+                "MAP_DEST_DEBUG",
+                "find_driver_received_updated_destination - lat: $latitude, lng: $longitude"
+            )
 
             Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, latitude.toString() + "")
             Preferences.save(mContext, Preferences.KEY_SOURCE_LONG, longitude.toString() + "")
@@ -7593,6 +7724,15 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
 
     fun changeConfirmButtonName(name: String?) {
         selectedVehicleNameState = name ?: ""
+        
+        // Enable confirm buttons when region data is populated
+        binding!!.includeFindDriver.buttonConfirmRequest.isClickable = true
+        binding!!.includeFindDriver.buttonConfirmRequest.isEnabled = true
+        binding!!.includeFindDriver.buttonConfirmRequest.alpha = 1.0f
+        binding!!.includeFindDriver.buttonConfirmSchedule.isClickable = true
+        binding!!.includeFindDriver.buttonConfirmSchedule.isEnabled = true
+        binding!!.includeFindDriver.buttonConfirmSchedule.alpha = 1.0f
+
         if (!isScheduleON) {
             binding!!.includeFindDriver.buttonConfirmRequest.text =
                 getResources().getString(R.string.select) + " " + name
@@ -8585,6 +8725,9 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                                 Preferences.KEY_SOURCE_NAME_SHORT,
                                 asyncAddress
                             )
+                            Preferences.save(mContext, Preferences.KEY_SOURCE_SOURCE, "SET_ON_MAP")
+                            Preferences.save(mContext, Preferences.KEY_SELECTED_SOURCE_DISPLAY_NAME, asyncAddress)
+                            Preferences.save(mContext, Preferences.KEY_SELECTED_SOURCE_FULL_ADDRESS, asyncAddress)
                             whereToState = whereToState.copy(sourceText = asyncAddress)
                             skipNextSearchTrigger = true
                             binding!!.includeHomeInitial.editTextSearchInitial.setText(asyncAddress)
@@ -8721,6 +8864,11 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             destinationLatitude = selectedLatSetOnMap
             destinationLongitude = selectedLongSetOnMap
 
+            android.util.Log.d(
+                "MAP_DEST_DEBUG",
+                "find_driver_received_updated_destination - lat: $selectedLatSetOnMap, lng: $selectedLongSetOnMap"
+            )
+
             // Set destination search text immediately so it's ready when vehicle listing shows
             destinationSearchText = selectedPlaceSetOnMap
             logger.d("SetOnMap: OPEN_PLACE_DEST - destinationSearchText='$destinationSearchText', selectedPlaceSetOnMap='$selectedPlaceSetOnMap'")
@@ -8753,6 +8901,16 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 address = selectedPlaceSetOnMap,
                 lat = selectedLatSetOnMap,
                 lng = selectedLongSetOnMap
+            )
+
+            android.util.Log.d(
+                "MAP_DEST_DEBUG",
+                "destination_confirmed - confirmed_address: $selectedPlaceSetOnMap, confirmed_lat: $selectedLatSetOnMap, confirmed_lng: $selectedLongSetOnMap"
+            )
+
+            android.util.Log.d(
+                "MAP_DEST_DEBUG",
+                "returning_to_find_driver - lat: $selectedLatSetOnMap, lng: $selectedLongSetOnMap"
             )
 
             // Transition directly to Find Driver screen instead of showing WhereTo briefly (Requirement)
@@ -8904,10 +9062,25 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             destinationSearchText = selectedPlaceSetOnMap
             logger.d("SetOnMap: OPEN_PLACE_DEST_MAPMARKER - destinationSearchText='$destinationSearchText'")
 
+            android.util.Log.d(
+                "MAP_DEST_DEBUG",
+                "find_driver_received_updated_destination - lat: $selectedLatSetOnMap, lng: $selectedLongSetOnMap"
+            )
+
             selectedDestinationLocation = com.inride.client.domain.models.LocationModel(
                 address = selectedPlaceSetOnMap,
                 lat = selectedLatSetOnMap,
                 lng = selectedLongSetOnMap
+            )
+
+            android.util.Log.d(
+                "MAP_DEST_DEBUG",
+                "destination_confirmed - confirmed_address: $selectedPlaceSetOnMap, confirmed_lat: $selectedLatSetOnMap, confirmed_lng: $selectedLongSetOnMap"
+            )
+
+            android.util.Log.d(
+                "MAP_DEST_DEBUG",
+                "returning_to_find_driver - lat: $selectedLatSetOnMap, lng: $selectedLongSetOnMap"
             )
 
             openFindADriverScreen("OPEN_PLACE_DEST_MAPMARKER")

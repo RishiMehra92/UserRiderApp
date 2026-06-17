@@ -295,6 +295,7 @@ class ArrivingDriverViewModel @Inject constructor(
             } else {
                 engagement.pickupLongitude
             }
+            val newPickup = parseLatLng(finalPickupLat, finalPickupLng)
 
             state.copy(
                 ridePhase = phase,
@@ -320,7 +321,8 @@ class ArrivingDriverViewModel @Inject constructor(
 
                 driverInfo = mergedDriverInfo,
 
-                pickupLocation = parseLatLng(finalPickupLat, finalPickupLng) ?: state.pickupLocation,
+                pickupLocation = newPickup ?: state.pickupLocation,
+                initialPickupLocation = state.initialPickupLocation ?: newPickup,
                 dropLocation = parseLatLng(
                     engagement.opDropLatitude, engagement.opDropLongitude
                 ) ?: state.dropLocation,
@@ -390,6 +392,8 @@ class ArrivingDriverViewModel @Inject constructor(
             _uiState.update { it.copy(isReallocating = false) }
             reallocationTimerJob?.cancel()
             stopReallocationPolling()
+            repository.savePreference(Preferences.KEY_REALLOCATION_EXPIRY_MS, "0")
+            repository.savePreference(Preferences.KEY_REALLOCATION_DURATION_SEC, "0")
 
             // Reconnect sockets immediately
             val context = MyApplication.getInstance()
@@ -419,8 +423,12 @@ class ArrivingDriverViewModel @Inject constructor(
         // Start ETA polling when driver is en route or at pickup
         if (phase == RidePhase.ACCEPTED || phase == RidePhase.STARTED || phase == RidePhase.RIDE_ON_RIDE || phase == RidePhase.ARRIVED) {
             // Driver assigned — stop the looking-for-driver countdown
-            Log.d(TAG, "LOOKING_TIMER: driver assigned (phase=$phase) → stopping looking timer")
+            Log.d(TAG, "LOOKING_TIMER: driver assigned (phase=$phase) → stopping looking timer and clearing dialogs")
             stopLookingTimer()
+            _uiState.update { it.copy(
+                showLookingTimeoutDialog = false,
+                showReallocationTimeoutDialog = false
+            ) }
             startDriverTrackingForRide(
                 engagementId = engagement.engagementId?.toString() ?: "",
                 driverId = engagement.driverId?.toString() ?: "",
@@ -1165,16 +1173,19 @@ class ArrivingDriverViewModel @Inject constructor(
             }
             
             if (_uiState.value.isReallocating) {
-                if (uRealloc == 0 || (status != null && status != 0 && status != 20)) { // Assuming 0 is finding, 20 is ROR
-                    val driverAssigned = (status != null && status != 0 && status != 20)
-                    logger.d("parseEtaResponse: New driver assigned or reallocation ended (uRealloc=$uRealloc, status=$status). Stopping reallocation timer.")
-                    android.util.Log.w("REALLOC_TIMER", "parseEtaResponse: ⚠️ cancelling timer — uRealloc=$uRealloc status=$status")
+                // The ETA payload is for driver location, not session state. 
+                // We should only exit reallocation here if a driver is explicitly assigned.
+                // Timeouts are handled authoritatively by get_current_user_status (flag 131).
+                if (status != null && status != 0 && status != 20) { // Assuming 0 is finding, 20 is ROR
+                    val driverAssigned = true
+                    logger.d("parseEtaResponse: New driver assigned (status=$status). Stopping reallocation timer.")
+                    android.util.Log.w("REALLOC_TIMER", "parseEtaResponse: ⚠️ cancelling timer — status=$status")
                     
                     _uiState.update { state -> 
                         state.copy(
                             isReallocating = false,
-                            showReallocationTimeoutDialog = if (!driverAssigned) true else state.showReallocationTimeoutDialog,
-                            isLoading = if (!driverAssigned) false else state.isLoading
+                            showReallocationTimeoutDialog = false,
+                            isLoading = false
                         ) 
                     }
                     reallocationTimerJob?.cancel()
@@ -1247,12 +1258,13 @@ class ArrivingDriverViewModel @Inject constructor(
                 // Coordinates absent  = prev ride done, revert to normal single-polyline mode.
                 // However, if newStatus is explicitly 20 (ROR_ACCEPTED), we are definitely in ROR mode.
                 val hasActiveTarget = activeTargetLat != null && activeTargetLng != null
+                val isRorActive = (newStatus == 20 || (hasActiveTarget && isRorVal == 1)) && !baseCopied.isReallocating && baseCopied.ridePhase != RidePhase.WAITING_SESSION && baseCopied.ridePhase != RidePhase.REALLOCATING
                 baseCopied.copy(
                     isRor = isRorVal,
                     activeTargetLocation = activeTargetLoc,
                     activeRideStatus = activeRideStatusVal,
-                    isRideOnRideActive = newStatus == 20 || (hasActiveTarget && isRorVal == 1),
-                    showDriverFinishingBanner = newStatus == 20 || (hasActiveTarget && isRorVal == 1)
+                    isRideOnRideActive = isRorActive,
+                    showDriverFinishingBanner = isRorActive
                 )
             }
 
@@ -2246,6 +2258,7 @@ class ArrivingDriverViewModel @Inject constructor(
             isRebookedFlow -> (effectiveTimerSec - startVal).coerceAtLeast(0)
             else -> effectiveTimerSec
         }
+        val parsedPickup = parsedPickupLoc ?: _uiState.value.pickupLocation
 
         _uiState.update { state ->
             state.copy(
@@ -2255,7 +2268,8 @@ class ArrivingDriverViewModel @Inject constructor(
                 sessionId = sessionId ?: state.sessionId,
                 pickupAddress = pickupAddress ?: state.pickupAddress,
                 dropAddress = dropAddress ?: state.dropAddress,
-                pickupLocation = parsedPickupLoc ?: state.pickupLocation,
+                pickupLocation = parsedPickup,
+                initialPickupLocation = state.initialPickupLocation ?: parsedPickup,
                 dropLocation = parsedDropLoc ?: state.dropLocation,
                 fareAmount = fare?.toString() ?: state.fareAmount,
                 currency = currency ?: state.currency,
@@ -2309,6 +2323,10 @@ class ArrivingDriverViewModel @Inject constructor(
                 logger.d("startReallocation: keeping existing expiry=$existingExpiryMs instead of resetting.")
                 android.util.Log.d("REALLOC_TIMER", "startReallocation: KEEPING existing expiry=$existingExpiryMs remaining=${(existingExpiryMs - System.currentTimeMillis()) / 1000}s duration=$existingDurationSec")
             } else {
+                if (durationChanged) {
+                    logger.d("startReallocation: duration changed from $existingDurationSec to $timerSec, cancelling old timer job")
+                    reallocationTimerJob?.cancel()
+                }
                 val expiryMs = System.currentTimeMillis() + (timerSec.toLong() - effectiveSessionStarted.toLong()) * 1000L
                 repository.savePreference(Preferences.KEY_REALLOCATION_EXPIRY_MS, expiryMs.toString())
                 repository.savePreference(Preferences.KEY_REALLOCATION_DURATION_SEC, timerSec.toString())
@@ -2474,6 +2492,8 @@ class ArrivingDriverViewModel @Inject constructor(
 
     fun retryReallocation() {
         if (!_uiState.value.showReallocationTimeoutDialog) return
+        
+        cancelCancelRideNotification()
         _uiState.update { it.copy(showReallocationTimeoutDialog = false) }
 
         viewModelScope.launch {
@@ -2591,19 +2611,65 @@ class ArrivingDriverViewModel @Inject constructor(
 
     fun dismissReallocationTimeoutDialog() {
         if (!_uiState.value.showReallocationTimeoutDialog) return
-        _uiState.update { it.copy(showReallocationTimeoutDialog = false) }
 
-        viewModelScope.launch {
-            _uiEvents.emit(ArrivingUiEvent.NavigateToHome("RIDE_CANCEL_SILENT"))
+        cancelCancelRideNotification()
+
+        val state = _uiState.value
+        val idToCancel = state.engagementId.ifEmpty { state.sessionId }
+        
+        if (idToCancel.isNotEmpty()) {
+            logger.d("dismissReallocationTimeoutDialog: Calling cancel API for engagement $idToCancel")
+            cancelMyBidForReallocation(idToCancel)
+        } else {
+            // Fallback if we somehow have no ID to cancel
+            stopReallocationPolling()
+            reallocationTimerJob?.cancel()
+            reallocationTimerJob = null
+            repository.savePreference(Preferences.KEY_REALLOCATION_EXPIRY_MS, "0")
+            repository.savePreference(Preferences.KEY_REALLOCATION_DURATION_SEC, "0")
+
+            repository.savePreference(Preferences.LAST_ENGAGEMENT_DATA, "")
+            repository.savePreference(Preferences.LAST_SESSION_DATA, "")
+            repository.savePreference(Preferences.LAST_RIDE_DATA, "")
+
+            _uiState.update { it.copy(
+                showReallocationTimeoutDialog = false,
+                isReallocating = false
+            ) }
+
+            viewModelScope.launch {
+                _uiEvents.emit(ArrivingUiEvent.NavigateToHome("RIDE_CANCEL_SILENT"))
+            }
         }
     }
 
     /** User tapped OK on the "no driver found" dialog — go home. */
     fun dismissLookingTimeoutDialog() {
         Log.d(TAG, "LOOKING_TIMER: dismissLookingTimeoutDialog → NavigateToHome")
+
+        // Stop session polling and looking timer so stale ticks cannot re-show the dialog
+        // on the next ride after the user taps OK.
+        stopSessionPolling()
+        stopLookingTimer()
+
+        // Clear session data so it is not restored on cold start
+        repository.savePreference(Preferences.LAST_ENGAGEMENT_DATA, "")
+        repository.savePreference(Preferences.LAST_SESSION_DATA, "")
+        repository.savePreference(Preferences.LAST_RIDE_DATA, "")
+
         _uiState.update { it.copy(showLookingTimeoutDialog = false) }
         viewModelScope.launch {
             _uiEvents.emit(ArrivingUiEvent.NavigateToHome())
+        }
+    }
+
+    private fun cancelCancelRideNotification() {
+        try {
+            val context = com.inride.client.core.util.MyApplication.getInstance()
+            val nm = context.getSystemService(android.content.Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
+            nm.cancel(com.inride.client.core.fcm.NotificationConstant.DRIVER_CANCEL_NOTIFICATION_ID)
+        } catch (e: Exception) {
+            e.printStackTrace()
         }
     }
 

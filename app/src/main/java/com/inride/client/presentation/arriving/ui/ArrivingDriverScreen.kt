@@ -213,7 +213,7 @@ fun ArrivingDriverScreenContent(
 
                     // ROR banner at the very top
                     AnimatedVisibility(
-                        visible = state.showDriverFinishingBanner,
+                        visible = state.showDriverFinishingBanner && !state.isReallocating && state.ridePhase != RidePhase.WAITING_SESSION && state.ridePhase != RidePhase.REALLOCATING,
                         enter = fadeIn() + slideInVertically { it },
                         exit = fadeOut() + slideOutVertically { it }
                     ) {

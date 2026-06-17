@@ -576,19 +576,62 @@ class MapHelper(val activity: HomeActivity) {
         activity.placePickerState.isLoading = true
         // Skip the first onCameraIdle geocode since we trigger one manually below
         activity.placePickerState.skipInitialShimmer = true
+        // Fix coordinates handoff: check memory, then preferences before fallback
+        val memoryLat = if (isSource) activity.sourceLatitude else activity.destinationLatitude
+        val memoryLng = if (isSource) activity.sourceLongitude else activity.destinationLongitude
+        
+        val prefLatKey = if (isSource) Preferences.KEY_SOURCE_LAT else Preferences.KEY_DESTINATION_LAT
+        val prefLngKey = if (isSource) Preferences.KEY_SOURCE_LONG else Preferences.KEY_DESTINATION_LONG
 
-        // Use the existing selected coordinate if available, otherwise fallback to GPS
-        val mapLat = if (isSource) {
-            if (activity.sourceLatitude != 0.0) activity.sourceLatitude else activity.currentLatitude
+        val prefLat = Preferences.get(activity.mContext, prefLatKey).toDoubleOrNull() ?: 0.0
+        val prefLng = Preferences.get(activity.mContext, prefLngKey).toDoubleOrNull() ?: 0.0
+
+        val deviceLat = activity.currentLatitude
+        val deviceLng = activity.currentLongitude
+
+        val chosenSource: String
+        val mapLat: Double
+        val mapLng: Double
+
+        if (memoryLat != 0.0 && memoryLng != 0.0) {
+            mapLat = memoryLat
+            mapLng = memoryLng
+            chosenSource = "current_destination"
+        } else if (prefLat != 0.0 && prefLng != 0.0) {
+            mapLat = prefLat
+            mapLng = prefLng
+            chosenSource = "preferences"
+        } else if (deviceLat != 0.0 && deviceLng != 0.0) {
+            mapLat = deviceLat
+            mapLng = deviceLng
+            chosenSource = "default"
         } else {
-            if (activity.destinationLatitude != 0.0) activity.destinationLatitude else activity.currentLatitude
+            // Fallback to default coordinates
+            mapLat = 22.572645 // Kolkata lat
+            mapLng = 88.363895 // Kolkata lng
+            chosenSource = "default"
         }
-        val mapLng = if (isSource) {
-            if (activity.sourceLongitude != 0.0) activity.sourceLongitude else activity.currentLongitude
-        } else {
-            if (activity.destinationLongitude != 0.0) activity.destinationLongitude else activity.currentLongitude
-        }
+
         val mapTargetLocation = LatLng(mapLat, mapLng)
+
+        // Log point 5 (and 9 on subsequent opens): MAP_DEST_DEBUG: set_on_map_opened
+        if (!isSource) {
+            android.util.Log.d(
+                "MAP_DEST_DEBUG",
+                """
+                set_on_map_opened - initial_camera_lat: $mapLat, initial_camera_lng: $mapLng, source_of_latlng: $chosenSource
+                Detailed sources:
+                - intentLatLng: not_passed
+                - savedPreferenceLatLng: ($prefLat, $prefLng)
+                - currentDestinationLatLng: ($memoryLat, $memoryLng)
+                - lastConfirmedDestinationLatLng: ${Preferences.get(activity.mContext, "KEY_LAST_CONFIRMED_DESTINATION_NAME")}
+                """.trimIndent()
+            )
+            android.util.Log.d(
+                "MAP_DEST_DEBUG",
+                "second_open_destination_source - chosen_source: $chosenSource, lat: $mapLat, lng: $mapLng"
+            )
+        }
 
         // Reset stale name so confirm won't send the previous session's address
         activity.selectedPlaceSetOnMap = ""
@@ -654,6 +697,12 @@ class MapHelper(val activity: HomeActivity) {
     }
 
     fun setOnMapDestinationClick() {
+        val destLat = activity.destinationLatitude
+        val destLng = activity.destinationLongitude
+        android.util.Log.d(
+            "MAP_DEST_DEBUG",
+            "opening_set_destination - passed_lat: $destLat, passed_lng: $destLng"
+        )
         logger.d("MapPadding: 5")
         val bottomPaddingPx = Utils.dpToPx(activity, 230)
         activity.mMap!!.setPadding(0, 0, 0, bottomPaddingPx)
@@ -1014,7 +1063,9 @@ class MapHelper(val activity: HomeActivity) {
             activity.pathToDropLocationPolyline!!.isVisible = false
         }
         logger.d("MapPadding: 9")
-        activity.mMap!!.setPadding(0, 0, 0, 0)
+        val density = activity.resources.displayMetrics.density
+        val paddingPx = (230 * density).toInt()
+        activity.mMap!!.setPadding(0, 0, 0, paddingPx)
 
         activity.binding!!.includeHomeInitial.whereToLayout.setVisibility(View.GONE)
         activity.menuImgView!!.visibility = View.GONE
@@ -1070,7 +1121,9 @@ class MapHelper(val activity: HomeActivity) {
         }
 
         logger.d("MapPadding: 10")
-        activity.mMap!!.setPadding(0, 0, 0, 0)
+        val density = activity.resources.displayMetrics.density
+        val paddingPx = (230 * density).toInt()
+        activity.mMap!!.setPadding(0, 0, 0, paddingPx)
 
         logger.d("longitude: ${activity.destinationLatitude}")
         activity.binding!!.includeHomeInitial.whereToLayout!!.setVisibility(View.GONE)

@@ -1,18 +1,11 @@
 package com.inride.client.presentation.activity
 
 import android.Manifest
-import android.content.BroadcastReceiver
-import android.content.Context
-import android.content.Intent
-import android.content.IntentFilter
 import android.content.pm.PackageManager
-import android.media.AudioAttributes
 import android.media.AudioManager
-import android.media.MediaPlayer
 import android.media.Ringtone
 import android.media.RingtoneManager
 import android.media.audiofx.AcousticEchoCanceler
-import android.media.audiofx.BassBoost
 import android.media.audiofx.NoiseSuppressor
 import android.os.Build
 import android.os.Bundle
@@ -27,299 +20,293 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
-
-import com.google.gson.Gson
-import com.google.gson.JsonObject
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import com.inride.client.R
 import com.inride.client.core.base.BaseActivity
-import com.inride.client.core.common.Preferences
-import com.inride.client.core.network.retrofit.ApiClient
-import com.inride.client.core.network.retrofit.ApiInterface
-import com.inride.client.core.util.MyApplication
-import com.inride.client.domain.models.LoginOtp.LastEngagementInfo
+import com.inride.client.core.call.CallManager
+import com.inride.client.core.call.CallState
 import com.inride.client.presentation.activity.ui.CallScreen
 import com.inride.client.presentation.activity.ui.CallUiState
-import com.inride.client.presentation.incomingcall.ChatNotificationRequest
-import com.inride.client.presentation.incomingcall.NotificationMessageRequest
 import com.inride.client.presentation.theme.InRideTheme
-
-import retrofit2.Call
-import retrofit2.Callback
-import retrofit2.Response
-import java.io.IOException
+import kotlinx.coroutines.launch
 
 class CallActivity : BaseActivity() {
 
     private var uiState by mutableStateOf(CallUiState())
 
-    private var mAudioMgr: AudioManager? = null
-    private var lastEngagementInfo: LastEngagementInfo? = null
-    private var callerName: String = ""
-    private var callerID: String = ""
-    private var callStatus: String = ""
-
-    private var mEchoCanceler: AcousticEchoCanceler? = null
-    private var mNoiseSuppressor: NoiseSuppressor? = null
-    private var audioSessionId = 0
+    private var audioManager: AudioManager? = null
     private var ringtone: Ringtone? = null
-    private var countDownTimer: CountDownTimer? = null
-    private var mediaPlayer: MediaPlayer? = null
+    private var ringtoneTimer: CountDownTimer? = null
+    private var echoCanceler: AcousticEchoCanceler? = null
+    private var noiseSuppressor: NoiseSuppressor? = null
     private val mainHandler = Handler(Looper.getMainLooper())
-    private var timerRunnable: Runnable? = null
-    private var timerStartTime: Long = 0
+    private var callTimerRunnable: Runnable? = null
+    private var callStartTime: Long = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // Read intent extras
-        callerName = intent.getStringExtra("callerName").orEmpty()
-        callerID = intent.getStringExtra("callerID").orEmpty()
-        val callerImage = intent.getStringExtra("callerImage")
-
-        val isIncoming = callerID.isEmpty()
-        callStatus = if (callerName.equals("Incoming", ignoreCase = true)) "Incoming" else ""
+        // ── Parse intent extras ──
+        val engagementId = intent.getStringExtra(EXTRA_ENGAGEMENT_ID).orEmpty()
+        val callerId     = intent.getStringExtra(EXTRA_CALLER_ID).orEmpty()
+        val callerName   = intent.getStringExtra(EXTRA_CALLER_NAME).orEmpty()
+        val callerRole   = intent.getStringExtra(EXTRA_CALLER_ROLE).orEmpty()
+        val callerImage  = intent.getStringExtra(EXTRA_CALLER_IMAGE)
+        val isIncoming   = intent.getBooleanExtra(EXTRA_IS_INCOMING, true)
 
         uiState = uiState.copy(
-            callerName = callerName,
-            callerImage = callerImage,
-            isCallConnected = !isIncoming,
+            engagementId  = engagementId,
+            callerId      = callerId,
+            callerName    = callerName,
+            callerRole    = callerRole,
+            callerImage   = callerImage,
             isIncomingCall = isIncoming,
-            statusText = if (isIncoming) "Connecting..." else ""
+            isCallConnected = false,
+            statusText    = if (isIncoming) "Incoming Call" else "Calling…"
         )
 
-        // Set Compose content
         setContent {
             InRideTheme {
                 CallScreen(
-                    state = uiState,
+                    state          = uiState,
                     onSpeakerClick = { toggleSpeaker() },
-                    onMuteClick = { toggleMute() },
-                    onEndCallClick = { endCall() },
-                    onAcceptClick = { acceptCall() },
-                    onRejectClick = { rejectCall() }
+                    onMuteClick    = { toggleMute() },
+                    onEndCallClick = { handleEndCall() },
+                    onAcceptClick  = { handleAccept() },
+                    onRejectClick  = { handleReject() }
                 )
             }
         }
 
-        // Audio setup
         setupAudio()
+        requestMicPermissionIfNeeded()
 
-        // Permission check
+        // Connect call socket
+        CallManager.connect(this)
+
+        // Outgoing call — initiate after socket connects (CallManager handles call:accepted)
+        if (!isIncoming && callerId.isNotEmpty()) {
+            val myName = com.inride.client.core.common.Preferences.get(this,
+                com.inride.client.core.common.Preferences.USER_NAME).ifEmpty { "Customer" }
+            CallManager.initiateCall(engagementId, callerId, callerRole, myName)
+        }
+
+        // Start ringtone for incoming calls
+        if (isIncoming) startRinging()
+
+        observeCallState()
+    }
+
+    // ── Observe CallManager state ─────────────────────────────────────────────
+
+    private fun observeCallState() {
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                CallManager.callState.collect { state ->
+                    Log.d(TAG, "CallState → $state")
+                    when (state) {
+                        is CallState.Active -> {
+                            stopRinging()
+                            uiState = uiState.copy(
+                                isCallConnected = true,
+                                isIncomingCall  = false,
+                                statusText      = "00:00"
+                            )
+                            startCallTimer()
+                        }
+                        is CallState.Ended -> {
+                            stopRinging()
+                            stopCallTimer()
+                            finish()
+                        }
+                        is CallState.Error -> {
+                            stopRinging()
+                            stopCallTimer()
+                            Toast.makeText(this@CallActivity, state.message, Toast.LENGTH_SHORT).show()
+                            finish()
+                        }
+                        is CallState.Ringing -> {
+                            // Update caller info if arriving from socket (foreground launch)
+                            if (uiState.engagementId.isEmpty()) {
+                                uiState = uiState.copy(
+                                    engagementId  = state.engagementId,
+                                    callerId      = state.callerId,
+                                    callerName    = state.callerName,
+                                    callerRole    = state.callerRole,
+                                    callerImage   = state.callerImage.ifEmpty { null },
+                                    isIncomingCall = true,
+                                    statusText    = "Incoming Call"
+                                )
+                                startRinging()
+                            }
+                        }
+                        else -> {}
+                    }
+                }
+            }
+        }
+    }
+
+    // ── User actions ──────────────────────────────────────────────────────────
+
+    private fun handleAccept() {
+        stopRinging()
+        uiState = uiState.copy(statusText = "Connecting…")
+        CallManager.acceptCall(uiState.engagementId)
+    }
+
+    private fun handleReject() {
+        stopRinging()
+        CallManager.rejectCall(uiState.engagementId)
+        finish()
+    }
+
+    private fun handleEndCall() {
+        stopCallTimer()
+        CallManager.endCall()
+        finish()
+    }
+
+    private fun toggleSpeaker() {
+        val am = audioManager ?: return
+        am.isSpeakerphoneOn = !am.isSpeakerphoneOn
+        uiState = uiState.copy(isSpeakerOn = am.isSpeakerphoneOn)
+    }
+
+    private fun toggleMute() {
+        val am = audioManager ?: return
+        am.isMicrophoneMute = !am.isMicrophoneMute
+        CallManager.setMuted(am.isMicrophoneMute)
+        uiState = uiState.copy(isMuted = am.isMicrophoneMute)
+    }
+
+    // ── Audio ─────────────────────────────────────────────────────────────────
+
+    private fun setupAudio() {
+        audioManager = getSystemService(AUDIO_SERVICE) as AudioManager
+        audioManager?.mode = AudioManager.MODE_IN_COMMUNICATION
+        audioManager?.isSpeakerphoneOn = false
+
+        // Hardware echo cancellation / noise suppression for earpiece calls
+        try {
+            val dummyId = audioManager.hashCode()
+            if (AcousticEchoCanceler.isAvailable())
+                echoCanceler = AcousticEchoCanceler.create(dummyId)?.apply { enabled = true }
+            if (NoiseSuppressor.isAvailable())
+                noiseSuppressor = NoiseSuppressor.create(dummyId)?.apply { enabled = true }
+        } catch (_: Exception) {}
+    }
+
+    private fun startRinging() {
+        val am = audioManager ?: return
+        am.setStreamVolume(
+            AudioManager.STREAM_RING,
+            am.getStreamMaxVolume(AudioManager.STREAM_RING),
+            0
+        )
+        val uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
+        ringtone = RingtoneManager.getRingtone(applicationContext, uri)?.apply {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                audioAttributes = android.media.AudioAttributes.Builder()
+                    .setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION_RINGTONE)
+                    .setContentType(android.media.AudioAttributes.CONTENT_TYPE_MUSIC)
+                    .build()
+                isLooping = true
+            }
+            play()
+        }
+        // Auto-dismiss after 30 seconds if not answered
+        ringtoneTimer?.cancel()
+        ringtoneTimer = object : CountDownTimer(30_000, 1_000) {
+            override fun onTick(ms: Long) {}
+            override fun onFinish() {
+                CallManager.rejectCall(uiState.engagementId)
+                finish()
+            }
+        }.start()
+    }
+
+    private fun stopRinging() {
+        ringtoneTimer?.cancel()
+        ringtoneTimer = null
+        ringtone?.takeIf { it.isPlaying }?.stop()
+        ringtone = null
+        audioManager?.mode = AudioManager.MODE_IN_COMMUNICATION
+    }
+
+    // ── Call timer ────────────────────────────────────────────────────────────
+
+    private fun startCallTimer() {
+        callStartTime = System.currentTimeMillis()
+        callTimerRunnable = object : Runnable {
+            override fun run() {
+                val elapsed = (System.currentTimeMillis() - callStartTime) / 1000
+                val mins = elapsed / 60
+                val secs = elapsed % 60
+                uiState = uiState.copy(statusText = String.format("%02d:%02d", mins, secs))
+                mainHandler.postDelayed(this, 1_000)
+            }
+        }
+        mainHandler.post(callTimerRunnable!!)
+    }
+
+    private fun stopCallTimer() {
+        callTimerRunnable?.let { mainHandler.removeCallbacks(it) }
+        callTimerRunnable = null
+    }
+
+    // ── Permissions ───────────────────────────────────────────────────────────
+
+    private fun requestMicPermissionIfNeeded() {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO)
             != PackageManager.PERMISSION_GRANTED
         ) {
-            ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.RECORD_AUDIO), 2)
-        }
-
-        // Handle incoming vs outgoing
-        if (callStatus.equals("Incoming", ignoreCase = true)) {
-            initiateRingtone()
-            playRingtone()
-            uiState = uiState.copy(statusText = "Incoming Call")
-        }
-
-        if (callerID.isNotEmpty()) {
-            uiState = uiState.copy(isCallConnected = true)
-            initiateCall()
-        } else {
-            uiState = uiState.copy(isCallConnected = false)
-            acknowledgeReadyToReceiveCall()
-            uiState = uiState.copy(statusText = "Connecting...")
+            ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.RECORD_AUDIO), RC_MIC)
         }
     }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int, permissions: Array<String>, grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == RC_MIC && grantResults.getOrNull(0) != PackageManager.PERMISSION_GRANTED) {
+            Toast.makeText(this, getString(R.string.unable_to_place_call), Toast.LENGTH_SHORT).show()
+            finish()
+        }
+    }
+
+    // ── Lifecycle ─────────────────────────────────────────────────────────────
 
     override fun onResume() {
         super.onResume()
         activity = this
     }
 
-    // ── Audio Setup ──
-
-    private fun setupAudio() {
-        mAudioMgr = getSystemService(AUDIO_SERVICE) as AudioManager?
-        mAudioMgr?.mode = AudioManager.MODE_IN_COMMUNICATION
-        mAudioMgr?.isSpeakerphoneOn = false
-
-        try {
-            val silentPlayer = MediaPlayer().apply {
-                @Suppress("DEPRECATION")
-                setAudioStreamType(AudioManager.STREAM_VOICE_CALL)
-                setVolume(0f, 0f)
-                prepare()
-            }
-            audioSessionId = silentPlayer.audioSessionId
-            BassBoost(0, audioSessionId).enabled = true
-        } catch (e: Exception) {
-            Log.e("AudioEffect", "Error initializing audio effects", e)
-        }
-
-        if (AcousticEchoCanceler.isAvailable()) {
-            mEchoCanceler = AcousticEchoCanceler.create(audioSessionId)?.apply { enabled = true }
-        }
-        if (NoiseSuppressor.isAvailable()) {
-            mNoiseSuppressor = NoiseSuppressor.create(audioSessionId)?.apply { enabled = true }
-        }
-    }
-
-    // ── Call Actions ──
-
-    private fun acceptCall() {
-        try {
-            // SIP removed — accept is a no-op
-            stopRingtone()
-            uiState = uiState.copy(isCallConnected = true)
-        } catch (e: Exception) {
-            e.printStackTrace()
-            Toast.makeText(this, getString(R.string.unable_to_place_call), Toast.LENGTH_SHORT).show()
-        }
-    }
-
-    private fun rejectCall() {
-        // SIP removed — reject is a no-op
-        finish()
-    }
-
-    private fun toggleSpeaker() {
-        val audioMgr = mAudioMgr ?: return
-        if (audioMgr.isSpeakerphoneOn) {
-            audioMgr.isSpeakerphoneOn = false
-            audioMgr.mode = AudioManager.MODE_NORMAL
-        } else {
-            audioMgr.mode = AudioManager.MODE_IN_COMMUNICATION
-            audioMgr.isSpeakerphoneOn = true
-        }
-        uiState = uiState.copy(isSpeakerOn = audioMgr.isSpeakerphoneOn)
-    }
-
-    private fun toggleMute() {
-        val audioMgr = mAudioMgr ?: return
-        audioMgr.isMicrophoneMute = !audioMgr.isMicrophoneMute
-        uiState = uiState.copy(isMuted = audioMgr.isMicrophoneMute)
-    }
-
-    fun endCall() {
-        // SIP removed — hangup is a no-op
-        finish()
-    }
-
-    // ── Broadcast Receiver ──
-
-    // ── Broadcast Receiver (SIP removed — placeholder kept for future use) ──
-    private val mMessageReceiver = object : android.content.BroadcastReceiver() {
-        override fun onReceive(context: android.content.Context?, intent: android.content.Intent) {
-            // SIP calls no longer handled
-        }
-    }
-
-    // ── SIP Call Initiation ──
-
-    private fun initiateCall() {
-        // SIP removed — outgoing call via SIP is no longer supported
-        finish()
-    }
-
-    private fun informServerToSendPushToCallee() {}
-    private fun acknowledgeReadyToReceiveCall() {}
-
-    // ── Ringtone ──
-
-    private fun playRingtone() {
-        mAudioMgr?.let {
-            it.setStreamVolume(AudioManager.STREAM_MUSIC, it.getStreamMaxVolume(AudioManager.STREAM_MUSIC), 0)
-            it.mode = AudioManager.MODE_NORMAL
-            it.isSpeakerphoneOn = true
-        }
-
-        val ringtoneUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
-        ringtone = RingtoneManager.getRingtone(applicationContext, ringtoneUri)?.apply {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                audioAttributes = AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
-                    .build()
-                isLooping = true
-            }
-            play()
-        }
-    }
-
-    private fun stopRingtone() {
-        cancelRingtoneTimer()
-        ringtone?.takeIf { it.isPlaying }?.stop()
-    }
-
-    private fun initiateRingtone() {
-        countDownTimer?.cancel()
-        countDownTimer = object : CountDownTimer(30000, 1000) {
-            override fun onTick(millisUntilFinished: Long) {}
-            override fun onFinish() {
-                endCall()
-                stopRingtone()
-                stopTimer()
-                stopOutgoingSound()
-            }
-        }.start()
-    }
-
-    private fun cancelRingtoneTimer() {
-        countDownTimer?.cancel()
-        countDownTimer = null
-    }
-
-    // ── Call Timer ──
-
-    private fun startTimer() {
-        timerStartTime = System.currentTimeMillis()
-        timerRunnable = object : Runnable {
-            override fun run() {
-                val elapsed = System.currentTimeMillis() - timerStartTime
-                var seconds = (elapsed / 1000).toInt()
-                val minutes = seconds / 60
-                seconds %= 60
-                uiState = uiState.copy(statusText = String.format("%02d:%02d", minutes, seconds))
-                mainHandler.postDelayed(this, 1000)
-            }
-        }
-        mainHandler.postDelayed(timerRunnable!!, 1000)
-    }
-
-    private fun stopTimer() {
-        timerRunnable?.let { mainHandler.removeCallbacks(it) }
-    }
-
-    // ── Outgoing Sound ──
-
-    private fun playOutgoingSound() {
-        mediaPlayer = MediaPlayer.create(this, R.raw.outgoing_call)?.apply {
-            val audioManager = getSystemService(AUDIO_SERVICE) as? AudioManager
-            audioManager?.mode = AudioManager.MODE_IN_COMMUNICATION
-            audioManager?.isSpeakerphoneOn = false
-            isLooping = true
-            start()
-        }
-    }
-
-    private fun stopOutgoingSound() {
-        mediaPlayer?.takeIf { it.isPlaying }?.apply {
-            stop()
-            release()
-        }
-        mediaPlayer = null
-    }
-
-    // ── Lifecycle ──
-
     override fun onDestroy() {
         activity = null
-        mEchoCanceler?.release()
-        mNoiseSuppressor?.release()
-        stopOutgoingSound()
-        stopRingtone()
-        stopTimer()
+        stopRinging()
+        stopCallTimer()
+        echoCanceler?.release()
+        noiseSuppressor?.release()
+        // Disconnect call socket when leaving the call screen
+        CallManager.disconnect()
         super.onDestroy()
     }
 
     companion object {
+        private const val TAG = "CallActivity"
+        private const val RC_MIC = 2
+
+        // Intent extra keys — shared with GCMIntentService and CallManager
+        const val EXTRA_ENGAGEMENT_ID = "engagement_id"
+        const val EXTRA_CALLER_ID     = "caller_id"
+        const val EXTRA_CALLER_NAME   = "caller_name"
+        const val EXTRA_CALLER_ROLE   = "caller_role"
+        const val EXTRA_CALLER_IMAGE  = "caller_image"
+        const val EXTRA_IS_INCOMING   = "is_incoming"
+
         var activity: BaseActivity? = null
     }
 }

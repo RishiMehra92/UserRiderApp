@@ -39,6 +39,7 @@ data class ArrivingUiState(
     val driverInfo: DriverUiInfo = DriverUiInfo(),
 
     // Locations
+    val initialPickupLocation: LatLng? = null,
     val pickupLocation: LatLng? = null,
     val dropLocation: LatLng? = null,
     val driverLocation: LatLng? = null,

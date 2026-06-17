@@ -447,14 +447,9 @@ class ChatActivity : BaseActivity() {
                     startActivity(intent)
                     finishAffinity()
                 }
-                2, 7, 109, 112, 118 -> { // RIDE_CANCELLED / REJECTED
-                    Log.d("ChatActivity", "CHAT_DEBUG: Ride Cancelled (Flag $flag). Navigating to Home.")
-                    val intent = Intent(this, HomeActivity::class.java).apply {
-                        putExtra("RideCancel", "RideCancel")
-                        addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
-                    }
-                    startActivity(intent)
-                    finishAffinity()
+                2, 7, 20, 105, 402, 328, 109, 112, 118 -> { // RIDE_CANCELLED / REJECTED / REALLOCATING
+                    Log.d("ChatActivity", "CHAT_DEBUG: Ride Cancelled/Reallocated (Flag $flag). Finishing chat screen.")
+                    finish()
                 }
             }
         } catch (e: Exception) {
@@ -469,6 +464,14 @@ class ChatActivity : BaseActivity() {
             val message = data["message"]?.toString() ?: return
             Log.d("ChatActivity", "EventBus message received: $message")
             val jsonObj = JSONObject(message)
+            val flag = jsonObj.optInt("flag", 0)
+            
+            if (flag == 2 || flag == 7 || flag == 20 || flag == 105 || flag == 402 || flag == 328 || flag == 109 || flag == 112 || flag == 118) {
+                Log.d("ChatActivity", "CHAT_DEBUG: Ride Cancelled/Reallocated via Push (Flag $flag). Finishing chat screen.")
+                finish()
+                return
+            }
+            
             val chatModel = parseChatMessage(jsonObj)
             
             if (chatModel.chatMessageId != null && !isDuplicateMessage(chatModel.chatMessageId)) {

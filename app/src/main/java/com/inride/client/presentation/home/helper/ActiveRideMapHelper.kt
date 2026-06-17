@@ -270,6 +270,7 @@ class ActiveRideMapHelper(private val activity: HomeActivity) {
 
     fun clearActiveRideMapData() {
         logger.d("ActiveRide clearActiveRideMapData called by ${Thread.currentThread().stackTrace[3].methodName}")
+        logger.d("ROR_POLYLINE: clearActiveRideMapData is REMOVING polylines!")
         driverMarker?.remove()
         driverMarker = null
         pickupMarker?.remove()
@@ -312,10 +313,11 @@ class ActiveRideMapHelper(private val activity: HomeActivity) {
 
     private var lastRorDriverLoc: LatLng? = null
 
-    fun updateRorPolylines(driverLoc: LatLng, activeTarget: LatLng, finalTarget: LatLng) {
+    fun updateRorPolylines(src1: LatLng, dst1: LatLng, src2: LatLng, dst2: LatLng) {
+        logger.d("ROR_POLYLINE: Requesting ROR Polylines. Leg1(Driver->FirstDrop): $src1 -> $dst1, Leg2(Pickup->Drop): $src2 -> $dst2")
         if (lastRorDriverLoc != null) {
             val distKm = Utils.distanceFrom_in_Km(
-                driverLoc.latitude, driverLoc.longitude,
+                src1.latitude, src1.longitude,
                 lastRorDriverLoc!!.latitude, lastRorDriverLoc!!.longitude
             )
             // If the marker moved very little and polylines already exist, skip redrawing
@@ -323,26 +325,38 @@ class ActiveRideMapHelper(private val activity: HomeActivity) {
                 return
             }
         }
-        lastRorDriverLoc = driverLoc
+        lastRorDriverLoc = src1
 
-        val rorKey = "${driverLoc.latitude},${driverLoc.longitude}_${activeTarget.latitude},${activeTarget.longitude}_${finalTarget.latitude},${finalTarget.longitude}"
+        val rorKey = "${src1.latitude},${src1.longitude}_${dst1.latitude},${dst1.longitude}_${src2.latitude},${src2.longitude}_${dst2.latitude},${dst2.longitude}"
+        logger.d("ROR_POLYLINE: Generated rorKey=$rorKey, lastRorParams=$lastRorParams")
         if (rorKey == lastRorParams) {
-            if (activeRidePolyline != null && activeRidePolyline2 != null) return
+            if (activeRidePolyline != null && activeRidePolyline2 != null) {
+                logger.d("ROR_POLYLINE: Both polylines already exist for rorKey, skipping.")
+                return
+            }
         }
         lastRorParams = rorKey
 
-        // Fetch first leg: driver -> active target
-        val ror1Key = "ror1_${buildRouteKey(driverLoc, activeTarget)}"
+        // Fetch first leg: src1 -> dst1
+        val ror1Key = "ror1_${buildRouteKey(src1, dst1)}"
+        logger.d("ROR_POLYLINE: Checking Leg 1 (ror1Key=$ror1Key). inFlightRor1RouteKey=$inFlightRor1RouteKey, resolvedRor1RouteKey=$resolvedRor1RouteKey")
         if (ror1Key != inFlightRor1RouteKey && ror1Key != resolvedRor1RouteKey) {
             inFlightRor1RouteKey = ror1Key
-            fetchLegPolyline(driverLoc, activeTarget, isLeg1 = true, ror1Key)
+            logger.d("ROR_POLYLINE: Fetching Leg 1")
+            fetchLegPolyline(src1, dst1, isLeg1 = true, ror1Key)
+        } else {
+            logger.d("ROR_POLYLINE: Skipping fetch for Leg 1 (already in flight or resolved)")
         }
 
-        // Fetch second leg: active target -> final target
-        val ror2Key = "ror2_${buildRouteKey(activeTarget, finalTarget)}"
+        // Fetch second leg: src2 -> dst2
+        val ror2Key = "ror2_${buildRouteKey(src2, dst2)}"
+        logger.d("ROR_POLYLINE: Checking Leg 2 (ror2Key=$ror2Key). inFlightRor2RouteKey=$inFlightRor2RouteKey, resolvedRor2RouteKey=$resolvedRor2RouteKey")
         if (ror2Key != inFlightRor2RouteKey && ror2Key != resolvedRor2RouteKey) {
             inFlightRor2RouteKey = ror2Key
-            fetchLegPolyline(activeTarget, finalTarget, isLeg1 = false, ror2Key)
+            logger.d("ROR_POLYLINE: Fetching Leg 2")
+            fetchLegPolyline(src2, dst2, isLeg1 = false, ror2Key)
+        } else {
+            logger.d("ROR_POLYLINE: Skipping fetch for Leg 2 (already in flight or resolved)")
         }
     }
 
@@ -534,6 +548,7 @@ class ActiveRideMapHelper(private val activity: HomeActivity) {
     }
 
     private fun handleRorResolvedPolyline(rorKey: String, points: List<LatLng>, isLeg1: Boolean) {
+        logger.d("ROR_POLYLINE: handleRorResolvedPolyline for isLeg1=$isLeg1 with ${points.size} points. rorKey=$rorKey")
         if (points.isEmpty()) {
             logger.w("ActiveRide ROR polyline resolved empty rorKey=$rorKey")
             if (isLeg1) inFlightRor1RouteKey = null else inFlightRor2RouteKey = null
@@ -552,6 +567,7 @@ class ActiveRideMapHelper(private val activity: HomeActivity) {
     }
 
     private fun drawRorPolyline(points: List<LatLng>, isLeg1: Boolean) {
+        logger.d("ROR_POLYLINE: Drawing polyline. isLeg1=$isLeg1, totalPoints=${points.size}")
         activity.runOnUiThread {
             val map = activity.mMap ?: return@runOnUiThread
             if (isLeg1) {
@@ -566,7 +582,7 @@ class ActiveRideMapHelper(private val activity: HomeActivity) {
             } else {
                 activeRidePolyline2?.remove()
                 val options = PolylineOptions()
-                    .color(ContextCompat.getColor(activity, R.color.metro_purple))
+                    .color(ContextCompat.getColor(activity, R.color.metro_green))
                     .width(10f)
                     .geodesic(true)
                     .zIndex(1f)
@@ -595,6 +611,7 @@ class ActiveRideMapHelper(private val activity: HomeActivity) {
         }
 
         // ROR cleanup: If we transition back to a normal single polyline, remove polyline2
+        logger.d("ROR_POLYLINE: updateRidePolyline called. Removing activeRidePolyline2 (Leg 2)!")
         activeRidePolyline2?.remove()
         activeRidePolyline2 = null
         lastRorParams = null
@@ -769,6 +786,7 @@ class ActiveRideMapHelper(private val activity: HomeActivity) {
     }
 
     fun removeActiveRidePolyline() {
+        logger.d("ROR_POLYLINE: removeActiveRidePolyline is REMOVING activeRidePolyline!")
         activeRidePolyline?.remove()
         activeRidePolyline = null
         inFlightRouteKey = null

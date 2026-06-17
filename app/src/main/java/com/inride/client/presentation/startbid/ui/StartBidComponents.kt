@@ -26,6 +26,8 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -340,6 +342,14 @@ fun MoreOffersBottomSheet(
         shadowElevation = 8.dp,
         color = Color.White
     ) {
+        var lastClickTime by androidx.compose.runtime.remember { androidx.compose.runtime.mutableLongStateOf(0L) }
+        val debounceClick = { action: () -> Unit ->
+            val now = System.currentTimeMillis()
+            if (now - lastClickTime > 1000L) {
+                lastClickTime = now
+                action()
+            }
+        }
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -492,7 +502,7 @@ fun MoreOffersBottomSheet(
                             text = state.getMoreOffersText.ifEmpty {
                                 stringResource(R.string.try_again)
                             },
-                            onClick = callbacks.onGetMoreOffers,
+                            onClick = { debounceClick(callbacks.onGetMoreOffers) },
                             modifier = Modifier.weight(1f),
                             fontWeight = FontWeight.SemiBold,
                             backgroundColor = InRideColors.DarkBlue,
@@ -504,7 +514,7 @@ fun MoreOffersBottomSheet(
                             text = state.cancelRequestText.ifEmpty {
                                 stringResource(R.string.cancel_request)
                             },
-                            onClick = callbacks.onCancelRequest,
+                            onClick = { debounceClick(callbacks.onCancelRequest) },
                             isLoading = state.isCancelLoading,
                             isEnabled = !state.isCancelLoading,
                             modifier = Modifier.weight(1f),
@@ -536,6 +546,15 @@ fun FareAdjustmentBottomSheet(
         elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
         colors = CardDefaults.cardColors(containerColor = InRideColors.White)
     ) {
+        var lastClickTime by androidx.compose.runtime.remember { androidx.compose.runtime.mutableLongStateOf(0L) }
+        val debounceClick = { action: () -> Unit ->
+            val now = System.currentTimeMillis()
+            if (now - lastClickTime > 1000L) {
+                lastClickTime = now
+                action()
+            }
+        }
+        
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -659,7 +678,7 @@ fun FareAdjustmentBottomSheet(
             ) {
                 PoppinsButton(
                     text = stringResource(R.string.raise_fare),
-                    onClick = callbacks.onTryAgain,
+                    onClick = { debounceClick(callbacks.onTryAgain) },
                     isLoading = isRaiseFareLoading,
                     isEnabled = !isRaiseFareLoading,
                     modifier = Modifier.weight(1f),
@@ -670,7 +689,7 @@ fun FareAdjustmentBottomSheet(
 
                 PoppinsButton(
                     text = stringResource(R.string.cancel_request),
-                    onClick = callbacks.onCancelRequest,
+                    onClick = { debounceClick(callbacks.onCancelRequest) },
                     isLoading = isCancelLoading,
                     isEnabled = !isCancelLoading,
                     modifier = Modifier.weight(1f),

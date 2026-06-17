@@ -168,8 +168,8 @@ class SavedLocationActivity : BaseComposeActivity() {
                             val items = savedAddresses.map { addr ->
                                 SavedLocationListItem(
                                     id = addr.id ?: 0,
-                                    addressName = if (!addr.addr.isNullOrEmpty()) addr.addr ?: "" else (addr.instr ?: ""),
-                                    addressDescription = addr.instr ?: ""
+                                    addressName = if (!addr.instr.isNullOrEmpty()) addr.instr ?: "" else (addr.addr ?: ""),
+                                    addressDescription = addr.addr ?: ""
                                 )
                             }
                             uiState = uiState.copy(locations = items)
@@ -232,8 +232,8 @@ class SavedLocationActivity : BaseComposeActivity() {
                                 val updatedItems = rawAddresses.map { addr ->
                                     SavedLocationListItem(
                                         id = addr.id ?: 0,
-                                        addressName = if (!addr.addr.isNullOrEmpty()) addr.addr ?: "" else (addr.instr ?: ""),
-                                        addressDescription = addr.instr ?: ""
+                                        addressName = if (!addr.instr.isNullOrEmpty()) addr.instr ?: "" else (addr.addr ?: ""),
+                                        addressDescription = addr.addr ?: ""
                                     )
                                 }
                                 uiState = uiState.copy(locations = updatedItems)

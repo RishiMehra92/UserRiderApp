@@ -91,7 +91,19 @@ fun rememberStoryData(): Pair<List<StoriesData>, Boolean> {
                         val gson = GsonBuilder().create()
                         val popupData = gson.fromJson(popupJson, InAppPopupData::class.java)
                         val loaded = popupData?.popupData
-                        stories = if (!loaded.isNullOrEmpty()) loaded else emptyList()
+                        stories = loaded?.filter { story ->
+                            val type = story.story_type?.uppercase() ?: ""
+                            val hasImage = !story.imageURL.isNullOrBlank() || !story.imageURL_ar.isNullOrBlank()
+                            val hasVideo = !story.videoURL.isNullOrBlank() || !story.videoURL_ar.isNullOrBlank()
+                            val hasText = !story.title.isNullOrBlank() || !story.title_ar.isNullOrBlank()
+                            
+                            when (type) {
+                                "IMAGE" -> hasImage
+                                "VIDEO", "VIDEOS" -> hasVideo
+                                "LINK", "TEXT" -> hasText
+                                else -> hasText || hasImage || hasVideo
+                            }
+                        } ?: emptyList()
                     } catch (_: Exception) {
                         stories = emptyList()
                     }
