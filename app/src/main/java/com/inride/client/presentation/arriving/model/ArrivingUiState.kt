@@ -141,6 +141,10 @@ data class ArrivingUiState(
     val showReallocationTimeoutDialog: Boolean = false,
     val showReallocationCancelConfirmDialog: Boolean = false,
 
+    // Retry Tracking
+    val retryGenerationId: Int = 0,
+    val retryInProgress: Boolean = false,
+
     // Error
     val errorMessage: String? = null
 )

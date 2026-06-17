@@ -132,13 +132,11 @@ class MarkerHelper {
             .snippet("Current")
             .icon(ArriveHelper().bitmapDescriptorFromVector(mContext, R.drawable.current_location_pin))
         val marker = map.addMarker(markerOptions)
-        android.util.Log.d("MAP_MARKER_TRACE", "ADD markerType=current_location method=addCurrentLocationMarker panel=$panel lat=${latLng.latitude} lng=${latLng.longitude} marker=${marker?.hashCode()}")
         return marker
     }
 
     fun clearCustomerMarkers(markersCustomers: ArrayList<Marker>, panel: String = "UNKNOWN") {
         for (marker in markersCustomers) {
-            android.util.Log.d("MAP_MARKER_TRACE", "REMOVE markerType=customer method=clearCustomerMarkers panel=$panel marker=${marker?.hashCode()}")
             marker?.remove()
         }
         markersCustomers.clear()
@@ -150,7 +148,6 @@ class MarkerHelper {
         markersCustomers: ArrayList<Marker>,
         panel: String = "UNKNOWN"
     ) {
-        android.util.Log.d("MAP_MARKER_TRACE", "TRACK markerType=customer type=$type method=addCustomerMarker panel=$panel marker=${marker?.hashCode()}")
         markersCustomers.add(marker!!)
     }
       fun clearCurrentLocationMarker(markersCurrentLocation: ArrayList<Marker>) {
@@ -261,7 +258,6 @@ class MarkerHelper {
                     // Reuse marker if exists, otherwise create
                     if (driver.marker == null) {
                         driver.marker = MarkerHelper().addCarMarkerAndGet(pos, mMap, mContext)
-                        android.util.Log.d("MAP_MARKER_TRACE", "ADD markerType=driver method=updateDriverMarkerForRegion panel=$panel lat=${pos.latitude} lng=${pos.longitude} marker=${driver.marker?.hashCode()}")
                     } else {
                         driver.marker?.position = pos
                     }
@@ -302,7 +298,6 @@ class MarkerHelper {
 
                 if (driver.marker == null) {
                     driver.marker = MarkerHelper().addCarMarkerAndGet(pos, mMap, mContext)
-                    android.util.Log.d("MAP_MARKER_TRACE", "ADD markerType=driver_all method=updateDriverMarkerForRegion panel=$panel lat=${pos.latitude} lng=${pos.longitude} marker=${driver.marker?.hashCode()}")
                 } else {
                     driver.marker?.position = pos
                 }

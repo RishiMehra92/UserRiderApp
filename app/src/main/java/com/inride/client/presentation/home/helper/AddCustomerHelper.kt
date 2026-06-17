@@ -34,7 +34,6 @@ class AddCustomerHelper {
         )
 
         val marker = map.addMarker(poolMarkerOptionEnd)
-        android.util.Log.d("MAP_MARKER_TRACE", "ADD markerType=drop_eta method=addCustomerPointB lat=${latLng.latitude} lng=${latLng.longitude} marker=${marker?.hashCode()} arriveBy=$time")
         return marker
     }
 
@@ -55,7 +54,6 @@ class AddCustomerHelper {
         )
 
         val marker = map.addMarker(poolMarkerOptionEnd)
-        android.util.Log.d("MAP_MARKER_TRACE", "ADD markerType=pickup_schedule method=addCustomerSchedulePointA lat=${latLng.latitude} lng=${latLng.longitude} marker=${marker?.hashCode()} schedule=$scheduleDateTime")
         return marker
     }
 
@@ -78,7 +76,6 @@ class AddCustomerHelper {
             )
         )
         val marker = map.addMarker(poolMarkerOptionStart)
-        android.util.Log.d("MAP_MARKER_TRACE", "ADD markerType=pickup_eta method=addCustomerPointA lat=${latLng.latitude} lng=${latLng.longitude} marker=${marker?.hashCode()} time=$time")
         return marker
     }
 
@@ -94,7 +91,6 @@ class AddCustomerHelper {
             )
 
         val marker = map.addMarker(markerOptions)
-        android.util.Log.d("MAP_MARKER_TRACE", "ADD markerType=source_busy method=addCustomerPointNoneA lat=${latLng.latitude} lng=${latLng.longitude} marker=${marker?.hashCode()}")
         return marker
     }
 
@@ -105,7 +101,6 @@ class AddCustomerHelper {
             .icon(ArriveHelper().bitmapDescriptorFromVector(mContext, R.drawable.ic_destination_no_driver))
 
         val marker = map.addMarker(markerOptions)
-        android.util.Log.d("MAP_MARKER_TRACE", "ADD markerType=destination_busy method=addCustomerPointNoneB lat=${latLng.latitude} lng=${latLng.longitude} marker=${marker?.hashCode()}")
         return marker
     }
 

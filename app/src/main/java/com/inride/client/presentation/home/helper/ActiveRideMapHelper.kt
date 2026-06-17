@@ -42,7 +42,6 @@ import retrofit2.Response
  */
 class ActiveRideMapHelper(private val activity: HomeActivity) {
 
-    private val logger = AppLogger.create<ActiveRideMapHelper>()
 
     private var driverMarker: Marker? = null
     private var pickupMarker: Marker? = null
@@ -92,7 +91,6 @@ class ActiveRideMapHelper(private val activity: HomeActivity) {
 
         if (driverMarker == null) {
             android.util.Log.d("ETA_ANIMATION", "ETA_ANIMATION: marker created (first placement) lat=$lat lng=$lng isSocket=$isSocketSource")
-            logger.d("ActiveRide updateDriverMarker: Creating new marker at lat=$lat lng=$lng")
             val markerOptions = MarkerOptions()
                 .position(latLng)
                 .flat(true)
@@ -201,7 +199,6 @@ class ActiveRideMapHelper(private val activity: HomeActivity) {
         activeTargetLocation: LatLng?
     ) {
         if (isGestureCooldownActive()) {
-            logger.d("ActiveRide fitBounds skipped: user gestured ${System.currentTimeMillis() - lastUserGestureTimeMs}ms ago (cooldown=${GESTURE_RECENTER_COOLDOWN_MS}ms)")
             return
         }
         val map = activity.mMap ?: return
@@ -264,19 +261,17 @@ class ActiveRideMapHelper(private val activity: HomeActivity) {
                 CameraUpdateFactory.newLatLngBounds(bounds, (activity.screenHeight * 0.08f).toInt())
             )
         } catch (e: Exception) {
-            logger.e("Error adjusting active ride bounds", e)
         }
     }
 
     fun clearActiveRideMapData() {
-        logger.d("ActiveRide clearActiveRideMapData called by ${Thread.currentThread().stackTrace[3].methodName}")
-        logger.d("ROR_POLYLINE: clearActiveRideMapData is REMOVING polylines!")
         driverMarker?.remove()
         driverMarker = null
         pickupMarker?.remove()
         pickupMarker = null
         dropMarker?.remove()
         dropMarker = null
+        android.util.Log.d("ActiveRideMapHelper", "ROR_POLYLINE_RETRY: cleanup_old_cancelled_polylines")
         activeRidePolyline?.remove()
         activeRidePolyline = null
         activeRidePolyline2?.remove()
@@ -295,7 +290,6 @@ class ActiveRideMapHelper(private val activity: HomeActivity) {
     }
 
     fun resetMarkerReferences() {
-        logger.d("ActiveRide resetMarkerReferences: nulling out zombie markers")
         driverMarker = null
         pickupMarker = null
         dropMarker = null
@@ -314,7 +308,6 @@ class ActiveRideMapHelper(private val activity: HomeActivity) {
     private var lastRorDriverLoc: LatLng? = null
 
     fun updateRorPolylines(src1: LatLng, dst1: LatLng, src2: LatLng, dst2: LatLng) {
-        logger.d("ROR_POLYLINE: Requesting ROR Polylines. Leg1(Driver->FirstDrop): $src1 -> $dst1, Leg2(Pickup->Drop): $src2 -> $dst2")
         if (lastRorDriverLoc != null) {
             val distKm = Utils.distanceFrom_in_Km(
                 src1.latitude, src1.longitude,
@@ -328,10 +321,8 @@ class ActiveRideMapHelper(private val activity: HomeActivity) {
         lastRorDriverLoc = src1
 
         val rorKey = "${src1.latitude},${src1.longitude}_${dst1.latitude},${dst1.longitude}_${src2.latitude},${src2.longitude}_${dst2.latitude},${dst2.longitude}"
-        logger.d("ROR_POLYLINE: Generated rorKey=$rorKey, lastRorParams=$lastRorParams")
         if (rorKey == lastRorParams) {
             if (activeRidePolyline != null && activeRidePolyline2 != null) {
-                logger.d("ROR_POLYLINE: Both polylines already exist for rorKey, skipping.")
                 return
             }
         }
@@ -339,24 +330,18 @@ class ActiveRideMapHelper(private val activity: HomeActivity) {
 
         // Fetch first leg: src1 -> dst1
         val ror1Key = "ror1_${buildRouteKey(src1, dst1)}"
-        logger.d("ROR_POLYLINE: Checking Leg 1 (ror1Key=$ror1Key). inFlightRor1RouteKey=$inFlightRor1RouteKey, resolvedRor1RouteKey=$resolvedRor1RouteKey")
-        if (ror1Key != inFlightRor1RouteKey && ror1Key != resolvedRor1RouteKey) {
+        if (ror1Key != inFlightRor1RouteKey && (ror1Key != resolvedRor1RouteKey || activeRidePolyline == null)) {
             inFlightRor1RouteKey = ror1Key
-            logger.d("ROR_POLYLINE: Fetching Leg 1")
             fetchLegPolyline(src1, dst1, isLeg1 = true, ror1Key)
         } else {
-            logger.d("ROR_POLYLINE: Skipping fetch for Leg 1 (already in flight or resolved)")
         }
 
         // Fetch second leg: src2 -> dst2
         val ror2Key = "ror2_${buildRouteKey(src2, dst2)}"
-        logger.d("ROR_POLYLINE: Checking Leg 2 (ror2Key=$ror2Key). inFlightRor2RouteKey=$inFlightRor2RouteKey, resolvedRor2RouteKey=$resolvedRor2RouteKey")
-        if (ror2Key != inFlightRor2RouteKey && ror2Key != resolvedRor2RouteKey) {
+        if (ror2Key != inFlightRor2RouteKey && (ror2Key != resolvedRor2RouteKey || activeRidePolyline2 == null)) {
             inFlightRor2RouteKey = ror2Key
-            logger.d("ROR_POLYLINE: Fetching Leg 2")
             fetchLegPolyline(src2, dst2, isLeg1 = false, ror2Key)
         } else {
-            logger.d("ROR_POLYLINE: Skipping fetch for Leg 2 (already in flight or resolved)")
         }
     }
 
@@ -432,14 +417,12 @@ class ActiveRideMapHelper(private val activity: HomeActivity) {
                             }
                             handleRorResolvedPolyline(rorKey, points, isLeg1)
                         } catch (e: Exception) {
-                            logger.e("ActiveRide ROR OSM polyline parse failure", e)
                             callRorPolylineAfterFail(src, dst, linePosition, providers, rorKey, isLeg1)
                         }
                     }
                 }
 
                 override fun onFailure(call: Call<JsonObject>, t: Throwable) {
-                    logger.e("ActiveRide ROR OSM polyline failure", t)
                     callRorPolylineAfterFail(src, dst, linePosition, providers, rorKey, isLeg1)
                 }
             })
@@ -495,7 +478,6 @@ class ActiveRideMapHelper(private val activity: HomeActivity) {
                                 }
                             }
                         } catch (e: Exception) {
-                            logger.e("ActiveRide ROR Saudi polyline parse failure", e)
                             val src = if (isLeg1) lastPolylineSrc else lastPolylineDst
                             val dst = lastPolylineDst
                             if (src != null && dst != null) {
@@ -506,7 +488,6 @@ class ActiveRideMapHelper(private val activity: HomeActivity) {
                 }
 
                 override fun onFailure(call: Call<JsonObject>, t: Throwable) {
-                    logger.e("ActiveRide ROR Saudi polyline failure", t)
                     val src = if (isLeg1) lastPolylineSrc else lastPolylineDst
                     val dst = lastPolylineDst
                     if (src != null && dst != null) {
@@ -526,7 +507,6 @@ class ActiveRideMapHelper(private val activity: HomeActivity) {
     ) {
         val nextPosition = linePosition + 1
         if (nextPosition >= providers.size) {
-            logger.w("ActiveRide ROR polyline providers exhausted for rorKey=$rorKey")
             if (isLeg1) inFlightRor1RouteKey = null else inFlightRor2RouteKey = null
             return
         }
@@ -548,14 +528,11 @@ class ActiveRideMapHelper(private val activity: HomeActivity) {
     }
 
     private fun handleRorResolvedPolyline(rorKey: String, points: List<LatLng>, isLeg1: Boolean) {
-        logger.d("ROR_POLYLINE: handleRorResolvedPolyline for isLeg1=$isLeg1 with ${points.size} points. rorKey=$rorKey")
         if (points.isEmpty()) {
-            logger.w("ActiveRide ROR polyline resolved empty rorKey=$rorKey")
             if (isLeg1) inFlightRor1RouteKey = null else inFlightRor2RouteKey = null
             return
         }
 
-        logger.d("ActiveRide ROR polyline resolved rorKey=$rorKey points=${points.size}")
         drawRorPolyline(points, isLeg1)
         if (isLeg1) {
             resolvedRor1RouteKey = rorKey
@@ -567,10 +544,10 @@ class ActiveRideMapHelper(private val activity: HomeActivity) {
     }
 
     private fun drawRorPolyline(points: List<LatLng>, isLeg1: Boolean) {
-        logger.d("ROR_POLYLINE: Drawing polyline. isLeg1=$isLeg1, totalPoints=${points.size}")
         activity.runOnUiThread {
             val map = activity.mMap ?: return@runOnUiThread
             if (isLeg1) {
+                android.util.Log.d("ActiveRideMapHelper", "ROR_POLYLINE_RETRY: actually_drawing_leg1")
                 activeRidePolyline?.remove()
                 val options = PolylineOptions()
                     .color(ContextCompat.getColor(activity, R.color.dark_blue))
@@ -580,6 +557,7 @@ class ActiveRideMapHelper(private val activity: HomeActivity) {
                 points.forEach { options.add(it) }
                 activeRidePolyline = map.addPolyline(options)
             } else {
+                android.util.Log.d("ActiveRideMapHelper", "ROR_POLYLINE_RETRY: actually_drawing_leg2")
                 activeRidePolyline2?.remove()
                 val options = PolylineOptions()
                     .color(ContextCompat.getColor(activity, R.color.metro_green))
@@ -598,31 +576,27 @@ class ActiveRideMapHelper(private val activity: HomeActivity) {
 
     fun updateRidePolyline(src: LatLng?, dst: LatLng?) {
         if (src == null || dst == null) {
-            logger.w("ActiveRide polyline skipped: src/dst null src=$src dst=$dst")
             return
         }
         if (src.latitude == 0.0 || src.longitude == 0.0) {
-            logger.w("ActiveRide polyline skipped: invalid src=${src.latitude},${src.longitude}")
             return
         }
         if (dst.latitude == 0.0 || dst.longitude == 0.0) {
-            logger.w("ActiveRide polyline skipped: invalid dst=${dst.latitude},${dst.longitude}")
             return
         }
 
         // ROR cleanup: If we transition back to a normal single polyline, remove polyline2
-        logger.d("ROR_POLYLINE: updateRidePolyline called. Removing activeRidePolyline2 (Leg 2)!")
         activeRidePolyline2?.remove()
         activeRidePolyline2 = null
         lastRorParams = null
+        resolvedRor2RouteKey = null
+        inFlightRor2RouteKey = null
 
         val routeKey = buildRouteKey(src, dst)
         if (routeKey == inFlightRouteKey) {
-            logger.d("ActiveRide polyline skipped: already in flight routeKey=$routeKey")
             return
         }
         if (routeKey == lastResolvedRouteKey && activeRidePolyline != null) {
-            logger.d("ActiveRide polyline skipped: already rendered routeKey=$routeKey")
             return
         }
 
@@ -640,7 +614,6 @@ class ActiveRideMapHelper(private val activity: HomeActivity) {
                 lastPolylineDst!!.longitude
             )
             if (srcDistKm < 0.01 && dstDistKm < 0.01 && activeRidePolyline != null) {
-                logger.d("ActiveRide polyline skipped: movement below threshold srcDistKm=$srcDistKm dstDistKm=$dstDistKm")
                 return
             }
         }
@@ -656,10 +629,6 @@ class ActiveRideMapHelper(private val activity: HomeActivity) {
             openStreetPolylineUrl = Constants.OPEN_STREET_POLYLINE_URL
         )
         val fallbackProviders = buildPolylineFallback(providerSelection)
-
-        logger.d("ROUTE_POLYLINE_REQUEST: caller='updateRidePolyline', provider='${providerSelection.selectedProvider}', " +
-                "pickup='${src.latitude},${src.longitude}', destination='${dst.latitude},${dst.longitude}'")
-
         if (providerSelection.isSaudiPickup && providerSelection.hasRemotePolylineUrl) {
             val url = Utils.makeURLForSelf(
                 providerSelection.remoteBaseUrl,
@@ -677,10 +646,8 @@ class ActiveRideMapHelper(private val activity: HomeActivity) {
     fun updatePickupMarker(location: LatLng?, etaText: String?) {
         val map = activity.mMap ?: return
         if (location == null || (location.latitude == 0.0 && location.longitude == 0.0)) {
-            logger.w("ActiveRide pickupMarker skipped: invalid location=$location eta=$etaText")
             return
         }
-        logger.d("ActiveRide updatePickupMarker location=${location.latitude},${location.longitude} eta=$etaText")
 
         pickupMarker?.remove()
         
@@ -699,8 +666,6 @@ class ActiveRideMapHelper(private val activity: HomeActivity) {
         }
         
         pickupMarker = map.addMarker(markerOptions)
-        android.util.Log.d("MAP_MARKER_TRACE", "ADD markerType=active_pickup method=updatePickupMarker lat=${location.latitude} lng=${location.longitude} marker=${pickupMarker?.hashCode()} eta=$etaText")
-        logger.d("ActiveRide pickupMarker recreated=${pickupMarker != null}")
     }
 
     fun updateReallocationMarkers(pickup: com.google.android.gms.maps.model.LatLng?, drop: com.google.android.gms.maps.model.LatLng?) {
@@ -750,7 +715,6 @@ class ActiveRideMapHelper(private val activity: HomeActivity) {
     }
 
     fun removePickupMarker() {
-        android.util.Log.d("MAP_MARKER_TRACE", "REMOVE markerType=active_pickup method=removePickupMarker marker=${pickupMarker?.hashCode()}")
         pickupMarker?.remove()
         pickupMarker = null
     }
@@ -767,26 +731,22 @@ class ActiveRideMapHelper(private val activity: HomeActivity) {
                     .icon(dropIcon)
                     .anchor(0.5f, 1.0f)
             )
-            android.util.Log.d("MAP_MARKER_TRACE", "ADD markerType=active_drop method=updateDropMarker lat=${location.latitude} lng=${location.longitude} marker=${dropMarker?.hashCode()}")
         } else {
             dropMarker?.position = location
         }
     }
 
     fun removeDropMarker() {
-        android.util.Log.d("MAP_MARKER_TRACE", "REMOVE markerType=active_drop method=removeDropMarker marker=${dropMarker?.hashCode()}")
         dropMarker?.remove()
         dropMarker = null
     }
 
     fun removeDriverMarker() {
-        android.util.Log.d("MAP_MARKER_TRACE", "REMOVE markerType=active_driver method=removeDriverMarker marker=${driverMarker?.hashCode()}")
         driverMarker?.remove()
         driverMarker = null
     }
 
     fun removeActiveRidePolyline() {
-        logger.d("ROR_POLYLINE: removeActiveRidePolyline is REMOVING activeRidePolyline!")
         activeRidePolyline?.remove()
         activeRidePolyline = null
         inFlightRouteKey = null
@@ -825,7 +785,6 @@ class ActiveRideMapHelper(private val activity: HomeActivity) {
     ) {
         val nextPosition = linePosition + 1
         if (nextPosition >= providers.size) {
-            logger.w("ActiveRide polyline providers exhausted for routeKey=$routeKey")
             if (inFlightRouteKey == routeKey) {
                 inFlightRouteKey = null
             }
@@ -896,14 +855,12 @@ class ActiveRideMapHelper(private val activity: HomeActivity) {
                             }
                             handleResolvedPolyline(routeKey, points)
                         } catch (e: Exception) {
-                            logger.e("ActiveRide OSM polyline parse failure", e)
                             callPolylineAfterFail(src, dst, linePosition, providers, routeKey)
                         }
                     }
                 }
 
                 override fun onFailure(call: Call<JsonObject>, t: Throwable) {
-                    logger.e("ActiveRide OSM polyline failure", t)
                     callPolylineAfterFail(src, dst, linePosition, providers, routeKey)
                 }
             })
@@ -952,7 +909,6 @@ class ActiveRideMapHelper(private val activity: HomeActivity) {
                                 callPolylineAfterFail(src, dst, linePosition, providers, routeKey)
                             }
                         } catch (e: Exception) {
-                            logger.e("ActiveRide Saudi polyline parse failure", e)
                             val src = lastPolylineSrc ?: return@launch
                             val dst = lastPolylineDst ?: return@launch
                             callPolylineAfterFail(src, dst, linePosition, providers, routeKey)
@@ -961,7 +917,6 @@ class ActiveRideMapHelper(private val activity: HomeActivity) {
                 }
 
                 override fun onFailure(call: Call<JsonObject>, t: Throwable) {
-                    logger.e("ActiveRide Saudi polyline failure", t)
                     val src = lastPolylineSrc ?: return
                     val dst = lastPolylineDst ?: return
                     callPolylineAfterFail(src, dst, linePosition, providers, routeKey)
@@ -971,21 +926,18 @@ class ActiveRideMapHelper(private val activity: HomeActivity) {
 
     private fun handleResolvedPolyline(routeKey: String, points: List<LatLng>) {
         if (routeKey != buildRouteKey(lastPolylineSrc, lastPolylineDst)) {
-            logger.d("Ignoring stale active ride polyline for routeKey=$routeKey")
             if (inFlightRouteKey == routeKey) {
                 inFlightRouteKey = null
             }
             return
         }
         if (points.isEmpty()) {
-            logger.w("ActiveRide polyline resolved empty routeKey=$routeKey")
             if (inFlightRouteKey == routeKey) {
                 inFlightRouteKey = null
             }
             return
         }
 
-        logger.d("ActiveRide polyline resolved routeKey=$routeKey points=${points.size}")
         drawPolyline(points)
         lastResolvedRouteKey = routeKey
         if (inFlightRouteKey == routeKey) {
@@ -1004,11 +956,9 @@ class ActiveRideMapHelper(private val activity: HomeActivity) {
 
             points.forEach { options.add(it) }
             activeRidePolyline = activity.mMap?.addPolyline(options)
-            logger.d("ActiveRide polyline drawn points=${points.size} created=${activeRidePolyline != null}")
             if (!isGestureCooldownActive()) {
                 activity.recenterActiveRideMap()
             } else {
-                logger.d("ActiveRide polyline drawn — recenter suppressed (user gesture cooldown active)")
             }
         }
     }
@@ -1016,11 +966,9 @@ class ActiveRideMapHelper(private val activity: HomeActivity) {
     private fun maybeLoadDriverIcon(iconUrl: String?) {
         val normalizedUrl = iconUrl?.trim().orEmpty()
         if (normalizedUrl.isBlank()) {
-            logger.d("ActiveRide driver icon: keeping default drawable because url is blank")
             return
         }
         if (normalizedUrl.contains("user.png", ignoreCase = true)) {
-            logger.d("ActiveRide driver icon: keeping default drawable because url looks like placeholder image")
             return
         }
         if (normalizedUrl == lastLoadedIconUrl) return
@@ -1031,7 +979,6 @@ class ActiveRideMapHelper(private val activity: HomeActivity) {
             .load(normalizedUrl)
             .into(object : CustomTarget<Bitmap>(60, 114) {
                 override fun onResourceReady(resource: Bitmap, transition: Transition<in Bitmap>?) {
-                    logger.d("ActiveRide driver icon loaded from url")
                     driverMarker?.setIcon(BitmapDescriptorFactory.fromBitmap(resource))
                 }
 

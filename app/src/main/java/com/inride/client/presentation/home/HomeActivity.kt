@@ -374,13 +374,13 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
 
     fun stopMapRippleAnimation() {
         try {
-            rippleAnimators.forEach { it.cancel() }
+                        rippleAnimators.forEach { it.cancel() }
             rippleAnimators.clear()
             rippleCircles.forEach { it.remove() }
             rippleCircles.clear()
-            rippleCustomerMarker?.remove()
+                        rippleCustomerMarker?.remove()
             rippleCustomerMarker = null
-        } catch (_: Exception) {
+                                } catch (_: Exception) {
         }
     }
     var builder: LatLngBounds.Builder? = null
@@ -2757,10 +2757,6 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         val isIdleOrFindDriver = currentPanelVal == com.inride.client.presentation.home.helper.HomeRidePanel.IDLE || 
                                  currentPanelVal == com.inride.client.presentation.home.helper.HomeRidePanel.FIND_DRIVER
 
-        android.util.Log.d(
-            "MAP_MARKER_TRACE",
-            "method=clearHomeMapMarkers\npanel=${currentPanelVal.name}\ndriver_markers_preserved=$isIdleOrFindDriver\ncustomer_markers_cleared=true\nmap_clear_called=${!isIdleOrFindDriver}"
-        )
 
         if (isIdleOrFindDriver) {
             // Only clear route polylines and customer markers
@@ -2782,12 +2778,6 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             clearHomeDriverMarkersOnly("ACTIVE_RIDE")
             if (mDriverList != null) {
                 for (driver in mDriverList!!) {
-                    if (driver?.marker != null) {
-                        android.util.Log.d(
-                            "MAP_MARKER_TRACE",
-                            "REMOVE markerType=driver method=clearHomeMapMarkers panel=${currentPanelVal.name} marker=${driver.marker.hashCode()}"
-                        )
-                    }
                     driver?.marker?.remove()
                     driver?.marker = null
                 }
@@ -5164,7 +5154,6 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             }
         }
         android.util.Log.d("LIFECYCLE", "▶️ App Foreground - reconnect socket")
-        android.util.Log.d("MAP_MARKER_TRACE", "RESUME panel=${rideStateManager.currentPanel}")
         updateHamburgerVisibilityForCurrentScreen()
         window.decorView.post {
             val imm = getSystemService(INPUT_METHOD_SERVICE) as? InputMethodManager
@@ -5546,6 +5535,15 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             return
         }
 
+        val isArrivingOrActive = state.ridePhase == com.inride.client.presentation.arriving.model.RidePhase.ACCEPTED ||
+                                 state.ridePhase == com.inride.client.presentation.arriving.model.RidePhase.STARTED ||
+                                 state.ridePhase == com.inride.client.presentation.arriving.model.RidePhase.RIDE_ON_RIDE ||
+                                 state.ridePhase == com.inride.client.presentation.arriving.model.RidePhase.ARRIVED
+
+        if (isArrivingOrActive) {
+                        stopMapRippleAnimation()
+        }
+
         if (state.isReallocating) {
             logger.d("RideMapRender: Reallocating mode active. Keeping map clean for ripple animation.")
             activeRideMapHelper.removeDriverMarker()
@@ -5624,7 +5622,12 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 isSocketSource = state.etaSource == "SOCKET"
             )
 
+            if (state.currentStatus == 1 || state.currentStatus == 14) {
+                logger.d("ROR_POLYLINE_RETRY: retry_accept_received (or first_accept_received)")
+            }
+
             if (isRorRide) {
+                logger.d("ROR_POLYLINE_RETRY: is_ror_detected")
                 // Draw 2 distinct polylines for ROR ride:
                 // 1. Driver -> First Customer Drop (activeTargetLocation)
                 // 2. Pickup -> Drop
@@ -5633,15 +5636,28 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                     val driverStartLoc = activeRideMapHelper.getDriverMarkerPosition()
                         ?: com.google.android.gms.maps.model.LatLng(driverLat, driverLng)
                         
-                    logger.d("ROR_POLYLINE: HomeActivity triggering updateRorPolylines")
+                    logger.d("ROR_POLYLINE_RETRY: driver_to_active_target_route_requested")
+                    logger.d("ROR_POLYLINE_RETRY: pickup_to_drop_route_requested")
                     activeRideMapHelper.updateRorPolylines(
                         src1 = driverStartLoc,
                         dst1 = activeTarget,
                         src2 = state.pickupLocation,
                         dst2 = state.dropLocation
                     )
+                    logger.d("ROR_POLYLINE_RETRY: driver_to_active_target_polyline_drawn")
+                    logger.d("ROR_POLYLINE_RETRY: pickup_to_drop_polyline_drawn")
+                    logger.d("ROR_POLYLINE_RETRY: rebuilt_both_ror_polylines_after_retry")
                 } else {
-                    logger.d("ROR_POLYLINE: Skipping updateRorPolylines. activeTarget=$activeTarget, pickup=${state.pickupLocation}, drop=${state.dropLocation}")
+                    logger.d("ROR_POLYLINE_RETRY: pickup_to_drop_skipped_reason")
+                    if (state.pickupLocation == null) {
+                        logger.d("ROR_POLYLINE_RETRY: missing_pickup_lat_lng")
+                    }
+                    if (state.dropLocation == null) {
+                        logger.d("ROR_POLYLINE_RETRY: missing_drop_lat_lng")
+                    }
+                    if (activeTarget == null) {
+                        logger.d("ROR_POLYLINE_RETRY: missing_active_target_lat_lng")
+                    }
                 }
             } else {
                 logger.d("ROR_POLYLINE: isRorRide is FALSE! status=${state.currentStatus}, isRor=${state.isRor}, activeTarget=${state.activeTargetLocation}, drop=${state.dropLocation}")
@@ -5683,11 +5699,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
     }
 
     private fun refreshActiveRideStatus() {
-        android.util.Log.d(
-            "ETA_FLOW",
-            "🔄 ETA_FLOW: activity_on_resume_join_check (refreshActiveRideStatus)"
-        )
-        if (!MyApplication.getInstance().isOnline()) return
+                if (!MyApplication.getInstance().isOnline()) return
 
         val params = HashMap<String, String>()
         params["access_token"] = Preferences.get(mContext, Preferences.ACCESS_TOKEN)
@@ -6912,7 +6924,6 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
 
     public override fun onStart() {
         super.onStart()
-        android.util.Log.d("MAP_MARKER_TRACE", "START panel=${rideStateManager.currentPanel}")
         // EventBus is now registered in onCreate / unregistered in onDestroy.
         startDriverLookupPolling()
         val blackListApi = Preferences.get(mContext, Preferences.KEY_BLACKLIST_API)
@@ -7633,10 +7644,6 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
     @JvmOverloads
     fun refreshDriverMarkers(source: String = "GET_REGION_FARE/ETA_API/SOCKET") {
         try {
-            android.util.Log.d(
-                "MAP_MARKER_TRACE",
-                "REFRESH method=refreshDriverMarkers panel=${rideStateManager.currentPanel}"
-            )
             if (isSingleMapRidePanelActive()) {
                 return
             }

@@ -123,8 +123,7 @@ class ArrivingDriverViewModel @Inject constructor(
      * from persisted engagement data or session data.
      */
     fun loadRideState() {
-        android.util.Log.d("ETA_FLOW_CREATE_RIDE_SUCCESS", "✅ ETA_FLOW: arriving_state_opened (loadRideState)")
-        viewModelScope.launch {
+                viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
 
             val engagementJson = repository.getLastEngagementJson()
@@ -134,7 +133,6 @@ class ArrivingDriverViewModel @Inject constructor(
                 engagementJson.isNotBlank() -> {
                     val reallocExpiryCheck = repository.getPreference(Preferences.KEY_REALLOCATION_EXPIRY_MS).toLongOrNull() ?: 0L
                     val reallocDurCheck = repository.getPreference(Preferences.KEY_REALLOCATION_DURATION_SEC).toIntOrNull() ?: 0
-                    android.util.Log.d("REALLOC_TIMER", "loadRideState(ENGAGEMENT): KEY_REALLOCATION_EXPIRY_MS=$reallocExpiryCheck KEY_REALLOCATION_DURATION_SEC=$reallocDurCheck now=${System.currentTimeMillis()}")
                     try {
                         val engagement = gson.fromJson(engagementJson, LastEngagementInfo::class.java)
                         if (engagement != null) {
@@ -150,7 +148,6 @@ class ArrivingDriverViewModel @Inject constructor(
                     // we can resume the wall-clock countdown after an app kill.
                     val reallocExpiryCheck = repository.getPreference(Preferences.KEY_REALLOCATION_EXPIRY_MS).toLongOrNull() ?: 0L
                     val reallocDurCheck = repository.getPreference(Preferences.KEY_REALLOCATION_DURATION_SEC).toIntOrNull() ?: 0
-                    android.util.Log.d("REALLOC_TIMER", "loadRideState(SESSION): KEY_REALLOCATION_EXPIRY_MS=$reallocExpiryCheck KEY_REALLOCATION_DURATION_SEC=$reallocDurCheck now=${System.currentTimeMillis()}")
                     isRestoringFromKill = true   // first API response after restore → go home if session gone
                     var restoredDuration = 0
                     try {
@@ -191,6 +188,22 @@ class ArrivingDriverViewModel @Inject constructor(
     fun applyEngagementData(engagement: LastEngagementInfo) {
         val status = engagement.status ?: 0
         val phase = mapStatusToPhase(status)
+
+        // RIDE STATE GUARD: Ensure active rides have highest priority
+        val isArrivingOrActive = phase == RidePhase.ACCEPTED || phase == RidePhase.STARTED || phase == RidePhase.RIDE_ON_RIDE || phase == RidePhase.ARRIVED
+        if (isArrivingOrActive) {
+            Log.i("RIDE_STATE_GUARD", "ui_state_change_requested: from_state=${_uiState.value.ridePhase} to_state=$phase requested_by=applyEngagementData")
+            if (_uiState.value.retryInProgress) {
+                Log.i("ARRIVING_FLOW", "arriving_state_requested")
+                _uiState.update { it.copy(retryInProgress = false, isReallocating = false) }
+                reallocationTimerJob?.cancel()
+                stopReallocationPolling()
+                Log.i("ARRIVING_FLOW", "arriving_state_applied: clearing retry and reallocation")
+                Log.i("ARRIVING_FLOW", "arriving_blocks_reallocation")
+                Log.i("ARRIVING_FLOW", "active_engagement_confirmed: ${engagement.engagementId}")
+                Log.i("ARRIVING_FLOW", "active_driver_confirmed: ${engagement.driverId}")
+            }
+        }
 
         // Build initial ETA label from engagement data
         val rawEta = engagement.eta?.let { kotlin.math.ceil(it).toInt() } ?: 0
@@ -311,7 +324,9 @@ class ArrivingDriverViewModel @Inject constructor(
                 // However, if status is explicitly 20 (ROR_ACCEPTED), we are definitely in ROR mode.
                 isRideOnRideActive = status == 20 || ((engagement.isRor ?: 0) == 1
                     && engagement.activeTargetLatitude != null
-                    && engagement.activeTargetLongitude != null),
+                    && engagement.activeTargetLatitude != 0.0
+                    && engagement.activeTargetLongitude != null
+                    && engagement.activeTargetLongitude != 0.0),
                 lastEngagementInfo = engagement,
 
                 // Only update ETA from engagement if it's a real value,
@@ -321,11 +336,20 @@ class ArrivingDriverViewModel @Inject constructor(
 
                 driverInfo = mergedDriverInfo,
 
-                pickupLocation = newPickup ?: state.pickupLocation,
-                initialPickupLocation = state.initialPickupLocation ?: newPickup,
+                pickupLocation = newPickup ?: state.pickupLocation ?: parseLatLng(
+                    repository.getPreference(Preferences.KEY_SOURCE_LAT).toDoubleOrNull(),
+                    repository.getPreference(Preferences.KEY_SOURCE_LONG).toDoubleOrNull()
+                ),
+                initialPickupLocation = state.initialPickupLocation ?: newPickup ?: parseLatLng(
+                    repository.getPreference(Preferences.KEY_SOURCE_LAT).toDoubleOrNull(),
+                    repository.getPreference(Preferences.KEY_SOURCE_LONG).toDoubleOrNull()
+                ),
                 dropLocation = parseLatLng(
                     engagement.opDropLatitude, engagement.opDropLongitude
-                ) ?: state.dropLocation,
+                ) ?: state.dropLocation ?: parseLatLng(
+                    repository.getPreference(Preferences.KEY_DESTINATION_LAT).toDoubleOrNull(),
+                    repository.getPreference(Preferences.KEY_DESTINATION_LONG).toDoubleOrNull()
+                ),
                 
                 previousDriverLocation = if (driverLocationChanged) currentDriverLocation else state.previousDriverLocation,
                 driverLocation = resolvedDriverLocation,
@@ -370,9 +394,11 @@ class ArrivingDriverViewModel @Inject constructor(
                 isSlotMatched = if (engagement.slot_matched != null) (engagement.slot_matched ?: 0) != 0 else state.isSlotMatched,
                 canEditDestination = status == 1 || status == 14 || status == 2,
                 // Banner only shows when ROR is truly active (coordinates present)
-                showDriverFinishingBanner = status == 20
+                showDriverFinishingBanner = status == 20 || ((engagement.isRor ?: 0) == 1
                     && engagement.activeTargetLatitude != null
-                    && engagement.activeTargetLongitude != null,
+                    && engagement.activeTargetLatitude != 0.0
+                    && engagement.activeTargetLongitude != null
+                    && engagement.activeTargetLongitude != 0.0),
                 emergencyState = if (repository.getPreference(Preferences.KEY_EMERGENCY) == "1") EmergencyState.ACTIVE else state.emergencyState,
                 emergencyNumber = repository.getPreference(Preferences.CusetomerSupportNumber).takeIf { it.isNotBlank() } ?: state.emergencyNumber
             )
@@ -387,9 +413,7 @@ class ArrivingDriverViewModel @Inject constructor(
         // cancel the timer — the server still returns the cancelled driver's engagement for several
         // seconds after cancellation, which would falsely trigger this block.
         if (wasReallocating && isNewEngagement && driverAvailable) {
-            logger.w("ETA_FLOW: Reallocation ended. New engagement/driver available (newEngagementId=$newEngagementId, driverId=${engagement.driverId}). Reconnecting socket and resuming ETA.")
-            android.util.Log.w("REALLOC_TIMER", "applyEngagementData: NEW driver confirmed — ending reallocation (wasReallocating=$wasReallocating isNewEngagement=$isNewEngagement driverAvailable=$driverAvailable newId=$newEngagementId oldId=$reallocationOldEngagementId)")
-            _uiState.update { it.copy(isReallocating = false) }
+                        _uiState.update { it.copy(isReallocating = false) }
             reallocationTimerJob?.cancel()
             stopReallocationPolling()
             repository.savePreference(Preferences.KEY_REALLOCATION_EXPIRY_MS, "0")
@@ -900,25 +924,21 @@ class ArrivingDriverViewModel @Inject constructor(
     fun startDriverTrackingForRide(engagementId: String, driverId: String, rideStatus: Int, source: String) {
         val normalizedId = engagementId.trim()
         if (normalizedId.isEmpty()) {
-            android.util.Log.e("ETA_FLOW_START_TRACKING", "❌ Aborting tracking: engagementId is blank (source=$source)")
-            return
+                        return
         }
 
         // 1. Idempotency Check
         if (normalizedId == currentTrackingId && etaPollingJob?.isActive == true) {
-            android.util.Log.d("ETA_FLOW_START_TRACKING", "🚫 tracking_already_active for $normalizedId (source=$source)")
-            return
+                        return
         }
 
         // 2. Cleanup if ID changed
         if (normalizedId != currentTrackingId && currentTrackingId != null) {
-            android.util.Log.d("ETA_FLOW_START_TRACKING", "🔄 engagementId changed ($currentTrackingId -> $normalizedId). Cleaning up old tracking.")
-            stopEtaPolling()
+                        stopEtaPolling()
         }
 
         currentTrackingId = normalizedId
-        android.util.Log.d("ETA_FLOW_START_TRACKING", "🚀 ETA_FLOW_START_TRACKING: id=$normalizedId, driver=$driverId, status=$rideStatus, source=$source")
-
+        
         // 3. Update State
         _uiState.update { it.copy(
             engagementId = normalizedId,
@@ -944,8 +964,7 @@ class ArrivingDriverViewModel @Inject constructor(
     // ─── ETA Polling ───────────────────────────────────────────────────
 
     fun startEtaPolling() {
-        android.util.Log.d("ETA_FLOW", "🚀 startEtaPolling called with engagementId=${_uiState.value.engagementId}")
-        stopEtaPolling()
+                stopEtaPolling()
         
         // 1. Start REST API polling as initial primary source
         startRestPolling()
@@ -953,8 +972,7 @@ class ArrivingDriverViewModel @Inject constructor(
         // 2. Initialize Sockets and join engagement room
         val engagementIdInt = _uiState.value.engagementId.toIntOrNull()
         if (engagementIdInt != null) {
-            android.util.Log.d("ETA_FLOW", "🚀 ETA_FLOW: join_room_called_from_arriving_state (engagement_id=$engagementIdInt)")
-            logger.d("startEtaPolling: Initializing Sockets for engagement $engagementIdInt")
+                        logger.d("startEtaPolling: Initializing Sockets for engagement $engagementIdInt")
             MyApplication.REF_SMART_APPLICATION?.getSocketRequestManager()?.setupDriverEtaSocket(engagementIdInt)
         }
 
@@ -974,8 +992,7 @@ class ArrivingDriverViewModel @Inject constructor(
                 // or if it never started and we're still waiting, ensure REST is running.
                 if (now - lastUpdate > SOCKET_WATCHDOG_TIMEOUT) {
                     if (_uiState.value.isSocketEtaActive) {
-                        android.util.Log.d("ETA_FLOW", "🔄 Socket timeout → fallback to API")
-                        logger.w("SOCKET_WATCHDOG: Socket timed out. Falling back to REST API.")
+                                                logger.w("SOCKET_WATCHDOG: Socket timed out. Falling back to REST API.")
                         _uiState.update { it.copy(isSocketEtaActive = false, etaSource = "API") }
                     }
                     
@@ -1000,8 +1017,7 @@ class ArrivingDriverViewModel @Inject constructor(
     private fun startRestPolling() {
         if (etaPollingJob?.isActive == true) return
         
-        android.util.Log.d("ETA_FLOW", "▶️ API Polling Started")
-        logger.i("startRestPolling: Initiating REST API polling fallback")
+                logger.i("startRestPolling: Initiating REST API polling fallback")
         etaPollingJob = viewModelScope.launch {
             while (isActive) {
                 fetchDriverETA()
@@ -1023,9 +1039,7 @@ class ArrivingDriverViewModel @Inject constructor(
     }
 
     fun stopEtaPolling() {
-        android.util.Log.d("ETA_FLOW", "⏹️ ETA_FLOW: activity_on_destroy_listener_cleanup (stopEtaPolling)")
-        android.util.Log.d("ETA_FLOW", "⏹️ API Polling Stopped (Socket Active)")
-        etaPollingJob?.cancel()
+                        etaPollingJob?.cancel()
         etaPollingJob = null
         
         failoverWatchdogJob?.cancel()
@@ -1139,8 +1153,7 @@ class ArrivingDriverViewModel @Inject constructor(
             android.util.Log.d("SOCKET_TRACE", "📥 SOCKET_TRACE: parsing_socket_payload")
             lastSocketUpdateTime = System.currentTimeMillis()
             if (!_uiState.value.isSocketEtaActive) {
-                android.util.Log.d("ETA_FLOW", "🔄 Switching to SOCKET updates")
-                logger.i("SOCKET_FALLBACK: Received first socket ETA. Stopping REST polling.")
+                                logger.i("SOCKET_FALLBACK: Received first socket ETA. Stopping REST polling.")
                 _uiState.update { it.copy(isSocketEtaActive = true, etaSource = "SOCKET") }
                 etaPollingJob?.cancel()
                 etaPollingJob = null
@@ -1179,7 +1192,6 @@ class ArrivingDriverViewModel @Inject constructor(
                 if (status != null && status != 0 && status != 20) { // Assuming 0 is finding, 20 is ROR
                     val driverAssigned = true
                     logger.d("parseEtaResponse: New driver assigned (status=$status). Stopping reallocation timer.")
-                    android.util.Log.w("REALLOC_TIMER", "parseEtaResponse: ⚠️ cancelling timer — status=$status")
                     
                     _uiState.update { state -> 
                         state.copy(
@@ -1257,7 +1269,18 @@ class ArrivingDriverViewModel @Inject constructor(
                 // Coordinates present = driver is still finishing prev ride (ROR active).
                 // Coordinates absent  = prev ride done, revert to normal single-polyline mode.
                 // However, if newStatus is explicitly 20 (ROR_ACCEPTED), we are definitely in ROR mode.
-                val hasActiveTarget = activeTargetLat != null && activeTargetLng != null
+                val hasActiveTarget = activeTargetLat != null && activeTargetLat != 0.0 && activeTargetLng != null && activeTargetLng != 0.0
+                
+                // Logging state transitions for ROR
+                if (baseCopied.isRideOnRideActive && !hasActiveTarget && newStatus != 20) {
+                    android.util.Log.d("ArrivingDriverViewModel", "ROR_STATE: active_previous_ride_completed")
+                    android.util.Log.d("ArrivingDriverViewModel", "ROR_STATE: ror_waiting_false")
+                    android.util.Log.d("ArrivingDriverViewModel", "ROR_STATE: ror_banner_hidden")
+                    android.util.Log.d("ArrivingDriverViewModel", "ROR_STATE: arriving_actions_enabled")
+                    android.util.Log.d("ArrivingDriverViewModel", "ROR_STATE: normal_arriving_mode_applied")
+                    android.util.Log.d("ArrivingDriverViewModel", "ROR_STATE: active_target_route_cleared")
+                }
+                
                 val isRorActive = (newStatus == 20 || (hasActiveTarget && isRorVal == 1)) && !baseCopied.isReallocating && baseCopied.ridePhase != RidePhase.WAITING_SESSION && baseCopied.ridePhase != RidePhase.REALLOCATING
                 baseCopied.copy(
                     isRor = isRorVal,
@@ -1610,7 +1633,6 @@ class ArrivingDriverViewModel @Inject constructor(
                                     // The server is still returning the OLD cancelled driver's engagement
                                     // (flag=132 can persist for several seconds after cancellation).
                                     // Ignore stale data — keep the reallocation timer running.
-                                    android.util.Log.d("REALLOC_TIMER", "handleLoginResponse: flag=132 with STALE old engagement ($engId) during reallocation — ignoring, timer keeps running")
                                 } else {
                                     repository.savePreference(Preferences.LAST_ENGAGEMENT_DATA, engagementJson)
                                     applyEngagementData(engagement)
@@ -1729,7 +1751,6 @@ class ArrivingDriverViewModel @Inject constructor(
                         Log.w(TAG, "LOOKING_TIMER: flag=131 — no driver found. Stopping timer, showing timeout dialog.")
                         if (_uiState.value.isReallocating) {
                             // During reallocation: flag=131 means server timed out looking for a new driver.
-                            android.util.Log.w("REALLOC_TIMER", "handleLoginResponse: flag=131 during reallocation — showing reallocation timeout dialog")
                             reallocationTimerJob?.cancel()
                             repository.savePreference(Preferences.KEY_REALLOCATION_EXPIRY_MS, "0")
                             repository.savePreference(Preferences.LAST_SESSION_DATA, "")
@@ -1763,7 +1784,6 @@ class ArrivingDriverViewModel @Inject constructor(
                         if (_uiState.value.isReallocating) {
                             // During reallocation, any unexpected flag = reallocation ended/failed.
                             // Show the reallocation try-again dialog.
-                            android.util.Log.w("REALLOC_TIMER", "handleLoginResponse: unexpected flag=$flag during reallocation — showing reallocation timeout dialog")
                             reallocationTimerJob?.cancel()
                             repository.savePreference(Preferences.KEY_REALLOCATION_EXPIRY_MS, "0")
                             repository.savePreference(Preferences.LAST_ENGAGEMENT_DATA, "")
@@ -2067,7 +2087,6 @@ class ArrivingDriverViewModel @Inject constructor(
 
     private fun clearRideData() {
         Log.i(TAG, "clearRideData: Stopping all polling and clearing ride state.")
-        android.util.Log.w("REALLOC_TIMER", "clearRideData: ⚠️ called — will cancel reallocationTimerJob (isActive=${reallocationTimerJob?.isActive})")
         stopEtaPolling()
         stopCallbackTimer()
         stopReallocationPolling()
@@ -2205,7 +2224,6 @@ class ArrivingDriverViewModel @Inject constructor(
         }
 
         logger.d("startReallocation: engagementId=$engagementId, showTimeoutImmediately=$showTimeoutImmediately, sessionStarted=$sessionStarted, rebookedAfterCancel=$rebookedAfterCancel")
-        android.util.Log.d("REALLOC_TIMER", "startReallocation ▶ engagementId=$engagementId rebookedAfterCancel=$rebookedAfterCancel sessionStarted=$sessionStarted timerDuration=$timerDuration showTimeoutImmediately=$showTimeoutImmediately")
         reallocationOldEngagementId = engagementId
         stopCallbackTimer()
 
@@ -2290,7 +2308,6 @@ class ArrivingDriverViewModel @Inject constructor(
             else -> null
         }
         if (timeoutImmediatelyReason != null) {
-            android.util.Log.w("REALLOC_TIMER", "startReallocation: ⏰ IMMEDIATE TIMEOUT — reason=$timeoutImmediatelyReason — clearing KEY_REALLOCATION_EXPIRY_MS")
             reallocationTimerJob?.cancel()
             // Wipe stored expiry — no active timer
             repository.savePreference(Preferences.KEY_REALLOCATION_EXPIRY_MS, "0")
@@ -2321,7 +2338,6 @@ class ArrivingDriverViewModel @Inject constructor(
             val durationChanged = existingDurationSec > 0 && existingDurationSec != timerSec
             if (existingExpiryMs > System.currentTimeMillis() && !durationChanged) {
                 logger.d("startReallocation: keeping existing expiry=$existingExpiryMs instead of resetting.")
-                android.util.Log.d("REALLOC_TIMER", "startReallocation: KEEPING existing expiry=$existingExpiryMs remaining=${(existingExpiryMs - System.currentTimeMillis()) / 1000}s duration=$existingDurationSec")
             } else {
                 if (durationChanged) {
                     logger.d("startReallocation: duration changed from $existingDurationSec to $timerSec, cancelling old timer job")
@@ -2331,13 +2347,10 @@ class ArrivingDriverViewModel @Inject constructor(
                 repository.savePreference(Preferences.KEY_REALLOCATION_EXPIRY_MS, expiryMs.toString())
                 repository.savePreference(Preferences.KEY_REALLOCATION_DURATION_SEC, timerSec.toString())
                 logger.d("startReallocation: persisted new expiry=$expiryMs (duration=$timerSec, elapsed=$effectiveSessionStarted, durationChanged=$durationChanged)")
-                android.util.Log.d("REALLOC_TIMER", "startReallocation: SET NEW expiry=$expiryMs duration=$timerSec elapsed=$effectiveSessionStarted remaining=${(timerSec - effectiveSessionStarted)}s  (was=$existingExpiryMs durationChanged=$durationChanged)")
             }
         } else {
-            android.util.Log.d("REALLOC_TIMER", "startReallocation: isRebookedFlow=false → no expiry persisted, in-memory timer only")
         }
 
-        android.util.Log.d("REALLOC_TIMER", "startReallocation: calling startReallocationTimer duration=$timerSec elapsed=$effectiveSessionStarted isRebookedFlow=$isRebookedFlow")
         // Start countdown timer
         startReallocationTimer(timerSec, effectiveSessionStarted, isRebookedFlow)
         // Start polling get_current_user_status every 3s to detect new driver or timeout
@@ -2356,20 +2369,15 @@ class ArrivingDriverViewModel @Inject constructor(
             val storedDur = repository.getPreference(Preferences.KEY_REALLOCATION_DURATION_SEC).toIntOrNull() ?: 0
             val durationMatches = storedDur == 0 || storedDur == duration
             if (storedExpiry > System.currentTimeMillis() && durationMatches) {
-                android.util.Log.d("REALLOC_TIMER", "startReallocationTimer: SKIP — wall-clock timer already running, expiry=${storedExpiry} remaining=${(storedExpiry - System.currentTimeMillis()) / 1000}s dur=$storedDur")
                 return
             }
-            android.util.Log.d("REALLOC_TIMER", "startReallocationTimer: RESTART — duration mismatch storedDur=$storedDur newDuration=$duration or expiry expired=$storedExpiry")
         }
-        android.util.Log.d("REALLOC_TIMER", "startReallocationTimer ▶ duration=$duration sessionStarted=$sessionStarted isRebookedFlow=$isRebookedFlow — cancelling old job=${reallocationTimerJob?.isActive}")
         reallocationTimerJob?.cancel()
         reallocationTimerJob = viewModelScope.launch {
             // ── Coroutine lifecycle hook — fires on completion/cancellation/exception ──────
             coroutineContext[kotlinx.coroutines.Job]!!.invokeOnCompletion { cause ->
-                android.util.Log.w("REALLOC_TIMER", "startReallocationTimer: COROUTINE ENDED — cause=${cause?.javaClass?.simpleName} msg=${cause?.message} thread=${Thread.currentThread().name}")
             }
             // ── Scope health check ────────────────────────────────────────────────────────
-            android.util.Log.d("REALLOC_TIMER", "startReallocationTimer: COROUTINE STARTED — viewModelScope.isActive=${viewModelScope.isActive} coroutine.isActive=$isActive thread=${Thread.currentThread().name}")
             val intervalMs = 1000L
 
             if (isRebookedFlow) {
@@ -2383,19 +2391,15 @@ class ArrivingDriverViewModel @Inject constructor(
                 val savedDuration = repository.getPreference(Preferences.KEY_REALLOCATION_DURATION_SEC).toIntOrNull()
                 val effectiveDuration = if (savedDuration != null && savedDuration > 0) savedDuration else duration
 
-                android.util.Log.d("REALLOC_TIMER", "startReallocationTimer: rawExpiry='$rawExpiry' expiryMs=$expiryMs savedDuration=$savedDuration effectiveDuration=$effectiveDuration now=${System.currentTimeMillis()}")
 
                 if (expiryMs != null) {
                     val initialRemaining = ((expiryMs - System.currentTimeMillis()) / 1000L).toInt()
-                    android.util.Log.d("REALLOC_TIMER", "startReallocationTimer: WALL-CLOCK path — remaining=${initialRemaining}s / ${effectiveDuration}s")
                     logger.d("startReallocationTimer: wall-clock mode, expiryMs=$expiryMs duration=$effectiveDuration")
                     // ── PRE-WHILE diagnostic ─────────────────────────────────────────────────
-                    android.util.Log.d("REALLOC_TIMER", "startReallocationTimer: PRE-WHILE isActive=$isActive thread=${Thread.currentThread().name}")
                     try {
                         while (isActive) {
                             val remaining = ((expiryMs - System.currentTimeMillis()) / 1000L)
                                 .toInt().coerceAtLeast(0)
-                            android.util.Log.d("REALLOC_TIMER", "TICK remaining=${remaining}s")
                             _uiState.update { state ->
                                 state.copy(
                                     reallocationTimerSeconds = remaining,
@@ -2406,18 +2410,14 @@ class ArrivingDriverViewModel @Inject constructor(
                             if (remaining <= 0) break
                             delay(intervalMs)
                         }
-                        android.util.Log.d("REALLOC_TIMER", "startReallocationTimer: WHILE-EXITED isActive=$isActive")
                     } catch (e: kotlinx.coroutines.CancellationException) {
                         // Timer was cancelled externally (e.g. new driver assigned, clearRideData).
                         // Log it for diagnosis then rethrow — CancellationException must propagate.
-                        android.util.Log.w("REALLOC_TIMER", "startReallocationTimer: CANCELLED during delay() — job was cancelled externally")
                         throw e
                     } catch (e: Exception) {
-                        android.util.Log.e("REALLOC_TIMER", "startReallocationTimer: EXCEPTION in while loop: ${e.javaClass.simpleName} — ${e.message}", e)
                     }
 
                     if (isActive) {
-                        android.util.Log.w("REALLOC_TIMER", "startReallocationTimer: ⏰ wall-clock EXPIRED (duration=$effectiveDuration)")
                         logger.w("startReallocationTimer: wall-clock timer expired (duration=$effectiveDuration)")
                         if (_uiState.value.isReallocating) {
                             // Wipe stored expiry — timer has run to completion
@@ -2437,7 +2437,6 @@ class ArrivingDriverViewModel @Inject constructor(
                 }
 
                 // ── Fallback: no persisted expiry (should not occur in normal flow) ────────
-                android.util.Log.w("REALLOC_TIMER", "startReallocationTimer: ⚠ NO stored expiry → FALLBACK in-memory counter, elapsed=${sessionStarted ?: 0}/${duration}s")
                 logger.w("startReallocationTimer: no stored expiry, falling back to in-memory counter")
                 var elapsed = sessionStarted ?: 0
                 while (isActive && elapsed < duration) {
@@ -2493,8 +2492,30 @@ class ArrivingDriverViewModel @Inject constructor(
     fun retryReallocation() {
         if (!_uiState.value.showReallocationTimeoutDialog) return
         
+        Log.i("RETRY_FLOW", "retry_clicked")
+        
         cancelCancelRideNotification()
-        _uiState.update { it.copy(showReallocationTimeoutDialog = false) }
+        
+        // Stop old polling/timers before modifying state
+        stopSessionPolling()
+        reallocationTimerJob?.cancel()
+        repository.savePreference(Preferences.KEY_REALLOCATION_EXPIRY_MS, "0")
+        Log.i("RETRY_FLOW", "old_reallocation_timer_cancelled")
+
+        val state = _uiState.value
+        val nextGenerationId = state.retryGenerationId + 1
+        Log.i("RETRY_FLOW", "new_retry_generation_created: $nextGenerationId")
+
+        // Update UI state early: clear dialogs, set retryInProgress, bump generation
+        _uiState.update { it.copy(
+            showReallocationTimeoutDialog = false,
+            retryInProgress = true,
+            retryGenerationId = nextGenerationId,
+            sessionId = "",
+            engagementId = ""
+        ) }
+        Log.i("RETRY_FLOW", "old_reallocation_state_cleared")
+        Log.i("RETRY_FLOW", "retry_in_progress_true")
 
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
@@ -2512,7 +2533,6 @@ class ArrivingDriverViewModel @Inject constructor(
             params["access_token"] = repository.getPreference(Preferences.ACCESS_TOKEN)
             params["operator_token"] = "249469694e7e17f335cf23e203dd64ba"
             
-            val state = _uiState.value
             state.pickupLocation?.let {
                 params["latitude"] = it.latitude.toString()
                 params["longitude"] = it.longitude.toString()
@@ -2522,10 +2542,10 @@ class ArrivingDriverViewModel @Inject constructor(
                 params["op_drop_longitude"] = it.longitude.toString()
             }
             if (!state.pickupAddress.isNullOrBlank()) {
-                params["pickup_location_address"] = state.pickupAddress!!
+                params["pickup_location_address"] = state.pickupAddress
             }
             if (!state.dropAddress.isNullOrBlank()) {
-                params["drop_location_address"] = state.dropAddress!!
+                params["drop_location_address"] = state.dropAddress
             }
             
             val shortPickup = repository.getPreference(Preferences.KEY_SOURCE_NAME_SHORT)
@@ -2539,6 +2559,7 @@ class ArrivingDriverViewModel @Inject constructor(
                 params["fare"] = roundedFare
             }
             
+            // Note: we use 'state.sessionId' here which is the old session captured before clearing
             if (!state.sessionId.isNullOrBlank()) {
                 params["session_id"] = state.sessionId
             }
@@ -2548,19 +2569,26 @@ class ArrivingDriverViewModel @Inject constructor(
             HomeUtil().putDefaultParams(params)
             
             logger.d("RIDE_REALLOCATION_LOG retryReallocation params: $params")
+            Log.i("RETRY_FLOW", "retry_start_api_called")
             
             val result = repository.startBid(params)
             result.onSuccess { responseObj ->
                 logger.d("RIDE_REALLOCATION_LOG retryReallocation success: $responseObj")
+                Log.i("RETRY_FLOW", "retry_start_api_success")
                 
                 val dataObj = responseObj.getAsJsonObject("data")
-                val newSessionId = dataObj?.get("session_id")?.asString ?: state.sessionId
+                val newSessionId = dataObj?.get("session_id")?.asString ?: ""
+                val newEngagementId = dataObj?.get("engagement_id")?.asString ?: ""
+                
+                if (newSessionId.isNotBlank()) Log.i("RETRY_FLOW", "retry_new_session_id: $newSessionId")
+                if (newEngagementId.isNotBlank()) Log.i("RETRY_FLOW", "retry_new_engagement_id: $newEngagementId")
                 
                 _uiState.update { it.copy(
                     isLoading = false,
                     isReallocating = true,
                     ridePhase = RidePhase.REALLOCATING,
-                    sessionId = newSessionId
+                    sessionId = newSessionId,
+                    engagementId = newEngagementId
                 ) }
                 
                 val timerPref = repository.getPreference(Preferences.SESSION_TIMER)
@@ -2576,7 +2604,11 @@ class ArrivingDriverViewModel @Inject constructor(
                 
             }.onFailure { e ->
                 logger.e("retryReallocation startBid failed: ${e.message}")
-                _uiState.update { it.copy(isLoading = false) }
+                _uiState.update { it.copy(
+                    isLoading = false,
+                    retryInProgress = false
+                ) }
+                Log.i("RETRY_FLOW", "retry_in_progress_false")
             }
         }
     }

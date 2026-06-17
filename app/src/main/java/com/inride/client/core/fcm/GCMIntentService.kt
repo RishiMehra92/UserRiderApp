@@ -1083,8 +1083,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
         fun notificationForDriverCancelledRide(context: Context, message: String, engagementId: String, flag: Int = 0, playSound: Boolean = true, isReallocation: Boolean = false) {
             try {
                 if (message.contains("Looking for driver", ignoreCase = true)) {
-                    Log.d("DRIVER_CANCEL_FLOW", "Suppressing notification and sound for reallocation: $message")
-                    return
+                                        return
                 }
                 if (playSound) playDriverCancelSound(context)
                 val notifManager = getNotificationManager(context, NotificationConstant.NOTIF_CHANNEL_RIDE_CANCELLED)

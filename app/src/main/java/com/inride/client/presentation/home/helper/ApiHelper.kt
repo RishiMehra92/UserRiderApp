@@ -2886,7 +2886,49 @@ class ApiHelper(private val activity: HomeActivity) {
                         val sessionStarted = body.sessionStarted ?: 0
                         val isPushSayingReallocation = activity.pendingRideCancelIntent?.getBooleanExtra("is_reallocation_push", false) == true
                         
-                        if (rebookedAfterCancel == 1 || isPushSayingReallocation) {
+                        // --- REALLOCATION GUARDS ---
+                        val isWaitingOrReallocationFlag = flag == 105 || flag == 402 || flag == 131
+                        if (isWaitingOrReallocationFlag) {
+                            val uiState = activity.arrivingViewModel.uiState.value
+                            val eventSessionId = body.sessionId?.toString() ?: ""
+                            
+                            val isArrivingOrActive = uiState.ridePhase == com.inride.client.presentation.arriving.model.RidePhase.ACCEPTED || 
+                                    uiState.ridePhase == com.inride.client.presentation.arriving.model.RidePhase.STARTED || 
+                                    uiState.ridePhase == com.inride.client.presentation.arriving.model.RidePhase.RIDE_ON_RIDE || 
+                                    uiState.ridePhase == com.inride.client.presentation.arriving.model.RidePhase.ARRIVED
+                            
+                            if (isArrivingOrActive) {
+                                logger.w("REALLOCATION_GUARD: looking_for_another_driver_blocked_active_ride_exists. phase=${uiState.ridePhase}")
+                                return
+                            }
+                            if (uiState.retryInProgress) {
+                                logger.w("REALLOCATION_GUARD: looking_for_another_driver_blocked_retry_in_progress")
+                                return
+                            }
+                            if (uiState.sessionId.isNotBlank() && eventSessionId.isNotBlank() && eventSessionId != uiState.sessionId) {
+                                logger.w("REALLOCATION_GUARD: looking_for_another_driver_blocked_old_generation. eventSessionId=$eventSessionId, currentSessionId=${uiState.sessionId}")
+                                return
+                            }
+                            logger.i("REALLOCATION_GUARD: looking_for_another_driver_allowed")
+                        }
+                        // ---------------------------
+                        
+                        // Active Ride Override: If the backend sends rebooked_after_cancel=1 but the engagement
+                        // already has an active driver and status, it means the retry succeeded and we should NOT
+                        // treat it as a cancelled reallocation. We must let it fall through to flag 132 processing.
+                        val firstEngagement = engagementInfo?.firstOrNull()
+                        val hasActiveDriver = firstEngagement?.driverId != null && firstEngagement.driverId != 0
+                        val isActiveStatus = firstEngagement?.status == 1 || firstEngagement?.status == 14 || firstEngagement?.status == 2 || firstEngagement?.status == 20
+                        val isTrulyActiveRide = hasActiveDriver && isActiveStatus
+                        
+                        val effectiveRebookedAfterCancel = if (isTrulyActiveRide) {
+                            logger.w("REALLOCATION_GUARD: Backend sent rebookedAfterCancel=1, but engagement is ACTIVE (status=${firstEngagement?.status}, driver=${firstEngagement?.driverId}). IGNORING rebookedAfterCancel.")
+                            0
+                        } else {
+                            rebookedAfterCancel
+                        }
+                        
+                        if (effectiveRebookedAfterCancel == 1 || isPushSayingReallocation) {
                             if (flag != 402) {
                                 val pickupAddress = body.pickupLocationAddress
                                 val dropAddress = body.dropLocationAddress
@@ -3755,9 +3797,7 @@ class ApiHelper(private val activity: HomeActivity) {
                                 val sessionId = mJSonObj.getInt("session_id")
                                 val engagementId = mJSonObj.optString("engagement_id", "0")
                                 
-                                android.util.Log.d("ETA_FLOW", "✅ ETA_FLOW: ride_created_success (Standard)")
-                                android.util.Log.d("ETA_FLOW", "🆔 ETA_FLOW: engagement_id_from_ride_create_response = $engagementId")
-
+                                                                
                                 val i = Intent(activity.mContext, StartBidActivity::class.java)
                                 i.putExtra("isFromFindDriver", true)
                                 i.putExtra("sessionId", sessionId)
@@ -3952,9 +3992,7 @@ class ApiHelper(private val activity: HomeActivity) {
                                 val sessionId = mJSonObj.getInt("session_id")
                                 val engagementId = mJSonObj.optString("engagement_id", "0")
 
-                                android.util.Log.d("ETA_FLOW", "✅ ETA_FLOW: ride_created_success (Hourly)")
-                                android.util.Log.d("ETA_FLOW", "🆔 ETA_FLOW: engagement_id_from_ride_create_response = $engagementId")
-
+                                                                
                                 val i = Intent(activity.mContext, StartBidActivity::class.java)
                                 i.putExtra("isFromFindDriver", true)
                                 i.putExtra("sessionId", sessionId)
