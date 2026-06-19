@@ -441,6 +441,7 @@ class CancelRideHelper(private val activity: Activity) {
                 logger.w("RideCancelRestore: no session data found in preferences to preserve for rebooking")
             }
 
+            android.util.Log.d("CANCEL_RIDE_FLOW", "cancel_api_started")
             val resultCall = apiInterface.cancelRideByCustomer(params)
             resultCall.enqueue(object : Callback<SettleUserDebt> {
                 override fun onResponse(
@@ -454,12 +455,18 @@ class CancelRideHelper(private val activity: Activity) {
 
                         when {
                             ApiResponseFlags.ACTION_FAILED.getOrdinal() == flag -> {
+                                android.util.Log.d("CANCEL_RIDE_FLOW", "cancel_api_failed")
                                 sheetState = sheetState.copy(
                                     isLoading = false,
                                     errorMessage = jObj.getString("error")
                                 )
                             }
                             ApiResponseFlags.RIDE_CANCELLED_BY_CUSTOMER.getOrdinal() == flag -> {
+                                android.util.Log.d("CANCEL_RIDE_FLOW", "cancel_api_success")
+                                android.util.Log.d("CANCEL_RIDE_FLOW", "returning_to_find_driver")
+                                android.util.Log.d("REALLOC_TIMER", "customer_cancel_cleared_realloc_timer")
+                                Preferences.save(activity, Preferences.KEY_REALLOCATION_EXPIRY_MS, "0")
+                                Preferences.save(activity, Preferences.KEY_REALLOCATION_DURATION_SEC, "0")
                                 clearDeadline()
                                 dismiss()
                                 if (activity is HomeActivity) {
@@ -487,16 +494,23 @@ class CancelRideHelper(private val activity: Activity) {
                             }
                             response.body()?.flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                             response.body()?.flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal() -> {
+                                android.util.Log.d("CANCEL_RIDE_FLOW", "cancel_api_failed")
                                 dismiss()
                                 com.inride.client.core.util.Utils.logoutUser(activity, activity)
                             }
                             response.body()?.flag == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal() -> {
+                                android.util.Log.d("CANCEL_RIDE_FLOW", "cancel_api_failed")
                                 sheetState = sheetState.copy(
                                     isLoading = false,
                                     errorMessage = activity.getString(R.string.something_went_wrong)
                                 )
                             }
                             else -> {
+                                android.util.Log.d("CANCEL_RIDE_FLOW", "cancel_api_failed")
+                                android.util.Log.d("CANCEL_RIDE_FLOW", "returning_to_find_driver")
+                                android.util.Log.d("REALLOC_TIMER", "customer_cancel_cleared_realloc_timer")
+                                Preferences.save(activity, Preferences.KEY_REALLOCATION_EXPIRY_MS, "0")
+                                Preferences.save(activity, Preferences.KEY_REALLOCATION_DURATION_SEC, "0")
                                 clearDeadline()
                                 dismiss()
                                 if (activity is HomeActivity) {
@@ -522,6 +536,7 @@ class CancelRideHelper(private val activity: Activity) {
                             }
                         }
                     } catch (e: Exception) {
+                        android.util.Log.d("CANCEL_RIDE_FLOW", "cancel_api_failed")
                         e.printStackTrace()
                         sheetState = sheetState.copy(
                             isLoading = false,
@@ -531,6 +546,7 @@ class CancelRideHelper(private val activity: Activity) {
                 }
 
                 override fun onFailure(call: Call<SettleUserDebt>, t: Throwable) {
+                    android.util.Log.d("CANCEL_RIDE_FLOW", "cancel_api_failed")
                     t.printStackTrace()
                     sheetState = sheetState.copy(
                         isLoading = false,

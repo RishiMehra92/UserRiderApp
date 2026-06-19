@@ -143,6 +143,7 @@ data class ArrivingUiState(
 
     // Retry Tracking
     val retryGenerationId: Int = 0,
+    val reallocationGenerationId: Int = 0,
     val retryInProgress: Boolean = false,
 
     // Error

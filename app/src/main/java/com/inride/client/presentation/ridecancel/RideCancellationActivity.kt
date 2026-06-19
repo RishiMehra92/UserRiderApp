@@ -224,6 +224,7 @@ class RideCancellationActivity : BaseActivity() {
                 HomeUtil().putDefaultParams(params)
                 logger.i("CancelRide request params: ${JSONObject(params as Map<*, *>)}")
                 
+                android.util.Log.d("CANCEL_RIDE_FLOW", "cancel_api_started")
                 apiInterface.cancelRideByCustomer(params).enqueue(object : Callback<SettleUserDebt> {
                     override fun onResponse(call: Call<SettleUserDebt>, response: Response<SettleUserDebt>) {
                         val body = response.body() ?: return
@@ -233,9 +234,15 @@ class RideCancellationActivity : BaseActivity() {
                         try {
                             val flag = body.flag
                             if (ApiResponseFlags.ACTION_FAILED.getOrdinal() == flag) {
+                                android.util.Log.d("CANCEL_RIDE_FLOW", "cancel_api_failed")
                                 isLoadingState = false
                                 Toast.makeText(activity, body.error ?: getString(R.string.action_failed), Toast.LENGTH_SHORT).show()
                             } else if (ApiResponseFlags.RIDE_CANCELLED_BY_CUSTOMER.getOrdinal() == flag) {
+                                android.util.Log.d("CANCEL_RIDE_FLOW", "cancel_api_success")
+                                android.util.Log.d("CANCEL_RIDE_FLOW", "returning_to_find_driver")
+                                android.util.Log.d("REALLOC_TIMER", "customer_cancel_cleared_realloc_timer")
+                                Preferences.save(mContext, Preferences.KEY_REALLOCATION_EXPIRY_MS, "0")
+                                Preferences.save(mContext, Preferences.KEY_REALLOCATION_DURATION_SEC, "0")
                                 val intent = Intent(mContext, HomeActivity::class.java).apply {
                                     putExtra("RideCancel", "Yes")
                                     addFlags(
@@ -250,12 +257,19 @@ class RideCancellationActivity : BaseActivity() {
                             } else if (flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                                 flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()
                             ) {
+                                android.util.Log.d("CANCEL_RIDE_FLOW", "cancel_api_failed")
                                 isLoadingState = false
                                 com.inride.client.core.util.Utils.logoutUser(mContext, this@RideCancellationActivity)
                             } else if (flag == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()) {
+                                android.util.Log.d("CANCEL_RIDE_FLOW", "cancel_api_failed")
                                 somethingWentWrongDialog()
                                 isLoadingState = false
                             } else {
+                                android.util.Log.d("CANCEL_RIDE_FLOW", "cancel_api_failed")
+                                android.util.Log.d("CANCEL_RIDE_FLOW", "returning_to_find_driver")
+                                android.util.Log.d("REALLOC_TIMER", "customer_cancel_cleared_realloc_timer")
+                                Preferences.save(mContext, Preferences.KEY_REALLOCATION_EXPIRY_MS, "0")
+                                Preferences.save(mContext, Preferences.KEY_REALLOCATION_DURATION_SEC, "0")
                                 val intent = Intent(mContext, HomeActivity::class.java).apply {
                                     putExtra("RideCancel", "Yes")
                                     addFlags(
@@ -269,17 +283,20 @@ class RideCancellationActivity : BaseActivity() {
                                 isLoadingState = false
                             }
                         } catch (e: Exception) {
+                            android.util.Log.d("CANCEL_RIDE_FLOW", "cancel_api_failed")
                             logger.e("CancelRide response parse error", e)
                             isLoadingState = false
                         }
                     }
 
                     override fun onFailure(call: Call<SettleUserDebt>, t: Throwable) {
+                        android.util.Log.d("CANCEL_RIDE_FLOW", "cancel_api_failed")
                         isLoadingState = false
                         somethingWentWrongDialog()
                     }
                 })
             } catch (e: Exception) {
+                android.util.Log.d("CANCEL_RIDE_FLOW", "cancel_api_failed")
                 logger.e("CancelRide error", e)
                 isLoadingState = false
                 Toast.makeText(mContext, getString(R.string.exception_occurred), Toast.LENGTH_SHORT).show()

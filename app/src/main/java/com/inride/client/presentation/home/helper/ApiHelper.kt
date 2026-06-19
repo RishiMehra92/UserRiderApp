@@ -1275,6 +1275,8 @@ class ApiHelper(private val activity: HomeActivity) {
         activity.binding!!.includeFindDriver.shimmerViewContainerCarList.visibility = View.GONE
         activity.shimmer_view_dialogFindDriverConfirm?.visibility = View.GONE
         activity.isRegionFareLoading = false
+        activity.fareValidationState = com.inride.client.presentation.home.HomeActivity.FareValidationState.VALID
+        android.util.Log.d("FIND_DRIVER_CTA", "stopRegionFareLoadingUi: cta_state_changed_to_valid")
         // Also restore confirm button — this function is called on in-flight-duplicate skip,
         // which hid buttons via the shimmer-start block but never gets an API response to
         // re-show them.
@@ -1382,6 +1384,10 @@ class ApiHelper(private val activity: HomeActivity) {
         activity.lastLookupLatitude = activity.sourceLatitude
         activity.lastLookupLongitude = activity.sourceLongitude
 
+        // Make CTA clickable on cache hit
+        activity.fareValidationState = com.inride.client.presentation.home.HomeActivity.FareValidationState.VALID
+        android.util.Log.d("FIND_DRIVER_CTA", "applyCachedRegionFare: cta_state_changed_to_valid")
+
         val gson = Gson()
         val regionsList = cachedResponse.regions ?: emptyList()
         activity.regions.clear()
@@ -1476,6 +1482,7 @@ class ApiHelper(private val activity: HomeActivity) {
             if (showShimmer) {
                 // Flag prevents bottom sheet callbacks from re-showing vehicle lists during shimmer
                 activity.isRegionFareLoading = true
+                activity.resetFareValidationState()
 
                 if (!hasCachedRegions) {
                     // No existing data — show full shimmer covering both list and confirm button
@@ -1559,6 +1566,12 @@ class ApiHelper(private val activity: HomeActivity) {
                     )
                 ) {
                     activity.isRegionFareLoading = false
+                    activity.fareValidationState = com.inride.client.presentation.home.HomeActivity.FareValidationState.INVALID
+                    activity.shimmerLayout?.stopShimmer()
+                    activity.shimmerLayout?.visibility = View.GONE
+                    activity.binding!!.includeFindDriver.shimmerViewContainerCarList.visibility = View.GONE
+                    activity.shimmer_view_dialogFindDriverConfirm?.visibility = View.GONE
+                    android.util.Log.d("FIND_DRIVER_CTA", "callApiGetRegionFare aborted (missing coords) -> state INVALID")
                     return
                 }
 
@@ -1652,6 +1665,10 @@ class ApiHelper(private val activity: HomeActivity) {
                             try {
                                 if (response.body()!!.flag == 200) {
                                     // Update cache metadata for Find Driver screen optimization
+                                    activity.fareValidationState = com.inride.client.presentation.home.HomeActivity.FareValidationState.VALID
+                                    android.util.Log.d("FIND_DRIVER_CTA", "get_region_fare_success_cta_enabled")
+                                    android.util.Log.d("FIND_DRIVER_CTA", "cta_state_changed_to_valid")
+                                    
                                     activity.lastDriverLookupTimestamp = System.currentTimeMillis()
                                     activity.lastLookupLatitude = activity.sourceLatitude
                                     activity.lastLookupLongitude = activity.sourceLongitude
@@ -2099,6 +2116,10 @@ class ApiHelper(private val activity: HomeActivity) {
                                     activity.binding!!.includeFindDriver.shimmerViewContainerCarList.visibility = View.GONE
                                     activity.shimmer_view_dialogFindDriverConfirm?.visibility = View.GONE
                                     activity.isRegionFareLoading = false
+                                    activity.fareValidationState = com.inride.client.presentation.home.HomeActivity.FareValidationState.INVALID
+                                    android.util.Log.d("FIND_DRIVER_CTA", "get_region_fare_invalid_region")
+                                    android.util.Log.d("FIND_DRIVER_CTA", "cta_state_changed_to_invalid")
+                                    
                                     if (!activity.noRegionDriverHelper.isVisible) {
                                         activity.isToLong = true
                                         activity.updateNativeRecenterVisibility(false)
@@ -2134,6 +2155,9 @@ class ApiHelper(private val activity: HomeActivity) {
                         activity.binding!!.includeFindDriver.shimmerViewContainerCarList.visibility = View.GONE
                         activity.shimmer_view_dialogFindDriverConfirm?.visibility = View.GONE
                         activity.isRegionFareLoading = false
+                        activity.fareValidationState = com.inride.client.presentation.home.HomeActivity.FareValidationState.INVALID
+                        android.util.Log.d("FIND_DRIVER_CTA", "get_region_fare_invalid_region")
+                        android.util.Log.d("FIND_DRIVER_CTA", "cta_state_changed_to_invalid")
                         logger.e("Throwable occurred", t)
                         if (!activity.isDialodShow()) {
                             activity.somethingWentWrongDialog()
@@ -2155,6 +2179,7 @@ class ApiHelper(private val activity: HomeActivity) {
         if (MyApplication.getInstance().isOnline()) {
             // Show shimmer / hide vehicle lists while loading — same as callApiGetRegionFare()
             activity.isRegionFareLoading = true
+            activity.resetFareValidationState()
             activity.shimmerLayout?.visibility = View.VISIBLE
             activity.binding!!.includeFindDriver.shimmerViewContainerCarList.visibility = View.VISIBLE
             activity.binding!!.includeFindDriver.shimmerViewContainerCarList.startShimmer()
@@ -2215,6 +2240,7 @@ class ApiHelper(private val activity: HomeActivity) {
                     )
                 ) {
                     activity.isRegionFareLoading = false
+                    activity.fareValidationState = com.inride.client.presentation.home.HomeActivity.FareValidationState.INVALID
                     activity.shimmerLayout?.stopShimmer()
                     activity.binding!!.includeFindDriver.shimmerViewContainerCarList.stopShimmer()
                     activity.shimmer_view_container_two?.stopShimmer()
@@ -3767,6 +3793,11 @@ class ApiHelper(private val activity: HomeActivity) {
                 }
 
                 HomeUtil().putDefaultParams(params)
+                
+                android.util.Log.d("REALLOC_TIMER", "new_booking_timer_state_reset_apihelper")
+                Preferences.save(activity.mContext, Preferences.KEY_REALLOCATION_EXPIRY_MS, "0")
+                Preferences.save(activity.mContext, Preferences.KEY_REALLOCATION_DURATION_SEC, "0")
+                
                 try {
                     Preferences.save(activity.mContext, "LAST_START_BID_PARAMS", Gson().toJson(params))
                 } catch (e: Exception) {
@@ -3962,6 +3993,11 @@ class ApiHelper(private val activity: HomeActivity) {
                 }
 
                 HomeUtil().putDefaultParams(params)
+                
+                android.util.Log.d("REALLOC_TIMER", "new_booking_timer_state_reset_apihelper_hourly")
+                Preferences.save(activity.mContext, Preferences.KEY_REALLOCATION_EXPIRY_MS, "0")
+                Preferences.save(activity.mContext, Preferences.KEY_REALLOCATION_DURATION_SEC, "0")
+                
                 try {
                     Preferences.save(activity.mContext, "LAST_START_BID_PARAMS", Gson().toJson(params))
                 } catch (e: Exception) {

@@ -1169,7 +1169,8 @@ class ArrivingDriverViewModel @Inject constructor(
             val driverLat = data.getNullableDouble("start_latitude")
             val driverLng = data.getNullableDouble("start_longitude")
             
-            val sessionTimer = data.getNullableInt("session_timer") ?: 30
+            // Prioritize session_request_time (API standard) over session_timer (legacy), default to 60s
+            val sessionTimer = data.getNullableInt("session_request_time") ?: data.getNullableInt("session_timer") ?: 60
             val uRealloc = data.getNullableInt("user_reallocation") ?: 0
 
             android.util.Log.d("ETA_API", "Parsed DRIVER lat=$driverLat lng=$driverLng (from start_lat/start_lng)")
@@ -1644,7 +1645,7 @@ class ArrivingDriverViewModel @Inject constructor(
                         isRestoringFromKill = false
                         logger.d("handleLoginResponse: Reallocation active (flag=${userStatus.flag}, sessionStarted=${userStatus.sessionStarted}, rebooked_after_cancel=1 or user_reallocation=1). Starting reallocation.")
                         logger.d("ROR_TIMER_DEBUG: sessionRequestTime=${userStatus.sessionRequestTime}, sessionTimer=${userStatus.sessionTimer} from backend.")
-                        val timerDuration = userStatus.sessionRequestTime ?: userStatus.sessionTimer ?: 30
+                        val timerDuration = userStatus.sessionRequestTime ?: userStatus.sessionTimer ?: 60
 
                         // ── Wall-clock restoration ─────────────────────────────────────────
                         // If we stored an expiry timestamp when the original cancellation happened
@@ -2090,16 +2091,24 @@ class ArrivingDriverViewModel @Inject constructor(
         stopEtaPolling()
         stopCallbackTimer()
         stopReallocationPolling()
+        android.util.Log.d("REALLOC_TIMER", "customer_cancel_clicked_from_reallocation")
+        android.util.Log.d("REALLOC_TIMER", "timer_job_cancel_requested")
         reallocationTimerJob?.cancel()
         reallocationTimerJob = null
+        android.util.Log.d("REALLOC_TIMER", "timer_job_cancelled_success")
         repository.savePreference(Preferences.RIDE_ARRIVED_TIME, "")
         repository.savePreference(Preferences.LAST_ENGAGEMENT_DATA, "")
         repository.savePreference(Preferences.LAST_SESSION_DATA, "")
         repository.savePreference(Preferences.KEY_EMERGENCY, "0")
         // Clear persisted reallocation expiry so a stale value can't restore a dead timer
+        android.util.Log.d("REALLOC_TIMER", "preferences_timer_state_cleared")
         repository.savePreference(Preferences.KEY_REALLOCATION_EXPIRY_MS, "0")
         repository.savePreference(Preferences.KEY_REALLOCATION_DURATION_SEC, "0")
-        _uiState.update { ArrivingUiState() }
+        
+        val nextGeneration = _uiState.value.reallocationGenerationId + 1
+        android.util.Log.d("REALLOC_TIMER", "in_memory_timer_state_cleared")
+        android.util.Log.d("REALLOC_TIMER", "reallocation_generation_incremented")
+        _uiState.update { ArrivingUiState(reallocationGenerationId = nextGeneration) }
     }
 
     /**
@@ -2197,7 +2206,7 @@ class ArrivingDriverViewModel @Inject constructor(
 
     // ─── Reallocation Logic ─────────────────────────────────────────────
     private var reallocationTimerJob: Job? = null
-    var reallocationTimerDuration = 30
+    var reallocationTimerDuration = 60
     private var reallocationOldEngagementId: String? = null
 
     fun startReallocation(
@@ -2235,7 +2244,7 @@ class ArrivingDriverViewModel @Inject constructor(
         val parsedPickupLoc = if (pickupLat != null && pickupLng != null) LatLng(pickupLat, pickupLng) else null
         val parsedDropLoc = if (dropLat != null && dropLng != null) LatLng(dropLat, dropLng) else null
 
-        val timerSec = timerDuration ?: 30
+        val timerSec = timerDuration ?: 60
         reallocationTimerDuration = timerSec
 
         val isRebookedFlow = rebookedAfterCancel || (sessionStarted != null)
@@ -2332,10 +2341,13 @@ class ArrivingDriverViewModel @Inject constructor(
         if (isRebookedFlow) {
             val existingExpiryMs = repository.getPreference(Preferences.KEY_REALLOCATION_EXPIRY_MS).toLongOrNull() ?: 0L
             val existingDurationSec = repository.getPreference(Preferences.KEY_REALLOCATION_DURATION_SEC).toIntOrNull() ?: 0
-            // Keep the existing expiry ONLY if it is still valid AND the duration hasn't changed.
-            // If the push used a default duration (e.g. 30s) but the API now says 60s, we must
-            // recalculate so the bar fills over 60s, not 30s.
             val durationChanged = existingDurationSec > 0 && existingDurationSec != timerSec
+            
+            // Do not reuse old expiry if it's from a previous cycle. 
+            // We ensure this by checking if the session matches or if the customer already cleared it.
+            // But if we're here and there's a valid existing expiry, it might be the same cycle. 
+            // Wait, if driver cancels NEW booking, the existingExpiryMs will be 0 because we cleared it on new booking creation!
+            // However, just to be safe, if we decide to NOT reuse:
             if (existingExpiryMs > System.currentTimeMillis() && !durationChanged) {
                 logger.d("startReallocation: keeping existing expiry=$existingExpiryMs instead of resetting.")
             } else {
@@ -2343,6 +2355,18 @@ class ArrivingDriverViewModel @Inject constructor(
                     logger.d("startReallocation: duration changed from $existingDurationSec to $timerSec, cancelling old timer job")
                     reallocationTimerJob?.cancel()
                 }
+                
+                if (existingExpiryMs > System.currentTimeMillis()) {
+                     android.util.Log.d("REALLOC_TIMER", "reused_old_expiry_blocked")
+                     android.util.Log.d("REALLOC_TIMER", "existing_expiry_rejected_reason: duration_changed_or_cleared")
+                } else if (existingExpiryMs > 0) {
+                     android.util.Log.d("REALLOC_TIMER", "existing_expiry_rejected_reason: already_expired")
+                } else {
+                     android.util.Log.d("REALLOC_TIMER", "existing_expiry_rejected_reason: no_existing_expiry_or_cleared")
+                }
+                
+                android.util.Log.d("REALLOC_TIMER", "driver_cancel_new_expiry_created")
+                android.util.Log.d("REALLOC_TIMER", "fresh_expiry_created")
                 val expiryMs = System.currentTimeMillis() + (timerSec.toLong() - effectiveSessionStarted.toLong()) * 1000L
                 repository.savePreference(Preferences.KEY_REALLOCATION_EXPIRY_MS, expiryMs.toString())
                 repository.savePreference(Preferences.KEY_REALLOCATION_DURATION_SEC, timerSec.toString())
@@ -2373,6 +2397,14 @@ class ArrivingDriverViewModel @Inject constructor(
             }
         }
         reallocationTimerJob?.cancel()
+        
+        val currentGeneration = _uiState.value.reallocationGenerationId
+        val currentSessionId = _uiState.value.sessionId
+        val currentEngagementId = _uiState.value.engagementId
+        android.util.Log.d("REALLOC_TIMER", "start_timer_session_id: $currentSessionId")
+        android.util.Log.d("REALLOC_TIMER", "start_timer_engagement_id: $currentEngagementId")
+        android.util.Log.d("REALLOC_TIMER", "start_timer_generation_id: $currentGeneration")
+        
         reallocationTimerJob = viewModelScope.launch {
             // ── Coroutine lifecycle hook — fires on completion/cancellation/exception ──────
             coroutineContext[kotlinx.coroutines.Job]!!.invokeOnCompletion { cause ->
@@ -2398,8 +2430,16 @@ class ArrivingDriverViewModel @Inject constructor(
                     // ── PRE-WHILE diagnostic ─────────────────────────────────────────────────
                     try {
                         while (isActive) {
+                            if (_uiState.value.reallocationGenerationId != currentGeneration) {
+                                android.util.Log.d("REALLOC_TIMER", "old_timer_tick_blocked_generation_mismatch")
+                                break
+                            }
+                            
                             val remaining = ((expiryMs - System.currentTimeMillis()) / 1000L)
                                 .toInt().coerceAtLeast(0)
+                            
+                            android.util.Log.d("REALLOC_TIMER", "timer_tick: $remaining")
+                            
                             _uiState.update { state ->
                                 state.copy(
                                     reallocationTimerSeconds = remaining,
@@ -2565,6 +2605,7 @@ class ArrivingDriverViewModel @Inject constructor(
             }
             
             params["rebooked_after_cancel"] = "1"
+            params["is_missed"] = "false"
             
             HomeUtil().putDefaultParams(params)
             
@@ -2619,23 +2660,17 @@ class ArrivingDriverViewModel @Inject constructor(
             _uiState.update { it.copy(isLoading = true) }
             val result = repository.cancelRideBid(engagementId, "Taking too long to accept")
             result.onSuccess {
-                // Clear engagement data
-                repository.savePreference(Preferences.LAST_ENGAGEMENT_DATA, "")
-                repository.savePreference(Preferences.LAST_SESSION_DATA, "")
+                logger.d("cancelMyBidForReallocation success")
                 repository.savePreference(Preferences.LAST_RIDE_DATA, "")
-                reallocationTimerJob?.cancel()
-                reallocationTimerJob = null
-                _uiState.update { it.copy(isLoading = false, isReallocating = false, showReallocationTimeoutDialog = false) }
+                clearRideData()
+                
                 // Return to Find Driver screen (RIDE_CANCEL_SILENT)
                 _uiEvents.emit(ArrivingUiEvent.NavigateToHome("RIDE_CANCEL_SILENT"))
             }.onFailure { e ->
                 logger.e("cancelMyBidForReallocation failed: ${e.message}")
-                repository.savePreference(Preferences.LAST_ENGAGEMENT_DATA, "")
-                repository.savePreference(Preferences.LAST_SESSION_DATA, "")
                 repository.savePreference(Preferences.LAST_RIDE_DATA, "")
-                reallocationTimerJob?.cancel()
-                reallocationTimerJob = null
-                _uiState.update { it.copy(isLoading = false, isReallocating = false, showReallocationTimeoutDialog = false) }
+                clearRideData()
+                
                 _uiEvents.emit(ArrivingUiEvent.NavigateToHome("RIDE_CANCEL_SILENT"))
             }
         }

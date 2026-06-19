@@ -25,6 +25,12 @@ class   StartBidViewModel @Inject constructor(
     fun startBid(params: Map<String, String>) {
         _startBidState.value = BaseResult.Loading
         viewModelScope.launch(exceptionHandler) {
+            val appCtx = com.inride.client.core.util.MyApplication.getInstance()
+            android.util.Log.d("REALLOC_TIMER", "new_booking_timer_state_reset")
+            android.util.Log.d("REALLOC_TIMER", "new_booking_in_memory_state_reset")
+            com.inride.client.core.common.Preferences.save(appCtx, com.inride.client.core.common.Preferences.KEY_REALLOCATION_EXPIRY_MS, "0")
+            com.inride.client.core.common.Preferences.save(appCtx, com.inride.client.core.common.Preferences.KEY_REALLOCATION_DURATION_SEC, "0")
+            
             _startBidState.value = repository.startBid(params)
         }
     }   

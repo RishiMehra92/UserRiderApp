@@ -672,6 +672,14 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
     var isBackFromVehicleListing = false
     var isRegionFareLoading = false
     var isBackPress = false
+    
+    enum class FareValidationState { LOADING, VALID, INVALID }
+    var fareValidationState by mutableStateOf(FareValidationState.LOADING)
+
+    fun resetFareValidationState() {
+        android.util.Log.d("FIND_DRIVER_CTA", "location_changed_cta_reset_loading")
+        fareValidationState = FareValidationState.LOADING
+    }
 
     var mUserMenu: MutableList<SideMenu?>? = ArrayList<SideMenu?>()
     var regionImages: MutableList<RegionImage?>? = ArrayList<RegionImage?>()
@@ -1159,9 +1167,23 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         pathToDropLocationPolyline = null
         activeRideMapHelper.clearActiveRideMapData()
 
+        android.util.Log.d("FIND_DRIVER_CTA", "reset_loading_after_cancel")
+        fareValidationState = FareValidationState.INVALID
+        isRegionFareLoading = false
+        binding!!.includeFindDriver.buttonConfirmRequest.isClickable = false
+        binding!!.includeFindDriver.buttonConfirmRequest.isEnabled = false
+        binding!!.includeFindDriver.buttonConfirmRequest.alpha = 0.5f
+        binding!!.includeFindDriver.buttonConfirmRequest.text = getString(R.string.select)
+
         // Open FindDriver immediately
         logger.w("RideCancelRestore: navigation target=FindDriverScreen (immediate)")
         openFindADriverScreen("RIDE_CANCEL")
+
+        android.util.Log.d("FIND_DRIVER_CTA", "state_after_cancel_return")
+        android.util.Log.d("FIND_DRIVER_CTA", "get_region_fare_restarted_after_cancel")
+        // The call to openFindADriverScreen above will trigger get_region_fare 
+        // if isSingleMapRidePanelActive is false. But let's guarantee it doesn't get stuck.
+        callApiGetRegionFare()
     }
 
     fun fallbackToNormalRideCancel() {
@@ -4972,6 +4994,9 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
      */
     fun setFindDriverPanelVisibility(visible: Boolean) {
         logger.d("JOURNEY_LOG: setFindDriverPanelVisibility(visible=$visible) current state=${rideStateManager.currentPanel}")
+        if (visible) {
+            resetFareValidationState()
+        }
         if (visible && rideStateManager.isRideActive()) {
             logger.w("JOURNEY_LOG: setFindDriverPanelVisibility FORCE_HIDDEN - suppression active for state=${rideStateManager.currentPanel}")
             binding?.includeFindDriver?.relativeFindDriver?.visibility = View.GONE
@@ -8442,8 +8467,8 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                     payment = payment,
                     selectedVehicleName = vehicleName,
                     isScheduleOn = isScheduleON,
-                    isConfirmEnabled = true,
-                    isLoading = false,
+                    isConfirmEnabled = fareValidationState == FareValidationState.VALID,
+                    isLoading = fareValidationState == FareValidationState.LOADING,
                     onPaymentMethodClick = {
                         val i = Intent(mContext, WalletBalanceActivity::class.java)
                         i.putExtra("isFromWhereTo", true)
@@ -8454,6 +8479,10 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                         refrralHelper.showPromoCode()
                     },
                     onConfirmClick = {
+                        if (fareValidationState != FareValidationState.VALID) {
+                            android.util.Log.d("FIND_DRIVER_CTA", "cta_click_blocked_invalid_state")
+                            return@BottomPaymentBar
+                        }
                         if (isScheduleON) {
                             binding!!.includeFindDriver.buttonConfirmSchedule.performClick()
                         } else {
