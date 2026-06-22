@@ -145,6 +145,9 @@ class SplashScreenActivity : BaseComposeActivity() {
 
         logger.i("UI_DIAGNOSTIC: SplashScreenActivity.onCreate started")
         setupStatusBar()
+        
+        // Clear any stale notifications from the system tray when the app is opened directly
+        androidx.core.app.NotificationManagerCompat.from(this).cancelAll()
 
         // ── Compose UI ──────────────────────────────────────────
         setThemedContent {

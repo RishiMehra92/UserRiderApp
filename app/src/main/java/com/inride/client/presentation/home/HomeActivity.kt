@@ -1116,6 +1116,9 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         }
 
         val restoreRideFromIntent = intent.getBooleanExtra("RestoreActiveRide", false)
+        if (restoreRideFromIntent) {
+            isRideCancelByUser = ""
+        }
         val engagementJsonFromIntent =
             Preferences.get(mContext, Preferences.LAST_ENGAGEMENT_DATA)
         if (restoreRideFromIntent && engagementJsonFromIntent.isNotEmpty()) {
@@ -1615,6 +1618,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
 
         // Phase 0: Immediate Ride State Restoration (Minimize "blue screen" duration)
         if (restoreRideOnCreate) {
+            isRideCancelByUser = "" // Clear it, we are restoring an active ride!
             val engagementJsonOnCreate =
                 Preferences.get(mContext, Preferences.LAST_ENGAGEMENT_DATA) ?: ""
             if (engagementJsonOnCreate.isNotEmpty()) {
@@ -5170,6 +5174,10 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
 
     override fun onResume() {
         super.onResume()
+        
+        // Clear any stale notifications from the system tray when the app is foregrounded
+        androidx.core.app.NotificationManagerCompat.from(this).cancelAll()
+        
         val now = System.currentTimeMillis()
         if (lastPauseTime != 0L && (now - lastPauseTime) > 2000) {
             if (rideStateManager.isRideActive()) {

@@ -249,6 +249,7 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
     // Cancel confirmation dialog state
     private var showCancelConfirmDialog by mutableStateOf(false)
     private var isCancelConfirmLoading by mutableStateOf(false)
+    private var isCheckingServerStatus by mutableStateOf(false)
 
     // BroadcastReceiver
     private var mReceiver: BroadcastReceiver? = null
@@ -949,8 +950,18 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
 
 
         viewModel.userStatusState.observe(this) { result ->
-            if (result is BaseResult.Success) {
-                handleUserStatusResponse(result.data)
+            when (result) {
+                is BaseResult.Success -> {
+                    isCheckingServerStatus = false
+                    handleUserStatusResponse(result.data)
+                }
+                is BaseResult.Error -> {
+                    isCheckingServerStatus = false
+                    if (driverList.isEmpty() && countdownSeconds <= 0 && !isRequestTimerRunning) {
+                        showTryAgainWithType("3")
+                    }
+                }
+                else -> {}
             }
         }
 
@@ -1336,12 +1347,11 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
             override fun onFinish() {
                 isRequestTimerRunning = false
                 countdownSeconds = 0
-                if (driverList.isEmpty()) {
-                    logger.i("DRIVER_REQUEST_TIMER: main_timer_expired - Global search timeout")
-                    clearAllNotifications()
-                    cancelDriverETATimeOnly()
-                    showDriverRequest = false
-                    showTryAgainWithType("3")
+                if (driverList.isEmpty() && countdownSeconds <= 0) {
+                    logger.i("DRIVER_REQUEST_TIMER: main_timer_expired - Global search timeout. Verifying with server.")
+                    stopMainRequestTimer()
+                    isCheckingServerStatus = true
+                    callApiLoginAccessToken()
                 }
             }
         }.start()
@@ -2512,6 +2522,20 @@ class StartBidActivity : BaseActivity(), OnMapReadyCallback, Internetchange {
         // ── Cancel Confirmation Dialog ──
         if (showCancelConfirmDialog) {
             CancelConfirmDialogContent()
+        }
+
+        // ── Checking Server Status Loader ──
+        if (isCheckingServerStatus) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(com.inride.client.presentation.theme.InRideColors.DarkBlue.copy(alpha = 0.5f))
+            ) {
+                androidx.compose.material3.CircularProgressIndicator(
+                    modifier = Modifier.align(Alignment.Center),
+                    color = com.inride.client.presentation.theme.InRideColors.White
+                )
+            }
         }
     }
 
