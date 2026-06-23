@@ -166,7 +166,14 @@ class NotificationHelper(private val activity: HomeActivity) {
             val flag = jObj.optInt(NotificationConstant.KEY_FLAG, 0)
             
             if (flag == 330) {
-                // Incoming WebRTC call via socket
+                // Incoming WebRTC call via socket (foreground/HomeActivity path).
+                // Cancel any stale notification 330 first — if the driver called previously
+                // and the customer didn't tap the notification, it stays ongoing. A second
+                // call arriving here would start a new IncomingCallActivity but notification
+                // 330 would still be pinned, confusing the UX. Cancel it so the state is clean.
+                (activity.mContext.getSystemService(android.app.NotificationManager::class.java))
+                    ?.cancel(330)
+
                 val engagementId = jObj.optString("engagement_id", "")
                 val callId = jObj.optString("call_id", "")
                 val callerName = jObj.optString("caller_name", "Driver")
