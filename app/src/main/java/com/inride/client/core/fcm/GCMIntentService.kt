@@ -839,57 +839,65 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             putExtra("EXTRA_IS_INCOMING",   true)
         }
 
-        if (MyApplication.appMinimized) {
-            // App is in background — show full-screen / heads-up notification
-            val notificationManager = getNotificationManager(context, NOTIF_CHANNEL_DEFAULT)
-            val fullScreenIntent = PendingIntent.getActivity(
-                context, 9001, callIntent,
-                PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-            )
-            
-            val acceptIntent = Intent(context, com.inride.client.presentation.call.ui.IncomingCallActivity::class.java).apply {
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
-                action = "ACTION_ACCEPT_CALL"
-                putExtra("EXTRA_ENGAGEMENT_ID", engagementId)
-                putExtra("EXTRA_CALL_ID",       callId)
-                putExtra("EXTRA_CALLER_ID",     callerId)
-                putExtra("EXTRA_CALLER_NAME",   callerName)
-                putExtra("EXTRA_CALLER_ROLE",   callerRole)
-                putExtra("EXTRA_CALLER_IMAGE",  callerImage)
-                putExtra("EXTRA_IS_INCOMING",   true)
-            }
-            val acceptPendingIntent = PendingIntent.getActivity(context, 9002, acceptIntent, PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-
-            val declineIntent = Intent(context, com.inride.client.presentation.call.ui.IncomingCallActivity::class.java).apply {
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
-                action = "ACTION_DECLINE_CALL"
-                putExtra("EXTRA_ENGAGEMENT_ID", engagementId)
-                putExtra("EXTRA_CALL_ID",       callId)
-                putExtra("EXTRA_CALLER_ID",     callerId)
-                putExtra("EXTRA_CALLER_NAME",   callerName)
-                putExtra("EXTRA_CALLER_ROLE",   callerRole)
-                putExtra("EXTRA_CALLER_IMAGE",  callerImage)
-                putExtra("EXTRA_IS_INCOMING",   true)
-            }
-            val declinePendingIntent = PendingIntent.getActivity(context, 9003, declineIntent, PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-
-            val builder = NotificationCompat.Builder(context, NOTIF_CHANNEL_DEFAULT)
-                .setSmallIcon(R.mipmap.new_notification_ic)
-                .setContentTitle("$callerName Calling…")
-                .setContentText("Incoming call")
-                .setPriority(NotificationCompat.PRIORITY_MAX)
-                .setCategory(NotificationCompat.CATEGORY_CALL)
-                .setAutoCancel(true)
-                .setFullScreenIntent(fullScreenIntent, true)
-                .addAction(0, "Accept", acceptPendingIntent)
-                .addAction(0, "Decline", declinePendingIntent)
-                .setOngoing(true)
-            setPlaySound(builder, 1, true)
-            notificationManager.notify(330, builder.build()) // Use 330 so it can be dismissed later via ID 330
-        } else {
-            // App is in foreground — launch CallActivity directly
+        // Always try to launch IncomingCallActivity directly.
+        // appMinimized is unreliable (flips true on any onActivityPaused, even brief transitions)
+        // so we cannot use it as the sole gate.
+        // startActivity with FLAG_ACTIVITY_NEW_TASK works whenever the app has a visible window.
+        try {
             context.startActivity(callIntent)
+        } catch (e: Exception) {
+            android.util.Log.e("CallLog", "⚠️ startActivity for IncomingCallActivity failed: ${e.message}")
         }
+
+        // Also post the notification (heads-up + lock-screen fallback).
+        // If the Activity opened directly the user is already on the call screen;
+        // the notification stays in the tray as a backup and is dismissed by
+        // IncomingCallActivity.onCreate() → notificationManager.cancel(330).
+        val notificationManager = getNotificationManager(context, NOTIF_CHANNEL_DEFAULT)
+        val fullScreenIntent = PendingIntent.getActivity(
+            context, 9001, callIntent,
+            PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        )
+
+        val acceptIntent = Intent(context, com.inride.client.presentation.call.ui.IncomingCallActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            action = "ACTION_ACCEPT_CALL"
+            putExtra("EXTRA_ENGAGEMENT_ID", engagementId)
+            putExtra("EXTRA_CALL_ID",       callId)
+            putExtra("EXTRA_CALLER_ID",     callerId)
+            putExtra("EXTRA_CALLER_NAME",   callerName)
+            putExtra("EXTRA_CALLER_ROLE",   callerRole)
+            putExtra("EXTRA_CALLER_IMAGE",  callerImage)
+            putExtra("EXTRA_IS_INCOMING",   true)
+        }
+        val acceptPendingIntent = PendingIntent.getActivity(context, 9002, acceptIntent, PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+
+        val declineIntent = Intent(context, com.inride.client.presentation.call.ui.IncomingCallActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            action = "ACTION_DECLINE_CALL"
+            putExtra("EXTRA_ENGAGEMENT_ID", engagementId)
+            putExtra("EXTRA_CALL_ID",       callId)
+            putExtra("EXTRA_CALLER_ID",     callerId)
+            putExtra("EXTRA_CALLER_NAME",   callerName)
+            putExtra("EXTRA_CALLER_ROLE",   callerRole)
+            putExtra("EXTRA_CALLER_IMAGE",  callerImage)
+            putExtra("EXTRA_IS_INCOMING",   true)
+        }
+        val declinePendingIntent = PendingIntent.getActivity(context, 9003, declineIntent, PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+
+        val builder = NotificationCompat.Builder(context, NOTIF_CHANNEL_DEFAULT)
+            .setSmallIcon(R.mipmap.new_notification_ic)
+            .setContentTitle("$callerName Calling…")
+            .setContentText("Incoming call")
+            .setPriority(NotificationCompat.PRIORITY_MAX)
+            .setCategory(NotificationCompat.CATEGORY_CALL)
+            .setAutoCancel(true)
+            .setFullScreenIntent(fullScreenIntent, true)
+            .addAction(0, "Accept", acceptPendingIntent)
+            .addAction(0, "Decline", declinePendingIntent)
+            .setOngoing(true)
+        setPlaySound(builder, 1, true)
+        notificationManager.notify(330, builder.build())
     }
 
     private fun decryptedDataGetCurrentUserStatus(mDataResponse: RideStatusResponse, mContext: Context) {
