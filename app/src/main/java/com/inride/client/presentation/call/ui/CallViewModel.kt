@@ -421,8 +421,9 @@ class CallViewModel @Inject constructor(
     fun rejectCall() {
         val eid = _engagementId.value ?: return
         com.inride.client.core.network.call.ringtone.CallRingtoneManager.stopRinging()
-        socketManager.rejectCall(eid)    // call:rejected — tells server customer declined
-        socketManager.endCall(eid)       // call:ended  — tells driver to dismiss their call screen
+        socketManager.rejectCall(eid)    // call:rejected  — server records the rejection
+        socketManager.endCall(eid)       // call:ended    — general call termination signal
+        socketManager.cancelCall(eid)    // call:cancelled — driver screen dismiss hogi
 
         // Tear down everything except the socket — that's delayed below.
         socketJob?.cancel()

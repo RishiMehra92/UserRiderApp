@@ -251,6 +251,13 @@ class CallSocketManager @Inject constructor(
         emitCallEvent("call:ended", payload)
     }
 
+    fun cancelCall(engagementId: String) {
+        val payload = JSONObject().apply {
+            put("engagement_id", engagementId)
+        }
+        emitCallEvent("call:cancelled", payload)
+    }
+
     // ─────────────────────────────────────────────────────────────────────────
     // SDP / ICE with deduplication
     // ─────────────────────────────────────────────────────────────────────────
