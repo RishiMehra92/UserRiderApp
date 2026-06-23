@@ -3987,12 +3987,16 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         dialog.show()
     }
 
+    private var fareUpdateDialog: android.app.Dialog? = null
+
     private fun showFareUpdatePremiumDialog(currency: String, newFare: String) {
+        fareUpdateDialog?.dismiss()
         val dialog = android.app.Dialog(this).apply {
             requestWindowFeature(android.view.Window.FEATURE_NO_TITLE)
             setCancelable(false)
             window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
         }
+        fareUpdateDialog = dialog
         val composeView = androidx.compose.ui.platform.ComposeView(this).apply {
             setViewTreeLifecycleOwner(this@HomeActivity)
             setViewTreeSavedStateRegistryOwner(this@HomeActivity)
@@ -5186,6 +5190,17 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 setupComposeRidePanel()
             }
         }
+        
+        // Handle pending fare updates (e.g. pushed while app killed or chat was open)
+        val pendingFare = Preferences.get(this, "PENDING_FARE_UPDATE_AMOUNT")
+        if (!pendingFare.isNullOrEmpty()) {
+            val pendingCurrency = Preferences.get(this, "PENDING_FARE_UPDATE_CURRENCY") ?: "SAR"
+            Preferences.save(this, "PENDING_FARE_UPDATE_AMOUNT", "")
+            Preferences.save(this, "PENDING_FARE_UPDATE_CURRENCY", "")
+            runOnUiThread {
+                showFareUpdatePremiumDialog(pendingCurrency, pendingFare)
+            }
+        }
         android.util.Log.d("LIFECYCLE", "▶️ App Foreground - reconnect socket")
         updateHamburgerVisibilityForCurrentScreen()
         window.decorView.post {
@@ -5339,6 +5354,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 arrivingViewModel.uiEvents.collect { event ->
                     when (event) {
                         is com.inride.client.presentation.arriving.model.ArrivingUiEvent.NavigateToHome -> {
+                            fareUpdateDialog?.dismiss()
                             if (event.type == "RIDE_CANCEL_SILENT") {
                                 activeRideMapHelper.clearActiveRideMapData()
                                 
@@ -5408,6 +5424,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                         }
 
                         is com.inride.client.presentation.arriving.model.ArrivingUiEvent.NavigateToRating -> {
+                            fareUpdateDialog?.dismiss()
                             val intent = Intent(
                                 mContext,
                                 com.inride.client.presentation.rating.RatingScreenActivity::class.java
