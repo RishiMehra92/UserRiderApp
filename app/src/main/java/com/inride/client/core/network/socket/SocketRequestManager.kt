@@ -21,7 +21,7 @@ import com.inride.client.core.util.MyApplication
 
 class SocketRequestManager {
     private val logger = AppLogger.create<SocketRequestManager>()
-    private var mSocket: Socket? = null
+    var mSocket: Socket? = null
     @Volatile private var isConnecting = false
     private var listesner_welcome: Listesner_Welcome? = null
     private var sendSupportMessageSocket: EmitSuccessCallback_SendSupportMessage? = null

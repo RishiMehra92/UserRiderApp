@@ -660,6 +660,43 @@
                 android:resource="@xml/provider_paths"
                 tools:replace="android:resource" />
         </provider>
+    
+        <!-- In-App Calling Components -->
+        <activity
+            android:name="com.inride.client.presentation.call.ui.IncomingCallActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.Bee"
+            android:showOnLockScreen="true"
+            android:turnScreenOn="true" />
+
+        <activity
+            android:name="com.inride.client.presentation.call.ui.ActiveCallActivity"
+            android:launchMode="singleTask"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.Bee"
+            android:showOnLockScreen="true"
+            android:turnScreenOn="true" />
+
+        <receiver
+            android:name="com.inride.client.core.notifications.incomingcall.IncomingBroadCastReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="RECEIVE_CALL" />
+            </intent-filter>
+        </receiver>
+
+        <service
+            android:name="com.inride.client.core.notifications.incomingcall.IncomingService"
+            android:exported="false"
+            android:foregroundServiceType="location" />
+
+        <service
+            android:name="com.inride.client.core.network.call.service.CallForegroundService"
+            android:exported="false"
+            android:foregroundServiceType="microphone" />
+
     </application>
 
 </manifest>

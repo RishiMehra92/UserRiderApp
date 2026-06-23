@@ -1193,7 +1193,7 @@ fun ReallocatingDriverCard(
                     contentAlignment = Alignment.Center
                 ) {
                     Image(
-                        painter = painterResource(R.drawable.ic_looking_driver),
+                        painter = painterResource(R.drawable.ic_call),
                         contentDescription = null,
                         modifier = Modifier.size(56.dp)
                     )

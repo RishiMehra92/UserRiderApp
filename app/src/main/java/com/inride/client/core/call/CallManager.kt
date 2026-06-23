@@ -492,14 +492,14 @@ object CallManager {
     ) {
         // Only launch when app is in foreground (background case is handled by FCM push)
         if (MyApplication.appMinimized) return
-        val intent = Intent(context.applicationContext, CallActivity::class.java).apply {
+        val intent = Intent(context.applicationContext, com.inride.client.presentation.call.ui.IncomingCallActivity::class.java).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-            putExtra(CallActivity.EXTRA_ENGAGEMENT_ID, engagementId)
-            putExtra(CallActivity.EXTRA_CALLER_ID,     callerId)
-            putExtra(CallActivity.EXTRA_CALLER_NAME,   callerName)
-            putExtra(CallActivity.EXTRA_CALLER_ROLE,   callerRole)
-            putExtra(CallActivity.EXTRA_CALLER_IMAGE,  callerImage)
-            putExtra(CallActivity.EXTRA_IS_INCOMING,   true)
+            putExtra("EXTRA_ENGAGEMENT_ID", engagementId)
+            putExtra("EXTRA_CALLER_ID",     callerId)
+            putExtra("EXTRA_CALLER_NAME",   callerName)
+            putExtra("EXTRA_CALLER_ROLE",   callerRole)
+            putExtra("EXTRA_CALLER_IMAGE",  callerImage)
+            putExtra("EXTRA_IS_INCOMING",   true)
         }
         context.applicationContext.startActivity(intent)
     }

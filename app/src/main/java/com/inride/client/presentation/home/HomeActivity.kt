@@ -1535,6 +1535,10 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         val homeStart = System.currentTimeMillis()
         super.onCreate(savedInstanceState)
 
+        val currentUserId = com.inride.client.core.common.Preferences.get(this, com.inride.client.core.common.Preferences.KEY_USER_ID)
+        android.util.Log.e("CURRENT_USER_ID", "The currently logged in User ID is: $currentUserId")
+        logger.i("UI_DIAGNOSTIC: Current User ID is: $currentUserId")
+
         val intent = intent
         val restoreRideOnCreate = intent.getBooleanExtra("RestoreActiveRide", false)
         logger.i("UI_DIAGNOSTIC: restoreRideOnCreate=$restoreRideOnCreate")

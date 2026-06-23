@@ -22,7 +22,12 @@ class AppKillService : Service() {
     override fun onTaskRemoved(rootIntent: Intent?) {
         super.onTaskRemoved(rootIntent)
         logger.d("App removed from recent tasks")
-        // Your code to handle the app being removed goes here, such as making an API call
+        try {
+            com.inride.client.core.util.MyApplication.getInstance().getSocketManager()?.disconnectSocket()
+            com.inride.client.core.util.MyApplication.getInstance().getSocketRequestManager()?.disconnectSocket()
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
     }
 
     override fun onDestroy() {

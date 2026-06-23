@@ -1,0 +1,386 @@
+package com.inride.client.presentation.call.ui
+
+import android.util.Log
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.inride.client.core.network.call.api.CallRepository
+import com.inride.client.core.network.call.socket.CallSocketManager
+import com.inride.client.core.network.call.webrtc.WebRtcManager
+import com.inride.client.domain.call.entity.IceServerDto
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import org.json.JSONObject
+import org.webrtc.IceCandidate
+import org.webrtc.PeerConnection
+import org.webrtc.SessionDescription
+import javax.inject.Inject
+
+enum class CallState {
+    IDLE, INCOMING, RINGING, CONNECTING, ACTIVE, ENDED
+}
+
+@HiltViewModel
+class CallViewModel @Inject constructor(
+    private val repository: CallRepository,
+    private val socketManager: CallSocketManager,
+    private val webRtcManager: WebRtcManager
+) : ViewModel() {
+
+    private val TAG = "CallLog"
+
+    private val _callState = MutableStateFlow(CallState.IDLE)
+    val callState: StateFlow<CallState> = _callState.asStateFlow()
+
+    private val _engagementId = MutableStateFlow<String?>(null)
+    val engagementId = _engagementId.asStateFlow()
+
+    private val _callId = MutableStateFlow<String?>(null)
+    val callId = _callId.asStateFlow()
+
+    private val _callerName = MutableStateFlow<String?>("Unknown")
+    val callerName = _callerName.asStateFlow()
+
+    private val _isMuted = MutableStateFlow(false)
+    val isMuted = _isMuted.asStateFlow()
+
+    private val _isSpeakerOn = MutableStateFlow(false)
+    val isSpeakerOn = _isSpeakerOn.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            // Wait for socket to be initialized. SocketSessionController handles
+            // connection in onActivityStarted, which runs slightly after ViewModel init.
+            while (com.inride.client.core.util.MyApplication.getInstance().getSocketRequestManager()?.mSocket == null) {
+                kotlinx.coroutines.delay(50)
+            }
+            socketManager.registerListeners()
+        }
+        listenToSocketEvents()
+        listenToWebRtcEvents()
+    }
+
+    private var socketJob: kotlinx.coroutines.Job? = null
+    private var webRtcJobSdp: kotlinx.coroutines.Job? = null
+    private var webRtcJobIce: kotlinx.coroutines.Job? = null
+    private var webRtcJobConnection: kotlinx.coroutines.Job? = null
+
+    private fun listenToSocketEvents() {
+        socketJob = viewModelScope.launch {
+            socketManager.callEvents.collect { payload ->
+                handleSocketEvent(payload)
+            }
+        }
+    }
+
+    fun stopListening() {
+        socketJob?.cancel()
+        webRtcJobSdp?.cancel()
+        webRtcJobIce?.cancel()
+        webRtcJobConnection?.cancel()
+    }
+
+    private fun listenToWebRtcEvents() {
+        webRtcJobSdp = viewModelScope.launch {
+            webRtcManager.localSdp.collect { sdp ->
+                sdp?.let {
+                    val eid = _engagementId.value ?: run {
+                        Log.e(TAG, "⚠️ localSdp fired but _engagementId is null — answer/offer dropped!")
+                        return@collect
+                    }
+                    val cid = _callId.value
+                    if (it.type == SessionDescription.Type.OFFER) {
+                        Log.e(TAG, "⬆️ Sending call:offer")
+                        socketManager.sendOffer(eid, cid, it.description)
+                    } else if (it.type == SessionDescription.Type.ANSWER) {
+                        Log.e(TAG, "⬆️ Sending call:answer (eid=$eid)")
+                        socketManager.sendAnswer(eid, cid, it.description)
+                        // Do NOT set ACTIVE here — wait for ICE CONNECTED via onConnectionChange
+                        _callState.value = CallState.CONNECTING
+                    }
+                }
+            }
+        }
+
+        webRtcJobIce = viewModelScope.launch {
+            // iceCandidates is now SharedFlow<IceCandidate> (non-nullable).
+            // Every local ICE candidate gathered by WebRTC is delivered here in order.
+            webRtcManager.iceCandidates.collect { candidate ->
+                val eid = _engagementId.value ?: run {
+                    Log.e(TAG, "⚠️ ICE candidate ready but _engagementId is null — candidate dropped!")
+                    return@collect
+                }
+                val cid = _callId.value
+                Log.d(TAG, "⬆️ Sending call:ice candidate: ${candidate.sdpMid}:${candidate.sdpMLineIndex}")
+                socketManager.sendIceCandidate(eid, cid, candidate.sdpMid, candidate.sdpMLineIndex, candidate.sdp)
+            }
+        }
+
+        // Set CallState.ACTIVE only when ICE actually connects, not when answer is sent
+        webRtcJobConnection = viewModelScope.launch {
+            webRtcManager.connectionState.collect { state ->
+                when (state) {
+                    PeerConnection.PeerConnectionState.CONNECTED -> {
+                        Log.e(TAG, "✅ ICE CONNECTED — setting CallState.ACTIVE")
+                        _callState.value = CallState.ACTIVE
+                    }
+                    PeerConnection.PeerConnectionState.FAILED -> {
+                        Log.e(TAG, "❌ ICE FAILED")
+                    }
+                    PeerConnection.PeerConnectionState.DISCONNECTED -> {
+                        Log.e(TAG, "⚠️ ICE DISCONNECTED")
+                    }
+                    else -> {
+                        Log.w(TAG, "ICE State Changed: $state")
+                    }
+                }
+            }
+        }
+
+        viewModelScope.launch {
+            while(true) {
+                kotlinx.coroutines.delay(2000)
+                if (_callState.value == CallState.CONNECTING) {
+                    Log.e(TAG, "⏳ STILL CONNECTING... Has Pending Offer: ${webRtcManager.pendingOfferSdp != null}")
+                }
+            }
+        }
+    }
+
+    private fun handleSocketEvent(payload: JSONObject) {
+        val eventName = payload.optString("_event_name", "")
+        Log.d(TAG, "CallLog event: $eventName with $payload")
+
+        when (eventName) {
+            "call:incoming" -> {
+                _engagementId.value = payload.optString("engagement_id")
+                _callId.value = payload.optString("call_id")
+                _callerName.value = payload.optString("caller_name", "Unknown")
+                _callState.value = CallState.INCOMING
+
+                // Pre-fetch TURN credentials so call:offer handler can skip the API round-trip.
+                // Cached in the Singleton WebRtcManager — survives Activity transition.
+                viewModelScope.launch {
+                    val result = repository.getTurnCredentials()
+                    result.getOrNull()?.data?.iceServers?.let { servers ->
+                        webRtcManager.cachedTurnServers = servers
+                        Log.d(TAG, "✅ TURN pre-fetched: ${servers.size} servers")
+                    }
+                    if (result.isFailure) {
+                        Log.e(TAG, "⚠️ TURN pre-fetch failed: ${result.exceptionOrNull()?.message}")
+                    }
+                }
+            }
+
+            "call:ringing" -> {
+                _callId.value = payload.optString("call_id")
+                _callState.value = CallState.RINGING
+                Log.d(TAG, "CallLog :ringing callId=${_callId.value}")
+            }
+
+            "call:accepted", "call:accept" -> {
+                // Callee accepted our OUTGOING call — now create and send the offer.
+                _callState.value = CallState.CONNECTING
+                viewModelScope.launch {
+                    val servers = resolveIceServers("call:accepted")
+                    webRtcManager.init()
+                    webRtcManager.setIceServers(servers)
+                    webRtcManager.createPeerConnection()
+                    webRtcManager.createOffer()
+                }
+            }
+
+            "call:offer" -> {
+                // Incoming SDP offer from caller.
+                val sdpObj = payload.optJSONObject("sdp")
+                val sdpStr = sdpObj?.optString("sdp")
+                if (sdpStr.isNullOrEmpty()) {
+                    Log.e(TAG, "CallLog :offer: missing sdp field. payload=$payload")
+                    return
+                }
+
+                // Store immediately in the Singleton before async processing.
+                // If this coroutine is cancelled (Activity destruction), ActiveCallActivity's
+                // ViewModel will find it via bindCallData() and re-process it.
+                webRtcManager.storePendingOffer(sdpStr)
+                processOffer(sdpStr)
+            }
+
+            "call:answer" -> {
+                val sdpObj = payload.optJSONObject("sdp")
+                val sdpStr = sdpObj?.optString("sdp")
+                if (sdpStr.isNullOrEmpty()) {
+                    Log.e(TAG, "CallLog :answer: missing sdp field. payload=$payload")
+                    return
+                }
+                webRtcManager.setRemoteDescription(
+                    SessionDescription(SessionDescription.Type.ANSWER, sdpStr)
+                )
+                // ACTIVE will be set by webRtcJobConnection on ICE CONNECTED
+            }
+
+            "call:ice" -> {
+                val candidateObj = payload.optJSONObject("candidate")
+                candidateObj?.let {
+                    val candidate = IceCandidate(
+                        it.optString("sdpMid"),
+                        it.optInt("sdpMLineIndex"),
+                        it.optString("candidate")
+                    )
+                    webRtcManager.addIceCandidate(candidate)
+                }
+            }
+
+            "call:ended", "call:end", "call:rejected", "call:missed", "call:cancelled" -> {
+                endCall()
+            }
+
+            "call:error" -> {
+                Log.e(TAG, "call:error received: $payload")
+                endCall()
+            }
+        }
+    }
+
+    /**
+     * Process an incoming SDP offer: uses cached TURN credentials (from call:incoming
+     * pre-fetch), creates PeerConnection, sets remote description, creates answer.
+     *
+     * Called from:
+     *  1. handleSocketEvent("call:offer") — normal path
+     *  2. bindCallData() — recovery path after Activity transition
+     */
+    private fun processOffer(sdpStr: String) {
+        viewModelScope.launch {
+            val servers = resolveIceServers("call:offer")
+            webRtcManager.init()
+            webRtcManager.setIceServers(servers)
+            webRtcManager.createPeerConnection()
+            webRtcManager.setRemoteDescription(
+                SessionDescription(SessionDescription.Type.OFFER, sdpStr)
+            )
+            webRtcManager.clearPendingOffer()
+            webRtcManager.createAnswer()  // → fires _localSdp → webRtcJobSdp sends call:answer
+            Log.e(TAG, "✅ call:offer processed — awaiting createAnswer callback")
+        }
+    }
+
+    /** Returns cached TURN servers or fetches fresh ones (fallback to STUN-only on failure). */
+    private suspend fun resolveIceServers(context: String): List<IceServerDto> {
+        webRtcManager.cachedTurnServers?.let {
+            Log.d(TAG, "Using cached TURN credentials ($context): ${it.size} servers")
+            return it
+        }
+        val result = repository.getTurnCredentials()
+        if (result.isFailure) {
+            Log.e(TAG, "⚠️ TURN fetch failed ($context) — STUN only: ${result.exceptionOrNull()?.message}")
+        }
+        return result.getOrNull()?.data?.iceServers ?: emptyList()
+    }
+
+    fun initCall(eid: String, cid: String?, name: String, role: String) {
+        com.inride.client.core.util.MyApplication.isCallActive = true
+        _engagementId.value = eid
+        if (!cid.isNullOrEmpty()) _callId.value = cid
+        _callerName.value = name
+        _callState.value = CallState.INCOMING
+    }
+
+    fun bindCallData(eid: String, cid: String?, name: String, role: String) {
+        com.inride.client.core.util.MyApplication.isCallActive = true
+        _engagementId.value = eid
+        if (!cid.isNullOrEmpty()) _callId.value = cid
+        _callerName.value = name
+
+        // Recovery: if call:offer was stored but the processing coroutine was cancelled
+        // (Activity destruction during IncomingCallActivity → ActiveCallActivity transition),
+        // re-process it now that _engagementId is set and we're in a stable ViewModel scope.
+        val pendingOffer = webRtcManager.pendingOfferSdp
+        if (pendingOffer != null) {
+            Log.e(TAG, "📦 Recovering pending offer (eid=$eid) — processing now")
+            processOffer(pendingOffer)
+        }
+
+        // As requested: re-register listeners "kuch time bad" after accepting call
+        viewModelScope.launch {
+            kotlinx.coroutines.delay(500)
+            Log.e("CallLog", "Re-registering listeners as requested by user")
+            socketManager.registerListeners()
+        }
+    }
+
+    fun initOutgoingCall(
+        eid: String,
+        calleeId: String,
+        calleeRole: String,
+        calleeDisplayName: String,
+        callerRole: String,
+        callerName: String
+    ) {
+        com.inride.client.core.util.MyApplication.isCallActive = true
+        _engagementId.value = eid
+        _callerName.value = calleeDisplayName
+        _callState.value = CallState.RINGING
+
+        socketManager.initiateCall(
+            engagementId = eid,
+            calleeId = calleeId,
+            calleeRole = calleeRole,
+            callerRole = callerRole,
+            callerName = callerName
+        )
+    }
+
+    fun acceptCall() {
+        val eid = _engagementId.value ?: return
+        val cid = _callId.value
+
+        com.inride.client.core.network.call.ringtone.CallRingtoneManager.stopRinging()
+        socketManager.acceptCall(eid, cid)
+        _callState.value = CallState.CONNECTING
+    }
+
+    fun rejectCall() {
+        val eid = _engagementId.value ?: return
+        com.inride.client.core.network.call.ringtone.CallRingtoneManager.stopRinging()
+        socketManager.rejectCall(eid)
+        endCall()
+    }
+
+    fun toggleMute() {
+        _isMuted.value = !_isMuted.value
+        webRtcManager.setMicrophoneMute(_isMuted.value)
+    }
+
+    fun toggleSpeaker() {
+        _isSpeakerOn.value = !_isSpeakerOn.value
+        webRtcManager.setSpeakerphoneOn(_isSpeakerOn.value)
+    }
+
+    fun endCall() {
+        val eid = _engagementId.value
+        com.inride.client.core.network.call.ringtone.CallRingtoneManager.stopRinging()
+        socketJob?.cancel()
+        webRtcJobSdp?.cancel()
+        webRtcJobIce?.cancel()
+        webRtcJobConnection?.cancel()
+        if (eid != null && _callState.value != CallState.ENDED) {
+            socketManager.endCall(eid)
+        }
+        socketManager.clearDeduplication()
+        webRtcManager.closeConnection()
+        _callState.value = CallState.ENDED
+        com.inride.client.core.util.MyApplication.isCallActive = false
+    }
+
+    override fun onCleared() {
+        super.onCleared()
+        if (_callState.value == CallState.ENDED || _callState.value == CallState.IDLE) {
+            socketManager.unregisterListeners()
+            webRtcManager.destroy()
+        }
+
+    }
+}

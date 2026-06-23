@@ -119,8 +119,12 @@ open class MyApplication : MultiDexApplication(), Application.ActivityLifecycleC
                 com.inride.client.presentation.home.helper.ChasingPromotionManager.refresh(this@MyApplication)
             }
             override fun onBecameBackground() {
-                logger.w("App moved to background, disconnecting all sockets...")
-                SocketSessionController.disconnect("app_background")
+                if (isCallActive) {
+                    logger.w("App moved to background, but call is active — keeping sockets alive.")
+                } else {
+                    logger.w("App moved to background, disconnecting all sockets...")
+                    SocketSessionController.disconnect("app_background")
+                }
             }
         })
 
@@ -413,7 +417,7 @@ open class MyApplication : MultiDexApplication(), Application.ActivityLifecycleC
 
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
-        if (level >= TRIM_MEMORY_UI_HIDDEN) {
+        if (level >= TRIM_MEMORY_UI_HIDDEN && !isCallActive) {
             SocketSessionController.disconnect("trim_memory_ui_hidden")
         }
     }
@@ -421,6 +425,7 @@ open class MyApplication : MultiDexApplication(), Application.ActivityLifecycleC
 
 
     companion object {
+        var isCallActive: Boolean = false
         
         private var mInstance: MyApplication? = null
         
