@@ -309,21 +309,21 @@ class CallSocketManager @Inject constructor(
         val payload = JSONObject().apply {
             put("engagement_id", engagementId)
         }
-        emitCallEvent("call:rejected", payload)
+        emitCallEvent("call:reject", payload)
     }
 
     fun endCall(engagementId: String) {
         val payload = JSONObject().apply {
             put("engagement_id", engagementId)
         }
-        emitCallEvent("call:ended", payload)
+        emitCallEvent("call:end", payload)
     }
 
     fun cancelCall(engagementId: String) {
         val payload = JSONObject().apply {
             put("engagement_id", engagementId)
         }
-        emitCallEvent("call:cancelled", payload)
+        emitCallEvent("call:cancel", payload)
     }
 
     // ─────────────────────────────────────────────────────────────────────────

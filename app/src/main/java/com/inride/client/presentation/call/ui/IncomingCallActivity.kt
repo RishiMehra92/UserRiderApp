@@ -211,24 +211,26 @@ class IncomingCallActivity : ComponentActivity() {
                     // Reject Button
                     Box(
                         modifier = Modifier
-                            .size(72.dp)
-                            .background(Color(0xFFFF3B30), CircleShape)
+                            .height(56.dp)
+                            .width(140.dp)
+                            .background(Color(0xFFFF3B30), androidx.compose.foundation.shape.RoundedCornerShape(28.dp))
                             .clickable { onReject() },
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(
-                            painter = androidx.compose.ui.res.painterResource(id = com.inride.client.R.drawable.callrejected),
-                            contentDescription = "Reject",
-                            tint = Color.Unspecified,
-                            modifier = Modifier.size(32.dp)
+                        PoppinsText(
+                            text = "Decline",
+                            color = Color.White,
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.SemiBold
                         )
                     }
 
                     // Accept Button
                     Box(
                         modifier = Modifier
-                            .size(72.dp)
-                            .background(Color(0xFF00C853), CircleShape)
+                            .height(56.dp)
+                            .width(140.dp)
+                            .background(Color(0xFF00C853), androidx.compose.foundation.shape.RoundedCornerShape(28.dp))
                             .clickable {
                                 if (androidx.core.content.ContextCompat.checkSelfPermission(
                                         context,
@@ -242,11 +244,11 @@ class IncomingCallActivity : ComponentActivity() {
                             },
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(
-                            imageVector = Icons.Default.Call,
-                            contentDescription = "Accept",
-                            tint = Color.White,
-                            modifier = Modifier.size(32.dp)
+                        PoppinsText(
+                            text = "Accept",
+                            color = Color.White,
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.SemiBold
                         )
                     }
                 }
