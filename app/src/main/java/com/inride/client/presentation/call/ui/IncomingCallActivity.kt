@@ -62,7 +62,7 @@ class IncomingCallActivity : ComponentActivity() {
             }
         } else {
             val engagementId = intent.getStringExtra("engagement_id") ?: intent.getStringExtra("EXTRA_ENGAGEMENT_ID") ?: ""
-            val callId = intent.getStringExtra("call_id") ?: ""
+            val callId = intent.getStringExtra("call_id") ?: intent.getStringExtra("EXTRA_CALL_ID") ?: ""
             val callerName = intent.getStringExtra("caller_name") ?: intent.getStringExtra("EXTRA_CALLER_NAME") ?: "Unknown"
             val callerRole = intent.getStringExtra("caller_role") ?: intent.getStringExtra("EXTRA_CALLER_ROLE") ?: ""
             if (engagementId.isNotEmpty() || callId.isNotEmpty()) {
@@ -121,6 +121,16 @@ class IncomingCallActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         (getSystemService(android.app.NotificationManager::class.java)).cancel(330)
+        
+        val engagementId = intent?.getStringExtra("engagement_id") ?: intent?.getStringExtra("EXTRA_ENGAGEMENT_ID") ?: ""
+        val callId = intent?.getStringExtra("call_id") ?: intent?.getStringExtra("EXTRA_CALL_ID") ?: ""
+        val callerName = intent?.getStringExtra("caller_name") ?: intent?.getStringExtra("EXTRA_CALLER_NAME") ?: "Unknown"
+        val callerRole = intent?.getStringExtra("caller_role") ?: intent?.getStringExtra("EXTRA_CALLER_ROLE") ?: ""
+        
+        if (engagementId.isNotEmpty() || callId.isNotEmpty()) {
+            viewModel.initCall(engagementId, callId, callerName, callerRole)
+        }
+
         if (intent?.action == "ACTION_ACCEPT_CALL") {
             viewModel.acceptCall()
         } else if (intent?.action == "ACTION_DECLINE_CALL") {

@@ -1,24 +1,40 @@
 package com.inride.client.core.network.call.socket
 
+import android.content.Context
 import android.util.Log
-
+import com.inride.client.core.common.Preferences
+import dagger.hilt.android.qualifiers.ApplicationContext
+import io.socket.client.IO
 import io.socket.client.Socket
 import io.socket.emitter.Emitter
-import kotlinx.coroutines.flow.receiveAsFlow
+import io.socket.engineio.client.transports.WebSocket
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import org.json.JSONObject
+import java.net.URI
 import javax.inject.Inject
 import javax.inject.Singleton
 
-import kotlinx.coroutines.channels.BufferOverflow
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.channels.ReceiveChannel
-import kotlinx.coroutines.channels.onFailure
-import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.asSharedFlow
+/**
+ * Manages the dedicated WebRTC call socket.
+ *
+ * Connects to: wss://api-dev.inride-admin.com  path=/engagement/socket.io
+ * (same server that CallManager uses — NOT the main ride socket on port 5013)
+ *
+ * Lifecycle:
+ *   connect()          → called from CallViewModel.init when a call is about to start
+ *   disconnectSocket() → called from CallViewModel.endCall()
+ */
 @Singleton
-class CallSocketManager @Inject constructor() {
+class CallSocketManager @Inject constructor(
+    @ApplicationContext private val context: Context
+) {
 
-    private val TAG = "CallSocketManager"
+    companion object {
+        private const val CALL_SERVER_URL  = "https://api-dev.inride-admin.com"
+        private const val CALL_SOCKET_PATH = "/engagement/socket.io"
+    }
 
     private val _callEvents = MutableSharedFlow<JSONObject>(
         replay = 5,
@@ -27,10 +43,55 @@ class CallSocketManager @Inject constructor() {
     )
     val callEvents = _callEvents.asSharedFlow()
 
-    private val socket: Socket?
-        get() = com.inride.client.core.util.MyApplication.getInstance().getSocketRequestManager()?.mSocket
+    // ── Dedicated call socket (NOT SocketRequestManager.mSocket / port 5013) ──
+    private var callSocket: Socket? = null
 
-    // Generic listener for all call events
+    private val socket: Socket?
+        get() = callSocket
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // Socket lifecycle
+    // ─────────────────────────────────────────────────────────────────────────
+
+    fun connect() {
+        if (callSocket?.connected() == true) {
+            Log.d("CallLog", "Call socket already connected — skipping")
+            return
+        }
+
+        val userId = Preferences.get(context, Preferences.KEY_USER_ID)
+        Log.d("CallLog", "Connecting dedicated call socket (user=$userId) → $CALL_SERVER_URL$CALL_SOCKET_PATH")
+
+        val opts = IO.Options.builder()
+            .setPath(CALL_SOCKET_PATH)
+            .setQuery("user_id=$userId&role=customer")
+            .setTransports(arrayOf(WebSocket.NAME))
+            .setReconnection(true)
+            .setReconnectionAttempts(5)
+            .setReconnectionDelay(1000L)
+            .build()
+
+        try {
+            callSocket = IO.socket(URI.create(CALL_SERVER_URL), opts)
+            // Register listeners BEFORE connect() so no event is missed
+            registerListeners()
+            callSocket?.connect()
+        } catch (e: Exception) {
+            Log.e("CallLog", "❌ Call socket connect error: ${e.message}", e)
+        }
+    }
+
+    fun disconnectSocket() {
+        Log.d("CallLog", "Disconnecting dedicated call socket")
+        unregisterListeners()
+        callSocket?.disconnect()
+        callSocket = null
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // Listeners
+    // ─────────────────────────────────────────────────────────────────────────
+
     private fun createListener(eventName: String): Emitter.Listener {
         return Emitter.Listener { args ->
             try {
@@ -50,6 +111,8 @@ class CallSocketManager @Inject constructor() {
     private var isRegistered = false
     private var registeredSocket: Socket? = null
 
+    private val pendingEmits = mutableListOf<Pair<String, JSONObject>>()
+
     fun registerListeners() {
         val currentSocket = socket
         if (currentSocket == null) {
@@ -60,12 +123,13 @@ class CallSocketManager @Inject constructor() {
             Log.d("CallLog", "⏩ Listeners already registered on this socket, skipping re-registration")
             return
         }
-        
+
         isRegistered = true
         registeredSocket = currentSocket
-        _callEvents.resetReplayCache() // Guarantee a fresh start for every new call session
-        Log.e("CallLog", "Registering call socket listeners. socket is null? false, connected: ${currentSocket.connected()}")
-        
+        // NOTE: Do NOT reset replay cache here — resetReplayCache() only runs in
+        // unregisterListeners() (call end) to avoid dropping a buffered call:offer.
+        Log.e("CallLog", "Registering call socket listeners. connected: ${currentSocket.connected()}")
+
         currentSocket.apply {
             val events = listOf(
                 "call:ringing", "call:incoming", "call:accepted", "call:accept",
@@ -76,14 +140,47 @@ class CallSocketManager @Inject constructor() {
                 off(event)
                 on(event, createListener(event))
             }
-        } ?: Log.e("CallLog", "❌ Socket is null, cannot register listeners")
+
+            // Flush any pending emits once the socket connects.
+            off(Socket.EVENT_CONNECT)
+            on(Socket.EVENT_CONNECT) {
+                Log.d("CallLog", "✅ Dedicated call socket CONNECTED id=${currentSocket.id()}")
+                val emitsToFlush = pendingEmits.toList()
+                pendingEmits.clear()
+                for ((eventName, payload) in emitsToFlush) {
+                    Log.e("CallLog", "⬆️ Flushing pending emit $eventName with payload: $payload")
+                    emit(eventName, payload)
+                }
+            }
+
+            on(Socket.EVENT_DISCONNECT) { args ->
+                Log.w("CallLog", "Call socket disconnected: ${args.getOrNull(0)}")
+            }
+            on(Socket.EVENT_CONNECT_ERROR) { args ->
+                Log.e("CallLog", "Call socket error: ${args.getOrNull(0)}")
+            }
+
+            // If already connected when registerListeners() is called, flush immediately.
+            if (connected()) {
+                val emitsToFlush = pendingEmits.toList()
+                pendingEmits.clear()
+                for ((eventName, payload) in emitsToFlush) {
+                    Log.e("CallLog", "⬆️ Flushing pending emit (already-connected) $eventName with payload: $payload")
+                    emit(eventName, payload)
+                }
+            }
+        }
     }
 
     fun unregisterListeners() {
-        Log.e("CallLog", "Unregistering call socket listeners")
+        Log.e("CallLog", "Unregistering call socket listeners — clearing replay cache")
         _callEvents.resetReplayCache()
         isRegistered = false
+        registeredSocket = null
         socket?.apply {
+            off(Socket.EVENT_CONNECT)
+            off(Socket.EVENT_DISCONNECT)
+            off(Socket.EVENT_CONNECT_ERROR)
             off("call:ringing")
             off("call:incoming")
             off("call:accepted")
@@ -100,15 +197,18 @@ class CallSocketManager @Inject constructor() {
         }
     }
 
+    // ─────────────────────────────────────────────────────────────────────────
+    // Emit helpers
+    // ─────────────────────────────────────────────────────────────────────────
+
     fun emitCallEvent(eventName: String, payload: JSONObject) {
-        if (socket == null) {
-            Log.e("CallLog", "❌ Cannot emit $eventName, socket is NULL. Payload: $payload")
-        } else if (socket?.connected() != true) {
-            Log.e("CallLog", "⚠️ Socket is NOT CONNECTED. Attempting to emit $eventName anyway. Payload: $payload")
-            socket?.emit(eventName, payload)
+        val currentSocket = socket
+        if (currentSocket == null || !currentSocket.connected()) {
+            Log.e("CallLog", "⚠️ Socket is NULL or NOT CONNECTED. Queueing $eventName. Payload: $payload")
+            pendingEmits.add(Pair(eventName, payload))
         } else {
             Log.e("CallLog", "⬆️ Emitting $eventName with payload: $payload")
-            socket?.emit(eventName, payload)
+            currentSocket.emit(eventName, payload)
         }
     }
 
@@ -134,23 +234,26 @@ class CallSocketManager @Inject constructor() {
             put("engagement_id", engagementId)
             if (callId != null) put("call_id", callId)
         }
-        Log.e("CallLog", "⬆️ Emitting call:accept with payload: $payload, connected: ${socket?.connected()}")
-        socket?.emit("call:accept", payload)
+        emitCallEvent("call:accept", payload)
     }
 
     fun rejectCall(engagementId: String) {
         val payload = JSONObject().apply {
             put("engagement_id", engagementId)
         }
-        emitCallEvent("call:reject", payload)
+        emitCallEvent("call:rejected", payload)
     }
 
     fun endCall(engagementId: String) {
         val payload = JSONObject().apply {
             put("engagement_id", engagementId)
         }
-        emitCallEvent("call:end", payload)
+        emitCallEvent("call:ended", payload)
     }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // SDP / ICE with deduplication
+    // ─────────────────────────────────────────────────────────────────────────
 
     private var lastOfferSdp: String? = null
     private var lastAnswerSdp: String? = null
@@ -168,15 +271,13 @@ class CallSocketManager @Inject constructor() {
             return
         }
         lastOfferSdp = sdpStr
-
         val payload = JSONObject().apply {
             put("engagement_id", engagementId)
             if (callId != null) put("call_id", callId)
-            val sdpObj = JSONObject().apply {
+            put("sdp", JSONObject().apply {
                 put("type", "offer")
                 put("sdp", sdpStr)
-            }
-            put("sdp", sdpObj)
+            })
         }
         emitCallEvent("call:offer", payload)
     }
@@ -187,35 +288,37 @@ class CallSocketManager @Inject constructor() {
             return
         }
         lastAnswerSdp = sdpStr
-
         val payload = JSONObject().apply {
             put("engagement_id", engagementId)
             if (callId != null) put("call_id", callId)
-            val sdpObj = JSONObject().apply {
+            put("sdp", JSONObject().apply {
                 put("type", "answer")
                 put("sdp", sdpStr)
-            }
-            put("sdp", sdpObj)
+            })
         }
         emitCallEvent("call:answer", payload)
     }
 
-    fun sendIceCandidate(engagementId: String, callId: String?, sdpMid: String, sdpMLineIndex: Int, candidate: String) {
+    fun sendIceCandidate(
+        engagementId: String,
+        callId: String?,
+        sdpMid: String,
+        sdpMLineIndex: Int,
+        candidate: String
+    ) {
         if (sentIceCandidates.contains(candidate)) {
             Log.d("CallLog", "⏩ Skipping duplicate call:ice")
             return
         }
         sentIceCandidates.add(candidate)
-
         val payload = JSONObject().apply {
             put("engagement_id", engagementId)
             if (callId != null) put("call_id", callId)
-            val candidateObj = JSONObject().apply {
+            put("candidate", JSONObject().apply {
                 put("sdpMid", sdpMid)
                 put("sdpMLineIndex", sdpMLineIndex)
                 put("candidate", candidate)
-            }
-            put("candidate", candidateObj)
+            })
         }
         emitCallEvent("call:ice", payload)
     }

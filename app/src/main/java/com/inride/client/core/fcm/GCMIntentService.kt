@@ -614,8 +614,9 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                                 val callerName   = jObj.optString("caller_name", "Driver")
                                 val callerRole   = jObj.optString("caller_role", "driver")
                                 val callerImage  = jObj.optString("caller_image", "")
-                                logger.d("INCOMING_CALL_WEBRTC eng=$engagementId caller=$callerName")
-                                launchCallActivityFromPush(this, engagementId, callerId, callerName, callerRole, callerImage)
+                                val callId       = jObj.optString("call_id", "")
+                                logger.d("INCOMING_CALL_WEBRTC eng=$engagementId caller=$callerName callId=$callId")
+                                launchCallActivityFromPush(this, engagementId, callerId, callerName, callerRole, callerImage, callId)
                             } catch (e: Exception) {
                                 e.printStackTrace()
                             }
@@ -824,11 +825,13 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
         callerId: String,
         callerName: String,
         callerRole: String,
-        callerImage: String
+        callerImage: String,
+        callId: String
     ) {
         val callIntent = Intent(context, com.inride.client.presentation.call.ui.IncomingCallActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
             putExtra("EXTRA_ENGAGEMENT_ID", engagementId)
+            putExtra("EXTRA_CALL_ID",       callId)
             putExtra("EXTRA_CALLER_ID",     callerId)
             putExtra("EXTRA_CALLER_NAME",   callerName)
             putExtra("EXTRA_CALLER_ROLE",   callerRole)
@@ -848,6 +851,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
                 action = "ACTION_ACCEPT_CALL"
                 putExtra("EXTRA_ENGAGEMENT_ID", engagementId)
+                putExtra("EXTRA_CALL_ID",       callId)
                 putExtra("EXTRA_CALLER_ID",     callerId)
                 putExtra("EXTRA_CALLER_NAME",   callerName)
                 putExtra("EXTRA_CALLER_ROLE",   callerRole)
@@ -860,6 +864,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
                 action = "ACTION_DECLINE_CALL"
                 putExtra("EXTRA_ENGAGEMENT_ID", engagementId)
+                putExtra("EXTRA_CALL_ID",       callId)
                 putExtra("EXTRA_CALLER_ID",     callerId)
                 putExtra("EXTRA_CALLER_NAME",   callerName)
                 putExtra("EXTRA_CALLER_ROLE",   callerRole)

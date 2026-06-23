@@ -260,7 +260,7 @@ fun ActiveCallScreen(
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
-                            painter = androidx.compose.ui.res.painterResource(id = R.drawable.mic),
+                            painter =if (isMuted) androidx.compose.ui.res.painterResource(id = R.drawable.unmute)else androidx.compose.ui.res.painterResource(id = R.drawable.mute  ),
                             contentDescription = "Mute",
                             tint = Color.Unspecified,
                             modifier = Modifier.size(28.dp)

@@ -50,14 +50,10 @@ class CallViewModel @Inject constructor(
     val isSpeakerOn = _isSpeakerOn.asStateFlow()
 
     init {
-        viewModelScope.launch {
-            // Wait for socket to be initialized. SocketSessionController handles
-            // connection in onActivityStarted, which runs slightly after ViewModel init.
-            while (com.inride.client.core.util.MyApplication.getInstance().getSocketRequestManager()?.mSocket == null) {
-                kotlinx.coroutines.delay(50)
-            }
-            socketManager.registerListeners()
-        }
+        // Connect the dedicated call socket (api-dev.inride-admin.com/engagement/socket.io).
+        // registerListeners() is called inside connect() before socket.connect(),
+        // so no event is missed even if the socket connects very fast.
+        socketManager.connect()
         listenToSocketEvents()
         listenToWebRtcEvents()
     }
@@ -139,11 +135,31 @@ class CallViewModel @Inject constructor(
             }
         }
 
+        // Cold-start recovery: if we sent call:accept but never received call:offer,
+        // the server may have routed the offer to our old socket session (before reconnect).
+        // Re-send call:accept every 3 seconds while connecting with no offer, up to 3 retries.
         viewModelScope.launch {
+            var retryCount = 0
             while(true) {
-                kotlinx.coroutines.delay(2000)
+                kotlinx.coroutines.delay(3000)
                 if (_callState.value == CallState.CONNECTING) {
-                    Log.e(TAG, "⏳ STILL CONNECTING... Has Pending Offer: ${webRtcManager.pendingOfferSdp != null}")
+                    val hasPendingOffer = webRtcManager.pendingOfferSdp != null
+                    Log.e(TAG, "⏳ STILL CONNECTING... Has Pending Offer: $hasPendingOffer (retry $retryCount/3)")
+                    if (!hasPendingOffer && retryCount < 3) {
+                        val eid = _engagementId.value
+                        val cid = _callId.value
+                        if (eid != null) {
+                            Log.e(TAG, "🔄 Re-sending call:accept (cold-start retry $retryCount) eid=$eid cid=$cid")
+                            socketManager.acceptCall(eid, cid)
+                            retryCount++
+                        }
+                    } else if (retryCount >= 3 && !hasPendingOffer) {
+                        Log.e(TAG, "❌ No offer after $retryCount retries — ending call")
+                        endCall()
+                        break
+                    }
+                } else {
+                    break  // ACTIVE, ENDED, etc. — stop monitoring
                 }
             }
         }
@@ -286,6 +302,10 @@ class CallViewModel @Inject constructor(
         if (!cid.isNullOrEmpty()) _callId.value = cid
         _callerName.value = name
         _callState.value = CallState.INCOMING
+        
+        eid.toIntOrNull()?.let {
+            com.inride.client.core.util.MyApplication.getInstance().getSocketRequestManager()?.setupDriverEtaSocket(it)
+        }
     }
 
     fun bindCallData(eid: String, cid: String?, name: String, role: String) {
@@ -293,6 +313,10 @@ class CallViewModel @Inject constructor(
         _engagementId.value = eid
         if (!cid.isNullOrEmpty()) _callId.value = cid
         _callerName.value = name
+        
+        eid.toIntOrNull()?.let {
+            com.inride.client.core.util.MyApplication.getInstance().getSocketRequestManager()?.setupDriverEtaSocket(it)
+        }
 
         // Ensure state is CONNECTING while WebRTC sets up (especially for incoming calls)
         if (_callState.value == CallState.IDLE) {
@@ -308,12 +332,8 @@ class CallViewModel @Inject constructor(
             processOffer(pendingOffer)
         }
 
-        // As requested: re-register listeners "kuch time bad" after accepting call
-        viewModelScope.launch {
-            kotlinx.coroutines.delay(500)
-            Log.e("CallLog", "Re-registering listeners as requested by user")
-            socketManager.registerListeners()
-        }
+        // Ensure dedicated call socket is up (no-op if already connected)
+        socketManager.connect()
     }
 
     fun initOutgoingCall(
@@ -375,6 +395,7 @@ class CallViewModel @Inject constructor(
             socketManager.endCall(eid)
         }
         socketManager.clearDeduplication()
+        socketManager.disconnectSocket()   // tear down dedicated call socket
         webRtcManager.closeConnection()
         _callState.value = CallState.ENDED
         com.inride.client.core.util.MyApplication.isCallActive = false
