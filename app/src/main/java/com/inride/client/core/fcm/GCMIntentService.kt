@@ -936,7 +936,15 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
         // if 330 is already active, notify() silently updates it. cancel() + notify() forces
         // a fresh post that re-shows the heads-up banner and plays the ringtone.
         notificationManager.cancel(330)
-        notificationManager.notify(330, builder.build())
+        
+        if (!com.inride.client.core.util.MyApplication.appMinimized) {
+            // App is in foreground: Launch the IncomingCallActivity directly!
+            // Users actively using the app expect the call screen to appear immediately.
+            context.startActivity(openIntent)
+        } else {
+            // App is in background: Show the high-priority Heads-up Notification.
+            notificationManager.notify(330, builder.build())
+        }
     }
 
     private fun decryptedDataGetCurrentUserStatus(mDataResponse: RideStatusResponse, mContext: Context) {

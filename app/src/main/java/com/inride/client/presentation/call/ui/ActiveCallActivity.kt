@@ -49,6 +49,9 @@ class ActiveCallActivity : ComponentActivity() {
         val engId      = intent.getStringExtra("engagementId") ?: ""
         val isOutgoing = intent.getBooleanExtra("isOutgoing", false)
 
+        val hasPermission = androidx.core.content.ContextCompat.checkSelfPermission(this, android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED
+        viewModel.hasAudioPermission = hasPermission
+
         if (isOutgoing) {
             val calleeId          = intent.getStringExtra("calleeId") ?: ""
             val calleeRole        = intent.getStringExtra("calleeRole") ?: "admin"
@@ -99,6 +102,9 @@ class ActiveCallActivity : ComponentActivity() {
             ) { isGranted ->
                 if (!isGranted) {
                     android.widget.Toast.makeText(context, "Microphone permission is required for the call.", android.widget.Toast.LENGTH_LONG).show()
+                } else {
+                    viewModel.hasAudioPermission = true
+                    viewModel.processPendingOfferIfAny()
                 }
             }
 

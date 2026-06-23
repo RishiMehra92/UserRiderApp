@@ -142,10 +142,12 @@ class CallSocketManager @Inject constructor(
             off("call:answer")
             off("call:ice")
             off("call:rejected")
+            off("call:reject")
             off("call:missed")
             off("call:ended")
             off("call:end")
             off("call:cancelled")
+            off("call:cancel")
             off("call:error")
         }
         // Re-register immediately so the next call:incoming is forwarded to _callEvents
@@ -201,8 +203,8 @@ class CallSocketManager @Inject constructor(
         currentSocket.apply {
             val events = listOf(
                 "call:ringing", "call:incoming", "call:accepted", "call:accept",
-                "call:offer", "call:answer", "call:ice", "call:rejected",
-                "call:missed", "call:ended", "call:end", "call:cancelled", "call:error"
+                "call:offer", "call:answer", "call:ice", "call:rejected", "call:reject",
+                "call:missed", "call:ended", "call:end", "call:cancelled", "call:cancel", "call:error"
             )
             for (event in events) {
                 off(event)
@@ -257,10 +259,12 @@ class CallSocketManager @Inject constructor(
             off("call:answer")
             off("call:ice")
             off("call:rejected")
+            off("call:reject")
             off("call:missed")
             off("call:ended")
             off("call:end")
             off("call:cancelled")
+            off("call:cancel")
             off("call:error")
         }
     }

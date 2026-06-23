@@ -49,6 +49,10 @@ class CallViewModel @Inject constructor(
     private val _isSpeakerOn = MutableStateFlow(false)
     val isSpeakerOn = _isSpeakerOn.asStateFlow()
 
+    // Flag to distinguish if this ViewModel belongs to ActiveCallActivity (which should process offers)
+    // vs IncomingCallActivity (which should only store them).
+    var isActiveScreen = false
+
     init {
         // Connect the dedicated call socket (api-dev.inride-admin.com/engagement/socket.io).
         // registerListeners() is called inside connect() before socket.connect(),
@@ -68,6 +72,7 @@ class CallViewModel @Inject constructor(
     // Counts ICE restart attempts for the current call — reset to 0 on CONNECTED
     private var iceRestartCount = 0
     private var hasReceivedOffer = false
+    var hasAudioPermission = false
 
     private fun listenToSocketEvents() {
         socketJob = viewModelScope.launch {
@@ -250,15 +255,21 @@ class CallViewModel @Inject constructor(
                 // owns the processOffer coroutine — skip to prevent double peer connection init.
                 val isNew = webRtcManager.storePendingOffer(sdpStr)
                 if (!isNew) {
-                    Log.w(TAG, "⏩ call:offer already stored by another ViewModel — skipping")
-                    return
+                    // If isNew is false, the hash matched. 
+                    // This means either we already processed it (so pendingOfferSdp is null),
+                    // OR the old ViewModel stored it but didn't process it (so pendingOfferSdp == sdpStr).
+                    if (webRtcManager.pendingOfferSdp == sdpStr) {
+                        Log.d(TAG, "📦 call:offer is duplicate, but still pending. Continuing.")
+                    } else {
+                        return
+                    }
                 }
                 
                 hasReceivedOffer = true
-                if (_callState.value == CallState.CONNECTING || _callState.value == CallState.ACTIVE) {
+                if ((_callState.value == CallState.CONNECTING || _callState.value == CallState.ACTIVE) && hasAudioPermission && isActiveScreen) {
                     processOffer(sdpStr)
                 } else {
-                    Log.d(TAG, "⏸️ call:offer received but call not yet accepted. Stored for later.")
+                    Log.d(TAG, "⏸️ call:offer received. Stored for later. (accepted=${_callState.value}, hasPermission=$hasAudioPermission, isActiveScreen=$isActiveScreen)")
                 }
             }
 
@@ -287,7 +298,7 @@ class CallViewModel @Inject constructor(
                 }
             }
 
-            "call:ended", "call:end", "call:rejected", "call:missed", "call:cancelled" -> {
+            "call:ended", "call:end", "call:rejected", "call:reject", "call:missed", "call:cancelled", "call:cancel" -> {
                 // IDLE guard — drop terminal events replayed to a brand-new ViewModel.
                 //
                 // After endCall() → resetForNextCall(), the socket is kept alive and fresh
@@ -308,6 +319,11 @@ class CallViewModel @Inject constructor(
 
             "call:error" -> {
                 Log.e(TAG, "call:error received: $payload")
+                val message = payload.optString("message", "")
+                if (message.contains("No ringing call found", ignoreCase = true)) {
+                    Log.w(TAG, "Ignoring 'No ringing call found' error (likely caused by accept retry)")
+                    return
+                }
                 // Give a short grace period before ending — in practice call:offer can arrive
                 // within ~100ms of call:error (both triggered by the same call:accept burst).
                 // If call:offer arrives in time, _callState transitions out of CONNECTING and
@@ -392,6 +408,7 @@ class CallViewModel @Inject constructor(
 
     fun bindCallData(eid: String, cid: String?, name: String, role: String) {
         com.inride.client.core.util.MyApplication.isCallActive = true
+        isActiveScreen = true
         _engagementId.value = eid
         if (!cid.isNullOrEmpty()) _callId.value = cid
         _callerName.value = name
@@ -408,14 +425,34 @@ class CallViewModel @Inject constructor(
         // Recovery: if call:offer was stored but the processing coroutine was cancelled
         // (Activity destruction during IncomingCallActivity → ActiveCallActivity transition),
         // re-process it now that _engagementId is set and we're in a stable ViewModel scope.
-        val pendingOffer = webRtcManager.pendingOfferSdp
-        if (pendingOffer != null) {
-            Log.e(TAG, "📦 Recovering pending offer (eid=$eid) — processing now")
-            processOffer(pendingOffer)
-        }
+        processPendingOfferIfAny()
 
         // Ensure dedicated call socket is up (no-op if already connected)
         socketManager.connect()
+
+        // Start cold-start retry loop NOW (from the moment bindCallData is called).
+        // Since IncomingCallActivity finishes immediately after acceptCall(), its
+        // ViewModel is destroyed and its acceptRetryJob is cancelled.
+        // We restart it here in ActiveCallActivity to ensure we retry if the first
+        // call:accept is lost or if the customer app takes too long to send call:offer.
+        acceptRetryJob?.cancel()
+        acceptRetryJob = viewModelScope.launch {
+            var retryCount = 0
+            while (true) {
+                kotlinx.coroutines.delay(5000)   // 5s window for server to respond
+                if (_callState.value != CallState.CONNECTING) break
+                Log.e(TAG, "⏳ STILL CONNECTING after ${(retryCount + 1) * 5}s — hasReceivedOffer=$hasReceivedOffer (retry $retryCount/3)")
+                if (!hasReceivedOffer && retryCount < 3) {
+                    Log.e(TAG, "🔄 Re-sending call:accept (retry $retryCount) eid=$eid cid=$cid")
+                    socketManager.acceptCall(eid, cid)
+                    retryCount++
+                } else if (retryCount >= 3) {
+                    Log.e(TAG, "❌ No call:offer received after 15s — ending call")
+                    endCall()
+                    break
+                }
+            }
+        }
     }
 
     fun initOutgoingCall(
@@ -427,6 +464,7 @@ class CallViewModel @Inject constructor(
         callerName: String
     ) {
         com.inride.client.core.util.MyApplication.isCallActive = true
+        isActiveScreen = true
         _engagementId.value = eid
         _callerName.value = calleeDisplayName
         _callState.value = CallState.RINGING
@@ -440,6 +478,15 @@ class CallViewModel @Inject constructor(
         )
     }
 
+    fun processPendingOfferIfAny() {
+        val pendingOffer = webRtcManager.pendingOfferSdp
+        if (pendingOffer != null && hasAudioPermission) {
+            Log.e(TAG, "📦 Processing pending offer now that permission is granted and call is accepted")
+            hasReceivedOffer = true
+            processOffer(pendingOffer)
+        }
+    }
+
     fun acceptCall() {
         val eid = _engagementId.value ?: return
         val cid = _callId.value
@@ -448,36 +495,10 @@ class CallViewModel @Inject constructor(
         socketManager.acceptCall(eid, cid)
         _callState.value = CallState.CONNECTING
 
-        val pendingOffer = webRtcManager.pendingOfferSdp
-        if (pendingOffer != null) {
-            Log.d(TAG, "▶️ Processing stored call:offer now that call is accepted")
-            processOffer(pendingOffer)
-        }
-
-        // Start cold-start retry loop NOW (from the moment call:accept is sent).
-        // Previously this ran from ViewModel init — if the user took >3s to tap Accept,
-        // the retry fired immediately after the first accept, causing a duplicate
-        // call:accept that triggered "No ringing call found" and ended the call prematurely.
-        acceptRetryJob?.cancel()
-        acceptRetryJob = viewModelScope.launch {
-            var retryCount = 0
-            while (true) {
-                kotlinx.coroutines.delay(5000)   // 5s window for server to respond
-                if (_callState.value != CallState.CONNECTING) break
-                Log.e(TAG, "⏳ STILL CONNECTING after ${(retryCount + 1) * 5}s — hasReceivedOffer=$hasReceivedOffer (retry $retryCount/3)")
-                if (!hasReceivedOffer && retryCount < 3) {
-                    Log.e(TAG, "🔄 Re-sending call:accept (retry $retryCount) eid=$eid cid=$cid")
-                    socketManager.acceptCall(eid, cid)
-                    retryCount++
-                } else if (retryCount >= 3 && !hasReceivedOffer) {
-                    Log.e(TAG, "❌ No offer after $retryCount retries — ending call")
-                    endCall()
-                    break
-                } else {
-                    break  // offer already arrived, stop retrying
-                }
-            }
-        }
+        // Do NOT call processOffer here! IncomingCallActivity is about to be destroyed.
+        // If we call it, webRtcManager.clearPendingOffer() runs, but then the coroutine
+        // is cancelled when IncomingCallActivity finishes.
+        // ActiveCallActivity will safely process it in bindCallData() or processPendingOfferIfAny().
     }
 
     fun rejectCall() {
