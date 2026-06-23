@@ -350,7 +350,10 @@ class CallViewModel @Inject constructor(
         if (!cid.isNullOrEmpty()) _callId.value = cid
         _callerName.value = name
         _callState.value = CallState.INCOMING
-        
+        // Start socket immediately so it's ready for accept OR decline from the notification.
+        // Without this, rejectCall() queues call:rejected while the socket is null, then
+        // endCall() kills the socket before it ever connects — event is lost.
+        socketManager.connect()
         eid.toIntOrNull()?.let {
             com.inride.client.core.util.MyApplication.getInstance().getSocketRequestManager()?.setupDriverEtaSocket(it)
         }
@@ -418,8 +421,27 @@ class CallViewModel @Inject constructor(
     fun rejectCall() {
         val eid = _engagementId.value ?: return
         com.inride.client.core.network.call.ringtone.CallRingtoneManager.stopRinging()
-        socketManager.rejectCall(eid)
-        endCall()
+        socketManager.rejectCall(eid)    // call:rejected — tells server customer declined
+        socketManager.endCall(eid)       // call:ended  — tells driver to dismiss their call screen
+
+        // Tear down everything except the socket — that's delayed below.
+        socketJob?.cancel()
+        webRtcJobSdp?.cancel()
+        webRtcJobIce?.cancel()
+        webRtcJobConnection?.cancel()
+        disconnectedWatchdog?.cancel()
+        webRtcManager.closeConnection()
+        _callState.value = CallState.ENDED
+        com.inride.client.core.util.MyApplication.isCallActive = false
+
+        // Delay socket disconnect so call:rejected can be flushed once the socket connects.
+        // We use a Handler (not viewModelScope) because the Activity may finish() before
+        // the delay completes — viewModelScope is cancelled on onCleared(), but the
+        // main-looper Handler survives Activity destruction.
+        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+            socketManager.clearDeduplication()
+            socketManager.disconnectSocket()
+        }, 2000)
     }
 
     fun toggleMute() {
