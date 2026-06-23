@@ -43,6 +43,7 @@ class AuthInterceptor(private val context: Context) : Interceptor {
             if (path.contains("verify_otp") || path.contains("send_otp") ||
                 path.contains("google_login") || path.contains("social_login") ||
                 path.contains("logout_user") || path.contains("delete_account") ||
+                path.contains("turn-credentials") || path.contains("call/active") ||
                 (path.endsWith("/login") && !path.contains("access_token"))
             ) {
                 logger.d("Skipping redirect for auth endpoint: $path")

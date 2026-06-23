@@ -165,6 +165,35 @@ class NotificationHelper(private val activity: HomeActivity) {
         try {
             val jObj = JSONObject(data.message)
             val flag = jObj.optInt(NotificationConstant.KEY_FLAG, 0)
+            
+            if (flag == 330) {
+                // Incoming WebRTC call via socket (foreground/HomeActivity path).
+                // Cancel any stale notification 330 first — if the driver called previously
+                // and the customer didn't tap the notification, it stays ongoing. A second
+                // call arriving here would start a new IncomingCallActivity but notification
+                // 330 would still be pinned, confusing the UX. Cancel it so the state is clean.
+                (activity.mContext.getSystemService(android.app.NotificationManager::class.java))
+                    ?.cancel(330)
+
+                val engagementId = jObj.optString("engagement_id", "")
+                val callId = jObj.optString("call_id", "")
+                val callerName = jObj.optString("caller_name", "Driver")
+                val callerRole = jObj.optString("caller_role", "driver")
+                val callerImage = jObj.optString("caller_image", "")
+
+                val intent = Intent(activity.mContext, com.inride.client.presentation.call.ui.IncomingCallActivity::class.java).apply {
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
+                    putExtra("EXTRA_ENGAGEMENT_ID", engagementId)
+                    putExtra("call_id", callId)
+                    putExtra("EXTRA_CALLER_NAME", callerName)
+                    putExtra("EXTRA_CALLER_ROLE", callerRole)
+                    putExtra("EXTRA_CALLER_IMAGE", callerImage)
+                    putExtra("EXTRA_IS_INCOMING", true)
+                }
+                activity.mContext.startActivity(intent)
+                return
+            }
+
             if (flag == 21 || flag == 322 || flag == 600 || flag == 304) {
                 val title = jObj.optString("title", activity.getResources().getString(R.string.app_name))
                 var message1 = jObj.optString("message", "")

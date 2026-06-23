@@ -72,6 +72,20 @@ import retrofit2.http.Url
 
 
 interface ApiInterface {
+
+    @retrofit2.http.POST("v8/call/turn-credentials")
+    suspend fun getTurnCredentials(
+        @retrofit2.http.Header("operator-token") operatorToken: String,
+        @retrofit2.http.Body body: com.google.gson.JsonObject
+    ): retrofit2.Response<com.inride.client.domain.call.entity.TurnCredentialsResponse>
+
+    @retrofit2.http.GET("call/active/{engagement_id}")
+    suspend fun getActiveCall(
+        @retrofit2.http.Path("engagement_id") engagementId: String,
+        @retrofit2.http.Query("access_token") accessToken: String,
+        @retrofit2.http.Query("user_id") userId: String
+    ): retrofit2.Response<com.inride.client.domain.call.entity.ActiveCallResponse>
+
     //    @POST("signup")
     //    @FormUrlEncoded
     //    Call<SignupResponse> signup(@FieldMap Hash@JvmSuppressWildcards Map<String, String> params);

@@ -201,6 +201,12 @@ sealed class ArrivingUiEvent {
     data class NavigateToRating(val lastRideJson: String) : ArrivingUiEvent()
     data class NavigateToChat(val engagementId: String) : ArrivingUiEvent()
     data class OpenPhoneDialer(val phoneNumber: String) : ArrivingUiEvent()
+    /** Launch in-app WebRTC call to the driver (customer = caller, driver = callee). */
+    data class LaunchWebRtcCall(
+        val engagementId: String,
+        val driverId: String,
+        val driverName: String
+    ) : ArrivingUiEvent()
     data class ShareRideDetails(val shareText: String) : ArrivingUiEvent()
     object ShowCancellationDialog : ArrivingUiEvent()
     object RefreshLoginSession : ArrivingUiEvent()

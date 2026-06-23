@@ -829,5 +829,8 @@
     <string name="expired">Expired</string>
 
 
+
+    <string name="passenger_calling">Passenger is calling...</string>
+    <string name="incoming_call">Incoming Call</string>
 </resources>
 

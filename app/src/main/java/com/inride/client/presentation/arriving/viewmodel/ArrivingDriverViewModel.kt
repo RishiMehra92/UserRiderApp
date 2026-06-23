@@ -1985,9 +1985,26 @@ class ArrivingDriverViewModel @Inject constructor(
     // ─── Navigation Actions ─────────────────────────────────────────────
 
     fun onCallDriverClicked() {
-        val phone = _uiState.value.driverInfo.phoneNumber
-        if (phone.isNotBlank()) {
-            _uiEvents.tryEmit(ArrivingUiEvent.OpenPhoneDialer(phone))
+        val state = _uiState.value
+        val engagementId = state.engagementId
+        val driverId = state.driverInfo.driverId
+        val driverName = state.driverInfo.name.ifBlank { "Driver" }
+
+        if (engagementId.isNotBlank() && driverId.isNotBlank()) {
+            // Launch in-app WebRTC call instead of the phone dialer
+            _uiEvents.tryEmit(
+                ArrivingUiEvent.LaunchWebRtcCall(
+                    engagementId = engagementId,
+                    driverId = driverId,
+                    driverName = driverName
+                )
+            )
+        } else {
+            // Fallback: phone dialer if we somehow have no engagement/driver info
+            val phone = state.driverInfo.phoneNumber
+            if (phone.isNotBlank()) {
+                _uiEvents.tryEmit(ArrivingUiEvent.OpenPhoneDialer(phone))
+            }
         }
     }
 

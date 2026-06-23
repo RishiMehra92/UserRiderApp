@@ -1538,6 +1538,10 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         val homeStart = System.currentTimeMillis()
         super.onCreate(savedInstanceState)
 
+        val currentUserId = com.inride.client.core.common.Preferences.get(this, com.inride.client.core.common.Preferences.KEY_USER_ID)
+        android.util.Log.e("CURRENT_USER_ID", "The currently logged in User ID is: $currentUserId")
+        logger.i("UI_DIAGNOSTIC: Current User ID is: $currentUserId")
+
         val intent = intent
         val restoreRideOnCreate = intent.getBooleanExtra("RestoreActiveRide", false)
         logger.i("UI_DIAGNOSTIC: restoreRideOnCreate=$restoreRideOnCreate")
@@ -5465,6 +5469,26 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
 
                         is com.inride.client.presentation.arriving.model.ArrivingUiEvent.OpenPhoneDialer -> {
                             Utils.openCallIntent(this@HomeActivity, event.phoneNumber)
+                        }
+
+                        is com.inride.client.presentation.arriving.model.ArrivingUiEvent.LaunchWebRtcCall -> {
+                            val customerName = com.inride.client.core.common.Preferences.get(
+                                this@HomeActivity,
+                                com.inride.client.core.common.Preferences.KEY_NAME
+                            ).ifBlank { "Customer" }
+                            val callIntent = android.content.Intent(
+                                this@HomeActivity,
+                                com.inride.client.presentation.call.ui.ActiveCallActivity::class.java
+                            ).apply {
+                                putExtra("engagementId", event.engagementId)
+                                putExtra("isOutgoing", true)
+                                putExtra("calleeId", event.driverId)
+                                putExtra("calleeRole", "driver")
+                                putExtra("calleeDisplayName", event.driverName) // shown in UI
+                                putExtra("callerRole", "customer")
+                                putExtra("callerName", customerName)            // sent to server via call:initiate
+                            }
+                            startActivity(callIntent)
                         }
 
                         is com.inride.client.presentation.arriving.model.ArrivingUiEvent.ShareRideDetails -> {

@@ -626,15 +626,22 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                                 val callerName   = jObj.optString("caller_name", "Driver")
                                 val callerRole   = jObj.optString("caller_role", "driver")
                                 val callerImage  = jObj.optString("caller_image", "")
-                                logger.d("INCOMING_CALL_WEBRTC eng=$engagementId caller=$callerName")
-                                launchCallActivityFromPush(this, engagementId, callerId, callerName, callerRole, callerImage)
+                                val callId       = jObj.optString("call_id", "")
+                                logger.d("INCOMING_CALL_WEBRTC eng=$engagementId caller=$callerName callId=$callId")
+                                launchCallActivityFromPush(this, engagementId, callerId, callerName, callerRole, callerImage, callId)
                             } catch (e: Exception) {
                                 e.printStackTrace()
                             }
                         }
                         PushFlags.CALL_MISSED_PUSH.getOrdinal() -> {
                             // Missed call notification (flag 331)
+                            // Driver hung up before customer answered. Cancel the ongoing
+                            // incoming-call notification (330) so it doesn't stay pinned.
+                            // If it stays pinned and the driver calls again, notify(330,...)
+                            // silently updates it instead of re-triggering the fullscreen intent.
                             try {
+                                (getSystemService(android.app.NotificationManager::class.java))
+                                    ?.cancel(330)
                                 val callerName = jObj.optString("caller_name", "Driver")
                                 val missedMsg  = "$callerName called you"
                                 displayNotification(this, title.ifEmpty { "Missed Call" }, missedMsg, playSound, flag)
@@ -826,9 +833,28 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
     }
 
     /**
-     * Launches CallActivity from an FCM push (flag 330 — WebRTC incoming call).
-     * Shows a heads-up notification so the user can accept/decline from the lock screen,
-     * and directly opens CallActivity when the app is in the foreground.
+     * Posts an incoming-call heads-up notification for a WebRTC call (FCM flag 330).
+     *
+     * Design decision — NO automatic Activity launch:
+     *   Previously this called startActivity() and setFullScreenIntent(_, true), both of
+     *   which open IncomingCallActivity without user interaction. That causes two problems:
+     *   (a) On Android 10+ the app can't start activities from background services (killed
+     *       state), so startActivity() throws and silently fails.
+     *   (b) setFullScreenIntent with isHighPriority=true auto-launches the Activity on locked
+     *       screens AND on many OEM ROMs (MIUI/ColorOS/OneUI) even on unlocked screens,
+     *       bypassing the notification banner entirely — the user never sees Accept/Decline.
+     *
+     *   The correct UX:
+     *   • App killed / background  → heads-up banner with "Accept" and "Decline" buttons.
+     *   • User taps "Accept"       → IncomingCallActivity opens with ACTION_ACCEPT_CALL,
+     *                                 calls viewModel.acceptCall() immediately.
+     *   • User taps "Decline"      → IncomingCallActivity opens with ACTION_DECLINE_CALL,
+     *                                 calls viewModel.rejectCall() + finish() before setContent
+     *                                 (no visible UI flash, call rejected silently).
+     *   • User taps notification   → IncomingCallActivity opens normally to the call screen.
+     *
+     * PRIORITY_MAX + CATEGORY_CALL + IMPORTANCE_HIGH channel guarantees heads-up display
+     * without needing fullScreenIntent.
      */
     private fun launchCallActivityFromPush(
         context: Context,
@@ -836,40 +862,93 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
         callerId: String,
         callerName: String,
         callerRole: String,
-        callerImage: String
+        callerImage: String,
+        callId: String
     ) {
-        val callIntent = Intent(context, CallActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
-            putExtra(CallActivity.EXTRA_ENGAGEMENT_ID, engagementId)
-            putExtra(CallActivity.EXTRA_CALLER_ID,     callerId)
-            putExtra(CallActivity.EXTRA_CALLER_NAME,   callerName)
-            putExtra(CallActivity.EXTRA_CALLER_ROLE,   callerRole)
-            putExtra(CallActivity.EXTRA_CALLER_IMAGE,  callerImage)
-            putExtra(CallActivity.EXTRA_IS_INCOMING,   true)
-        }
+        val notificationManager = getNotificationManager(context, NOTIF_CHANNEL_DEFAULT)
 
-        if (MyApplication.appMinimized) {
-            // App is in background — show full-screen / heads-up notification
-            val notificationManager = getNotificationManager(context, NOTIF_CHANNEL_DEFAULT)
-            val fullScreenIntent = PendingIntent.getActivity(
-                context, 9001, callIntent,
-                PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-            )
-            val builder = NotificationCompat.Builder(context, NOTIF_CHANNEL_DEFAULT)
-                .setSmallIcon(R.mipmap.new_notification_ic)
-                .setContentTitle("$callerName Calling…")
-                .setContentText("Incoming call")
-                .setPriority(NotificationCompat.PRIORITY_HIGH)
-                .setCategory(NotificationCompat.CATEGORY_CALL)
-                .setAutoCancel(true)
-                .setFullScreenIntent(fullScreenIntent, true)
-                .setOngoing(true)
-            setPlaySound(builder, 1, true)
-            notificationManager.notify(9001, builder.build())
-        } else {
-            // App is in foreground — launch CallActivity directly
-            context.startActivity(callIntent)
+        // ── Intent builders ─────────────────────────────────────────────────────────
+
+        // Body tap — opens IncomingCallActivity (normal incoming call screen)
+        val openIntent = Intent(context, com.inride.client.presentation.call.ui.IncomingCallActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            putExtra("EXTRA_ENGAGEMENT_ID", engagementId)
+            putExtra("EXTRA_CALL_ID",       callId)
+            putExtra("EXTRA_CALLER_ID",     callerId)
+            putExtra("EXTRA_CALLER_NAME",   callerName)
+            putExtra("EXTRA_CALLER_ROLE",   callerRole)
+            putExtra("EXTRA_CALLER_IMAGE",  callerImage)
+            putExtra("EXTRA_IS_INCOMING",   true)
         }
+        val contentPendingIntent = PendingIntent.getActivity(
+            context, 9001, openIntent,
+            PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        )
+
+        // "Accept" button — opens IncomingCallActivity and immediately calls acceptCall()
+        val acceptIntent = Intent(context, com.inride.client.presentation.call.ui.IncomingCallActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            action = "ACTION_ACCEPT_CALL"
+            putExtra("EXTRA_ENGAGEMENT_ID", engagementId)
+            putExtra("EXTRA_CALL_ID",       callId)
+            putExtra("EXTRA_CALLER_ID",     callerId)
+            putExtra("EXTRA_CALLER_NAME",   callerName)
+            putExtra("EXTRA_CALLER_ROLE",   callerRole)
+            putExtra("EXTRA_CALLER_IMAGE",  callerImage)
+            putExtra("EXTRA_IS_INCOMING",   true)
+        }
+        val acceptPendingIntent = PendingIntent.getActivity(
+            context, 9002, acceptIntent,
+            PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        )
+
+        // "Decline" button — opens IncomingCallActivity with ACTION_DECLINE_CALL.
+        // IncomingCallActivity.onCreate() calls viewModel.rejectCall() then finish() before
+        // setContent, so no UI is ever drawn — the call is rejected silently.
+        val declineIntent = Intent(context, com.inride.client.presentation.call.ui.IncomingCallActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            action = "ACTION_DECLINE_CALL"
+            putExtra("EXTRA_ENGAGEMENT_ID", engagementId)
+            putExtra("EXTRA_CALL_ID",       callId)
+            putExtra("EXTRA_CALLER_ID",     callerId)
+            putExtra("EXTRA_CALLER_NAME",   callerName)
+            putExtra("EXTRA_CALLER_ROLE",   callerRole)
+            putExtra("EXTRA_CALLER_IMAGE",  callerImage)
+            putExtra("EXTRA_IS_INCOMING",   true)
+        }
+        val declinePendingIntent = PendingIntent.getActivity(
+            context, 9003, declineIntent,
+            PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        )
+
+        // ── Notification ─────────────────────────────────────────────────────────────
+
+        val builder = NotificationCompat.Builder(context, NOTIF_CHANNEL_DEFAULT)
+            .setSmallIcon(R.mipmap.new_notification_ic)
+            .setContentTitle("$callerName Calling…")
+            .setContentText("Tap to open  •  or use the buttons below")
+            .setPriority(NotificationCompat.PRIORITY_MAX)
+            .setCategory(NotificationCompat.CATEGORY_CALL)
+            // Body tap → full incoming-call screen
+            .setContentIntent(contentPendingIntent)
+            // Action buttons visible in heads-up banner and notification shade
+            .addAction(0, "Accept", acceptPendingIntent)
+            .addAction(0, "Decline", declinePendingIntent)
+            // ongoing=true prevents the user from accidentally swiping the call away;
+            // it is cancelled explicitly by IncomingCallActivity.onCreate() / rejectCall().
+            .setOngoing(true)
+            // Do NOT set setFullScreenIntent — that auto-launches the Activity without user
+            // interaction on locked screens and on most OEM ROMs (MIUI, ColorOS, OneUI).
+            // PRIORITY_MAX + IMPORTANCE_HIGH channel is sufficient for heads-up display.
+
+        setPlaySound(builder, 1, true)
+
+        // Cancel any stale notification 330 first (see earlier fix comment).
+        // setOngoing(true) means Android only triggers heads-up on the FIRST post of an ID;
+        // if 330 is already active, notify() silently updates it. cancel() + notify() forces
+        // a fresh post that re-shows the heads-up banner and plays the ringtone.
+        notificationManager.cancel(330)
+        notificationManager.notify(330, builder.build())
     }
 
     private fun decryptedDataGetCurrentUserStatus(mDataResponse: RideStatusResponse, mContext: Context) {

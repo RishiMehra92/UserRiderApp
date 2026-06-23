@@ -19,7 +19,7 @@ import org.json.JSONObject
 
 class SocketManager {
     private val logger = AppLogger.create<SocketManager>()
-    private var mSocket: Socket? = null
+    var mSocket: Socket? = null
     @Volatile private var isConnecting = false
 
     private var emitSuccessCallback_SendMessage: EmitSuccessCallback_SendMessage? = null
