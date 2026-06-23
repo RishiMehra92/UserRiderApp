@@ -63,6 +63,7 @@ class CallViewModel @Inject constructor(
     private var webRtcJobIce: kotlinx.coroutines.Job? = null
     private var webRtcJobConnection: kotlinx.coroutines.Job? = null
     private var disconnectedWatchdog: kotlinx.coroutines.Job? = null
+    private var acceptRetryJob: kotlinx.coroutines.Job? = null
 
     // Counts ICE restart attempts for the current call — reset to 0 on CONNECTED
     private var iceRestartCount = 0
@@ -81,26 +82,25 @@ class CallViewModel @Inject constructor(
         webRtcJobIce?.cancel()
         webRtcJobConnection?.cancel()
         disconnectedWatchdog?.cancel()
+        acceptRetryJob?.cancel()
     }
 
     private fun listenToWebRtcEvents() {
         webRtcJobSdp = viewModelScope.launch {
             webRtcManager.localSdp.collect { sdp ->
-                sdp?.let {
-                    val eid = _engagementId.value ?: run {
-                        Log.e(TAG, "⚠️ localSdp fired but _engagementId is null — answer/offer dropped!")
-                        return@collect
-                    }
-                    val cid = _callId.value
-                    if (it.type == SessionDescription.Type.OFFER) {
-                        Log.e(TAG, "⬆️ Sending call:offer")
-                        socketManager.sendOffer(eid, cid, it.description)
-                    } else if (it.type == SessionDescription.Type.ANSWER) {
-                        Log.e(TAG, "⬆️ Sending call:answer (eid=$eid)")
-                        socketManager.sendAnswer(eid, cid, it.description)
-                        // Do NOT set ACTIVE here — wait for ICE CONNECTED via onConnectionChange
-                        _callState.value = CallState.CONNECTING
-                    }
+                val eid = _engagementId.value ?: run {
+                    Log.e(TAG, "⚠️ localSdp fired but _engagementId is null — answer/offer dropped!")
+                    return@collect
+                }
+                val cid = _callId.value
+                if (sdp.type == SessionDescription.Type.OFFER) {
+                    Log.e(TAG, "⬆️ Sending call:offer")
+                    socketManager.sendOffer(eid, cid, sdp.description)
+                } else if (sdp.type == SessionDescription.Type.ANSWER) {
+                    Log.e(TAG, "⬆️ Sending call:answer (eid=$eid)")
+                    socketManager.sendAnswer(eid, cid, sdp.description)
+                    // Do NOT set ACTIVE here — wait for ICE CONNECTED via onConnectionChange
+                    _callState.value = CallState.CONNECTING
                 }
             }
         }
@@ -183,34 +183,11 @@ class CallViewModel @Inject constructor(
             }
         }
 
-        // Cold-start recovery: if we sent call:accept but never received call:offer,
-        // the server may have routed the offer to our old socket session (before reconnect).
-        // Re-send call:accept every 3 seconds while connecting with no offer, up to 3 retries.
-        viewModelScope.launch {
-            var retryCount = 0
-            while(true) {
-                kotlinx.coroutines.delay(3000)
-                if (_callState.value == CallState.CONNECTING) {
-                    val hasPendingOffer = webRtcManager.pendingOfferSdp != null
-                    Log.e(TAG, "⏳ STILL CONNECTING... Has Pending Offer: $hasPendingOffer (retry $retryCount/3)")
-                    if (!hasPendingOffer && retryCount < 3) {
-                        val eid = _engagementId.value
-                        val cid = _callId.value
-                        if (eid != null) {
-                            Log.e(TAG, "🔄 Re-sending call:accept (cold-start retry $retryCount) eid=$eid cid=$cid")
-                            socketManager.acceptCall(eid, cid)
-                            retryCount++
-                        }
-                    } else if (retryCount >= 3 && !hasPendingOffer) {
-                        Log.e(TAG, "❌ No offer after $retryCount retries — ending call")
-                        endCall()
-                        break
-                    }
-                } else {
-                    break  // ACTIVE, ENDED, etc. — stop monitoring
-                }
-            }
-        }
+        // Cold-start recovery job is stored so acceptCall() can (re)start it from time-zero.
+        // Do NOT launch it here — it starts only after the first call:accept is sent.
+        // Launching from ViewModel init caused the retry to fire before the user even tapped
+        // Accept, resulting in a stale retry arriving milliseconds after the first accept
+        // and triggering call:error "No ringing call found" from the server.
     }
 
     private fun handleSocketEvent(payload: JSONObject) {
@@ -265,10 +242,16 @@ class CallViewModel @Inject constructor(
                     return
                 }
 
-                // Store immediately in the Singleton before async processing.
-                // If this coroutine is cancelled (Activity destruction), ActiveCallActivity's
-                // ViewModel will find it via bindCallData() and re-process it.
-                webRtcManager.storePendingOffer(sdpStr)
+                // storePendingOffer returns false if this exact offer was already stored by
+                // another ViewModel (callEvents replay=5 delivers the same event to BOTH
+                // IncomingCallActivity's ViewModel and ActiveCallActivity's ViewModel during
+                // the Activity transition window). If false, the first ViewModel already
+                // owns the processOffer coroutine — skip to prevent double peer connection init.
+                val isNew = webRtcManager.storePendingOffer(sdpStr)
+                if (!isNew) {
+                    Log.w(TAG, "⏩ call:offer already stored by another ViewModel — skipping")
+                    return
+                }
                 processOffer(sdpStr)
             }
 
@@ -298,12 +281,37 @@ class CallViewModel @Inject constructor(
             }
 
             "call:ended", "call:end", "call:rejected", "call:missed", "call:cancelled" -> {
+                // IDLE guard — drop terminal events replayed to a brand-new ViewModel.
+                //
+                // After endCall() → resetForNextCall(), the socket is kept alive and fresh
+                // listeners are registered. The server's call:ended echo (~50ms later) arrives
+                // on the still-live socket and is emitted to _callEvents (replay=5). When the
+                // next ViewModel subscribes it replays the buffered call:ended. Without this
+                // guard that stale event would immediately endCall() the new call.
+                //
+                // A new ViewModel always starts in CallState.IDLE. The FIRST valid state
+                // transition is to INCOMING (via handleSocketEvent("call:incoming") or
+                // initCall()). So any terminal event seen while IDLE is definitionally stale.
+                if (_callState.value == CallState.IDLE) {
+                    Log.w(TAG, "Dropping stale terminal event '$eventName' received in IDLE state (previous call loop-back)")
+                    return
+                }
                 endCall()
             }
 
             "call:error" -> {
                 Log.e(TAG, "call:error received: $payload")
-                endCall()
+                // Give a short grace period before ending — in practice call:offer can arrive
+                // within ~100ms of call:error (both triggered by the same call:accept burst).
+                // If call:offer arrives in time, _callState transitions out of CONNECTING and
+                // the delayed endCall is skipped.
+                viewModelScope.launch {
+                    kotlinx.coroutines.delay(1500)
+                    if (_callState.value == CallState.CONNECTING || _callState.value == CallState.INCOMING) {
+                        Log.e(TAG, "call:error — no offer arrived in grace period, ending call")
+                        endCall()
+                    }
+                }
             }
         }
     }
@@ -350,6 +358,22 @@ class CallViewModel @Inject constructor(
         if (!cid.isNullOrEmpty()) _callId.value = cid
         _callerName.value = name
         _callState.value = CallState.INCOMING
+        iceRestartCount = 0
+
+        // Bug Fix (Bug 2): If this ViewModel was reused via onNewIntent() on a finishing
+        // Activity, endCall()/rejectCall() will have already cancelled socketJob and webRtc
+        // jobs. A second call arriving via FLAG_ACTIVITY_SINGLE_TOP would call initCall()
+        // on the same ViewModel, but with no active listeners — the ViewModel is deaf to
+        // all socket/WebRTC events. Restart any cancelled listeners here.
+        if (socketJob?.isActive != true) {
+            Log.w(TAG, "initCall: socketJob is cancelled — restarting socket listener for new call")
+            listenToSocketEvents()
+        }
+        if (webRtcJobSdp?.isActive != true || webRtcJobIce?.isActive != true || webRtcJobConnection?.isActive != true) {
+            Log.w(TAG, "initCall: WebRTC jobs are cancelled — restarting WebRTC listeners for new call")
+            listenToWebRtcEvents()
+        }
+
         // Start socket immediately so it's ready for accept OR decline from the notification.
         // Without this, rejectCall() queues call:rejected while the socket is null, then
         // endCall() kills the socket before it ever connects — event is lost.
@@ -416,6 +440,32 @@ class CallViewModel @Inject constructor(
         com.inride.client.core.network.call.ringtone.CallRingtoneManager.stopRinging()
         socketManager.acceptCall(eid, cid)
         _callState.value = CallState.CONNECTING
+
+        // Start cold-start retry loop NOW (from the moment call:accept is sent).
+        // Previously this ran from ViewModel init — if the user took >3s to tap Accept,
+        // the retry fired immediately after the first accept, causing a duplicate
+        // call:accept that triggered "No ringing call found" and ended the call prematurely.
+        acceptRetryJob?.cancel()
+        acceptRetryJob = viewModelScope.launch {
+            var retryCount = 0
+            while (true) {
+                kotlinx.coroutines.delay(5000)   // 5s window for server to respond
+                if (_callState.value != CallState.CONNECTING) break
+                val hasPendingOffer = webRtcManager.pendingOfferSdp != null
+                Log.e(TAG, "⏳ STILL CONNECTING after ${(retryCount + 1) * 5}s — pendingOffer=$hasPendingOffer (retry $retryCount/3)")
+                if (!hasPendingOffer && retryCount < 3) {
+                    Log.e(TAG, "🔄 Re-sending call:accept (retry $retryCount) eid=$eid cid=$cid")
+                    socketManager.acceptCall(eid, cid)
+                    retryCount++
+                } else if (retryCount >= 3 && !hasPendingOffer) {
+                    Log.e(TAG, "❌ No offer after $retryCount retries — ending call")
+                    endCall()
+                    break
+                } else {
+                    break  // offer already arrived, stop retrying
+                }
+            }
+        }
     }
 
     fun rejectCall() {
@@ -439,9 +489,20 @@ class CallViewModel @Inject constructor(
         // We use a Handler (not viewModelScope) because the Activity may finish() before
         // the delay completes — viewModelScope is cancelled on onCleared(), but the
         // main-looper Handler survives Activity destruction.
+        //
+        // Bug Fix (Bug 1): Guard the disconnect behind isCallActive. If the driver calls
+        // again within 2 seconds, initCall() sets isCallActive=true and connects a new
+        // socket. Without this guard, the delayed Handler would silently kill that new socket,
+        // leaving the customer unable to accept the second call.
         android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
-            socketManager.clearDeduplication()
-            socketManager.disconnectSocket()
+            if (!com.inride.client.core.util.MyApplication.isCallActive) {
+                // resetForNextCall() includes clearDeduplication() + replay cache reset +
+                // listener re-registration without disconnecting. Keeps socket alive so any
+                // call:incoming that arrives shortly after a reject is captured immediately.
+                socketManager.resetForNextCall()
+            } else {
+                Log.w(TAG, "rejectCall: new call already active — skipping socket reset (initCall handles it)")
+            }
         }, 2000)
     }
 
@@ -463,11 +524,21 @@ class CallViewModel @Inject constructor(
         webRtcJobIce?.cancel()
         webRtcJobConnection?.cancel()
         disconnectedWatchdog?.cancel()
+        acceptRetryJob?.cancel()
         if (eid != null && _callState.value != CallState.ENDED) {
             socketManager.endCall(eid)
         }
-        socketManager.clearDeduplication()
-        socketManager.disconnectSocket()   // tear down dedicated call socket
+        // Bug Fix (Bug 4 — second call not delivered):
+        // Previously disconnectSocket() tore the socket down here. The server then tried to
+        // send call:incoming for the next call on a null socket — event lost. Customer relied
+        // entirely on FCM push reliability for all calls after the first.
+        //
+        // resetForNextCall() instead:
+        //   • clears dedup state + _callEvents replay cache (no stale events leak to next ViewModel)
+        //   • removes old Socket.IO listeners and registers fresh ones
+        //   • keeps the socket connected so call:incoming for the next call is delivered
+        //     immediately (held in replay=5 buffer until the new ViewModel subscribes)
+        socketManager.resetForNextCall()
         webRtcManager.closeConnection()
         _callState.value = CallState.ENDED
         com.inride.client.core.util.MyApplication.isCallActive = false
@@ -476,9 +547,24 @@ class CallViewModel @Inject constructor(
     override fun onCleared() {
         super.onCleared()
         if (_callState.value == CallState.ENDED || _callState.value == CallState.IDLE) {
-            socketManager.unregisterListeners()
-            webRtcManager.destroy()
-        }
+            // DO NOT call socketManager.unregisterListeners() here.
+            //
+            // endCall() / rejectCall() already called resetForNextCall(), which:
+            //   • cleared the replay cache
+            //   • stripped old listeners
+            //   • re-registered fresh listeners on the still-connected socket
+            //
+            // Calling unregisterListeners() now would remove those freshly registered
+            // listeners and leave the socket deaf between calls — exactly the problem
+            // Bug 4 fixes. Socket lifecycle is owned by endCall()/rejectCall(), not by
+            // ViewModel teardown.
 
+            // Bug Fix (Bug 3): Only destroy WebRTC resources when no new call is in flight.
+            if (!com.inride.client.core.util.MyApplication.isCallActive) {
+                webRtcManager.destroy()
+            } else {
+                Log.w(TAG, "onCleared: new call active — skipping webRtcManager.destroy() to avoid race")
+            }
+        }
     }
 }

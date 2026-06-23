@@ -50,8 +50,17 @@ class WebRtcManager @Inject constructor(
     )
     val iceCandidates: SharedFlow<IceCandidate> = _iceCandidates.asSharedFlow()
 
-    private val _localSdp = MutableStateFlow<SessionDescription?>(null)
-    val localSdp = _localSdp.asStateFlow()
+    // SharedFlow with replay=0.
+    // replay=1 caused stale SDPs from a previous call to be delivered to the next
+    // ViewModel the moment it subscribed — before _engagementId was set — dropping
+    // the SDP silently. Recovery for the Activity-transition case is handled by
+    // pendingOfferSdp + bindCallData(), so replay is not needed.
+    private val _localSdp = MutableSharedFlow<SessionDescription>(
+        replay = 0,
+        extraBufferCapacity = 4,
+        onBufferOverflow = BufferOverflow.DROP_OLDEST
+    )
+    val localSdp = _localSdp.asSharedFlow()
 
     private var iceServers: List<PeerConnection.IceServer> = emptyList()
 
@@ -60,8 +69,33 @@ class WebRtcManager @Inject constructor(
     var pendingOfferSdp: String? = null
         private set
 
-    fun storePendingOffer(sdpStr: String) { pendingOfferSdp = sdpStr }
-    fun clearPendingOffer() { pendingOfferSdp = null }
+    // Hash of the most-recently stored offer SDP.
+    // Persists even after clearPendingOffer() so that a second ViewModel
+    // (created during IncomingCallActivity → ActiveCallActivity transition)
+    // cannot re-process the same call:offer that the first ViewModel already
+    // handled. Cleared only in closeConnection() / destroy() at call end.
+    private var processedOfferHash: Int = 0
+
+    /**
+     * Store the incoming offer SDP.
+     * Returns true  → first time this offer is seen; caller SHOULD call processOffer().
+     * Returns false → duplicate; caller should skip (another ViewModel already processed it).
+     */
+    fun storePendingOffer(sdpStr: String): Boolean {
+        val hash = sdpStr.hashCode()
+        if (processedOfferHash == hash) {
+            Log.w("WebRtcManager", "⏩ Duplicate call:offer (hash=$hash) — skipping double-process")
+            return false
+        }
+        processedOfferHash = hash
+        pendingOfferSdp = sdpStr
+        return true
+    }
+
+    fun clearPendingOffer() {
+        pendingOfferSdp = null
+        // processedOfferHash intentionally kept — survives to guard against late replays
+    }
 
     // ─────────────────────────────────────────────────────────────────────────
     // Audio Focus
@@ -294,7 +328,7 @@ class WebRtcManager @Inject constructor(
                 peerConnection?.setLocalDescription(object : SimpleSdpObserver() {
                     override fun onSetSuccess() {
                         Log.d(TAG, "✅ Local description (offer) committed — ICE gathering started")
-                        _localSdp.value = sdp
+                        _localSdp.tryEmit(sdp)
                     }
                     override fun onSetFailure(p0: String?) {
                         Log.e(TAG, "❌ setLocalDescription (offer) FAILED: $p0")
@@ -315,7 +349,7 @@ class WebRtcManager @Inject constructor(
                 peerConnection?.setLocalDescription(object : SimpleSdpObserver() {
                     override fun onSetSuccess() {
                         Log.d(TAG, "✅ Local description (answer) committed — ICE gathering started")
-                        _localSdp.value = sdp
+                        _localSdp.tryEmit(sdp)
                     }
                     override fun onSetFailure(p0: String?) {
                         Log.e(TAG, "❌ setLocalDescription (answer) FAILED: $p0")
@@ -383,7 +417,7 @@ class WebRtcManager @Inject constructor(
                 peerConnection?.setLocalDescription(object : SimpleSdpObserver() {
                     override fun onSetSuccess() {
                         Log.d(TAG, "✅ ICE-restart local description committed — emitting new offer")
-                        _localSdp.value = sdp
+                        _localSdp.tryEmit(sdp)
                     }
                     override fun onSetFailure(p0: String?) {
                         Log.e(TAG, "❌ ICE-restart setLocalDescription FAILED: $p0")
@@ -426,8 +460,10 @@ class WebRtcManager @Inject constructor(
         isRemoteDescriptionSet = false
         pendingIceCandidates.clear()
         _connectionState.value = null
-        _localSdp.value = null          // reset so next call's SDP triggers a fresh emission
+        // _localSdp is now a SharedFlow — no reset needed (replay cache is cleared via
+        // resetReplayCache() in CallSocketManager.unregisterListeners() at call end)
         pendingOfferSdp = null
+        processedOfferHash = 0   // reset so the next call can process its offer
     }
 
     fun destroy() {

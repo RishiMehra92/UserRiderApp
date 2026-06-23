@@ -54,8 +54,18 @@ class CallSocketManager @Inject constructor(
     // ─────────────────────────────────────────────────────────────────────────
 
     fun connect() {
-        if (callSocket?.connected() == true) {
-            Log.d("CallLog", "Call socket already connected — skipping")
+        if (callSocket != null) {
+            // Socket object exists — either connecting or already connected. Don't create a
+            // second socket. Creating a duplicate causes the server to see two sessions from
+            // the same user and may route call:offer to the wrong (orphaned) socket.
+            if (!isRegistered) {
+                // Listeners were stripped by a previous resetForNextCall() that couldn't
+                // re-register (e.g., socket was null at the time). Re-register now so the
+                // socket is not deaf when the next ViewModel subscribes to callEvents.
+                Log.w("CallLog", "connect: socket exists but listeners are unregistered — re-registering")
+                registerListeners()
+            }
+            Log.d("CallLog", "Call socket already exists (connected=${callSocket?.connected()}) — skipping")
             return
         }
 
@@ -86,6 +96,64 @@ class CallSocketManager @Inject constructor(
         unregisterListeners()
         callSocket?.disconnect()
         callSocket = null
+    }
+
+    /**
+     * End-of-call reset that keeps the socket alive and ready for the next incoming call.
+     *
+     * Problem it solves:
+     *   disconnectSocket() makes the customer invisible between calls — the server sends
+     *   call:incoming on the socket but finds it disconnected (event lost). The customer then
+     *   depends entirely on FCM push reliability for the second call notification.
+     *
+     * What this does instead:
+     *   1. Clears dedup state and the _callEvents replay cache (stale events from the
+     *      just-ended call don't pollute the next ViewModel).
+     *   2. Removes old listeners and immediately re-registers fresh ones on the same socket
+     *      (no connection gap — the server can deliver call:incoming the moment the driver
+     *      dials again).
+     *   3. Does NOT disconnect or null the socket.
+     *
+     * Stale-event safety:
+     *   The server echoes call:ended back to the customer socket ~50 ms after we emit it.
+     *   That echo lands in the _callEvents replay buffer (replay=5). The next ViewModel
+     *   reads it as a replayed terminal event with CallState.IDLE — the IDLE guard in
+     *   handleSocketEvent drops it before endCall() can be triggered.
+     */
+    fun resetForNextCall() {
+        Log.d("CallLog", "resetForNextCall: clearing state, keeping socket alive (connected=${callSocket?.connected()})")
+        clearDeduplication()
+        // Purge any events buffered from the just-ended call so they don't replay to the
+        // next ViewModel (e.g. the server's call:ended loop-back, stale call:offer etc.)
+        _callEvents.resetReplayCache()
+        // Strip listeners so the old callbacks (with captured state from the previous call)
+        // are not active when the socket starts receiving the next call's events.
+        isRegistered = false
+        registeredSocket = null
+        socket?.apply {
+            off(Socket.EVENT_CONNECT)
+            off(Socket.EVENT_DISCONNECT)
+            off(Socket.EVENT_CONNECT_ERROR)
+            off("call:ringing")
+            off("call:incoming")
+            off("call:accepted")
+            off("call:accept")
+            off("call:offer")
+            off("call:answer")
+            off("call:ice")
+            off("call:rejected")
+            off("call:missed")
+            off("call:ended")
+            off("call:end")
+            off("call:cancelled")
+            off("call:error")
+        }
+        // Re-register immediately so the next call:incoming is forwarded to _callEvents
+        // and held in the replay buffer (replay=5) until the new ViewModel subscribes.
+        if (callSocket != null) {
+            registerListeners()
+        }
+        Log.d("CallLog", "resetForNextCall: done — socket alive=${callSocket?.connected()}, isRegistered=$isRegistered")
     }
 
     // ─────────────────────────────────────────────────────────────────────────
