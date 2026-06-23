@@ -363,7 +363,47 @@ class WebRtcManager @Inject constructor(
     // Controls
     // ─────────────────────────────────────────────────────────────────────────
 
-    fun restartIce() { peerConnection?.restartIce() }
+    /**
+     * Full ICE restart: marks PeerConnection for restart THEN creates a new offer
+     * with IceRestart=true so the new ICE credentials are exchanged with the remote.
+     *
+     * Callers (CallViewModel) must send the resulting _localSdp via call:offer after
+     * this completes. Works for both the original offerer AND the answerer (Unified Plan).
+     */
+    fun createIceRestartOffer() {
+        peerConnection?.restartIce()   // mark new ICE credentials on the existing PC
+        val constraints = MediaConstraints().apply {
+            mandatory.add(MediaConstraints.KeyValuePair("OfferToReceiveAudio", "true"))
+            mandatory.add(MediaConstraints.KeyValuePair("IceRestart", "true"))
+        }
+        peerConnection?.createOffer(object : SimpleSdpObserver() {
+            override fun onCreateSuccess(sdp: SessionDescription?) {
+                sdp ?: return
+                Log.d(TAG, "ICE-restart offer created — setting local description")
+                peerConnection?.setLocalDescription(object : SimpleSdpObserver() {
+                    override fun onSetSuccess() {
+                        Log.d(TAG, "✅ ICE-restart local description committed — emitting new offer")
+                        _localSdp.value = sdp
+                    }
+                    override fun onSetFailure(p0: String?) {
+                        Log.e(TAG, "❌ ICE-restart setLocalDescription FAILED: $p0")
+                    }
+                }, sdp)
+            }
+            override fun onCreateFailure(p0: String?) {
+                Log.e(TAG, "❌ ICE-restart createOffer FAILED: $p0")
+            }
+        }, constraints)
+    }
+
+    /** Prepare for a fresh remote description after ICE restart answer arrives. */
+    fun prepareForIceRestartAnswer() {
+        // pendingIceCandidates collected BEFORE the new answer are stale — clear them.
+        pendingIceCandidates.clear()
+        // Keep isRemoteDescriptionSet=true so that new candidates after the new answer
+        // are applied immediately. setRemoteDescription() will update it correctly.
+        isRemoteDescriptionSet = false
+    }
 
     fun setMicrophoneMute(mute: Boolean) {
         localAudioTrack?.setEnabled(!mute)
@@ -451,8 +491,8 @@ class WebRtcManager @Inject constructor(
                 PeerConnection.PeerConnectionState.CONNECTED ->
                     Log.e(TAG, "✅ CONNECTED — audio should flow both ways")
                 PeerConnection.PeerConnectionState.FAILED -> {
-                    Log.e(TAG, "❌ FAILED — attempting ICE restart")
-                    restartIce()
+                    Log.e(TAG, "❌ FAILED — signalling ViewModel for ICE restart")
+                    // ICE restart is handled by CallViewModel (needs full offer/answer cycle)
                 }
                 PeerConnection.PeerConnectionState.DISCONNECTED ->
                     Log.e(TAG, "⚠️ DISCONNECTED")

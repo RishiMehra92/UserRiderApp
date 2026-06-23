@@ -5446,6 +5446,26 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                             Utils.openCallIntent(this@HomeActivity, event.phoneNumber)
                         }
 
+                        is com.inride.client.presentation.arriving.model.ArrivingUiEvent.LaunchWebRtcCall -> {
+                            val customerName = com.inride.client.core.common.Preferences.get(
+                                this@HomeActivity,
+                                com.inride.client.core.common.Preferences.KEY_NAME
+                            ).ifBlank { "Customer" }
+                            val callIntent = android.content.Intent(
+                                this@HomeActivity,
+                                com.inride.client.presentation.call.ui.ActiveCallActivity::class.java
+                            ).apply {
+                                putExtra("engagementId", event.engagementId)
+                                putExtra("isOutgoing", true)
+                                putExtra("calleeId", event.driverId)
+                                putExtra("calleeRole", "driver")
+                                putExtra("calleeDisplayName", event.driverName) // shown in UI
+                                putExtra("callerRole", "customer")
+                                putExtra("callerName", customerName)            // sent to server via call:initiate
+                            }
+                            startActivity(callIntent)
+                        }
+
                         is com.inride.client.presentation.arriving.model.ArrivingUiEvent.ShareRideDetails -> {
                             val shareIntent = Intent(Intent.ACTION_SEND).apply {
                                 type = "text/plain"

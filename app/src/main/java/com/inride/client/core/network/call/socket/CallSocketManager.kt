@@ -265,6 +265,13 @@ class CallSocketManager @Inject constructor(
         sentIceCandidates.clear()
     }
 
+    /** Reset dedup state before an ICE restart so new offer/answer/candidates aren't dropped. */
+    fun clearForIceRestart() {
+        lastOfferSdp = null
+        lastAnswerSdp = null
+        sentIceCandidates.clear()
+    }
+
     fun sendOffer(engagementId: String, callId: String?, sdpStr: String) {
         if (lastOfferSdp == sdpStr) {
             Log.d("CallLog", "⏩ Skipping duplicate call:offer")

@@ -62,6 +62,10 @@ class CallViewModel @Inject constructor(
     private var webRtcJobSdp: kotlinx.coroutines.Job? = null
     private var webRtcJobIce: kotlinx.coroutines.Job? = null
     private var webRtcJobConnection: kotlinx.coroutines.Job? = null
+    private var disconnectedWatchdog: kotlinx.coroutines.Job? = null
+
+    // Counts ICE restart attempts for the current call — reset to 0 on CONNECTED
+    private var iceRestartCount = 0
 
     private fun listenToSocketEvents() {
         socketJob = viewModelScope.launch {
@@ -76,6 +80,7 @@ class CallViewModel @Inject constructor(
         webRtcJobSdp?.cancel()
         webRtcJobIce?.cancel()
         webRtcJobConnection?.cancel()
+        disconnectedWatchdog?.cancel()
     }
 
     private fun listenToWebRtcEvents() {
@@ -120,14 +125,57 @@ class CallViewModel @Inject constructor(
                 when (state) {
                     PeerConnection.PeerConnectionState.CONNECTED -> {
                         Log.e(TAG, "✅ ICE CONNECTED — setting CallState.ACTIVE")
+                        iceRestartCount = 0          // successful connection resets restart budget
+                        disconnectedWatchdog?.cancel()
                         _callState.value = CallState.ACTIVE
                     }
+
                     PeerConnection.PeerConnectionState.FAILED -> {
-                        Log.e(TAG, "❌ ICE FAILED")
+                        Log.e(TAG, "❌ ICE FAILED (restart #$iceRestartCount)")
+                        disconnectedWatchdog?.cancel()
+                        if (iceRestartCount < 3) {
+                            iceRestartCount++
+                            viewModelScope.launch {
+                                kotlinx.coroutines.delay(2000)
+                                if (_callState.value != CallState.ENDED) {
+                                    Log.e(TAG, "🔄 ICE restart attempt #$iceRestartCount — sending new offer")
+                                    socketManager.clearForIceRestart()
+                                    webRtcManager.prepareForIceRestartAnswer()
+                                    webRtcManager.createIceRestartOffer()
+                                    // _localSdp emission → webRtcJobSdp → socketManager.sendOffer()
+                                }
+                            }
+                        } else {
+                            Log.e(TAG, "❌ ICE FAILED after $iceRestartCount retries — ending call")
+                            endCall()
+                        }
                     }
+
                     PeerConnection.PeerConnectionState.DISCONNECTED -> {
-                        Log.e(TAG, "⚠️ ICE DISCONNECTED")
+                        Log.e(TAG, "⚠️ ICE DISCONNECTED — waiting 10s for auto-recovery")
+                        // Mobile networks briefly drop (cell handoff, tunnel, etc.).
+                        // Give WebRTC 10 s to reconnect on its own before forcing a restart.
+                        disconnectedWatchdog?.cancel()
+                        disconnectedWatchdog = viewModelScope.launch {
+                            kotlinx.coroutines.delay(10_000)
+                            if (webRtcManager.connectionState.value ==
+                                PeerConnection.PeerConnectionState.DISCONNECTED &&
+                                _callState.value != CallState.ENDED
+                            ) {
+                                Log.e(TAG, "⏱️ DISCONNECTED for 10s — triggering ICE restart")
+                                if (iceRestartCount < 3) {
+                                    iceRestartCount++
+                                    socketManager.clearForIceRestart()
+                                    webRtcManager.prepareForIceRestartAnswer()
+                                    webRtcManager.createIceRestartOffer()
+                                } else {
+                                    Log.e(TAG, "❌ ICE restart budget exhausted after DISCONNECTED — ending call")
+                                    endCall()
+                                }
+                            }
+                        }
                     }
+
                     else -> {
                         Log.w(TAG, "ICE State Changed: $state")
                     }
@@ -391,6 +439,7 @@ class CallViewModel @Inject constructor(
         webRtcJobSdp?.cancel()
         webRtcJobIce?.cancel()
         webRtcJobConnection?.cancel()
+        disconnectedWatchdog?.cancel()
         if (eid != null && _callState.value != CallState.ENDED) {
             socketManager.endCall(eid)
         }
