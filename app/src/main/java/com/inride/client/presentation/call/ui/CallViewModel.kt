@@ -67,6 +67,7 @@ class CallViewModel @Inject constructor(
 
     // Counts ICE restart attempts for the current call — reset to 0 on CONNECTED
     private var iceRestartCount = 0
+    private var hasReceivedOffer = false
 
     private fun listenToSocketEvents() {
         socketJob = viewModelScope.launch {
@@ -252,7 +253,13 @@ class CallViewModel @Inject constructor(
                     Log.w(TAG, "⏩ call:offer already stored by another ViewModel — skipping")
                     return
                 }
-                processOffer(sdpStr)
+                
+                hasReceivedOffer = true
+                if (_callState.value == CallState.CONNECTING || _callState.value == CallState.ACTIVE) {
+                    processOffer(sdpStr)
+                } else {
+                    Log.d(TAG, "⏸️ call:offer received but call not yet accepted. Stored for later.")
+                }
             }
 
             "call:answer" -> {
@@ -329,12 +336,12 @@ class CallViewModel @Inject constructor(
             val servers = resolveIceServers("call:offer")
             webRtcManager.init()
             webRtcManager.setIceServers(servers)
-            // PeerConnection was already created in acceptCall(), do not recreate it!
+            webRtcManager.createPeerConnection()
             webRtcManager.setRemoteDescription(
                 SessionDescription(SessionDescription.Type.OFFER, sdpStr)
             )
             webRtcManager.clearPendingOffer()
-            webRtcManager.createAnswer()  // → fires _localSdp → webRtcJobSdp sends call:answer
+            webRtcManager.createAnswer()
             Log.e(TAG, "✅ call:offer processed — awaiting createAnswer callback")
         }
     }
@@ -441,6 +448,12 @@ class CallViewModel @Inject constructor(
         socketManager.acceptCall(eid, cid)
         _callState.value = CallState.CONNECTING
 
+        val pendingOffer = webRtcManager.pendingOfferSdp
+        if (pendingOffer != null) {
+            Log.d(TAG, "▶️ Processing stored call:offer now that call is accepted")
+            processOffer(pendingOffer)
+        }
+
         // Start cold-start retry loop NOW (from the moment call:accept is sent).
         // Previously this ran from ViewModel init — if the user took >3s to tap Accept,
         // the retry fired immediately after the first accept, causing a duplicate
@@ -451,13 +464,12 @@ class CallViewModel @Inject constructor(
             while (true) {
                 kotlinx.coroutines.delay(5000)   // 5s window for server to respond
                 if (_callState.value != CallState.CONNECTING) break
-                val hasPendingOffer = webRtcManager.pendingOfferSdp != null
-                Log.e(TAG, "⏳ STILL CONNECTING after ${(retryCount + 1) * 5}s — pendingOffer=$hasPendingOffer (retry $retryCount/3)")
-                if (!hasPendingOffer && retryCount < 3) {
+                Log.e(TAG, "⏳ STILL CONNECTING after ${(retryCount + 1) * 5}s — hasReceivedOffer=$hasReceivedOffer (retry $retryCount/3)")
+                if (!hasReceivedOffer && retryCount < 3) {
                     Log.e(TAG, "🔄 Re-sending call:accept (retry $retryCount) eid=$eid cid=$cid")
                     socketManager.acceptCall(eid, cid)
                     retryCount++
-                } else if (retryCount >= 3 && !hasPendingOffer) {
+                } else if (retryCount >= 3 && !hasReceivedOffer) {
                     Log.e(TAG, "❌ No offer after $retryCount retries — ending call")
                     endCall()
                     break
@@ -522,13 +534,17 @@ class CallViewModel @Inject constructor(
         // Fix: Set state to ENDED immediately to trigger UI updates.
         // If endCall() is called from within socketJob, cancelling it below will
         // throw CancellationException and abort the rest of the function!
-        if (_callState.value == CallState.ENDED) return
+        val prevState = _callState.value
+        if (prevState == CallState.ENDED) return
         _callState.value = CallState.ENDED
         
         com.inride.client.core.util.MyApplication.isCallActive = false
         com.inride.client.core.network.call.ringtone.CallRingtoneManager.stopRinging()
         
         if (eid != null) {
+            if (prevState == CallState.RINGING || prevState == CallState.CONNECTING || prevState == CallState.INCOMING) {
+                socketManager.cancelCall(eid)
+            }
             socketManager.endCall(eid)
         }
 

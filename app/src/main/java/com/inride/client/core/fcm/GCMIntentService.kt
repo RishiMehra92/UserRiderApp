@@ -920,8 +920,8 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             // Body tap → full incoming-call screen
             .setContentIntent(contentPendingIntent)
             // Action buttons visible in heads-up banner and notification shade
-            .addAction(android.R.drawable.ic_menu_call,   "✔ Accept",  acceptPendingIntent)
-            .addAction(android.R.drawable.ic_delete,      "✘ Decline", declinePendingIntent)
+            .addAction(0, "Accept", acceptPendingIntent)
+            .addAction(0, "Decline", declinePendingIntent)
             // ongoing=true prevents the user from accidentally swiping the call away;
             // it is cancelled explicitly by IncomingCallActivity.onCreate() / rejectCall().
             .setOngoing(true)
