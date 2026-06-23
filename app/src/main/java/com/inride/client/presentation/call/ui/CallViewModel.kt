@@ -329,7 +329,7 @@ class CallViewModel @Inject constructor(
             val servers = resolveIceServers("call:offer")
             webRtcManager.init()
             webRtcManager.setIceServers(servers)
-            webRtcManager.createPeerConnection()
+            // PeerConnection was already created in acceptCall(), do not recreate it!
             webRtcManager.setRemoteDescription(
                 SessionDescription(SessionDescription.Type.OFFER, sdpStr)
             )
@@ -518,30 +518,33 @@ class CallViewModel @Inject constructor(
 
     fun endCall() {
         val eid = _engagementId.value
+        
+        // Fix: Set state to ENDED immediately to trigger UI updates.
+        // If endCall() is called from within socketJob, cancelling it below will
+        // throw CancellationException and abort the rest of the function!
+        if (_callState.value == CallState.ENDED) return
+        _callState.value = CallState.ENDED
+        
+        com.inride.client.core.util.MyApplication.isCallActive = false
         com.inride.client.core.network.call.ringtone.CallRingtoneManager.stopRinging()
+        
+        if (eid != null) {
+            socketManager.endCall(eid)
+        }
+
+        socketManager.resetForNextCall()
+
+        // Close WebRTC in a background thread to avoid blocking the main thread
+        viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            webRtcManager.closeConnection()
+        }
+
         socketJob?.cancel()
         webRtcJobSdp?.cancel()
         webRtcJobIce?.cancel()
         webRtcJobConnection?.cancel()
         disconnectedWatchdog?.cancel()
         acceptRetryJob?.cancel()
-        if (eid != null && _callState.value != CallState.ENDED) {
-            socketManager.endCall(eid)
-        }
-        // Bug Fix (Bug 4 — second call not delivered):
-        // Previously disconnectSocket() tore the socket down here. The server then tried to
-        // send call:incoming for the next call on a null socket — event lost. Customer relied
-        // entirely on FCM push reliability for all calls after the first.
-        //
-        // resetForNextCall() instead:
-        //   • clears dedup state + _callEvents replay cache (no stale events leak to next ViewModel)
-        //   • removes old Socket.IO listeners and registers fresh ones
-        //   • keeps the socket connected so call:incoming for the next call is delivered
-        //     immediately (held in replay=5 buffer until the new ViewModel subscribes)
-        socketManager.resetForNextCall()
-        webRtcManager.closeConnection()
-        _callState.value = CallState.ENDED
-        com.inride.client.core.util.MyApplication.isCallActive = false
     }
 
     override fun onCleared() {
