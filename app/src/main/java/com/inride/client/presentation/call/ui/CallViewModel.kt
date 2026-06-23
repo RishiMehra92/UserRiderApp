@@ -294,6 +294,11 @@ class CallViewModel @Inject constructor(
         if (!cid.isNullOrEmpty()) _callId.value = cid
         _callerName.value = name
 
+        // Ensure state is CONNECTING while WebRTC sets up (especially for incoming calls)
+        if (_callState.value == CallState.IDLE) {
+            _callState.value = CallState.CONNECTING
+        }
+
         // Recovery: if call:offer was stored but the processing coroutine was cancelled
         // (Activity destruction during IncomingCallActivity → ActiveCallActivity transition),
         // re-process it now that _engagementId is set and we're in a stable ViewModel scope.

@@ -22,7 +22,10 @@ class CallRepository @Inject constructor(
         try {
             val token = Preferences.get(context, Preferences.ACCESS_TOKEN) ?: ""
             val userId = Preferences.get(context, Preferences.KEY_USER_ID) ?: ""
-            val response = api.getTurnCredentials(token, userId)
+            val bodyObj = com.google.gson.JsonObject().apply {
+                addProperty("customer_id", userId)
+            }
+            val response = api.getTurnCredentials(token, bodyObj)
             if (response.isSuccessful) {
                 response.body()?.let {
                     Result.success(it)

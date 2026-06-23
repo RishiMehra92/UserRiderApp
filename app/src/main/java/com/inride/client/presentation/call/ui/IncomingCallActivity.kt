@@ -70,6 +70,14 @@ class IncomingCallActivity : ComponentActivity() {
             }
         }
 
+        if (intent.action == "ACTION_ACCEPT_CALL") {
+            viewModel.acceptCall()
+        } else if (intent.action == "ACTION_DECLINE_CALL") {
+            viewModel.rejectCall()
+            finish()
+            return
+        }
+
         setContent {
             val callState by viewModel.callState.collectAsState()
             val callerName by viewModel.callerName.collectAsState()
@@ -107,6 +115,18 @@ class IncomingCallActivity : ComponentActivity() {
     override fun onDestroy() {
         super.onDestroy()
         com.inride.client.core.network.call.ringtone.CallRingtoneManager.stopRinging()
+    }
+
+    override fun onNewIntent(intent: Intent?) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        (getSystemService(android.app.NotificationManager::class.java)).cancel(330)
+        if (intent?.action == "ACTION_ACCEPT_CALL") {
+            viewModel.acceptCall()
+        } else if (intent?.action == "ACTION_DECLINE_CALL") {
+            viewModel.rejectCall()
+            finish()
+        }
     }
 }
 
@@ -189,7 +209,7 @@ class IncomingCallActivity : ComponentActivity() {
                         Icon(
                             painter = androidx.compose.ui.res.painterResource(id = com.inride.client.R.drawable.callrejected),
                             contentDescription = "Reject",
-                            tint = Color.White,
+                            tint = Color.Unspecified,
                             modifier = Modifier.size(32.dp)
                         )
                     }

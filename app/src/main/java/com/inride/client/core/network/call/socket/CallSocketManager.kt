@@ -13,13 +13,18 @@ import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.ReceiveChannel
 import kotlinx.coroutines.channels.onFailure
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 @Singleton
 class CallSocketManager @Inject constructor() {
 
     private val TAG = "CallSocketManager"
 
-    private val _callEvents = kotlinx.coroutines.flow.MutableSharedFlow<JSONObject>(extraBufferCapacity = 100)
+    private val _callEvents = MutableSharedFlow<JSONObject>(
+        replay = 5,
+        extraBufferCapacity = 10,
+        onBufferOverflow = BufferOverflow.DROP_OLDEST
+    )
     val callEvents = _callEvents.asSharedFlow()
 
     private val socket: Socket?
@@ -51,44 +56,32 @@ class CallSocketManager @Inject constructor() {
             Log.e("CallLog", "❌ Socket is null, cannot register listeners")
             return
         }
+        if (isRegistered && registeredSocket === currentSocket) {
+            Log.d("CallLog", "⏩ Listeners already registered on this socket, skipping re-registration")
+            return
+        }
         
         isRegistered = true
         registeredSocket = currentSocket
+        _callEvents.resetReplayCache() // Guarantee a fresh start for every new call session
         Log.e("CallLog", "Registering call socket listeners. socket is null? false, connected: ${currentSocket.connected()}")
         
         currentSocket.apply {
-            off("call:ringing")
-            off("call:incoming")
-            off("call:accepted")
-            off("call:accept")
-            off("call:offer")
-            off("call:answer")
-            off("call:ice")
-            off("call:rejected")
-            off("call:missed")
-            off("call:ended")
-            off("call:end")
-            off("call:cancelled")
-            off("call:error")
-
-            on("call:ringing", createListener("call:ringing"))
-            on("call:incoming", createListener("call:incoming"))
-            on("call:accepted", createListener("call:accepted"))
-            on("call:accept", createListener("call:accept"))
-            on("call:offer", createListener("call:offer"))
-            on("call:answer", createListener("call:answer"))
-            on("call:ice", createListener("call:ice"))
-            on("call:rejected", createListener("call:rejected"))
-            on("call:missed", createListener("call:missed"))
-            on("call:ended", createListener("call:ended"))
-            on("call:end", createListener("call:end"))
-            on("call:cancelled", createListener("call:cancelled"))
-            on("call:error", createListener("call:error"))
+            val events = listOf(
+                "call:ringing", "call:incoming", "call:accepted", "call:accept",
+                "call:offer", "call:answer", "call:ice", "call:rejected",
+                "call:missed", "call:ended", "call:end", "call:cancelled", "call:error"
+            )
+            for (event in events) {
+                off(event)
+                on(event, createListener(event))
+            }
         } ?: Log.e("CallLog", "❌ Socket is null, cannot register listeners")
     }
 
     fun unregisterListeners() {
         Log.e("CallLog", "Unregistering call socket listeners")
+        _callEvents.resetReplayCache()
         isRegistered = false
         socket?.apply {
             off("call:ringing")

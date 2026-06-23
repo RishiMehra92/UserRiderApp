@@ -242,7 +242,7 @@ fun ActiveCallScreen(
                         Icon(
                             painter = androidx.compose.ui.res.painterResource(id = R.drawable.speaker),
                             contentDescription = "Speaker",
-                            tint = if (isSpeakerOn) Color.Black else Color.White,
+                            tint = Color.Unspecified,
                             modifier = Modifier.size(28.dp)
                         )
                     }
@@ -260,9 +260,9 @@ fun ActiveCallScreen(
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
-                            painter = androidx.compose.ui.res.painterResource(id = if (isMuted) R.drawable.grey_mic else R.drawable.mic),
+                            painter = androidx.compose.ui.res.painterResource(id = R.drawable.mic),
                             contentDescription = "Mute",
-                            tint = if (isMuted) Color.Black else Color.White,
+                            tint = Color.Unspecified,
                             modifier = Modifier.size(28.dp)
                         )
                     }
@@ -282,7 +282,7 @@ fun ActiveCallScreen(
                         Icon(
                             painter = androidx.compose.ui.res.painterResource(id = com.inride.client.R.drawable.callrejected),
                             contentDescription = "End Call",
-                            tint = Color.White,
+                            tint = Color.Unspecified,
                             modifier = Modifier.size(28.dp)
                         )
                     }

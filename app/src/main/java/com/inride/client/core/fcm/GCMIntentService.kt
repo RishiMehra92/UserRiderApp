@@ -843,17 +843,44 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                 context, 9001, callIntent,
                 PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
             )
+            
+            val acceptIntent = Intent(context, com.inride.client.presentation.call.ui.IncomingCallActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
+                action = "ACTION_ACCEPT_CALL"
+                putExtra("EXTRA_ENGAGEMENT_ID", engagementId)
+                putExtra("EXTRA_CALLER_ID",     callerId)
+                putExtra("EXTRA_CALLER_NAME",   callerName)
+                putExtra("EXTRA_CALLER_ROLE",   callerRole)
+                putExtra("EXTRA_CALLER_IMAGE",  callerImage)
+                putExtra("EXTRA_IS_INCOMING",   true)
+            }
+            val acceptPendingIntent = PendingIntent.getActivity(context, 9002, acceptIntent, PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+
+            val declineIntent = Intent(context, com.inride.client.presentation.call.ui.IncomingCallActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
+                action = "ACTION_DECLINE_CALL"
+                putExtra("EXTRA_ENGAGEMENT_ID", engagementId)
+                putExtra("EXTRA_CALLER_ID",     callerId)
+                putExtra("EXTRA_CALLER_NAME",   callerName)
+                putExtra("EXTRA_CALLER_ROLE",   callerRole)
+                putExtra("EXTRA_CALLER_IMAGE",  callerImage)
+                putExtra("EXTRA_IS_INCOMING",   true)
+            }
+            val declinePendingIntent = PendingIntent.getActivity(context, 9003, declineIntent, PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+
             val builder = NotificationCompat.Builder(context, NOTIF_CHANNEL_DEFAULT)
                 .setSmallIcon(R.mipmap.new_notification_ic)
                 .setContentTitle("$callerName Calling…")
                 .setContentText("Incoming call")
-                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setPriority(NotificationCompat.PRIORITY_MAX)
                 .setCategory(NotificationCompat.CATEGORY_CALL)
                 .setAutoCancel(true)
                 .setFullScreenIntent(fullScreenIntent, true)
+                .addAction(0, "Accept", acceptPendingIntent)
+                .addAction(0, "Decline", declinePendingIntent)
                 .setOngoing(true)
             setPlaySound(builder, 1, true)
-            notificationManager.notify(9001, builder.build())
+            notificationManager.notify(330, builder.build()) // Use 330 so it can be dismissed later via ID 330
         } else {
             // App is in foreground — launch CallActivity directly
             context.startActivity(callIntent)
