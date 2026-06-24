@@ -5,30 +5,31 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
-import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.scale
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import coil.compose.AsyncImage
 import com.inride.client.presentation.components.PoppinsText
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Phone
 import androidx.compose.foundation.clickable
 import com.inride.client.core.network.call.service.CallForegroundService
 import com.inride.client.R
+import com.inride.client.presentation.theme.InRideColors
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.delay
 
@@ -40,7 +41,8 @@ class ActiveCallActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        window.statusBarColor = android.graphics.Color.parseColor("#1E1E1E")
+        window.statusBarColor = android.graphics.Color.WHITE
+        window.decorView.systemUiVisibility = android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
 
         // Bind call data SYNCHRONOUSLY before setContent so _engagementId is non-null
         // when WebRTC events fire (webRtcJobSdp / webRtcJobIce). If done inside
@@ -58,13 +60,21 @@ class ActiveCallActivity : ComponentActivity() {
             val calleeDisplayName = intent.getStringExtra("calleeDisplayName") ?: "Unknown"
             val callerRole        = intent.getStringExtra("callerRole") ?: "driver"
             val callerNameStr     = intent.getStringExtra("callerName") ?: "Driver"
+            val carModel          = intent.getStringExtra("carModel") ?: ""
+            val carColor          = intent.getStringExtra("carColor") ?: ""
+            val licensePlate      = intent.getStringExtra("licensePlate") ?: ""
+            val driverProfileUrl  = intent.getStringExtra("driverProfileUrl")
             viewModel.initOutgoingCall(
                 eid               = engId,
                 calleeId          = calleeId,
                 calleeRole        = calleeRole,
                 calleeDisplayName = calleeDisplayName,
                 callerRole        = callerRole,
-                callerName        = callerNameStr
+                callerName        = callerNameStr,
+                carModel          = carModel,
+                carColor          = carColor,
+                licensePlate      = licensePlate,
+                driverProfileUrl  = driverProfileUrl
             )
         } else {
             val callerNameStr = intent.getStringExtra("callerName") ?: "Unknown"
@@ -91,10 +101,14 @@ class ActiveCallActivity : ComponentActivity() {
                 startActivity(intent)
             }
 
-            val callState by viewModel.callState.collectAsState()
-            val callerName by viewModel.callerName.collectAsState()
-            val isMuted by viewModel.isMuted.collectAsState()
-            val isSpeakerOn by viewModel.isSpeakerOn.collectAsState()
+            val callState       by viewModel.callState.collectAsState()
+            val callerName      by viewModel.callerName.collectAsState()
+            val isMuted         by viewModel.isMuted.collectAsState()
+            val isSpeakerOn     by viewModel.isSpeakerOn.collectAsState()
+            val carModel        by viewModel.carModel.collectAsState()
+            val carColor        by viewModel.carColor.collectAsState()
+            val licensePlate    by viewModel.licensePlate.collectAsState()
+            val driverProfileUrl by viewModel.driverProfileUrl.collectAsState()
 
             val context = androidx.compose.ui.platform.LocalContext.current
             val permissionLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
@@ -124,7 +138,7 @@ class ActiveCallActivity : ComponentActivity() {
                         action = CallForegroundService.ACTION_STOP
                     }
                     startService(stopIntent)
-                    
+
                     val fromNotifAction = intent.getBooleanExtra("fromNotificationAction", false)
                     if (fromNotifAction || isTaskRoot) {
                         val homeIntent = Intent(this@ActiveCallActivity, com.inride.client.presentation.home.HomeActivity::class.java).apply {
@@ -137,15 +151,31 @@ class ActiveCallActivity : ComponentActivity() {
                 }
             }
 
-            ActiveCallScreen(
-                callerName = callerName ?: "Unknown",
-                callState = callState,
-                isMuted = isMuted,
-                isSpeakerOn = isSpeakerOn,
-                onMuteToggle = { viewModel.toggleMute() },
-                onSpeakerToggle = { viewModel.toggleSpeaker() },
-                onEndCall = { viewModel.endCall() }
-            )
+            if (isOutgoing) {
+                OutgoingCallScreen(
+                    driverName       = callerName ?: "Driver",
+                    driverProfileUrl = driverProfileUrl,
+                    carModel         = carModel,
+                    carColor         = carColor,
+                    licensePlate     = licensePlate,
+                    callState        = callState,
+                    isMuted          = isMuted,
+                    isSpeakerOn      = isSpeakerOn,
+                    onMuteToggle     = { viewModel.toggleMute() },
+                    onSpeakerToggle  = { viewModel.toggleSpeaker() },
+                    onCancelCall     = { viewModel.endCall() }
+                )
+            } else {
+                ActiveCallScreen(
+                    callerName    = callerName ?: "Unknown",
+                    callState     = callState,
+                    isMuted       = isMuted,
+                    isSpeakerOn   = isSpeakerOn,
+                    onMuteToggle  = { viewModel.toggleMute() },
+                    onSpeakerToggle = { viewModel.toggleSpeaker() },
+                    onEndCall     = { viewModel.endCall() }
+                )
+            }
         }
     }
     
@@ -174,8 +204,8 @@ fun ActiveCallScreen(
     onEndCall: () -> Unit
 ) {
     var timerSeconds by remember { mutableStateOf(0) }
-
     LaunchedEffect(callState) {
+        timerSeconds = 0
         if (callState == CallState.ACTIVE) {
             while (true) {
                 delay(1000)
@@ -183,192 +213,352 @@ fun ActiveCallScreen(
             }
         }
     }
-
-    val minutes = timerSeconds / 60
-    val seconds = timerSeconds % 60
-    val timeString = String.format("%02d:%02d", minutes, seconds)
+    val timeString = String.format("%02d:%02d", timerSeconds / 60, timerSeconds % 60)
 
     Surface(
         modifier = Modifier.fillMaxSize(),
-        color = Color.Black
+        color = Color.White
     ) {
         Column(
-            modifier = Modifier.fillMaxSize(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.SpaceBetween
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            Spacer(Modifier.height(80.dp))
 
+            // ── App logo avatar ──────────────────────────────────────────────
+            Box(
+                modifier = Modifier
+                    .size(150.dp)
+                    .background(Color(0xFFEEEEEE), CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                androidx.compose.foundation.Image(
+                    painter = androidx.compose.ui.res.painterResource(id = R.drawable.ic_app_logo_round),
+                    contentDescription = "InRide",
+                    modifier = Modifier
+                        .size(108.dp)
+                        .clip(CircleShape),
+                    contentScale = ContentScale.Crop
+                )
+            }
 
-            // Middle section
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Spacer(modifier = Modifier.height(100.dp))
-                PulsingAvatar(callerName = callerName)
-                Spacer(modifier = Modifier.height(32.dp))
-                PoppinsText(
-                    text = callerName,
-                    color = Color.White,
-                    fontSize = 28.sp,
-                    fontWeight = FontWeight.SemiBold
+            Spacer(Modifier.height(24.dp))
+
+            // ── Caller name ──────────────────────────────────────────────────
+            PoppinsText(
+                text = callerName,
+                fontSize = 26.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color(0xFF1A1A5E)
+            )
+
+            Spacer(Modifier.height(6.dp))
+
+            // ── Subtitle ─────────────────────────────────────────────────────
+            PoppinsText(
+                text = "InRide Audio",
+                fontSize = 15.sp,
+                color = Color(0xFF888888)
+            )
+
+            Spacer(Modifier.height(10.dp))
+
+            // ── Status / timer row ────────────────────────────────────────────
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = Icons.Default.Phone,
+                    contentDescription = null,
+                    tint = Color(0xFF888888),
+                    modifier = Modifier.size(15.dp)
                 )
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(Modifier.width(6.dp))
                 PoppinsText(
-                    text = "Passenger calling",
-                    color = Color.LightGray,
-                    fontSize = 16.sp
+                    text = when (callState) {
+                        CallState.ACTIVE     -> timeString
+                        CallState.CONNECTING -> "Connecting..."
+                        else                 -> "Connected"
+                    },
+                    fontSize = 15.sp,
+                    color = Color(0xFF888888)
                 )
-                Spacer(modifier = Modifier.height(16.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.Default.Phone,
-                        contentDescription = null,
-                        tint = Color.Gray,
-                        modifier = Modifier.size(16.dp)
+            }
+
+            Spacer(Modifier.weight(1f))
+
+            // ── Bottom controls ──────────────────────────────────────────────
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 56.dp),
+                horizontalArrangement = Arrangement.SpaceEvenly,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                // Speaker / Audio
+                OutgoingCallButton(
+                    iconId  = R.drawable.speaker,
+                    label   = "Audio",
+                    active  = isSpeakerOn,
+                    isRed   = false,
+                    onClick = onSpeakerToggle
+                )
+
+                // Mute
+                OutgoingCallButton(
+                    iconId  = if (isMuted) R.drawable.unmute else R.drawable.mute,
+                    label   = "Mute",
+                    active  = isMuted,
+                    isRed   = false,
+                    onClick = onMuteToggle
+                )
+
+                // End call
+                OutgoingCallButton(
+                    iconId  = R.drawable.callrejected,
+                    label   = "End",
+                    active  = false,
+                    isRed   = true,
+                    onClick = onEndCall
+                )
+            }
+        }
+    }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Outgoing call screen — shown when the customer initiates the call
+// ─────────────────────────────────────────────────────────────────────────────
+@Composable
+fun OutgoingCallScreen(
+    driverName: String,
+    driverProfileUrl: String?,
+    carModel: String,
+    carColor: String,
+    licensePlate: String,
+    callState: CallState,
+    isMuted: Boolean,
+    isSpeakerOn: Boolean,
+    onMuteToggle: () -> Unit,
+    onSpeakerToggle: () -> Unit,
+    onCancelCall: () -> Unit
+) {
+    var timerSeconds by remember { mutableStateOf(0) }
+    LaunchedEffect(callState) {
+        timerSeconds = 0
+        if (callState == CallState.ACTIVE) {
+            while (true) {
+                delay(1000)
+                timerSeconds++
+            }
+        }
+    }
+    val timeString = String.format("%02d:%02d", timerSeconds / 60, timerSeconds % 60)
+
+    Surface(
+        modifier = Modifier.fillMaxSize(),
+        color = Color.White
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Spacer(Modifier.height(80.dp))
+
+            // ── Avatar ──────────────────────────────────────────────────────
+            Box(
+                modifier = Modifier
+                    .size(120.dp)
+                    .clip(CircleShape)
+                    .background(Color(0xFFD0D0D0)),
+                contentAlignment = Alignment.Center
+            ) {
+                if (!driverProfileUrl.isNullOrEmpty()) {
+                    AsyncImage(
+                        model = driverProfileUrl,
+                        contentDescription = "Driver photo",
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Crop
                     )
-                    Spacer(modifier = Modifier.width(8.dp))
+                } else {
                     PoppinsText(
-                        text = when (callState) {
-                            CallState.ACTIVE -> timeString
-                            CallState.CONNECTING -> "Connecting..."
-                            CallState.RINGING -> "Ringing..."
-                            CallState.INCOMING -> "Incoming..."
-                            else -> "Connected"
-                        },
-                        color = Color.Gray,
-                        fontSize = 14.sp
+                        text = driverName.firstOrNull()?.uppercaseChar()?.toString() ?: "D",
+                        fontSize = 48.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White
                     )
                 }
             }
 
-            // Bottom section
+            Spacer(Modifier.height(20.dp))
+
+            // ── Driver name ─────────────────────────────────────────────────
+            PoppinsText(
+                text = driverName,
+                fontSize = 26.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color(0xFF1A1A5E)
+            )
+
+            Spacer(Modifier.height(6.dp))
+
+            // ── InRide Audio subtitle ────────────────────────────────────────
+            PoppinsText(
+                text = "InRide Audio",
+                fontSize = 15.sp,
+                color = Color(0xFF888888)
+            )
+
+            Spacer(Modifier.height(10.dp))
+
+            // ── Status row (phone icon + label) ──────────────────────────────
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = Icons.Default.Phone,
+                    contentDescription = null,
+                    tint = Color(0xFF888888),
+                    modifier = Modifier.size(15.dp)
+                )
+                Spacer(Modifier.width(6.dp))
+                PoppinsText(
+                    text = when (callState) {
+                        CallState.ACTIVE   -> timeString
+                        CallState.RINGING  -> "Ringing..."
+                        else               -> "Calling..."
+                    },
+                    fontSize = 15.sp,
+                    color = Color(0xFF888888)
+                )
+            }
+
+            Spacer(Modifier.height(40.dp))
+
+            // ── Vehicle card ─────────────────────────────────────────────────
+            if (carModel.isNotEmpty() || licensePlate.isNotEmpty()) {
+                Card(
+                    modifier = Modifier.fillMaxWidth(0.72f),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFFF4F4F4)),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+                ) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        if (carModel.isNotEmpty()) {
+                            val label = if (carColor.isNotEmpty()) "$carModel · $carColor" else carModel
+                            PoppinsText(
+                                text = label,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 20.dp, vertical = 12.dp),
+                                fontSize = 14.sp,
+                                color = Color(0xFF888888),
+                                textAlign = TextAlign.Center
+                            )
+                        }
+                        if (carModel.isNotEmpty() && licensePlate.isNotEmpty()) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(0.8.dp)
+                                    .background(Color(0xFFE0E0E0))
+                            )
+                        }
+                        if (licensePlate.isNotEmpty()) {
+                            PoppinsText(
+                                text = licensePlate,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 20.dp, vertical = 12.dp),
+                                fontSize = 18.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color(0xFF1A1A5E),
+                                textAlign = TextAlign.Center
+                            )
+                        }
+                    }
+                }
+            }
+
+            Spacer(Modifier.weight(1f))
+
+            // ── Bottom controls ──────────────────────────────────────────────
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(bottom = 60.dp),
+                    .padding(bottom = 56.dp),
                 horizontalArrangement = Arrangement.SpaceEvenly,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                // Audio
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Box(
-                        modifier = Modifier
-                            .size(64.dp)
-                            .background(if (isSpeakerOn) Color.White else Color(0xFF333333), CircleShape)
-                            .clickable { onSpeakerToggle() },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            painter = androidx.compose.ui.res.painterResource(id = R.drawable.speaker),
-                            contentDescription = "Speaker",
-                            tint = Color.Unspecified,
-                            modifier = Modifier.size(28.dp)
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(8.dp))
-                    PoppinsText(text = "Speaker", color = Color.White, fontSize = 14.sp)
-                }
+                // Audio / Speaker
+                OutgoingCallButton(
+                    iconId    = R.drawable.speaker,
+                    label     = "Audio",
+                    active    = isSpeakerOn,
+                    isRed     = false,
+                    onClick   = onSpeakerToggle
+                )
 
                 // Mute
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Box(
-                        modifier = Modifier
-                            .size(64.dp)
-                            .background(if (isMuted) Color.White else Color(0xFF333333), CircleShape)
-                            .clickable { onMuteToggle() },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            painter =if (isMuted) androidx.compose.ui.res.painterResource(id = R.drawable.unmute)else androidx.compose.ui.res.painterResource(id = R.drawable.mute  ),
-                            contentDescription = "Mute",
-                            tint = Color.Unspecified,
-                            modifier = Modifier.size(28.dp)
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(8.dp))
-                    PoppinsText(text = "Mute", color = Color.White, fontSize = 14.sp)
-                }
+                OutgoingCallButton(
+                    iconId    = if (isMuted) R.drawable.unmute else R.drawable.mute,
+                    label     = "Mute",
+                    active    = isMuted,
+                    isRed     = false,
+                    onClick   = onMuteToggle
+                )
 
-                // End Call
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Box(
-                        modifier = Modifier
-                            .size(64.dp)
-                            .background(Color(0xFFFF3B30), CircleShape)
-                            .clickable { onEndCall() },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            painter = androidx.compose.ui.res.painterResource(id = com.inride.client.R.drawable.callrejected),
-                            contentDescription = "End Call",
-                            tint = Color.Unspecified,
-                            modifier = Modifier.size(28.dp)
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(8.dp))
-                    PoppinsText(text = "End", color = Color.White, fontSize = 14.sp)
-                }
+                // Cancel
+                OutgoingCallButton(
+                    iconId    = R.drawable.callrejected,
+                    label     = "Cancel",
+                    active    = false,
+                    isRed     = true,
+                    onClick   = onCancelCall
+                )
             }
         }
     }
 }
 
 @Composable
-private fun PulsingAvatar(callerName: String) {
-    val infiniteTransition = rememberInfiniteTransition()
-    val scale by infiniteTransition.animateFloat(
-        initialValue = 1f,
-        targetValue = 1.3f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(1500, easing = LinearOutSlowInEasing),
-            repeatMode = RepeatMode.Restart
-        )
-    )
-    val scale2 by infiniteTransition.animateFloat(
-        initialValue = 1f,
-        targetValue = 1.5f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(1500, easing = LinearOutSlowInEasing, delayMillis = 200),
-            repeatMode = RepeatMode.Restart
-        )
-    )
-    val alpha by infiniteTransition.animateFloat(
-        initialValue = 0.5f,
-        targetValue = 0f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(1500, easing = LinearOutSlowInEasing),
-            repeatMode = RepeatMode.Restart
-        )
-    )
-
-    Box(contentAlignment = Alignment.Center, modifier = Modifier.size(200.dp)) {
+private fun OutgoingCallButton(
+    iconId: Int,
+    label: String,
+    active: Boolean,
+    isRed: Boolean,
+    onClick: () -> Unit
+) {
+    val bgColor = when {
+        isRed   -> InRideColors.Red
+        active  -> InRideColors.BlueLight
+        else    -> Color.White
+    }
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
             modifier = Modifier
-                .size(140.dp)
-                .scale(scale2)
-                .background(Color(0xFF558B2F).copy(alpha = alpha), CircleShape)
-        )
-        Box(
-            modifier = Modifier
-                .size(140.dp)
-                .scale(scale)
-                .background(Color(0xFF7CB342).copy(alpha = alpha), CircleShape)
-        )
-        // Outer dark ring
-        Box(
-            modifier = Modifier
-                .size(150.dp)
-                .background(Color(0xFF1E3315), CircleShape)
-        )
-        // Inner grey circle
-        Box(
-            modifier = Modifier
-                .size(130.dp)
-                .background(Color(0xFF555555), CircleShape),
+                .size(64.dp)
+                .background(bgColor, CircleShape)
+                .then(
+                    if (!isRed) Modifier.border(1.dp, Color(0xFFE0E0E0), CircleShape)
+                    else Modifier
+                )
+                .clickable { onClick() },
             contentAlignment = Alignment.Center
         ) {
-            PoppinsText(
-                text = "😊",
-                fontSize = 60.sp
+            Icon(
+                painter = androidx.compose.ui.res.painterResource(id = iconId),
+                contentDescription = label,
+                tint = Color.Unspecified,
+                modifier = Modifier.size(28.dp)
             )
         }
+        Spacer(Modifier.height(8.dp))
+        PoppinsText(
+            text = label,
+            fontSize = 13.sp,
+            color = Color(0xFF333333)
+        )
     }
 }
+

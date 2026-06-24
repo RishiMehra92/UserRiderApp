@@ -215,6 +215,7 @@ import com.inride.client.core.network.retrofit.ApiInterface
 import com.inride.client.core.util.MyApplication
 import com.inride.client.core.util.SocketDebugOverlay
 import com.inride.client.core.network.socket.SocketConnectionStatusEvent
+import com.inride.client.presentation.call.ui.IncomingCallActivity
 import com.inride.client.BuildConfig
 import com.inride.client.core.util.HomeUtil
 import com.inride.client.core.util.BiddingTextHelper
@@ -5189,7 +5190,10 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
 
     override fun onResume() {
         super.onResume()
-        
+
+        // Restore incoming call screen if the user killed the app mid-ring and relaunched
+        checkAndRestorePendingIncomingCall()
+
         // Clear any stale notifications from the system tray when the app is foregrounded
         androidx.core.app.NotificationManagerCompat.from(this).cancelAll()
         
@@ -5308,6 +5312,42 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         super.onPause()
         lastPauseTime = System.currentTimeMillis()
         android.util.Log.d("LIFECYCLE", "⏸️ App Background - disconnect socket")
+    }
+
+    /**
+     * If the user killed the app while an incoming WebRTC call was ringing, the call data was
+     * persisted to SharedPreferences (by IncomingCallActivity.onCreate / GCMIntentService).
+     * On relaunch, HomeActivity restores the call screen so the user doesn't miss the call.
+     *
+     * Guard conditions:
+     *  - Call data must be ≤ 90 seconds old (typical ring timeout is ~60–90s).
+     *  - No active call already in progress (isCallActive flag).
+     *  - The pending data is cleared BEFORE startActivity to prevent re-entry loops.
+     */
+    private fun checkAndRestorePendingIncomingCall() {
+        val pendingJson = Preferences.get(this, Preferences.KEY_PENDING_INCOMING_CALL)
+        if (pendingJson.isNullOrEmpty()) return
+        try {
+            val callData  = org.json.JSONObject(pendingJson)
+            val timestamp = callData.optLong("timestamp", 0L)
+            val age       = System.currentTimeMillis() - timestamp
+            if (age > 90_000L || MyApplication.isCallActive) {
+                Preferences.save(this, Preferences.KEY_PENDING_INCOMING_CALL, "")
+                return
+            }
+            // Clear first to prevent loop when IncomingCallActivity finishes and we resume
+            Preferences.save(this, Preferences.KEY_PENDING_INCOMING_CALL, "")
+            val intent = Intent(this, IncomingCallActivity::class.java).apply {
+                putExtra("EXTRA_ENGAGEMENT_ID", callData.optString("engagement_id"))
+                putExtra("EXTRA_CALL_ID",       callData.optString("call_id"))
+                putExtra("EXTRA_CALLER_NAME",   callData.optString("caller_name", "Driver"))
+                putExtra("EXTRA_CALLER_ROLE",   callData.optString("caller_role", "driver"))
+                putExtra("EXTRA_CALLER_IMAGE",  callData.optString("caller_image", ""))
+            }
+            startActivity(intent)
+        } catch (e: Exception) {
+            Preferences.save(this, Preferences.KEY_PENDING_INCOMING_CALL, "")
+        }
     }
 
     /**

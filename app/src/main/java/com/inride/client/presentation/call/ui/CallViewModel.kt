@@ -49,6 +49,19 @@ class CallViewModel @Inject constructor(
     private val _isSpeakerOn = MutableStateFlow(false)
     val isSpeakerOn = _isSpeakerOn.asStateFlow()
 
+    // Outgoing call — vehicle / driver info shown on OutgoingCallScreen
+    private val _carModel = MutableStateFlow("")
+    val carModel = _carModel.asStateFlow()
+
+    private val _carColor = MutableStateFlow("")
+    val carColor = _carColor.asStateFlow()
+
+    private val _licensePlate = MutableStateFlow("")
+    val licensePlate = _licensePlate.asStateFlow()
+
+    private val _driverProfileUrl = MutableStateFlow<String?>(null)
+    val driverProfileUrl = _driverProfileUrl.asStateFlow()
+
     // Flag to distinguish if this ViewModel belongs to ActiveCallActivity (which should process offers)
     // vs IncomingCallActivity (which should only store them).
     var isActiveScreen = false
@@ -502,7 +515,11 @@ class CallViewModel @Inject constructor(
         calleeRole: String,
         calleeDisplayName: String,
         callerRole: String,
-        callerName: String
+        callerName: String,
+        carModel: String = "",
+        carColor: String = "",
+        licensePlate: String = "",
+        driverProfileUrl: String? = null
     ) {
         com.inride.client.core.util.MyApplication.isCallActive = true
         isActiveScreen = true
@@ -510,6 +527,10 @@ class CallViewModel @Inject constructor(
         _engagementId.value = eid
         _callerName.value = calleeDisplayName
         _callState.value = CallState.RINGING
+        _carModel.value = carModel
+        _carColor.value = carColor
+        _licensePlate.value = licensePlate
+        _driverProfileUrl.value = driverProfileUrl
 
         socketManager.initiateCall(
             engagementId = eid,

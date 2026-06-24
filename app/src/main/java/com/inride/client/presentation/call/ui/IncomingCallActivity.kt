@@ -6,29 +6,26 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.compose.foundation.background
-import androidx.compose.animation.core.*
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.*
 import com.inride.client.presentation.components.PoppinsText
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Call
-import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Phone
 import androidx.compose.foundation.clickable
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.scale
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.foundation.Image
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.inride.client.R
+import com.inride.client.core.common.Preferences
 import dagger.hilt.android.AndroidEntryPoint
 import org.json.JSONObject
 
@@ -40,34 +37,55 @@ class IncomingCallActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        window.statusBarColor = android.graphics.Color.parseColor("#1E1E1E")
+        window.statusBarColor = android.graphics.Color.WHITE
+        window.decorView.systemUiVisibility = android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
 
-        // Dismiss the incoming call notification that was used to launch this activity
-        // (posted by SocketManager when flag=330 arrived; no longer needed once we're here).
+        // Dismiss the incoming call notification — no longer needed once UI is showing.
         (getSystemService(android.app.NotificationManager::class.java)).cancel(330)
 
         com.inride.client.core.network.call.ringtone.CallRingtoneManager.startIncomingRinging(this)
+
+        var engagementId = ""
+        var callId       = ""
+        var callerName   = "Unknown"
+        var callerRole   = ""
+        var callerImage  = ""
 
         val messageJsonStr = intent.getStringExtra("messageJson")
         if (messageJsonStr != null) {
             try {
                 val jObj = JSONObject(messageJsonStr)
-                val engagementId = jObj.optString("engagement_id")
-                val callId = jObj.optString("call_id")
-                val callerName = jObj.optString("caller_name", "Unknown")
-                val callerRole = jObj.optString("caller_role", "")
+                engagementId = jObj.optString("engagement_id")
+                callId       = jObj.optString("call_id")
+                callerName   = jObj.optString("caller_name", "Unknown")
+                callerRole   = jObj.optString("caller_role", "")
                 viewModel.initCall(engagementId, callId, callerName, callerRole)
             } catch (e: Exception) {
                 e.printStackTrace()
             }
         } else {
-            val engagementId = intent.getStringExtra("engagement_id") ?: intent.getStringExtra("EXTRA_ENGAGEMENT_ID") ?: ""
-            val callId = intent.getStringExtra("call_id") ?: intent.getStringExtra("EXTRA_CALL_ID") ?: ""
-            val callerName = intent.getStringExtra("caller_name") ?: intent.getStringExtra("EXTRA_CALLER_NAME") ?: "Unknown"
-            val callerRole = intent.getStringExtra("caller_role") ?: intent.getStringExtra("EXTRA_CALLER_ROLE") ?: ""
+            engagementId = intent.getStringExtra("engagement_id") ?: intent.getStringExtra("EXTRA_ENGAGEMENT_ID") ?: ""
+            callId       = intent.getStringExtra("call_id")        ?: intent.getStringExtra("EXTRA_CALL_ID")       ?: ""
+            callerName   = intent.getStringExtra("caller_name")    ?: intent.getStringExtra("EXTRA_CALLER_NAME")   ?: "Unknown"
+            callerRole   = intent.getStringExtra("caller_role")    ?: intent.getStringExtra("EXTRA_CALLER_ROLE")   ?: ""
+            callerImage  = intent.getStringExtra("EXTRA_CALLER_IMAGE") ?: ""
             if (engagementId.isNotEmpty() || callId.isNotEmpty()) {
                 viewModel.initCall(engagementId, callId, callerName, callerRole)
             }
+        }
+
+        // Persist call data so HomeActivity can restore the call screen if the user
+        // kills and relaunches the app before accepting or rejecting.
+        if (engagementId.isNotEmpty() || callId.isNotEmpty()) {
+            val callJson = JSONObject().apply {
+                put("engagement_id", engagementId)
+                put("call_id",       callId)
+                put("caller_name",   callerName)
+                put("caller_role",   callerRole)
+                put("caller_image",  callerImage)
+                put("timestamp",     System.currentTimeMillis())
+            }
+            Preferences.save(this, Preferences.KEY_PENDING_INCOMING_CALL, callJson.toString())
         }
 
         if (intent.action == "ACTION_ACCEPT_CALL") {
@@ -116,6 +134,10 @@ class IncomingCallActivity : ComponentActivity() {
     override fun onDestroy() {
         super.onDestroy()
         com.inride.client.core.network.call.ringtone.CallRingtoneManager.stopRinging()
+        // Clear persisted call data — call is no longer in-flight from this screen.
+        // This prevents HomeActivity from re-launching IncomingCallActivity after the call ends.
+        Preferences.save(this, Preferences.KEY_PENDING_INCOMING_CALL, "")
+        (getSystemService(android.app.NotificationManager::class.java))?.cancel(330)
     }
 
     override fun onNewIntent(intent: Intent?) {
@@ -141,180 +163,134 @@ class IncomingCallActivity : ComponentActivity() {
     }
 }
 
-    @Composable
-    fun IncomingCallScreen(
-        callerName: String,
-        onAccept: () -> Unit,
-        onReject: () -> Unit
+@Composable
+fun IncomingCallScreen(
+    callerName: String,
+    onAccept: () -> Unit,
+    onReject: () -> Unit
+) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val permissionLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
+    ) { onAccept() }
+
+    Surface(
+        modifier = Modifier.fillMaxSize(),
+        color = Color.White
     ) {
-        val context = androidx.compose.ui.platform.LocalContext.current
-        val permissionLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
-            androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
-        ) { isGranted ->
-            // Whether granted or not, we accept the call (if denied, they just won't be heard)
-            // But requesting it ensures they get the chance to allow it.
-            onAccept()
-        }
-
-        Surface(
-            modifier = Modifier.fillMaxSize(),
-            color = Color.Black
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Column(
-                modifier = Modifier.fillMaxSize(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.SpaceBetween
+            Spacer(Modifier.height(80.dp))
+
+            // ── App logo avatar ──────────────────────────────────────────────
+            Box(
+                modifier = Modifier
+                    .size(150.dp)
+                    .background(Color(0xFFEEEEEE), CircleShape),
+                contentAlignment = Alignment.Center
             ) {
+                // ic_app_logo_round is the mipmap round PNG with transparent corners
+                Image(
+                    painter = painterResource(id = R.drawable.ic_app_logo_round),
+                    contentDescription = "InRide",
+                    modifier = Modifier
+                        .size(108.dp)
+                        .clip(CircleShape),
+                    contentScale = ContentScale.Crop
+                )
+            }
 
+            Spacer(Modifier.height(28.dp))
 
-                // Middle section
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Spacer(modifier = Modifier.height(100.dp))
-                    PulsingAvatar(callerName = callerName)
-                    Spacer(modifier = Modifier.height(32.dp))
-                    PoppinsText(
-                        text = callerName,
-                        color = Color.White,
-                        fontSize = 28.sp,
-                        fontWeight = FontWeight.SemiBold
+            // ── Caller name ──────────────────────────────────────────────────
+            PoppinsText(
+                text = callerName,
+                fontSize = 28.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color(0xFF1A1A5E)
+            )
+
+            Spacer(Modifier.height(8.dp))
+
+            // ── InRide Audio subtitle ────────────────────────────────────────
+            PoppinsText(
+                text = "InRide Audio",
+                fontSize = 16.sp,
+                color = Color(0xFF888888)
+            )
+
+            Spacer(Modifier.height(12.dp))
+
+            // ── Status row ───────────────────────────────────────────────────
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = Icons.Default.Phone,
+                    contentDescription = null,
+                    tint = Color(0xFF888888),
+                    modifier = Modifier.size(16.dp)
+                )
+                Spacer(Modifier.width(6.dp))
+                PoppinsText(
+                    text = "Incoming Call",
+                    fontSize = 16.sp,
+                    color = Color(0xFF888888)
+                )
+            }
+
+            Spacer(Modifier.weight(1f))
+
+            // ── Action buttons ───────────────────────────────────────────────
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 60.dp),
+                horizontalArrangement = Arrangement.SpaceEvenly,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                // Decline — callrejected.png is already a complete red-circle icon
+                Box(
+                    modifier = Modifier
+                        .size(76.dp)
+                        .clickable { onReject() },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Image(
+                        painter = painterResource(id = R.drawable.callrejected),
+                        contentDescription = "Decline",
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Fit
                     )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    PoppinsText(
-                        text = stringResource(R.string.passenger_calling),
-                        color = Color.LightGray,
-                        fontSize = 16.sp
-                    )
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = Icons.Default.Phone,
-                            contentDescription = null,
-                            tint = Color.Gray,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        PoppinsText(
-                            text = stringResource(R.string.incoming_call),
-                            color = Color.Gray,
-                            fontSize = 14.sp
-                        )
-                    }
                 }
 
-                // Bottom section
-                Row(
+                // Accept — callaccpeted.png is already a complete green-circle icon
+                Box(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 60.dp),
-                    horizontalArrangement = Arrangement.SpaceEvenly,
-                    verticalAlignment = Alignment.CenterVertically
+                        .size(76.dp)
+                        .clickable {
+                            if (androidx.core.content.ContextCompat.checkSelfPermission(
+                                    context,
+                                    android.Manifest.permission.RECORD_AUDIO
+                                ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+                            ) {
+                                onAccept()
+                            } else {
+                                permissionLauncher.launch(android.Manifest.permission.RECORD_AUDIO)
+                            }
+                        },
+                    contentAlignment = Alignment.Center
                 ) {
-                    // Reject Button
-                    Box(
-                        modifier = Modifier
-                            .size(72.dp)
-                            .background(Color(0xFFFF3B30), CircleShape)
-                            .clickable { onReject() },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        PoppinsText(
-                            text = "Reject",
-                            color = Color.White,
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-
-                    // Accept Button
-                    Box(
-                        modifier = Modifier
-                            .size(72.dp)
-                            .background(Color(0xFF00C853), CircleShape)
-                            .clickable {
-                                if (androidx.core.content.ContextCompat.checkSelfPermission(
-                                        context,
-                                        android.Manifest.permission.RECORD_AUDIO
-                                    ) == android.content.pm.PackageManager.PERMISSION_GRANTED
-                                ) {
-                                     onAccept()
-                                } else {
-                                    permissionLauncher.launch(android.Manifest.permission.RECORD_AUDIO)
-                                }
-                            },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        PoppinsText(
-                            text = "Accept",
-                            color = Color.White,
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
+                    Image(
+                        painter = painterResource(id = R.drawable.callaccpeted),
+                        contentDescription = "Accept",
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Fit
+                    )
                 }
             }
         }
     }
-
-@Composable
-private fun PulsingAvatar(callerName: String) {
-    val infiniteTransition = rememberInfiniteTransition()
-    val scale by infiniteTransition.animateFloat(
-        initialValue = 1f,
-        targetValue = 1.3f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(1500, easing = LinearOutSlowInEasing),
-            repeatMode = RepeatMode.Restart
-        )
-    )
-    val scale2 by infiniteTransition.animateFloat(
-        initialValue = 1f,
-        targetValue = 1.5f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(1500, easing = LinearOutSlowInEasing, delayMillis = 200),
-            repeatMode = RepeatMode.Restart
-        )
-    )
-    val alpha by infiniteTransition.animateFloat(
-        initialValue = 0.5f,
-        targetValue = 0f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(1500, easing = LinearOutSlowInEasing),
-            repeatMode = RepeatMode.Restart
-        )
-    )
-
-    Box(contentAlignment = Alignment.Center, modifier = Modifier.size(200.dp)) {
-        Box(
-            modifier = Modifier
-                .size(140.dp)
-                .scale(scale2)
-                .background(Color(0xFF558B2F).copy(alpha = alpha), CircleShape)
-        )
-        Box(
-            modifier = Modifier
-                .size(140.dp)
-                .scale(scale)
-                .background(Color(0xFF7CB342).copy(alpha = alpha), CircleShape)
-        )
-        // Outer dark ring
-        Box(
-            modifier = Modifier
-                .size(150.dp)
-                .background(Color(0xFF1E3315), CircleShape)
-        )
-        // Inner grey circle
-        Box(
-            modifier = Modifier
-                .size(130.dp)
-                .background(Color(0xFF555555), CircleShape),
-            contentAlignment = Alignment.Center
-        ) {
-            PoppinsText(
-                text = "😊",
-                fontSize = 60.sp
-            )
-        }
-    }
 }
-
-

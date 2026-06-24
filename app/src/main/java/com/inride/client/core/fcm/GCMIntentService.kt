@@ -434,7 +434,14 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             val flag = jObj?.optInt(NotificationConstant.Companion.KEY_FLAG, 0) ?: 0
 
             // Exclude critical flags from FCM skip. We want redundancy for transitions like RIDE_ENDED (3).
-            val isCriticalFlag = flag == 3 || flag == 5 || flag == 20 || flag == 134 || flag == 2 || flag == PushFlags.SUPPORT_CHAT_MESSAGE.getOrdinal() || flag == 328
+            // IMPORTANT: Flag 330 (INCOMING_CALL_WEBRTC) and 331 (CALL_MISSED_PUSH) must ALWAYS be
+            // processed regardless of socket state. The dedicated call socket only connects AFTER
+            // IncomingCallActivity opens — which itself requires the FCM push to trigger it. Skipping
+            // the push because the main socket is connected leaves the customer completely unreachable.
+            val isCriticalFlag = flag == 3 || flag == 5 || flag == 20 || flag == 134 || flag == 2 ||
+                flag == PushFlags.SUPPORT_CHAT_MESSAGE.getOrdinal() || flag == 328 ||
+                flag == PushFlags.INCOMING_CALL_WEBRTC.getOrdinal() ||   // 330 – always handle
+                flag == PushFlags.CALL_MISSED_PUSH.getOrdinal()           // 331 – always handle
 
             if (isAppInForeground && isSocketConnected) {
                 // Critical flags (3=RIDE_ENDED, 134=Rating) are handled by the socket/activity UI logic
@@ -443,7 +450,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                     logger.d("onMessageReceived: skipping critical flag $flag in foreground (handled via socket).")
                     return
                 }
-                
+
                 if (!isCriticalFlag) {
                     logger.d("onMessageReceived: skipping non-critical FCM processing (handled by socket). Flag=$flag")
                     return
@@ -628,6 +635,17 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                                 val callerImage  = jObj.optString("caller_image", "")
                                 val callId       = jObj.optString("call_id", "")
                                 logger.d("INCOMING_CALL_WEBRTC eng=$engagementId caller=$callerName callId=$callId")
+                                // Persist call data so HomeActivity can restore the call
+                                // screen if the user kills and relaunches the app.
+                                val pendingCallJson = org.json.JSONObject().apply {
+                                    put("engagement_id", engagementId)
+                                    put("call_id",       callId)
+                                    put("caller_name",   callerName)
+                                    put("caller_role",   callerRole)
+                                    put("caller_image",  callerImage)
+                                    put("timestamp",     System.currentTimeMillis())
+                                }
+                                Preferences.save(this, Preferences.KEY_PENDING_INCOMING_CALL, pendingCallJson.toString())
                                 launchCallActivityFromPush(this, engagementId, callerId, callerName, callerRole, callerImage, callId)
                             } catch (e: Exception) {
                                 e.printStackTrace()
@@ -642,6 +660,8 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                             try {
                                 (getSystemService(android.app.NotificationManager::class.java))
                                     ?.cancel(330)
+                                // Clear pending call so HomeActivity doesn't redirect to a stale call
+                                Preferences.save(this, Preferences.KEY_PENDING_INCOMING_CALL, "")
                                 val callerName = jObj.optString("caller_name", "Driver")
                                 val missedMsg  = "$callerName called you"
                                 displayNotification(this, title.ifEmpty { "Missed Call" }, missedMsg, playSound, flag)
