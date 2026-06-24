@@ -118,8 +118,9 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             logger.i("GCMIntentService : notificationManager :3")
             val notification = builder.build()
 
-            // Only show notification when app is in background
-            if (MyApplication.appMinimized) {
+            // Force show notification if user is inside another screen (e.g., Chat)
+            val isHomeActive = MyApplication.appActivity?.javaClass?.simpleName == "HomeActivity"
+            if (MyApplication.appMinimized || !isHomeActive) {
                 notificationManager.notify(NOTIFICATION_ID, notification)
             } else {
                 logger.d("notificationForUpdateFare: skipped — app is in foreground (${MyApplication.appActivity})")
@@ -484,6 +485,17 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                         }
                         PushFlags.UPDATE_FARE_REQUEST.getOrdinal() -> {
                             logger.i("UPDATE_FARE_REQUEST : DRIVER_ARRIVED")
+                            try {
+                                val jObj = JSONObject(messageStr)
+                                val fare = jObj.optString("fare", "")
+                                val currency = jObj.optString("currency", "SAR")
+                                if (fare.isNotEmpty()) {
+                                    Preferences.save(this, "PENDING_FARE_UPDATE_AMOUNT", fare)
+                                    Preferences.save(this, "PENDING_FARE_UPDATE_CURRENCY", currency)
+                                }
+                            } catch (e: Exception) {
+                                e.printStackTrace()
+                            }
                             notificationForUpdateFare(this, messageStr)
                         }
                         PushFlags.DRIVER_ARRIVED.getOrdinal() -> {

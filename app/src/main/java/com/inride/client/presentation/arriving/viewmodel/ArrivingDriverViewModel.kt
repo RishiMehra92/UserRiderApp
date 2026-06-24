@@ -1834,6 +1834,10 @@ class ArrivingDriverViewModel @Inject constructor(
                     // Fare update request - use 'fare' key from server payload
                     val newFare = data?.get("fare")?.toString() ?: ""
                     val currency = data?.get("currency")?.toString() ?: "SAR"
+                    if (newFare.isNotEmpty()) {
+                        repository.savePreference("PENDING_FARE_UPDATE_AMOUNT", newFare)
+                        repository.savePreference("PENDING_FARE_UPDATE_CURRENCY", currency)
+                    }
                     _uiEvents.emit(ArrivingUiEvent.ShowFareUpdateDialog(newFare, currency))
                 }
                 21, 600 -> {
