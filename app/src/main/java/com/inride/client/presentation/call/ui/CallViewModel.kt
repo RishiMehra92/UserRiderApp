@@ -368,21 +368,36 @@ class CallViewModel @Inject constructor(
      *  2. bindCallData() — recovery path after Activity transition
      */
     private fun processOffer(sdpStr: String) {
+        // Synchronous main-thread gate — prevents two rapid calls to processOffer() from
+        // both launching coroutines that each call createPeerConnection(). The second
+        // createPeerConnection() destroys the first's PeerConnection mid-setup and causes
+        // ICE failure. The lock is released by clearPendingOffer() on success or
+        // unlockOfferProcessing() on error / coroutine cancellation.
+        if (!webRtcManager.tryLockOfferProcessing()) {
+            Log.w(TAG, "⏩ processOffer: already processing — skip duplicate (lock held)")
+            return
+        }
         viewModelScope.launch {
-            if (webRtcManager.hasActiveConnection) {
-                Log.w(TAG, "Ignoring duplicate offer processing, peer connection already exists")
-                return@launch
+            try {
+                val servers = resolveIceServers("call:offer")
+                webRtcManager.init()
+                webRtcManager.setIceServers(servers)
+                webRtcManager.createPeerConnection()
+                webRtcManager.setRemoteDescription(
+                    SessionDescription(SessionDescription.Type.OFFER, sdpStr)
+                )
+                webRtcManager.clearPendingOffer()   // clears pendingOfferSdp + releases lock
+                webRtcManager.createAnswer()
+                Log.e(TAG, "✅ call:offer processed — awaiting createAnswer callback")
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                // Activity was destroyed mid-setup (IncomingCallActivity → ActiveCallActivity).
+                // Release the lock so the next ViewModel can retry via processPendingOfferIfAny().
+                webRtcManager.unlockOfferProcessing()
+                throw e   // must re-throw to honour structured concurrency cancellation
+            } catch (e: Exception) {
+                webRtcManager.unlockOfferProcessing()
+                Log.e(TAG, "❌ processOffer failed: ${e.message}")
             }
-            val servers = resolveIceServers("call:offer")
-            webRtcManager.init()
-            webRtcManager.setIceServers(servers)
-            webRtcManager.createPeerConnection()
-            webRtcManager.setRemoteDescription(
-                SessionDescription(SessionDescription.Type.OFFER, sdpStr)
-            )
-            webRtcManager.clearPendingOffer()
-            webRtcManager.createAnswer()
-            Log.e(TAG, "✅ call:offer processed — awaiting createAnswer callback")
         }
     }
 

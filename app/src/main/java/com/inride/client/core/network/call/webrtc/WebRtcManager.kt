@@ -98,7 +98,42 @@ class WebRtcManager @Inject constructor(
 
     fun clearPendingOffer() {
         pendingOfferSdp = null
+        offerProcessingLocked = false   // unlock so the next call can enter processOffer()
         // processedOfferHash intentionally kept — survives to guard against late replays
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // Offer processing lock
+    //
+    // Two coroutines can race to processOffer() for the same call:offer:
+    //   1. bindCallData() calls processPendingOfferIfAny() → processOffer() launches
+    //   2. callEvents replay delivers call:offer → handleSocketEvent → processOffer() again
+    //
+    // The hash dedup in storePendingOffer() blocks a *second ViewModel* from
+    // processing the same offer, but does NOT protect against two rapid calls
+    // within the SAME ViewModel (both see the hash already set to the current
+    // offer and fall through to the "still pending" branch).
+    //
+    // tryLockOfferProcessing() is a synchronous main-thread gate:
+    //   • Called *before* viewModelScope.launch {} so no suspension gap.
+    //   • First caller wins; second returns false immediately.
+    //   • Lock is cleared by clearPendingOffer() (success) or
+    //     unlockOfferProcessing() (error / coroutine cancellation).
+    // ─────────────────────────────────────────────────────────────────────────
+
+    private var offerProcessingLocked = false
+
+    /** Atomically claim the offer-processing slot.
+     *  Returns true if the caller may proceed; false if another coroutine is already running. */
+    fun tryLockOfferProcessing(): Boolean {
+        if (offerProcessingLocked) return false
+        offerProcessingLocked = true
+        return true
+    }
+
+    /** Release the lock without clearing pendingOfferSdp (used on error / cancellation). */
+    fun unlockOfferProcessing() {
+        offerProcessingLocked = false
     }
 
     // ─────────────────────────────────────────────────────────────────────────
@@ -479,6 +514,7 @@ class WebRtcManager @Inject constructor(
         _localSdp.resetReplayCache()
         pendingOfferSdp = null
         processedOfferHash = 0   // reset so the next call can process its offer
+        offerProcessingLocked = false
 
         if (pcToClose != null) {
             kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
