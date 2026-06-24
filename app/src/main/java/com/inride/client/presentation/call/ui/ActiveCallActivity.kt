@@ -553,6 +553,7 @@ private fun OutgoingCallButton(
                 modifier = Modifier.size(28.dp)
             )
         }
+
         Spacer(Modifier.height(8.dp))
         PoppinsText(
             text = label,
