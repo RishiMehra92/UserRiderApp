@@ -49,6 +49,9 @@ class ActiveCallActivity : ComponentActivity() {
         val engId      = intent.getStringExtra("engagementId") ?: ""
         val isOutgoing = intent.getBooleanExtra("isOutgoing", false)
 
+        val hasPermission = androidx.core.content.ContextCompat.checkSelfPermission(this, android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED
+        viewModel.hasAudioPermission = hasPermission
+
         if (isOutgoing) {
             val calleeId          = intent.getStringExtra("calleeId") ?: ""
             val calleeRole        = intent.getStringExtra("calleeRole") ?: "admin"
@@ -99,6 +102,9 @@ class ActiveCallActivity : ComponentActivity() {
             ) { isGranted ->
                 if (!isGranted) {
                     android.widget.Toast.makeText(context, "Microphone permission is required for the call.", android.widget.Toast.LENGTH_LONG).show()
+                } else {
+                    viewModel.hasAudioPermission = true
+                    viewModel.processPendingOfferIfAny()
                 }
             }
 
@@ -118,6 +124,15 @@ class ActiveCallActivity : ComponentActivity() {
                         action = CallForegroundService.ACTION_STOP
                     }
                     startService(stopIntent)
+                    
+                    val fromNotifAction = intent.getBooleanExtra("fromNotificationAction", false)
+                    if (fromNotifAction || isTaskRoot) {
+                        val homeIntent = Intent(this@ActiveCallActivity, com.inride.client.presentation.home.HomeActivity::class.java).apply {
+                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                        }
+                        startActivity(homeIntent)
+                    }
+
                     finish()
                 }
             }
@@ -214,6 +229,8 @@ fun ActiveCallScreen(
                         text = when (callState) {
                             CallState.ACTIVE -> timeString
                             CallState.CONNECTING -> "Connecting..."
+                            CallState.RINGING -> "Ringing..."
+                            CallState.INCOMING -> "Incoming..."
                             else -> "Connected"
                         },
                         color = Color.Gray,

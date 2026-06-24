@@ -12,6 +12,7 @@ import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import org.webrtc.*
@@ -55,6 +56,9 @@ class WebRtcManager @Inject constructor(
     // ViewModel the moment it subscribed — before _engagementId was set — dropping
     // the SDP silently. Recovery for the Activity-transition case is handled by
     // pendingOfferSdp + bindCallData(), so replay is not needed.
+
+    val hasActiveConnection: Boolean get() = peerConnection != null
+
     private val _localSdp = MutableSharedFlow<SessionDescription>(
         replay = 0,
         extraBufferCapacity = 4,
@@ -94,7 +98,42 @@ class WebRtcManager @Inject constructor(
 
     fun clearPendingOffer() {
         pendingOfferSdp = null
+        offerProcessingLocked = false   // unlock so the next call can enter processOffer()
         // processedOfferHash intentionally kept — survives to guard against late replays
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // Offer processing lock
+    //
+    // Two coroutines can race to processOffer() for the same call:offer:
+    //   1. bindCallData() calls processPendingOfferIfAny() → processOffer() launches
+    //   2. callEvents replay delivers call:offer → handleSocketEvent → processOffer() again
+    //
+    // The hash dedup in storePendingOffer() blocks a *second ViewModel* from
+    // processing the same offer, but does NOT protect against two rapid calls
+    // within the SAME ViewModel (both see the hash already set to the current
+    // offer and fall through to the "still pending" branch).
+    //
+    // tryLockOfferProcessing() is a synchronous main-thread gate:
+    //   • Called *before* viewModelScope.launch {} so no suspension gap.
+    //   • First caller wins; second returns false immediately.
+    //   • Lock is cleared by clearPendingOffer() (success) or
+    //     unlockOfferProcessing() (error / coroutine cancellation).
+    // ─────────────────────────────────────────────────────────────────────────
+
+    private var offerProcessingLocked = false
+
+    /** Atomically claim the offer-processing slot.
+     *  Returns true if the caller may proceed; false if another coroutine is already running. */
+    fun tryLockOfferProcessing(): Boolean {
+        if (offerProcessingLocked) return false
+        offerProcessingLocked = true
+        return true
+    }
+
+    /** Release the lock without clearing pendingOfferSdp (used on error / cancellation). */
+    fun unlockOfferProcessing() {
+        offerProcessingLocked = false
     }
 
     // ─────────────────────────────────────────────────────────────────────────
@@ -162,8 +201,6 @@ class WebRtcManager @Inject constructor(
     // ─────────────────────────────────────────────────────────────────────────
 
     fun init() {
-        if (factory != null) return
-
         val am = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
         am.mode = AudioManager.MODE_IN_COMMUNICATION
         am.isMicrophoneMute = false
@@ -174,13 +211,16 @@ class WebRtcManager @Inject constructor(
         // captures silence if the app does not hold audio focus.
         requestAudioFocus()
 
-        PeerConnectionFactory.initialize(
-            PeerConnectionFactory.InitializationOptions.builder(context)
-                .setEnableInternalTracer(true)
-                .createInitializationOptions()
-        )
-
-        rootEglBase = EglBase.create()
+        // Initialize PeerConnectionFactory ONLY ONCE per app lifecycle.
+        // Repeatedly destroying and recreating the factory causes native C++ thread
+        // corruption, leading to ICE gathering failures or silent audio tracks.
+        if (factory == null) {
+            PeerConnectionFactory.initialize(
+                PeerConnectionFactory.InitializationOptions.builder(context)
+                    .setEnableInternalTracer(true)
+                    .createInitializationOptions()
+            )
+            rootEglBase = EglBase.create()
 
         val audioDeviceModule = org.webrtc.audio.JavaAudioDeviceModule.builder(context)
             .setUseHardwareAcousticEchoCanceler(false)  // software AEC3 is more reliable
@@ -227,14 +267,17 @@ class WebRtcManager @Inject constructor(
             })
             .createAudioDeviceModule()
 
-        factory = PeerConnectionFactory.builder()
-            .setOptions(PeerConnectionFactory.Options())
-            .setAudioDeviceModule(audioDeviceModule)
-            .createPeerConnectionFactory()
+            factory = PeerConnectionFactory.builder()
+                .setOptions(PeerConnectionFactory.Options())
+                .setAudioDeviceModule(audioDeviceModule)
+                .createPeerConnectionFactory()
 
-        audioDeviceModule.release()   // factory takes ownership
+            audioDeviceModule.release()   // factory takes ownership
+        }
 
-        createLocalAudioTrack()
+        if (localAudioTrack == null) {
+            createLocalAudioTrack()
+        }
     }
 
     // ─────────────────────────────────────────────────────────────────────────
@@ -282,12 +325,19 @@ class WebRtcManager @Inject constructor(
     // ─────────────────────────────────────────────────────────────────────────
 
     fun createPeerConnection() {
-        if (peerConnection != null) {
-            peerConnection?.close()
+        val oldPc = peerConnection
+        if (oldPc != null) {
             peerConnection = null
             isRemoteDescriptionSet = false
             _connectionState.value = null
             // pendingIceCandidates intentionally NOT cleared — they survive PC recreation
+            kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+                try {
+                    oldPc.close()
+                } catch (e: Exception) {
+                    Log.e(TAG, "Error closing old peer connection during recreate", e)
+                }
+            }
         }
 
         val rtcConfig = PeerConnection.RTCConfiguration(iceServers).apply {
@@ -317,6 +367,7 @@ class WebRtcManager @Inject constructor(
         val constraints = MediaConstraints().apply {
             mandatory.add(MediaConstraints.KeyValuePair("OfferToReceiveAudio", "true"))
         }
+
         peerConnection?.createOffer(object : SimpleSdpObserver() {
             override fun onCreateSuccess(sdp: SessionDescription?) {
                 sdp ?: return
@@ -454,35 +505,59 @@ class WebRtcManager @Inject constructor(
     // Teardown
     // ─────────────────────────────────────────────────────────────────────────
 
-    fun closeConnection() {
-        peerConnection?.close()
+    fun closeConnection(onClosed: () -> Unit = {}) {
+        val pcToClose = peerConnection
         peerConnection = null
         isRemoteDescriptionSet = false
         pendingIceCandidates.clear()
         _connectionState.value = null
-        // _localSdp is now a SharedFlow — no reset needed (replay cache is cleared via
-        // resetReplayCache() in CallSocketManager.unregisterListeners() at call end)
+        _localSdp.resetReplayCache()
         pendingOfferSdp = null
         processedOfferHash = 0   // reset so the next call can process its offer
+        offerProcessingLocked = false
+
+        if (pcToClose != null) {
+            kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+                try {
+                    pcToClose.close()
+                } catch (e: Exception) {
+                    Log.e(TAG, "Error closing peer connection in background", e)
+                } finally {
+                    onClosed()
+                }
+            }
+        } else {
+            onClosed()
+        }
     }
 
     fun destroy() {
-        closeConnection()
         cachedTurnServers = null
         abandonAudioFocus()
-        audioSource?.dispose()
-        localAudioTrack?.dispose()
-        factory?.dispose()
-        rootEglBase?.release()
+        
+        // Save references to the current tracks, then null them out immediately on the
+        // main thread so that a rapidly starting subsequent call creates new ones without racing.
+        val trackToDispose = localAudioTrack
+        val sourceToDispose = audioSource
+        
+        localAudioTrack = null
+        audioSource = null
+
+        // Close the peer connection in the background, and ONLY AFTER it closes, dispose the tracks.
+        // Disposing tracks while the PeerConnection is still active causes native C++ thread crashes
+        // and breaks the JavaAudioDeviceModule for subsequent calls.
+        closeConnection {
+            try {
+                trackToDispose?.dispose()
+                sourceToDispose?.dispose()
+            } catch (e: Exception) {
+                Log.e(TAG, "Error disposing audio tracks", e)
+            }
+        }
 
         val am = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
         am.mode = AudioManager.MODE_NORMAL
         am.isSpeakerphoneOn = false
-
-        factory        = null
-        rootEglBase    = null
-        audioSource    = null
-        localAudioTrack = null
     }
 
     // ─────────────────────────────────────────────────────────────────────────

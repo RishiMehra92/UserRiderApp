@@ -879,6 +879,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             putExtra("EXTRA_CALLER_ROLE",   callerRole)
             putExtra("EXTRA_CALLER_IMAGE",  callerImage)
             putExtra("EXTRA_IS_INCOMING",   true)
+            putExtra("fromNotificationAction", true)
         }
         val contentPendingIntent = PendingIntent.getActivity(
             context, 9001, openIntent,
@@ -896,6 +897,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             putExtra("EXTRA_CALLER_ROLE",   callerRole)
             putExtra("EXTRA_CALLER_IMAGE",  callerImage)
             putExtra("EXTRA_IS_INCOMING",   true)
+            putExtra("fromNotificationAction", true)
         }
         val acceptPendingIntent = PendingIntent.getActivity(
             context, 9002, acceptIntent,
@@ -931,23 +933,39 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             .setCategory(NotificationCompat.CATEGORY_CALL)
             // Body tap → full incoming-call screen
             .setContentIntent(contentPendingIntent)
+            // Full-screen intent for locked screen / auto-launch
+            .setFullScreenIntent(contentPendingIntent, true)
             // Action buttons visible in heads-up banner and notification shade
             .addAction(0, "Accept", acceptPendingIntent)
             .addAction(0, "Decline", declinePendingIntent)
             // ongoing=true prevents the user from accidentally swiping the call away;
             // it is cancelled explicitly by IncomingCallActivity.onCreate() / rejectCall().
             .setOngoing(true)
-            // Do NOT set setFullScreenIntent — that auto-launches the Activity without user
-            // interaction on locked screens and on most OEM ROMs (MIUI, ColorOS, OneUI).
-            // PRIORITY_MAX + IMPORTANCE_HIGH channel is sufficient for heads-up display.
 
         setPlaySound(builder, 1, true)
 
-        // Cancel any stale notification 330 first (see earlier fix comment).
-        // setOngoing(true) means Android only triggers heads-up on the FIRST post of an ID;
-        // if 330 is already active, notify() silently updates it. cancel() + notify() forces
-        // a fresh post that re-shows the heads-up banner and plays the ringtone.
+        // Start the ringtone MANUALLY here. If the screen is unlocked, Android will
+        // show a Heads-up Notification instead of launching IncomingCallActivity,
+        // so we need the sound to play while the banner is visible!
+        // CallRingtoneManager ignores duplicate starts, so it's safe if the Activity
+        // also calls it in onCreate().
+        com.inride.client.core.network.call.ringtone.CallRingtoneManager.startIncomingRinging(context)
+
+        // Cancel any stale notification 330 first.
         notificationManager.cancel(330)
+        
+        if (!com.inride.client.core.util.MyApplication.appMinimized) {
+            // App is in foreground: Launch the IncomingCallActivity directly!
+            // Users actively using the app expect the call screen to appear immediately.
+            try {
+                context.startActivity(openIntent)
+            } catch (e: Exception) {
+                android.util.Log.e("CallLog", "startActivity failed: ${e.message}")
+            }
+        }
+        
+        // Always post the notification. In foreground it stays in the tray as a backup,
+        // in background it shows the Heads-up Banner or launches the FullScreenIntent.
         notificationManager.notify(330, builder.build())
     }
 

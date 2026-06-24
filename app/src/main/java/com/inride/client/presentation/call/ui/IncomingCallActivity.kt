@@ -46,7 +46,7 @@ class IncomingCallActivity : ComponentActivity() {
         // (posted by SocketManager when flag=330 arrived; no longer needed once we're here).
         (getSystemService(android.app.NotificationManager::class.java)).cancel(330)
 
-        com.inride.client.core.network.call.ringtone.CallRingtoneManager.startRinging(this)
+        com.inride.client.core.network.call.ringtone.CallRingtoneManager.startIncomingRinging(this)
 
         val messageJsonStr = intent.getStringExtra("messageJson")
         if (messageJsonStr != null) {
@@ -90,6 +90,7 @@ class IncomingCallActivity : ComponentActivity() {
                             putExtra("callId", viewModel.callId.value)
                             putExtra("callerName", viewModel.callerName.value)
                             putExtra("isOutgoing", false)
+                            putExtra("fromNotificationAction", intent.getBooleanExtra("fromNotificationAction", false))
                         }
                     // Do NOT call viewModel.stopListening() here.
                     // Cancelling webRtcJobSdp/webRtcJobIce at this point would prevent the
@@ -216,11 +217,11 @@ class IncomingCallActivity : ComponentActivity() {
                             .clickable { onReject() },
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(
-                            painter = androidx.compose.ui.res.painterResource(id = com.inride.client.R.drawable.callrejected),
-                            contentDescription = "Reject",
-                            tint = Color.Unspecified,
-                            modifier = Modifier.size(32.dp)
+                        PoppinsText(
+                            text = "Reject",
+                            color = Color.White,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold
                         )
                     }
 
@@ -242,11 +243,11 @@ class IncomingCallActivity : ComponentActivity() {
                             },
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(
-                            imageVector = Icons.Default.Call,
-                            contentDescription = "Accept",
-                            tint = Color.White,
-                            modifier = Modifier.size(32.dp)
+                        PoppinsText(
+                            text = "Accept",
+                            color = Color.White,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold
                         )
                     }
                 }
