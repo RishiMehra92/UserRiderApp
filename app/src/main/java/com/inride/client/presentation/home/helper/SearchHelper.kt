@@ -122,7 +122,13 @@ class SearchHelper(private val activity: HomeActivity) {
 
     fun handleSearchResultSaveClick(searchResult: SearchResultItem) {
         logger.d("handleSearchResultSaveClick: ${searchResult.primaryText}")
-        openAddPlaceActivityNew(searchResult.lat, searchResult.lng, searchResult.primaryText)
+        if (searchResult.lat == 0.0 && searchResult.lng == 0.0 && searchResult.placeId.isNotEmpty()) {
+            activity.apiHelper.callGooglePlaceDetailForSave(searchResult.placeId, searchResult.primaryText) { lat, lng ->
+                openAddPlaceActivityNew(lat, lng, searchResult.primaryText)
+            }
+        } else {
+            openAddPlaceActivityNew(searchResult.lat, searchResult.lng, searchResult.primaryText)
+        }
     }
 
     fun openAddPlaceActivityNew(lat: Double, lng: Double, fullAddress: String) {
