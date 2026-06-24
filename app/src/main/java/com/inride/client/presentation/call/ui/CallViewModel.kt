@@ -71,8 +71,11 @@ class CallViewModel @Inject constructor(
 
     // Counts ICE restart attempts for the current call — reset to 0 on CONNECTED
     private var iceRestartCount = 0
-    private var hasReceivedOffer = false
+    var hasReceivedOffer = false
+        private set
     var hasAudioPermission = false
+    var isOutgoingCall = false
+        private set
 
     private fun listenToSocketEvents() {
         socketJob = viewModelScope.launch {
@@ -225,17 +228,32 @@ class CallViewModel @Inject constructor(
                 _callId.value = payload.optString("call_id")
                 _callState.value = CallState.RINGING
                 Log.d(TAG, "CallLog :ringing callId=${_callId.value}")
+                if (isOutgoingCall) {
+                    com.inride.client.core.network.call.ringtone.CallRingtoneManager.startOutgoingRinging(
+                        com.inride.client.core.util.MyApplication.getInstance().applicationContext
+                    )
+                }
             }
 
             "call:accepted", "call:accept" -> {
-                // Callee accepted our OUTGOING call — now create and send the offer.
+                val cid = payload.optString("call_id")
+                if (cid.isNotEmpty()) {
+                    _callId.value = cid
+                }
+                com.inride.client.core.network.call.ringtone.CallRingtoneManager.stopRinging()
                 _callState.value = CallState.CONNECTING
-                viewModelScope.launch {
-                    val servers = resolveIceServers("call:accepted")
-                    webRtcManager.init()
-                    webRtcManager.setIceServers(servers)
-                    webRtcManager.createPeerConnection()
-                    webRtcManager.createOffer()
+                
+                if (isOutgoingCall) {
+                    // Callee accepted our OUTGOING call — now create and send the offer.
+                    viewModelScope.launch {
+                        val servers = resolveIceServers("call:accepted")
+                        webRtcManager.init()
+                        webRtcManager.setIceServers(servers)
+                        webRtcManager.createPeerConnection()
+                        webRtcManager.createOffer()
+                    }
+                } else {
+                    Log.d(TAG, "call:accepted echoed back from server. We are the callee, waiting for call:offer from driver.")
                 }
             }
 
@@ -266,7 +284,7 @@ class CallViewModel @Inject constructor(
                 }
                 
                 hasReceivedOffer = true
-                if ((_callState.value == CallState.CONNECTING || _callState.value == CallState.ACTIVE) && hasAudioPermission && isActiveScreen) {
+                if (_callState.value != CallState.ENDED && hasAudioPermission && isActiveScreen) {
                     processOffer(sdpStr)
                 } else {
                     Log.d(TAG, "⏸️ call:offer received. Stored for later. (accepted=${_callState.value}, hasPermission=$hasAudioPermission, isActiveScreen=$isActiveScreen)")
@@ -446,10 +464,9 @@ class CallViewModel @Inject constructor(
                     Log.e(TAG, "🔄 Re-sending call:accept (retry $retryCount) eid=$eid cid=$cid")
                     socketManager.acceptCall(eid, cid)
                     retryCount++
-                } else if (retryCount >= 3) {
-                    Log.e(TAG, "❌ No call:offer received after 15s — ending call")
-                    endCall()
-                    break
+                } else if (!hasReceivedOffer && retryCount >= 3) {
+                    Log.w(TAG, "⏳ STILL waiting for offer after ${retryCount * 5}s... continuing to wait.")
+                    retryCount++
                 }
             }
         }
@@ -465,6 +482,7 @@ class CallViewModel @Inject constructor(
     ) {
         com.inride.client.core.util.MyApplication.isCallActive = true
         isActiveScreen = true
+        isOutgoingCall = true
         _engagementId.value = eid
         _callerName.value = calleeDisplayName
         _callState.value = CallState.RINGING
@@ -476,6 +494,18 @@ class CallViewModel @Inject constructor(
             callerRole = callerRole,
             callerName = callerName
         )
+        
+        // Pre-fetch TURN credentials now so resolveIceServers("call:accepted") returns instantly
+        viewModelScope.launch {
+            val result = repository.getTurnCredentials()
+            result.getOrNull()?.data?.iceServers?.let { servers ->
+                webRtcManager.cachedTurnServers = servers
+                Log.d(TAG, "✅ TURN pre-fetched (outgoing): ${servers.size} servers")
+            }
+            if (result.isFailure) {
+                Log.e(TAG, "⚠️ TURN pre-fetch failed (outgoing): ${result.exceptionOrNull()?.message}")
+            }
+        }
     }
 
     fun processPendingOfferIfAny() {
@@ -571,10 +601,10 @@ class CallViewModel @Inject constructor(
 
         socketManager.resetForNextCall()
 
-        // Close WebRTC in a background thread to avoid blocking the main thread
-        viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
-            webRtcManager.closeConnection()
-        }
+        // Close WebRTC connection. 
+        // State variables are cleared synchronously on the main thread,
+        // while the blocking peerConnection.close() is handled internally via IO dispatcher.
+        webRtcManager.closeConnection()
 
         socketJob?.cancel()
         webRtcJobSdp?.cancel()

@@ -45,6 +45,7 @@ class CallSocketManager @Inject constructor(
 
     // ── Dedicated call socket (NOT SocketRequestManager.mSocket / port 5013) ──
     private var callSocket: Socket? = null
+    private var lastResetTime = 0L
 
     private val socket: Socket?
         get() = callSocket
@@ -64,6 +65,10 @@ class CallSocketManager @Inject constructor(
                 // socket is not deaf when the next ViewModel subscribes to callEvents.
                 Log.w("CallLog", "connect: socket exists but listeners are unregistered — re-registering")
                 registerListeners()
+            }
+            if (callSocket?.connected() == false) {
+                Log.w("CallLog", "connect: socket exists but connected=false. Forcing connect() again.")
+                callSocket?.connect()
             }
             Log.d("CallLog", "Call socket already exists (connected=${callSocket?.connected()}) — skipping")
             return
@@ -126,10 +131,10 @@ class CallSocketManager @Inject constructor(
         // Purge any events buffered from the just-ended call so they don't replay to the
         // next ViewModel (e.g. the server's call:ended loop-back, stale call:offer etc.)
         _callEvents.resetReplayCache()
+        lastResetTime = System.currentTimeMillis()
         // Strip listeners so the old callbacks (with captured state from the previous call)
         // are not active when the socket starts receiving the next call's events.
         isRegistered = false
-        registeredSocket = null
         socket?.apply {
             off(Socket.EVENT_CONNECT)
             off(Socket.EVENT_DISCONNECT)
@@ -150,6 +155,11 @@ class CallSocketManager @Inject constructor(
             off("call:cancel")
             off("call:error")
         }
+        
+        // CLEAR REPLAY CACHE so new ViewModel doesn't get old events (like call:answer)
+        // which can corrupt the PeerConnection state before the new call even starts.
+        _callEvents.resetReplayCache()
+        
         // Re-register immediately so the next call:incoming is forwarded to _callEvents
         // and held in the replay buffer (replay=5) until the new ViewModel subscribes.
         if (callSocket != null) {
@@ -167,7 +177,20 @@ class CallSocketManager @Inject constructor(
             try {
                 val data = args[0] as JSONObject
                 data.put("_event_name", eventName)
+                
+                if (eventName == "call:ended" || eventName == "call:end" || eventName == "call:rejected" || eventName == "call:reject" || eventName == "call:cancelled" || eventName == "call:cancel") {
+                    if (System.currentTimeMillis() - lastResetTime < 2000L) {
+                        Log.w("CallLog", "Ignoring stale terminal event $eventName right after reset (loop-back).")
+                        return@Listener
+                    }
+                }
+
                 Log.e("CallLog", "⬇️ Received call event: $eventName | data: $data")
+
+                if (eventName == "call:incoming") {
+                    handleSocketIncoming(data)
+                }
+
                 val result = _callEvents.tryEmit(data)
                 if (!result) {
                     Log.e("CallLog", "❌ Failed to emit socket event to flow: $eventName")
@@ -266,6 +289,23 @@ class CallSocketManager @Inject constructor(
             off("call:cancelled")
             off("call:cancel")
             off("call:error")
+        }
+    }
+
+    private fun handleSocketIncoming(data: JSONObject) {
+        val isAppInForeground = !com.inride.client.core.util.MyApplication.appMinimized
+        if (isAppInForeground) {
+            val intent = android.content.Intent(context, com.inride.client.presentation.call.ui.IncomingCallActivity::class.java).apply {
+                flags = android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP
+                putExtra("EXTRA_ENGAGEMENT_ID", data.optString("engagement_id"))
+                putExtra("EXTRA_CALL_ID", data.optString("call_id"))
+                putExtra("EXTRA_CALLER_ID", data.optString("caller_id"))
+                putExtra("EXTRA_CALLER_NAME", data.optString("caller_name", "Unknown"))
+                putExtra("EXTRA_CALLER_ROLE", data.optString("caller_role", "customer"))
+                putExtra("EXTRA_CALLER_IMAGE", data.optString("caller_image", ""))
+                putExtra("EXTRA_IS_INCOMING", true)
+            }
+            context.startActivity(intent)
         }
     }
 

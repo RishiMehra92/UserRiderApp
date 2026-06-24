@@ -220,6 +220,8 @@ fun ActiveCallScreen(
                         text = when (callState) {
                             CallState.ACTIVE -> timeString
                             CallState.CONNECTING -> "Connecting..."
+                            CallState.RINGING -> "Ringing..."
+                            CallState.INCOMING -> "Incoming..."
                             else -> "Connected"
                         },
                         color = Color.Gray,

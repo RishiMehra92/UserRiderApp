@@ -4,21 +4,26 @@ import android.content.Context
 import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.util.Log
+import androidx.annotation.RawRes
 import com.inride.client.R
 
 /**
- * Singleton that manages the incoming call ringtone.
- *
- * Usage:
- *   CallRingtoneManager.startRinging(context)   // IncomingCallActivity.onCreate()
- *   CallRingtoneManager.stopRinging()           // on accept, reject, cancel, or onDestroy
+ * Singleton that manages the call ringtones (incoming and outgoing).
  */
 object CallRingtoneManager {
 
     private const val TAG = "CallRingtoneManager"
     private var player: MediaPlayer? = null
 
-    fun startRinging(context: Context) {
+    fun startIncomingRinging(context: Context) {
+        startRingingWithRes(context, R.raw.ring_4)
+    }
+
+    fun startOutgoingRinging(context: Context) {
+        startRingingWithRes(context, R.raw.outgoing_call)
+    }
+
+    private fun startRingingWithRes(context: Context, @RawRes resId: Int) {
         if (player?.isPlaying == true) {
             Log.d(TAG, "startRinging: already playing, skip")
             return
@@ -33,16 +38,16 @@ object CallRingtoneManager {
                         .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                         .build()
                 )
-                val afd = context.resources.openRawResourceFd(R.raw.ring_4)
+                val afd = context.resources.openRawResourceFd(resId)
                 setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
                 afd.close()
                 isLooping = true
                 prepare()
                 start()
             }
-            Log.d(TAG, "startRinging: ring_4 started")
+            Log.d(TAG, "startRinging: started with resId=$resId")
         } catch (e: Exception) {
-            Log.e(TAG, "startRinging: failed to start ring_4", e)
+            Log.e(TAG, "startRinging: failed to start ringtone", e)
             player = null
         }
     }

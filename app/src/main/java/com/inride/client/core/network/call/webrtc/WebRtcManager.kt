@@ -12,6 +12,7 @@ import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import org.webrtc.*
@@ -162,8 +163,6 @@ class WebRtcManager @Inject constructor(
     // ─────────────────────────────────────────────────────────────────────────
 
     fun init() {
-        if (factory != null) return
-
         val am = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
         am.mode = AudioManager.MODE_IN_COMMUNICATION
         am.isMicrophoneMute = false
@@ -174,13 +173,16 @@ class WebRtcManager @Inject constructor(
         // captures silence if the app does not hold audio focus.
         requestAudioFocus()
 
-        PeerConnectionFactory.initialize(
-            PeerConnectionFactory.InitializationOptions.builder(context)
-                .setEnableInternalTracer(true)
-                .createInitializationOptions()
-        )
-
-        rootEglBase = EglBase.create()
+        // Initialize PeerConnectionFactory ONLY ONCE per app lifecycle.
+        // Repeatedly destroying and recreating the factory causes native C++ thread
+        // corruption, leading to ICE gathering failures or silent audio tracks.
+        if (factory == null) {
+            PeerConnectionFactory.initialize(
+                PeerConnectionFactory.InitializationOptions.builder(context)
+                    .setEnableInternalTracer(true)
+                    .createInitializationOptions()
+            )
+            rootEglBase = EglBase.create()
 
         val audioDeviceModule = org.webrtc.audio.JavaAudioDeviceModule.builder(context)
             .setUseHardwareAcousticEchoCanceler(false)  // software AEC3 is more reliable
@@ -227,14 +229,17 @@ class WebRtcManager @Inject constructor(
             })
             .createAudioDeviceModule()
 
-        factory = PeerConnectionFactory.builder()
-            .setOptions(PeerConnectionFactory.Options())
-            .setAudioDeviceModule(audioDeviceModule)
-            .createPeerConnectionFactory()
+            factory = PeerConnectionFactory.builder()
+                .setOptions(PeerConnectionFactory.Options())
+                .setAudioDeviceModule(audioDeviceModule)
+                .createPeerConnectionFactory()
 
-        audioDeviceModule.release()   // factory takes ownership
+            audioDeviceModule.release()   // factory takes ownership
+        }
 
-        createLocalAudioTrack()
+        if (localAudioTrack == null) {
+            createLocalAudioTrack()
+        }
     }
 
     // ─────────────────────────────────────────────────────────────────────────
@@ -282,12 +287,19 @@ class WebRtcManager @Inject constructor(
     // ─────────────────────────────────────────────────────────────────────────
 
     fun createPeerConnection() {
-        if (peerConnection != null) {
-            peerConnection?.close()
+        val oldPc = peerConnection
+        if (oldPc != null) {
             peerConnection = null
             isRemoteDescriptionSet = false
             _connectionState.value = null
             // pendingIceCandidates intentionally NOT cleared — they survive PC recreation
+            kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+                try {
+                    oldPc.close()
+                } catch (e: Exception) {
+                    Log.e(TAG, "Error closing old peer connection during recreate", e)
+                }
+            }
         }
 
         val rtcConfig = PeerConnection.RTCConfiguration(iceServers).apply {
@@ -454,35 +466,58 @@ class WebRtcManager @Inject constructor(
     // Teardown
     // ─────────────────────────────────────────────────────────────────────────
 
-    fun closeConnection() {
-        peerConnection?.close()
+    fun closeConnection(onClosed: () -> Unit = {}) {
+        val pcToClose = peerConnection
         peerConnection = null
         isRemoteDescriptionSet = false
         pendingIceCandidates.clear()
         _connectionState.value = null
-        // _localSdp is now a SharedFlow — no reset needed (replay cache is cleared via
-        // resetReplayCache() in CallSocketManager.unregisterListeners() at call end)
+        _localSdp.resetReplayCache()
         pendingOfferSdp = null
         processedOfferHash = 0   // reset so the next call can process its offer
+
+        if (pcToClose != null) {
+            kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+                try {
+                    pcToClose.close()
+                } catch (e: Exception) {
+                    Log.e(TAG, "Error closing peer connection in background", e)
+                } finally {
+                    onClosed()
+                }
+            }
+        } else {
+            onClosed()
+        }
     }
 
     fun destroy() {
-        closeConnection()
         cachedTurnServers = null
         abandonAudioFocus()
-        audioSource?.dispose()
-        localAudioTrack?.dispose()
-        factory?.dispose()
-        rootEglBase?.release()
+        
+        // Save references to the current tracks, then null them out immediately on the
+        // main thread so that a rapidly starting subsequent call creates new ones without racing.
+        val trackToDispose = localAudioTrack
+        val sourceToDispose = audioSource
+        
+        localAudioTrack = null
+        audioSource = null
+
+        // Close the peer connection in the background, and ONLY AFTER it closes, dispose the tracks.
+        // Disposing tracks while the PeerConnection is still active causes native C++ thread crashes
+        // and breaks the JavaAudioDeviceModule for subsequent calls.
+        closeConnection {
+            try {
+                trackToDispose?.dispose()
+                sourceToDispose?.dispose()
+            } catch (e: Exception) {
+                Log.e(TAG, "Error disposing audio tracks", e)
+            }
+        }
 
         val am = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
         am.mode = AudioManager.MODE_NORMAL
         am.isSpeakerphoneOn = false
-
-        factory        = null
-        rootEglBase    = null
-        audioSource    = null
-        localAudioTrack = null
     }
 
     // ─────────────────────────────────────────────────────────────────────────
