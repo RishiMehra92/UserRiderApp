@@ -56,6 +56,9 @@ class WebRtcManager @Inject constructor(
     // ViewModel the moment it subscribed — before _engagementId was set — dropping
     // the SDP silently. Recovery for the Activity-transition case is handled by
     // pendingOfferSdp + bindCallData(), so replay is not needed.
+
+    val isInitialized: Boolean get() = factory != null
+
     private val _localSdp = MutableSharedFlow<SessionDescription>(
         replay = 0,
         extraBufferCapacity = 4,
@@ -329,6 +332,7 @@ class WebRtcManager @Inject constructor(
         val constraints = MediaConstraints().apply {
             mandatory.add(MediaConstraints.KeyValuePair("OfferToReceiveAudio", "true"))
         }
+
         peerConnection?.createOffer(object : SimpleSdpObserver() {
             override fun onCreateSuccess(sdp: SessionDescription?) {
                 sdp ?: return

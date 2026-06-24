@@ -448,6 +448,21 @@ class CallViewModel @Inject constructor(
         // Ensure dedicated call socket is up (no-op if already connected)
         socketManager.connect()
 
+        // Workaround for backend not emitting `call:accepted`: 
+        // If we are the callee, we MUST proactively generate the offer so the driver app processes it.
+        // If we don't, both sides will wait forever.
+        if (!isOutgoingCall) {
+            viewModelScope.launch {
+                val servers = resolveIceServers("bindCallData")
+                if (!webRtcManager.isInitialized) {
+                    webRtcManager.init()
+                    webRtcManager.setIceServers(servers)
+                    webRtcManager.createPeerConnection()
+                    webRtcManager.createOffer()
+                }
+            }
+        }
+
         // Start cold-start retry loop NOW (from the moment bindCallData is called).
         // Since IncomingCallActivity finishes immediately after acceptCall(), its
         // ViewModel is destroyed and its acceptRetryJob is cancelled.
