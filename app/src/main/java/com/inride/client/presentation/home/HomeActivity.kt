@@ -1227,6 +1227,9 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         sessionStarted: Int? = null,
         rebookedAfterCancel: Boolean = false
     ) {
+        // Dismiss any pending or currently showing fare update dialogs
+        clearPendingFareUpdate()
+
         val logTag = "CUSTOMER_RIDE_CANCEL_FLOW"
         val dedupeKey = engagementId.ifEmpty { "unknown" }
 
@@ -1367,6 +1370,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         com.inride.client.core.common.Preferences.save(
             this, com.inride.client.core.common.Preferences.LAST_SESSION_DATA, ""
         )
+        clearPendingFareUpdate()
         
         // 4. Update UI to CANCELLED state
         runOnUiThread {
@@ -3998,6 +4002,12 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             fareUpdateDialog?.dismiss()
         }
     }
+    
+    fun clearPendingFareUpdate() {
+        dismissFareUpdatePremiumDialog()
+        Preferences.save(this, "PENDING_FARE_UPDATE_AMOUNT", "")
+        Preferences.save(this, "PENDING_FARE_UPDATE_CURRENCY", "")
+    }
 
     fun showFareUpdatePremiumDialog(currency: String, newFare: String) {
         if (fareUpdateDialog?.isShowing == true) return
@@ -6059,6 +6069,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                                 }
                             } else {
                                 Preferences.save(mContext, Preferences.LAST_ENGAGEMENT_DATA, "")
+                                clearPendingFareUpdate()
                                 rideStateManager.setPanel(com.inride.client.presentation.home.helper.HomeRidePanel.IDLE)
                             }
                         }
@@ -6068,6 +6079,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                             val lastRideData = gson.toJson(lastRide)
                             Preferences.save(mContext, Preferences.LAST_RIDE_DATA, lastRideData)
                             Preferences.save(mContext, Preferences.LAST_ENGAGEMENT_DATA, "")
+                            clearPendingFareUpdate()
 
                             val intent = Intent(
                                 mContext,
@@ -7319,6 +7331,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             }
             if (PushFlags.RIDE_ENDED.getOrdinal() == flag) {
                 com.inride.client.core.fcm.GCMIntentService.startRing(this@HomeActivity, 1)
+                clearPendingFareUpdate()
             }
             if (PushFlags.STATUS_CHANGED.getOrdinal() == flag) {
                 com.inride.client.core.fcm.GCMIntentService.startRing(this@HomeActivity, 1)
