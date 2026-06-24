@@ -61,5 +61,6 @@ data class RideStatusResponse(
     @SerializedName("slot_hour") @Expose var slot_hour: Double? = null,
     @SerializedName("session_timer") @Expose var sessionTimer: Int? = null,
     @SerializedName("user_reallocation") @Expose var userReallocation: Int? = null,
-    @SerializedName("sessionRequestTime") @Expose var sessionRequestTime: Int? = null
+    @SerializedName("sessionRequestTime") @Expose var sessionRequestTime: Int? = null,
+    @SerializedName("updated_fare") @Expose var updatedFare: com.inride.client.domain.models.verifyOTP.UpdatedFare? = null
 )

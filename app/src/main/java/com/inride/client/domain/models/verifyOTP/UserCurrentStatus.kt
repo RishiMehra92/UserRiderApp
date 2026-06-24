@@ -47,5 +47,6 @@ data class UserCurrentStatus(
     @SerializedName("pickup_longitude") @Expose var pickupLongitude: Double? = null,
     @SerializedName("session_timer") @Expose var sessionTimer: Int? = null,
     @SerializedName("sessionRequestTime") @Expose var sessionRequestTime: Int? = null,
-    @SerializedName("user_reallocation") @Expose var userReallocation: Int? = null
+    @SerializedName("user_reallocation") @Expose var userReallocation: Int? = null,
+    @SerializedName("updated_fare") @Expose var updatedFare: UpdatedFare? = null
 )

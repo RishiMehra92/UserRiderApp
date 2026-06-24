@@ -95,5 +95,6 @@ data class LastEngagementInfo(
     // Structured Saudi plate — present when login_using_access_token returns plate_structure
     @SerializedName("plate_number_ids") @Expose var plateNumberIds: String? = null,
     @SerializedName("plate_letter_ids") @Expose var plateLetterIds: String? = null,
-    @SerializedName("plate_structure") @Expose var plateStructure: PlateStructure? = null
+    @SerializedName("plate_structure") @Expose var plateStructure: PlateStructure? = null,
+    @SerializedName("updated_fare") @Expose var updatedFare: UpdatedFare? = null
 )

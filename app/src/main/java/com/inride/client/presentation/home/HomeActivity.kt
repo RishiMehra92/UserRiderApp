@@ -3993,7 +3993,14 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
 
     private var fareUpdateDialog: android.app.Dialog? = null
 
-    private fun showFareUpdatePremiumDialog(currency: String, newFare: String) {
+    fun dismissFareUpdatePremiumDialog() {
+        if (fareUpdateDialog?.isShowing == true) {
+            fareUpdateDialog?.dismiss()
+        }
+    }
+
+    fun showFareUpdatePremiumDialog(currency: String, newFare: String) {
+        if (fareUpdateDialog?.isShowing == true) return
         fareUpdateDialog?.dismiss()
         val dialog = android.app.Dialog(this).apply {
             requestWindowFeature(android.view.Window.FEATURE_NO_TITLE)
@@ -5938,6 +5945,19 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                     val body = result.data
                     val flag = body.flag ?: 0
                     val gson = Gson()
+                    
+                    // Handle restored updated_fare popup after app kill
+                    val updatedFare = body.lastEngagementInfo?.firstOrNull()?.updatedFare
+                    android.util.Log.d("FARE_UPDATE_DEBUG", "HomeActivity rideStatusState. Flag: $flag, updatedFare obj present: ${updatedFare != null}, fare value: ${updatedFare?.fare}, message: ${updatedFare?.message}")
+                    
+                    if (updatedFare != null && !updatedFare.fare.isNullOrBlank()) {
+                        val currency = body.currency ?: ""
+                        android.util.Log.d("FARE_UPDATE_DEBUG", "Triggering showFareUpdatePremiumDialog from HomeActivity with currency: $currency, fare: ${updatedFare.fare}")
+                        showFareUpdatePremiumDialog(currency, updatedFare.fare!!)
+                    } else {
+                        android.util.Log.d("FARE_UPDATE_DEBUG", "Dismissing fare update dialog from HomeActivity")
+                        dismissFareUpdatePremiumDialog()
+                    }
                     
                     val engagementInfo = body.lastEngagementInfo
                     val rebookedAfterCancel = body.rebooked_after_cancel ?: engagementInfo?.firstOrNull()?.rebooked_after_cancel ?: 0

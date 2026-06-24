@@ -2908,6 +2908,20 @@ class ApiHelper(private val activity: HomeActivity) {
                         val body = response.body() ?: return
                         val flag = body.flag ?: 0
                         val engagementInfo = body.lastEngagementInfo
+                        
+                        // Handle restored updated_fare popup after app kill
+                        val updatedFare = body.lastEngagementInfo?.firstOrNull()?.updatedFare
+                        android.util.Log.d("FARE_UPDATE_DEBUG", "ApiHelper onResponse get_current_user_status. Flag: $flag, updatedFare obj present: ${updatedFare != null}, fare value: ${updatedFare?.fare}, message: ${updatedFare?.message}")
+                        
+                        if (updatedFare != null && !updatedFare.fare.isNullOrBlank()) {
+                            val currency = body.currency ?: ""
+                            android.util.Log.d("FARE_UPDATE_DEBUG", "Triggering showFareUpdatePremiumDialog from ApiHelper with currency: $currency, fare: ${updatedFare.fare}")
+                            activity.showFareUpdatePremiumDialog(currency, updatedFare.fare!!)
+                        } else {
+                            android.util.Log.d("FARE_UPDATE_DEBUG", "Dismissing fare update dialog from ApiHelper")
+                            activity.dismissFareUpdatePremiumDialog()
+                        }
+                        
                         val rebookedAfterCancel = body.rebooked_after_cancel ?: engagementInfo?.firstOrNull()?.rebooked_after_cancel ?: 0
                         val sessionStarted = body.sessionStarted ?: 0
                         val isPushSayingReallocation = activity.pendingRideCancelIntent?.getBooleanExtra("is_reallocation_push", false) == true

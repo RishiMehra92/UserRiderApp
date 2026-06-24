@@ -105,6 +105,7 @@ class EditDestinationHelper(
         if (overlay != null) return
 
         searchAdapter = ChangeLocationSearchAdapter(
+            showSaveButton = false,
             onItemClick = { item -> onSearchItemSelected(item) },
             onSaveClick = { item ->
                 val params = HashMap<String, String>().apply {

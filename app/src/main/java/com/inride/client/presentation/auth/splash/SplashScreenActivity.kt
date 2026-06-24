@@ -1082,6 +1082,14 @@ class SplashScreenActivity : BaseComposeActivity() {
                         logger.i("UI_DIAGNOSTIC: Active ride detected in Splash! Status=$status, ID=${lastEngagement.engagementId}")
                         Preferences.saveSync(this, Preferences.LAST_ENGAGEMENT_DATA, engagementJson)
 
+                        // Save updated fare so HomeActivity can show the popup when it restores the ride
+                        val updatedFare = lastEngagement.updatedFare
+                        if (updatedFare != null && !updatedFare.fare.isNullOrBlank()) {
+                            android.util.Log.d("FARE_UPDATE_DEBUG", "SplashScreen login_using_access_token restoring fare update: ${updatedFare.fare}")
+                            Preferences.save(this, "PENDING_FARE_UPDATE_AMOUNT", updatedFare.fare!!)
+                            Preferences.save(this, "PENDING_FARE_UPDATE_CURRENCY", userStatus.currency ?: "SAR")
+                        }
+
                         // Immediately join the engagement room to start listening for ETA
                         lastEngagement.engagementId?.let { id ->
                             MyApplication.REF_SMART_APPLICATION?.getSocketRequestManager()?.setupDriverEtaSocket(id.toInt())

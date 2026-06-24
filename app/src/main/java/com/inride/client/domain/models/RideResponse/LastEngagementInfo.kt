@@ -88,5 +88,6 @@ data class LastEngagementInfo(
     @SerializedName("plate_letter_ids") @Expose var plateLetterIds: String? = null,
     @SerializedName("plate_structure") @Expose var plateStructure: com.inride.client.domain.models.LoginOtp.PlateStructure? = null,
     @SerializedName("session_timer") @Expose var sessionTimer: Int? = null,
-    @SerializedName("user_reallocation") @Expose var userReallocation: Int? = null
+    @SerializedName("user_reallocation") @Expose var userReallocation: Int? = null,
+    @SerializedName("updated_fare") @Expose var updatedFare: com.inride.client.domain.models.verifyOTP.UpdatedFare? = null
 )
