@@ -146,8 +146,7 @@ class NotificationHelper(private val activity: HomeActivity) {
             // Allow if app is in background OR it's a chat message (600) or notification (21/322) and user is not on the chat screen
             val shouldNotify = isBackground || ((flag == 21 || flag == 322 || flag == 600) && !isChatScreen)
 
-            val forceNotify = (flag == 304) && (MyApplication.appActivity?.javaClass?.simpleName != "HomeActivity")
-            if (shouldNotify || forceNotify) {
+            if (shouldNotify) {
                 if (notificationManager != null) {
                     logger.v("displayNotification: notifying ID 2090 (shouldNotify=$shouldNotify)")
                     notificationManager.notify(2090, notification)
@@ -194,7 +193,7 @@ class NotificationHelper(private val activity: HomeActivity) {
                 return
             }
 
-            if (flag == 21 || flag == 322 || flag == 600 || flag == 304) {
+            if (flag == 21 || flag == 322 || flag == 600) {
                 val title = jObj.optString("title", activity.getResources().getString(R.string.app_name))
                 var message1 = jObj.optString("message", "")
 

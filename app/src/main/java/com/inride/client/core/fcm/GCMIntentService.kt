@@ -69,6 +69,55 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
 
     private val deliveryId: String? = null
 
+    private fun shouldShowUpdatedFareNotification(context: Context): Boolean {
+        android.util.Log.d("UPDATED_FARE_PUSH", "updated_fare_push_received")
+        val isAppInForeground = !MyApplication.appMinimized && Foreground.get(this).isForeground
+        if (isAppInForeground) {
+            android.util.Log.d("UPDATED_FARE_PUSH", "app_is_foreground")
+            
+            val isHomeActive = MyApplication.appActivity?.javaClass?.simpleName == "HomeActivity"
+            if (isHomeActive) {
+                val homeActivity = MyApplication.appActivity as? HomeActivity
+                if (homeActivity?.fareUpdateDialog?.isShowing == true) {
+                    android.util.Log.d("UPDATED_FARE_PUSH", "popup_currently_visible")
+                    android.util.Log.d("UPDATED_FARE_PUSH", "notification_suppressed_popup_visible")
+                    return false
+                }
+                
+                val currentPanel = homeActivity?.rideStateManager?.currentPanel
+                if (currentPanel == com.inride.client.presentation.home.helper.HomeRidePanel.ARRIVING ||
+                    currentPanel == com.inride.client.presentation.home.helper.HomeRidePanel.ARRIVED ||
+                    currentPanel == com.inride.client.presentation.home.helper.HomeRidePanel.STARTED) {
+                    android.util.Log.d("UPDATED_FARE_PUSH", "active_ride_screen_visible")
+                    android.util.Log.d("UPDATED_FARE_PUSH", "notification_suppressed_popup_visible")
+                    
+                    // Show popup directly
+                    val pendingFare = Preferences.get(context, "PENDING_FARE_UPDATE_AMOUNT")
+                    val pendingCurrency = Preferences.get(context, "PENDING_FARE_UPDATE_CURRENCY").ifEmpty { "SAR" }
+                    if (!pendingFare.isNullOrEmpty()) {
+                        homeActivity.runOnUiThread {
+                            homeActivity.showFareUpdatePremiumDialog(pendingCurrency, pendingFare)
+                        }
+                    }
+                    return false
+                }
+            } else {
+                android.util.Log.d("UPDATED_FARE_PUSH", "chat_screen_visible_popup_queued")
+            }
+            
+            android.util.Log.d("UPDATED_FARE_PUSH", "notification_suppressed_foreground_queue")
+            return false
+        }
+        
+        android.util.Log.d("UPDATED_FARE_PUSH", "app_is_background")
+        val pendingFare = Preferences.get(context, "PENDING_FARE_UPDATE_AMOUNT")
+        if (!pendingFare.isNullOrEmpty()) {
+            android.util.Log.d("UPDATED_FARE_PUSH", "pending_popup_already_queued")
+        }
+        android.util.Log.d("UPDATED_FARE_PUSH", "notification_shown_background")
+        return true
+    }
+
     private fun notificationForUpdateFare(context: Context, message: String) {
         clearNotifications(context)
         try {
@@ -77,7 +126,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
 
             val notificationIntent: Intent = if (Preferences.get(context, Preferences.ACCESS_TOKEN) != "") {
                 logger.i("GCMIntentService : notificationManager :1")
-                Intent(context, HomeActivity::class.java).apply { putExtra("RestoreActiveRide", true) }
+                Intent(context, com.inride.client.presentation.auth.splash.SplashScreenActivity::class.java).apply { putExtra("RestoreActiveRide", true) }
             } else {
                 logger.i("GCMIntentService : notificationManager :2")
                 Intent(context, ChooseLoginActivity::class.java)
@@ -93,7 +142,6 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
 
             val builder = NotificationCompat.Builder(context, NOTIF_CHANNEL_DEFAULT)
             builder.setAutoCancel(true)
-           // builder.setContentTitle(getString(R.string.app_name))
 
             try {
                 val jObj = JSONObject(message)
@@ -118,12 +166,8 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             logger.i("GCMIntentService : notificationManager :3")
             val notification = builder.build()
 
-            // Force show notification if user is inside another screen (e.g., Chat)
-            val isHomeActive = MyApplication.appActivity?.javaClass?.simpleName == "HomeActivity"
-            if (MyApplication.appMinimized || !isHomeActive) {
+            if (shouldShowUpdatedFareNotification(context)) {
                 notificationManager.notify(NOTIFICATION_ID, notification)
-            } else {
-                logger.d("notificationForUpdateFare: skipped — app is in foreground (${MyApplication.appActivity})")
             }
         } catch (e: Exception) {
             e.printStackTrace()
@@ -439,7 +483,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             // IncomingCallActivity opens — which itself requires the FCM push to trigger it. Skipping
             // the push because the main socket is connected leaves the customer completely unreachable.
             val isCriticalFlag = flag == 3 || flag == 5 || flag == 20 || flag == 134 || flag == 2 ||
-                flag == PushFlags.SUPPORT_CHAT_MESSAGE.getOrdinal() || flag == 328 ||
+                flag == PushFlags.SUPPORT_CHAT_MESSAGE.getOrdinal() || flag == 328 || flag == 304 ||
                 flag == PushFlags.INCOMING_CALL_WEBRTC.getOrdinal() ||   // 330 – always handle
                 flag == PushFlags.CALL_MISSED_PUSH.getOrdinal()           // 331 – always handle
 
@@ -499,6 +543,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                                 if (fare.isNotEmpty()) {
                                     Preferences.save(this, "PENDING_FARE_UPDATE_AMOUNT", fare)
                                     Preferences.save(this, "PENDING_FARE_UPDATE_CURRENCY", currency)
+                                    android.util.Log.d("UPDATED_FARE_PUSH", "pending_popup_saved")
                                 }
                             } catch (e: Exception) {
                                 e.printStackTrace()

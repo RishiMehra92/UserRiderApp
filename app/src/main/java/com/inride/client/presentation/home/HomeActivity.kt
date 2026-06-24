@@ -1065,6 +1065,8 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        
+        android.util.Log.d("FARE_UPDATE_JOURNEY", "[2.1] HomeActivity.onNewIntent: RestoreActiveRide=${intent.getBooleanExtra("RestoreActiveRide", false)}")
 
         if (intent.getBooleanExtra("PlayRideStartSound", false)) {
             com.inride.client.core.fcm.GCMIntentService.playRideStart(this)
@@ -1550,6 +1552,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         val intent = intent
         val restoreRideOnCreate = intent.getBooleanExtra("RestoreActiveRide", false)
         logger.i("UI_DIAGNOSTIC: restoreRideOnCreate=$restoreRideOnCreate")
+        android.util.Log.d("FARE_UPDATE_JOURNEY", "[2] HomeActivity.onCreate: RestoreActiveRide=$restoreRideOnCreate")
         if (restoreRideOnCreate) {
             shouldRestoreRide = true
         }
@@ -2583,7 +2586,12 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
     private fun handleNotificationIntent(intent: Intent?) {
         if (intent == null) return
         val messageJson = intent.getStringExtra("messageJson")
+        val isUpdateFare = intent.getBooleanExtra("updateFare", false)
+        if (isUpdateFare) {
+             android.util.Log.d("UPDATED_FARE_PUSH", "notification_clicked")
+        }
         if (!messageJson.isNullOrEmpty()) {
+            android.util.Log.d("UPDATED_FARE_PUSH", "payload_received")
             logger.d("handleNotificationIntent: processing messageJson - $messageJson")
             try {
                 val jObj = org.json.JSONObject(messageJson)
@@ -2602,9 +2610,26 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                         }
                     }
 
+                    android.util.Log.d("FARE_UPDATE_JOURNEY", "[3] handleNotificationIntent: parsed flag 304. currency=$currency, fare=$fare")
+
                     if (fare.isNotEmpty()) {
-                        runOnUiThread {
-                            showFareUpdatePremiumDialog(currency, fare)
+                        if (rideStateManager.currentPanel == com.inride.client.presentation.home.helper.HomeRidePanel.ARRIVING ||
+                            rideStateManager.currentPanel == com.inride.client.presentation.home.helper.HomeRidePanel.ARRIVED ||
+                            rideStateManager.currentPanel == com.inride.client.presentation.home.helper.HomeRidePanel.STARTED) {
+                            android.util.Log.d("UPDATED_FARE_PUSH", "active_ride_detected")
+                            android.util.Log.d("UPDATED_FARE_PUSH", "popup_shown_on_active_ride")
+                            runOnUiThread {
+                                android.util.Log.d("FARE_UPDATE_JOURNEY", "[4] handleNotificationIntent: Calling showFareUpdatePremiumDialog")
+                                showFareUpdatePremiumDialog(currency, fare)
+                            }
+                        } else {
+                            android.util.Log.d("UPDATED_FARE_PUSH", "blocked_popup_on_home")
+                            android.util.Log.d("UPDATED_FARE_PUSH", "navigating_to_active_ride")
+                            android.util.Log.d("UPDATED_FARE_PUSH", "pending_popup_saved")
+                            android.util.Log.d("UPDATED_FARE_PUSH", "active_ride_restore_started")
+                            com.inride.client.core.common.Preferences.save(this@HomeActivity, "PENDING_FARE_UPDATE_AMOUNT", fare)
+                            com.inride.client.core.common.Preferences.save(this@HomeActivity, "PENDING_FARE_UPDATE_CURRENCY", currency)
+                            apiHelper.callApiLoginAccessToken()
                         }
                     }
                 }
@@ -3996,7 +4021,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         dialog.show()
     }
 
-    private var fareUpdateDialog: android.app.Dialog? = null
+    var fareUpdateDialog: android.app.Dialog? = null
 
     fun dismissFareUpdatePremiumDialog() {
         if (fareUpdateDialog?.isShowing == true) {
@@ -4011,7 +4036,36 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
     }
 
     fun showFareUpdatePremiumDialog(currency: String, newFare: String) {
-        if (fareUpdateDialog?.isShowing == true) return
+        val currentPanel = rideStateManager.currentPanel
+        if (currentPanel == com.inride.client.presentation.home.helper.HomeRidePanel.IDLE || 
+            currentPanel == com.inride.client.presentation.home.helper.HomeRidePanel.FIND_DRIVER) {
+            
+            android.util.Log.d("UPDATED_FARE_PUSH", "popup_show_blocked_home_panel")
+            android.util.Log.d("UPDATED_FARE_PUSH", "waiting_for_active_ride_panel")
+            
+            // Re-queue it (just in case API call fails or doesn't have it)
+            Preferences.save(this, "PENDING_FARE_UPDATE_AMOUNT", newFare)
+            Preferences.save(this, "PENDING_FARE_UPDATE_CURRENCY", currency)
+            return
+        }
+        
+        android.util.Log.d("UPDATED_FARE_PUSH", "popup_show_allowed_panel")
+        android.util.Log.d("UPDATED_FARE_PUSH", "active_ride_panel_applied")
+        android.util.Log.d("UPDATED_FARE_PUSH", "pending_popup_shown_after_active_ride")
+        android.util.Log.d("UPDATED_FARE_PUSH", "pending_popup_cleared")
+        Preferences.save(this, "PENDING_FARE_UPDATE_AMOUNT", "")
+        Preferences.save(this, "PENDING_FARE_UPDATE_CURRENCY", "")
+
+        android.util.Log.d("FARE_UPDATE_JOURNEY", "[5] showFareUpdatePremiumDialog called. currency=$currency, newFare=$newFare")
+        if (fareUpdateDialog?.isShowing == true) {
+            android.util.Log.d("FARE_UPDATE_JOURNEY", "[5.1] Dialog already showing, returning")
+            return
+        }
+        
+        android.util.Log.d("UPDATED_FARE_PUSH", "notification_cancelled_popup_shown")
+        val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as? android.app.NotificationManager
+        notificationManager?.cancel(com.inride.client.core.fcm.GCMIntentService.NOTIFICATION_ID)
+        
         fareUpdateDialog?.dismiss()
         val dialog = android.app.Dialog(this).apply {
             requestWindowFeature(android.view.Window.FEATURE_NO_TITLE)
@@ -5223,6 +5277,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             Preferences.save(this, "PENDING_FARE_UPDATE_AMOUNT", "")
             Preferences.save(this, "PENDING_FARE_UPDATE_CURRENCY", "")
             runOnUiThread {
+                android.util.Log.d("UPDATED_FARE_PUSH", "pending_popup_shown_on_back_to_ride")
                 showFareUpdatePremiumDialog(pendingCurrency, pendingFare)
             }
         }
@@ -6000,7 +6055,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                     val updatedFare = body.lastEngagementInfo?.firstOrNull()?.updatedFare
                     android.util.Log.d("FARE_UPDATE_DEBUG", "HomeActivity rideStatusState. Flag: $flag, updatedFare obj present: ${updatedFare != null}, fare value: ${updatedFare?.fare}, message: ${updatedFare?.message}")
                     
-                    if (updatedFare != null && !updatedFare.fare.isNullOrBlank()) {
+                    if ((flag == 132 || flag == 105 || flag == 304 || flag == 131) && updatedFare != null && !updatedFare.fare.isNullOrBlank()) {
                         val currency = body.currency ?: ""
                         android.util.Log.d("FARE_UPDATE_DEBUG", "Triggering showFareUpdatePremiumDialog from HomeActivity with currency: $currency, fare: ${updatedFare.fare}")
                         showFareUpdatePremiumDialog(currency, updatedFare.fare!!)
@@ -6068,7 +6123,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                         }
                     }
 
-                    if (flag == 132 || flag == 105) { // Active engagement
+                    if (flag == 132 || flag == 105 || flag == 304) { // Active engagement
                         if (engagementInfo != null && engagementInfo.isNotEmpty()) {
                             val lastEngagementInfo = engagementInfo[0]
                             val lastEngagementData = gson.toJson(lastEngagementInfo)
@@ -7232,7 +7287,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                         }
                         com.inride.client.core.fcm.GCMIntentService.startRing(this@HomeActivity, 1)
 
-                        // Ensure foreground notification is displayed for chat, wallet and fare updates
+                        // Ensure foreground notification is displayed for chat and wallet updates
                         if (flag == PushFlags.CHAT_MSG.getOrdinal() || flag == PushFlags.WALLET_BALANCE_UPDATE.getOrdinal() || flag == PushFlags.Nitifi.getOrdinal() || flag == 304) {
                             val title = jObj.optString(
                                 com.inride.client.core.fcm.NotificationConstant.KEY_TITLE,
@@ -7256,7 +7311,9 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                             } catch (e: Exception) {
                             }
 
-                            notificationHelper.displayNotification(this, title, msg, flag, jObj)
+                            if (flag != 304) {
+                                notificationHelper.displayNotification(this, title, msg, flag, jObj)
+                            }
 
                             // FARE_POPUP: Trigger fare update dialog for flag 304
                             if (flag == 304) {

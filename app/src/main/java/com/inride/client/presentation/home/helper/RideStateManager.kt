@@ -126,19 +126,35 @@ class RideStateManager(private val activity: HomeActivity) {
         
         when (currentStatus) {
             EngagementStatus.ACCEPTED.getOrdinal(), EngagementStatus.RIDE_ON_RIDE.getOrdinal() -> {
+                android.util.Log.d("UPDATED_FARE_PUSH", "navigating_to_arriving")
                 setPanel(HomeRidePanel.ARRIVING)
                 activity.arrivingViewModel.loadRideState()
             }
             EngagementStatus.ARRIVED.getOrdinal() -> {
+                android.util.Log.d("UPDATED_FARE_PUSH", "navigating_to_arrived")
                 setPanel(HomeRidePanel.ARRIVED)
                 activity.arrivingViewModel.loadRideState()
             }
             EngagementStatus.STARTED.getOrdinal() -> {
+                android.util.Log.d("UPDATED_FARE_PUSH", "navigating_to_driving_to_destination")
                 setPanel(HomeRidePanel.STARTED)
                 activity.arrivingViewModel.loadRideState()
             }
             else -> {
                 setPanel(HomeRidePanel.IDLE)
+            }
+        }
+        
+        if (isRideActive()) {
+            val pendingFare = com.inride.client.core.common.Preferences.getAsString(activity, "PENDING_FARE_UPDATE_AMOUNT")
+            if (pendingFare.isNotEmpty()) {
+                val pendingCurrency = com.inride.client.core.common.Preferences.getAsString(activity, "PENDING_FARE_UPDATE_CURRENCY").ifEmpty { "SAR" }
+                android.util.Log.d("UPDATED_FARE_PUSH", "pending_popup_shown_after_active_ride")
+                activity.runOnUiThread {
+                    activity.showFareUpdatePremiumDialog(pendingCurrency, pendingFare)
+                }
+            } else {
+                android.util.Log.d("UPDATED_FARE_PUSH", "pending_popup_still_queued_reason=empty_or_none")
             }
         }
     }

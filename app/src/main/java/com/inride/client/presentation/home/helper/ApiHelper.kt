@@ -2882,6 +2882,7 @@ class ApiHelper(private val activity: HomeActivity) {
     fun callApiLoginAccessToken() {
         if (MyApplication.getInstance().isOnline()) {
             try {
+                android.util.Log.d("UPDATED_FARE_PUSH", "active_ride_restore_api_called")
                 val params = HashMap<String, String>()
                 params["access_token"] = Preferences.get(activity.mContext, Preferences.ACCESS_TOKEN)
                 params["device_name"] = MyApplication.getInstance().deviceName()
@@ -2913,7 +2914,7 @@ class ApiHelper(private val activity: HomeActivity) {
                         val updatedFare = body.lastEngagementInfo?.firstOrNull()?.updatedFare
                         android.util.Log.d("FARE_UPDATE_DEBUG", "ApiHelper onResponse get_current_user_status. Flag: $flag, updatedFare obj present: ${updatedFare != null}, fare value: ${updatedFare?.fare}, message: ${updatedFare?.message}")
                         
-                        if (updatedFare != null && !updatedFare.fare.isNullOrBlank()) {
+                        if ((flag == 132 || flag == 105 || flag == 304 || flag == 131) && updatedFare != null && !updatedFare.fare.isNullOrBlank()) {
                             val currency = body.currency ?: ""
                             android.util.Log.d("FARE_UPDATE_DEBUG", "Triggering showFareUpdatePremiumDialog from ApiHelper with currency: $currency, fare: ${updatedFare.fare}")
                             activity.showFareUpdatePremiumDialog(currency, updatedFare.fare!!)
@@ -3084,14 +3085,22 @@ class ApiHelper(private val activity: HomeActivity) {
                             }
                         }
 
-                        if (ApiResponseFlags.ENGAGEMENT_DATA.getOrdinal() == response.body()!!.flag || response.body()!!.flag == 402 || response.body()!!.flag == 328) {
+                        if (ApiResponseFlags.ENGAGEMENT_DATA.getOrdinal() == response.body()!!.flag || response.body()!!.flag == 402 || response.body()!!.flag == 328 || response.body()!!.flag == 304) {
                             val gson = Gson()
                             gson.toJson(response.body())
                             Preferences.save(activity.mContext, Preferences.LAST_RIDE_DATA, "")
+                            
+                            android.util.Log.d("UPDATED_FARE_PUSH", "active_ride_restore_response_received")
+                            android.util.Log.d("UPDATED_FARE_PUSH", "active_ride_restore_flag=" + response.body()!!.flag)
+
                             if (engagementInfo != null && engagementInfo.isNotEmpty() &&
-                                (response.body()!!.flag == 132 || response.body()!!.flag == 105)
+                                (response.body()!!.flag == 132 || response.body()!!.flag == 105 || response.body()!!.flag == 304)
                             ) {
                                 val lastEngagementInfo = engagementInfo[0]
+                                android.util.Log.d("UPDATED_FARE_PUSH", "active_ride_restore_engagement_id=" + lastEngagementInfo.engagementId)
+                                android.util.Log.d("UPDATED_FARE_PUSH", "active_ride_restore_driver_id=" + lastEngagementInfo.driverId)
+                                android.util.Log.d("UPDATED_FARE_PUSH", "active_ride_restore_status=" + lastEngagementInfo.status)
+
                                 val ps = lastEngagementInfo.plateStructure
                                 if (ps != null) {
                                     logger.i("PLATE_STRUCTURE: ride_creation_plate_structure_received")
@@ -3116,13 +3125,16 @@ class ApiHelper(private val activity: HomeActivity) {
                                     
                                     if (isReallocating && !isNewEngagement && !driverAvailable) {
                                         logger.d("ApiHelper: Reallocating active, ignoring old status reconnect for engagementId=$newEngagementId")
+                                        android.util.Log.d("UPDATED_FARE_PUSH", "active_ride_restore_failed_reason=reallocating")
                                         return
                                     }
 
                                     activity.cancelFindDriverETATime()
                                     Preferences.save(activity.mContext, Preferences.LAST_ENGAGEMENT_DATA, mLastEngagmentData)
+                                    android.util.Log.d("UPDATED_FARE_PUSH", "active_ride_restore_success")
                                     activity.rideStateManager.restoreFromEngagement(lastEngagementInfo.status)
                                 } else {
+                                    android.util.Log.d("UPDATED_FARE_PUSH", "active_ride_restore_failed_reason=status_not_active")
                                     activity.cancelFindDriverETATime()
                                     Preferences.save(activity.mContext, Preferences.LAST_ENGAGEMENT_DATA, "")
                                     Handler(Looper.getMainLooper()).postDelayed(Runnable {

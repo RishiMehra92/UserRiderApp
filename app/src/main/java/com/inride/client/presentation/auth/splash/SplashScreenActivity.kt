@@ -1069,7 +1069,7 @@ class SplashScreenActivity : BaseComposeActivity() {
         val userStatus = data.userCurrentStatus
 
         when {
-            userStatus != null && userStatus.flag == 132 -> {
+            userStatus != null && (userStatus.flag == 132 || userStatus.flag == 304) -> {
                 val lastEngagement = userStatus.lastEngagementInfo?.firstOrNull()
                 if (lastEngagement != null) {
                     val engagementJson = gson.toJson(lastEngagement)

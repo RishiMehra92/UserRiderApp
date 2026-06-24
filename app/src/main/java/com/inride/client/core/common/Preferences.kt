@@ -191,6 +191,46 @@ object Preferences {
         return sp!!.getString(key, "") ?: ""
     }
 
+    /**
+     * Safe getter that handles ClassCastException if the underlying value was stored as Int, Long, Float, or Boolean.
+     */
+    @JvmStatic
+    fun getAsString(context: Context, key: String): String {
+        sp = context.getSharedPreferences(APP_PREF, 0)
+        val prefs = sp!!
+        android.util.Log.d("UPDATED_FARE_API", "preference_key_type: checking key=$key")
+        try {
+            val strVal = prefs.getString(key, null)
+            if (strVal != null) {
+                android.util.Log.d("UPDATED_FARE_API", "preference_safe_cast_success (String)")
+                return strVal
+            }
+        } catch (e: ClassCastException) {
+            try { 
+                val v = prefs.getInt(key, 0).toString()
+                android.util.Log.d("UPDATED_FARE_API", "preference_safe_cast_success (Int)")
+                return v
+            } catch (e2: ClassCastException) {}
+            try { 
+                val v = prefs.getLong(key, 0L).toString()
+                android.util.Log.d("UPDATED_FARE_API", "preference_safe_cast_success (Long)")
+                return v
+            } catch (e3: ClassCastException) {}
+            try { 
+                val v = prefs.getFloat(key, 0f).toString()
+                android.util.Log.d("UPDATED_FARE_API", "preference_safe_cast_success (Float)")
+                return v
+            } catch (e4: ClassCastException) {}
+            try { 
+                val v = prefs.getBoolean(key, false).toString()
+                android.util.Log.d("UPDATED_FARE_API", "preference_safe_cast_success (Boolean)")
+                return v
+            } catch (e5: ClassCastException) {}
+            android.util.Log.d("UPDATED_FARE_API", "preference_safe_cast_failed")
+        }
+        return ""
+    }
+
     @JvmStatic
     fun saveInt(context: Context, key: String, value: Int) {
         sp = context.getSharedPreferences(APP_PREF, 0)

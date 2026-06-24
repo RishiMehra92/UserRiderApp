@@ -60,29 +60,45 @@ class ArrivingDriverRepository @Inject constructor(
     suspend fun acceptUpdatedFare(
         engagementId: String,
         fare: String
-    ): Result<JsonObject> = safeApiCall {
-        val params = buildBaseParams()
-        params["engagement_id"] = engagementId.ifBlank { getPreference(Preferences.KEY_ACTIVE_ENGAGEMENT_ID) }
-        val roundedFare = fare.toDoubleOrNull()?.let { kotlin.math.round(it).toLong().toString() } ?: fare
-        params["fare"] = roundedFare
-        params["latitude"] = getLatitude()
-        params["longitude"] = getLongitude()
-        params["access_token"] = getAccessToken() // Explicitly ensure token is present
-        getApiService().acceptUpdatedFare(params)
+    ): Result<JsonObject> {
+        android.util.Log.d("UPDATED_FARE_API", "accept_clicked")
+        return safeApiCall {
+            val params = buildBaseParams()
+            params["engagement_id"] = engagementId.ifBlank { getPreference(Preferences.KEY_ACTIVE_ENGAGEMENT_ID) }
+            val roundedFare = fare.toDoubleOrNull()?.let { kotlin.math.round(it).toLong().toString() } ?: fare
+            params["fare"] = roundedFare
+            params["latitude"] = getLatitude()
+            params["longitude"] = getLongitude()
+            params["access_token"] = getAccessToken() // Explicitly ensure token is present
+            android.util.Log.d("UPDATED_FARE_API", "api_params_prepared")
+            getApiService().acceptUpdatedFare(params)
+        }.onSuccess {
+            android.util.Log.d("UPDATED_FARE_API", "accept_success")
+        }.onFailure {
+            android.util.Log.d("UPDATED_FARE_API", "accept_failed")
+        }
     }
 
     suspend fun declineUpdatedFare(
         engagementId: String,
         fare: String
-    ): Result<JsonObject> = safeApiCall {
-        val params = buildBaseParams()
-        params["engagement_id"] = engagementId.ifBlank { getPreference(Preferences.KEY_ACTIVE_ENGAGEMENT_ID) }
-        val roundedFare = fare.toDoubleOrNull()?.let { kotlin.math.round(it).toLong().toString() } ?: fare
-        params["fare"] = roundedFare
-        params["latitude"] = getLatitude()
-        params["longitude"] = getLongitude()
-        params["access_token"] = getAccessToken() // Explicitly ensure token is present
-        getApiService().declinedUpdatedFare(params)
+    ): Result<JsonObject> {
+        android.util.Log.d("UPDATED_FARE_API", "reject_clicked")
+        return safeApiCall {
+            val params = buildBaseParams()
+            params["engagement_id"] = engagementId.ifBlank { getPreference(Preferences.KEY_ACTIVE_ENGAGEMENT_ID) }
+            val roundedFare = fare.toDoubleOrNull()?.let { kotlin.math.round(it).toLong().toString() } ?: fare
+            params["fare"] = roundedFare
+            params["latitude"] = getLatitude()
+            params["longitude"] = getLongitude()
+            params["access_token"] = getAccessToken() // Explicitly ensure token is present
+            android.util.Log.d("UPDATED_FARE_API", "api_params_prepared")
+            getApiService().declinedUpdatedFare(params)
+        }.onSuccess {
+            android.util.Log.d("UPDATED_FARE_API", "reject_success")
+        }.onFailure {
+            android.util.Log.d("UPDATED_FARE_API", "reject_failed")
+        }
     }
 
     suspend fun updateMyFare(
@@ -212,7 +228,7 @@ class ArrivingDriverRepository @Inject constructor(
     // ─── Preferences Helpers ────────────────────────────────────────────
 
     fun getPreference(key: String): String =
-        Preferences.get(context, key) ?: ""
+        Preferences.getAsString(context, key)
 
     fun savePreference(key: String, value: String) =
         Preferences.save(context, key, value)
