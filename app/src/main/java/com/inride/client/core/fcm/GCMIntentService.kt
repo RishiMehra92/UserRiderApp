@@ -867,6 +867,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             putExtra("EXTRA_CALLER_ROLE",   callerRole)
             putExtra("EXTRA_CALLER_IMAGE",  callerImage)
             putExtra("EXTRA_IS_INCOMING",   true)
+            putExtra("fromNotificationAction", true)
         }
         val contentPendingIntent = PendingIntent.getActivity(
             context, 9001, openIntent,
@@ -884,6 +885,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             putExtra("EXTRA_CALLER_ROLE",   callerRole)
             putExtra("EXTRA_CALLER_IMAGE",  callerImage)
             putExtra("EXTRA_IS_INCOMING",   true)
+            putExtra("fromNotificationAction", true)
         }
         val acceptPendingIntent = PendingIntent.getActivity(
             context, 9002, acceptIntent,

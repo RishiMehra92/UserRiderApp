@@ -90,6 +90,7 @@ class IncomingCallActivity : ComponentActivity() {
                             putExtra("callId", viewModel.callId.value)
                             putExtra("callerName", viewModel.callerName.value)
                             putExtra("isOutgoing", false)
+                            putExtra("fromNotificationAction", intent.getBooleanExtra("fromNotificationAction", false))
                         }
                     // Do NOT call viewModel.stopListening() here.
                     // Cancelling webRtcJobSdp/webRtcJobIce at this point would prevent the

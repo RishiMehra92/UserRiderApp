@@ -57,7 +57,7 @@ class WebRtcManager @Inject constructor(
     // the SDP silently. Recovery for the Activity-transition case is handled by
     // pendingOfferSdp + bindCallData(), so replay is not needed.
 
-    val isInitialized: Boolean get() = factory != null
+    val hasActiveConnection: Boolean get() = peerConnection != null
 
     private val _localSdp = MutableSharedFlow<SessionDescription>(
         replay = 0,

@@ -124,6 +124,15 @@ class ActiveCallActivity : ComponentActivity() {
                         action = CallForegroundService.ACTION_STOP
                     }
                     startService(stopIntent)
+                    
+                    val fromNotifAction = intent.getBooleanExtra("fromNotificationAction", false)
+                    if (fromNotifAction || isTaskRoot) {
+                        val homeIntent = Intent(this@ActiveCallActivity, com.inride.client.presentation.home.HomeActivity::class.java).apply {
+                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                        }
+                        startActivity(homeIntent)
+                    }
+
                     finish()
                 }
             }

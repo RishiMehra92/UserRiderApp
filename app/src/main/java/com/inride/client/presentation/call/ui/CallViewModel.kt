@@ -348,9 +348,11 @@ class CallViewModel @Inject constructor(
                 // the delayed endCall is skipped.
                 viewModelScope.launch {
                     kotlinx.coroutines.delay(1500)
-                    if (_callState.value == CallState.CONNECTING || _callState.value == CallState.INCOMING) {
+                    if ((_callState.value == CallState.CONNECTING && !hasReceivedOffer) || _callState.value == CallState.INCOMING) {
                         Log.e(TAG, "call:error — no offer arrived in grace period, ending call")
                         endCall()
+                    } else if (_callState.value == CallState.CONNECTING && hasReceivedOffer) {
+                        Log.d(TAG, "call:error — ignored because offer was received and we are negotiating ICE")
                     }
                 }
             }
@@ -367,6 +369,10 @@ class CallViewModel @Inject constructor(
      */
     private fun processOffer(sdpStr: String) {
         viewModelScope.launch {
+            if (webRtcManager.hasActiveConnection) {
+                Log.w(TAG, "Ignoring duplicate offer processing, peer connection already exists")
+                return@launch
+            }
             val servers = resolveIceServers("call:offer")
             webRtcManager.init()
             webRtcManager.setIceServers(servers)
@@ -448,21 +454,9 @@ class CallViewModel @Inject constructor(
         // Ensure dedicated call socket is up (no-op if already connected)
         socketManager.connect()
 
-        // Workaround for backend not emitting `call:accepted`: 
-        // If we are the callee, we MUST proactively generate the offer so the driver app processes it.
-        // If we don't, both sides will wait forever.
-        if (!isOutgoingCall) {
-            viewModelScope.launch {
-                val servers = resolveIceServers("bindCallData")
-                if (!webRtcManager.isInitialized) {
-                    webRtcManager.init()
-                    webRtcManager.setIceServers(servers)
-                    webRtcManager.createPeerConnection()
-                    webRtcManager.createOffer()
-                }
-            }
-        }
-
+        // Removed flawed workaround: The Callee MUST NOT create an offer.
+        // The driver app (Caller) creates the offer when it receives call:accept.
+        // We just wait for the call:offer event from the socket.
         // Start cold-start retry loop NOW (from the moment bindCallData is called).
         // Since IncomingCallActivity finishes immediately after acceptCall(), its
         // ViewModel is destroyed and its acceptRetryJob is cancelled.
