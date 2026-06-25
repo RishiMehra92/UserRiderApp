@@ -43,6 +43,9 @@ class CallViewModel @Inject constructor(
     private val _callerName = MutableStateFlow<String?>("Unknown")
     val callerName = _callerName.asStateFlow()
 
+    private val _callerImage = MutableStateFlow<String?>("")
+    val callerImage = _callerImage.asStateFlow()
+
     private val _isMuted = MutableStateFlow(false)
     val isMuted = _isMuted.asStateFlow()
 
@@ -221,6 +224,7 @@ class CallViewModel @Inject constructor(
                 _engagementId.value = payload.optString("engagement_id")
                 _callId.value = payload.optString("call_id")
                 _callerName.value = payload.optString("caller_name", "Unknown")
+                _callerImage.value = payload.optString("caller_image", "")
                 _callState.value = CallState.INCOMING
 
                 // Pre-fetch TURN credentials so call:offer handler can skip the API round-trip.
@@ -427,11 +431,24 @@ class CallViewModel @Inject constructor(
         return result.getOrNull()?.data?.iceServers ?: emptyList()
     }
 
-    fun initCall(eid: String, cid: String?, name: String, role: String) {
+    fun initCall(
+        eid: String, 
+        cid: String?, 
+        name: String, 
+        image: String, 
+        role: String,
+        carModel: String = "",
+        carColor: String = "",
+        licensePlate: String = ""
+    ) {
         com.inride.client.core.util.MyApplication.isCallActive = true
         _engagementId.value = eid
         if (!cid.isNullOrEmpty()) _callId.value = cid
         _callerName.value = name
+        _callerImage.value = image
+        _carModel.value = carModel
+        _carColor.value = carColor
+        _licensePlate.value = licensePlate
         _callState.value = CallState.INCOMING
         iceRestartCount = 0
 
@@ -458,12 +475,13 @@ class CallViewModel @Inject constructor(
         }
     }
 
-    fun bindCallData(eid: String, cid: String?, name: String, role: String) {
+    fun bindCallData(eid: String, cid: String?, name: String, image: String, role: String) {
         com.inride.client.core.util.MyApplication.isCallActive = true
         isActiveScreen = true
         _engagementId.value = eid
         if (!cid.isNullOrEmpty()) _callId.value = cid
         _callerName.value = name
+        _callerImage.value = image
         
         eid.toIntOrNull()?.let {
             com.inride.client.core.util.MyApplication.getInstance().getSocketRequestManager()?.setupDriverEtaSocket(it)

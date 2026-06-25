@@ -44,6 +44,7 @@ import com.inride.client.presentation.arriving.util.PlateMapper
 fun ArrivingDriverCard(
     state: ArrivingUiState,
     onCallDriver: () -> Unit,
+    onPhoneCallClick: () -> Unit,
     onCancelRide: () -> Unit,
     onChat: () -> Unit,
     onWhatsApp: () -> Unit,
@@ -134,6 +135,7 @@ fun ArrivingDriverCard(
                         onChat = onChat,
                         onWhatsApp = onWhatsApp,
                         onCallDriver = onCallDriver,
+                        onPhoneCallClick = onPhoneCallClick,
                         onSafety = onSafety
                     )
 
@@ -164,6 +166,7 @@ fun ArrivingDriverCard(
                         state = state,
                         onUpdateFare = onUpdateFare,
                         onCallDriver = onCallDriver,
+                        onPhoneCallClick = onPhoneCallClick,
                         onCancelRide = onCancelRide,
                         onShareRide = onShareRide
                     )
@@ -552,6 +555,7 @@ private fun DriverActionRow(
     onChat: () -> Unit,
     onWhatsApp: () -> Unit,
     onCallDriver: () -> Unit,
+    onPhoneCallClick: () -> Unit,
     onSafety: () -> Unit
 ) {
     Row(
@@ -923,6 +927,7 @@ private fun ActionsCard(
     state: ArrivingUiState,
     onUpdateFare: () -> Unit,
     onCallDriver: () -> Unit,
+    onPhoneCallClick: () -> Unit,
     onCancelRide: () -> Unit,
     onShareRide: () -> Unit
 ) {
@@ -948,20 +953,20 @@ private fun ActionsCard(
             )
         }
 
-        // Contact driver — disabled during ROR
-        if (state.isRideOnRideActive) {
+        // Direct Phone Call — disabled during ROR
+
             DisabledActionRow(
-                iconRes = R.drawable.contact_icon_ic,
+                iconRes = R.drawable.ic_call,
                 label = stringResource(R.string.contact_driver)
             )
-        } else {
+
             ActionRow(
-                iconRes = R.drawable.contact_icon_ic,
-                label = stringResource(R.string.contact_driver),
-                onClick = onCallDriver,
+                iconRes = R.drawable.ic_call,
+                label = stringResource(R.string.callDriverByPhone),
+                onClick = onPhoneCallClick,
                 showArrow = true
             )
-        }
+
 
         // Cancel ride — always available
         if (state.canCancel) {
@@ -1242,10 +1247,10 @@ private fun ReallocatingActionsCard(
             label = stringResource(R.string.share_ride_details)
         )
 
-        // Disabled Contact driver
+        // Disabled Direct Phone Call
         DisabledActionRow(
-            iconRes = R.drawable.contact_icon_ic,
-            label = stringResource(R.string.contact_driver)
+            iconRes = R.drawable.ic_call,
+            label = stringResource(R.string.callDriverByPhone)
         )
 
         // Enabled Cancel ride

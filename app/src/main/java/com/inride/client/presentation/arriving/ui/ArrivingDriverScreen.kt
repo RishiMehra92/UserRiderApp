@@ -80,10 +80,20 @@ fun ArrivingDriverScreen(
     modifier: Modifier = Modifier
 ) {
     val state by viewModel.uiState.collectAsState()
+    val context = androidx.compose.ui.platform.LocalContext.current
 
     ArrivingDriverScreenContent(
         state = state,
         onCallDriver = onCallDriver,
+        onPhoneCallClick = {
+            val phone = state.driverInfo.phoneNumber
+            if (phone.isNotBlank()) {
+                val intent = android.content.Intent(android.content.Intent.ACTION_DIAL).apply {
+                    data = android.net.Uri.parse("tel:$phone")
+                }
+                context.startActivity(intent)
+            }
+        },
         onCancelRide = onCancelRide,
         onChat = onChat,
         onWhatsApp = onWhatsApp,
@@ -118,6 +128,7 @@ fun ArrivingDriverScreen(
 fun ArrivingDriverScreenContent(
     state: ArrivingUiState,
     onCallDriver: () -> Unit,
+    onPhoneCallClick: () -> Unit,
     onCancelRide: () -> Unit,
     onChat: () -> Unit,
     onWhatsApp: () -> Unit,
@@ -253,6 +264,7 @@ fun ArrivingDriverScreenContent(
                             ArrivingDriverCard(
                                 state = state,
                                 onCallDriver = onCallDriver,
+                                onPhoneCallClick = onPhoneCallClick,
                                 onCancelRide = onCancelRide,
                                 onChat = onChat,
                                 onWhatsApp = onWhatsApp,

@@ -756,6 +756,7 @@
     <string name="my_location">موقعي</string>
 
     <string name="call">اتصال</string>
+    <string name="callDriverByPhone">مكالمة هاتفية</string>
     <string name="confirm_your_stc_bank_number">تأكيد رقم Stc Bank الخاص بك</string>
     <string name="enter_stc_bank_number">أدخل رقم بنك STC</string>
     <string name="stcNote">ملاحظة: يرجى التأكد من صحة الرقم المدخل. التطبيق غير مسؤول

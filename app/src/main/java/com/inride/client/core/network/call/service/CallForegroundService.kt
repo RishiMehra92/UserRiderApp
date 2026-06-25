@@ -13,6 +13,7 @@ import android.media.AudioManager
 import android.os.Build
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
+import kotlinx.coroutines.launch
 import com.inride.client.R
 import com.inride.client.presentation.call.ui.ActiveCallActivity
 
@@ -34,8 +35,14 @@ class CallForegroundService : Service() {
             val callerName = intent.getStringExtra("callerName")
             startForegroundService(engagementId, callId, callerName)
         } else if (action == ACTION_STOP) {
-            audioManager.mode = AudioManager.MODE_NORMAL
-            audioManager.isSpeakerphoneOn = false
+            kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+                try {
+                    audioManager.mode = AudioManager.MODE_NORMAL
+                    audioManager.isSpeakerphoneOn = false
+                } catch (e: Exception) {
+                    android.util.Log.e("CallForegroundService", "Error resetting audio manager", e)
+                }
+            }
             stopForeground(true)
             stopSelfResult(startId)
         }

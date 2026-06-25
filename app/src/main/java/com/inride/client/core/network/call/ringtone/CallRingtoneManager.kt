@@ -6,6 +6,7 @@ import android.media.MediaPlayer
 import android.util.Log
 import androidx.annotation.RawRes
 import com.inride.client.R
+import kotlinx.coroutines.launch
 
 /**
  * Singleton that manages the call ringtones (incoming and outgoing).
@@ -53,16 +54,18 @@ object CallRingtoneManager {
     }
 
     fun stopRinging() {
-        try {
-            player?.let { mp ->
-                if (mp.isPlaying) mp.stop()
-                mp.release()
-                Log.d(TAG, "stopRinging: stopped and released")
+        val mp = player
+        player = null
+        if (mp != null) {
+            kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+                try {
+                    if (mp.isPlaying) mp.stop()
+                    mp.release()
+                    Log.d(TAG, "stopRinging: stopped and released")
+                } catch (e: Exception) {
+                    Log.e(TAG, "stopRinging: error", e)
+                }
             }
-        } catch (e: Exception) {
-            Log.e(TAG, "stopRinging: error", e)
-        } finally {
-            player = null
         }
     }
 }

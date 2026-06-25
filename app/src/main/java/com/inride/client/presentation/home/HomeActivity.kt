@@ -5266,7 +5266,9 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             if (rideStateManager.isRideActive()) {
                 android.util.Log.d("LIFECYCLE", "🔄 App Resume - refreshing active ride status")
                 refreshActiveRideStatus()
-                setupComposeRidePanel()
+                // Do NOT call setupComposeRidePanel() here. It forces a complete teardown and
+                // rebuild of the Compose hierarchy, causing severe navigation lag.
+                // The Compose view is reactive to arrivingViewModel's state and updates automatically.
             }
         }
         

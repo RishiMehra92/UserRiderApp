@@ -11,6 +11,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.*
 import com.inride.client.presentation.components.PoppinsText
 import androidx.compose.material.icons.Icons
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.filled.Phone
 import androidx.compose.foundation.clickable
 import androidx.compose.runtime.*
@@ -59,7 +60,11 @@ class IncomingCallActivity : ComponentActivity() {
                 callId       = jObj.optString("call_id")
                 callerName   = jObj.optString("caller_name", "Unknown")
                 callerRole   = jObj.optString("caller_role", "")
-                viewModel.initCall(engagementId, callId, callerName, callerRole)
+                callerImage  = jObj.optString("caller_image", "")
+                val carModel = jObj.optString("car_model", "")
+                val carColor = jObj.optString("car_color", "")
+                val licensePlate = jObj.optString("license_plate", "")
+                viewModel.initCall(engagementId, callId, callerName, callerImage, callerRole, carModel, carColor, licensePlate)
             } catch (e: Exception) {
                 e.printStackTrace()
             }
@@ -70,7 +75,7 @@ class IncomingCallActivity : ComponentActivity() {
             callerRole   = intent.getStringExtra("caller_role")    ?: intent.getStringExtra("EXTRA_CALLER_ROLE")   ?: ""
             callerImage  = intent.getStringExtra("EXTRA_CALLER_IMAGE") ?: ""
             if (engagementId.isNotEmpty() || callId.isNotEmpty()) {
-                viewModel.initCall(engagementId, callId, callerName, callerRole)
+                viewModel.initCall(engagementId, callId, callerName, callerImage, callerRole)
             }
         }
 
@@ -107,6 +112,7 @@ class IncomingCallActivity : ComponentActivity() {
                             putExtra("engagementId", viewModel.engagementId.value)
                             putExtra("callId", viewModel.callId.value)
                             putExtra("callerName", viewModel.callerName.value)
+                            putExtra("callerImage", viewModel.callerImage.value)
                             putExtra("isOutgoing", false)
                             putExtra("fromNotificationAction", intent.getBooleanExtra("fromNotificationAction", false))
                         }
@@ -125,6 +131,10 @@ class IncomingCallActivity : ComponentActivity() {
 
             IncomingCallScreen(
                 callerName = callerName ?: "Unknown",
+                callerImage = viewModel.callerImage.collectAsState().value ?: "",
+                carModel = viewModel.carModel.collectAsState().value ?: "",
+                carColor = viewModel.carColor.collectAsState().value ?: "",
+                licensePlate = viewModel.licensePlate.collectAsState().value ?: "",
                 onAccept = { viewModel.acceptCall() },
                 onReject = { viewModel.rejectCall() }
             )
@@ -149,9 +159,13 @@ class IncomingCallActivity : ComponentActivity() {
         val callId = intent?.getStringExtra("call_id") ?: intent?.getStringExtra("EXTRA_CALL_ID") ?: ""
         val callerName = intent?.getStringExtra("caller_name") ?: intent?.getStringExtra("EXTRA_CALLER_NAME") ?: "Unknown"
         val callerRole = intent?.getStringExtra("caller_role") ?: intent?.getStringExtra("EXTRA_CALLER_ROLE") ?: ""
+        val callerImage = intent?.getStringExtra("EXTRA_CALLER_IMAGE") ?: ""
+        val carModel = intent?.getStringExtra("EXTRA_CAR_MODEL") ?: ""
+        val carColor = intent?.getStringExtra("EXTRA_CAR_COLOR") ?: ""
+        val licensePlate = intent?.getStringExtra("EXTRA_LICENSE_PLATE") ?: ""
         
         if (engagementId.isNotEmpty() || callId.isNotEmpty()) {
-            viewModel.initCall(engagementId, callId, callerName, callerRole)
+            viewModel.initCall(engagementId, callId, callerName, callerImage, callerRole, carModel, carColor, licensePlate)
         }
 
         if (intent?.action == "ACTION_ACCEPT_CALL") {
@@ -166,6 +180,10 @@ class IncomingCallActivity : ComponentActivity() {
 @Composable
 fun IncomingCallScreen(
     callerName: String,
+    callerImage: String,
+    carModel: String,
+    carColor: String,
+    licensePlate: String,
     onAccept: () -> Unit,
     onReject: () -> Unit
 ) {
@@ -186,22 +204,37 @@ fun IncomingCallScreen(
         ) {
             Spacer(Modifier.height(80.dp))
 
-            // ── App logo avatar ──────────────────────────────────────────────
+            // ── App logo / Caller avatar ───────────────────────────────────────
             Box(
                 modifier = Modifier
                     .size(150.dp)
                     .background(Color(0xFFEEEEEE), CircleShape),
                 contentAlignment = Alignment.Center
             ) {
-                // ic_app_logo_round is the mipmap round PNG with transparent corners
-                Image(
-                    painter = painterResource(id = R.drawable.ic_app_logo_round),
-                    contentDescription = "InRide",
-                    modifier = Modifier
-                        .size(108.dp)
-                        .clip(CircleShape),
-                    contentScale = ContentScale.Crop
-                )
+                if (callerImage.isNotEmpty()) {
+                    coil.compose.AsyncImage(
+                        model = coil.request.ImageRequest.Builder(androidx.compose.ui.platform.LocalContext.current)
+                            .data(callerImage)
+                            .crossfade(true)
+                            .error(R.drawable.ic_app_logo_round)
+                            .placeholder(R.drawable.ic_app_logo_round)
+                            .build(),
+                        contentDescription = "Caller Avatar",
+                        modifier = Modifier
+                            .size(108.dp)
+                            .clip(CircleShape),
+                        contentScale = ContentScale.Crop
+                    )
+                } else {
+                    Image(
+                        painter = painterResource(id = R.drawable.ic_app_logo_round),
+                        contentDescription = "InRide",
+                        modifier = Modifier
+                            .size(108.dp)
+                            .clip(CircleShape),
+                        contentScale = ContentScale.Crop
+                    )
+                }
             }
 
             Spacer(Modifier.height(28.dp))
@@ -239,6 +272,47 @@ fun IncomingCallScreen(
                     fontSize = 16.sp,
                     color = Color(0xFF888888)
                 )
+            }
+
+            Spacer(Modifier.height(30.dp))
+
+            // ── Vehicle Information Box ───────────────────────────────────────
+            if (carModel.isNotEmpty() || licensePlate.isNotEmpty()) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(0.6f)
+                        .background(Color(0xFFF5F5F9), RoundedCornerShape(12.dp))
+                        .padding(vertical = 12.dp, horizontal = 16.dp)
+                ) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        if (carModel.isNotEmpty()) {
+                            val label = if (carColor.isNotEmpty()) "$carModel · $carColor" else carModel
+                            PoppinsText(
+                                text = label,
+                                fontSize = 14.sp,
+                                color = Color(0xFF4A4A68)
+                            )
+                        }
+                        if (carModel.isNotEmpty() && licensePlate.isNotEmpty()) {
+                            androidx.compose.material3.Divider(
+                                color = Color(0xFFE0E0E8),
+                                thickness = 1.dp,
+                                modifier = Modifier.padding(vertical = 8.dp)
+                            )
+                        }
+                        if (licensePlate.isNotEmpty()) {
+                            PoppinsText(
+                                text = licensePlate,
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = Color(0xFF1A1A5E)
+                            )
+                        }
+                    }
+                }
             }
 
             Spacer(Modifier.weight(1f))

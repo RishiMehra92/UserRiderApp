@@ -78,10 +78,11 @@ class ActiveCallActivity : ComponentActivity() {
             )
         } else {
             val callerNameStr = intent.getStringExtra("callerName") ?: "Unknown"
+            val callerImageStr = intent.getStringExtra("callerImage") ?: ""
             val callId        = intent.getStringExtra("callId")
             // bindCallData also checks WebRtcManager.pendingOfferSdp and recovers the offer
             // if IncomingCallActivity's ViewModel was destroyed before processing completed.
-            viewModel.bindCallData(engId, callId, callerNameStr, "")
+            viewModel.bindCallData(engId, callId, callerNameStr, callerImageStr, "")
         }
 
         // Start Foreground Service
@@ -109,6 +110,7 @@ class ActiveCallActivity : ComponentActivity() {
             val carColor        by viewModel.carColor.collectAsState()
             val licensePlate    by viewModel.licensePlate.collectAsState()
             val driverProfileUrl by viewModel.driverProfileUrl.collectAsState()
+            val callerImage     by viewModel.callerImage.collectAsState()
 
             val context = androidx.compose.ui.platform.LocalContext.current
             val permissionLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
@@ -168,6 +170,10 @@ class ActiveCallActivity : ComponentActivity() {
             } else {
                 ActiveCallScreen(
                     callerName    = callerName ?: "Unknown",
+                    callerImage   = callerImage ?: "",
+                    carModel      = carModel,
+                    carColor      = carColor,
+                    licensePlate  = licensePlate,
                     callState     = callState,
                     isMuted       = isMuted,
                     isSpeakerOn   = isSpeakerOn,
@@ -196,6 +202,10 @@ class ActiveCallActivity : ComponentActivity() {
 @Composable
 fun ActiveCallScreen(
     callerName: String,
+    callerImage: String,
+    carModel: String,
+    carColor: String,
+    licensePlate: String,
     callState: CallState,
     isMuted: Boolean,
     isSpeakerOn: Boolean,
@@ -227,21 +237,37 @@ fun ActiveCallScreen(
         ) {
             Spacer(Modifier.height(80.dp))
 
-            // ── App logo avatar ──────────────────────────────────────────────
+            // ── App logo / Caller avatar ───────────────────────────────────────
             Box(
                 modifier = Modifier
                     .size(150.dp)
                     .background(Color(0xFFEEEEEE), CircleShape),
                 contentAlignment = Alignment.Center
             ) {
-                androidx.compose.foundation.Image(
-                    painter = androidx.compose.ui.res.painterResource(id = R.drawable.ic_app_logo_round),
-                    contentDescription = "InRide",
-                    modifier = Modifier
-                        .size(108.dp)
-                        .clip(CircleShape),
-                    contentScale = ContentScale.Crop
-                )
+                if (callerImage.isNotEmpty()) {
+                    coil.compose.AsyncImage(
+                        model = coil.request.ImageRequest.Builder(androidx.compose.ui.platform.LocalContext.current)
+                            .data(callerImage)
+                            .crossfade(true)
+                            .error(R.drawable.ic_app_logo_round)
+                            .placeholder(R.drawable.ic_app_logo_round)
+                            .build(),
+                        contentDescription = "Caller Avatar",
+                        modifier = Modifier
+                            .size(108.dp)
+                            .clip(CircleShape),
+                        contentScale = ContentScale.Crop
+                    )
+                } else {
+                    androidx.compose.foundation.Image(
+                        painter = androidx.compose.ui.res.painterResource(id = R.drawable.ic_app_logo_round),
+                        contentDescription = "InRide",
+                        modifier = Modifier
+                            .size(108.dp)
+                            .clip(CircleShape),
+                        contentScale = ContentScale.Crop
+                    )
+                }
             }
 
             Spacer(Modifier.height(24.dp))
@@ -283,6 +309,47 @@ fun ActiveCallScreen(
                     fontSize = 15.sp,
                     color = Color(0xFF888888)
                 )
+            }
+
+            Spacer(Modifier.height(30.dp))
+
+            // ── Vehicle Information Box ───────────────────────────────────────
+            if (carModel.isNotEmpty() || licensePlate.isNotEmpty()) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(0.6f)
+                        .background(Color(0xFFF5F5F9), RoundedCornerShape(12.dp))
+                        .padding(vertical = 12.dp, horizontal = 16.dp)
+                ) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        if (carModel.isNotEmpty()) {
+                            val label = if (carColor.isNotEmpty()) "$carModel · $carColor" else carModel
+                            PoppinsText(
+                                text = label,
+                                fontSize = 14.sp,
+                                color = Color(0xFF4A4A68)
+                            )
+                        }
+                        if (carModel.isNotEmpty() && licensePlate.isNotEmpty()) {
+                            androidx.compose.material3.Divider(
+                                color = Color(0xFFE0E0E8),
+                                thickness = 1.dp,
+                                modifier = Modifier.padding(vertical = 8.dp)
+                            )
+                        }
+                        if (licensePlate.isNotEmpty()) {
+                            PoppinsText(
+                                text = licensePlate,
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = Color(0xFF1A1A5E)
+                            )
+                        }
+                    }
+                }
             }
 
             Spacer(Modifier.weight(1f))

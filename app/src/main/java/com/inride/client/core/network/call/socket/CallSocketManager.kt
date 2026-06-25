@@ -303,6 +303,9 @@ class CallSocketManager @Inject constructor(
                 putExtra("EXTRA_CALLER_NAME", data.optString("caller_name", "Unknown"))
                 putExtra("EXTRA_CALLER_ROLE", data.optString("caller_role", "customer"))
                 putExtra("EXTRA_CALLER_IMAGE", data.optString("caller_image", ""))
+                putExtra("EXTRA_CAR_MODEL", data.optString("car_model", ""))
+                putExtra("EXTRA_CAR_COLOR", data.optString("car_color", ""))
+                putExtra("EXTRA_LICENSE_PLATE", data.optString("license_plate", ""))
                 putExtra("EXTRA_IS_INCOMING", true)
             }
             context.startActivity(intent)

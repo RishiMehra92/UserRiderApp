@@ -679,6 +679,9 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                                 val callerRole   = jObj.optString("caller_role", "driver")
                                 val callerImage  = jObj.optString("caller_image", "")
                                 val callId       = jObj.optString("call_id", "")
+                                val carModel     = jObj.optString("car_model", "")
+                                val carColor     = jObj.optString("car_color", "")
+                                val licensePlate = jObj.optString("license_plate", "")
                                 logger.d("INCOMING_CALL_WEBRTC eng=$engagementId caller=$callerName callId=$callId")
                                 // Persist call data so HomeActivity can restore the call
                                 // screen if the user kills and relaunches the app.
@@ -688,10 +691,13 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                                     put("caller_name",   callerName)
                                     put("caller_role",   callerRole)
                                     put("caller_image",  callerImage)
+                                    put("car_model",     carModel)
+                                    put("car_color",     carColor)
+                                    put("license_plate", licensePlate)
                                     put("timestamp",     System.currentTimeMillis())
                                 }
                                 Preferences.save(this, Preferences.KEY_PENDING_INCOMING_CALL, pendingCallJson.toString())
-                                launchCallActivityFromPush(this, engagementId, callerId, callerName, callerRole, callerImage, callId)
+                                launchCallActivityFromPush(this, engagementId, callerId, callerName, callerRole, callerImage, carModel, carColor, licensePlate, callId)
                             } catch (e: Exception) {
                                 e.printStackTrace()
                             }
@@ -928,6 +934,9 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
         callerName: String,
         callerRole: String,
         callerImage: String,
+        carModel: String,
+        carColor: String,
+        licensePlate: String,
         callId: String
     ) {
         val notificationManager = getNotificationManager(context, NOTIF_CHANNEL_DEFAULT)
@@ -943,6 +952,9 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             putExtra("EXTRA_CALLER_NAME",   callerName)
             putExtra("EXTRA_CALLER_ROLE",   callerRole)
             putExtra("EXTRA_CALLER_IMAGE",  callerImage)
+            putExtra("EXTRA_CAR_MODEL",     carModel)
+            putExtra("EXTRA_CAR_COLOR",     carColor)
+            putExtra("EXTRA_LICENSE_PLATE", licensePlate)
             putExtra("EXTRA_IS_INCOMING",   true)
             putExtra("fromNotificationAction", true)
         }
@@ -961,6 +973,9 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             putExtra("EXTRA_CALLER_NAME",   callerName)
             putExtra("EXTRA_CALLER_ROLE",   callerRole)
             putExtra("EXTRA_CALLER_IMAGE",  callerImage)
+            putExtra("EXTRA_CAR_MODEL",     carModel)
+            putExtra("EXTRA_CAR_COLOR",     carColor)
+            putExtra("EXTRA_LICENSE_PLATE", licensePlate)
             putExtra("EXTRA_IS_INCOMING",   true)
             putExtra("fromNotificationAction", true)
         }
@@ -981,6 +996,9 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             putExtra("EXTRA_CALLER_NAME",   callerName)
             putExtra("EXTRA_CALLER_ROLE",   callerRole)
             putExtra("EXTRA_CALLER_IMAGE",  callerImage)
+            putExtra("EXTRA_CAR_MODEL",     carModel)
+            putExtra("EXTRA_CAR_COLOR",     carColor)
+            putExtra("EXTRA_LICENSE_PLATE", licensePlate)
             putExtra("EXTRA_IS_INCOMING",   true)
         }
         val declinePendingIntent = PendingIntent.getActivity(
