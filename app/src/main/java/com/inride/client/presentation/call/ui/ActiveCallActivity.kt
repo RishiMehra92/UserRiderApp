@@ -127,7 +127,7 @@ class ActiveCallActivity : ComponentActivity() {
                         showSettingsDialog = true
                     } else {
                         android.widget.Toast.makeText(context, "Microphone permission is required for the call.", android.widget.Toast.LENGTH_LONG).show()
-                        finish()
+                        viewModel.endCall()
                     }
                 } else {
                     hasPermission = true
@@ -148,7 +148,9 @@ class ActiveCallActivity : ComponentActivity() {
 
             if (showSettingsDialog) {
                 AlertDialog(
-                    onDismissRequest = { finish() },
+                    onDismissRequest = {
+                        viewModel.endCall()
+                    },
                     title = { Text("Permission Required") },
                     text = { Text("Microphone access is required to make calls. Please enable it in Settings.") },
                     confirmButton = {
@@ -160,7 +162,9 @@ class ActiveCallActivity : ComponentActivity() {
                         }) { Text("Go to Settings") }
                     },
                     dismissButton = {
-                        TextButton(onClick = { finish() }) { Text("Cancel") }
+                        TextButton(onClick = {
+                            viewModel.endCall()
+                        }) { Text("Cancel") }
                     }
                 )
             }
@@ -172,13 +176,11 @@ class ActiveCallActivity : ComponentActivity() {
                     }
                     startService(stopIntent)
 
-                    val fromNotifAction = intent.getBooleanExtra("fromNotificationAction", false)
-                    if (fromNotifAction || isTaskRoot) {
-                        val homeIntent = Intent(this@ActiveCallActivity, com.inride.client.presentation.home.HomeActivity::class.java).apply {
-                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-                        }
-                        startActivity(homeIntent)
+                    val homeIntent = Intent(this@ActiveCallActivity, com.inride.client.presentation.home.HomeActivity::class.java).apply {
+                        flags = Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
+                        putExtra("RestoreActiveRide", true)
                     }
+                    startActivity(homeIntent)
 
                     finish()
                     overridePendingTransition(0, 0)

@@ -6,7 +6,6 @@ import android.media.MediaPlayer
 import android.util.Log
 import androidx.annotation.RawRes
 import com.inride.client.R
-import kotlinx.coroutines.launch
 
 /**
  * Singleton that manages the call ringtones (incoming and outgoing).
@@ -24,12 +23,13 @@ object CallRingtoneManager {
         startRingingWithRes(context, R.raw.outgoing_call)
     }
 
+    @Synchronized
     private fun startRingingWithRes(context: Context, @RawRes resId: Int) {
         if (player?.isPlaying == true) {
             Log.d(TAG, "startRinging: already playing, skip")
             return
         }
-        stopRinging() // release any stale instance
+        stopRingingInternal() // release any stale instance
 
         try {
             val mp = MediaPlayer()
@@ -55,18 +55,27 @@ object CallRingtoneManager {
         }
     }
 
+    @Synchronized
     fun stopRinging() {
+        stopRingingInternal()
+    }
+
+    /**
+     * Internal stop — always called under @Synchronized lock.
+     * Runs synchronously on the calling thread to guarantee the MediaPlayer
+     * is released before control returns. This prevents race conditions where
+     * a new ringtone starts while the old one is still being released on IO.
+     */
+    private fun stopRingingInternal() {
         val mp = player
         player = null
         if (mp != null) {
-            kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
-                try {
-                    if (mp.isPlaying) mp.stop()
-                    mp.release()
-                    Log.d(TAG, "stopRinging: stopped and released")
-                } catch (e: Exception) {
-                    Log.e(TAG, "stopRinging: error", e)
-                }
+            try {
+                if (mp.isPlaying) mp.stop()
+                mp.release()
+                Log.d(TAG, "stopRinging: stopped and released")
+            } catch (e: Exception) {
+                Log.e(TAG, "stopRinging: error", e)
             }
         }
     }
