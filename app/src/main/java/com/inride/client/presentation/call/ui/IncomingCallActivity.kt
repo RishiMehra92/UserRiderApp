@@ -104,6 +104,7 @@ class IncomingCallActivity : ComponentActivity() {
         setContent {
             val callState by viewModel.callState.collectAsState()
             val callerName by viewModel.callerName.collectAsState()
+            var showSettingsDialog by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
 
             LaunchedEffect(callState) {
                 if (callState == CallState.CONNECTING || callState == CallState.ACTIVE) {
@@ -119,16 +120,12 @@ class IncomingCallActivity : ComponentActivity() {
                             putExtra("isOutgoing", false)
                             putExtra("fromNotificationAction", intent.getBooleanExtra("fromNotificationAction", false))
                         }
-                    // Do NOT call viewModel.stopListening() here.
-                    // Cancelling webRtcJobSdp/webRtcJobIce at this point would prevent the
-                    // call:answer and local ICE candidates from being sent.
-                    // ViewModel A (this) is kept alive; it dies naturally when the Activity
-                    // is destroyed. ActiveCallActivity's ViewModel B takes over via
-                    // registerListeners() + bindCallData() which also checks pendingOfferSdp.
                     startActivity(activeIntent)
                     finish()
                 } else if (callState == CallState.ENDED) {
-                    finish()
+                    if (!showSettingsDialog) {
+                        finish()
+                    }
                 }
             }
 
@@ -138,8 +135,15 @@ class IncomingCallActivity : ComponentActivity() {
                 carModel = viewModel.carModel.collectAsState().value ?: "",
                 carColor = viewModel.carColor.collectAsState().value ?: "",
                 licensePlate = viewModel.licensePlate.collectAsState().value ?: "",
+                showSettingsDialog = showSettingsDialog,
+                onShowSettingsDialogChanged = { showSettingsDialog = it },
                 onAccept = { viewModel.acceptCall() },
-                onReject = { viewModel.rejectCall() }
+                onReject = { 
+                    viewModel.rejectCall() 
+                    if (!showSettingsDialog) {
+                        finish()
+                    }
+                }
             )
         }
     }
@@ -187,13 +191,61 @@ fun IncomingCallScreen(
     carModel: String,
     carColor: String,
     licensePlate: String,
+    showSettingsDialog: Boolean,
+    onShowSettingsDialogChanged: (Boolean) -> Unit,
     onAccept: () -> Unit,
     onReject: () -> Unit
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
+    val activity = context as? androidx.activity.ComponentActivity
+
     val permissionLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
-    ) { onAccept() }
+    ) { isGranted ->
+        if (isGranted) {
+            onAccept()
+        } else {
+            val shouldShowRationale = activity?.let { androidx.core.app.ActivityCompat.shouldShowRequestPermissionRationale(it, android.Manifest.permission.RECORD_AUDIO) } ?: true
+            if (!shouldShowRationale) {
+                onShowSettingsDialogChanged(true)
+                onReject()
+            } else {
+                android.widget.Toast.makeText(context, "Microphone permission is required to answer the call.", android.widget.Toast.LENGTH_LONG).show()
+                onReject()
+            }
+        }
+    }
+
+    if (showSettingsDialog) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { 
+                onShowSettingsDialogChanged(false)
+                activity?.finish()
+            },
+            title = { androidx.compose.material3.Text("Permission Required") },
+            text = { androidx.compose.material3.Text("Microphone access is required to answer calls. Please enable it in Settings.") },
+            confirmButton = {
+                androidx.compose.material3.TextButton(onClick = {
+                    onShowSettingsDialogChanged(false)
+                    val intent = android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                        data = android.net.Uri.parse("package:" + context.packageName)
+                    }
+                    context.startActivity(intent)
+                    activity?.finish()
+                }) {
+                    androidx.compose.material3.Text("Go to Settings")
+                }
+            },
+            dismissButton = {
+                androidx.compose.material3.TextButton(onClick = { 
+                    onShowSettingsDialogChanged(false)
+                    activity?.finish()
+                }) {
+                    androidx.compose.material3.Text("Cancel")
+                }
+            }
+        )
+    }
 
     Surface(
         modifier = Modifier.fillMaxSize(),

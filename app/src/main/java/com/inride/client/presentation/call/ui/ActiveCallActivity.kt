@@ -105,14 +105,23 @@ class ActiveCallActivity : ComponentActivity() {
             val licensePlate    by viewModel.licensePlate.collectAsState()
             val driverProfileUrl by viewModel.driverProfileUrl.collectAsState()
             val callerImage     by viewModel.callerImage.collectAsState()
+            var hasPermission by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(androidx.core.content.ContextCompat.checkSelfPermission(this@ActiveCallActivity, android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED) }
+            var showSettingsDialog by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
 
             val context = androidx.compose.ui.platform.LocalContext.current
             val permissionLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
                 androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
             ) { isGranted ->
                 if (!isGranted) {
-                    android.widget.Toast.makeText(context, "Microphone permission is required for the call.", android.widget.Toast.LENGTH_LONG).show()
+                    val shouldShowRationale = androidx.core.app.ActivityCompat.shouldShowRequestPermissionRationale(this@ActiveCallActivity, android.Manifest.permission.RECORD_AUDIO)
+                    if (!shouldShowRationale) {
+                        showSettingsDialog = true
+                    } else {
+                        android.widget.Toast.makeText(context, "Microphone permission is required for the call.", android.widget.Toast.LENGTH_LONG).show()
+                        finish()
+                    }
                 } else {
+                    hasPermission = true
                     viewModel.hasAudioPermission = true
                     startCallForegroundService()
                     viewModel.processPendingOfferIfAny()
@@ -120,15 +129,30 @@ class ActiveCallActivity : ComponentActivity() {
             }
 
             LaunchedEffect(Unit) {
-                if (androidx.core.content.ContextCompat.checkSelfPermission(
-                        context,
-                        android.Manifest.permission.RECORD_AUDIO
-                    ) != android.content.pm.PackageManager.PERMISSION_GRANTED
-                ) {
+                if (!hasPermission) {
                     permissionLauncher.launch(android.Manifest.permission.RECORD_AUDIO)
                 } else {
                     startCallForegroundService()
                 }
+            }
+
+            if (showSettingsDialog) {
+                AlertDialog(
+                    onDismissRequest = { finish() },
+                    title = { Text("Permission Required") },
+                    text = { Text("Microphone access is required to make calls. Please enable it in Settings.") },
+                    confirmButton = {
+                        TextButton(onClick = {
+                            val intent = Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                            intent.data = android.net.Uri.parse("package:" + packageName)
+                            startActivity(intent)
+                            finish()
+                        }) { Text("Go to Settings") }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { finish() }) { Text("Cancel") }
+                    }
+                )
             }
 
             LaunchedEffect(callState) {
@@ -144,7 +168,6 @@ class ActiveCallActivity : ComponentActivity() {
                             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
                         }
                         startActivity(homeIntent)
-                        overridePendingTransition(0, 0)
                     }
 
                     finish()
@@ -152,7 +175,12 @@ class ActiveCallActivity : ComponentActivity() {
                 }
             }
 
-            if (isOutgoing) {
+            if (!hasPermission) {
+                androidx.compose.material3.Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    color = androidx.compose.ui.graphics.Color.White
+                ) {}
+            } else if (isOutgoing) {
                 OutgoingCallScreen(
                     driverName       = callerName ?: "Driver",
                     driverProfileUrl = driverProfileUrl,
@@ -513,43 +541,37 @@ fun OutgoingCallScreen(
 
             // ── Vehicle card ─────────────────────────────────────────────────
             if (carModel.isNotEmpty() || licensePlate.isNotEmpty()) {
-                Card(
-                    modifier = Modifier.fillMaxWidth(0.72f),
-                    shape = RoundedCornerShape(12.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFFF4F4F4)),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(0.6f)
+                        .background(Color(0xFFF5F5F9), RoundedCornerShape(12.dp))
+                        .padding(vertical = 12.dp, horizontal = 16.dp)
                 ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
                         if (carModel.isNotEmpty()) {
                             val label = if (carColor.isNotEmpty()) "$carModel · $carColor" else carModel
                             PoppinsText(
                                 text = label,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 20.dp, vertical = 12.dp),
                                 fontSize = 14.sp,
-                                color = Color(0xFF888888),
-                                textAlign = TextAlign.Center
+                                color = Color(0xFF4A4A68)
                             )
                         }
                         if (carModel.isNotEmpty() && licensePlate.isNotEmpty()) {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(0.8.dp)
-                                    .background(Color(0xFFE0E0E0))
+                            androidx.compose.material3.Divider(
+                                color = Color(0xFFE0E0E8),
+                                thickness = 1.dp,
+                                modifier = Modifier.padding(vertical = 8.dp)
                             )
                         }
                         if (licensePlate.isNotEmpty()) {
                             PoppinsText(
                                 text = licensePlate,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 20.dp, vertical = 12.dp),
-                                fontSize = 18.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = Color(0xFF1A1A5E),
-                                textAlign = TextAlign.Center
+                                fontSize = 14.sp,
+                                color = Color(0xFF0C0B3E),
+                                fontWeight = FontWeight.SemiBold
                             )
                         }
                     }

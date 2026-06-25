@@ -32,7 +32,9 @@ object CallRingtoneManager {
         stopRinging() // release any stale instance
 
         try {
-            player = MediaPlayer().apply {
+            val mp = MediaPlayer()
+            player = mp
+            mp.apply {
                 setAudioAttributes(
                     AudioAttributes.Builder()
                         .setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE)

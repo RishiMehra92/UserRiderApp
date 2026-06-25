@@ -5601,6 +5601,10 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                                 putExtra("calleeDisplayName", event.driverName) // shown in UI
                                 putExtra("callerRole", "customer")
                                 putExtra("callerName", customerName)            // sent to server via call:initiate
+                                putExtra("carModel", event.carModel)
+                                putExtra("carColor", event.carColor)
+                                putExtra("licensePlate", event.licensePlate)
+                                putExtra("driverProfileUrl", event.driverProfileUrl)
                             }
                             startActivity(callIntent)
                         }

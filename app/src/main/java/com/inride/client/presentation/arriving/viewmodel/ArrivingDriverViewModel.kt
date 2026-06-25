@@ -1996,7 +1996,11 @@ class ArrivingDriverViewModel @Inject constructor(
                 ArrivingUiEvent.LaunchWebRtcCall(
                     engagementId = engagementId,
                     driverId = driverId,
-                    driverName = driverName
+                    driverName = driverName,
+                    carModel = state.driverInfo.vehicleModel,
+                    carColor = state.driverInfo.vehicleColor,
+                    licensePlate = state.driverInfo.vehiclePlate,
+                    driverProfileUrl = state.driverInfo.imageUrl
                 )
             )
         } else {

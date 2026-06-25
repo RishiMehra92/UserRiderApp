@@ -205,7 +205,11 @@ sealed class ArrivingUiEvent {
     data class LaunchWebRtcCall(
         val engagementId: String,
         val driverId: String,
-        val driverName: String
+        val driverName: String,
+        val carModel: String = "",
+        val carColor: String = "",
+        val licensePlate: String = "",
+        val driverProfileUrl: String = ""
     ) : ArrivingUiEvent()
     data class ShareRideDetails(val shareText: String) : ArrivingUiEvent()
     object ShowCancellationDialog : ArrivingUiEvent()
