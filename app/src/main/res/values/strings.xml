@@ -801,6 +801,10 @@
 
     <string name="call">Call</string>
     <string name="callDriverByPhone">Phone Call</string>
+    <string name="contact_options">Contact Options</string>
+    <string name="carrier_rates_may_apply">Carrier rates may apply</string>
+    <string name="call_captain_by_phone">Call Captain by phone</string>
+    <string name="inride_call">InRide Call</string>
     <string name="confirm_your_stc_bank_number">تأكيد رقم بنك STC الخاص بك</string>
     <string name="enter_stc_bank_number">أدخل رقم بنك STC</string>
     <string name="stcNote">ملاحظة: تأكد من صحة الرقم الذي أدخلته. بمجرد اكتمال التحويل، لا يمكننا تحمل المسؤولية عن أي أخطاء.</string>

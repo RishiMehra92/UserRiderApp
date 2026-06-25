@@ -14,6 +14,8 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -40,6 +42,7 @@ import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.components.PoppinsText
 import com.inride.client.presentation.arriving.util.PlateMapper
 
+@androidx.compose.material3.ExperimentalMaterial3Api
 @Composable
 fun ArrivingDriverCard(
     state: ArrivingUiState,
@@ -55,6 +58,8 @@ fun ArrivingDriverCard(
     onUpdateCurrentLocation: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    var showContactOptions by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -165,8 +170,7 @@ fun ArrivingDriverCard(
                     ActionsCard(
                         state = state,
                         onUpdateFare = onUpdateFare,
-                        onCallDriver = onCallDriver,
-                        onPhoneCallClick = onPhoneCallClick,
+                        onContactDriverClick = { showContactOptions = true },
                         onCancelRide = onCancelRide,
                         onShareRide = onShareRide
                     )
@@ -175,7 +179,21 @@ fun ArrivingDriverCard(
                 }
             }
         }
+
+    if (showContactOptions) {
+        ContactOptionsBottomSheet(
+            onDismiss = { showContactOptions = false },
+            onPhoneCall = {
+                showContactOptions = false
+                onPhoneCallClick()
+            },
+            onSocketCall = {
+                showContactOptions = false
+                onCallDriver()
+            }
+        )
     }
+}
 
 
 // ─── Arriving Info Card (ETA + Vehicle + Plate) ────────────────────────
@@ -926,8 +944,7 @@ private fun PaymentCard(state: ArrivingUiState) {
 private fun ActionsCard(
     state: ArrivingUiState,
     onUpdateFare: () -> Unit,
-    onCallDriver: () -> Unit,
-    onPhoneCallClick: () -> Unit,
+    onContactDriverClick: () -> Unit,
     onCancelRide: () -> Unit,
     onShareRide: () -> Unit
 ) {
@@ -953,21 +970,20 @@ private fun ActionsCard(
             )
         }
 
-        // Direct Phone Call — disabled during ROR
-
+        // Contact Driver — disabled during ROR
+        if (state.isRideOnRideActive) {
             DisabledActionRow(
                 iconRes = R.drawable.ic_call,
                 label = stringResource(R.string.contact_driver)
             )
-
+        } else {
             ActionRow(
                 iconRes = R.drawable.ic_call,
-                label = stringResource(R.string.callDriverByPhone),
-                onClick = onPhoneCallClick,
+                label = stringResource(R.string.contact_driver),
+                onClick = onContactDriverClick,
                 showArrow = true
             )
-
-
+        }
         // Cancel ride — always available
         if (state.canCancel) {
             ActionRow(
@@ -1320,5 +1336,96 @@ fun DriverFinishingBanner(modifier: Modifier = Modifier) {
             fontWeight = FontWeight.Medium,
             color = Color.White
         )
+    }
+}
+
+@androidx.compose.material3.ExperimentalMaterial3Api
+@Composable
+fun ContactOptionsBottomSheet(
+    onDismiss: () -> Unit,
+    onPhoneCall: () -> Unit,
+    onSocketCall: () -> Unit
+) {
+    androidx.compose.material3.ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        containerColor = Color.White
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 24.dp, vertical = 16.dp)
+        ) {
+            PoppinsText(
+                text = stringResource(R.string.contact_options),
+                fontSize = 22.sp,
+                fontWeight = FontWeight.Bold,
+                color = InRideColors.Black
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            PoppinsText(
+                text = stringResource(R.string.carrier_rates_may_apply),
+                fontSize = 16.sp,
+                color = Color.Gray
+            )
+            Spacer(modifier = Modifier.height(24.dp))
+            
+            // Phone call option
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onPhoneCall() }
+                    .padding(vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .background(Color(0xFFF3F2FA), CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_call),
+                        contentDescription = "Phone Call",
+                        modifier = Modifier.size(20.dp),
+                        tint = Color.Unspecified
+                    )
+                }
+                Spacer(modifier = Modifier.width(16.dp))
+                PoppinsText(
+                    text = stringResource(R.string.call_captain_by_phone),
+                    fontSize = 18.sp,
+                    color = InRideColors.Black
+                )
+            }
+            
+            Spacer(modifier = Modifier.height(16.dp))
+            
+            // Socket call option
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onSocketCall() }
+                    .padding(vertical = 0.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    modifier = Modifier.size(40.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Image(
+                        painter = painterResource(R.drawable.ic_app_logo_round),
+                        contentDescription = "InRide Call",
+                        modifier = Modifier.size(36.dp)
+                    )
+                }
+                Spacer(modifier = Modifier.width(16.dp))
+                PoppinsText(
+                    text = stringResource(R.string.inride_call),
+                    fontSize = 18.sp,
+                    color = InRideColors.Black
+                )
+            }
+            Spacer(modifier = Modifier.height(32.dp))
+        }
     }
 }

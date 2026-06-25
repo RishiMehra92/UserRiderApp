@@ -46,6 +46,9 @@ class CallViewModel @Inject constructor(
     private val _callerImage = MutableStateFlow<String?>("")
     val callerImage = _callerImage.asStateFlow()
 
+    private val _callerRole = MutableStateFlow<String?>("")
+    val callerRole = _callerRole.asStateFlow()
+
     private val _isMuted = MutableStateFlow(false)
     val isMuted = _isMuted.asStateFlow()
 
@@ -475,13 +478,18 @@ class CallViewModel @Inject constructor(
         }
     }
 
-    fun bindCallData(eid: String, cid: String?, name: String, image: String, role: String) {
+    fun bindCallData(eid: String, cid: String?, name: String, image: String, role: String,
+                     carModel: String = "", carColor: String = "", licensePlate: String = "") {
         com.inride.client.core.util.MyApplication.isCallActive = true
         isActiveScreen = true
         _engagementId.value = eid
         if (!cid.isNullOrEmpty()) _callId.value = cid
         _callerName.value = name
         _callerImage.value = image
+        _callerRole.value = role
+        _carModel.value = carModel
+        _carColor.value = carColor
+        _licensePlate.value = licensePlate
         
         eid.toIntOrNull()?.let {
             com.inride.client.core.util.MyApplication.getInstance().getSocketRequestManager()?.setupDriverEtaSocket(it)

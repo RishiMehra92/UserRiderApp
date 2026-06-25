@@ -80,19 +80,13 @@ class ActiveCallActivity : ComponentActivity() {
             val callerNameStr = intent.getStringExtra("callerName") ?: "Unknown"
             val callerImageStr = intent.getStringExtra("callerImage") ?: ""
             val callId        = intent.getStringExtra("callId")
+            val carModel      = intent.getStringExtra("carModel") ?: ""
+            val carColor      = intent.getStringExtra("carColor") ?: ""
+            val licensePlate  = intent.getStringExtra("licensePlate") ?: ""
             // bindCallData also checks WebRtcManager.pendingOfferSdp and recovers the offer
             // if IncomingCallActivity's ViewModel was destroyed before processing completed.
-            viewModel.bindCallData(engId, callId, callerNameStr, callerImageStr, "")
+            viewModel.bindCallData(engId, callId, callerNameStr, callerImageStr, "", carModel, carColor, licensePlate)
         }
-
-        // Start Foreground Service
-        val serviceIntent = Intent(this, CallForegroundService::class.java).apply {
-            action = CallForegroundService.ACTION_START
-            putExtra("engagementId", engId)
-            putExtra("callId", intent.getStringExtra("callId"))
-            putExtra("callerName", intent.getStringExtra("callerName"))
-        }
-        ContextCompat.startForegroundService(this, serviceIntent)
 
         setContent {
             androidx.activity.compose.BackHandler {
@@ -120,6 +114,7 @@ class ActiveCallActivity : ComponentActivity() {
                     android.widget.Toast.makeText(context, "Microphone permission is required for the call.", android.widget.Toast.LENGTH_LONG).show()
                 } else {
                     viewModel.hasAudioPermission = true
+                    startCallForegroundService()
                     viewModel.processPendingOfferIfAny()
                 }
             }
@@ -131,6 +126,8 @@ class ActiveCallActivity : ComponentActivity() {
                     ) != android.content.pm.PackageManager.PERMISSION_GRANTED
                 ) {
                     permissionLauncher.launch(android.Manifest.permission.RECORD_AUDIO)
+                } else {
+                    startCallForegroundService()
                 }
             }
 
@@ -147,9 +144,11 @@ class ActiveCallActivity : ComponentActivity() {
                             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
                         }
                         startActivity(homeIntent)
+                        overridePendingTransition(0, 0)
                     }
 
                     finish()
+                    overridePendingTransition(0, 0)
                 }
             }
 
@@ -185,6 +184,16 @@ class ActiveCallActivity : ComponentActivity() {
         }
     }
     
+    private fun startCallForegroundService() {
+        val engId = intent.getStringExtra("engagementId") ?: ""
+        val serviceIntent = Intent(this, CallForegroundService::class.java).apply {
+            action = CallForegroundService.ACTION_START
+            putExtra("engagementId", engId)
+            putExtra("callId", intent.getStringExtra("callId"))
+            putExtra("callerName", intent.getStringExtra("callerName"))
+        }
+        androidx.core.content.ContextCompat.startForegroundService(this, serviceIntent)
+    }
     override fun onDestroy() {
         super.onDestroy()
         val stopIntent = Intent(this, CallForegroundService::class.java).apply {

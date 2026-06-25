@@ -113,6 +113,9 @@ class IncomingCallActivity : ComponentActivity() {
                             putExtra("callId", viewModel.callId.value)
                             putExtra("callerName", viewModel.callerName.value)
                             putExtra("callerImage", viewModel.callerImage.value)
+                            putExtra("carModel", viewModel.carModel.value)
+                            putExtra("carColor", viewModel.carColor.value)
+                            putExtra("licensePlate", viewModel.licensePlate.value)
                             putExtra("isOutgoing", false)
                             putExtra("fromNotificationAction", intent.getBooleanExtra("fromNotificationAction", false))
                         }
