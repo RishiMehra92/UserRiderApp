@@ -34,6 +34,40 @@ class CallViewModel @Inject constructor(
     private val _callState = MutableStateFlow(CallState.IDLE)
     val callState: StateFlow<CallState> = _callState.asStateFlow()
 
+    private val _callDurationSeconds = MutableStateFlow(0)
+    val callDurationSeconds: StateFlow<Int> = _callDurationSeconds.asStateFlow()
+    private var callStartTimeMs: Long = 0L
+    private var timerJob: kotlinx.coroutines.Job? = null
+
+    private fun setCallState(newState: CallState) {
+        val oldState = _callState.value
+        if (oldState == newState) return
+        
+        _callState.value = newState
+        
+        if (newState == CallState.ACTIVE && oldState != CallState.ACTIVE) {
+            if (callStartTimeMs == 0L) {
+                callStartTimeMs = System.currentTimeMillis()
+            }
+            timerJob?.cancel()
+            timerJob = viewModelScope.launch(kotlinx.coroutines.Dispatchers.Default) {
+                while (true) {
+                    val elapsedSeconds = ((System.currentTimeMillis() - callStartTimeMs) / 1000).toInt()
+                    _callDurationSeconds.value = elapsedSeconds
+                    kotlinx.coroutines.delay(1000)
+                }
+            }
+        } else if (newState == CallState.ENDED || newState == CallState.IDLE) {
+            timerJob?.cancel()
+            timerJob = null
+            callStartTimeMs = 0L
+            _callDurationSeconds.value = 0
+        }
+        // In all other transitional states (RINGING, CONNECTING), we leave the timer running
+        // in the background if it was already running, OR we don't start it.
+        // It ensures the duration is preserved during re-negotiations.
+    }
+
     private val _engagementId = MutableStateFlow<String?>(null)
     val engagementId = _engagementId.asStateFlow()
 
@@ -128,7 +162,7 @@ class CallViewModel @Inject constructor(
                     Log.e(TAG, "⬆️ Sending call:answer (eid=$eid)")
                     socketManager.sendAnswer(eid, cid, sdp.description)
                     // Do NOT set ACTIVE here — wait for ICE CONNECTED via onConnectionChange
-                    _callState.value = CallState.CONNECTING
+                    setCallState(CallState.CONNECTING)
                 }
             }
         }
@@ -155,7 +189,7 @@ class CallViewModel @Inject constructor(
                         Log.e(TAG, "✅ ICE CONNECTED — setting CallState.ACTIVE")
                         iceRestartCount = 0          // successful connection resets restart budget
                         disconnectedWatchdog?.cancel()
-                        _callState.value = CallState.ACTIVE
+                        setCallState(CallState.ACTIVE)
                     }
 
                     PeerConnection.PeerConnectionState.FAILED -> {
@@ -224,11 +258,25 @@ class CallViewModel @Inject constructor(
 
         when (eventName) {
             "call:incoming" -> {
-                _engagementId.value = payload.optString("engagement_id")
+                val incomingEid = payload.optString("engagement_id")
+                
+                // If we are already in an active call for this engagement, the other party
+                // probably killed their app and is trying to reconnect. Auto-accept it.
+                if (com.inride.client.core.util.MyApplication.isCallActive &&
+                    _engagementId.value == incomingEid &&
+                    (_callState.value == CallState.ACTIVE || _callState.value == CallState.CONNECTING)
+                ) {
+                    Log.d(TAG, "Reconnecting: Auto-accepting call:incoming because we are already ACTIVE")
+                    _callId.value = payload.optString("call_id")
+                    acceptCall()
+                    return
+                }
+
+                _engagementId.value = incomingEid
                 _callId.value = payload.optString("call_id")
                 _callerName.value = payload.optString("caller_name", "Unknown")
                 _callerImage.value = payload.optString("caller_image", "")
-                _callState.value = CallState.INCOMING
+                setCallState(CallState.INCOMING)
 
                 // Pre-fetch TURN credentials so call:offer handler can skip the API round-trip.
                 // Cached in the Singleton WebRtcManager — survives Activity transition.
@@ -245,8 +293,22 @@ class CallViewModel @Inject constructor(
             }
 
             "call:ringing" -> {
+                val ringingEid = payload.optString("engagement_id")
+                
+                // If we are already in an active call for this engagement, auto-accept it.
+                // (This happens if the original caller killed their app and called again).
+                if (com.inride.client.core.util.MyApplication.isCallActive &&
+                    _engagementId.value == ringingEid &&
+                    (_callState.value == CallState.ACTIVE || _callState.value == CallState.CONNECTING)
+                ) {
+                    Log.d(TAG, "Reconnecting: Auto-accepting call:ringing because we are already ACTIVE")
+                    _callId.value = payload.optString("call_id")
+                    acceptCall()
+                    return
+                }
+
                 _callId.value = payload.optString("call_id")
-                _callState.value = CallState.RINGING
+                setCallState(CallState.RINGING)
                 Log.d(TAG, "CallLog :ringing callId=${_callId.value}")
                 if (isOutgoingCall) {
                     com.inride.client.core.network.call.ringtone.CallRingtoneManager.startOutgoingRinging(
@@ -261,7 +323,7 @@ class CallViewModel @Inject constructor(
                     _callId.value = cid
                 }
                 com.inride.client.core.network.call.ringtone.CallRingtoneManager.stopRinging()
-                _callState.value = CallState.CONNECTING
+                setCallState(CallState.CONNECTING)
                 
                 if (isOutgoingCall) {
                     // Callee accepted our OUTGOING call — now create and send the offer.
@@ -452,7 +514,7 @@ class CallViewModel @Inject constructor(
         _carModel.value = carModel
         _carColor.value = carColor
         _licensePlate.value = licensePlate
-        _callState.value = CallState.INCOMING
+        setCallState(CallState.INCOMING)
         iceRestartCount = 0
 
         // Bug Fix (Bug 2): If this ViewModel was reused via onNewIntent() on a finishing
@@ -497,7 +559,7 @@ class CallViewModel @Inject constructor(
 
         // Ensure state is CONNECTING while WebRTC sets up (especially for incoming calls)
         if (_callState.value == CallState.IDLE) {
-            _callState.value = CallState.CONNECTING
+            setCallState(CallState.CONNECTING)
         }
 
         // Recovery: if call:offer was stored but the processing coroutine was cancelled
@@ -552,7 +614,7 @@ class CallViewModel @Inject constructor(
         isOutgoingCall = true
         _engagementId.value = eid
         _callerName.value = calleeDisplayName
-        _callState.value = CallState.RINGING
+        setCallState(CallState.RINGING)
         _carModel.value = carModel
         _carColor.value = carColor
         _licensePlate.value = licensePlate
@@ -594,7 +656,7 @@ class CallViewModel @Inject constructor(
 
         com.inride.client.core.network.call.ringtone.CallRingtoneManager.stopRinging()
         socketManager.acceptCall(eid, cid)
-        _callState.value = CallState.CONNECTING
+        setCallState(CallState.CONNECTING)
 
         // Do NOT call processOffer here! IncomingCallActivity is about to be destroyed.
         // If we call it, webRtcManager.clearPendingOffer() runs, but then the coroutine
@@ -616,7 +678,7 @@ class CallViewModel @Inject constructor(
         webRtcJobConnection?.cancel()
         disconnectedWatchdog?.cancel()
         webRtcManager.closeConnection()
-        _callState.value = CallState.ENDED
+        setCallState(CallState.ENDED)
         com.inride.client.core.util.MyApplication.isCallActive = false
 
         // Delay socket disconnect so call:rejected can be flushed once the socket connects.
@@ -658,7 +720,7 @@ class CallViewModel @Inject constructor(
         // throw CancellationException and abort the rest of the function!
         val prevState = _callState.value
         if (prevState == CallState.ENDED) return
-        _callState.value = CallState.ENDED
+        setCallState(CallState.ENDED)
         
         com.inride.client.core.util.MyApplication.isCallActive = false
         com.inride.client.core.network.call.ringtone.CallRingtoneManager.stopRinging()

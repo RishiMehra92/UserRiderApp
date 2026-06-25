@@ -54,29 +54,37 @@ class ActiveCallActivity : ComponentActivity() {
         val hasPermission = androidx.core.content.ContextCompat.checkSelfPermission(this, android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED
         viewModel.hasAudioPermission = hasPermission
 
-        if (isOutgoing) {
-            val calleeId          = intent.getStringExtra("calleeId") ?: ""
-            val calleeRole        = intent.getStringExtra("calleeRole") ?: "admin"
-            val calleeDisplayName = intent.getStringExtra("calleeDisplayName") ?: "Unknown"
-            val callerRole        = intent.getStringExtra("callerRole") ?: "driver"
-            val callerNameStr     = intent.getStringExtra("callerName") ?: "Driver"
-            val carModel          = intent.getStringExtra("carModel") ?: ""
-            val carColor          = intent.getStringExtra("carColor") ?: ""
-            val licensePlate      = intent.getStringExtra("licensePlate") ?: ""
-            val driverProfileUrl  = intent.getStringExtra("driverProfileUrl")
-            viewModel.initOutgoingCall(
-                eid               = engId,
-                calleeId          = calleeId,
-                calleeRole        = calleeRole,
-                calleeDisplayName = calleeDisplayName,
-                callerRole        = callerRole,
-                callerName        = callerNameStr,
-                carModel          = carModel,
-                carColor          = carColor,
-                licensePlate      = licensePlate,
-                driverProfileUrl  = driverProfileUrl
-            )
-        } else {
+        val launchOutgoingCall = {
+            if (isOutgoing) {
+                val calleeId          = intent.getStringExtra("calleeId") ?: ""
+                val calleeRole        = intent.getStringExtra("calleeRole") ?: "admin"
+                val calleeDisplayName = intent.getStringExtra("calleeDisplayName") ?: "Unknown"
+                val callerRole        = intent.getStringExtra("callerRole") ?: "driver"
+                val callerNameStr     = intent.getStringExtra("callerName") ?: "Driver"
+                val carModel          = intent.getStringExtra("carModel") ?: ""
+                val carColor          = intent.getStringExtra("carColor") ?: ""
+                val licensePlate      = intent.getStringExtra("licensePlate") ?: ""
+                val driverProfileUrl  = intent.getStringExtra("driverProfileUrl")
+                viewModel.initOutgoingCall(
+                    eid               = engId,
+                    calleeId          = calleeId,
+                    calleeRole        = calleeRole,
+                    calleeDisplayName = calleeDisplayName,
+                    callerRole        = callerRole,
+                    callerName        = callerNameStr,
+                    carModel          = carModel,
+                    carColor          = carColor,
+                    licensePlate      = licensePlate,
+                    driverProfileUrl  = driverProfileUrl
+                )
+            }
+        }
+
+        if (hasPermission) {
+            launchOutgoingCall()
+        }
+
+        if (!isOutgoing) {
             val callerNameStr = intent.getStringExtra("callerName") ?: "Unknown"
             val callerImageStr = intent.getStringExtra("callerImage") ?: ""
             val callId        = intent.getStringExtra("callId")
@@ -98,6 +106,7 @@ class ActiveCallActivity : ComponentActivity() {
 
             val callState       by viewModel.callState.collectAsState()
             val callerName      by viewModel.callerName.collectAsState()
+            val callDurationSeconds by viewModel.callDurationSeconds.collectAsState()
             val isMuted         by viewModel.isMuted.collectAsState()
             val isSpeakerOn     by viewModel.isSpeakerOn.collectAsState()
             val carModel        by viewModel.carModel.collectAsState()
@@ -124,6 +133,7 @@ class ActiveCallActivity : ComponentActivity() {
                     hasPermission = true
                     viewModel.hasAudioPermission = true
                     startCallForegroundService()
+                    launchOutgoingCall()
                     viewModel.processPendingOfferIfAny()
                 }
             }
@@ -188,6 +198,7 @@ class ActiveCallActivity : ComponentActivity() {
                     carColor         = carColor,
                     licensePlate     = licensePlate,
                     callState        = callState,
+                    callDurationSeconds = callDurationSeconds,
                     isMuted          = isMuted,
                     isSpeakerOn      = isSpeakerOn,
                     onMuteToggle     = { viewModel.toggleMute() },
@@ -202,6 +213,7 @@ class ActiveCallActivity : ComponentActivity() {
                     carColor      = carColor,
                     licensePlate  = licensePlate,
                     callState     = callState,
+                    callDurationSeconds = callDurationSeconds,
                     isMuted       = isMuted,
                     isSpeakerOn   = isSpeakerOn,
                     onMuteToggle  = { viewModel.toggleMute() },
@@ -244,23 +256,14 @@ fun ActiveCallScreen(
     carColor: String,
     licensePlate: String,
     callState: CallState,
+    callDurationSeconds: Int,
     isMuted: Boolean,
     isSpeakerOn: Boolean,
     onMuteToggle: () -> Unit,
     onSpeakerToggle: () -> Unit,
     onEndCall: () -> Unit
 ) {
-    var timerSeconds by remember { mutableStateOf(0) }
-    LaunchedEffect(callState) {
-        timerSeconds = 0
-        if (callState == CallState.ACTIVE) {
-            while (true) {
-                delay(1000)
-                timerSeconds++
-            }
-        }
-    }
-    val timeString = String.format("%02d:%02d", timerSeconds / 60, timerSeconds % 60)
+    val timeString = String.format("%02d:%02d", callDurationSeconds / 60, callDurationSeconds % 60)
 
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -441,23 +444,14 @@ fun OutgoingCallScreen(
     carColor: String,
     licensePlate: String,
     callState: CallState,
+    callDurationSeconds: Int,
     isMuted: Boolean,
     isSpeakerOn: Boolean,
     onMuteToggle: () -> Unit,
     onSpeakerToggle: () -> Unit,
     onCancelCall: () -> Unit
 ) {
-    var timerSeconds by remember { mutableStateOf(0) }
-    LaunchedEffect(callState) {
-        timerSeconds = 0
-        if (callState == CallState.ACTIVE) {
-            while (true) {
-                delay(1000)
-                timerSeconds++
-            }
-        }
-    }
-    val timeString = String.format("%02d:%02d", timerSeconds / 60, timerSeconds % 60)
+    val timeString = String.format("%02d:%02d", callDurationSeconds / 60, callDurationSeconds % 60)
 
     Surface(
         modifier = Modifier.fillMaxSize(),

@@ -35,6 +35,28 @@ class IncomingCallActivity : ComponentActivity() {
 
     private val viewModel: CallViewModel by viewModels()
 
+    /**
+     * Set to true when the user taps "Go to Settings" in the mic-permission dialog.
+     * Checked in onResume() — if permission is granted on return, auto-accept the call.
+     * This prevents the call from being ended during the Settings round-trip.
+     */
+    private var pendingAcceptAfterPermission = false
+
+    override fun onResume() {
+        super.onResume()
+        if (pendingAcceptAfterPermission) {
+            pendingAcceptAfterPermission = false
+            val granted = androidx.core.content.ContextCompat.checkSelfPermission(
+                this, android.Manifest.permission.RECORD_AUDIO
+            ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+            if (granted) {
+                // User returned from Settings and granted mic permission — auto-accept.
+                viewModel.acceptCall()
+            }
+            // If still denied, the incoming call screen stays visible. User can tap Accept again.
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -97,6 +119,7 @@ class IncomingCallActivity : ComponentActivity() {
             viewModel.acceptCall()
         } else if (intent.action == "ACTION_DECLINE_CALL") {
             viewModel.rejectCall()
+            Preferences.save(this, Preferences.KEY_PENDING_INCOMING_CALL, "")
             finish()
             return
         }
@@ -104,9 +127,9 @@ class IncomingCallActivity : ComponentActivity() {
         setContent {
             val callState by viewModel.callState.collectAsState()
             val callerName by viewModel.callerName.collectAsState()
-            var showSettingsDialog by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+            var showSettingsDialog by remember { mutableStateOf(false) }
 
-            LaunchedEffect(callState) {
+            LaunchedEffect(callState, showSettingsDialog) {
                 if (callState == CallState.CONNECTING || callState == CallState.ACTIVE) {
                     val activeIntent =
                         Intent(this@IncomingCallActivity, ActiveCallActivity::class.java).apply {
@@ -123,7 +146,11 @@ class IncomingCallActivity : ComponentActivity() {
                     startActivity(activeIntent)
                     finish()
                 } else if (callState == CallState.ENDED) {
-                    if (!showSettingsDialog) {
+                    // Don't auto-finish if the user is in the Settings permission-grant flow.
+                    // Wait until they return — onResume() will handle it.
+                    if (!showSettingsDialog && !pendingAcceptAfterPermission) {
+                        kotlinx.coroutines.delay(500)
+                        Preferences.save(this@IncomingCallActivity, Preferences.KEY_PENDING_INCOMING_CALL, "")
                         finish()
                     }
                 }
@@ -138,11 +165,31 @@ class IncomingCallActivity : ComponentActivity() {
                 showSettingsDialog = showSettingsDialog,
                 onShowSettingsDialogChanged = { showSettingsDialog = it },
                 onAccept = { viewModel.acceptCall() },
-                onReject = { 
-                    viewModel.rejectCall() 
-                    if (!showSettingsDialog) {
-                        finish()
+                onReject = {
+                    viewModel.rejectCall()
+                },
+                onGoToSettings = {
+                    // User wants to grant mic permission in app settings.
+                    // Set flag so onResume() auto-accepts when they return with permission granted.
+                    // The call is NOT rejected here.
+                    pendingAcceptAfterPermission = true
+                    // Try to open the app's permissions page directly (shows Microphone toggle).
+                    // Falls back to app info if the direct permissions intent isn't available.
+                    try {
+                        val permissionsIntent = Intent("android.settings.APP_PERMISSIONS").apply {
+                            putExtra("package", packageName)
+                        }
+                        startActivity(permissionsIntent)
+                    } catch (e: Exception) {
+                        val appInfoIntent = Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                            data = android.net.Uri.fromParts("package", packageName, null)
+                        }
+                        startActivity(appInfoIntent)
                     }
+                },
+                onFinishActivity = {
+                    Preferences.save(this@IncomingCallActivity, Preferences.KEY_PENDING_INCOMING_CALL, "")
+                    finish()
                 }
             )
         }
@@ -161,7 +208,7 @@ class IncomingCallActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         (getSystemService(android.app.NotificationManager::class.java)).cancel(330)
-        
+
         val engagementId = intent?.getStringExtra("engagement_id") ?: intent?.getStringExtra("EXTRA_ENGAGEMENT_ID") ?: ""
         val callId = intent?.getStringExtra("call_id") ?: intent?.getStringExtra("EXTRA_CALL_ID") ?: ""
         val callerName = intent?.getStringExtra("caller_name") ?: intent?.getStringExtra("EXTRA_CALLER_NAME") ?: "Unknown"
@@ -170,7 +217,7 @@ class IncomingCallActivity : ComponentActivity() {
         val carModel = intent?.getStringExtra("EXTRA_CAR_MODEL") ?: ""
         val carColor = intent?.getStringExtra("EXTRA_CAR_COLOR") ?: ""
         val licensePlate = intent?.getStringExtra("EXTRA_LICENSE_PLATE") ?: ""
-        
+
         if (engagementId.isNotEmpty() || callId.isNotEmpty()) {
             viewModel.initCall(engagementId, callId, callerName, callerImage, callerRole, carModel, carColor, licensePlate)
         }
@@ -179,6 +226,7 @@ class IncomingCallActivity : ComponentActivity() {
             viewModel.acceptCall()
         } else if (intent?.action == "ACTION_DECLINE_CALL") {
             viewModel.rejectCall()
+            Preferences.save(this, Preferences.KEY_PENDING_INCOMING_CALL, "")
             finish()
         }
     }
@@ -194,7 +242,9 @@ fun IncomingCallScreen(
     showSettingsDialog: Boolean,
     onShowSettingsDialogChanged: (Boolean) -> Unit,
     onAccept: () -> Unit,
-    onReject: () -> Unit
+    onReject: () -> Unit,
+    onGoToSettings: () -> Unit,
+    onFinishActivity: () -> Unit
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val activity = context as? androidx.activity.ComponentActivity
@@ -205,43 +255,52 @@ fun IncomingCallScreen(
         if (isGranted) {
             onAccept()
         } else {
-            val shouldShowRationale = activity?.let { androidx.core.app.ActivityCompat.shouldShowRequestPermissionRationale(it, android.Manifest.permission.RECORD_AUDIO) } ?: true
+            // shouldShowRationale == false means "don't ask again" — must go to Settings
+            val shouldShowRationale = activity?.let {
+                androidx.core.app.ActivityCompat.shouldShowRequestPermissionRationale(
+                    it, android.Manifest.permission.RECORD_AUDIO
+                )
+            } ?: true
             if (!shouldShowRationale) {
+                // Show dialog with Settings option. Do NOT reject the call yet.
                 onShowSettingsDialogChanged(true)
-                onReject()
             } else {
-                android.widget.Toast.makeText(context, "Microphone permission is required to answer the call.", android.widget.Toast.LENGTH_LONG).show()
-                onReject()
+                android.widget.Toast.makeText(
+                    context,
+                    "Microphone permission is required to answer the call.",
+                    android.widget.Toast.LENGTH_LONG
+                ).show()
+                // Rationale can be shown again — don't end the call, let user try once more
             }
         }
     }
 
     if (showSettingsDialog) {
-        androidx.compose.material3.AlertDialog(
-            onDismissRequest = { 
+        AlertDialog(
+            onDismissRequest = {
+                // User pressed back or tapped outside the dialog.
+                // Just close — do NOT reject the call. Screen stays visible; user can tap Accept again.
                 onShowSettingsDialogChanged(false)
-                activity?.finish()
             },
-            title = { androidx.compose.material3.Text("Permission Required") },
-            text = { androidx.compose.material3.Text("Microphone access is required to answer calls. Please enable it in Settings.") },
+            title = { Text("Permission Required") },
+            text = { Text("Microphone access is required to answer calls. Please enable it in Settings.") },
             confirmButton = {
-                androidx.compose.material3.TextButton(onClick = {
+                TextButton(onClick = {
                     onShowSettingsDialogChanged(false)
-                    val intent = android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-                        data = android.net.Uri.parse("package:" + context.packageName)
-                    }
-                    context.startActivity(intent)
-                    activity?.finish()
+                    // Delegate to Activity — it sets pendingAcceptAfterPermission before launching Settings.
+                    // Call is NOT rejected here.
+                    onGoToSettings()
                 }) {
-                    androidx.compose.material3.Text("Go to Settings")
+                    Text("Go to Settings")
                 }
             },
             dismissButton = {
-                androidx.compose.material3.TextButton(onClick = { 
+                TextButton(onClick = {
                     onShowSettingsDialogChanged(false)
-                    activity?.finish()
+                    // Explicit "Cancel" — user consciously chose not to answer the call
+                    onReject()
                 }) {
-                    androidx.compose.material3.Text("Cancel")
+                    Text("Cancel")
                 }
             }
         )
