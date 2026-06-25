@@ -837,5 +837,6 @@
 
     <string name="passenger_calling">Passenger is calling...</string>
     <string name="incoming_call">Incoming Call</string>
+    <string name="return_to_call">Return to call</string>
 </resources>
 

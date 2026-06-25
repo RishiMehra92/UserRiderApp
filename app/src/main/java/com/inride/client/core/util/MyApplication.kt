@@ -34,6 +34,8 @@ import com.inride.client.core.network.socket.SocketConstant
 import com.inride.client.core.network.socket.SocketSessionController
 
 import io.socket.client.Socket
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import org.json.JSONObject
 import retrofit2.Call
 import retrofit2.Callback
@@ -425,7 +427,11 @@ open class MyApplication : MultiDexApplication(), Application.ActivityLifecycleC
 
 
     companion object {
-        var isCallActive: Boolean = false
+        private val isCallActiveState = androidx.compose.runtime.mutableStateOf(false)
+        @JvmStatic
+        var isCallActive: Boolean
+            get() = isCallActiveState.value
+            set(value) { isCallActiveState.value = value }
         
         private var mInstance: MyApplication? = null
         

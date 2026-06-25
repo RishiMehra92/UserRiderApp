@@ -5257,6 +5257,8 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
 
         // Restore incoming call screen if the user killed the app mid-ring and relaunched
         checkAndRestorePendingIncomingCall()
+        // Restore active call screen if the user killed the app while on a call
+        checkAndRestoreActiveCall()
 
         // Clear any stale notifications from the system tray when the app is foregrounded
         androidx.core.app.NotificationManagerCompat.from(this).cancelAll()
@@ -5410,10 +5412,57 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 putExtra("EXTRA_CALLER_NAME",   callData.optString("caller_name", "Driver"))
                 putExtra("EXTRA_CALLER_ROLE",   callData.optString("caller_role", "driver"))
                 putExtra("EXTRA_CALLER_IMAGE",  callData.optString("caller_image", ""))
+                putExtra("EXTRA_CAR_MODEL",     callData.optString("car_model", ""))
+                putExtra("EXTRA_CAR_COLOR",     callData.optString("car_color", ""))
+                putExtra("EXTRA_LICENSE_PLATE", callData.optString("license_plate", ""))
             }
             startActivity(intent)
         } catch (e: Exception) {
             Preferences.save(this, Preferences.KEY_PENDING_INCOMING_CALL, "")
+        }
+    }
+
+    /**
+     * If the user killed the app while on an active WebRTC call, the call data was
+     * persisted to SharedPreferences. On relaunch, HomeActivity restores the call screen.
+     */
+    private fun checkAndRestoreActiveCall() {
+        val activeJson = Preferences.get(this, Preferences.KEY_ACTIVE_CALL_DATA)
+        if (activeJson.isNullOrEmpty()) return
+        try {
+            val callData = org.json.JSONObject(activeJson)
+            val timestamp = callData.optLong("timestamp", 0L)
+            val age = System.currentTimeMillis() - timestamp
+            
+            // Allow restoration if the call data is less than 30 minutes old
+            // (Assuming a call won't last longer than 30 mins after app kill)
+            if (age > 1800_000L || MyApplication.isCallActive) {
+                Preferences.save(this, Preferences.KEY_ACTIVE_CALL_DATA, "")
+                return
+            }
+
+            val intent = Intent(this, com.inride.client.presentation.call.ui.ActiveCallActivity::class.java).apply {
+                putExtra("engagementId",      callData.optString("engagementId"))
+                putExtra("callId",            callData.optString("callId"))
+                putExtra("callerName",        callData.optString("callerName"))
+                putExtra("callerImage",       callData.optString("callerImage"))
+                putExtra("callerRole",        callData.optString("callerRole"))
+                putExtra("carModel",          callData.optString("carModel"))
+                putExtra("carColor",          callData.optString("carColor"))
+                putExtra("licensePlate",      callData.optString("licensePlate"))
+                val isOutgoing = callData.optBoolean("isOutgoing", false)
+                putExtra("isOutgoing",        isOutgoing)
+                if (isOutgoing) {
+                    putExtra("calleeId",          callData.optString("calleeId"))
+                    putExtra("calleeRole",        callData.optString("callerRole")) // Role on server is callerRole
+                    putExtra("calleeDisplayName", callData.optString("callerName"))
+                    putExtra("callerRole",        callData.optString("callerRoleSent"))
+                    putExtra("callerName",        callData.optString("callerNameSent"))
+                }
+            }
+            startActivity(intent)
+        } catch (e: Exception) {
+            Preferences.save(this, Preferences.KEY_ACTIVE_CALL_DATA, "")
         }
     }
 

@@ -42,6 +42,7 @@ import androidx.compose.foundation.border
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.filled.Phone
 import com.inride.client.R
 import com.inride.client.presentation.arriving.model.ArrivingUiState
 import com.inride.client.presentation.arriving.model.RidePhase
@@ -190,6 +191,37 @@ fun ArrivingDriverScreenContent(
                     fontWeight = FontWeight.Bold,
                     fontSize = 16.sp
                 )
+            }
+        }
+
+        // ── Active Call Bar ──
+        if (com.inride.client.core.util.MyApplication.isCallActive && !state.isReallocating) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = if (state.callbackTimerSeconds > 0) 55.dp else 0.dp)
+                    .height(55.dp)
+                    .background(com.inride.client.presentation.theme.InRideColors.BlueLight)
+                    .clickable { onCallDriver() }
+                    .padding(top = 12.dp)
+                    .padding(horizontal = 16.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.Default.Phone,
+                        contentDescription = null,
+                        tint = Color.White,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Spacer(modifier = Modifier.width(12.dp))
+                    PoppinsText(
+                        text = stringResource(R.string.return_to_call),
+                        color = Color.White,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 16.sp
+                    )
+                }
             }
         }
         // ── Back Button Removed ──

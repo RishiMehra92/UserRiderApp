@@ -73,6 +73,8 @@ object Preferences {
     @JvmField var KEY_INAPP_POPUP_DATA = "KEY_INAPP_POPUP_DATA"
     /** JSON blob saved when an incoming WebRTC call arrives; cleared on accept/reject/destroy */
     @JvmField var KEY_PENDING_INCOMING_CALL = "KEY_PENDING_INCOMING_CALL"
+    /** JSON blob saved when a WebRTC call becomes active; cleared on end/reject */
+    @JvmField var KEY_ACTIVE_CALL_DATA = "KEY_ACTIVE_CALL_DATA"
     @JvmField var SELECTED_DATE = "SELECTED_DATE"
     @JvmField var SELECTED_PLACE = "SELECTED_PLACE"
     @JvmField var SELECTED_PLACE_LENGTH = "SELECTED_PLACE_LENGTH"

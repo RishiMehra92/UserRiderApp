@@ -507,6 +507,7 @@ class CallViewModel @Inject constructor(
         licensePlate: String = ""
     ) {
         com.inride.client.core.util.MyApplication.isCallActive = true
+        saveActiveCallData(eid, cid, name, image, role, carModel, carColor, licensePlate, false)
         _engagementId.value = eid
         if (!cid.isNullOrEmpty()) _callId.value = cid
         _callerName.value = name
@@ -543,6 +544,7 @@ class CallViewModel @Inject constructor(
     fun bindCallData(eid: String, cid: String?, name: String, image: String, role: String,
                      carModel: String = "", carColor: String = "", licensePlate: String = "") {
         com.inride.client.core.util.MyApplication.isCallActive = true
+        saveActiveCallData(eid, cid, name, image, role, carModel, carColor, licensePlate, false)
         isActiveScreen = true
         _engagementId.value = eid
         if (!cid.isNullOrEmpty()) _callId.value = cid
@@ -610,6 +612,7 @@ class CallViewModel @Inject constructor(
         driverProfileUrl: String? = null
     ) {
         com.inride.client.core.util.MyApplication.isCallActive = true
+        saveActiveCallData(eid, null, calleeDisplayName, driverProfileUrl ?: "", calleeRole, carModel, carColor, licensePlate, true, calleeId, callerRole, callerName)
         isActiveScreen = true
         isOutgoingCall = true
         _engagementId.value = eid
@@ -666,6 +669,7 @@ class CallViewModel @Inject constructor(
 
     fun rejectCall() {
         val eid = _engagementId.value ?: return
+        clearActiveCallData()
         com.inride.client.core.network.call.ringtone.CallRingtoneManager.stopRinging()
         socketManager.rejectCall(eid)    // call:rejected  — server records the rejection
         socketManager.endCall(eid)       // call:ended    — general call termination signal
@@ -714,6 +718,7 @@ class CallViewModel @Inject constructor(
 
     fun endCall() {
         val eid = _engagementId.value
+        clearActiveCallData()
         
         // Fix: Set state to ENDED immediately to trigger UI updates.
         // If endCall() is called from within socketJob, cancelling it below will
@@ -745,6 +750,54 @@ class CallViewModel @Inject constructor(
         webRtcJobConnection?.cancel()
         disconnectedWatchdog?.cancel()
         acceptRetryJob?.cancel()
+    }
+
+    private fun clearActiveCallData() {
+        com.inride.client.core.common.Preferences.save(
+            com.inride.client.core.util.MyApplication.getInstance(),
+            com.inride.client.core.common.Preferences.KEY_ACTIVE_CALL_DATA,
+            ""
+        )
+    }
+
+    private fun saveActiveCallData(
+        eid: String,
+        cid: String?,
+        name: String,
+        image: String,
+        role: String,
+        carModel: String,
+        carColor: String,
+        licensePlate: String,
+        isOutgoing: Boolean,
+        calleeId: String? = null,
+        callerRole: String? = null,
+        callerName: String? = null
+    ) {
+        try {
+            val json = JSONObject().apply {
+                put("engagementId", eid)
+                put("callId", cid ?: "")
+                put("callerName", name)
+                put("callerImage", image)
+                put("callerRole", role)
+                put("carModel", carModel)
+                put("carColor", carColor)
+                put("licensePlate", licensePlate)
+                put("isOutgoing", isOutgoing)
+                put("calleeId", calleeId ?: "")
+                put("callerRoleSent", callerRole ?: "")
+                put("callerNameSent", callerName ?: "")
+                put("timestamp", System.currentTimeMillis())
+            }
+            com.inride.client.core.common.Preferences.save(
+                com.inride.client.core.util.MyApplication.getInstance(),
+                com.inride.client.core.common.Preferences.KEY_ACTIVE_CALL_DATA,
+                json.toString()
+            )
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to save active call data", e)
+        }
     }
 
     override fun onCleared() {
