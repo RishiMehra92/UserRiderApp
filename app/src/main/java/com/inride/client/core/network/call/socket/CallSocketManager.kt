@@ -154,6 +154,7 @@ class CallSocketManager @Inject constructor(
             off("call:cancelled")
             off("call:cancel")
             off("call:error")
+            off("call:busy")
         }
         
         // CLEAR REPLAY CACHE so new ViewModel doesn't get old events (like call:answer)
@@ -178,11 +179,27 @@ class CallSocketManager @Inject constructor(
                 val data = args[0] as JSONObject
                 data.put("_event_name", eventName)
                 
-                if (eventName == "call:ended" || eventName == "call:end" || eventName == "call:rejected" || eventName == "call:reject" || eventName == "call:cancelled" || eventName == "call:cancel") {
+                if (eventName == "call:ended" || eventName == "call:end" || eventName == "call:rejected" || eventName == "call:reject" || eventName == "call:cancelled" || eventName == "call:cancel" || eventName == "call:busy" || eventName == "call:missed" || eventName == "call:accepted" || eventName == "call:accept") {
                     if (System.currentTimeMillis() - lastResetTime < 2000L) {
                         Log.w("CallLog", "Ignoring stale terminal event $eventName right after reset (loop-back).")
                         return@Listener
                     }
+                    
+                    // Clear persisted call data on true terminal events (so it doesn't reappear if the app is reopened)
+                    // We specifically do NOT clear it for "call:accepted" because the active call screen needs it.
+                    if (eventName != "call:accepted" && eventName != "call:accept") {
+                        com.inride.client.core.common.Preferences.save(
+                            context,
+                            com.inride.client.core.common.Preferences.KEY_ACTIVE_CALL_DATA,
+                            ""
+                        )
+                    }
+
+                    // Stop IncomingCallForegroundService on any terminal event (or if accepted elsewhere)
+                    val stopIntent = android.content.Intent(context, com.inride.client.core.network.call.service.IncomingCallForegroundService::class.java).apply {
+                        action = com.inride.client.core.network.call.service.IncomingCallForegroundService.ACTION_STOP
+                    }
+                    context.startService(stopIntent)
                 }
 
                 Log.e("CallLog", "⬇️ Received call event: $eventName | data: $data")
@@ -198,6 +215,17 @@ class CallSocketManager @Inject constructor(
             } catch (e: Exception) {
                 Log.e("CallLog", "❌ Error parsing call event $eventName", e)
             }
+        }
+    }
+
+    fun stopForegroundService() {
+        try {
+            val stopIntent = android.content.Intent(context, com.inride.client.core.network.call.service.IncomingCallForegroundService::class.java).apply {
+                action = com.inride.client.core.network.call.service.IncomingCallForegroundService.ACTION_STOP
+            }
+            context.startService(stopIntent)
+        } catch (e: Exception) {
+            Log.e("CallLog", "Failed to stop foreground service: ${e.message}")
         }
     }
 
@@ -227,7 +255,7 @@ class CallSocketManager @Inject constructor(
             val events = listOf(
                 "call:ringing", "call:incoming", "call:accepted", "call:accept",
                 "call:offer", "call:answer", "call:ice", "call:rejected", "call:reject",
-                "call:missed", "call:ended", "call:end", "call:cancelled", "call:cancel", "call:error"
+                "call:missed", "call:ended", "call:end", "call:cancelled", "call:cancel", "call:error", "call:busy"
             )
             for (event in events) {
                 off(event)
@@ -289,25 +317,89 @@ class CallSocketManager @Inject constructor(
             off("call:cancelled")
             off("call:cancel")
             off("call:error")
+            off("call:busy")
         }
     }
 
     private fun handleSocketIncoming(data: JSONObject) {
         val isAppInForeground = !com.inride.client.core.util.MyApplication.appMinimized
         if (isAppInForeground) {
+            var carModel = data.optString("car_model", "").takeIf { it != "null" } ?: ""
+            var carColor = data.optString("car_color", "").takeIf { it != "null" } ?: ""
+            var licensePlate = data.optString("license_plate", "").takeIf { it != "null" } ?: ""
+            var callerName = data.optString("caller_name", "Unknown").takeIf { it != "null" } ?: "Unknown"
+            var callerImage = data.optString("caller_image", "").takeIf { it != "null" } ?: ""
+
+            // ── Primary: ArrivingDriverViewModel cache (processed & merged data) ──
+            val cachedModel = com.inride.client.core.util.MyApplication.currentRideCarModel
+            val cachedColor = com.inride.client.core.util.MyApplication.currentRideCarColor
+            val cachedPlate = com.inride.client.core.util.MyApplication.currentRideLicensePlate
+            val cachedDriverName = com.inride.client.core.util.MyApplication.currentRideDriverName
+            val cachedDriverImage = com.inride.client.core.util.MyApplication.currentRideDriverImage
+
+            if (carModel.isBlank() && cachedModel.isNotBlank()) carModel = cachedModel
+            if (carColor.isBlank() && cachedColor.isNotBlank()) carColor = cachedColor
+            if (licensePlate.isBlank() && cachedPlate.isNotBlank()) licensePlate = cachedPlate
+            if ((callerName.isBlank() || callerName == "Unknown") && cachedDriverName.isNotBlank()) callerName = cachedDriverName
+            if (callerImage.isBlank() && cachedDriverImage.isNotBlank()) callerImage = cachedDriverImage
+
+            // ── Secondary fallback: LAST_ENGAGEMENT_DATA ──────────────────────────
+            if (carModel.isBlank() || licensePlate.isBlank()) {
+                try {
+                    val engagementJson = com.inride.client.core.common.Preferences.get(context, com.inride.client.core.common.Preferences.LAST_ENGAGEMENT_DATA)
+                    if (!engagementJson.isNullOrEmpty()) {
+                        val engagementInfo = com.google.gson.Gson().fromJson(
+                            engagementJson,
+                            com.inride.client.domain.models.LoginOtp.LastEngagementInfo::class.java
+                        )
+                        if (carModel.isBlank()) {
+                            val brand = engagementInfo.vehicle_brand?.takeIf { it != "null" } ?: ""
+                            val model = engagementInfo.vehicle_model?.takeIf { it != "null" } ?: engagementInfo.vehicleName ?: ""
+                            carModel = buildString {
+                                if (brand.isNotBlank()) append(brand)
+                                if (model.isNotBlank()) {
+                                    if (isNotBlank()) append(" ")
+                                    append(model)
+                                }
+                            }.trim()
+                        }
+                        if (carColor.isBlank()) {
+                            carColor = engagementInfo.vehicle_color?.takeIf { it != "null" } ?: ""
+                        }
+                        if (licensePlate.isBlank()) {
+                            licensePlate = com.inride.client.presentation.arriving.util.PlateMapper.getPlainPlateString(
+                                ps = engagementInfo.plateStructure,
+                                fallback = engagementInfo.vehicleNo ?: engagementInfo.driverCarNo ?: "",
+                                isArabic = false
+                            ).takeIf { it != "null" } ?: ""
+                        }
+                    }
+                } catch (e: Exception) {
+                    android.util.Log.e("CallLog", "Failed to parse LAST_ENGAGEMENT_DATA: ${e.message}")
+                }
+            }
+
             val intent = android.content.Intent(context, com.inride.client.presentation.call.ui.IncomingCallActivity::class.java).apply {
                 flags = android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP
                 putExtra("EXTRA_ENGAGEMENT_ID", data.optString("engagement_id"))
                 putExtra("EXTRA_CALL_ID", data.optString("call_id"))
                 putExtra("EXTRA_CALLER_ID", data.optString("caller_id"))
-                putExtra("EXTRA_CALLER_NAME", data.optString("caller_name", "Unknown"))
-                putExtra("EXTRA_CALLER_ROLE", data.optString("caller_role", "customer"))
-                putExtra("EXTRA_CALLER_IMAGE", data.optString("caller_image", ""))
-                putExtra("EXTRA_CAR_MODEL", data.optString("car_model", ""))
-                putExtra("EXTRA_CAR_COLOR", data.optString("car_color", ""))
-                putExtra("EXTRA_LICENSE_PLATE", data.optString("license_plate", ""))
+                putExtra("EXTRA_CALLER_NAME", callerName)
+                putExtra("EXTRA_CALLER_ROLE", data.optString("caller_role", "driver"))
+                putExtra("EXTRA_CALLER_IMAGE", callerImage)
+                putExtra("EXTRA_CAR_MODEL", carModel)
+                putExtra("EXTRA_CAR_COLOR", carColor)
+                putExtra("EXTRA_LICENSE_PLATE", licensePlate)
                 putExtra("EXTRA_IS_INCOMING", true)
             }
+            
+            // Start the Foreground Service to keep ringing alive across app kills
+            val serviceIntent = android.content.Intent(context, com.inride.client.core.network.call.service.IncomingCallForegroundService::class.java).apply {
+                action = com.inride.client.core.network.call.service.IncomingCallForegroundService.ACTION_START
+                putExtras(intent.extras!!)
+            }
+            androidx.core.content.ContextCompat.startForegroundService(context, serviceIntent)
+
             context.startActivity(intent)
         }
     }

@@ -17,10 +17,15 @@ import kotlinx.coroutines.launch
 import com.inride.client.R
 import com.inride.client.presentation.call.ui.ActiveCallActivity
 
+@dagger.hilt.android.AndroidEntryPoint
 class CallForegroundService : Service() {
+
+    @javax.inject.Inject
+    lateinit var callSocketManager: com.inride.client.core.network.call.socket.CallSocketManager
 
     private lateinit var audioManager: AudioManager
     private var audioFocusRequest: AudioFocusRequest? = null
+    private var currentEngagementId: String? = null
 
     override fun onCreate() {
         super.onCreate()
@@ -31,6 +36,7 @@ class CallForegroundService : Service() {
         val action = intent?.action
         if (action == ACTION_START) {
             val engagementId = intent.getStringExtra("engagementId")
+            currentEngagementId = engagementId
             val callId = intent.getStringExtra("callId")
             val callerName = intent.getStringExtra("callerName")
             startForegroundService(engagementId, callId, callerName)
@@ -96,6 +102,9 @@ class CallForegroundService : Service() {
     override fun onTaskRemoved(rootIntent: Intent?) {
         super.onTaskRemoved(rootIntent)
         try {
+            currentEngagementId?.let { engId ->
+                callSocketManager.endCall(engId)
+            }
             com.inride.client.core.util.MyApplication.isCallActive = false
             audioManager.mode = AudioManager.MODE_NORMAL
             audioManager.isSpeakerphoneOn = false

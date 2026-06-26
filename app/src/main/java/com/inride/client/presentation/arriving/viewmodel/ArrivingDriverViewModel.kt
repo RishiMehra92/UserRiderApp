@@ -404,6 +404,25 @@ class ArrivingDriverViewModel @Inject constructor(
             )
         }
 
+        // ── Sync vehicle info cache for call screens ────────────────────────────
+        // After the state update, push the merged driver info into MyApplication so
+        // that CallSocketManager and GCMIntentService can show the correct vehicle
+        // info on incoming call screens without needing to re-parse LAST_ENGAGEMENT_DATA.
+        val updatedInfo = _uiState.value.driverInfo
+        val brandModel = buildString {
+            if (updatedInfo.vehicleBrand.isNotBlank()) append(updatedInfo.vehicleBrand)
+            if (updatedInfo.vehicleModel.isNotBlank()) {
+                if (isNotBlank()) append(" ")
+                append(updatedInfo.vehicleModel)
+            }
+        }.trim().takeIf { it.isNotBlank() } ?: updatedInfo.vehicleModel
+        com.inride.client.core.util.MyApplication.currentRideCarModel = brandModel
+        com.inride.client.core.util.MyApplication.currentRideCarColor = updatedInfo.vehicleColor
+        com.inride.client.core.util.MyApplication.currentRideLicensePlate = updatedInfo.vehiclePlate
+        com.inride.client.core.util.MyApplication.currentRideDriverName = updatedInfo.name
+        com.inride.client.core.util.MyApplication.currentRideDriverImage = updatedInfo.imageUrl
+        Log.d("VehicleCallLog", "[ArrivingDriverViewModel] Cache updated \u2192 model='$brandModel' color='${updatedInfo.vehicleColor}' plate='${updatedInfo.vehiclePlate}' brand='${updatedInfo.vehicleBrand}' rawModel='${updatedInfo.vehicleModel}'")
+
         val newEngagementId = engagement.engagementId?.toString()
         val isNewEngagement = newEngagementId != null && newEngagementId != reallocationOldEngagementId && newEngagementId.isNotBlank() && newEngagementId != "null"
         val driverAvailable = engagement.driverId != null && engagement.driverId != 0

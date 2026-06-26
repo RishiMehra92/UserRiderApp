@@ -23,8 +23,12 @@ object CallRingtoneManager {
         startRingingWithRes(context, R.raw.outgoing_call)
     }
 
+    fun playEndCallSound(context: Context) {
+        startRingingWithRes(context, R.raw.end_call, loop = false)
+    }
+
     @Synchronized
-    private fun startRingingWithRes(context: Context, @RawRes resId: Int) {
+    private fun startRingingWithRes(context: Context, @RawRes resId: Int, loop: Boolean = true) {
         if (player?.isPlaying == true) {
             Log.d(TAG, "startRinging: already playing, skip")
             return
@@ -44,7 +48,7 @@ object CallRingtoneManager {
                 val afd = context.resources.openRawResourceFd(resId)
                 setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
                 afd.close()
-                isLooping = true
+                isLooping = loop
                 prepare()
                 start()
             }

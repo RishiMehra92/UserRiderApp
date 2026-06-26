@@ -19,7 +19,7 @@ import org.webrtc.SessionDescription
 import javax.inject.Inject
 
 enum class CallState {
-    IDLE, INCOMING, RINGING, CONNECTING, ACTIVE, ENDED
+    IDLE, INCOMING, RINGING, CONNECTING, ACTIVE, ENDED, BUSY, REJECTED
 }
 
 @HiltViewModel
@@ -82,6 +82,18 @@ class CallViewModel @Inject constructor(
 
     private val _callerRole = MutableStateFlow<String?>("")
     val callerRole = _callerRole.asStateFlow()
+
+    private val _isUserBusy = MutableStateFlow(false)
+    val isUserBusy: StateFlow<Boolean> = _isUserBusy.asStateFlow()
+
+    private val _isCallRejected = MutableStateFlow(false)
+    val isCallRejected: StateFlow<Boolean> = _isCallRejected.asStateFlow()
+
+    private val _isCallCancelled = MutableStateFlow(false)
+    val isCallCancelled: StateFlow<Boolean> = _isCallCancelled.asStateFlow()
+
+    private val _isPoorConnection = MutableStateFlow(false)
+    val isPoorConnection: StateFlow<Boolean> = _isPoorConnection.asStateFlow()
 
     private val _isMuted = MutableStateFlow(false)
     val isMuted = _isMuted.asStateFlow()
@@ -187,8 +199,10 @@ class CallViewModel @Inject constructor(
                 when (state) {
                     PeerConnection.PeerConnectionState.CONNECTED -> {
                         Log.e(TAG, "✅ ICE CONNECTED — setting CallState.ACTIVE")
-                        iceRestartCount = 0          // successful connection resets restart budget
+                        Log.d(TAG, "✅ ICE CONNECTED successfully")
+                        _isPoorConnection.value = false
                         disconnectedWatchdog?.cancel()
+                        iceRestartCount = 0 // Reset budget after a successful connection
                         setCallState(CallState.ACTIVE)
                     }
 
@@ -215,6 +229,7 @@ class CallViewModel @Inject constructor(
 
                     PeerConnection.PeerConnectionState.DISCONNECTED -> {
                         Log.e(TAG, "⚠️ ICE DISCONNECTED — waiting 10s for auto-recovery")
+                        _isPoorConnection.value = true
                         // Mobile networks briefly drop (cell handoff, tunnel, etc.).
                         // Give WebRTC 10 s to reconnect on its own before forcing a restart.
                         disconnectedWatchdog?.cancel()
@@ -398,7 +413,7 @@ class CallViewModel @Inject constructor(
                 }
             }
 
-            "call:ended", "call:end", "call:rejected", "call:reject", "call:missed", "call:cancelled", "call:cancel" -> {
+            "call:ended", "call:end", "call:rejected", "call:reject", "call:missed", "call:cancelled", "call:cancel", "call:busy" -> {
                 // IDLE guard — drop terminal events replayed to a brand-new ViewModel.
                 //
                 // After endCall() → resetForNextCall(), the socket is kept alive and fresh
@@ -414,6 +429,17 @@ class CallViewModel @Inject constructor(
                     Log.w(TAG, "Dropping stale terminal event '$eventName' received in IDLE state (previous call loop-back)")
                     return
                 }
+
+                if (eventName == "call:busy") {
+                    _isUserBusy.value = true
+                    setCallState(CallState.BUSY)
+                } else if (eventName == "call:rejected" || eventName == "call:reject") {
+                    _isCallRejected.value = true
+                    setCallState(CallState.REJECTED)
+                } else if (eventName == "call:cancelled" || eventName == "call:cancel") {
+                    _isCallCancelled.value = true
+                }
+
                 endCall()
             }
 
@@ -507,6 +533,8 @@ class CallViewModel @Inject constructor(
         licensePlate: String = ""
     ) {
         com.inride.client.core.util.MyApplication.isCallActive = true
+        com.inride.client.core.util.MyApplication.ongoingEngagementId = eid
+        com.inride.client.core.util.MyApplication.ongoingCallId = cid
         saveActiveCallData(eid, cid, name, image, role, carModel, carColor, licensePlate, false)
         _engagementId.value = eid
         if (!cid.isNullOrEmpty()) _callId.value = cid
@@ -544,6 +572,8 @@ class CallViewModel @Inject constructor(
     fun bindCallData(eid: String, cid: String?, name: String, image: String, role: String,
                      carModel: String = "", carColor: String = "", licensePlate: String = "") {
         com.inride.client.core.util.MyApplication.isCallActive = true
+        com.inride.client.core.util.MyApplication.ongoingEngagementId = eid
+        com.inride.client.core.util.MyApplication.ongoingCallId = cid
         saveActiveCallData(eid, cid, name, image, role, carModel, carColor, licensePlate, false)
         isActiveScreen = true
         _engagementId.value = eid
@@ -612,6 +642,7 @@ class CallViewModel @Inject constructor(
         driverProfileUrl: String? = null
     ) {
         com.inride.client.core.util.MyApplication.isCallActive = true
+        com.inride.client.core.util.MyApplication.ongoingEngagementId = eid
         saveActiveCallData(eid, null, calleeDisplayName, driverProfileUrl ?: "", calleeRole, carModel, carColor, licensePlate, true, calleeId, callerRole, callerName)
         isActiveScreen = true
         isOutgoingCall = true
@@ -658,6 +689,7 @@ class CallViewModel @Inject constructor(
         val cid = _callId.value
 
         com.inride.client.core.network.call.ringtone.CallRingtoneManager.stopRinging()
+        socketManager.stopForegroundService()
         socketManager.acceptCall(eid, cid)
         setCallState(CallState.CONNECTING)
 
@@ -671,6 +703,7 @@ class CallViewModel @Inject constructor(
         val eid = _engagementId.value ?: return
         clearActiveCallData()
         com.inride.client.core.network.call.ringtone.CallRingtoneManager.stopRinging()
+        socketManager.stopForegroundService()
         socketManager.rejectCall(eid)    // call:rejected  — server records the rejection
         socketManager.endCall(eid)       // call:ended    — general call termination signal
         socketManager.cancelCall(eid)    // call:cancelled — driver screen dismiss hogi

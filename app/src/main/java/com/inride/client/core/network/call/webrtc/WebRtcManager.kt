@@ -151,20 +151,29 @@ class WebRtcManager @Inject constructor(
                 .setUsage(AudioAttributes.USAGE_VOICE_COMMUNICATION)
                 .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
                 .build()
-            val req = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_EXCLUSIVE)
-                .setAudioAttributes(attrs)
-                .setAcceptsDelayedFocusGain(false)
-                .setOnAudioFocusChangeListener { change ->
-                    Log.w(TAG, "Audio focus changed: $change")
-                    if (change == AudioManager.AUDIOFOCUS_LOSS ||
-                        change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) {
-                        // Re-request focus if we lose it (e.g. notification sound)
-                        am.requestAudioFocus(audioFocusRequest!!)
-                        Log.w(TAG, "Audio focus lost — re-requesting")
+            var req: AudioFocusRequest? = null
+            val listener = AudioManager.OnAudioFocusChangeListener { change ->
+                Log.w(TAG, "Audio focus changed: $change")
+                if (change == AudioManager.AUDIOFOCUS_LOSS ||
+                    change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) {
+                    // Re-request focus if we lose it (e.g. notification sound)
+                    try {
+                        req?.let {
+                            am.requestAudioFocus(it)
+                            Log.w(TAG, "Audio focus lost — re-requesting")
+                        }
+                    } catch (e: Exception) {
+                        Log.e(TAG, "Failed to re-request audio focus", e)
                     }
                 }
+            }
+            req = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_EXCLUSIVE)
+                .setAudioAttributes(attrs)
+                .setAcceptsDelayedFocusGain(false)
+                .setOnAudioFocusChangeListener(listener)
                 .build()
-            val result = am.requestAudioFocus(req)
+            
+            val result = am.requestAudioFocus(req!!)
             if (result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED) {
                 audioFocusRequest = req
                 Log.d(TAG, "✅ Audio focus GRANTED (TRANSIENT_EXCLUSIVE)")

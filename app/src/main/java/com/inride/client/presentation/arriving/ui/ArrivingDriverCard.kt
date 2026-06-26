@@ -611,18 +611,18 @@ private fun DriverActionRow(
             }
         }
 
-        // Chat button — disabled during ROR (driver is finishing another ride)
+        // Chat button — always available
         ActionIconColumn(
-            onClick = if (state.isRideOnRideActive) ({}) else onChat,
+            onClick = onChat,
             label = stringResource(R.string.chat)
         ) {
             Icon(
                 painter = painterResource(R.drawable.ic_chat_icon),
                 contentDescription = stringResource(R.string.chat),
                 modifier = Modifier.size(42.dp),
-                tint = if (state.isRideOnRideActive) Color(0xFFBDBDBD) else Color.Unspecified
+                tint = Color.Unspecified
             )
-            if (!state.isRideOnRideActive && state.hasUnreadChat) {
+            if (state.hasUnreadChat) {
                 Box(
                     modifier = Modifier
                         .size(10.dp)
@@ -633,16 +633,16 @@ private fun DriverActionRow(
             }
         }
 
-        // WhatsApp button — disabled during ROR
+        // WhatsApp button — always available
         ActionIconColumn(
-            onClick = if (state.isRideOnRideActive) ({}) else onWhatsApp,
+            onClick = onWhatsApp,
             label = stringResource(R.string.whatsapp)
         ) {
             Icon(
                 painter = painterResource(R.drawable.whatsapp),
                 contentDescription = stringResource(R.string.whatsapp),
                 modifier = Modifier.size(42.dp),
-                tint = if (state.isRideOnRideActive) Color(0xFFBDBDBD) else Color.Unspecified
+                tint = Color.Unspecified
             )
         }
 
@@ -970,20 +970,13 @@ private fun ActionsCard(
             )
         }
 
-        // Contact Driver — disabled during ROR
-        if (state.isRideOnRideActive) {
-            DisabledActionRow(
-                iconRes = R.drawable.ic_call,
-                label = stringResource(R.string.contact_driver)
-            )
-        } else {
-            ActionRow(
-                iconRes = R.drawable.ic_call,
-                label = stringResource(R.string.contact_driver),
-                onClick = onContactDriverClick,
-                showArrow = true
-            )
-        }
+        // Contact Driver — always available
+        ActionRow(
+            iconRes = R.drawable.ic_call,
+            label = stringResource(R.string.contact_driver),
+            onClick = onContactDriverClick,
+            showArrow = true
+        )
         // Cancel ride — always available
         if (state.canCancel) {
             ActionRow(

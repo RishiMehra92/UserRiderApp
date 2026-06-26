@@ -1373,6 +1373,12 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         com.inride.client.core.common.Preferences.save(
             this, com.inride.client.core.common.Preferences.LAST_SESSION_DATA, ""
         )
+        // Clear vehicle info cache so it doesn't leak into the next ride
+        com.inride.client.core.util.MyApplication.currentRideCarModel = ""
+        com.inride.client.core.util.MyApplication.currentRideCarColor = ""
+        com.inride.client.core.util.MyApplication.currentRideLicensePlate = ""
+        com.inride.client.core.util.MyApplication.currentRideDriverName = ""
+        com.inride.client.core.util.MyApplication.currentRideDriverImage = ""
         clearPendingFareUpdate()
         
         // 4. Update UI to CANCELLED state

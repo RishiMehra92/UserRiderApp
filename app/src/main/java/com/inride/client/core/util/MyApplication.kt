@@ -432,6 +432,19 @@ open class MyApplication : MultiDexApplication(), Application.ActivityLifecycleC
         var isCallActive: Boolean
             get() = isCallActiveState.value
             set(value) { isCallActiveState.value = value }
+
+        var ongoingCallStartTime: Long = 0L
+        var ongoingEngagementId: String? = null
+        var ongoingCallId: String? = null
+
+        // ── Active Ride Vehicle Info Cache ─────────────────────────────────────
+        // Populated by ArrivingDriverViewModel whenever driver info is updated.
+        // Used by CallSocketManager & GCMIntentService to show vehicle info on call screens.
+        @Volatile var currentRideCarModel: String = ""
+        @Volatile var currentRideCarColor: String = ""
+        @Volatile var currentRideLicensePlate: String = ""
+        @Volatile var currentRideDriverName: String = ""
+        @Volatile var currentRideDriverImage: String = ""
         
         private var mInstance: MyApplication? = null
         

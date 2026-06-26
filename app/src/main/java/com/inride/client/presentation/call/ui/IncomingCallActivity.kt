@@ -42,8 +42,26 @@ class IncomingCallActivity : ComponentActivity() {
      */
     private var pendingAcceptAfterPermission = false
 
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        // Intentionally empty. The back press should not work on the incoming call screen.
+    }
+
     override fun onResume() {
         super.onResume()
+
+        // When the activity is visible (foreground), UPDATE the Foreground Service
+        // to use a silent/low-priority notification. This hides the annoying heads-up banner
+        // but KEEPS the foreground service running so the app survives if swiped from Recents!
+        val serviceIntent = Intent(this, com.inride.client.core.network.call.service.IncomingCallForegroundService::class.java).apply {
+            action = com.inride.client.core.network.call.service.IncomingCallForegroundService.ACTION_UPDATE_SILENT
+        }
+        try {
+            startService(serviceIntent)
+        } catch (e: Exception) {
+            android.util.Log.e("IncomingCallActivity", "Failed to update service: ${e.message}")
+        }
+
         if (pendingAcceptAfterPermission) {
             pendingAcceptAfterPermission = false
             val granted = androidx.core.content.ContextCompat.checkSelfPermission(
@@ -63,9 +81,7 @@ class IncomingCallActivity : ComponentActivity() {
         window.statusBarColor = android.graphics.Color.WHITE
         window.decorView.systemUiVisibility = android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
 
-        // Dismiss the incoming call notification — no longer needed once UI is showing.
-        (getSystemService(android.app.NotificationManager::class.java)).cancel(330)
-
+        // Activity takes over the ringtone. CallRingtoneManager handles duplicate calls gracefully.
         com.inride.client.core.network.call.ringtone.CallRingtoneManager.startIncomingRinging(this)
 
         var engagementId = ""
@@ -96,8 +112,37 @@ class IncomingCallActivity : ComponentActivity() {
             callerName   = intent.getStringExtra("caller_name")    ?: intent.getStringExtra("EXTRA_CALLER_NAME")   ?: "Unknown"
             callerRole   = intent.getStringExtra("caller_role")    ?: intent.getStringExtra("EXTRA_CALLER_ROLE")   ?: ""
             callerImage  = intent.getStringExtra("EXTRA_CALLER_IMAGE") ?: ""
+
+            // Extract vehicle info from intent extras (set by CallSocketManager / GCMIntentService)
+            var carModel     = (intent.getStringExtra("EXTRA_CAR_MODEL")     ?: "").takeIf { it != "null" } ?: ""
+            var carColor     = (intent.getStringExtra("EXTRA_CAR_COLOR")     ?: "").takeIf { it != "null" } ?: ""
+            var licensePlate = (intent.getStringExtra("EXTRA_LICENSE_PLATE") ?: "").takeIf { it != "null" } ?: ""
+
+            android.util.Log.d("VehicleCallLog", "[IncomingCallActivity] RAW intent extras → carModel='$carModel' carColor='$carColor' licensePlate='$licensePlate'")
+            android.util.Log.d("VehicleCallLog", "[IncomingCallActivity] MyApplication cache → model='${com.inride.client.core.util.MyApplication.currentRideCarModel}' color='${com.inride.client.core.util.MyApplication.currentRideCarColor}' plate='${com.inride.client.core.util.MyApplication.currentRideLicensePlate}'")
+
+            // Fallback: use ArrivingDriverViewModel cache stored in MyApplication
+            if (carModel.isBlank()) {
+                val cached = com.inride.client.core.util.MyApplication.currentRideCarModel
+                if (cached.isNotBlank()) { carModel = cached; android.util.Log.d("VehicleCallLog", "[IncomingCallActivity] carModel from cache: '$carModel'") }
+            }
+            if (carColor.isBlank()) {
+                val cached = com.inride.client.core.util.MyApplication.currentRideCarColor
+                if (cached.isNotBlank()) { carColor = cached; android.util.Log.d("VehicleCallLog", "[IncomingCallActivity] carColor from cache: '$carColor'") }
+            }
+            if (licensePlate.isBlank()) {
+                val cached = com.inride.client.core.util.MyApplication.currentRideLicensePlate
+                if (cached.isNotBlank()) { licensePlate = cached; android.util.Log.d("VehicleCallLog", "[IncomingCallActivity] licensePlate from cache: '$licensePlate'") }
+            }
+            if (callerImage.isBlank()) {
+                val cached = com.inride.client.core.util.MyApplication.currentRideDriverImage
+                if (cached.isNotBlank()) callerImage = cached
+            }
+
+            android.util.Log.d("VehicleCallLog", "[IncomingCallActivity] FINAL → carModel='$carModel' carColor='$carColor' licensePlate='$licensePlate'")
+
             if (engagementId.isNotEmpty() || callId.isNotEmpty()) {
-                viewModel.initCall(engagementId, callId, callerName, callerImage, callerRole)
+                viewModel.initCall(engagementId, callId, callerName, callerImage, callerRole, carModel, carColor, licensePlate)
             }
         }
 
@@ -197,17 +242,49 @@ class IncomingCallActivity : ComponentActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
+        val state = viewModel.callState.value
+        if (pendingAcceptAfterPermission) {
+            // User went to system Settings to grant mic permission.
+            // Do NOT stop the ringtone or clear call state here —
+            // the call is still in-flight. HomeActivity.onResume() will
+            // detect KEY_PENDING_INCOMING_CALL and relaunch this screen.
+            android.util.Log.d("IncomingCallActivity", "onDestroy: pendingAcceptAfterPermission=true — preserving call state")
+            return
+        }
+
+        if (state == com.inride.client.presentation.call.ui.CallState.RINGING || state == com.inride.client.presentation.call.ui.CallState.INCOMING) {
+            // User swiped the app away or system killed the activity while it was still ringing.
+            // Do NOT clear the persisted call data, so the notification/ForegroundService can keep it alive.
+            android.util.Log.d("IncomingCallActivity", "onDestroy: Call is still ringing — preserving state for background service")
+            return
+        }
+
         com.inride.client.core.network.call.ringtone.CallRingtoneManager.stopRinging()
         // Clear persisted call data — call is no longer in-flight from this screen.
         // This prevents HomeActivity from re-launching IncomingCallActivity after the call ends.
         Preferences.save(this, Preferences.KEY_PENDING_INCOMING_CALL, "")
-        (getSystemService(android.app.NotificationManager::class.java))?.cancel(330)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        // If the user navigates away (e.g. presses Home) while the call is still ringing,
+        // we update the Foreground Service to HIGH priority so the heads-up banner reappears.
+        val state = viewModel.callState.value
+        if (state == com.inride.client.presentation.call.ui.CallState.RINGING || state == com.inride.client.presentation.call.ui.CallState.INCOMING) {
+            val serviceIntent = Intent(this, com.inride.client.core.network.call.service.IncomingCallForegroundService::class.java).apply {
+                action = com.inride.client.core.network.call.service.IncomingCallForegroundService.ACTION_UPDATE_HIGH
+            }
+            try {
+                startService(serviceIntent)
+            } catch (e: Exception) {
+                android.util.Log.e("IncomingCallActivity", "Failed to update foreground service from onStop: ${e.message}")
+            }
+        }
     }
 
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
         setIntent(intent)
-        (getSystemService(android.app.NotificationManager::class.java)).cancel(330)
 
         val engagementId = intent?.getStringExtra("engagement_id") ?: intent?.getStringExtra("EXTRA_ENGAGEMENT_ID") ?: ""
         val callId = intent?.getStringExtra("call_id") ?: intent?.getStringExtra("EXTRA_CALL_ID") ?: ""
@@ -270,7 +347,7 @@ fun IncomingCallScreen(
                     "Microphone permission is required to answer the call.",
                     android.widget.Toast.LENGTH_LONG
                 ).show()
-                // Rationale can be shown again — don't end the call, let user try once more
+                onReject()
             }
         }
     }
@@ -432,6 +509,8 @@ fun IncomingCallScreen(
             Spacer(Modifier.weight(1f))
 
             // ── Action buttons ───────────────────────────────────────────────
+            var isActionHandled by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -443,7 +522,12 @@ fun IncomingCallScreen(
                 Box(
                     modifier = Modifier
                         .size(76.dp)
-                        .clickable { onReject() },
+                        .clickable {
+                            if (!isActionHandled) {
+                                isActionHandled = true
+                                onReject()
+                            }
+                        },
                     contentAlignment = Alignment.Center
                 ) {
                     Image(
@@ -459,14 +543,17 @@ fun IncomingCallScreen(
                     modifier = Modifier
                         .size(76.dp)
                         .clickable {
-                            if (androidx.core.content.ContextCompat.checkSelfPermission(
-                                    context,
-                                    android.Manifest.permission.RECORD_AUDIO
-                                ) == android.content.pm.PackageManager.PERMISSION_GRANTED
-                            ) {
-                                onAccept()
-                            } else {
-                                permissionLauncher.launch(android.Manifest.permission.RECORD_AUDIO)
+                            if (!isActionHandled) {
+                                if (androidx.core.content.ContextCompat.checkSelfPermission(
+                                        context,
+                                        android.Manifest.permission.RECORD_AUDIO
+                                    ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+                                ) {
+                                    isActionHandled = true
+                                    onAccept()
+                                } else {
+                                    permissionLauncher.launch(android.Manifest.permission.RECORD_AUDIO)
+                                }
                             }
                         },
                     contentAlignment = Alignment.Center

@@ -1006,50 +1006,34 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
 
-        // ── Notification ─────────────────────────────────────────────────────────────
+        // ── Foreground Detection ──────────────────────────────────────────────────
+        // Use ActivityManager to reliably detect foreground state.
+        val isForeground = run {
+            val am = context.getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager
+            val pkgName = context.packageName
+            am.runningAppProcesses?.any { proc ->
+                proc.processName == pkgName &&
+                proc.importance == android.app.ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND
+            } ?: false
+        }
 
-        val builder = NotificationCompat.Builder(context, NOTIF_CHANNEL_DEFAULT)
-            .setSmallIcon(R.mipmap.new_notification_ic)
-            .setContentTitle("$callerName Calling…")
-            .setContentText("Tap to open  •  or use the buttons below")
-            .setPriority(NotificationCompat.PRIORITY_MAX)
-            .setCategory(NotificationCompat.CATEGORY_CALL)
-            // Body tap → full incoming-call screen
-            .setContentIntent(contentPendingIntent)
-            // Full-screen intent for locked screen / auto-launch
-            .setFullScreenIntent(contentPendingIntent, true)
-            // Action buttons visible in heads-up banner and notification shade
-            .addAction(0, "Accept", acceptPendingIntent)
-            .addAction(0, "Decline", declinePendingIntent)
-            // ongoing=true prevents the user from accidentally swiping the call away;
-            // it is cancelled explicitly by IncomingCallActivity.onCreate() / rejectCall().
-            .setOngoing(true)
-
-        setPlaySound(builder, 1, true)
-
-        // Start the ringtone MANUALLY here. If the screen is unlocked, Android will
-        // show a Heads-up Notification instead of launching IncomingCallActivity,
-        // so we need the sound to play while the banner is visible!
-        // CallRingtoneManager ignores duplicate starts, so it's safe if the Activity
-        // also calls it in onCreate().
-        com.inride.client.core.network.call.ringtone.CallRingtoneManager.startIncomingRinging(context)
-
-        // Cancel any stale notification 330 first.
-        notificationManager.cancel(330)
-        
-        if (!com.inride.client.core.util.MyApplication.appMinimized) {
+        if (isForeground) {
             // App is in foreground: Launch the IncomingCallActivity directly!
-            // Users actively using the app expect the call screen to appear immediately.
+            // Do NOT start the foreground service so we don't show a push notification.
             try {
                 context.startActivity(openIntent)
             } catch (e: Exception) {
                 android.util.Log.e("CallLog", "startActivity failed: ${e.message}")
             }
+        } else {
+            // App is in background: Start IncomingCallForegroundService.
+            // This guarantees the call rings and the push notification stays pinned in the tray.
+            val serviceIntent = Intent(context, com.inride.client.core.network.call.service.IncomingCallForegroundService::class.java).apply {
+                action = com.inride.client.core.network.call.service.IncomingCallForegroundService.ACTION_START
+                putExtras(openIntent.extras!!)
+            }
+            androidx.core.content.ContextCompat.startForegroundService(context, serviceIntent)
         }
-        
-        // Always post the notification. In foreground it stays in the tray as a backup,
-        // in background it shows the Heads-up Banner or launches the FullScreenIntent.
-        notificationManager.notify(330, builder.build())
     }
 
     private fun decryptedDataGetCurrentUserStatus(mDataResponse: RideStatusResponse, mContext: Context) {

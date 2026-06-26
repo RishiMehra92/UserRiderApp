@@ -27,6 +27,7 @@ import com.inride.client.presentation.components.PoppinsText
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Phone
 import androidx.compose.foundation.clickable
+import androidx.compose.material.icons.filled.Close
 import com.inride.client.core.network.call.service.CallForegroundService
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
@@ -37,6 +38,11 @@ import kotlinx.coroutines.delay
 class ActiveCallActivity : ComponentActivity() {
 
     private val viewModel: CallViewModel by viewModels()
+
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        // Intentionally empty. The back press should not work on the active call screen.
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -88,9 +94,29 @@ class ActiveCallActivity : ComponentActivity() {
             val callerNameStr = intent.getStringExtra("callerName") ?: "Unknown"
             val callerImageStr = intent.getStringExtra("callerImage") ?: ""
             val callId        = intent.getStringExtra("callId")
-            val carModel      = intent.getStringExtra("carModel") ?: ""
-            val carColor      = intent.getStringExtra("carColor") ?: ""
-            val licensePlate  = intent.getStringExtra("licensePlate") ?: ""
+            var carModel      = (intent.getStringExtra("carModel")      ?: "").takeIf { it != "null" } ?: ""
+            var carColor      = (intent.getStringExtra("carColor")      ?: "").takeIf { it != "null" } ?: ""
+            var licensePlate  = (intent.getStringExtra("licensePlate")  ?: "").takeIf { it != "null" } ?: ""
+
+            android.util.Log.d("VehicleCallLog", "[ActiveCallActivity] RAW intent extras → carModel='$carModel' carColor='$carColor' licensePlate='$licensePlate'")
+            android.util.Log.d("VehicleCallLog", "[ActiveCallActivity] MyApplication cache → model='${com.inride.client.core.util.MyApplication.currentRideCarModel}' color='${com.inride.client.core.util.MyApplication.currentRideCarColor}' plate='${com.inride.client.core.util.MyApplication.currentRideLicensePlate}'")
+
+            // Fallback to ArrivingDriverViewModel cache if intent extras are empty
+            if (carModel.isBlank()) {
+                val c = com.inride.client.core.util.MyApplication.currentRideCarModel
+                if (c.isNotBlank()) { carModel = c; android.util.Log.d("VehicleCallLog", "[ActiveCallActivity] carModel from cache: '$carModel'") }
+            }
+            if (carColor.isBlank()) {
+                val c = com.inride.client.core.util.MyApplication.currentRideCarColor
+                if (c.isNotBlank()) { carColor = c; android.util.Log.d("VehicleCallLog", "[ActiveCallActivity] carColor from cache: '$carColor'") }
+            }
+            if (licensePlate.isBlank()) {
+                val c = com.inride.client.core.util.MyApplication.currentRideLicensePlate
+                if (c.isNotBlank()) { licensePlate = c; android.util.Log.d("VehicleCallLog", "[ActiveCallActivity] licensePlate from cache: '$licensePlate'") }
+            }
+
+            android.util.Log.d("VehicleCallLog", "[ActiveCallActivity] FINAL → carModel='$carModel' carColor='$carColor' licensePlate='$licensePlate'")
+
             // bindCallData also checks WebRtcManager.pendingOfferSdp and recovers the offer
             // if IncomingCallActivity's ViewModel was destroyed before processing completed.
             viewModel.bindCallData(engId, callId, callerNameStr, callerImageStr, "", carModel, carColor, licensePlate)
@@ -98,10 +124,8 @@ class ActiveCallActivity : ComponentActivity() {
 
         setContent {
             androidx.activity.compose.BackHandler {
-                val intent = Intent(this@ActiveCallActivity, com.inride.client.presentation.home.HomeActivity::class.java).apply {
-                    flags = Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
-                }
-                startActivity(intent)
+                // Intentionally empty — back press is disabled during an active call.
+                // User must use the End Call button to leave this screen.
             }
 
             val callState       by viewModel.callState.collectAsState()
@@ -114,10 +138,55 @@ class ActiveCallActivity : ComponentActivity() {
             val licensePlate    by viewModel.licensePlate.collectAsState()
             val driverProfileUrl by viewModel.driverProfileUrl.collectAsState()
             val callerImage     by viewModel.callerImage.collectAsState()
+            val isUserBusy      by viewModel.isUserBusy.collectAsState()
+            val isCallRejected  by viewModel.isCallRejected.collectAsState()
+            val isCallCancelled by viewModel.isCallCancelled.collectAsState()
+            val isPoorConnection by viewModel.isPoorConnection.collectAsState()
+
+            var tts: android.speech.tts.TextToSpeech? by remember { mutableStateOf(null) }
+            val context = androidx.compose.ui.platform.LocalContext.current
+            LaunchedEffect(Unit) {
+                tts = android.speech.tts.TextToSpeech(context) { status ->
+                    if (status == android.speech.tts.TextToSpeech.SUCCESS) {
+                        tts?.language = java.util.Locale.US
+                    }
+                }
+            }
+            DisposableEffect(Unit) {
+                onDispose {
+                    tts?.stop()
+                    tts?.shutdown()
+                }
+            }
+
+            LaunchedEffect(isPoorConnection) {
+                if (isPoorConnection) {
+                    tts?.speak("Poor internet connection", android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "poor_conn")
+                }
+            }
             var hasPermission by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(androidx.core.content.ContextCompat.checkSelfPermission(this@ActiveCallActivity, android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED) }
             var showSettingsDialog by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+            var showEndCallDialog by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+            var showCallRejectedDialog by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+            var showCallCancelledDialog by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
 
-            val context = androidx.compose.ui.platform.LocalContext.current
+            val finishAndGoHome = {
+                val stopIntent = Intent(this@ActiveCallActivity, CallForegroundService::class.java).apply {
+                    action = CallForegroundService.ACTION_STOP
+                }
+                startService(stopIntent)
+
+                val homeIntent = Intent(this@ActiveCallActivity, com.inride.client.presentation.home.HomeActivity::class.java).apply {
+                    flags = Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
+                    putExtra("RestoreActiveRide", true)
+                }
+                startActivity(homeIntent)
+
+                finish()
+                overridePendingTransition(0, 0)
+            }
+
+
             val permissionLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
                 androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
             ) { isGranted ->
@@ -169,21 +238,278 @@ class ActiveCallActivity : ComponentActivity() {
                 )
             }
 
-            LaunchedEffect(callState) {
-                if (callState == CallState.ENDED) {
-                    val stopIntent = Intent(this@ActiveCallActivity, CallForegroundService::class.java).apply {
-                        action = CallForegroundService.ACTION_STOP
+            LaunchedEffect(callState, isUserBusy, isCallRejected, isCallCancelled) {
+                if (callState == CallState.ENDED && !isUserBusy && !isCallRejected && !isCallCancelled && !showEndCallDialog && !showCallRejectedDialog && !showCallCancelledDialog) {
+                    showEndCallDialog = true
+                } else if (callState == CallState.ENDED && isCallRejected && !showCallRejectedDialog) {
+                    showCallRejectedDialog = true
+                } else if (callState == CallState.ENDED && isCallCancelled && !showCallCancelledDialog) {
+                    showCallCancelledDialog = true
+                }
+            }
+            
+            if (isUserBusy) {
+                androidx.compose.ui.window.Dialog(onDismissRequest = { 
+                    finishAndGoHome() 
+                }) {
+                    androidx.compose.foundation.layout.Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(Color.White, RoundedCornerShape(16.dp))
+                            .padding(24.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Box(
+                                modifier = Modifier
+                                    .size(64.dp)
+                                    .background(Color(0xFFE55353), CircleShape),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    painter = androidx.compose.ui.res.painterResource(id = R.drawable.callrejected),
+                                    contentDescription = "Busy",
+                                    tint = Color.Unspecified,
+                                    modifier = Modifier.size(32.dp)
+                                )
+                            }
+                            Spacer(Modifier.height(16.dp))
+                            com.inride.client.presentation.components.PoppinsText(
+                                text = "User is busy",
+                                fontSize = 18.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = Color(0xFF1A1A5E)
+                            )
+                            Spacer(Modifier.height(8.dp))
+                            com.inride.client.presentation.components.PoppinsText(
+                                text = "The person you're calling is currently\non another call",
+                                fontSize = 14.sp,
+                                color = Color.Gray,
+                                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                            )
+                        }
                     }
-                    startService(stopIntent)
+                }
+                
+                LaunchedEffect(Unit) {
+                    kotlinx.coroutines.delay(3000)
+                    finishAndGoHome()
+                }
+            }
+            
+            if (showCallCancelledDialog) {
+                val dialogContext = androidx.compose.ui.platform.LocalContext.current
+                val endCallPlayer = androidx.compose.runtime.remember { 
+                    try {
+                        android.media.MediaPlayer.create(dialogContext, R.raw.end_call) 
+                    } catch (e: Exception) { null }
+                }
 
-                    val homeIntent = Intent(this@ActiveCallActivity, com.inride.client.presentation.home.HomeActivity::class.java).apply {
-                        flags = Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
-                        putExtra("RestoreActiveRide", true)
+                androidx.compose.runtime.DisposableEffect(Unit) {
+                    try {
+                        endCallPlayer?.start()
+                    } catch (e: Exception) {}
+                    onDispose {
+                        try {
+                            if (endCallPlayer?.isPlaying == true) {
+                                endCallPlayer.stop()
+                            }
+                            endCallPlayer?.release()
+                        } catch (e: Exception) {}
                     }
-                    startActivity(homeIntent)
+                }
 
-                    finish()
-                    overridePendingTransition(0, 0)
+                androidx.compose.ui.window.Dialog(onDismissRequest = { 
+                    showCallCancelledDialog = false
+                    finishAndGoHome() 
+                }) {
+                    androidx.compose.foundation.layout.Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(Color.White, RoundedCornerShape(16.dp))
+                            .padding(24.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Box(
+                                modifier = Modifier
+                                    .size(64.dp)
+                                    .background(Color(0xFFE55353), CircleShape),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = androidx.compose.material.icons.Icons.Default.Close,
+                                    contentDescription = "Call Cancelled",
+                                    tint = Color.Unspecified,
+                                    modifier = Modifier.size(32.dp)
+                                )
+                            }
+                            Spacer(Modifier.height(16.dp))
+                            com.inride.client.presentation.components.PoppinsText(
+                                text = "Call Cancelled",
+                                fontSize = 18.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = Color(0xFF1A1A5E)
+                            )
+                            Spacer(Modifier.height(8.dp))
+                            com.inride.client.presentation.components.PoppinsText(
+                                text = "The caller cancelled the call.",
+                                fontSize = 14.sp,
+                                color = Color.Gray,
+                                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                            )
+                        }
+                    }
+                }
+                
+                LaunchedEffect(Unit) {
+                    kotlinx.coroutines.delay(3000)
+                    showCallCancelledDialog = false
+                    finishAndGoHome()
+                }
+            }
+
+            if (showCallRejectedDialog) {
+                val dialogContext = androidx.compose.ui.platform.LocalContext.current
+                val endCallPlayer = androidx.compose.runtime.remember { 
+                    try {
+                        android.media.MediaPlayer.create(dialogContext, R.raw.end_call) 
+                    } catch (e: Exception) { null }
+                }
+
+                androidx.compose.runtime.DisposableEffect(Unit) {
+                    try {
+                        endCallPlayer?.start()
+                    } catch (e: Exception) {}
+                    onDispose {
+                        try {
+                            if (endCallPlayer?.isPlaying == true) {
+                                endCallPlayer.stop()
+                            }
+                            endCallPlayer?.release()
+                        } catch (e: Exception) {}
+                    }
+                }
+
+                androidx.compose.ui.window.Dialog(onDismissRequest = { 
+                    showCallRejectedDialog = false
+                    finishAndGoHome() 
+                }) {
+                    androidx.compose.foundation.layout.Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(Color.White, RoundedCornerShape(16.dp))
+                            .padding(24.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Box(
+                                modifier = Modifier
+                                    .size(64.dp)
+                                    .background(Color(0xFFE55353), CircleShape),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    painter = androidx.compose.ui.res.painterResource(id = R.drawable.callrejected),
+                                    contentDescription = "Call Rejected",
+                                    tint = Color.Unspecified,
+                                    modifier = Modifier.size(32.dp)
+                                )
+                            }
+                            Spacer(Modifier.height(16.dp))
+                            com.inride.client.presentation.components.PoppinsText(
+                                text = "Call Rejected",
+                                fontSize = 18.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = Color(0xFF1A1A5E)
+                            )
+                            Spacer(Modifier.height(8.dp))
+                            com.inride.client.presentation.components.PoppinsText(
+                                text = "The other person declined your call.",
+                                fontSize = 14.sp,
+                                color = Color.Gray,
+                                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                            )
+                        }
+                    }
+                }
+                
+                LaunchedEffect(Unit) {
+                    kotlinx.coroutines.delay(3000)
+                    showCallRejectedDialog = false
+                    finishAndGoHome()
+                }
+            }
+
+            if (showEndCallDialog) {
+                val dialogContext = androidx.compose.ui.platform.LocalContext.current
+                val endCallPlayer = androidx.compose.runtime.remember { 
+                    try {
+                        android.media.MediaPlayer.create(dialogContext, R.raw.end_call) 
+                    } catch (e: Exception) { null }
+                }
+
+                androidx.compose.runtime.DisposableEffect(Unit) {
+                    try {
+                        endCallPlayer?.start()
+                    } catch (e: Exception) {}
+                    onDispose {
+                        try {
+                            if (endCallPlayer?.isPlaying == true) {
+                                endCallPlayer.stop()
+                            }
+                            endCallPlayer?.release()
+                        } catch (e: Exception) {}
+                    }
+                }
+
+                androidx.compose.ui.window.Dialog(onDismissRequest = { 
+                    showEndCallDialog = false
+                    finishAndGoHome() 
+                }) {
+                    androidx.compose.foundation.layout.Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(Color.White, RoundedCornerShape(16.dp))
+                            .padding(24.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Box(
+                                modifier = Modifier
+                                    .size(64.dp)
+                                    .background(Color(0xFFE55353), CircleShape),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    painter = androidx.compose.ui.res.painterResource(id = R.drawable.callrejected),
+                                    contentDescription = "End Call",
+                                    tint = Color.Unspecified,
+                                    modifier = Modifier.size(32.dp)
+                                )
+                            }
+                            Spacer(Modifier.height(16.dp))
+                            com.inride.client.presentation.components.PoppinsText(
+                                text = "Call Ended",
+                                fontSize = 18.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = Color(0xFF1A1A5E)
+                            )
+                            Spacer(Modifier.height(8.dp))
+                            com.inride.client.presentation.components.PoppinsText(
+                                text = "The call has been ended.",
+                                fontSize = 14.sp,
+                                color = Color.Gray,
+                                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                            )
+                        }
+                    }
+                }
+                
+                LaunchedEffect(Unit) {
+                    kotlinx.coroutines.delay(3000)
+                    showEndCallDialog = false
+                    finishAndGoHome()
                 }
             }
 
@@ -203,6 +529,7 @@ class ActiveCallActivity : ComponentActivity() {
                     callDurationSeconds = callDurationSeconds,
                     isMuted          = isMuted,
                     isSpeakerOn      = isSpeakerOn,
+                    isPoorConnection = isPoorConnection,
                     onMuteToggle     = { viewModel.toggleMute() },
                     onSpeakerToggle  = { viewModel.toggleSpeaker() },
                     onCancelCall     = { viewModel.endCall() }
@@ -218,6 +545,7 @@ class ActiveCallActivity : ComponentActivity() {
                     callDurationSeconds = callDurationSeconds,
                     isMuted       = isMuted,
                     isSpeakerOn   = isSpeakerOn,
+                    isPoorConnection = isPoorConnection,
                     onMuteToggle  = { viewModel.toggleMute() },
                     onSpeakerToggle = { viewModel.toggleSpeaker() },
                     onEndCall     = { viewModel.endCall() }
@@ -261,6 +589,7 @@ fun ActiveCallScreen(
     callDurationSeconds: Int,
     isMuted: Boolean,
     isSpeakerOn: Boolean,
+    isPoorConnection: Boolean,
     onMuteToggle: () -> Unit,
     onSpeakerToggle: () -> Unit,
     onEndCall: () -> Unit
@@ -350,6 +679,14 @@ fun ActiveCallScreen(
                     },
                     fontSize = 15.sp,
                     color = Color(0xFF888888)
+                )
+            }
+            if (isPoorConnection && callState == CallState.CONNECTING) {
+                Spacer(Modifier.height(8.dp))
+                PoppinsText(
+                    text = "Poor internet connection",
+                    fontSize = 14.sp,
+                    color = Color(0xFFE55353)
                 )
             }
 
@@ -449,6 +786,7 @@ fun OutgoingCallScreen(
     callDurationSeconds: Int,
     isMuted: Boolean,
     isSpeakerOn: Boolean,
+    isPoorConnection: Boolean,
     onMuteToggle: () -> Unit,
     onSpeakerToggle: () -> Unit,
     onCancelCall: () -> Unit
@@ -530,6 +868,14 @@ fun OutgoingCallScreen(
                     },
                     fontSize = 15.sp,
                     color = Color(0xFF888888)
+                )
+            }
+            if (isPoorConnection && callState == CallState.CONNECTING) {
+                Spacer(Modifier.height(8.dp))
+                PoppinsText(
+                    text = "Poor internet connection",
+                    fontSize = 14.sp,
+                    color = Color(0xFFE55353)
                 )
             }
 
