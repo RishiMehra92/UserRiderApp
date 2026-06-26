@@ -322,6 +322,19 @@ class CallSocketManager @Inject constructor(
     }
 
     private fun handleSocketIncoming(data: JSONObject) {
+        val incomingEid = data.optString("engagement_id")
+
+        // Glare guard: customer and driver tapped "call" at the same time.
+        // If we are already in an active call we must NOT launch IncomingCallActivity
+        // on top of ActiveCallActivity — two ViewModels sharing the WebRtcManager
+        // singleton would both try to create a PeerConnection simultaneously → crash.
+        // Reject the incoming call immediately; the server will notify the driver.
+        if (com.inride.client.core.util.MyApplication.isCallActive) {
+            android.util.Log.w("CallLog", "⚠️ Glare: call:incoming received while isCallActive=true — auto-rejecting incoming $incomingEid")
+            rejectCall(incomingEid)
+            return
+        }
+
         val isAppInForeground = !com.inride.client.core.util.MyApplication.appMinimized
         if (isAppInForeground) {
             var carModel = data.optString("car_model", "").takeIf { it != "null" } ?: ""

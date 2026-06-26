@@ -683,21 +683,32 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                                 val carColor     = jObj.optString("car_color", "")
                                 val licensePlate = jObj.optString("license_plate", "")
                                 logger.d("INCOMING_CALL_WEBRTC eng=$engagementId caller=$callerName callId=$callId")
-                                // Persist call data so HomeActivity can restore the call
-                                // screen if the user kills and relaunches the app.
-                                val pendingCallJson = org.json.JSONObject().apply {
-                                    put("engagement_id", engagementId)
-                                    put("call_id",       callId)
-                                    put("caller_name",   callerName)
-                                    put("caller_role",   callerRole)
-                                    put("caller_image",  callerImage)
-                                    put("car_model",     carModel)
-                                    put("car_color",     carColor)
-                                    put("license_plate", licensePlate)
-                                    put("timestamp",     System.currentTimeMillis())
+
+                                // Glare guard (FCM path): driver and customer called each other simultaneously.
+                                // If the customer is already in an active call, launching IncomingCallActivity
+                                // would cause two ViewModels to share WebRtcManager simultaneously → crash.
+                                // Drop the incoming push; CallSocketManager.handleSocketIncoming() also
+                                // rejects via socket if the app is in the foreground.
+                                if (com.inride.client.core.util.MyApplication.isCallActive) {
+                                    logger.d("INCOMING_CALL_WEBRTC — already in call (glare), dropping incoming eng=$engagementId")
+                                    Preferences.save(this, Preferences.KEY_PENDING_INCOMING_CALL, "")
+                                } else {
+                                    // Persist call data so HomeActivity can restore the call
+                                    // screen if the user kills and relaunches the app.
+                                    val pendingCallJson = org.json.JSONObject().apply {
+                                        put("engagement_id", engagementId)
+                                        put("call_id",       callId)
+                                        put("caller_name",   callerName)
+                                        put("caller_role",   callerRole)
+                                        put("caller_image",  callerImage)
+                                        put("car_model",     carModel)
+                                        put("car_color",     carColor)
+                                        put("license_plate", licensePlate)
+                                        put("timestamp",     System.currentTimeMillis())
+                                    }
+                                    Preferences.save(this, Preferences.KEY_PENDING_INCOMING_CALL, pendingCallJson.toString())
+                                    launchCallActivityFromPush(this, engagementId, callerId, callerName, callerRole, callerImage, carModel, carColor, licensePlate, callId)
                                 }
-                                Preferences.save(this, Preferences.KEY_PENDING_INCOMING_CALL, pendingCallJson.toString())
-                                launchCallActivityFromPush(this, engagementId, callerId, callerName, callerRole, callerImage, carModel, carColor, licensePlate, callId)
                             } catch (e: Exception) {
                                 e.printStackTrace()
                             }

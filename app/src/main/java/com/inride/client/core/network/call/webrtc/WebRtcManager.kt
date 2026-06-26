@@ -525,6 +525,15 @@ class WebRtcManager @Inject constructor(
         processedOfferHash = 0   // reset so the next call can process its offer
         offerProcessingLocked = false
 
+        // Always null out audio tracks immediately on close (not only in destroy()).
+        // This guarantees that the next call's init() always creates fresh audio
+        // infrastructure, preventing the "stale track reuse → native crash on 2nd call" bug.
+        // Tracks are disposed AFTER the peer connection is fully closed (native safety).
+        val trackToDispose = localAudioTrack
+        val sourceToDispose = audioSource
+        localAudioTrack = null
+        audioSource = null
+
         if (pcToClose != null) {
             kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
                 try {
@@ -532,10 +541,22 @@ class WebRtcManager @Inject constructor(
                 } catch (e: Exception) {
                     Log.e(TAG, "Error closing peer connection in background", e)
                 } finally {
+                    try {
+                        trackToDispose?.dispose()
+                        sourceToDispose?.dispose()
+                    } catch (e: Exception) {
+                        Log.e(TAG, "Error disposing audio tracks after PC close", e)
+                    }
                     onClosed()
                 }
             }
         } else {
+            try {
+                trackToDispose?.dispose()
+                sourceToDispose?.dispose()
+            } catch (e: Exception) {
+                Log.e(TAG, "Error disposing audio tracks (no PC to close)", e)
+            }
             onClosed()
         }
     }
@@ -543,26 +564,10 @@ class WebRtcManager @Inject constructor(
     fun destroy() {
         cachedTurnServers = null
         abandonAudioFocus()
-        
-        // Save references to the current tracks, then null them out immediately on the
-        // main thread so that a rapidly starting subsequent call creates new ones without racing.
-        val trackToDispose = localAudioTrack
-        val sourceToDispose = audioSource
-        
-        localAudioTrack = null
-        audioSource = null
 
-        // Close the peer connection in the background, and ONLY AFTER it closes, dispose the tracks.
-        // Disposing tracks while the PeerConnection is still active causes native C++ thread crashes
-        // and breaks the JavaAudioDeviceModule for subsequent calls.
-        closeConnection {
-            try {
-                trackToDispose?.dispose()
-                sourceToDispose?.dispose()
-            } catch (e: Exception) {
-                Log.e(TAG, "Error disposing audio tracks", e)
-            }
-        }
+        // closeConnection() now handles nulling + disposing the audio tracks (after PC close).
+        // No separate track disposal needed here.
+        closeConnection()
 
         val am = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
         am.mode = AudioManager.MODE_NORMAL

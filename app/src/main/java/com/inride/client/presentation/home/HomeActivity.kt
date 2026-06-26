@@ -5466,6 +5466,10 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                     putExtra("callerName",        callData.optString("callerNameSent"))
                 }
             }
+            // Clear BEFORE launching so HomeActivity.onResume() doesn't re-launch on
+            // subsequent resumes (e.g. after user presses back). bindCallData() in
+            // ActiveCallActivity will re-save it immediately if the call is still live.
+            Preferences.save(this, Preferences.KEY_ACTIVE_CALL_DATA, "")
             startActivity(intent)
         } catch (e: Exception) {
             Preferences.save(this, Preferences.KEY_ACTIVE_CALL_DATA, "")

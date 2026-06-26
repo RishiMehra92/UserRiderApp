@@ -89,11 +89,19 @@ class CallForegroundService : Service() {
             .build()
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            startForeground(
-                NOTIFICATION_ID, 
-                notification, 
-                android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
-            )
+            val hasMicPermission = androidx.core.content.ContextCompat.checkSelfPermission(
+                this, android.Manifest.permission.RECORD_AUDIO
+            ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+
+            if (hasMicPermission) {
+                startForeground(
+                    NOTIFICATION_ID,
+                    notification,
+                    android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
+                )
+            } else {
+                startForeground(NOTIFICATION_ID, notification)
+            }
         } else {
             startForeground(NOTIFICATION_ID, notification)
         }
@@ -102,9 +110,13 @@ class CallForegroundService : Service() {
     override fun onTaskRemoved(rootIntent: Intent?) {
         super.onTaskRemoved(rootIntent)
         try {
-            currentEngagementId?.let { engId ->
-                callSocketManager.endCall(engId)
-            }
+            // DO NOT call callSocketManager.endCall() here.
+            //
+            // If we explicitly end the call on the server the customer cannot reconnect
+            // after reopening the app. The server detects the socket disconnect on its own
+            // and will wait for reconnection (or timeout). KEY_ACTIVE_CALL_DATA is still
+            // in SharedPrefs so HomeActivity.checkAndRestoreActiveCall() can relaunch
+            // ActiveCallActivity and resume the call.
             com.inride.client.core.util.MyApplication.isCallActive = false
             audioManager.mode = AudioManager.MODE_NORMAL
             audioManager.isSpeakerphoneOn = false

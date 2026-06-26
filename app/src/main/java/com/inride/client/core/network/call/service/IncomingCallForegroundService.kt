@@ -148,11 +148,24 @@ class IncomingCallForegroundService : Service() {
             manager.notify(NOTIFICATION_ID, notification)
         } else {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                startForeground(
-                    NOTIFICATION_ID, 
-                    notification, 
-                    android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_PHONE_CALL
-                )
+                // FOREGROUND_SERVICE_TYPE_MICROPHONE requires RECORD_AUDIO permission
+                // to already be granted on API 34+. If it hasn't been granted yet (e.g.
+                // first call), fall back to no-type so the service can still start.
+                val hasMicPermission = androidx.core.content.ContextCompat.checkSelfPermission(
+                    this, android.Manifest.permission.RECORD_AUDIO
+                ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+
+                if (hasMicPermission) {
+                    startForeground(
+                        NOTIFICATION_ID,
+                        notification,
+                        android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
+                    )
+                } else {
+                    // Mic not yet granted — start without a typed foreground service.
+                    // The IncomingCallActivity will request the permission from the user.
+                    startForeground(NOTIFICATION_ID, notification)
+                }
             } else {
                 startForeground(NOTIFICATION_ID, notification)
             }
