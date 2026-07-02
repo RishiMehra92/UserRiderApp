@@ -889,7 +889,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         filterReverseGeoCodeData(false, false)
     }
 
-    fun isSingleMapRidePanelActive(): Boolean {
+    fisSingleMapRidePanelActive(): Boolean {
         val panel = rideStateManager.currentPanel
         return panel == com.inride.client.presentation.home.helper.HomeRidePanel.ARRIVING ||
                 panel == com.inride.client.presentation.home.helper.HomeRidePanel.ARRIVED ||

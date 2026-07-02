@@ -701,7 +701,7 @@
         <service
             android:name="com.inride.client.core.network.call.service.IncomingCallForegroundService"
             android:exported="false"
-            android:foregroundServiceType="phoneCall|microphone" />
+            android:foregroundServiceType="microphone" />
 
     </application>
 
